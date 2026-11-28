@@ -9,6 +9,15 @@ of the rule. Closes when the Spark grammar changes (a Spark bump re-records the 
 
 ## Contents
 
+- `string_date.rs` — **DATE-STRING-PARSE-1 (2026-11-28):** `SparkStringDateCast`, right after `type_coercion`
+  in `registration::analyzer_rules`, sends every `CAST`/`TRY_CAST` from a string to `DATE` through
+  `../csv/field.rs::spark_string_to_date`: a Spark-valid literal (bare or in
+  `__repark_decimal_cast_nullable__`) folds to `Date32` at analysis so filters prune; else
+  `__repark_string_to_date__` (NULL, `CAST_INVALID_INPUT` with ANSI) or `__repark_try_string_to_date__`,
+  both nullable. Kept on the Arrow cast: an invalid literal without ANSI (`DATE 'x'` is the same plan and
+  Spark refuses it), `greatest`/`least` arguments, and without ANSI `CASE` arms, `IN` lists, `UNION`
+  branches and `INTERSECT`/`EXCEPT` keys (Spark widens to `STRING`). A day chrono cannot hold refuses
+  `DATETIME_OVERFLOW` (`TRY_CAST`: NULL). `local_dates` is `datetime.rs::invoke_local_dates`'s string arm.
 - `grammar.rs` — `parse_timestamp_string`: Spark's `parseTimestampString` byte for byte. Trim
   bytes `<= 0x20` and `0x7F` from both ends; an optional `+` / `-` year sign; segments
   year (4–6 digits), month, day, hour, minute, second (1–2 digits each), fraction (any count,

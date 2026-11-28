@@ -1059,29 +1059,12 @@ scalars live under [`try_invert/`](try_invert/map.md).
   `NULL` answers a NULL `STRING`; any other type refuses
   `DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE`. The facade arm moved to `dispatch_spark.rs`,
   so both doors resolve this kernel.
-- `spark_string_date.rs` — **DATE-STRING-PARSE-1 (2026-11-28):** Spark's string→`DATE` rule.
-  `SparkStringDateCast` runs right after `type_coercion` in `registration::analyzer_rules` (so
-  also in the Spark door's post-coercion list and `expr_build.rs`'s context) and turns every
-  `CAST`/`TRY_CAST` from a string (or a dictionary of strings) to `Date32` into the
-  `csv/field.rs::spark_string_to_date` kernel: trimmed, `[+-]yyyy[y…]-[m]m-[d]d`, a `' '` or `'T'`
-  ends the date, the offset never moves it. A Spark-valid literal folds to a `Date32` literal at
-  analysis, so `WHERE d = '…'` still prunes; a literal that `spark_nullability.rs` wrapped in
-  `__repark_decimal_cast_nullable__` folds inside the same wrapper. Otherwise the call is
-  `__repark_string_to_date__` (NULL, or `CAST_INVALID_INPUT` under ANSI) or
-  `__repark_try_string_to_date__` (NULL), both nullable. A day the kernel reads but chrono cannot
-  hold (a 7-digit year) refuses with `DATETIME_OVERFLOW` from `CAST` and is NULL from `TRY_CAST`,
-  so no function downstream turns it into a NULL where main refused. An invalid literal under ANSI off keeps
-  the Arrow cast: `CAST('x' AS DATE)` and the typed literal `DATE 'x'` are the same plan, and Spark
-  refuses the typed literal. Casts are kept where Spark does not cast a string to `DATE`:
-  `greatest`/`least` arguments, and with ANSI off the `CASE` result arms, `IN` lists, `UNION`
-  branches and `INTERSECT`/`EXCEPT` keys (Spark widens those to `STRING`). `local_dates` is the
-  string arm of `datetime.rs::invoke_local_dates` (`to_date(s)`, `date(s)`).
 - `spark_string_timestamp.rs` — **CAST-TS-STRING-1 (2026-09-19):** entry points of Spark's
   `stringToTimestamp` kernel: `string_to_timestamp_micros`, `cast_strings_to_ltz` /
   `cast_columnar_strings_to_ltz` (NULL or `CAST_INVALID_INPUT` on failure), the analyzer's
   string `CAST` literal fold `spark_string_literal`, and `rewrite_string_try_cast` (a string
   `TRY_CAST(… AS TIMESTAMP)` → folded literal or `try_to_timestamp`). The rule lives in
-  [`spark_string_timestamp/`](spark_string_timestamp/map.md).
+  [`spark_string_timestamp/`](spark_string_timestamp/map.md), as is the string→`DATE` rule.
   `is_string_type` also accepts a dictionary of strings; `instant_ts.rs`'s cast-source check and
   `timestamp_ltz_ntz.rs`'s `try_to_timestamp` use it.
 - `tests/` — crate-root unit battery ([tests/map.md](tests/map.md)).

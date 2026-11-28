@@ -39,27 +39,49 @@ def _row_cells() -> dict[str, tuple[str, str, str, str]]:
             for ansi in ("false", "true"):
                 for form, spell in FORMS.items():
                     cells[f"{key}|{zone}|{ansi}|{form}|column"] = (
-                        kind, zone, ansi, f"SELECT CAST({spell.format(t='s')} AS STRING) FROM VALUES ({text}) AS v(s)"
+                        kind,
+                        zone,
+                        ansi,
+                        f"SELECT CAST({spell.format(t='s')} AS STRING) "
+                        f"FROM VALUES ({text}) AS v(s)",
                     )
-                    if key in ("d1_east", "d2_west", "d3_hhmm", "protected_plain") or form == "try_cast":
+                    if (
+                        key in ("d1_east", "d2_west", "d3_hhmm", "protected_plain")
+                        or form == "try_cast"
+                    ):
                         cells[f"{key}|{zone}|{ansi}|{form}|literal"] = (
-                            kind, zone, ansi, f"SELECT CAST({spell.format(t=text)} AS STRING)"
+                            kind,
+                            zone,
+                            ansi,
+                            f"SELECT CAST({spell.format(t=text)} AS STRING)",
                         )
     for ansi in ("false", "true"):
         cells[f"d6_offset_filter|{UTC}|{ansi}"] = (
-            "TARGET", UTC, ansi,
-            "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-01-01') AS v(d) WHERE d = " + EAST,
+            "TARGET",
+            UTC,
+            ansi,
+            "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-01-01') AS v(d) WHERE d = "
+            + EAST,
         )
         cells[f"d7_time_filter|{UTC}|{ansi}"] = (
-            "TARGET", UTC, ansi,
-            "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) WHERE d = '2024-06-15 10:00'",
+            "TARGET",
+            UTC,
+            ansi,
+            "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) "
+            "WHERE d = '2024-06-15 10:00'",
         )
         cells[f"protected_plain_filter|{UTC}|{ansi}"] = (
-            "PROTECTED", UTC, ansi,
-            "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) WHERE d = '2024-06-15'",
+            "PROTECTED",
+            UTC,
+            ansi,
+            "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) "
+            "WHERE d = '2024-06-15'",
         )
         cells[f"protected_date_part_east|{UTC}|{ansi}"] = (
-            "PROTECTED", UTC, ansi, f"SELECT CAST(date_part('year', {EAST}) AS STRING)"
+            "PROTECTED",
+            UTC,
+            ansi,
+            f"SELECT CAST(date_part('year', {EAST}) AS STRING)",
         )
     return cells
 
@@ -68,19 +90,40 @@ def _schema_cells() -> dict[str, tuple[str, str, str, str]]:
     cells = {}
     for ansi in ("false", "true"):
         cells[f"d8_column_cast|{UTC}|{ansi}"] = (
-            "PROTECTED", UTC, ansi, "SELECT CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v"
+            "PROTECTED",
+            UTC,
+            ansi,
+            "SELECT CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v",
         )
         cells[f"d8_column_year|{UTC}|{ansi}"] = (
-            "PROTECTED", UTC, ansi, "SELECT year(s) AS y FROM (SELECT '2024-06-15' AS s) AS v"
+            "PROTECTED",
+            UTC,
+            ansi,
+            "SELECT year(s) AS y FROM (SELECT '2024-06-15' AS s) AS v",
         )
     return cells
 
 
 def _store_cells() -> dict[str, tuple[str, str, str, str]]:
     return {
-        f"store_east|{LA}|false": ("TARGET", LA, "false", f"SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT {EAST} AS s) AS v"),
-        f"store_hhmm|{UTC}|true": ("TARGET", UTC, "true", "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-06-15 12:34' AS s) AS v"),
-        f"store_plain|{UTC}|false": ("PROTECTED", UTC, "false", "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v"),
+        f"store_east|{LA}|false": (
+            "TARGET",
+            LA,
+            "false",
+            f"SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT {EAST} AS s) AS v",
+        ),
+        f"store_hhmm|{UTC}|true": (
+            "TARGET",
+            UTC,
+            "true",
+            "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-06-15 12:34' AS s) AS v",
+        ),
+        f"store_plain|{UTC}|false": (
+            "PROTECTED",
+            UTC,
+            "false",
+            "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v",
+        ),
     }
 
 
@@ -104,11 +147,21 @@ def main() -> None:
     )
     spark.sparkContext.setLogLevel("ERROR")
     out: dict[str, dict[str, object]] = {}
-    for shape, cells in (("rows", _row_cells()), ("schema", _schema_cells()), ("store", _store_cells())):
+    for shape, cells in (
+        ("rows", _row_cells()),
+        ("schema", _schema_cells()),
+        ("store", _store_cells()),
+    ):
         for name, (kind, zone, ansi, sql) in cells.items():
             spark.conf.set("spark.sql.session.timeZone", zone)
             spark.conf.set("spark.sql.ansi.enabled", ansi)
-            cell: dict[str, object] = {"kind": kind, "zone": zone, "ansi": ansi, "shape": shape, "sql": sql}
+            cell: dict[str, object] = {
+                "kind": kind,
+                "zone": zone,
+                "ansi": ansi,
+                "shape": shape,
+                "sql": sql,
+            }
             try:
                 if shape == "rows":
                     cell["spark"] = [row[0] for row in spark.sql(sql).collect()]
@@ -120,13 +173,21 @@ def main() -> None:
                     spark.sql("DROP TABLE IF EXISTS sc.ns.t")
                     spark.sql("CREATE TABLE sc.ns.t (id INT, d DATE) USING iceberg")
                     spark.sql(f"INSERT INTO sc.ns.t {sql}")
-                    cell["spark"] = [row[0] for row in spark.sql("SELECT CAST(d AS STRING) FROM sc.ns.t").collect()]
+                    cell["spark"] = [
+                        row[0]
+                        for row in spark.sql("SELECT CAST(d AS STRING) FROM sc.ns.t").collect()
+                    ]
             except Exception as exc:
                 cell["spark"] = _tag(exc)
             out[name] = cell
     spark.stop()
-    oracle = {"oracle": "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]", "cells": out}
-    Path(sys.argv[1]).write_text(json.dumps(oracle, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    oracle = {
+        "oracle": "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]",
+        "cells": out,
+    }
+    Path(sys.argv[1]).write_text(
+        json.dumps(oracle, indent=1, sort_keys=True) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":

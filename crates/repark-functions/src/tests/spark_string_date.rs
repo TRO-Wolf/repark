@@ -46,7 +46,9 @@ async fn dates(ctx: &SessionContext, sql: &str) -> Vec<Option<i32>> {
     let batches = ctx.sql(sql).await.expect(sql).collect().await.expect(sql);
     let mut out = Vec::new();
     for batch in batches {
-        let column = batch.column(0).as_primitive::<arrow::datatypes::Date32Type>();
+        let column = batch
+            .column(0)
+            .as_primitive::<arrow::datatypes::Date32Type>();
         out.extend((0..column.len()).map(|row| column.is_valid(row).then(|| column.value(row))));
     }
     out
@@ -63,11 +65,7 @@ async fn ints(ctx: &SessionContext, sql: &str) -> Vec<Option<i32>> {
 async fn refusal(ctx: &SessionContext, sql: &str) -> String {
     match ctx.sql(sql).await {
         Err(error) => error.to_string(),
-        Ok(frame) => frame
-            .collect()
-            .await
-            .expect_err(sql)
-            .to_string(),
+        Ok(frame) => frame.collect().await.expect_err(sql).to_string(),
     }
 }
 
@@ -181,7 +179,10 @@ async fn invalid_text_is_null_without_ansi_and_cast_invalid_input_with_it() {
     ] {
         let message = refusal(&on, sql).await;
         assert!(message.contains("CAST_INVALID_INPUT"), "{sql}: {message}");
-        assert!(!message.contains("simplify_expressions"), "{sql}: {message}");
+        assert!(
+            !message.contains("simplify_expressions"),
+            "{sql}: {message}"
+        );
     }
     assert_eq!(
         dates(&on, "SELECT TRY_CAST(s AS DATE) FROM t").await,
@@ -244,6 +245,10 @@ async fn widening_contexts_keep_the_arrow_cast_without_ansi() {
         .await,
         vec![Some(JUN_15)]
     );
-    let message = refusal(&on, "SELECT greatest(DATE '2024-01-01', '2024-06-15 12:34')").await;
+    let message = refusal(
+        &on,
+        "SELECT greatest(DATE '2024-01-01', '2024-06-15 12:34')",
+    )
+    .await;
     assert!(!message.is_empty());
 }

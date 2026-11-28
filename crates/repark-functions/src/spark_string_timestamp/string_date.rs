@@ -35,7 +35,7 @@ fn string_date_udf(try_mode: bool) -> Arc<ScalarUDF> {
 }
 
 #[must_use]
-pub fn string_date_cast_rule() -> Arc<dyn AnalyzerRule + Send + Sync> {
+pub(crate) fn string_date_cast_rule() -> Arc<dyn AnalyzerRule + Send + Sync> {
     Arc::new(SparkStringDateCast)
 }
 
@@ -125,7 +125,7 @@ impl ScalarUDFImpl for SparkStringToDate {
 }
 
 #[derive(Debug, Default)]
-pub struct SparkStringDateCast;
+pub(crate) struct SparkStringDateCast;
 
 impl AnalyzerRule for SparkStringDateCast {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
