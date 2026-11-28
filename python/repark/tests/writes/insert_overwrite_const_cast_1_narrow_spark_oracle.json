@@ -115,7 +115,7 @@
    }
   },
   "attack/date_letters/sql_overwrite": {
-   "expect": "main",
+   "expect": "spark",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -163,7 +163,7 @@
    }
   },
   "attack/date_letters/v1_insert_into_overwrite": {
-   "expect": "main",
+   "expect": "spark",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -843,7 +843,16 @@
    }
   },
   "attack/seven_digit_year/sql_overwrite": {
-   "expect": "main",
+   "expect": "head",
+   "head": {
+    "cls": "DATETIME_OVERFLOW",
+    "ok": false,
+    "rows": [
+     [
+      "2024-01-02"
+     ]
+    ]
+   },
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -864,7 +873,21 @@
    }
   },
   "attack/seven_digit_year/sql_static_part": {
-   "expect": "main",
+   "expect": "head",
+   "head": {
+    "cls": "DATETIME_OVERFLOW",
+    "ok": false,
+    "rows": [
+     [
+      "2024-01-02",
+      "1"
+     ],
+     [
+      "2024-01-02",
+      "2"
+     ]
+    ]
+   },
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -895,7 +918,16 @@
    }
   },
   "attack/seven_digit_year/v1_insert_into_overwrite": {
-   "expect": "main",
+   "expect": "head",
+   "head": {
+    "cls": "DATETIME_OVERFLOW",
+    "ok": false,
+    "rows": [
+     [
+      "2024-01-02"
+     ]
+    ]
+   },
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -916,7 +948,7 @@
    }
   },
   "attack/seven_digit_year_empty/sql_overwrite": {
-   "expect": "main",
+   "expect": "spark",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -956,7 +988,7 @@
    }
   },
   "attack/seven_digit_year_empty/v1_insert_into_overwrite": {
-   "expect": "main",
+   "expect": "spark",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,

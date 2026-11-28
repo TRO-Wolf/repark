@@ -11,6 +11,7 @@ use datafusion::common::utils::take_function_args;
 use datafusion::common::{DFSchema, NullEquality, Result, ScalarValue, exec_err};
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
+use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
     ColumnarValue, Expr, ExprSchemable, LogicalPlan, ReturnFieldArgs, ScalarFunctionArgs,
     ScalarUDF, ScalarUDFImpl, Signature, Volatility,
@@ -104,6 +105,17 @@ impl ScalarUDFImpl for SparkStringToDate {
 
     fn return_field_from_args(&self, _args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
         Ok(Arc::new(Field::new(self.name(), DataType::Date32, true)))
+    }
+
+    fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
+        if !self.try_mode
+            && spark_ansi_enabled_from_options(info.config_options())
+            && let [Expr::Literal(value, _)] = args.as_slice()
+            && value.try_as_str().flatten().is_some()
+        {
+            cast_strings_to_date32(&value.to_array()?, StringCastFailure::Raise)?;
+        }
+        Ok(ExprSimplifyResult::Original(args))
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
