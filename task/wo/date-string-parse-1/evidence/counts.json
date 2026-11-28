@@ -1,0 +1,366 @@
+{
+ "cost": {
+  "cand3": {
+   "cast": {
+    "median_s": 0.016499196994118392,
+    "rows": [
+     "2029-12-28",
+     "2000-01-01"
+    ]
+   },
+   "year": {
+    "median_s": 0.02020646503660828,
+    "rows": [
+     "2014499900"
+    ]
+   }
+  },
+  "main": {
+   "cast": {
+    "median_s": 0.016587112098932266,
+    "rows": [
+     "2029-12-28",
+     "2000-01-01"
+    ]
+   },
+   "year": {
+    "median_s": 0.01830999494995922,
+    "rows": [
+     "2014499900"
+    ]
+   }
+  },
+  "ratio": {
+   "cast": 0.995,
+   "year": 1.104
+  }
+ },
+ "prior_corpora": {
+  "csvjson:res": {
+   "cells": "3806",
+   "differ_raw": "5"
+  },
+  "datepart:domain": {
+   "cells": "3901",
+   "differ_raw": "0"
+  },
+  "datepart:str": {
+   "cells": "487",
+   "differ_raw": "0"
+  },
+  "fable:ltz": {
+   "cells": "432",
+   "differ_raw": "23",
+   "moved_on": 21,
+   "same_class": 2
+  },
+  "ntzparse_corpora_grid_wv_scout_cancel_replay": {
+   "cells": 39093,
+   "differ": 2,
+   "differ_cause": "run date of a time-only text, and a path in an error message",
+   "order_only": 2
+  },
+  "ntzparse_extra_fexprn_d1_ntzwiden": {
+   "cells": 119229,
+   "differ": 0,
+   "note": "fexprn read-back compared leaf by leaf with paths normalised"
+  },
+  "ntzparse_step0_cmp_writes": {
+   "differ": 0
+  },
+  "ntzparse_step0_mixed_parquet": {
+   "moved_off": 0,
+   "moved_on": 40
+  },
+  "ntzparse_step0_select": {
+   "cells": 131508,
+   "changed_unlike": 90,
+   "moved_on": 5526,
+   "run_date_only": 190
+  },
+  "scout:date": {
+   "cells": "3564",
+   "differ_raw": "1428",
+   "moved_on": 1248,
+   "same_class": 180
+  },
+  "scout:extra": {
+   "cells": "36",
+   "differ_raw": "6",
+   "moved_on": 6
+  }
+ },
+ "scoreboard": {
+  "changed_unlike": 2,
+  "lanes": {
+   "card-writes": {
+    "moved_on": 2
+   },
+   "dates": {
+    "changed_unlike": 2,
+    "moved_on": 152
+   },
+   "rewrites-prior": {
+    "moved_on": 6
+   }
+  },
+  "moved_off": 0,
+  "moved_on": 160,
+  "shared_cells": 16645
+ },
+ "step0": {
+  "by_class_and_outcome": {
+   "PROTECTED/kept": 89830,
+   "TARGET/changed_unlike": 54,
+   "TARGET/moved_on": 37467,
+   "TARGET/unchanged": 26313
+  },
+  "cells": 153664,
+  "families": {
+   "enc:dict": {
+    "kept": 32,
+    "moved_on": 93,
+    "unchanged": 25
+   },
+   "enc:large": {
+    "kept": 44,
+    "moved_on": 106
+   },
+   "enc:utf8": {
+    "kept": 44,
+    "moved_on": 106
+   },
+   "enc:view": {
+    "kept": 44,
+    "moved_on": 106
+   },
+   "grid:add_months": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:between": {
+    "kept": 2928,
+    "moved_on": 1356,
+    "unchanged": 1056
+   },
+   "grid:case": {
+    "kept": 1860,
+    "moved_on": 636,
+    "unchanged": 2844
+   },
+   "grid:cast": {
+    "kept": 2784,
+    "moved_on": 1500,
+    "unchanged": 1056
+   },
+   "grid:coalesce": {
+    "kept": 600,
+    "unchanged": 4740
+   },
+   "grid:colon": {
+    "kept": 2784,
+    "moved_on": 1500,
+    "unchanged": 1056
+   },
+   "grid:date_fn": {
+    "kept": 4044,
+    "moved_on": 1224,
+    "unchanged": 72
+   },
+   "grid:datediff": {
+    "kept": 2784,
+    "moved_on": 1500,
+    "unchanged": 1056
+   },
+   "grid:day": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:dayofmonth": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:dayofweek": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:dayofyear": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:eq": {
+    "kept": 2880,
+    "moved_on": 1404,
+    "unchanged": 1056
+   },
+   "grid:in": {
+    "kept": 2538,
+    "moved_on": 588,
+    "unchanged": 2214
+   },
+   "grid:month": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:next_day": {
+    "kept": 600,
+    "unchanged": 4740
+   },
+   "grid:py_cast": {
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 36
+   },
+   "grid:py_dayofweek": {
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 36
+   },
+   "grid:py_eq": {
+    "kept": 900,
+    "moved_on": 840,
+    "unchanged": 36
+   },
+   "grid:py_expr": {
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 36
+   },
+   "grid:py_isin": {
+    "kept": 816,
+    "moved_on": 282,
+    "unchanged": 678
+   },
+   "grid:py_lit_cast": {
+    "kept": 852,
+    "moved_on": 588,
+    "unchanged": 336
+   },
+   "grid:py_selectexpr": {
+    "kept": 924,
+    "moved_on": 816,
+    "unchanged": 36
+   },
+   "grid:py_to_date": {
+    "changed_unlike": 18,
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 18
+   },
+   "grid:py_when": {
+    "kept": 660,
+    "moved_on": 306,
+    "unchanged": 810
+   },
+   "grid:py_year": {
+    "kept": 924,
+    "moved_on": 816,
+    "unchanged": 36
+   },
+   "grid:quarter": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:to_date": {
+    "changed_unlike": 36,
+    "kept": 3492,
+    "moved_on": 1776,
+    "unchanged": 36
+   },
+   "grid:trunc": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:try_cast": {
+    "kept": 4044,
+    "moved_on": 1224,
+    "unchanged": 72
+   },
+   "grid:try_to_date": {
+    "kept": 4716,
+    "moved_on": 552,
+    "unchanged": 72
+   },
+   "grid:unix_date": {
+    "kept": 5340
+   },
+   "grid:weekday": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:weekofyear": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:year": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "pred:ice.p.fi": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "pred:ice.p.pi": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "pred:pf": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "pred:pp": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "write:ctas": {
+    "kept": 94,
+    "moved_on": 166,
+    "unchanged": 20
+   },
+   "write:ins_col": {
+    "kept": 94,
+    "moved_on": 186
+   },
+   "write:ins_lit": {
+    "kept": 94,
+    "moved_on": 166,
+    "unchanged": 20
+   },
+   "write:ins_raw": {
+    "kept": 56
+   },
+   "write:pq_col": {
+    "kept": 94,
+    "moved_on": 186
+   },
+   "write:pq_lit": {
+    "kept": 94,
+    "moved_on": 166,
+    "unchanged": 20
+   },
+   "write:raw": {
+    "unchanged": 4
+   },
+   "write:writeto": {
+    "kept": 94,
+    "moved_on": 186
+   }
+  }
+ },
+ "unit": "DATE-STRING-PARSE-1"
+}
