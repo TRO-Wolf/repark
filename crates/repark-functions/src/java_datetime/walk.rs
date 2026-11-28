@@ -46,17 +46,39 @@ pub(super) fn link(mut tokens: Vec<JavaToken>, pattern: &str) -> ParsedPattern {
     for (start, after) in spans {
         tokens[start] = JavaToken::Open(after);
     }
-    let exact = tokens
+    if tokens
         .iter()
         .any(|token| matches!(token, JavaToken::Unsupported))
-        || crosses_digit_run(&tokens);
-    if exact {
-        tokens = tokens.into_iter().map(literal_marker).collect();
+        || crosses_digit_run(&tokens)
+    {
+        return exact_pattern(tokens);
     }
+    starve_fractions(&mut tokens);
     ParsedPattern {
         tokens,
-        exact,
+        exact: false,
         refusal: None,
+    }
+}
+
+pub(super) fn exact_pattern(tokens: Vec<JavaToken>) -> ParsedPattern {
+    ParsedPattern {
+        tokens: tokens.into_iter().map(literal_marker).collect(),
+        exact: true,
+        refusal: None,
+    }
+}
+
+fn starve_fractions(tokens: &mut [JavaToken]) {
+    let mut greedy = false;
+    for token in tokens {
+        match token {
+            JavaToken::Open(_) | JavaToken::Close => {}
+            JavaToken::Fraction { width } if greedy && *width > 1 => *token = JavaToken::Unsupported,
+            JavaToken::MonthName { .. } => greedy = false,
+            _ if field_bit(token) == 0 => greedy = false,
+            _ => greedy |= unbounded(token),
+        }
     }
 }
 
@@ -284,7 +306,9 @@ pub(crate) fn try_dates_with_format(
 
 #[cfg(test)]
 mod tests {
-    use super::super::{compile_java_pattern, parse_wall_or_null, parse_wall_text};
+    use super::super::{
+        compile_exact_java_pattern, compile_java_pattern, parse_wall_or_null, parse_wall_text,
+    };
     use super::*;
 
     fn wall(text: &str, format: &str) -> Result<String, WallFailure> {
@@ -417,6 +441,64 @@ mod tests {
         assert_eq!(
             wall("20240229 010203", "yyyyMMdd[ HHmmss]").unwrap(),
             "2024-02-29 01:02:03"
+        );
+    }
+
+    #[test]
+    fn a_fraction_run_after_a_greedy_digit_chain_never_parses() {
+        let chain = "yyyyMMddHHmmssSSS";
+        assert_eq!(index("20240310023045", chain), 14);
+        assert_eq!(index("202403100230451", chain), 14);
+        assert_eq!(index("2024031002304512", chain), 14);
+        assert_eq!(index("20240310023045123", chain), 14);
+        assert_eq!(index("2024031002304512", "yyyyMMddHHmmssSS"), 14);
+        assert_eq!(index("2024031012", "yyyyMMddSSS"), 8);
+        assert_eq!(index("2024-03-10 2304512", "yyyy-MM-dd HmmssSS"), 17);
+        assert_eq!(
+            wall("240310023045123", "yyMMddHHmmssSSS").unwrap(),
+            "2024-03-10 02:30:45.123"
+        );
+        assert_eq!(wall("02304512", "HHmmssSSS").unwrap(), "1970-01-01 02:30:45.120");
+        assert_eq!(
+            wall("2024-03-10 0230451", "yyyy-MM-dd HHmmssSSS").unwrap(),
+            "2024-03-10 02:30:45.100"
+        );
+        assert_eq!(
+            wall("202403100230451", "yyyyMMddHHmmssS").unwrap(),
+            "2024-03-10 02:30:45.100"
+        );
+    }
+
+    #[test]
+    fn the_exact_pattern_keeps_the_fixed_width_parse() {
+        let exact = |text: &str, format: &str| {
+            let pattern = compile_exact_java_pattern(format).expect("fixture pattern compiles");
+            parse_wall_text(text, &pattern)
+                .ok()
+                .and_then(|wall| wall.to_naive())
+                .map(|naive| naive.to_string())
+        };
+        assert_eq!(
+            exact("20240310023045123", "yyyyMMddHHmmssSSS").as_deref(),
+            Some("2024-03-10 02:30:45.123")
+        );
+        assert_eq!(exact("2024-01-01 03:04:05.9", "yyyy-MM-dd HH:mm:ss.SSSSSS"), None);
+        assert_eq!(exact("2024-02-29", "yyyy-MM-dd[ HH:mm:ss]"), None);
+        assert_eq!(
+            exact("2024-02-29]", "yyyy-MM-dd]").as_deref(),
+            Some("2024-02-29 00:00:00")
+        );
+    }
+
+    #[test]
+    fn an_unterminated_quote_names_sparks_suggestion_class() {
+        let error = compile_java_pattern("yyyy'MM").expect_err("an unterminated quote refuses");
+        assert!(
+            error.to_string().contains(
+                "[INVALID_DATETIME_PATTERN.WITH_SUGGESTION] Unrecognized datetime pattern: \
+                 'yyyy\\'MM'. You can form a valid datetime pattern"
+            ),
+            "{error}"
         );
     }
 

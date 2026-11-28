@@ -76,7 +76,9 @@ record per row; the `fold` analyzer rule validates the options literal and folds
   `timestampFormat` compile once per invoke through the shared Java pattern
   machinery (`CsvStampParsers`), never fall back to `dateFormat` for a
   `TIMESTAMP` field, and fall back to the legacy parser only when the pattern
-  itself does not compile.
+  itself does not compile. **DATETIME-PATTERN-PARSE-1 delta 1:** `stamp_parsers` compiles
+  through `java_datetime::compile_exact_java_pattern`, so the options keep main's fixed-width
+  parse with literal brackets in every session.
   pins: fnp-gen-1/L-002, L-003, L-004, PERF-001, PERF-002, PERF-006
 - `from_csv.rs` / `schema_of_csv.rs` — **Remediation (run 18a):** `DECIMAL`
   tokens run through `from_json`'s `decimal_units` scaler (HALF_UP, scientific

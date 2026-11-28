@@ -106,6 +106,14 @@ pub(crate) fn cannot_parse_text(value: &str, failure: &WallFailure, try_name: &s
 }
 
 pub(crate) fn compile_java_pattern(pattern: &str) -> Result<ParsedPattern> {
+    Ok(walk::link(java_tokens(pattern)?, pattern))
+}
+
+pub(crate) fn compile_exact_java_pattern(pattern: &str) -> Result<ParsedPattern> {
+    Ok(walk::exact_pattern(java_tokens(pattern)?))
+}
+
+fn java_tokens(pattern: &str) -> Result<Vec<JavaToken>> {
     refuse_week_year(pattern)?;
     refuse_illegal_pattern(pattern)?;
     let chars: Vec<char> = pattern.chars().collect();
@@ -149,11 +157,14 @@ pub(crate) fn compile_java_pattern(pattern: &str) -> Result<ParsedPattern> {
     }
     if in_quote {
         return Err(DataFusionError::Execution(format!(
-            "[INVALID_DATETIME_PATTERN] Unterminated quoted literal in datetime pattern: \
-             {pattern}. SQLSTATE: 22007"
+            "[INVALID_DATETIME_PATTERN.WITH_SUGGESTION] Unrecognized datetime pattern: '{}'. \
+             You can form a valid datetime pattern with the guide from \
+             'https://spark.apache.org/docs/latest/sql-ref-datetime-pattern.html'. \
+             SQLSTATE: 22007",
+            pattern.replace('\\', "\\\\").replace('\'', "\\'")
         )));
     }
-    Ok(walk::link(tokens, pattern))
+    Ok(tokens)
 }
 
 pub(crate) fn plan_format_column(formats: &StringArray) -> Result<FormatPlan> {
