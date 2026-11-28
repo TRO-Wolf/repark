@@ -11,6 +11,7 @@ use datafusion::common::utils::take_function_args;
 use datafusion::common::{DFSchema, NullEquality, Result, ScalarValue, exec_err};
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
+use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
     ColumnarValue, Expr, ExprSchemable, LogicalPlan, ReturnFieldArgs, ScalarFunctionArgs,
     ScalarUDF, ScalarUDFImpl, Signature, Volatility,
@@ -23,14 +24,17 @@ use crate::datetime::spark_date_part::cast_strings_to_date32;
 use crate::decimal_cast::DECIMAL_CAST_NULLABLE_NAME;
 use crate::spark_string_timestamp::{StringCastFailure, is_string_type};
 
-static CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false));
+static CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false, false));
 
-static TRY_CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(true));
+static FOLD_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false, true));
 
-fn string_date_udf(try_mode: bool) -> Arc<ScalarUDF> {
+static TRY_CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(true, false));
+
+fn string_date_udf(try_mode: bool, fold_refuse: bool) -> Arc<ScalarUDF> {
     Arc::new(ScalarUDF::from(SparkStringToDate {
         signature: Signature::any(1, Volatility::Immutable),
         try_mode,
+        fold_refuse,
     }))
 }
 
@@ -83,14 +87,15 @@ fn failure_mode(try_mode: bool, options: &ConfigOptions) -> StringCastFailure {
 struct SparkStringToDate {
     signature: Signature,
     try_mode: bool,
+    fold_refuse: bool,
 }
 
 impl ScalarUDFImpl for SparkStringToDate {
     fn name(&self) -> &'static str {
-        if self.try_mode {
-            "__repark_try_string_to_date__"
-        } else {
-            "__repark_string_to_date__"
+        match (self.try_mode, self.fold_refuse) {
+            (true, _) => "__repark_try_string_to_date__",
+            (false, true) => "__repark_string_to_date_folded__",
+            (false, false) => "__repark_string_to_date__",
         }
     }
 
@@ -104,6 +109,17 @@ impl ScalarUDFImpl for SparkStringToDate {
 
     fn return_field_from_args(&self, _args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
         Ok(Arc::new(Field::new(self.name(), DataType::Date32, true)))
+    }
+
+    fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
+        if self.fold_refuse
+            && spark_ansi_enabled_from_options(info.config_options())
+            && let [Expr::Literal(value, _)] = args.as_slice()
+            && value.try_as_str().flatten().is_some()
+        {
+            cast_strings_to_date32(&value.to_array()?, StringCastFailure::Raise)?;
+        }
+        Ok(ExprSimplifyResult::Original(args))
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -313,10 +329,9 @@ fn string_date_replacement(
         && let Some(text) = constant
         && spark_string_to_date(text.as_bytes()).is_none()
     {
-        cast_strings_to_date32(
-            &ScalarValue::from(text).to_array()?,
-            StringCastFailure::Raise,
-        )?;
+        let literal = Expr::Literal(ScalarValue::from(text), None);
+        let call = ScalarFunction::new_udf(Arc::clone(&FOLD_UDF), vec![literal]);
+        return Ok(Some(Expr::ScalarFunction(call)));
     }
     Ok(Some(string_date_call(input.clone(), false)))
 }

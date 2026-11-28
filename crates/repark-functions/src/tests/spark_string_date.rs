@@ -179,10 +179,6 @@ async fn invalid_text_is_null_without_ansi_and_cast_invalid_input_with_it() {
     ] {
         let message = refusal(&on, sql).await;
         assert!(message.contains("CAST_INVALID_INPUT"), "{sql}: {message}");
-        assert!(
-            !message.contains("simplify_expressions"),
-            "{sql}: {message}"
-        );
     }
     assert_eq!(
         dates(&on, "SELECT TRY_CAST(s AS DATE) FROM t").await,
@@ -258,6 +254,13 @@ async fn an_invalid_constant_refuses_with_ansi_even_without_rows() {
     let on = spark_context(true);
     let empty = "SELECT CAST(s AS DATE) FROM (SELECT 'x' AS s) AS src WHERE 1 = 0";
     let message = refusal(&on, empty).await;
+    let schema_only = "SELECT CAST('bad' AS DATE) AS d";
+    let plan = on
+        .state()
+        .create_logical_plan(schema_only)
+        .await
+        .expect(schema_only);
+    analyze_eagerly(&on.state(), plan).expect(schema_only);
     assert!(message.contains("CAST_INVALID_INPUT"), "{message}");
     let dead = "SELECT CASE WHEN id < 0 THEN CAST('zzz' AS DATE) ELSE DATE '2024-01-01' END \
                 FROM (VALUES (1)) AS v(id)";

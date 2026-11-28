@@ -14,8 +14,9 @@ of the rule. Closes when the Spark grammar changes (a Spark bump re-records the 
   `../csv/field.rs::spark_string_to_date`: a Spark-valid literal (bare or in
   `__repark_decimal_cast_nullable__`) folds to `Date32` at analysis so filters prune; else
   `__repark_string_to_date__` (NULL, `CAST_INVALID_INPUT` with ANSI) or `__repark_try_string_to_date__`,
-  both nullable. With ANSI an invalid literal, or a column a one-input chain binds to one, refuses
-  `CAST_INVALID_INPUT` at analysis, as Spark's constant folding does even over no rows; inside
+  both nullable. With ANSI an invalid literal, or a column a one-input chain binds to one, becomes
+  `__repark_string_to_date_folded__(<literal>)`, which refuses `CAST_INVALID_INPUT` at `simplify` (analysis and
+  the schema stand), as Spark's constant folding does even over no rows; inside
   `CASE`, `IF`, `COALESCE`, `NVL`, `NVL2`, `IFNULL` it raises only when evaluated. Kept on the Arrow cast: an invalid literal without ANSI (`DATE 'x'` is the same plan and
   Spark refuses it), `greatest`/`least` arguments, and without ANSI `CASE` arms, `IN` lists, `UNION`
   branches and `INTERSECT`/`EXCEPT` keys (Spark widens to `STRING`). A day chrono cannot hold refuses
