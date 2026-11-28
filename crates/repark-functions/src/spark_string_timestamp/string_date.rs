@@ -273,7 +273,7 @@ fn rewrite_plan(
                 return Ok(Transformed::no(node));
             }
             Ok(
-                match string_date_replacement(&node, &schema, ansi, &bound, deferred)? {
+                match string_date_replacement(&node, &schema, ansi, &bound, deferred) {
                     Some(replacement) => Transformed::yes(replacement),
                     None => Transformed::no(node),
                 },
@@ -290,28 +290,28 @@ fn string_date_replacement(
     ansi: bool,
     bound: &HashMap<String, String>,
     deferred: &HashSet<Expr>,
-) -> Result<Option<Expr>> {
+) -> Option<Expr> {
     let (input, try_mode) = match expr {
         Expr::Cast(cast) => (cast.expr.as_ref(), false),
         Expr::TryCast(cast) => (cast.expr.as_ref(), true),
-        _ => return Ok(None),
+        _ => return None,
     };
     if !is_date_cast(expr)
         || !input
             .get_type(schema)
             .is_ok_and(|kind| is_string_type(&kind))
     {
-        return Ok(None);
+        return None;
     }
     if try_mode {
-        return Ok(Some(string_date_call(input.clone(), true)));
+        return Some(string_date_call(input.clone(), true));
     }
     if let Some((text, wrapper)) = literal_text(input) {
         if let Some(day) = spark_string_to_date(text.as_bytes()).filter(|day| in_range(*day)) {
-            return Ok(Some(rewrap(wrapper, ScalarValue::Date32(Some(day)))));
+            return Some(rewrap(wrapper, ScalarValue::Date32(Some(day))));
         }
         if !ansi {
-            return Ok(None);
+            return None;
         }
     }
     let peeled = match input {
@@ -331,9 +331,9 @@ fn string_date_replacement(
     {
         let literal = Expr::Literal(ScalarValue::from(text), None);
         let call = ScalarFunction::new_udf(Arc::clone(&FOLD_UDF), vec![literal]);
-        return Ok(Some(Expr::ScalarFunction(call)));
+        return Some(Expr::ScalarFunction(call));
     }
-    Ok(Some(string_date_call(input.clone(), false)))
+    Some(string_date_call(input.clone(), false))
 }
 
 fn string_date_call(input: Expr, try_mode: bool) -> Expr {
