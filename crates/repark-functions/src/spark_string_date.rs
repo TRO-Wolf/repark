@@ -19,6 +19,7 @@ use datafusion::optimizer::AnalyzerRule;
 use crate::ansi::spark_ansi_enabled_from_options;
 use crate::csv::field::spark_string_to_date;
 use crate::datetime::spark_date_part::cast_strings_to_date32;
+use crate::decimal_cast::DECIMAL_CAST_NULLABLE_NAME;
 use crate::spark_string_timestamp::{StringCastFailure, is_string_type};
 
 static CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false));
@@ -205,12 +206,9 @@ fn string_date_replacement(expr: &Expr, schema: &DFSchema, ansi: bool) -> Option
     {
         return None;
     }
-    if !try_mode
-        && let Expr::Literal(value, _) = input
-        && let Some(Some(text)) = value.try_as_str()
-    {
+    if !try_mode && let Some((text, wrapper)) = literal_text(input) {
         return match spark_string_to_date(text.as_bytes()) {
-            Some(days) => Some(Expr::Literal(ScalarValue::Date32(Some(days)), None)),
+            Some(days) => Some(rewrap(wrapper, ScalarValue::Date32(Some(days)))),
             None if ansi => Some(string_date_call(input.clone(), false)),
             None => None,
         };
@@ -221,4 +219,31 @@ fn string_date_replacement(expr: &Expr, schema: &DFSchema, ansi: bool) -> Option
 fn string_date_call(input: Expr, try_mode: bool) -> Expr {
     let udf = if try_mode { &TRY_CAST_UDF } else { &CAST_UDF };
     Expr::ScalarFunction(ScalarFunction::new_udf(Arc::clone(udf), vec![input]))
+}
+
+fn literal_text(input: &Expr) -> Option<(&str, Option<&ScalarFunction>)> {
+    match input {
+        Expr::Literal(value, _) => value.try_as_str().flatten().map(|text| (text, None)),
+        Expr::ScalarFunction(function) if function.name() == DECIMAL_CAST_NULLABLE_NAME => {
+            match function.args.as_slice() {
+                [Expr::Literal(value, _)] => value
+                    .try_as_str()
+                    .flatten()
+                    .map(|text| (text, Some(function))),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
+fn rewrap(wrapper: Option<&ScalarFunction>, value: ScalarValue) -> Expr {
+    let literal = Expr::Literal(value, None);
+    match wrapper {
+        Some(function) => Expr::ScalarFunction(ScalarFunction::new_udf(
+            Arc::clone(&function.func),
+            vec![literal],
+        )),
+        None => literal,
+    }
 }

@@ -1065,7 +1065,8 @@ scalars live under [`try_invert/`](try_invert/map.md).
   `CAST`/`TRY_CAST` from a string (or a dictionary of strings) to `Date32` into the
   `csv/field.rs::spark_string_to_date` kernel: trimmed, `[+-]yyyy[y…]-[m]m-[d]d`, a `' '` or `'T'`
   ends the date, the offset never moves it. A Spark-valid literal folds to a `Date32` literal at
-  analysis, so `WHERE d = '…'` still prunes. Otherwise the call is
+  analysis, so `WHERE d = '…'` still prunes; a literal that `spark_nullability.rs` wrapped in
+  `__repark_decimal_cast_nullable__` folds inside the same wrapper. Otherwise the call is
   `__repark_string_to_date__` (NULL, or `CAST_INVALID_INPUT` under ANSI) or
   `__repark_try_string_to_date__` (NULL), both nullable. An invalid literal under ANSI off keeps
   the Arrow cast: `CAST('x' AS DATE)` and the typed literal `DATE 'x'` are the same plan, and Spark

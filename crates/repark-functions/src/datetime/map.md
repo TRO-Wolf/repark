@@ -36,6 +36,8 @@ past its ratcheted size.
   as well as in `registration::analyzer_rules` after `ltz_timestamp_cast_rule` so SQL and literal
   `F.expr("extract(... FROM <string>)")` never hit stock `date_part`'s implicit `Timestamp(ns)` cast
   before rewrite).
+  `cast_strings_to_date32` (strings over `csv/field.rs::spark_string_to_date`, NULL or
+  `CAST_INVALID_INPUT`) is `pub(crate)` so `../spark_string_date.rs` reuses it unchanged.
   `SparkDatePart` accepts `Timestamp`, `Date`, `String`, and `Interval` sources (plus `Null` and
   `Dictionary` over them) and installs no `preimage` override so `WHERE date_part('year', ts) = …`
   never prunes in UTC. For temporal, `String`, and `Null` inputs it accepts only the exact 38
