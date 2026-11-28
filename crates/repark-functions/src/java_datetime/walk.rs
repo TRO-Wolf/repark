@@ -74,7 +74,9 @@ fn starve_fractions(tokens: &mut [JavaToken]) {
     for token in tokens {
         match token {
             JavaToken::Open(_) | JavaToken::Close => {}
-            JavaToken::Fraction { width } if greedy && *width > 1 => *token = JavaToken::Unsupported,
+            JavaToken::Fraction { width } if greedy && *width > 1 => {
+                *token = JavaToken::Unsupported
+            }
             JavaToken::MonthName { .. } => greedy = false,
             _ if field_bit(token) == 0 => greedy = false,
             _ => greedy |= unbounded(token),
@@ -458,7 +460,10 @@ mod tests {
             wall("240310023045123", "yyMMddHHmmssSSS").unwrap(),
             "2024-03-10 02:30:45.123"
         );
-        assert_eq!(wall("02304512", "HHmmssSSS").unwrap(), "1970-01-01 02:30:45.120");
+        assert_eq!(
+            wall("02304512", "HHmmssSSS").unwrap(),
+            "1970-01-01 02:30:45.120"
+        );
         assert_eq!(
             wall("2024-03-10 0230451", "yyyy-MM-dd HHmmssSSS").unwrap(),
             "2024-03-10 02:30:45.100"
@@ -482,7 +487,10 @@ mod tests {
             exact("20240310023045123", "yyyyMMddHHmmssSSS").as_deref(),
             Some("2024-03-10 02:30:45.123")
         );
-        assert_eq!(exact("2024-01-01 03:04:05.9", "yyyy-MM-dd HH:mm:ss.SSSSSS"), None);
+        assert_eq!(
+            exact("2024-01-01 03:04:05.9", "yyyy-MM-dd HH:mm:ss.SSSSSS"),
+            None
+        );
         assert_eq!(exact("2024-02-29", "yyyy-MM-dd[ HH:mm:ss]"), None);
         assert_eq!(
             exact("2024-02-29]", "yyyy-MM-dd]").as_deref(),

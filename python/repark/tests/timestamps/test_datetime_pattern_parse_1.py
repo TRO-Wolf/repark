@@ -36,7 +36,9 @@ def _answer(
 ) -> Any:
     fn = cell["fn"]
     if cell["op"] == "select":
-        literal = cell.get("expr", "{fn}({s}, {f})").format(fn=fn, s=_quote(text), f=_quote(pattern))
+        literal = cell.get("expr", "{fn}({s}, {f})").format(
+            fn=fn, s=_quote(text), f=_quote(pattern)
+        )
         row = session.sql(f"SELECT typeof({literal}), CAST({literal} AS STRING)").collect()[0]
         return [row[0], None if row[1] is None else str(row[1])]
     if cell["op"] == "store_ntz":
