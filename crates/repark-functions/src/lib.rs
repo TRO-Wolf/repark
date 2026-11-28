@@ -71,6 +71,7 @@ pub mod spark_session_window;
 pub mod spark_split;
 pub mod spark_split_part;
 pub mod spark_startswith;
+pub mod spark_string_date;
 mod spark_string_timestamp;
 pub mod spark_time_window;
 pub mod spark_type_planner;

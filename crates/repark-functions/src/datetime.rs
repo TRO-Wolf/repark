@@ -391,7 +391,7 @@ fn invoke_local_micros(
 /// Read date-like args as `Date32` on the calendar Spark uses.
 pub(crate) fn invoke_local_dates(array: &ArrayRef, options: &ConfigOptions) -> Result<ArrayRef> {
     if !is_instant(array.data_type()) {
-        return Ok(cast(array.as_ref(), &DataType::Date32)?);
+        return crate::spark_string_date::local_dates(array, options);
     }
     let zone = extraction_time_zone(options)?;
     let micros = cast(array.as_ref(), &DataType::Timestamp(TIMESTAMP_UNIT, None))?;
