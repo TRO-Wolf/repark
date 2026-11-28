@@ -1,13 +1,14 @@
 use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
-use arrow::array::ArrayRef;
+use arrow::array::{ArrayRef, AsArray, Date32Array};
 use arrow::compute::cast;
-use arrow::datatypes::{DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, Date32Type, Field, FieldRef};
+use arrow::temporal_conversions::date32_to_datetime;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::utils::take_function_args;
-use datafusion::common::{DFSchema, NullEquality, Result, ScalarValue};
+use datafusion::common::{DFSchema, NullEquality, Result, ScalarValue, exec_err};
 use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::{
@@ -42,7 +43,32 @@ pub(crate) fn local_dates(array: &ArrayRef, options: &ConfigOptions) -> Result<A
     if !is_string_type(array.data_type()) {
         return Ok(cast(array.as_ref(), &DataType::Date32)?);
     }
-    cast_strings_to_date32(array, failure_mode(false, options))
+    let failure = failure_mode(false, options);
+    representable(
+        cast_strings_to_date32(array, failure)?,
+        failure == StringCastFailure::Raise,
+    )
+}
+
+fn representable(dates: ArrayRef, refuse: bool) -> Result<ArrayRef> {
+    let days = dates.as_primitive::<Date32Type>();
+    if days.iter().flatten().all(in_range) {
+        return Ok(dates);
+    }
+    if refuse {
+        return exec_err!(
+            "[DATETIME_OVERFLOW] Datetime operation overflow: the DATE is outside the supported range."
+        );
+    }
+    let kept: Date32Array = days
+        .iter()
+        .map(|day| day.filter(|value| in_range(*value)))
+        .collect();
+    Ok(Arc::new(kept))
+}
+
+fn in_range(day: i32) -> bool {
+    date32_to_datetime(day).is_some()
 }
 
 fn failure_mode(try_mode: bool, options: &ConfigOptions) -> StringCastFailure {
@@ -84,7 +110,10 @@ impl ScalarUDFImpl for SparkStringToDate {
         let failure = failure_mode(self.try_mode, args.config_options.as_ref());
         let [value] = take_function_args(self.name(), args.args)?;
         let scalar = matches!(value, ColumnarValue::Scalar(_));
-        let dates = cast_strings_to_date32(&value.into_array(1)?, failure)?;
+        let dates = representable(
+            cast_strings_to_date32(&value.into_array(1)?, failure)?,
+            !self.try_mode,
+        )?;
         if scalar {
             return Ok(ColumnarValue::Scalar(ScalarValue::try_from_array(
                 dates.as_ref(),
@@ -207,7 +236,7 @@ fn string_date_replacement(expr: &Expr, schema: &DFSchema, ansi: bool) -> Option
         return None;
     }
     if !try_mode && let Some((text, wrapper)) = literal_text(input) {
-        return match spark_string_to_date(text.as_bytes()) {
+        return match spark_string_to_date(text.as_bytes()).filter(|day| in_range(*day)) {
             Some(days) => Some(rewrap(wrapper, ScalarValue::Date32(Some(days)))),
             None if ansi => Some(string_date_call(input.clone(), false)),
             None => None,

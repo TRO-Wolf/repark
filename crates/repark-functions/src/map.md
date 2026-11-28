@@ -1068,7 +1068,9 @@ scalars live under [`try_invert/`](try_invert/map.md).
   analysis, so `WHERE d = '…'` still prunes; a literal that `spark_nullability.rs` wrapped in
   `__repark_decimal_cast_nullable__` folds inside the same wrapper. Otherwise the call is
   `__repark_string_to_date__` (NULL, or `CAST_INVALID_INPUT` under ANSI) or
-  `__repark_try_string_to_date__` (NULL), both nullable. An invalid literal under ANSI off keeps
+  `__repark_try_string_to_date__` (NULL), both nullable. A day the kernel reads but chrono cannot
+  hold (a 7-digit year) refuses with `DATETIME_OVERFLOW` from `CAST` and is NULL from `TRY_CAST`,
+  so no function downstream turns it into a NULL where main refused. An invalid literal under ANSI off keeps
   the Arrow cast: `CAST('x' AS DATE)` and the typed literal `DATE 'x'` are the same plan, and Spark
   refuses the typed literal. Casts are kept where Spark does not cast a string to `DATE`:
   `greatest`/`least` arguments, and with ANSI off the `CASE` result arms, `IN` lists, `UNION`
