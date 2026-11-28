@@ -36,58 +36,70 @@
   }
  },
  "prior_corpora": {
-  "csvjson:res": {
-   "cells": "3806",
-   "differ_raw": "5"
-  },
-  "datepart:domain": {
-   "cells": "3901",
-   "differ_raw": "0"
-  },
-  "datepart:str": {
-   "cells": "487",
-   "differ_raw": "0"
-  },
-  "fable:ltz": {
-   "cells": "432",
-   "differ_raw": "23",
-   "moved_on": 21,
-   "same_class": 2
-  },
-  "ntzparse_corpora_grid_wv_scout_cancel_replay": {
-   "cells": 39093,
-   "differ": 2,
-   "differ_cause": "run date of a time-only text, and a path in an error message",
-   "order_only": 2
-  },
-  "ntzparse_extra_fexprn_d1_ntzwiden": {
-   "cells": 119229,
-   "differ": 0,
-   "note": "fexprn read-back compared leaf by leaf with paths normalised"
-  },
-  "ntzparse_step0_cmp_writes": {
-   "differ": 0
-  },
-  "ntzparse_step0_mixed_parquet": {
-   "moved_off": 0,
-   "moved_on": 40
-  },
-  "ntzparse_step0_select": {
-   "cells": 131508,
-   "changed_unlike": 90,
-   "moved_on": 5526,
-   "run_date_only": 190
-  },
-  "scout:date": {
-   "cells": "3564",
-   "differ_raw": "1428",
+  "date": {
+   "cells": 3564,
+   "differ_raw": 1428,
    "moved_on": 1248,
    "same_class": 180
   },
-  "scout:extra": {
-   "cells": "36",
-   "differ_raw": "6",
+  "domain": {
+   "cells": 3901,
+   "differ_raw": 0
+  },
+  "extra": {
+   "cells": 36,
+   "differ_raw": 6,
    "moved_on": 6
+  },
+  "ltz": {
+   "cells": 432,
+   "differ_raw": 23,
+   "moved_on": 21,
+   "same_class": 2
+  },
+  "ntz": {},
+  "ntzstep0": {},
+  "overwrite_corpora_1431_1440": {
+   "atk": {
+    "cells": 3660,
+    "changed_unlike": 590,
+    "moved_on": 8
+   },
+   "attack_round2": {
+    "cells": 244,
+    "moved_on": 4,
+    "no_spark": 1
+   },
+   "attack_suite": {
+    "cells": 9078,
+    "moved_on": 162,
+    "no_spark": 44
+   },
+   "c2": {
+    "cells": 348
+   },
+   "d1_attack": {
+    "cells": 2100,
+    "changed_unlike": 12,
+    "moved_on": 60
+   },
+   "d1_attack_r2": {
+    "cells": 255,
+    "changed_unlike": 3,
+    "moved_on": 15
+   },
+   "d1_extra_doors": {
+    "cells": 43
+   },
+   "note": "changed_unlike: atk are timing keys (/ms); d1 are refusals carrying Spark CAST_INVALID_INPUT where main accepted; no_spark: attack_suite exc keys where main raised and Spark and head did not"
+  },
+  "res": {
+   "cells": 3806,
+   "differ_raw": 4
+  },
+  "str": {
+   "cells": 487,
+   "differ_raw": 0
   }
  },
  "scoreboard": {

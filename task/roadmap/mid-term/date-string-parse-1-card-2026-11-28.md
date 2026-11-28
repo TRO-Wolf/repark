@@ -1,7 +1,8 @@
 # DATE-STRING-PARSE-1 — a string becomes a `DATE` by Spark's rule
 
 **Severity:** S1 (main stores a wrong `DATE` and filters wrong rows). Owner word 2026-11-28: it merges before unit 2's
-NTZ batch. Parent: TIMESTAMP-NTZ-STRING-PARSE-1 (unit 2), which lists DATE strings as this candidate; scout family
+NTZ batch. Size: the owner accepted 288 product lines (2026-11-28); the empty-source overwrite fix brought
+it to 379 added, 7 deleted, and the extra lines are with the owner. Parent: TIMESTAMP-NTZ-STRING-PARSE-1 (unit 2), which lists DATE strings as this candidate; scout family
 F01. Evidence: [../../wo/date-string-parse-1/](../../wo/date-string-parse-1/).
 
 ## The divergence
@@ -26,6 +27,9 @@ ANSI modes:
   `::date`, the typed literal, and the casts coercion inserts for function arguments and comparisons) into the
   kernel `csv/field.rs::spark_string_to_date`, the one `date_part` and the CSV reader already use, unchanged.
 - A Spark-valid literal folds to a `DATE` literal at analysis, so `WHERE d = '…'` prunes as before.
+- With ANSI an invalid constant (a literal, or a column a one-input chain binds to one) refuses `CAST_INVALID_INPUT`
+  at `simplify`, even over no rows, as Spark's constant folding does; in a `CASE`/`IF`/`COALESCE` branch it waits
+  for evaluation. An empty-source `INSERT OVERWRITE` of `CAST('x' AS DATE)` keeps its rows, as Spark does.
 - `datetime.rs::invoke_local_dates` reads a string with the same kernel, so `to_date(s)` and `date(s)` answer NULL,
   or `CAST_INVALID_INPUT` with ANSI. One-argument `try_to_date` uses the kernel too.
 
@@ -36,7 +40,9 @@ ANSI modes:
   pruning): 37,467 cells closed, 0 of 89,830 cells that equal Spark moved, and no store where main refused.
 - Spark-door scoreboard: 160 cells moved onto Spark (152 of the 154 F01 cells), 0 moved off.
 - Prior corpora (unit 2 and 3 grids and replays, DATE-PART-SESSION-ZONE-1, CSV/JSON, the scout's and Fable's
-  probes): 0 cells moved off; `date_part` and the CSV reader are byte-identical.
+  probes, #1431's and #1440's overwrite attack suites and the #1440 verifier's probes): 0 cells moved off;
+  `date_part` and the CSV reader are byte-identical; every overwrite main refused with its rows kept still does,
+  unless Spark writes and head stores Spark's rows.
 - Partition pruning holds: a string literal folds to a `DATE` literal and Iceberg and Parquet scan one file.
 - Cost, one million strings: `CAST` 0.995× main, `year` 1.10× (bar 1.15×).
 

@@ -136,7 +136,7 @@
    }
   },
   "attack/date_letters/sql_static_part": {
-   "expect": "main",
+   "expect": "spark",
    "main": {
     "cls": null,
     "ok": true,
