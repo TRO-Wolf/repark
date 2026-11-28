@@ -179,6 +179,10 @@ async fn invalid_text_is_null_without_ansi_and_cast_invalid_input_with_it() {
     ] {
         let message = refusal(&on, sql).await;
         assert!(message.contains("CAST_INVALID_INPUT"), "{sql}: {message}");
+        assert!(
+            !message.contains("simplify_expressions"),
+            "{sql}: {message}"
+        );
     }
     assert_eq!(
         dates(&on, "SELECT TRY_CAST(s AS DATE) FROM t").await,
