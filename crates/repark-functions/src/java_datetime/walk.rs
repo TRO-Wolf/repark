@@ -75,7 +75,7 @@ fn starve_fractions(tokens: &mut [JavaToken]) {
         match token {
             JavaToken::Open(_) | JavaToken::Close => {}
             JavaToken::Fraction { width } if greedy && *width > 1 => {
-                *token = JavaToken::Unsupported
+                *token = JavaToken::Unsupported;
             }
             JavaToken::MonthName { .. } => greedy = false,
             _ if field_bit(token) == 0 => greedy = false,
