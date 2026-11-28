@@ -252,3 +252,16 @@ async fn widening_contexts_keep_the_arrow_cast_without_ansi() {
     .await;
     assert!(!message.is_empty());
 }
+
+#[tokio::test]
+async fn an_invalid_constant_refuses_with_ansi_even_without_rows() {
+    let on = spark_context(true);
+    let empty = "SELECT CAST(s AS DATE) FROM (SELECT 'x' AS s) AS src WHERE 1 = 0";
+    let message = refusal(&on, empty).await;
+    assert!(message.contains("CAST_INVALID_INPUT"), "{message}");
+    let dead = "SELECT CASE WHEN id < 0 THEN CAST('zzz' AS DATE) ELSE DATE '2024-01-01' END \
+                FROM (VALUES (1)) AS v(id)";
+    assert_eq!(dates(&on, dead).await, vec![Some(JAN_1)]);
+    let off = spark_context(false);
+    assert_eq!(dates(&off, empty).await, Vec::<Option<i32>>::new());
+}

@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, LazyLock};
 
 use arrow::array::{ArrayRef, AsArray, Date32Array};
@@ -131,6 +131,7 @@ impl AnalyzerRule for SparkStringDateCast {
     fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
         let ansi = spark_ansi_enabled_from_options(config);
         let mut kept = HashSet::new();
+        let mut deferred = HashSet::new();
         let mut found = false;
         plan.apply_with_subqueries(|node| {
             if !ansi {
@@ -140,6 +141,7 @@ impl AnalyzerRule for SparkStringDateCast {
                 expr.apply(|leaf| {
                     found |= is_date_cast(leaf);
                     keep_widening_casts(leaf, ansi, &mut kept);
+                    defer_conditional_casts(leaf, &mut deferred)?;
                     Ok(TreeNodeRecursion::Continue)
                 })
             })
@@ -147,7 +149,7 @@ impl AnalyzerRule for SparkStringDateCast {
         if !found {
             return Ok(plan);
         }
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, ansi, &kept))
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, ansi, &kept, &deferred))
             .data()
     }
 
@@ -196,11 +198,53 @@ fn keep_widening_casts(expr: &Expr, ansi: bool, kept: &mut HashSet<Expr>) {
     }
 }
 
+fn defer_conditional_casts(expr: &Expr, deferred: &mut HashSet<Expr>) -> Result<()> {
+    let conditional = matches!(expr, Expr::Case(_))
+        || matches!(expr, Expr::ScalarFunction(function)
+            if matches!(function.name(), "coalesce" | "nvl" | "nvl2" | "ifnull" | "if"));
+    if conditional {
+        expr.apply(|inner| {
+            if is_date_cast(inner) {
+                deferred.insert(inner.clone());
+            }
+            Ok(TreeNodeRecursion::Continue)
+        })?;
+    }
+    Ok(())
+}
+
+fn bound_texts(plan: &LogicalPlan) -> HashMap<String, String> {
+    let mut node = plan;
+    while let [input] = node.inputs().as_slice() {
+        match input {
+            LogicalPlan::Filter(_)
+            | LogicalPlan::SubqueryAlias(_)
+            | LogicalPlan::Sort(_)
+            | LogicalPlan::Limit(_) => node = input,
+            LogicalPlan::Projection(projection) => {
+                return projection
+                    .expr
+                    .iter()
+                    .filter_map(|expr| match expr {
+                        Expr::Alias(alias) => literal_text(&alias.expr)
+                            .map(|(text, _)| (alias.name.clone(), text.to_owned())),
+                        _ => None,
+                    })
+                    .collect();
+            }
+            _ => break,
+        }
+    }
+    HashMap::new()
+}
+
 fn rewrite_plan(
     plan: LogicalPlan,
     ansi: bool,
     kept: &HashSet<Expr>,
+    deferred: &HashSet<Expr>,
 ) -> Result<Transformed<LogicalPlan>> {
+    let bound = bound_texts(&plan);
     let mut schema = DFSchema::empty();
     for input in plan.inputs() {
         schema.merge(input.schema());
@@ -212,37 +256,69 @@ fn rewrite_plan(
             if kept.contains(&node) {
                 return Ok(Transformed::no(node));
             }
-            Ok(match string_date_replacement(&node, &schema, ansi) {
-                Some(replacement) => Transformed::yes(replacement),
-                None => Transformed::no(node),
-            })
+            Ok(
+                match string_date_replacement(&node, &schema, ansi, &bound, deferred)? {
+                    Some(replacement) => Transformed::yes(replacement),
+                    None => Transformed::no(node),
+                },
+            )
         })?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn string_date_replacement(expr: &Expr, schema: &DFSchema, ansi: bool) -> Option<Expr> {
+fn string_date_replacement(
+    expr: &Expr,
+    schema: &DFSchema,
+    ansi: bool,
+    bound: &HashMap<String, String>,
+    deferred: &HashSet<Expr>,
+) -> Result<Option<Expr>> {
     let (input, try_mode) = match expr {
         Expr::Cast(cast) => (cast.expr.as_ref(), false),
         Expr::TryCast(cast) => (cast.expr.as_ref(), true),
-        _ => return None,
+        _ => return Ok(None),
     };
     if !is_date_cast(expr)
         || !input
             .get_type(schema)
             .is_ok_and(|kind| is_string_type(&kind))
     {
-        return None;
+        return Ok(None);
     }
-    if !try_mode && let Some((text, wrapper)) = literal_text(input) {
-        return match spark_string_to_date(text.as_bytes()).filter(|day| in_range(*day)) {
-            Some(days) => Some(rewrap(wrapper, ScalarValue::Date32(Some(days)))),
-            None if ansi => Some(string_date_call(input.clone(), false)),
-            None => None,
-        };
+    if try_mode {
+        return Ok(Some(string_date_call(input.clone(), true)));
     }
-    Some(string_date_call(input.clone(), try_mode))
+    if let Some((text, wrapper)) = literal_text(input) {
+        if let Some(day) = spark_string_to_date(text.as_bytes()).filter(|day| in_range(*day)) {
+            return Ok(Some(rewrap(wrapper, ScalarValue::Date32(Some(day)))));
+        }
+        if !ansi {
+            return Ok(None);
+        }
+    }
+    let peeled = match input {
+        Expr::ScalarFunction(function) if function.name() == DECIMAL_CAST_NULLABLE_NAME => {
+            function.args.first()
+        }
+        other => Some(other),
+    };
+    let constant = match peeled {
+        Some(Expr::Column(column)) => bound.get(&column.name).map(String::as_str),
+        _ => literal_text(input).map(|(text, _)| text),
+    };
+    if ansi
+        && !deferred.contains(expr)
+        && let Some(text) = constant
+        && spark_string_to_date(text.as_bytes()).is_none()
+    {
+        cast_strings_to_date32(
+            &ScalarValue::from(text).to_array()?,
+            StringCastFailure::Raise,
+        )?;
+    }
+    Ok(Some(string_date_call(input.clone(), false)))
 }
 
 fn string_date_call(input: Expr, try_mode: bool) -> Expr {

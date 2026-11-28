@@ -12,8 +12,8 @@ Only tests; `mod.rs` is the module manifest.
   UTC context over `Utf8` and dictionary columns: the offset never moves the date, short, padded and
   partial texts read the date, a lowercase `t` or a compact date has none, NULL without ANSI and
   `CAST_INVALID_INPUT` with it (`CAST`, `to_date`, `year`, a literal at execution), a nullable
-  column cast, the literal folded to `Date32` at analysis, and the widening contexts that keep
-  the Arrow cast without ANSI.
+  column cast, the literal folded to `Date32` at analysis, the widening contexts that keep the Arrow
+  cast without ANSI, and an invalid constant that refuses with ANSI over no rows (not in a dead `CASE`).
 - `spark_date_part.rs` — **DATE-PART-SESSION-ZONE-1 (2026-11-23, delta 1):** pins `date_part`,
   `datepart`, and `extract` through `SparkDatePart` + `SparkExtractDatePart` (with double analysis
   via `analyze_eagerly`): the card row (`2024-01-01T02:00:00Z`) in `America/New_York` and `UTC`
