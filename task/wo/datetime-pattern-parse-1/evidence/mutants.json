@@ -62,5 +62,29 @@
    "try_invert::convert::tests::try_to_date_parses_time_bearing_and_year_less_patterns"
   ],
   "compile_error": false
+ },
+ "M8-no-starved-fraction": {
+  "applied": true,
+  "rc": 101,
+  "killed_by": [
+   "java_datetime::walk::tests::a_fraction_run_after_a_greedy_digit_chain_never_parses"
+  ],
+  "compile_error": false
+ },
+ "M9-options-take-the-new-walk": {
+  "applied": true,
+  "rc": 101,
+  "killed_by": [
+   "java_datetime::walk::tests::the_exact_pattern_keeps_the_fixed_width_parse"
+  ],
+  "compile_error": false
+ },
+ "M10-old-unterminated-quote-class": {
+  "applied": true,
+  "rc": 101,
+  "killed_by": [
+   "java_datetime::walk::tests::an_unterminated_quote_names_sparks_suggestion_class"
+  ],
+  "compile_error": false
  }
 }

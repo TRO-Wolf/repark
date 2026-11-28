@@ -36,13 +36,14 @@ def _answer(
 ) -> Any:
     fn = cell["fn"]
     if cell["op"] == "select":
-        literal = f"{fn}({_quote(text)}, {_quote(pattern)})"
+        literal = cell.get("expr", "{fn}({s}, {f})").format(fn=fn, s=_quote(text), f=_quote(pattern))
         row = session.sql(f"SELECT typeof({literal}), CAST({literal} AS STRING)").collect()[0]
         return [row[0], None if row[1] is None else str(row[1])]
     if cell["op"] == "store_ntz":
         session.sql(f"CREATE TABLE {table} (id INT, v TIMESTAMP_NTZ) USING iceberg")
         source = f"(SELECT {_quote(text)} AS s)"
-        session.sql(f"INSERT INTO {table} SELECT 0, {fn}(s, {_quote(pattern)}) FROM {source}")
+        value = cell.get("expr", "{fn}({s}, {f})").format(fn=fn, s="s", f=_quote(pattern))
+        session.sql(f"INSERT INTO {table} SELECT 0, {value} FROM {source}")
         rows = session.sql(f"SELECT CAST(v AS STRING) FROM {table}").collect()
         return [None if row[0] is None else str(row[0]) for row in rows]
     frame = session.createDataFrame(list(enumerate(cell["texts"])), "id INT, x STRING")

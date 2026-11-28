@@ -1,5 +1,1294 @@
 {
  "cells": {
+  "C1-quote-to_timestamp": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyy'MM",
+   "row": "C1",
+   "runtime": "",
+   "spark": {
+    "error": "INVALID_DATETIME_PATTERN.WITH_SUGGESTION",
+    "index": null
+   },
+   "text": "2024",
+   "zone": "UTC"
+  },
+  "C1-quote-to_timestamp_ntz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyy'MM",
+   "row": "C1",
+   "runtime": "",
+   "spark": {
+    "error": "INVALID_DATETIME_PATTERN.WITH_SUGGESTION",
+    "index": null
+   },
+   "text": "2024",
+   "zone": "UTC"
+  },
+  "C1-quote-try_to_date": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyy'MM",
+   "row": "C1",
+   "runtime": "",
+   "spark": {
+    "error": "INVALID_DATETIME_PATTERN.WITH_SUGGESTION",
+    "index": null
+   },
+   "text": "2024",
+   "zone": "UTC"
+  },
+  "F1-bounded-hms8-to_timestamp": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "HHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    "1970-01-01 02:30:45.12"
+   ],
+   "text": "02304512",
+   "zone": "UTC"
+  },
+  "F1-bounded-hms8-try_to_date": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "HHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "date",
+    "1970-01-01"
+   ],
+   "text": "02304512",
+   "zone": "UTC"
+  },
+  "F1-bounded-hms9-to_timestamp": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "HHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    "1970-01-01 02:30:45.123"
+   ],
+   "text": "023045123",
+   "zone": "UTC"
+  },
+  "F1-bounded-hms9-try_to_date": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "HHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "date",
+    "1970-01-01"
+   ],
+   "text": "023045123",
+   "zone": "UTC"
+  },
+  "F1-bounded-yy14-to_timestamp": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyMMddHHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    "2024-03-10 02:30:45.12"
+   ],
+   "text": "24031002304512",
+   "zone": "UTC"
+  },
+  "F1-bounded-yy14-try_to_date": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyMMddHHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "date",
+    "2024-03-10"
+   ],
+   "text": "24031002304512",
+   "zone": "UTC"
+  },
+  "F1-bounded-yy15-to_timestamp": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyMMddHHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    "2024-03-10 02:30:45.123"
+   ],
+   "text": "240310023045123",
+   "zone": "UTC"
+  },
+  "F1-bounded-yy15-try_to_date": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyMMddHHmmssSSS",
+   "row": "F1-bounded",
+   "runtime": "",
+   "spark": [
+    "date",
+    "2024-03-10"
+   ],
+   "text": "240310023045123",
+   "zone": "UTC"
+  },
+  "F1-d15-to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp-ansi_true": {
+   "ansi": "true",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": {
+    "error": "CANNOT_PARSE_TIMESTAMP",
+    "index": null
+   },
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp_ltz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp_ltz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp_ntz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_timestamp_ntz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-to_unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-try_to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-try_to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-try_to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-try_to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_timestamp",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d15-unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "202403100230451",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp-ansi_true": {
+   "ansi": "true",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": {
+    "error": "CANNOT_PARSE_TIMESTAMP",
+    "index": null
+   },
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp_ltz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp_ltz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp_ntz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_timestamp_ntz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-to_unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-try_to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-try_to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-try_to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-try_to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_timestamp",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d16-unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_date",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp-ansi_true": {
+   "ansi": "true",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": {
+    "error": "CANNOT_PARSE_TIMESTAMP",
+    "index": null
+   },
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp",
+   "kind": "TARGET",
+   "op": "store_ntz",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp_ltz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp_ltz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp_ntz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_timestamp_ntz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-to_unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-try_to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-try_to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-try_to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-try_to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_timestamp",
+   "kind": "TARGET",
+   "op": "store_ntz",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "unix_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-d17-unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "unix_timestamp",
+   "kind": "TARGET",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "20240310023045123",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp-ansi_true": {
+   "ansi": "true",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": {
+    "error": "CANNOT_PARSE_TIMESTAMP",
+    "index": null
+   },
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp_ltz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp_ltz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ltz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp_ntz-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_timestamp_ntz-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_timestamp_ntz",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp_ntz",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-to_unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "to_unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-try_to_date-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-try_to_date-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_date",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "date",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-try_to_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "try_to_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-try_to_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "try_to_timestamp",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-unix_timestamp-ltz": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "fn": "unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F1-md-unix_timestamp-ntzb": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "fn": "unix_timestamp",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddSSS",
+   "row": "F1",
+   "runtime": "",
+   "spark": [
+    "bigint",
+    null
+   ],
+   "text": "2024031012",
+   "zone": "America/New_York"
+  },
+  "F2-csv-ltz-f1": {
+   "ansi": "false",
+   "built": "TIMESTAMP_LTZ",
+   "expr": "from_csv({s}, 'ts TIMESTAMP', map('timestampFormat', {f})).ts",
+   "fn": "from_csv",
+   "kind": "PROTECTED",
+   "op": "select",
+   "pat": "yyyyMMddHHmmssSSS",
+   "row": "F2",
+   "runtime": "",
+   "spark": [
+    "timestamp",
+    null
+   ],
+   "text": "2024031002304512",
+   "zone": "America/New_York"
+  },
+  "F2-csv-ntzb-section": {
+   "ansi": "false",
+   "built": "TIMESTAMP_NTZ",
+   "expr": "from_csv({s}, 'ts TIMESTAMP', map('timestampFormat', {f})).ts",
+   "fn": "from_csv",
+   "kind": "PROTECTED",
+   "op": "store_ntz",
+   "pat": "MMM dd yyyy[ HH:mm]",
+   "row": "F2",
+   "runtime": "",
+   "spark": [
+    null
+   ],
+   "text": "Mar 10 2024",
+   "zone": "America/New_York"
+  },
   "P1-f3_2-to_date-ansi_false": {
    "ansi": "false",
    "built": "TIMESTAMP_LTZ",
