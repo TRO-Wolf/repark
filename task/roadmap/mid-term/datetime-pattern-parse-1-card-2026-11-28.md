@@ -32,7 +32,7 @@ parser cannot read (the zone letters) or a digit run Spark reads greedily across
 owner accepted the 309 and the `parse_wall_or_null` seat on 2026-11-28).
 
 **Delta 1** (owner, 2026-11-28: "fix the yyyy fraction chain and keep main's parser on the CSV/JSON options
-path"), 44 product lines added:
+path"), 46 product lines added:
 
 - **F1:** an `S` run of width 2 or more reached, with no literal between, through digit fields from a field Spark
   reads without a width bound (`yyyy`, `y`, `yyy`, one-letter `M d H h m s`) refuses every text, as Spark does
