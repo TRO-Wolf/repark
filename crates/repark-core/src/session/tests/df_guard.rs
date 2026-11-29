@@ -314,3 +314,40 @@ impl OptimizerRule for BoomOnProjection {
         Ok(Transformed::no(plan))
     }
 }
+
+fn optimized_text(frame: &datafusion::prelude::DataFrame) -> String {
+    let plan = frame.clone().into_optimized_plan().unwrap();
+    plan.display_indent().to_string()
+}
+
+async fn row_count(frame: datafusion::prelude::DataFrame) -> usize {
+    let batches = frame.collect().await.unwrap();
+    batches
+        .iter()
+        .map(datafusion::arrow::array::RecordBatch::num_rows)
+        .sum()
+}
+
+#[tokio::test]
+async fn constant_only_group_keys_over_no_rows_answer_no_row() {
+    let session = ReparkSession::new().unwrap();
+    for query in [
+        "SELECT count(*) FROM (VALUES (1)) AS v(id) WHERE id > 5 GROUP BY 'k'",
+        "SELECT sum(id), max(id) FROM (VALUES (1)) AS v(id) WHERE id > 5 GROUP BY 'a', 1 + 1",
+    ] {
+        let frame = session.sql(query).await.unwrap();
+        let plan = optimized_text(&frame);
+        assert!(!plan.contains("groupBy=[[]]"), "{query}: {plan}");
+        assert_eq!(row_count(frame).await, 0, "{query}: {plan}");
+    }
+}
+
+#[tokio::test]
+async fn a_column_key_beside_a_constant_keeps_the_datafusion_rewrite() {
+    let session = ReparkSession::new().unwrap();
+    let query = "SELECT count(*) FROM (VALUES (1), (2)) AS v(id) GROUP BY id, 'k'";
+    let frame = session.sql(query).await.unwrap();
+    let plan = optimized_text(&frame);
+    assert!(plan.contains("groupBy=[[v.id]]"), "{plan}");
+    assert_eq!(row_count(frame).await, 2, "{plan}");
+}

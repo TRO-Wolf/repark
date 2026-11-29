@@ -1,0 +1,60 @@
+{
+ "unit": "GROUPBY-CONST-EMPTY-1",
+ "spark": "4.1.2",
+ "main": "862d7155a",
+ "head": null,
+ "sessions": [
+  "America_New_York-TIMESTAMP_LTZ-false",
+  "America_New_York-TIMESTAMP_LTZ-true",
+  "America_New_York-TIMESTAMP_NTZ-false",
+  "America_New_York-TIMESTAMP_NTZ-true",
+  "UTC-TIMESTAMP_LTZ-false",
+  "UTC-TIMESTAMP_LTZ-true",
+  "UTC-TIMESTAMP_NTZ-false",
+  "UTC-TIMESTAMP_NTZ-true"
+ ],
+ "cells": 1904,
+ "classes": {
+  "OTHER": 200,
+  "PROTECTED": 906,
+  "TARGET": 798
+ },
+ "other_causes": {
+  "APPROX: approx_count_distinct estimate differs": 1,
+  "FN-UNRESOLVED: first/any_value are unresolved in SQL": 16,
+  "GROUPING-FN: grouping() over CUBE refused (resolve_grouping_id)": 2,
+  "GSET-EMPTY: a grouping set list holding () answers one row over an empty input (column keys too)": 171,
+  "STATIC-PARTITION-OVERWRITE: INSERT OVERWRITE ... PARTITION (...) refused": 8,
+  "TS-LITERAL: TIMESTAMP literal key displays in another zone": 2
+ },
+ "by_block": {
+  "aggs": {
+   "OTHER": 19,
+   "PROTECTED": 61,
+   "TARGET": 44
+  },
+  "doors": {
+   "PROTECTED": 57,
+   "TARGET": 33
+  },
+  "keys": {
+   "OTHER": 171,
+   "PROTECTED": 539,
+   "TARGET": 340
+  },
+  "keysel": {
+   "OTHER": 2,
+   "PROTECTED": 118,
+   "TARGET": 120
+  },
+  "positions": {
+   "PROTECTED": 51,
+   "TARGET": 45
+  },
+  "writes": {
+   "OTHER": 8,
+   "PROTECTED": 80,
+   "TARGET": 216
+  }
+ }
+}
