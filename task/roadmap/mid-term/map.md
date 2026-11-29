@@ -379,142 +379,37 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   and the publish of `CREATE OR REPLACE TABLE … AS SELECT` leaves an orphan unencrypted file under the keyed
   table's `data/`, referenced by no snapshot, so never served. Retires with staged-file removal or a
   pre-staging refusal plus a pin; Spark-side behaviour not measured; main the same.
-- [repark-sql-update-subquery-where-1-card-2026-10-15.md](repark-sql-update-subquery-where-1-card-2026-10-15.md) **card
-  REPARK-SQL-UPDATE-SUBQUERY-WHERE-1 (2026-10-15, open, critical, clerk under owner ruling 106 (a)):**
-  through `repark.sql()`, an `UPDATE` whose `WHERE` holds a subquery updates every row and reports
-  success. Retires with `repark.sql()` routed through the ANSI door's dialect, or a refusal on that
-  door as the stopgap; own unit next on the U-6 lane after #1062 merges. **2026-10-16:** `DELETE`
-  is in, and the stopgap has landed (round 2: `repark.sql()` refuses every subquery-predicate
-  `UPDATE` and `DELETE` with the G3-E8 text); routing stays this card, and a later tidy unit
-  folds the Spark SQL door's G3-E8 copy into the shared home. **2026-10-16, ruling 131 (b):**
-  `EXPLAIN` is in; the refusal fires inside `EXPLAIN` and `EXPLAIN ANALYZE`. **2026-10-17,
-  ruling 135 (a):** the refusal reads every write the statement executes (the shared walk), so
-  `PREPARE` and `EXPLAIN ANALYZE` refuse and a plain `EXPLAIN` answers its plan again; the pins
-  run on Iceberg tables. **2026-10-17, ruling 139:** both repark-spark doors' strict pregate
-  refuses each walked subquery-predicate `DELETE` and `UPDATE`, so `PREPARE` of one refuses there
-  too; DataFusion's own `EXPLAIN ANALYZE` on those doors goes to card EXPLAIN-DML-WRITE-1.
+- [repark-sql-update-subquery-where-1-card-2026-10-15.md](repark-sql-update-subquery-where-1-card-2026-10-15.md) **card REPARK-SQL-UPDATE-SUBQUERY-WHERE-1 (2026-10-15, open, critical, clerk under owner ruling 106 (a)):** through `repark.sql()`, an `UPDATE` whose `WHERE` holds a subquery updates every row and reports success. Retires with `repark.sql()` routed through the ANSI door's dialect, or a refusal on that door as the stopgap; own unit next on the U-6 lane after #1062 merges. **2026-10-16:** `DELETE` is in, and the stopgap has landed (round 2: `repark.sql()` refuses every subquery-predicate `UPDATE` and `DELETE` with the G3-E8 text); routing stays this card, and a later tidy unit folds the Spark SQL door's G3-E8 copy into the shared home. **2026-10-16, ruling 131 (b):** `EXPLAIN` is in; the refusal fires inside `EXPLAIN` and `EXPLAIN ANALYZE`. **2026-10-17, ruling 135 (a):** the refusal reads every write the statement executes (the shared walk), so `PREPARE` and `EXPLAIN ANALYZE` refuse and a plain `EXPLAIN` answers its plan again; the pins run on Iceberg tables. **2026-10-17, ruling 139:** both repark-spark doors' strict pregate refuses each walked subquery-predicate `DELETE` and `UPDATE`, so `PREPARE` of one refuses there too; DataFusion's own `EXPLAIN ANALYZE` on those doors goes to card EXPLAIN-DML-WRITE-1.
 - [ICE-REPLACE-KILL-DOORS-1](ice-replace-kill-doors-1-card-2026-10-27.md) — **card (2026-10-27), open, owner ruled a card plus a small pin unit:** the RTAS and `CREATE OR REPLACE TABLE … AS SELECT` doors have no kill cell; `publish_replace_table` is forwarded unheld by the kill decorator (ice-integrity-pins-1 C-024).
-- [ice-struct-inline-table-from-1-card-2026-10-15.md](ice-struct-inline-table-from-1-card-2026-10-15.md) **card
-  ICE-STRUCT-INLINE-TABLE-FROM-1 (2026-10-15, open, not this round, clerk under owner ruling 107 (a),
-  struct-pairing family of ruling 57):** an inline table in `FROM` stores a reordered struct by name
-  where Spark stores it by position. Retires with positional pairing and Spark's `INVALID_INLINE_TABLE`
-  plus pins.
-- [ice-tsns-ansi-cast-floor-1-card-2026-10-16.md](ice-tsns-ansi-cast-floor-1-card-2026-10-16.md) **card ICE-TSNS-ANSI-CAST-FLOOR-1
-  (2026-10-16, open, not scheduled, clerk under owner ruling 120 (a)):** on the ANSI doors
-  `CAST(ns AS TIMESTAMP)` truncates a pre-1970 sub-microsecond value toward zero instead of flooring
-  (Q-21c-8); stored values equal main's; register row ICE-TSNS-SQL-1-R-025.
-- [mb-enc-undeleted-field-1-card-2026-10-15.md](mb-enc-undeleted-field-1-card-2026-10-15.md) **card
-  MB-ENC-UNDELETED-FIELD-1 (2026-10-15, parked under the streaming freeze, clerk under owner ruling
-  109 (c)):** the keyed micro-batch refusal names the sink but not a staged file it could not delete.
-  Retires with the variant carrying the undeleted paths when the freeze lifts.
-- [repark-sql-local-ddl-1-card-2026-10-15.md](repark-sql-local-ddl-1-card-2026-10-15.md) **card
-  REPARK-SQL-LOCAL-DDL-1 (2026-10-15, open, not scheduled, clerk under owner ruling 104 (a)):** once
-  PA-LOCAL-FS-POLICY-1 lands, `repark.sql()` cannot run any local `COPY` or `CREATE EXTERNAL TABLE`,
-  read-only registration included, and has no opt-in. Retires with an opt-in path (or read-only
-  registration allowed) plus pins; the owner field on closing before 1.5.6 ships stays open.
-- [local-fs-create-table-location-1-card-2026-10-15.md](local-fs-create-table-location-1-card-2026-10-15.md)
-  **card LOCAL-FS-CREATE-TABLE-LOCATION-1 (2026-10-15, open, clerk under owner ruling 105 (a)):**
-  a Spark-door `CREATE TABLE … LOCATION '<outside>'` writes data and metadata outside every registered
-  warehouse with the opt-in off. Same class as PA-02: the next U-5-kind unit on that lane after the
-  PA-LOCAL-FS-POLICY-1 re-verifier. Retires with the location held to the `COPY` policy, door pins.
-- [local-fs-write-root-1-card-2026-10-15.md](local-fs-write-root-1-card-2026-10-15.md) **card
-  LOCAL-FS-WRITE-ROOT-1 (2026-10-15, open, not scheduled, clerk under owner ruling 105 (a)):** one
-  DataFrame write to a path makes later SQL writes to that path allowed. Retires when a DataFrame
-  write no longer widens the SQL allow-list, or the widening is an explicit, documented opt-in.
-- [fork-tablecommit-updates-1-card-2026-10-09.md](fork-tablecommit-updates-1-card-2026-10-09.md) **card
-  FORK-TABLECOMMIT-UPDATES-1 (2026-10-09, open, fork work):** a read accessor for `TableCommit`'s updates, so the
-  ENC-1 commit guard matches on values and stops reading `Debug` text.
-- [cluster-feature-ci-1-card-2026-10-09.md](cluster-feature-ci-1-card-2026-10-09.md) **card CLUSTER-FEATURE-CI-1
-  (2026-10-09, open):** no CI job builds or tests `repark-distributed --features cluster`; a regression there went
-  unseen until a verifier ran it by hand. **Owner ruling 2026-10-10:** the CI job is added; the failing codec test is
-  fixed first on its own small PR; the job is not a required check until it has been green for a week.
-  unseen until a verifier ran it by hand. CLUSTER-CODEC-TEST-1 (2026-10-10) fixed the
-  failing test ahead of the job; the card retires with the job.
-- [enc-1-first-write-refusal-card-2026-10-09.md](enc-1-first-write-refusal-card-2026-10-09.md) **card
-  ENC-1-FIRST-WRITE-REFUSAL-1 (2026-10-09, open, clerk guided by Muse, Opus verifier):** the owner's 2026-10-01 ruling
-  (ES-3) that the first write to a table carrying `encryption.key-id` refuses, as Spark does without a KMS. The card's
-  coverage checklist lists every write and maintenance door named in the maps, and the pin
-  `v3_create_with_encryption_key_id_still_scans_without_a_kms` flips on purpose.
-- [utc-timestamp-port-1-card-2026-10-08.md](utc-timestamp-port-1-card-2026-10-08.md) — **card
-  UTC-TIMESTAMP-PORT-1 (2026-10-08, open, not scheduled, ruled 2026-10-08 as a follow-up to ZONE-HORIZON-RENDER-1,
-  from its C-012, R-1 and R-12):** `from_utc_timestamp` and `to_utc_timestamp` read standard time after 2099 because
-  they are `datafusion-spark` kernels; the port owns them in `repark-functions` on the zone-horizon helper and hoists
-  the helper's year check, returning `CAST AS DATE` and `CAST AS TIMESTAMP_NTZ` before 2100 to main's cost (1.043 and
-  1.041 of main on 20,000,000 rows). The ledger's 223 residue cells (13 at 2099) are the grid.
-- [csv-writer-door-1-card-2026-10-08.md](csv-writer-door-1-card-2026-10-08.md) — **card
-  CSV-WRITER-DOOR-1 (2026-10-08, open, not scheduled, from FA-5's fold-1 ledger and its reverify verdict):** the csv
-  write door's byte differences from Spark that FA-5 recorded and did not fix (header, trimming, quoting, binary,
-  coalesce, empty writes), one refusal shape, and the verifier's S2: under `caseSensitive=true` a case-twin
-  partition column writes to the wrong directory. Decided per row by the owner.
+- [ice-struct-inline-table-from-1-card-2026-10-15.md](ice-struct-inline-table-from-1-card-2026-10-15.md) **card ICE-STRUCT-INLINE-TABLE-FROM-1 (2026-10-15, open, not this round, clerk under owner ruling 107 (a), struct-pairing family of ruling 57):** an inline table in `FROM` stores a reordered struct by name where Spark stores it by position. Retires with positional pairing and Spark's `INVALID_INLINE_TABLE` plus pins.
+- [ice-tsns-ansi-cast-floor-1-card-2026-10-16.md](ice-tsns-ansi-cast-floor-1-card-2026-10-16.md) **card ICE-TSNS-ANSI-CAST-FLOOR-1 (2026-10-16, open, not scheduled, clerk under owner ruling 120 (a)):** on the ANSI doors `CAST(ns AS TIMESTAMP)` truncates a pre-1970 sub-microsecond value toward zero instead of flooring (Q-21c-8); stored values equal main's; register row ICE-TSNS-SQL-1-R-025.
+- [mb-enc-undeleted-field-1-card-2026-10-15.md](mb-enc-undeleted-field-1-card-2026-10-15.md) **card MB-ENC-UNDELETED-FIELD-1 (2026-10-15, parked under the streaming freeze, clerk under owner ruling 109 (c)):** the keyed micro-batch refusal names the sink but not a staged file it could not delete. Retires with the variant carrying the undeleted paths when the freeze lifts.
+- [repark-sql-local-ddl-1-card-2026-10-15.md](repark-sql-local-ddl-1-card-2026-10-15.md) **card REPARK-SQL-LOCAL-DDL-1 (2026-10-15, open, not scheduled, clerk under owner ruling 104 (a)):** once PA-LOCAL-FS-POLICY-1 lands, `repark.sql()` cannot run any local `COPY` or `CREATE EXTERNAL TABLE`, read-only registration included, and has no opt-in. Retires with an opt-in path (or read-only registration allowed) plus pins; the owner field on closing before 1.5.6 ships stays open.
+- [local-fs-create-table-location-1-card-2026-10-15.md](local-fs-create-table-location-1-card-2026-10-15.md) **card LOCAL-FS-CREATE-TABLE-LOCATION-1 (2026-10-15, open, clerk under owner ruling 105 (a)):** a Spark-door `CREATE TABLE … LOCATION '<outside>'` writes data and metadata outside every registered warehouse with the opt-in off. Same class as PA-02: the next U-5-kind unit on that lane after the PA-LOCAL-FS-POLICY-1 re-verifier. Retires with the location held to the `COPY` policy, door pins.
+- [local-fs-write-root-1-card-2026-10-15.md](local-fs-write-root-1-card-2026-10-15.md) **card LOCAL-FS-WRITE-ROOT-1 (2026-10-15, open, not scheduled, clerk under owner ruling 105 (a)):** one DataFrame write to a path makes later SQL writes to that path allowed. Retires when a DataFrame write no longer widens the SQL allow-list, or the widening is an explicit, documented opt-in.
+- [fork-tablecommit-updates-1-card-2026-10-09.md](fork-tablecommit-updates-1-card-2026-10-09.md) **card FORK-TABLECOMMIT-UPDATES-1 (2026-10-09, open, fork work):** a read accessor for `TableCommit`'s updates, so the ENC-1 commit guard matches on values and stops reading `Debug` text.
+- [cluster-feature-ci-1-card-2026-10-09.md](cluster-feature-ci-1-card-2026-10-09.md) **card CLUSTER-FEATURE-CI-1 (2026-10-09, open):** no CI job builds or tests `repark-distributed --features cluster`; a regression there went unseen until a verifier ran it by hand. **Owner ruling 2026-10-10:** the CI job is added; the failing codec test is fixed first on its own small PR; the job is not a required check until it has been green for a week. unseen until a verifier ran it by hand. CLUSTER-CODEC-TEST-1 (2026-10-10) fixed the failing test ahead of the job; the card retires with the job.
+- [enc-1-first-write-refusal-card-2026-10-09.md](enc-1-first-write-refusal-card-2026-10-09.md) **card ENC-1-FIRST-WRITE-REFUSAL-1 (2026-10-09, open, clerk guided by Muse, Opus verifier):** the owner's 2026-10-01 ruling (ES-3) that the first write to a table carrying `encryption.key-id` refuses, as Spark does without a KMS. The card's coverage checklist lists every write and maintenance door named in the maps, and the pin `v3_create_with_encryption_key_id_still_scans_without_a_kms` flips on purpose.
+- [utc-timestamp-port-1-card-2026-10-08.md](utc-timestamp-port-1-card-2026-10-08.md) — **card UTC-TIMESTAMP-PORT-1 (2026-10-08, open, not scheduled, ruled 2026-10-08 as a follow-up to ZONE-HORIZON-RENDER-1, from its C-012, R-1 and R-12):** `from_utc_timestamp` and `to_utc_timestamp` read standard time after 2099 because they are `datafusion-spark` kernels; the port owns them in `repark-functions` on the zone-horizon helper and hoists the helper's year check, returning `CAST AS DATE` and `CAST AS TIMESTAMP_NTZ` before 2100 to main's cost (1.043 and 1.041 of main on 20,000,000 rows). The ledger's 223 residue cells (13 at 2099) are the grid.
+- [csv-writer-door-1-card-2026-10-08.md](csv-writer-door-1-card-2026-10-08.md) — **card CSV-WRITER-DOOR-1 (2026-10-08, open, not scheduled, from FA-5's fold-1 ledger and its reverify verdict):** the csv write door's byte differences from Spark that FA-5 recorded and did not fix (header, trimming, quoting, binary, coalesce, empty writes), one refusal shape, and the verifier's S2: under `caseSensitive=true` a case-twin partition column writes to the wrong directory. Decided per row by the owner.
 - [using-side-key-design-1-card-2026-10-08.md](using-side-key-design-1-card-2026-10-08.md) — **design card
   USING-SIDE-KEY-DESIGN-1 (2026-10-08, open, not scheduled, requires an Opus design sketch before any executor):**
   #1000 (USING-PER-SIDE-KEYS-1) parked at `e1e763fa` after three verifies, each finding the plan-level marker lost
   or unread in one more pass (aggregate and window, the retry binding the left key, the WINDOW clause: 18 third
   answers of 575 statements). Asks how a qualified side key resolves structurally; governing rule: never worse than
   main, a third answer is an S1.
-- [c-4-write-only-role-1-card-2026-10-10.md](c-4-write-only-role-1-card-2026-10-10.md) — **card
-  C-4-WRITE-ONLY-ROLE-1 (2026-10-10, filed, not scheduled, from the C-4 measure round, Frontier D13):** a role
-  with INSERT but not SELECT cannot reach the write core because C-2's `discover` reads metadata first; Spark's
-  JDBC writer also reads metadata before writing, so the card records the parity limitation and asks for no fix.
-- [c-4-unmapped-column-write-1-card-2026-10-10.md](c-4-unmapped-column-write-1-card-2026-10-10.md) — **card
-  C-4-UNMAPPED-COLUMN-WRITE-1 (2026-10-10, filed, not scheduled, from the C-4 measure round, Frontier D13):** a
-  relation with an unmapped column does not resolve even when the write omits it; the follow-up resolves the
-  relation with unmapped columns marked unavailable and refuses only when one is named, with live pins on both
-  doors.
-- [ice-tsns-nested-1-card-2026-10-09.md](ice-tsns-nested-1-card-2026-10-09.md) — **card
-  ICE-TSNS-NESTED-1 (2026-10-09, open):** store a nested `timestamp_ns` leaf by the session
-  wall on every door. Filed by the split of ICE-TSNS-MERGE-WALL-1 (pull request #1018), which
-  refuses such a write by name after three verifies failed the nested conform. The card
-  holds the starting evidence: the three verifies' tables, the three leak routes, the 700
-  planner-error cells, the pairing question (parity row R-016), the Arrow layout list and the
-  pins that carried no digit below the microsecond. Sibling: the nested microsecond
-  `TIMESTAMP_NTZ` split (R-011).
-- [ice-tsns-narrow-refuse-1-card-2026-10-10.md](ice-tsns-narrow-refuse-1-card-2026-10-10.md) — **card
-  ICE-TSNS-NARROW-REFUSE-1 (2026-10-10, open, target v1.5.5, one Opus unit):** the owner's rule that a narrowing the user
-  wrote stores and a narrowing the analyzer inserted refuses by name (parity row R-017). 480 of 650 top-level cells
-  store a value cut to microseconds at main `58bf67e3`; a lineage test that refuses them also refuses written casts that
-  store today. Carries the recorded disagreement over three written casts with no `WHERE`. Sibling: ICE-TSNS-COERCION-1.
-- [ice-tsns-coercion-1-card-2026-10-10.md](ice-tsns-coercion-1-card-2026-10-10.md) — **card
-  ICE-TSNS-COERCION-1 (2026-10-10, open, no release assigned):** nanosecond-aware type coercion so `coalesce`, `nvl`,
-  `array`, `CASE ... ELSE NULL` and `if` keep nanoseconds beside a `timestamp_ns` operand (parity row R-017). Turns the
-  refusals of ICE-TSNS-NARROW-REFUSE-1 back into stores. Sibling: ICE-TSNS-NARROW-REFUSE-1.
+- [c-4-write-only-role-1-card-2026-10-10.md](c-4-write-only-role-1-card-2026-10-10.md) — **card C-4-WRITE-ONLY-ROLE-1 (2026-10-10, filed, not scheduled, from the C-4 measure round, Frontier D13):** a role with INSERT but not SELECT cannot reach the write core because C-2's `discover` reads metadata first; Spark's JDBC writer also reads metadata before writing, so the card records the parity limitation and asks for no fix.
+- [c-4-unmapped-column-write-1-card-2026-10-10.md](c-4-unmapped-column-write-1-card-2026-10-10.md) — **card C-4-UNMAPPED-COLUMN-WRITE-1 (2026-10-10, filed, not scheduled, from the C-4 measure round, Frontier D13):** a relation with an unmapped column does not resolve even when the write omits it; the follow-up resolves the relation with unmapped columns marked unavailable and refuses only when one is named, with live pins on both doors.
+- [ice-tsns-nested-1-card-2026-10-09.md](ice-tsns-nested-1-card-2026-10-09.md) — **card ICE-TSNS-NESTED-1 (2026-10-09, open):** store a nested `timestamp_ns` leaf by the session wall on every door. Filed by the split of ICE-TSNS-MERGE-WALL-1 (pull request #1018), which refuses such a write by name after three verifies failed the nested conform. The card holds the starting evidence: the three verifies' tables, the three leak routes, the 700 planner-error cells, the pairing question (parity row R-016), the Arrow layout list and the pins that carried no digit below the microsecond. Sibling: the nested microsecond `TIMESTAMP_NTZ` split (R-011).
+- [ice-tsns-narrow-refuse-1-card-2026-10-10.md](ice-tsns-narrow-refuse-1-card-2026-10-10.md) — **card ICE-TSNS-NARROW-REFUSE-1 (2026-10-10, open, target v1.5.5, one Opus unit):** the owner's rule that a narrowing the user wrote stores and a narrowing the analyzer inserted refuses by name (parity row R-017). 480 of 650 top-level cells store a value cut to microseconds at main `58bf67e3`; a lineage test that refuses them also refuses written casts that store today. Carries the recorded disagreement over three written casts with no `WHERE`. Sibling: ICE-TSNS-COERCION-1.
+- [ice-tsns-coercion-1-card-2026-10-10.md](ice-tsns-coercion-1-card-2026-10-10.md) — **card ICE-TSNS-COERCION-1 (2026-10-10, open, no release assigned):** nanosecond-aware type coercion so `coalesce`, `nvl`, `array`, `CASE ... ELSE NULL` and `if` keep nanoseconds beside a `timestamp_ns` operand (parity row R-017). Turns the refusals of ICE-TSNS-NARROW-REFUSE-1 back into stores. Sibling: ICE-TSNS-NARROW-REFUSE-1.
 - [ice-ntz-nested-wall-1-card-2026-10-10.md](ice-ntz-nested-wall-1-card-2026-10-10.md) — **card ICE-NTZ-NESTED-WALL-1 (2026-10-10, open, target v1.5.5, own unit):** a nested microsecond `TIMESTAMP_NTZ` field stores the session wall through field assignment (28 cells) and the UTC wall through every other door (106 cells) (parity row R-011). The release note must say that nested NTZ values written by INSERT before the fix hold the UTC wall. Sibling: ICE-TSNS-NESTED-1. **2026-10-20:** the stopgap refusal shipped by U-8 (ICE-NTZ-NESTED-REFUSE-1); the lift is 1.5.7.
-- [write-body-carriers-1-card-2026-10-10.md](write-body-carriers-1-card-2026-10-10.md) — **card
-  WRITE-BODY-CARRIERS-1 (2026-10-10, build round 1 landed 2026-10-14):** owner ruling 2026-10-10 that `CREATE [OR REPLACE] TABLE
-  z AS INSERT INTO t ...` refuses at parse, as Spark does; today it commits the inner INSERT and then fails with
-  `UInt64 is not supported`. Measures Spark 4.1.2 on the CTAS shape before the refusal lands. `EXPLAIN ANALYZE <write>`
-  and `PREPARE` / `EXECUTE` run the write body, documented with no parity claim. Records 36 of 48 top-level
-  `EXPLAIN ANALYZE INSERT` nanosecond cells failing with a DataFusion internal error.
-- [ice-tsns-type-planner-1-card-2026-10-13.md](ice-tsns-type-planner-1-card-2026-10-13.md) — **card
-  ICE-TSNS-TYPE-PLANNER-1 (2026-10-13, open, target v1.5.6, grade A):** the SQL type name
-  decides the unit, so a nanosecond cast means nanoseconds (parity row R-017 primary; R-010,
-  R-013, R-018(1) measured against the head; R-009 stays its own unit). Supersedes the parked
-  ICE-TSNS-NARROW-REFUSE-1 (#1027) and ICE-TSNS-COERCION-1 (#1042). Sequence: this docs PR,
-  step 0 on Muse xhigh, one Opus 5.5 high executor, CI green, one scoped Opus 5.5 high verifier.
-- [ns-array-floor-1-card-2026-10-13.md](ns-array-floor-1-card-2026-10-13.md) — **card
-  NS-ARRAY-FLOOR-1 (2026-10-13, open, target v1.5.6):** floor a nanosecond datetime array
-  to microseconds under `array<timestamp>` and refuse it under `array<timestamp_ntz>`, as
-  Spark 4.1.2 measured (parity row R-020). A redesign that replaces draft #1047, whose
-  integer rule refused a correct microsecond integer and whose hint then stored a wrong
-  value. Driven by the dtype, never by integer comparison; integer cells stay as main.
-- [ns-nested-pandas-1-card-2026-10-13.md](ns-nested-pandas-1-card-2026-10-13.md) — **card
-  NS-NESTED-PANDAS-1 (2026-10-13, open, unscheduled, severity S0 on main):** nanosecond
-  values inside struct and map fields returned from `applyInPandas` (parity row R-020).
-  Cells from the #1047 verdict and ledger; the array door itself is NS-ARRAY-FLOOR-1.
-- [struct-case-twin-1-card-2026-10-14.md](struct-case-twin-1-card-2026-10-14.md) — **card
-  STRUCT-CASE-TWIN-1 (2026-10-14, open, unscheduled, not in the closeout):** a BY NAME
-  struct write whose source carries two fields differing only in letter case stores
-  `[[1,10,20],[2,1,2]]` where Spark 4.1.2 refuses
-  `[INCOMPATIBLE_DATA_FOR_TABLE.AMBIGUOUS_COLUMN_NAME]` at `` `st`.`a` `` (parity row
-  R-021; owner ruling, question 37, 2026-10-14). Format v3 not measured; non-struct
-  case twins already covered by ID-1a.
-- [ICE-TSNS-UPDATE-NTZ-CAST-1](ice-tsns-update-ntz-cast-1-card-2026-10-15.md) —
-  card ICE-TSNS-UPDATE-NTZ-CAST-1 (2026-10-15, filed by U-1's carry-over fix round from Q1 and
-  the orchestrator's provisional ruling on it): a written `CAST(ns AS TIMESTAMP_NTZ)` in
-  `UPDATE … WHERE` truncates where the no-`WHERE` form floors; outside ruling 91, four dated
-  rows on U-1's branch (red on today's main), no code in U-1.
-  **2026-10-14:** the measured shape closed by ICE-STRUCT-PAIRING-1 (R-021 CLOSED, cell
-  `by_name_case_twins`); the card's wider scope waits on the owner.
+- [write-body-carriers-1-card-2026-10-10.md](write-body-carriers-1-card-2026-10-10.md) — **card WRITE-BODY-CARRIERS-1 (2026-10-10, build round 1 landed 2026-10-14):** owner ruling 2026-10-10 that `CREATE [OR REPLACE] TABLE z AS INSERT INTO t ...` refuses at parse, as Spark does; today it commits the inner INSERT and then fails with `UInt64 is not supported`. Measures Spark 4.1.2 on the CTAS shape before the refusal lands. `EXPLAIN ANALYZE <write>` and `PREPARE` / `EXECUTE` run the write body, documented with no parity claim. Records 36 of 48 top-level `EXPLAIN ANALYZE INSERT` nanosecond cells failing with a DataFusion internal error.
+- [ice-tsns-type-planner-1-card-2026-10-13.md](ice-tsns-type-planner-1-card-2026-10-13.md) — **card ICE-TSNS-TYPE-PLANNER-1 (2026-10-13, open, target v1.5.6, grade A):** the SQL type name decides the unit, so a nanosecond cast means nanoseconds (parity row R-017 primary; R-010, R-013, R-018(1) measured against the head; R-009 stays its own unit). Supersedes the parked ICE-TSNS-NARROW-REFUSE-1 (#1027) and ICE-TSNS-COERCION-1 (#1042). Sequence: this docs PR, step 0 on Muse xhigh, one Opus 5.5 high executor, CI green, one scoped Opus 5.5 high verifier.
+- [ns-array-floor-1-card-2026-10-13.md](ns-array-floor-1-card-2026-10-13.md) — **card NS-ARRAY-FLOOR-1 (2026-10-13, open, target v1.5.6):** floor a nanosecond datetime array to microseconds under `array<timestamp>` and refuse it under `array<timestamp_ntz>`, as Spark 4.1.2 measured (parity row R-020). A redesign that replaces draft #1047, whose integer rule refused a correct microsecond integer and whose hint then stored a wrong value. Driven by the dtype, never by integer comparison; integer cells stay as main.
+- [ns-nested-pandas-1-card-2026-10-13.md](ns-nested-pandas-1-card-2026-10-13.md) — **card NS-NESTED-PANDAS-1 (2026-10-13, open, unscheduled, severity S0 on main):** nanosecond values inside struct and map fields returned from `applyInPandas` (parity row R-020). Cells from the #1047 verdict and ledger; the array door itself is NS-ARRAY-FLOOR-1.
+- [struct-case-twin-1-card-2026-10-14.md](struct-case-twin-1-card-2026-10-14.md) — **card STRUCT-CASE-TWIN-1 (2026-10-14, open, unscheduled, not in the closeout):** a BY NAME struct write whose source carries two fields differing only in letter case stores `[[1,10,20],[2,1,2]]` where Spark 4.1.2 refuses `[INCOMPATIBLE_DATA_FOR_TABLE.AMBIGUOUS_COLUMN_NAME]` at `` `st`.`a` `` (parity row R-021; owner ruling, question 37, 2026-10-14). Format v3 not measured; non-struct case twins already covered by ID-1a.
+- [ICE-TSNS-UPDATE-NTZ-CAST-1](ice-tsns-update-ntz-cast-1-card-2026-10-15.md) — card ICE-TSNS-UPDATE-NTZ-CAST-1 (2026-10-15, filed by U-1's carry-over fix round from Q1 and the orchestrator's provisional ruling on it): a written `CAST(ns AS TIMESTAMP_NTZ)` in `UPDATE … WHERE` truncates where the no-`WHERE` form floors; outside ruling 91, four dated rows on U-1's branch (red on today's main), no code in U-1. **2026-10-14:** the measured shape closed by ICE-STRUCT-PAIRING-1 (R-021 CLOSED, cell `by_name_case_twins`); the card's wider scope waits on the owner.
 - [ns-encoded-nested-floor-1-card-2026-10-14.md](ns-encoded-nested-floor-1-card-2026-10-14.md) —
   **card NS-ENCODED-NESTED-FLOOR-1 (2026-10-14, open, target v1.5.7, nanosecond
   carve-out):** floor a dictionary-encoded or run-end-encoded nanosecond source, and a
@@ -525,119 +420,22 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   `timestamp_ns` target leaf.
 - [ice-commit-rebase-dup-1-card-2026-10-15.md](ice-commit-rebase-dup-1-card-2026-10-15.md) — **card ICE-COMMIT-REBASE-DUP-1 (2026-10-15; fork half done via fork #368 and RePark #1095, pin now `d80a2884`; U-9 drill half open):** the fork's re-base after a CAS rejection can append the same rows twice (a lost reply, an SDK re-send, a stale rejection, then the re-base), from the owner's ruling 84; fork work (refresh and check for our snapshot id before re-basing, SDK retry off on the two commit calls), retired by a pin running the exact sequence with no double append in U-9's live drill.
 - [commit-unknown-operation-id-1-card-2026-10-15.md](commit-unknown-operation-id-1-card-2026-10-15.md) — **card COMMIT-UNKNOWN-OPERATION-ID-1 (2026-10-15, open, not scheduled):** thread the fork's minted operation id to the plain `INSERT` unknown-outcome error, which raises with `operation_id = None` today, from the owner's ruling 85; the error text keeps the snapshot-list read-back, retired when the id reaches the error, pinned.
-- [facade-hang-98-1-card-2026-10-14.md](facade-hang-98-1-card-2026-10-14.md) — **card
-  FACADE-HANG-98-1 (2026-10-14, open, not scheduled):** the facade suite (`pytest -n 8`
-  over `python/repark/tests/`) sometimes stalls at 98–99 % with idle xdist workers on CI
-  and locally until the job timeout, and a re-run passes; not reproduced on demand. First
-  step is a branch run with `--durations=0` and a per-test timeout to name the test that
-  never returns; a CI-only change is the owner's. Retires when the named test is fixed or
-  marked with a dated row.
-- [spill-reach-fair-pool-flake-1-card-2026-10-14.md](spill-reach-fair-pool-flake-1-card-2026-10-14.md) — **card
-  SPILL-REACH-FAIR-POOL-FLAKE-1 (2026-10-14, open, not scheduled):**
-  `test_sort_merge_join_spills_under_small_fair_pool` (64 MiB fair pool, two 400,000-row
-  md5 series, spill count above zero asserted) refuses intermittently on CI with
-  `Resources exhausted` from `ExternalSorterMerge` (2026-10-05 shard 2, 2026-10-13 shard
-  0; both re-runs passed). Open question: a real spill gap under a fair pool (product)
-  or a pool sized too tight for the runner (test). Unmeasured until N repeated runs.
-  **2026-10-22 (SPILL-REACH-FAIR-POOL-FLAKE-1):** measured locally; the default pool of the file is now 72 MiB, the runner
-  half is unmeasured and the first CI run of the shard is the only runner sample; the card stays open until that read.
-  Orchestrator ruling the same day: the default is 80 MiB, not 72 MiB, because the stress table's hang counts decide.
-- [fair-pool-hang-under-load-1-card-2026-10-22.md](fair-pool-hang-under-load-1-card-2026-10-22.md) — **card
-  FAIR-POOL-HANG-1 (2026-10-22, open, not scheduled):** tests of `test_t2_spill_reach.py` sometimes sit inside the native
-  `to_arrow_batches` / `to_arrow` call for minutes instead of one second, alone once and under contention often (step A:
-  3 of 30, 2 of 14, 1 of 10, 0 of 14 whole-suite repeats; stress, 200 processes per pool: 18, 10, 1, 1 at 64M, 72M, 80M,
-  96M), falling with the pool and not reaching zero at 72M; Python stacks only, no native stack yet. Step 0 for an Opus 5.5
-  agent: `gdb` stacks and the CPU-versus-blocked state of a stuck process. May be the stall of FACADE-HANG-98-1. No fix proposed; CI stalls logged.
-- [update-subquery-store-1-card-2026-10-15.md](update-subquery-store-1-card-2026-10-15.md) — **card
-  UPDATE-SUBQUERY-STORE-1 (2026-10-15, open, not scheduled):** store Spark's value for
-  `UPDATE … SET col = (SELECT …)` where the identity path does not run (`WHERE true`, an `IN`
-  list, no `WHERE`, every non-comparison predicate; every `WHERE` on `repark.sql()`), which
-  refuse under owner ruling 90(a) at `PreExecute::guard` where they reported success and wrote
-  nothing. Names the step-0 causes with `path:line`: the admission in `predicate_dml/plain.rs`,
-  `scalar_set_assignments`, the fall-through to `execute_passthrough`, and DataFusion's
-  `extract_update_assignments` dropping a decorrelated same-name column as an identity
-  assignment. Registry row ICE-STRUCT-PAIRING-1-UPDATE-SUBQUERY; since owner ruling 95
-  (2026-10-15) it also retires row ICE-STRUCT-PAIRING-1-UPDATE-SUBQUERY-WHERE-FALSE, the cells
-  that match no row.
-- [occ-disjoint-merge-flake-1-card-2026-10-14.md](occ-disjoint-merge-flake-1-card-2026-10-14.md) — **card
-  OCC-DISJOINT-MERGE-FLAKE-1 (2026-10-14, open; measured 2026-10-18):**
-  `test_disjoint_key_merges_refuse_like_spark[3-serializable-dataframe]` committed 2 of
-  8 on CI (2026-10-07) where Spark's recording commits 1; losers keep the expected
-  `Found conflicting files … matching TRUE` shape. The test fires eight MERGEs on
-  disjoint keys with no target-only conjunct through a barrier (ledger clause C-012 of
-  the ice-occ-scoped-1 ledger); two winners fit a check-then-commit timing window.
-  Open question: product race or test assumption. Unmeasured until N repeated runs.
-  Seen again 2026-10-16 as `[3-snapshot-dataframe]` (#1085 CI, 2 of 8); on the
-  orchestrator's list as a U-9 drill cell (an owner-relayed suggestion, not a ruling).
-  Measured 2026-10-18 (unit ledger `occ-disjoint-merge-flake-1-ledger.md`): legitimate
-  ordering, not a product race. The commit path cannot land two MERGEs on one base; a
-  second winner is a MERGE that loaded its base after the first commit. Spark does the same
-  under that schedule. The pin's tolerance waits on an owner ruling.
-- [mtime-metadata-pick-1-card-2026-10-14.md](mtime-metadata-pick-1-card-2026-10-14.md) — **card
-  MTIME-METADATA-PICK-1 (2026-10-14, open, not scheduled):** every remaining file under
-  `python/repark/tests/` that orders or picks Iceberg metadata files by `st_mtime` /
-  `st_mtime_ns`, with path, line and whether the use picks a metadata file (the
-  `f8f1d252` flake shape) or does something else. Proposed fix is one shared helper
-  that picks by the version number in the file name, as `f8f1d252`'s
-  `_metadata_version` does. Retires when every listed use is converted.
+- [facade-hang-98-1-card-2026-10-14.md](facade-hang-98-1-card-2026-10-14.md) — **card FACADE-HANG-98-1 (2026-10-14, open, not scheduled):** the facade suite (`pytest -n 8` over `python/repark/tests/`) sometimes stalls at 98–99 % with idle xdist workers on CI and locally until the job timeout, and a re-run passes; not reproduced on demand. First step is a branch run with `--durations=0` and a per-test timeout to name the test that never returns; a CI-only change is the owner's. Retires when the named test is fixed or marked with a dated row.
+- [spill-reach-fair-pool-flake-1-card-2026-10-14.md](spill-reach-fair-pool-flake-1-card-2026-10-14.md) — **card SPILL-REACH-FAIR-POOL-FLAKE-1 (2026-10-14, open, not scheduled):** `test_sort_merge_join_spills_under_small_fair_pool` (64 MiB fair pool, two 400,000-row md5 series, spill count above zero asserted) refuses intermittently on CI with `Resources exhausted` from `ExternalSorterMerge` (2026-10-05 shard 2, 2026-10-13 shard 0; both re-runs passed). Open question: a real spill gap under a fair pool (product) or a pool sized too tight for the runner (test). Unmeasured until N repeated runs. **2026-10-22 (SPILL-REACH-FAIR-POOL-FLAKE-1):** measured locally; the default pool of the file is now 72 MiB, the runner half is unmeasured and the first CI run of the shard is the only runner sample; the card stays open until that read. Orchestrator ruling the same day: the default is 80 MiB, not 72 MiB, because the stress table's hang counts decide.
+- [fair-pool-hang-under-load-1-card-2026-10-22.md](fair-pool-hang-under-load-1-card-2026-10-22.md) — **card FAIR-POOL-HANG-1 (2026-10-22, open, not scheduled):** tests of `test_t2_spill_reach.py` sometimes sit inside the native `to_arrow_batches` / `to_arrow` call for minutes instead of one second, alone once and under contention often (step A: 3 of 30, 2 of 14, 1 of 10, 0 of 14 whole-suite repeats; stress, 200 processes per pool: 18, 10, 1, 1 at 64M, 72M, 80M, 96M), falling with the pool and not reaching zero at 72M; Python stacks only, no native stack yet. Step 0 for an Opus 5.5 agent: `gdb` stacks and the CPU-versus-blocked state of a stuck process. May be the stall of FACADE-HANG-98-1. No fix proposed; CI stalls logged.
+- [update-subquery-store-1-card-2026-10-15.md](update-subquery-store-1-card-2026-10-15.md) — **card UPDATE-SUBQUERY-STORE-1 (2026-10-15, open, not scheduled):** store Spark's value for `UPDATE … SET col = (SELECT …)` where the identity path does not run (`WHERE true`, an `IN` list, no `WHERE`, every non-comparison predicate; every `WHERE` on `repark.sql()`), which refuse under owner ruling 90(a) at `PreExecute::guard` where they reported success and wrote nothing. Names the step-0 causes with `path:line`: the admission in `predicate_dml/plain.rs`, `scalar_set_assignments`, the fall-through to `execute_passthrough`, and DataFusion's `extract_update_assignments` dropping a decorrelated same-name column as an identity assignment. Registry row ICE-STRUCT-PAIRING-1-UPDATE-SUBQUERY; since owner ruling 95 (2026-10-15) it also retires row ICE-STRUCT-PAIRING-1-UPDATE-SUBQUERY-WHERE-FALSE, the cells that match no row.
+- [occ-disjoint-merge-flake-1-card-2026-10-14.md](occ-disjoint-merge-flake-1-card-2026-10-14.md) — **card OCC-DISJOINT-MERGE-FLAKE-1 (2026-10-14, open; measured 2026-10-18):** `test_disjoint_key_merges_refuse_like_spark[3-serializable-dataframe]` committed 2 of 8 on CI (2026-10-07) where Spark's recording commits 1; losers keep the expected `Found conflicting files … matching TRUE` shape. The test fires eight MERGEs on disjoint keys with no target-only conjunct through a barrier (ledger clause C-012 of the ice-occ-scoped-1 ledger); two winners fit a check-then-commit timing window. Open question: product race or test assumption. Unmeasured until N repeated runs. Seen again 2026-10-16 as `[3-snapshot-dataframe]` (#1085 CI, 2 of 8); on the orchestrator's list as a U-9 drill cell (an owner-relayed suggestion, not a ruling). Measured 2026-10-18 (unit ledger `occ-disjoint-merge-flake-1-ledger.md`): legitimate ordering, not a product race. The commit path cannot land two MERGEs on one base; a second winner is a MERGE that loaded its base after the first commit. Spark does the same under that schedule. The pin's tolerance waits on an owner ruling.
+- [mtime-metadata-pick-1-card-2026-10-14.md](mtime-metadata-pick-1-card-2026-10-14.md) — **card MTIME-METADATA-PICK-1 (2026-10-14, open, not scheduled):** every remaining file under `python/repark/tests/` that orders or picks Iceberg metadata files by `st_mtime` / `st_mtime_ns`, with path, line and whether the use picks a metadata file (the `f8f1d252` flake shape) or does something else. Proposed fix is one shared helper that picks by the version number in the file name, as `f8f1d252`'s `_metadata_version` does. Retires when every listed use is converted.
 - [mb-fence-body-flake-1-card-2026-10-18.md](mb-fence-body-flake-1-card-2026-10-18.md) — **card MB-FENCE-BODY-FLAKE-1 (2026-10-18, fixed in its PR, one open question):** `two_drivers_on_one_sink_land_each_epoch_exactly_once` failed on CI (run 39157958057, main's tree) with `left: [0, 0, 1, 2]`: a fenced `foreachBatch` body ran epoch 0, since `enter_scope` loaded the sink before entering its scope (MB-3 D-19). A deterministic pin reproduces it; the fix enters the scope first. Open: the pin also misses its 10 s bound on a slow disk (PA-15 family, measured to `fsync`); the owner keeps the bound or rules otherwise.
-- [parity-live-drift-1-card-2026-10-20.md](parity-live-drift-1-card-2026-10-20.md) — **card
-  PARITY-LIVE-DRIFT-1 (2026-10-20, open, not scheduled):** the `parity-live` nightly is red every
-  morning since 2026-10-14 on one test, `test_ice_meta_delete_1.py::test_live_oracle_fixture_reproduces`:
-  the ICE-META-DELETE-1 recorder re-runs Spark and 52 of 72 cells drift from the committed fixture
-  in data-file counts (first `all_rows_nopred_v2_cow`). Two candidate causes: a Spark behaviour
-  change to re-record with a dated note, or a recorder defect (a `local[1]` `getOrCreate` that may
-  reuse a `local[2]` session, a lead by reading). The 2026-10-20 plan's PARITY-LIVE-RERECORD-1,
-  gate D5/P5 two green mornings; awaits the owner's adopt.
-- [write-spine-1-card-2026-10-22.md](write-spine-1-card-2026-10-22.md) — **card WRITE-SPINE-1
-  (2026-10-22, open, scheduled after GATE-RETIRE-1):** one conform stage every write door passes
-  through (zone rule, nanosecond floor, struct pairing applied once by construction), the
-  conversion helpers in a crate both `repark-functions` and `repark-iceberg` can call, and a door
-  matrix enumerated from the code; filed on the owner's word after ruling ZS-9 measured the nested
-  NTZ store as three sites that cannot call the seam helper. Carries the 2026-10-22 process rule: a
-  step-0 door-by-shape census in every write-path order and a "doors I did not touch" hand-back line.
-  Adopted 2026-10-22 as option D of the crate-boundary evaluation (no new crate, no new edge);
-  WRITE-NTZ-TO-LTZ-NESTED-1 folded into its step (2).
+- [parity-live-drift-1-card-2026-10-20.md](parity-live-drift-1-card-2026-10-20.md) — **card PARITY-LIVE-DRIFT-1 (2026-10-20, open, not scheduled):** the `parity-live` nightly is red every morning since 2026-10-14 on one test, `test_ice_meta_delete_1.py::test_live_oracle_fixture_reproduces`: the ICE-META-DELETE-1 recorder re-runs Spark and 52 of 72 cells drift from the committed fixture in data-file counts (first `all_rows_nopred_v2_cow`). Two candidate causes: a Spark behaviour change to re-record with a dated note, or a recorder defect (a `local[1]` `getOrCreate` that may reuse a `local[2]` session, a lead by reading). The 2026-10-20 plan's PARITY-LIVE-RERECORD-1, gate D5/P5 two green mornings; awaits the owner's adopt.
+- [write-spine-1-card-2026-10-22.md](write-spine-1-card-2026-10-22.md) — **card WRITE-SPINE-1 (2026-10-22, open, scheduled after GATE-RETIRE-1):** one conform stage every write door passes through (zone rule, nanosecond floor, struct pairing applied once by construction), the conversion helpers in a crate both `repark-functions` and `repark-iceberg` can call, and a door matrix enumerated from the code; filed on the owner's word after ruling ZS-9 measured the nested NTZ store as three sites that cannot call the seam helper. Carries the 2026-10-22 process rule: a step-0 door-by-shape census in every write-path order and a "doors I did not touch" hand-back line. Adopted 2026-10-22 as option D of the crate-boundary evaluation (no new crate, no new edge); WRITE-NTZ-TO-LTZ-NESTED-1 folded into its step (2).
 - [FORK-NS-UNIT-FAIL-CLOSED-1](fork-ns-unit-fail-closed-1-card-2026-10-23.md) — **card (2026-10-23, open, clerk grade, next fork repin after RP-60):** the fork's record-batch writer refuses an Arrow timestamp unit that is not the column's unit, before any file is written; the fork half of the owner's 2026-10-23 nanosecond ruling (the engine half is WRITE-SPINE-1 step 2).
-- [container-cast-zone-1-card-2026-10-20.md](container-cast-zone-1-card-2026-10-20.md) — **card
-  CONTAINER-CAST-ZONE-1 (2026-10-20, open, not scheduled):** a `CAST`/`TRY_CAST` of a struct,
-  array or map holding a zoned timestamp leaf, and `to_json` of one, render the leaf in UTC
-  instead of the session zone for every target type (`TIMESTAMP_NTZ`, `STRING`, `DATE`,
-  `BIGINT`), in a plain `SELECT`, in every write and in the six table-creating writers, on main
-  `c516c54a`; the leaf cast is session-aware. Found by U-8's second verifier; U-8's gate does not
-  see a value that passed through another type first. Owner rules: grow U-8, or fix the cast as
-  its own unit (the orchestrator's lean).
-- [write-ntz-to-ltz-nested-1-card-2026-10-22.md](write-ntz-to-ltz-nested-1-card-2026-10-22.md) —
-  **card WRITE-NTZ-TO-LTZ-NESTED-1 (2026-10-22, open; the next write-path Opus unit after
-  GATE-RETIRE-1; rulings ZS-8, ZS-9):** the Iceberg write path stores a nested `TIMESTAMP_NTZ`
-  value into a nested `TIMESTAMP` field as if the wall were UTC, at three sites (the sink's
-  `conform` cast with no session zone in scope, `update_cast.rs`'s `arrow_cast` text, the MERGE
-  `INSERT` store wrap); `repark-iceberg` depends only on `repark-common`. Fix shape: one
-  zone-aware store conversion threaded through the write path; ZONE-SEAM-1's refusal retires.
-  WRITE-SPINE-1 would make it a one-site fix; the owner picks the order. *2026-10-22:* folded
-  into WRITE-SPINE-1 step 2 (owner, on the crate-boundary evaluation's recommendation).
-  *2026-10-23:* the cells line reads 37 Spark-equal + 79 DIFFERENT + 18 engine error per zone.
-- [zone-horizon-instant-1-card-2026-10-22.md](zone-horizon-instant-1-card-2026-10-22.md) — **card
-  ZONE-HORIZON-INSTANT-1 (2026-10-22, open; the next Opus unit after GATE-RETIRE-1; owner ruling
-  ZS-7):** DataFusion-Spark's `to_utc_timestamp` / `from_utc_timestamp` of an instant, shared by
-  main and ZONE-SEAM-1's head, misses Spark 4.1.2 at DST gaps and overlaps and after 2099 (19 and
-  10 of 36 measured edge cells). The 180-cell edge table on Spark, head and main; the 102
-  instant-argument residue cells of ZONE-HORIZON-RENDER-1 and the three ZS-7 cells it would
-  close; the fallback ZS-7 did not take, with its cost. Names the kernel only, no fix.
+- [container-cast-zone-1-card-2026-10-20.md](container-cast-zone-1-card-2026-10-20.md) — **card CONTAINER-CAST-ZONE-1 (2026-10-20, open, not scheduled):** a `CAST`/`TRY_CAST` of a struct, array or map holding a zoned timestamp leaf, and `to_json` of one, render the leaf in UTC instead of the session zone for every target type (`TIMESTAMP_NTZ`, `STRING`, `DATE`, `BIGINT`), in a plain `SELECT`, in every write and in the six table-creating writers, on main `c516c54a`; the leaf cast is session-aware. Found by U-8's second verifier; U-8's gate does not see a value that passed through another type first. Owner rules: grow U-8, or fix the cast as its own unit (the orchestrator's lean).
+- [write-ntz-to-ltz-nested-1-card-2026-10-22.md](write-ntz-to-ltz-nested-1-card-2026-10-22.md) — **card WRITE-NTZ-TO-LTZ-NESTED-1 (2026-10-22, open; the next write-path Opus unit after GATE-RETIRE-1; rulings ZS-8, ZS-9):** the Iceberg write path stores a nested `TIMESTAMP_NTZ` value into a nested `TIMESTAMP` field as if the wall were UTC, at three sites (the sink's `conform` cast with no session zone in scope, `update_cast.rs`'s `arrow_cast` text, the MERGE `INSERT` store wrap); `repark-iceberg` depends only on `repark-common`. Fix shape: one zone-aware store conversion threaded through the write path; ZONE-SEAM-1's refusal retires. WRITE-SPINE-1 would make it a one-site fix; the owner picks the order. *2026-10-22:* folded into WRITE-SPINE-1 step 2 (owner, on the crate-boundary evaluation's recommendation). *2026-10-23:* the cells line reads 37 Spark-equal + 79 DIFFERENT + 18 engine error per zone.
+- [zone-horizon-instant-1-card-2026-10-22.md](zone-horizon-instant-1-card-2026-10-22.md) — **card ZONE-HORIZON-INSTANT-1 (2026-10-22, open; the next Opus unit after GATE-RETIRE-1; owner ruling ZS-7):** DataFusion-Spark's `to_utc_timestamp` / `from_utc_timestamp` of an instant, shared by main and ZONE-SEAM-1's head, misses Spark 4.1.2 at DST gaps and overlaps and after 2099 (19 and 10 of 36 measured edge cells). The 180-cell edge table on Spark, head and main; the 102 instant-argument residue cells of ZONE-HORIZON-RENDER-1 and the three ZS-7 cells it would close; the fallback ZS-7 did not take, with its cost. Names the kernel only, no fix.
 - [MAP-COLUMN-PANIC-1](map-column-panic-1-card-2026-10-20.md) — **card (merged #1131 `d6ee0411`; #1134 settled `REPARK_PANIC_FATAL`; native-door follow-up open):** `map('a', <column>)` panicked on every door; evidence under [`task/wo/map-column-panic-1/`](../../wo/map-column-panic-1/map.md).
-- [lateral-correlated-memory-1-card-2026-10-21.md](lateral-correlated-memory-1-card-2026-10-21.md) —
-  **card LATERAL-CORRELATED-MEMORY-1 (2026-10-21, open, not scheduled; the owner schedules):** a
-  `LATERAL` subquery with its own `FROM` and a predicate on the outer column (`LATERAL (SELECT
-  a.c AS s FROM ice.ns.src b WHERE b.id = a.id)`) over a one-row table grows past 100 GB
-  resident before any result on main `c516c54a` (112 GB measured by U-8's verifier; stopped by
-  the OOM killer at a 40 G scope cap after 166 s in fix round 3). It predates U-8 and is not its
-  gate. Probes of this shape run under a memory cap.
-- [ICE-RESOURCE-BOUND-1](ice-resource-bound-1-card-2026-10-20.md) — **card
-  ICE-RESOURCE-BOUND-1 (U-11, 2026-10-20, built on the branch 2026-10-26, verifiers passed on head 76bd5891, #1191 open for the merge):** a stated resource bound for ordered writes (PP-01) and merge-on-read MERGE
-  (PP-02), measured on the acceptance sizes and written in docs; above it the statement refuses
-  with one text and the old snapshot stands, under #1044's "refuses cleanly where it cannot
-  spill"; PA-10 and PA-11 declared or closed. Follows U-9, whose kill pin keeps a crash and a
-  refusal two pinned outcomes. Order under `task/wo/ice-resource-bound-1/`.
+- [lateral-correlated-memory-1-card-2026-10-21.md](lateral-correlated-memory-1-card-2026-10-21.md) — **card LATERAL-CORRELATED-MEMORY-1 (2026-10-21, open, not scheduled; the owner schedules):** a `LATERAL` subquery with its own `FROM` and a predicate on the outer column (`LATERAL (SELECT a.c AS s FROM ice.ns.src b WHERE b.id = a.id)`) over a one-row table grows past 100 GB resident before any result on main `c516c54a` (112 GB measured by U-8's verifier; stopped by the OOM killer at a 40 G scope cap after 166 s in fix round 3). It predates U-8 and is not its gate. Probes of this shape run under a memory cap.
+- [ICE-RESOURCE-BOUND-1](ice-resource-bound-1-card-2026-10-20.md) — **card ICE-RESOURCE-BOUND-1 (U-11, 2026-10-20, built on the branch 2026-10-26, verifiers passed on head 76bd5891, #1191 open for the merge):** a stated resource bound for ordered writes (PP-01) and merge-on-read MERGE (PP-02), measured on the acceptance sizes and written in docs; above it the statement refuses with one text and the old snapshot stands, under #1044's "refuses cleanly where it cannot spill"; PA-10 and PA-11 declared or closed. Follows U-9, whose kill pin keeps a crash and a refusal two pinned outcomes. Order under `task/wo/ice-resource-bound-1/`.
 - [WRITE-DOOR-CLASSIFIER-D8-D9-1](write-door-classifier-d8-d9-1-card-2026-10-26.md) — **card (2026-10-26, open, clerk grade):** the static door classifier answers D8 for a MERGE `UPDATE SET t.a = s.a` where the per-session runtime record answers D9, found by the ICE-RESOURCE-BOUND-1 step 0 probe; retires when the two agree under a pin; linked to WRITE-SPINE-1.
 - [PA-10-CONSTRAINED-PROCESS-TEST-1](pa-10-constrained-process-test-1-card-2026-10-26.md) — **card (2026-10-26, open, not scheduled, clerk grade):** a disposable constrained process under a nested memory cap proves the default pool follows the cap; the O-13 acceptance-only residue of PA-10 (ICE-RESOURCE-BOUND-1 Q-C7). The fixture cells are in `repark-core` `spill.rs`.
 - [PA-10-HEADROOM-DOC-1](pa-10-headroom-doc-1-card-2026-10-26.md) — **card (2026-10-26, open, not scheduled, clerk grade):** a dated, measured document of the memory outside the pool for decoded batches, Arrow results, caches, writer buffers and several sessions, which the PA-10 row requires.
@@ -784,4 +582,6 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
 - [EXPLAIN-TABLE-RESOLVE-1](explain-table-resolve-1-card-2026-11-16.md) (S3) — **card (2026-11-16):** a table is not found.
 - [PARQUET-APPEND-STRING-VIEW-1](parquet-append-string-view-1-card-2026-11-16.md) (S3) — **card (2026-11-16):** second append refuses.
 - [TEMP-VIEW-OVER-CDF-VIEW-1](temp-view-over-cdf-view-1-card-2026-11-16.md) (S2) and [VALUES-INLINE-REFUSALS-1](values-inline-refusals-1-card-2026-11-16.md) (S3) — **cards (2026-11-16):** view chain refuses; VALUES answers where Spark refuses.
+- [GSET-EMPTY-1](gset-empty-1-card-2026-11-29.md) (S1, label-blocking) — **card (filed 2026-11-29):** a grouping set holding `()` answers one row over an empty input; Spark answers no row.
+- [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (rating asked) — **card (filed 2026-11-29):** `INSERT … VALUES` stores a date text into a DATE column where Spark refuses.
 - [cards-2026-11-23/](cards-2026-11-23/map.md) — **cards (2026-11-23, not dispatched):** PARQUET-PARTITION-DISCOVERY-1 (S1), ARROW-ERROR-NUL-ABORT-1 (S2), SETOP-MIXED-TYPE-COERCION-1 (S3 proposed), VALUES-EXPLICIT-CAST-1 (S2 proposed).
