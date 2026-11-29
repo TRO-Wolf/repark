@@ -369,7 +369,7 @@ Session test modules. `session.rs` declares `#[cfg(test)] mod tests;`.
 - `conf_dump_redaction.rs` — **SOURCE-URL-REDACT-1 (2026-10-06):** `conf_dump()` masks a password inside a builder
   conf URL and an S3 endpoint, while `resolve_endpoint_from_dump` over the stored rows still
   sees the configured endpoint.
-- `df_guard.rs` — DF 54.1 guard pins (LEFT JOIN extraction-collision decline, `BoomOnProjection`, GROUPBY-CONST-EMPTY-1 keys). Order pins `repark_scalar_subquery_nullability` before `simplify_expressions`, `repark_strip_scalar_nullable` after `scalar_subquery_to_join` (SCALAR-SUBQUERY-EMPTY-NULL-1), `signed_zero_literals`, and `repark_cast_shield`.
+- `df_guard.rs` — DF 54.1 guard pins (LEFT JOIN extraction-collision decline, `BoomOnProjection`, GROUPBY-CONST-EMPTY-1: no row at the default and at `max_passes = 1`, the reused count's `PlaceholderRowExec`, the added count's free alias). Order pins `repark_scalar_subquery_nullability` before `simplify_expressions`, `repark_strip_scalar_nullable` after `scalar_subquery_to_join` (SCALAR-SUBQUERY-EMPTY-NULL-1), `signed_zero_literals`, and `repark_cast_shield`.
 - `io_stats.rs` — **ICE-READ-PERF-0 (2026-09-19):** a session-level read through a registered
   memory catalog counts data-file ranged reads into `iceberg_io_stats()`, and
   `reset_iceberg_io_stats()` zeroes the set.

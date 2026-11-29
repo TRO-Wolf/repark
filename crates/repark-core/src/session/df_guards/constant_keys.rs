@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
-use datafusion::common::Result;
-use datafusion::common::tree_node::Transformed;
-use datafusion::logical_expr::LogicalPlan;
+use datafusion::common::{Result, tree_node::Transformed};
+use datafusion::functions_aggregate::expr_fn::count;
+use datafusion::logical_expr::{Aggregate, Expr, LogicalPlan, LogicalPlanBuilder, ident, lit};
+use datafusion::logical_expr::{expr::AggregateFunction, utils::COUNT_STAR_EXPANSION};
 use datafusion::optimizer::{ApplyOrder, OptimizerConfig, OptimizerRule};
 
 #[derive(Debug)]
@@ -24,17 +25,47 @@ impl OptimizerRule for KeepConstantKeys {
         plan: LogicalPlan,
         config: &dyn OptimizerConfig,
     ) -> Result<Transformed<LogicalPlan>> {
-        let keyed = matches!(&plan, LogicalPlan::Aggregate(a) if !a.group_expr.is_empty());
-        let original = keyed.then(|| plan.clone());
+        let original = matches!(plan, LogicalPlan::Aggregate(_)).then(|| plan.clone());
         let rewritten = self.inner.rewrite(plan, config)?;
-        match original {
-            Some(original) if keys_dropped(&rewritten.data) => Ok(Transformed::no(original)),
-            _ => Ok(rewritten),
+        if let Some(original) = original
+            && let LogicalPlan::Projection(projection) = &rewritten.data
+            && let LogicalPlan::Aggregate(aggregate) = projection.input.as_ref()
+            && aggregate.group_expr.is_empty()
+        {
+            if config.options().optimizer.max_passes < 2 {
+                return Ok(Transformed::no(original));
+            }
+            let (aggregate, rows) = row_count(aggregate, config)?;
+            return LogicalPlanBuilder::from(LogicalPlan::Aggregate(aggregate))
+                .filter(rows.gt(lit(0_i64)))?
+                .project(projection.expr.clone())?
+                .build()
+                .map(Transformed::yes);
         }
+        Ok(rewritten)
     }
 }
 
-fn keys_dropped(plan: &LogicalPlan) -> bool {
-    matches!(plan, LogicalPlan::Projection(projection)
-        if matches!(projection.input.as_ref(), LogicalPlan::Aggregate(a) if a.group_expr.is_empty()))
+fn row_count(aggregate: &Aggregate, config: &dyn OptimizerConfig) -> Result<(Aggregate, Expr)> {
+    if let Some(index) = aggregate.aggr_expr.iter().position(counts_rows) {
+        let rows = Expr::from(aggregate.schema.qualified_field(index));
+        return Ok((aggregate.clone(), rows));
+    }
+    let mut name = config.alias_generator().next("__repark_group_rows");
+    while aggregate.schema.has_column_with_unqualified_name(&name) {
+        name = config.alias_generator().next("__repark_group_rows");
+    }
+    let mut aggr_expr = aggregate.aggr_expr.clone();
+    aggr_expr.push(count(lit(COUNT_STAR_EXPANSION)).alias(&name));
+    let added = Aggregate::try_new(Arc::clone(&aggregate.input), Vec::new(), aggr_expr)?;
+    Ok((added, ident(name)))
+}
+
+fn counts_rows(expr: &Expr) -> bool {
+    let Expr::AggregateFunction(AggregateFunction { func, params }) = expr.clone().unalias() else {
+        return false;
+    };
+    let literal = matches!(params.args.as_slice(), [Expr::Literal(value, _)] if !value.is_null());
+    let plain = !params.distinct && params.filter.is_none() && params.order_by.is_empty();
+    literal && plain && func.name() == "count"
 }
