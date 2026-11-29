@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from repark.spark import SparkSession
-from repark.spark import functions as F
+from repark.spark import functions as spark_functions
 from repark.spark.session import _reset_active_session_for_tests
 
 pytestmark = pytest.mark.xdist_group("groupby_const_empty_1")
@@ -75,5 +75,5 @@ def test_an_insert_of_no_group_stores_nothing(session: SparkSession) -> None:
 
 
 def test_a_dataframe_group_by_a_literal_over_no_row_answers_no_row(session: SparkSession) -> None:
-    assert rows(session.table("ice.g.e").groupBy(F.lit("k")).count()) == []
-    assert rows(session.table("ice.g.f").groupBy(F.lit("k")).count()) == [["k", 2]]
+    assert rows(session.table("ice.g.e").groupBy(spark_functions.lit("k")).count()) == []
+    assert rows(session.table("ice.g.f").groupBy(spark_functions.lit("k")).count()) == [["k", 2]]
