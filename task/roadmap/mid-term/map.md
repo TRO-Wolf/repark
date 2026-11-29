@@ -582,6 +582,5 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
 - [EXPLAIN-TABLE-RESOLVE-1](explain-table-resolve-1-card-2026-11-16.md) (S3) — **card (2026-11-16):** a table is not found.
 - [PARQUET-APPEND-STRING-VIEW-1](parquet-append-string-view-1-card-2026-11-16.md) (S3) — **card (2026-11-16):** second append refuses.
 - [TEMP-VIEW-OVER-CDF-VIEW-1](temp-view-over-cdf-view-1-card-2026-11-16.md) (S2) and [VALUES-INLINE-REFUSALS-1](values-inline-refusals-1-card-2026-11-16.md) (S3) — **cards (2026-11-16):** view chain refuses; VALUES answers where Spark refuses.
-- [GSET-EMPTY-1](gset-empty-1-card-2026-11-29.md) (S1, label-blocking) — **card (filed 2026-11-29):** a grouping set holding `()` answers one row over an empty input; Spark answers no row.
-- [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (rating asked) — **card (filed 2026-11-29):** `INSERT … VALUES` stores a date text into a DATE column where Spark refuses.
+- [cards-2026-11-29/](cards-2026-11-29/map.md) — **cards (2026-11-29, not dispatched):** GSET-EMPTY-1 (S1, label-blocking), STORE-STRING-ASSIGN-1 (rating asked), COLLECT-SESSION-WALL-1 (rating asked).
 - [cards-2026-11-23/](cards-2026-11-23/map.md) — **cards (2026-11-23, not dispatched):** PARQUET-PARTITION-DISCOVERY-1 (S1), ARROW-ERROR-NUL-ABORT-1 (S2), SETOP-MIXED-TYPE-COERCION-1 (S3 proposed), VALUES-EXPLICIT-CAST-1 (S2 proposed).

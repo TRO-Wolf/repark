@@ -16,7 +16,7 @@ Over an empty input, `GROUP BY ROLLUP(…)`, `CUBE(…)`, `GROUPING SETS (…, (
 
 ## Not the constant-key seat
 
-The optimised plan keeps its grouping set, so DataFusion's `eliminate_group_by_constant` is not the cause. That cause is GROUPBY-CONST-EMPTY-1, carded in another PR and referenced here by id only. Round 1 of that unit read the row as coming from the physical aggregate's `()` set. Its fix does not close this card: `GROUP BY ROLLUP(id)` over an empty table still answers `[NULL, 0]` on round 1's package.
+The optimised plan keeps its grouping set, so DataFusion's `eliminate_group_by_constant` is not the cause. That cause is GROUPBY-CONST-EMPTY-1, carded in [its card](../groupby-const-empty-1-card-2026-11-29.md) (#1451, merged 2026-11-29). Round 1 of that unit read the row as coming from the physical aggregate's `()` set. Its fix does not close this card: `GROUP BY ROLLUP(id)` over an empty table still answers `[NULL, 0]` on round 1's package.
 
 ## The date PRs reach it
 
