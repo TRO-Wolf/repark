@@ -48,6 +48,58 @@ CELLS: dict[str, tuple[str, str, str]] = {
     "back_arrow_parsed_constant": ("rows", "main", "SELECT CAST('20240615' AS DATE)"),
     "back_to_date_invalid_literal": ("rows", "main", "SELECT to_date('x')"),
 }
+VALUES_SOURCE = "VALUES (9, '2024-06-15 12:34') AS v(id, d)"
+SUBQUERY_SOURCE = "VALUES (0, '2024-06-15 12:34') AS v(k, x)"
+VALUES_SHAPES: dict[str, str] = {
+    "star": "INSERT INTO sc.ns.t SELECT * FROM {v}",
+    "cols": "INSERT INTO sc.ns.t SELECT id, d FROM {v}",
+    "paren": "INSERT INTO sc.ns.t SELECT * FROM (VALUES (9, '2024-06-15 12:34')) AS v(id, d)",
+    "where": "INSERT INTO sc.ns.t SELECT * FROM {v} WHERE id > 0",
+    "order": "INSERT INTO sc.ns.t SELECT * FROM {v} ORDER BY id",
+    "limit": "INSERT INTO sc.ns.t SELECT * FROM {v} LIMIT 1",
+    "distinct": "INSERT INTO sc.ns.t SELECT DISTINCT * FROM {v}",
+    "nested": "INSERT INTO sc.ns.t SELECT * FROM (SELECT * FROM {v}) q",
+    "nested_cols": "INSERT INTO sc.ns.t SELECT id, d FROM (SELECT id, d FROM {v} WHERE id > 0) q",
+    "union_vals": "INSERT INTO sc.ns.t SELECT * FROM {v} "
+    "UNION ALL SELECT * FROM VALUES (10, '2024-06-15 12:34') AS w(id, d)",
+    "cte_post": "INSERT INTO sc.ns.t WITH q AS (SELECT * FROM {v}) SELECT * FROM q",
+    "join": "INSERT INTO sc.ns.t SELECT v.id, v.d FROM {v} JOIN sc.ns.t o ON o.id = 1",
+    "expr": "INSERT INTO sc.ns.t SELECT id + 0, d FROM {v}",
+    "agg": "INSERT INTO sc.ns.t SELECT max(id), max(d) FROM {v}",
+    "collist": "INSERT INTO sc.ns.t (id, d) SELECT * FROM {v}",
+    "collist_rev": "INSERT INTO sc.ns.t (d, id) SELECT * "
+    "FROM VALUES ('2024-06-15 12:34', 9) AS v(d, id)",
+    "scalar_subquery": "INSERT INTO sc.ns.t SELECT 9, (SELECT max(x) FROM {s})",
+}
+CELLS.update(
+    {
+        f"d2_values_{name}": ("write", "spark", sql.format(v=VALUES_SOURCE, s=SUBQUERY_SOURCE))
+        for name, sql in VALUES_SHAPES.items()
+    }
+)
+CELLS.update(
+    {
+        "d2_values_in_subquery": (
+            "write",
+            "main",
+            "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t "
+            f"WHERE d IN (SELECT x FROM {SUBQUERY_SOURCE})",
+        ),
+        "d2_to_date_far_year_type": ("rows", "spark", "SELECT typeof(to_date('+1000000-01-01'))"),
+        "d2_to_date_chrono_edge_type": ("rows", "spark", "SELECT typeof(to_date('262143-12-31'))"),
+        "d2_to_date_far_year_filter": (
+            "rows",
+            "spark",
+            "SELECT id FROM sc.ns.t WHERE to_date('+1000000-01-01') = d",
+        ),
+        "d2_to_date_far_year_column": (
+            "rows",
+            "spark",
+            "SELECT count(*) FROM sc.ns.t "
+            "WHERE to_date(concat('+100000', CAST(id AS STRING), '-01-01')) = DATE'2024-06-15'",
+        ),
+    }
+)
 
 
 def _tag(exc: BaseException) -> str:
@@ -114,7 +166,7 @@ def main() -> None:
     session = _spark_session(warehouse) if engine == "spark" else _repark_session(warehouse)
     oracle = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"cells": {}}
     oracle["oracle"] = (
-        "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]; main 862d7155a"
+        "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]; main 1cd3bbb4c"
     )
     for name, (kind, expect, sql) in CELLS.items():
         cell = oracle["cells"].setdefault(name, {})
