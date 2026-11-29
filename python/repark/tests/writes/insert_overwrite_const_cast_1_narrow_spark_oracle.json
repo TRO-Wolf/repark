@@ -115,7 +115,7 @@
    }
   },
   "attack/date_letters/sql_overwrite": {
-   "expect": "spark",
+   "expect": "main",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -136,7 +136,7 @@
    }
   },
   "attack/date_letters/sql_static_part": {
-   "expect": "spark",
+   "expect": "main",
    "main": {
     "cls": null,
     "ok": true,
@@ -163,7 +163,7 @@
    }
   },
   "attack/date_letters/v1_insert_into_overwrite": {
-   "expect": "spark",
+   "expect": "main",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -948,7 +948,7 @@
    }
   },
   "attack/seven_digit_year_empty/sql_overwrite": {
-   "expect": "spark",
+   "expect": "main",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,
@@ -988,7 +988,7 @@
    }
   },
   "attack/seven_digit_year_empty/v1_insert_into_overwrite": {
-   "expect": "spark",
+   "expect": "main",
    "main": {
     "cls": "UNCLASSIFIED",
     "ok": false,

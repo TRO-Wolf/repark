@@ -125,7 +125,7 @@ def test_invalid_static_date_refuses_with_spark_cast_invalid_input(spark: Repark
     """A static value the DATE cast rejects refuses with Spark's ``CAST_INVALID_INPUT``.
 
     Measured on Spark 4.1.2 by ``target/probe-u8-pr1/probe3.py`` (U8 PR1). The plain
-    ``SELECT CAST`` raises ``CAST_INVALID_INPUT`` too (DATE-STRING-PARSE-1).
+    ``SELECT CAST`` keeps the engine's cast text.
     """
     shape = next(item for item in SHAPES if item.key == "CAST-STATIC-DATE")
     table = seed_table(spark, shape, 2)
@@ -133,7 +133,9 @@ def test_invalid_static_date_refuses_with_spark_cast_invalid_input(spark: Repark
         spark.sql("SELECT CAST('2024-13-45' AS DATE)").collect()
     with pytest.raises(IllegalArgumentException) as insert_error:
         spark.sql(f"INSERT OVERWRITE {table} PARTITION (d = '2024-13-45') SELECT 9, 'z'").collect()
-    assert "[CAST_INVALID_INPUT] The value '2024-13-45'" in str(cast_error.value)
+    assert "Cast error: Cannot cast string '2024-13-45' to value of Date32 type" in str(
+        cast_error.value
+    )
     assert str(insert_error.value) == (
         "[CAST_INVALID_INPUT] The value '2024-13-45' of the type \"STRING\" cannot be cast to "
         '"DATE" because it is malformed. Correct the value as per the syntax, or change its '

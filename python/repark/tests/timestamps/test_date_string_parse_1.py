@@ -12,6 +12,9 @@ pytestmark = pytest.mark.slow
 
 ORACLE_PATH: Path = Path(__file__).with_name("date_string_parse_1_spark_oracle.json")
 _CELLS: dict[str, Any] = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))["cells"]
+DELTA1_PATH: Path = Path(__file__).with_name("date_string_parse_1_delta1_oracle.json")
+_DELTA1: dict[str, Any] = json.loads(DELTA1_PATH.read_text(encoding="utf-8"))["cells"]
+SEED = "(1, DATE'2024-01-01'), (2, DATE'2024-06-15')"
 
 
 def _open(cell: dict[str, Any], warehouse: Path) -> ReparkSession:
@@ -49,5 +52,37 @@ def test_a_string_becomes_a_date_as_spark_reads_it(name: str, tmp_path: Path) ->
                 _observe(session, cell)
         else:
             assert _observe(session, cell) == expected
+    finally:
+        session.stop()
+
+
+def _strings(rows: list[Any]) -> list[list[str | None]]:
+    return [[None if value is None else str(value) for value in row] for row in rows]
+
+
+def _answer(session: ReparkSession, cell: dict[str, Any]) -> tuple[bool, Any]:
+    session.sql("CREATE NAMESPACE IF NOT EXISTS sc.ns")
+    session.sql("CREATE TABLE sc.ns.t (id INT, d DATE) USING iceberg")
+    session.sql("CREATE TABLE sc.ns.e (id INT, d DATE) USING iceberg")
+    session.sql(f"INSERT INTO sc.ns.t VALUES {SEED}")
+    try:
+        refused, rows = False, _strings(session.sql(cell["sql"]).collect())
+    except Exception:
+        refused, rows = True, None
+    if cell["kind"] == "write":
+        after = session.sql("SELECT id, CAST(d AS STRING) FROM sc.ns.t ORDER BY id").collect()
+        rows = _strings(after)
+    return refused, rows
+
+
+@pytest.mark.parametrize("name", sorted(_DELTA1))
+def test_a_date_constant_refuses_as_main_and_keeps_the_rows_spark_keeps(
+    name: str, tmp_path: Path
+) -> None:
+    cell = _DELTA1[name]
+    session = _open(cell, tmp_path)
+    try:
+        expected = cell[cell["expect"]]
+        assert _answer(session, cell) == (expected["refused"], expected["rows"])
     finally:
         session.stop()

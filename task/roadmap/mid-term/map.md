@@ -173,7 +173,7 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
 - [fexpr-timestamp-zone-1-card-2026-10-01.md](fexpr-timestamp-zone-1-card-2026-10-01.md) — **card
   FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, overnight owner-items backlog, #888 re-verify
   10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed by #1420 (2026-11-24). Open: `F.expr`
-  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1).
+  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 1, design (e): an invalid date constant and the empty-overwrite guard keep main's behaviour, the handed-back cells listed as their own unit).
 - [ml-cv-fold-test-strength-1-card-2026-10-01.md](ml-cv-fold-test-strength-1-card-2026-10-01.md) — **card
   ML-CV-FOLD-TEST-STRENGTH-1 (2026-10-01, overnight owner-items backlog, VE4-2):**
   `test_ml_boost_oracle.py::test_cross_validator_materializes_fold_labels` cannot tell folds that

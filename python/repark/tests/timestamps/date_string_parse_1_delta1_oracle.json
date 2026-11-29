@@ -1,0 +1,261 @@
+{
+ "cells": {
+  "back_arrow_parsed_constant": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": null
+   },
+   "sql": "SELECT CAST('20240615' AS DATE)",
+   "zone": "America/New_York"
+  },
+  "back_ow_column_cast_empty": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "write",
+   "main": {
+    "class": "ERR:AnalysisException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT id, CAST(CAST(id AS STRING) AS DATE) FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "back_shielded_constant": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "rows",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": null
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "SELECT coalesce(CAST('x' AS DATE), d) FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "back_to_date_invalid_literal": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": null
+   },
+   "sql": "SELECT to_date('x')",
+   "zone": "America/New_York"
+  },
+  "f1_values_hhmm": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t VALUES (9, '2024-06-15 12:34')",
+   "zone": "America/New_York"
+  },
+  "f2_overwrite_twice": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT id, CAST('x' AS DATE) FROM sc.ns.e WHERE CASE WHEN id > 5 THEN CAST('x' AS DATE) END IS NULL",
+   "zone": "America/New_York"
+  },
+  "f3_overwrite_coalesce": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT id, coalesce(CAST('x' AS DATE), DATE'2024-01-01') FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "ow_column_cast_divide": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:AnalysisException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:DIVIDE_BY_ZERO",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT CAST(1 / 0 AS INT), CAST(CAST(id AS STRING) AS DATE) FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "ow_typed_literal_divide": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:AnalysisException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:DIVIDE_BY_ZERO",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT CAST(1 / 0 AS INT), DATE'2024-01-01' FROM sc.ns.e",
+   "zone": "America/New_York"
+  }
+ },
+ "oracle": "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]; main 862d7155a"
+}

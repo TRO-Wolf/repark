@@ -27,6 +27,14 @@
    "answer": "",
    "class": "frame"
   },
+  "sweep/ansi/date_bad/on>off/read_off": {
+   "answer": "",
+   "class": "frame"
+  },
+  "sweep/ansi/date_bad/on>off/read_on": {
+   "answer": "",
+   "class": "frame"
+  },
   "sweep/ansi/lit_plus/off>on/read_off": {
    "answer": "",
    "class": "frame"
@@ -146,6 +154,14 @@
    "class": "frame"
   },
   "sweep/ansi/date_bad/off>on/read_on": {
+   "answer": "",
+   "class": "frame"
+  },
+  "sweep/ansi/date_bad/on>off/read_off": {
+   "answer": "",
+   "class": "frame"
+  },
+  "sweep/ansi/date_bad/on>off/read_on": {
    "answer": "",
    "class": "frame"
   },
