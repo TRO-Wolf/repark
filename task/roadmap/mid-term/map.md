@@ -168,8 +168,7 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   facade region walker expands CTE references on the column-list door; VT4-2 (quoted-case CTE name)
   and VT4-3 (`PARTITION (p)` / `PARTITION (p='v')` doors).
 - [merge-update-ts-widening-1-card-2026-10-01.md](merge-update-ts-widening-1-card-2026-10-01.md) — **card
-  MERGE-UPDATE-TS-WIDENING-1 (2026-10-01, owner backlog, #894 re-verify
-  2, pre-existing on base):** MERGE and UPDATE refuse the STRING-plus-TIMESTAMP widening that
+  MERGE-UPDATE-TS-WIDENING-1 (2026-10-01, owner backlog, #894 re-verify 2, pre-existing on base):** MERGE and UPDATE refuse the STRING-plus-TIMESTAMP widening that
   Spark stores.
 - [fexpr-timestamp-zone-1-card-2026-10-01.md](fexpr-timestamp-zone-1-card-2026-10-01.md) — **card
   FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, owner backlog, #888 re-verify
