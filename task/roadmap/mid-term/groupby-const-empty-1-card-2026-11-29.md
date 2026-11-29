@@ -56,6 +56,39 @@ runs), on `count(DISTINCT id) … GROUP BY 'k'`, `GROUPING SETS (('k'))`, mixed 
 (`withColumn(...).groupBy('run_date')`, a view, a CTE, a subquery alias), no aggregate, `distinct()` and
 `dropDuplicates()`.
 
+## Head d426ac202 (measured 2026-11-29)
+
+| check | result |
+|---|---|
+| TARGET cells | 766 equal Spark; 32 now refuse loudly (below); 0 still store a row |
+| PROTECTED cells | 906 of 906 unchanged |
+| OTHER cells | 200 of 200 unchanged |
+| TARGET plans | 582 of 582 keep a key list; no `PlaceholderRowExec`; the only key-less `Aggregate` left is the scalar-subquery single-row guard |
+| plan text outside TARGET | 424 cells change plan, every one an all-constant key list with an aggregate (421 over a non-empty input, answers unchanged); every other plan is main's |
+| Spark-door scoreboard | 16,645 cells: 0 moved on, 0 moved off, 0 changed-unlike, 0 flaky |
+
+The 32 cells are `INSERT OVERWRITE` of `GROUP BY DATE'2024-06-15'` (and the `DATE'…' AS d … GROUP BY 1` shape,
+unpartitioned, partitioned static and dynamic) in all 8 sessions. With the row gone the source is empty, and the
+existing empty-source guard in `crates/repark-spark/src/insert_overwrite.rs` refuses a source holding a fallible
+`CAST` (`DATE'…'` is planned as one) and keeps the prior rows. Main gives that refusal today for the same source
+with a column key (`… GROUP BY id, DATE'2024-06-15'`, `SELECT DATE'2024-06-15' AS d … GROUP BY id`,
+`SELECT DATE'2024-06-15' AS d FROM e`), where Spark empties the table. A silent wrong store becomes a loud
+refusal; the refusal itself is that guard's, not this seat's.
+
+**Cost** (10,000,000 rows, three runs per side, medians):
+
+| query | main | head | ratio |
+|---|---:|---:|---:|
+| `SELECT 'k', count(*) FROM big GROUP BY 1`, Iceberg | 2.96 ms | 29.18 ms | 9.86× |
+| the same, Parquet | 5.38 ms | 28.73 ms | 5.34× |
+| `GROUP BY id % 100`, Iceberg / Parquet | 58.97 / 58.34 ms | 56.05 / 60.92 ms | 0.95× / 1.04× |
+| `GROUP BY id % 100, 'k'`, Iceberg / Parquet | 58.29 / 54.45 ms | 55.06 / 57.19 ms | 0.94× / 1.05× |
+
+Main answers the constant query from row-count statistics because its wrong plan is a global aggregate; the
+grouped plan scans the rows. A variant that keeps the global aggregate behind a hidden `count(1) > 0` filter
+answers the same 1,904 cells as head and measures 6.50 ms (2.20×) and 7.92 ms (1.47×); it leaves a key-less plan
+and is about 53 product lines. The choice is the owner's.
+
 ## Out of scope
 
 - **GSET-EMPTY (171 grid cells, not this seat):** a grouping-set list that holds `()` (`ROLLUP`, `CUBE`,
