@@ -1,0 +1,32 @@
+{
+ "unit": "GROUPBY-CONST-EMPTY-1",
+ "head": "d426ac202",
+ "mutants": [
+  {
+   "id": "M1",
+   "change": "remove the eliminate_group_by_constant arm from df_guards.rs::unnest_safe_optimizer_rules",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib df_guard",
+   "killed": true,
+   "red": [
+    "session::tests::df_guard::constant_only_group_keys_over_no_rows_answer_no_row"
+   ],
+   "green": [
+    "session::tests::df_guard::a_column_key_beside_a_constant_keeps_the_datafusion_rewrite"
+   ],
+   "result": "101 passed, 1 failed"
+  },
+  {
+   "id": "M1-py",
+   "change": "the same arm removed: main 862d7155a's package, whose product tree differs from head only by the arm and the new module",
+   "door": "Python",
+   "command": "pytest python/repark/tests/dataframe/test_groupby_const_empty_1.py",
+   "killed": true,
+   "red": 10,
+   "green": [
+    "test_constant_key_over_a_non_empty_input_answers_its_group"
+   ],
+   "result": "main 10 failed, 1 passed; head 11 passed; Spark 4.1.2 11 passed"
+  }
+ ]
+}
