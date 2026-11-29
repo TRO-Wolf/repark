@@ -69,7 +69,7 @@ pins.
 - [test_group_agg.py](test_group_agg.py) — Facade tests for the DataFrame aggregation family (Group E: E1, E2, E7). The
   `collect_set` pin asserts the declared zero and NaN answers (SIGNED-ZERO-KEYS-1-COLLECTSET, -COLLECTSET-NAN); the
   two-column `countDistinct` pin is a strict xfail naming COUNT-DISTINCT-MULTI-SIGNED-ZERO-1.
-- [test_groupby_const_empty_1.py](test_groupby_const_empty_1.py) — GROUPBY-CONST-EMPTY-1 (S1): an all-constant `GROUP BY` with an aggregate answers no row over an empty input, as Spark 4.1.2 does (SQL, a scalar subquery, an Iceberg insert, `groupBy(F.lit(...))`).
+- [test_groupby_const_empty_1.py](test_groupby_const_empty_1.py) — GROUPBY-CONST-EMPTY-1 (S1): an all-constant `GROUP BY` with an aggregate answers no row over an empty input, as Spark 4.1.2 does (SQL, a scalar subquery, an Iceberg insert, `groupBy(F.lit(...))`); a user alias equal to the hidden row count's name or to the alias generator's first names; `HAVING 1 / count(*) = 1` at the default and at `max_passes = 1`, reset after.
 - [test_h2_group_h2.py](test_h2_group_h2.py) — Group H long tail + naming polish.
 - [test_join_condition_refusals_1.py](test_join_condition_refusals_1.py) — Join-condition refusals: nondeterministic and non-boolean conditions refuse like Spark.
 - [test_join_parity.py](test_join_parity.py) — Joins differential corpus (H-2 gap G4) - value AND Arrow type AND nullability vs live Spark.
