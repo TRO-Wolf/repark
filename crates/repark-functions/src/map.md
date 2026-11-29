@@ -606,7 +606,8 @@ scalars live under [`try_invert/`](try_invert/map.md).
   session has no carrier). Served by the binding's `set_runtime_config` /
   `unset_runtime_config`; read live by the self-join bindings. One inline test module pins
   the defaults, the parser and the unset path.
-- `cast_map.rs` (+ [`cast_map/`](cast_map/map.md)) — **CAST-MAP-SPELL-1 (2026-09-19):**
+- `cast_map.rs` (+ [`cast_map/`](cast_map/map.md)) — re-exports `string_date_cast_parts` from
+  `spark_string_timestamp/string_date.rs` for the overwrite guard (DATE-STRING-PARSE-1 delta 1). **CAST-MAP-SPELL-1 (2026-09-19):**
   the Spark `CAST` / `TRY_CAST` to any type naming `MAP<…>`, shared by both SQL doors and the
   DataFrame `.cast`. Stock DataFusion plans no SQL map type, so `cast_map/rewrite.rs` turns
   the call into `__repark_cast_map__(v, '<arrow type>', <try>)` (a bare `map()` operand into

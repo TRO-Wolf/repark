@@ -11,11 +11,13 @@ Only tests; `mod.rs` is the module manifest.
 - `spark_string_date.rs` — **DATE-STRING-PARSE-1 (2026-11-28):** pins the string→`DATE` rule in a
   UTC context over `Utf8` and dictionary columns: the offset never moves the date, short, padded and
   partial texts read the date, a lowercase `t` or a compact date has none, NULL without ANSI and
-  `CAST_INVALID_INPUT` with it (`CAST`, `to_date`, `year`, a literal at execution), a nullable
-  column cast, the literal folded to `Date32` at analysis, the widening contexts that keep the Arrow
-  cast without ANSI, and an invalid constant that refuses with ANSI over no rows (not in a dead `CASE`);
-  delta 1: an `INSERT … VALUES` row keeps the Arrow cast, a bare cast refuses beside an equal one in a
-  branch, and an all-constant conditional refuses only where its evaluation reaches the invalid text.
+  `CAST_INVALID_INPUT` with it (`CAST`, `to_date`, `year` of a column), a nullable column cast, the
+  widening contexts that keep the Arrow cast without ANSI, and the `INSERT … VALUES` row that keeps it
+  (F1). Delta 1, design (e): a valid literal folds to `Date32` before the scan; a literal takes the
+  kernel only where Arrow reads another day (`'20240615'` keeps main's date); an invalid constant keeps
+  main's Arrow refusal in every position; a column bound to an invalid literal refuses at `simplify`;
+  `to_date` of an invalid literal keeps Arrow's value with ANSI; only the non-`TRY` call names its
+  operand to the overwrite guard (`string_date_cast_parts`).
 - `spark_date_part.rs` — **DATE-PART-SESSION-ZONE-1 (2026-11-23, delta 1):** pins `date_part`,
   `datepart`, and `extract` through `SparkDatePart` + `SparkExtractDatePart` (with double analysis
   via `analyze_eagerly`): the card row (`2024-01-01T02:00:00Z`) in `America/New_York` and `UTC`

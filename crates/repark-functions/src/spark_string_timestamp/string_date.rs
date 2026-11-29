@@ -1,7 +1,7 @@
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
-use arrow::array::{ArrayRef, AsArray, Date32Array};
+use arrow::array::{ArrayRef, AsArray, Date32Array, StringArray};
 use arrow::compute::cast;
 use arrow::datatypes::{DataType, Date32Type, Field, FieldRef};
 use arrow::temporal_conversions::date32_to_datetime;
@@ -17,7 +17,6 @@ use datafusion::logical_expr::{
     ScalarUDF, ScalarUDFImpl, Signature, Volatility, WriteOp,
 };
 use datafusion::optimizer::AnalyzerRule;
-use datafusion::optimizer::simplify_expressions::ExprSimplifier;
 
 use crate::ansi::spark_ansi_enabled_from_options;
 use crate::csv::field::spark_string_to_date;
@@ -25,31 +24,30 @@ use crate::datetime::spark_date_part::cast_strings_to_date32;
 use crate::decimal_cast::DECIMAL_CAST_NULLABLE_NAME;
 use crate::spark_string_timestamp::{StringCastFailure, is_string_type};
 
-static CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false, false));
+static CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false));
 
-static FOLD_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(false, true));
+static TRY_CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(true));
 
-static TRY_CAST_UDF: LazyLock<Arc<ScalarUDF>> = LazyLock::new(|| string_date_udf(true, false));
-
-struct Scope<'a> {
-    config: &'a ConfigOptions,
-    schema: &'a DFSchema,
-    ansi: bool,
-    bound: &'a HashMap<String, Expr>,
-    kept: &'a HashSet<Expr>,
-}
-
-fn string_date_udf(try_mode: bool, fold_refuse: bool) -> Arc<ScalarUDF> {
+fn string_date_udf(try_mode: bool) -> Arc<ScalarUDF> {
     Arc::new(ScalarUDF::from(SparkStringToDate {
         signature: Signature::any(1, Volatility::Immutable),
         try_mode,
-        fold_refuse,
     }))
 }
 
 #[must_use]
 pub(crate) fn string_date_cast_rule() -> Arc<dyn AnalyzerRule + Send + Sync> {
     Arc::new(SparkStringDateCast)
+}
+
+#[must_use]
+pub fn string_date_cast_parts(expr: &Expr) -> Option<(&Expr, DataType)> {
+    match expr {
+        Expr::ScalarFunction(call) if call.name() == CAST_UDF.name() => {
+            Some((call.args.first()?, DataType::Date32))
+        }
+        _ => None,
+    }
 }
 
 pub(crate) fn local_dates(array: &ArrayRef, options: &ConfigOptions) -> Result<ArrayRef> {
@@ -84,6 +82,11 @@ fn in_range(day: i32) -> bool {
     date32_to_datetime(day).is_some()
 }
 
+fn arrow_day(text: &str) -> Option<i32> {
+    let days = cast(&StringArray::from(vec![text]), &DataType::Date32).ok()?;
+    days.as_primitive::<Date32Type>().iter().next().flatten()
+}
+
 fn failure_mode(try_mode: bool, options: &ConfigOptions) -> StringCastFailure {
     if !try_mode && spark_ansi_enabled_from_options(options) {
         StringCastFailure::Raise
@@ -96,15 +99,14 @@ fn failure_mode(try_mode: bool, options: &ConfigOptions) -> StringCastFailure {
 struct SparkStringToDate {
     signature: Signature,
     try_mode: bool,
-    fold_refuse: bool,
 }
 
 impl ScalarUDFImpl for SparkStringToDate {
     fn name(&self) -> &'static str {
-        match (self.try_mode, self.fold_refuse) {
-            (true, _) => "__repark_try_string_to_date__",
-            (false, true) => "__repark_string_to_date_folded__",
-            (false, false) => "__repark_string_to_date__",
+        if self.try_mode {
+            "__repark_try_string_to_date__"
+        } else {
+            "__repark_string_to_date__"
         }
     }
 
@@ -121,10 +123,11 @@ impl ScalarUDFImpl for SparkStringToDate {
     }
 
     fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
-        if self.fold_refuse
+        if !self.try_mode
             && spark_ansi_enabled_from_options(info.config_options())
             && let [Expr::Literal(value, _)] = args.as_slice()
-            && value.try_as_str().flatten().is_some()
+            && let Some(text) = value.try_as_str().flatten()
+            && arrow_day(text).is_none()
         {
             cast_strings_to_date32(&value.to_array()?, StringCastFailure::Raise)?;
         }
@@ -173,7 +176,7 @@ impl AnalyzerRule for SparkStringDateCast {
         if !found {
             return Ok(plan);
         }
-        plan.transform_up_with_subqueries(|node| rewrite_plan(node, ansi, config, &kept))
+        plan.transform_up_with_subqueries(|node| rewrite_plan(node, ansi, &kept))
             .data()
     }
 
@@ -186,6 +189,7 @@ fn is_date_cast(expr: &Expr) -> bool {
     match expr {
         Expr::Cast(cast) => cast.field.data_type() == &DataType::Date32,
         Expr::TryCast(cast) => cast.field.data_type() == &DataType::Date32,
+        Expr::ScalarFunction(function) => function.name() == "to_date",
         _ => false,
     }
 }
@@ -233,123 +237,48 @@ fn keep_insert_values(node: &LogicalPlan, kept: &mut HashSet<Expr>) {
     }
 }
 
-fn is_conditional(expr: &Expr) -> bool {
-    matches!(expr, Expr::Case(_))
-        || matches!(expr, Expr::ScalarFunction(function)
-            if matches!(function.name(), "coalesce" | "nvl" | "nvl2" | "ifnull" | "if" | "nullif"))
-}
-
-fn bound_literals(plan: &LogicalPlan) -> HashMap<String, Expr> {
-    let mut node = plan;
-    while let [input] = node.inputs().as_slice() {
-        match input {
-            LogicalPlan::Filter(_)
-            | LogicalPlan::SubqueryAlias(_)
-            | LogicalPlan::Sort(_)
-            | LogicalPlan::Limit(_) => node = input,
-            LogicalPlan::Projection(projection) => {
-                return projection
-                    .expr
-                    .iter()
-                    .filter_map(|expr| match expr {
-                        Expr::Alias(alias) => (literal_text(&alias.expr).is_some()
-                            || matches!(*alias.expr, Expr::Literal(..)))
-                        .then(|| (alias.name.clone(), alias.expr.as_ref().clone())),
-                        _ => None,
-                    })
-                    .collect();
-            }
-            _ => break,
-        }
-    }
-    HashMap::new()
-}
-
 fn rewrite_plan(
     plan: LogicalPlan,
     ansi: bool,
-    config: &ConfigOptions,
     kept: &HashSet<Expr>,
 ) -> Result<Transformed<LogicalPlan>> {
-    let bound = bound_literals(&plan);
     let mut schema = DFSchema::empty();
     for input in plan.inputs() {
         schema.merge(input.schema());
     }
-    let scope = Scope {
-        config,
-        schema: &schema,
-        ansi,
-        bound: &bound,
-        kept,
-    };
     let name_preserver = NamePreserver::new(&plan);
     let transformed = plan.map_expressions(|expr| {
         let saved_name = name_preserver.save(&expr);
-        let rewritten = rewrite_casts(expr, &scope, false)?;
+        let rewritten = expr.transform_down(|node| {
+            if kept.contains(&node) {
+                return Ok(Transformed::no(node));
+            }
+            let replacement = string_date_replacement(&node, &schema, ansi);
+            Ok(replacement.map_or(Transformed::no(node), Transformed::yes))
+        })?;
         Ok(rewritten.update_data(|node| saved_name.restore(node)))
     })?;
     transformed.map_data(LogicalPlan::recompute_schema)
 }
 
-fn rewrite_casts(expr: Expr, scope: &Scope<'_>, defer: bool) -> Result<Transformed<Expr>> {
-    let split = scope.ansi && !defer;
-    expr.transform_down(|node| {
-        if scope.kept.contains(&node) {
-            return Ok(Transformed::no(node));
-        }
-        let jumped = match node {
-            Expr::IsNull(inner) if split && is_conditional(&inner) => {
-                Expr::IsNull(Box::new(deferred_conditional(*inner, scope, true)?))
-            }
-            node if split && is_conditional(&node) => deferred_conditional(node, scope, false)?,
-            node => {
-                return Ok(match string_date_replacement(&node, scope, defer) {
-                    Some(replacement) => Transformed::yes(replacement),
-                    None => Transformed::no(node),
-                });
-            }
-        };
-        Ok(Transformed::new(jumped, true, TreeNodeRecursion::Jump))
-    })
-}
-
-fn deferred_conditional(expr: Expr, scope: &Scope<'_>, null_test: bool) -> Result<Expr> {
-    let inner = rewrite_casts(expr.clone(), scope, true)?.data;
-    let constant = inner
-        .clone()
-        .transform(|node| Ok(bound_value(node, scope.bound)))?
-        .data;
-    let open = constant.any_column_refs() || constant.is_volatile() || constant.contains_outer();
-    let subquery = constant.exists(|node| Ok(matches!(node, Expr::ScalarSubquery(_))))?;
-    let tested = null_test && constant.nullable(scope.schema).is_ok_and(|null| !null);
-    let context = SimplifyContext::builder().with_config_options(Arc::new(scope.config.clone()));
-    let folded = || ExprSimplifier::new(context.build()).simplify(constant);
-    if open || subquery || tested || matches!(folded(), Ok(Expr::Literal(..))) {
-        return Ok(inner);
-    }
-    Ok(expr
-        .map_children(|child| rewrite_casts(child, scope, false))?
-        .data)
-}
-
-fn bound_value(node: Expr, bound: &HashMap<String, Expr>) -> Transformed<Expr> {
-    let value = match &node {
-        Expr::Column(column) => bound.get(&column.name).cloned(),
-        _ => None,
-    };
-    value.map_or(Transformed::no(node), Transformed::yes)
-}
-
-fn string_date_replacement(expr: &Expr, scope: &Scope<'_>, defer: bool) -> Option<Expr> {
+fn string_date_replacement(expr: &Expr, schema: &DFSchema, ansi: bool) -> Option<Expr> {
     let (input, try_mode) = match expr {
         Expr::Cast(cast) => (cast.expr.as_ref(), false),
         Expr::TryCast(cast) => (cast.expr.as_ref(), true),
+        Expr::ScalarFunction(function) if ansi && is_date_cast(expr) => {
+            let (text, _) = literal_text(function.args.first()?)?;
+            if function.args.len() > 1 || spark_string_to_date(text.as_bytes()).is_some() {
+                return None;
+            }
+            let value = Expr::Literal(ScalarValue::Date32(arrow_day(text)), None);
+            let call = ScalarFunction::new_udf(Arc::clone(&function.func), vec![value]);
+            return Some(Expr::ScalarFunction(call));
+        }
         _ => return None,
     };
     if !is_date_cast(expr)
         || !input
-            .get_type(scope.schema)
+            .get_type(schema)
             .is_ok_and(|kind| is_string_type(&kind))
     {
         return None;
@@ -357,36 +286,11 @@ fn string_date_replacement(expr: &Expr, scope: &Scope<'_>, defer: bool) -> Optio
     if try_mode {
         return Some(string_date_call(input.clone(), true));
     }
-    if let Some((text, wrapper)) = literal_text(input) {
-        if let Some(day) = spark_string_to_date(text.as_bytes()).filter(|day| in_range(*day)) {
-            return Some(rewrap(wrapper, ScalarValue::Date32(Some(day))));
-        }
-        if !scope.ansi {
+    if let Some((text, _)) = literal_text(input) {
+        let day = spark_string_to_date(text.as_bytes()).filter(|day| in_range(*day));
+        if day.is_none() || arrow_day(text) == day {
             return None;
         }
-    }
-    let peeled = match input {
-        Expr::ScalarFunction(function) if function.name() == DECIMAL_CAST_NULLABLE_NAME => {
-            function.args.first()
-        }
-        other => Some(other),
-    };
-    let constant = match peeled {
-        Some(Expr::Column(column)) => scope
-            .bound
-            .get(&column.name)
-            .and_then(literal_text)
-            .map(|(text, _)| text),
-        _ => literal_text(input).map(|(text, _)| text),
-    };
-    if scope.ansi
-        && !defer
-        && let Some(text) = constant
-        && spark_string_to_date(text.as_bytes()).is_none()
-    {
-        let literal = Expr::Literal(ScalarValue::from(text), None);
-        let call = ScalarFunction::new_udf(Arc::clone(&FOLD_UDF), vec![literal]);
-        return Some(Expr::ScalarFunction(call));
     }
     Some(string_date_call(input.clone(), false))
 }
@@ -409,16 +313,5 @@ fn literal_text(input: &Expr) -> Option<(&str, Option<&ScalarFunction>)> {
             }
         }
         _ => None,
-    }
-}
-
-fn rewrap(wrapper: Option<&ScalarFunction>, value: ScalarValue) -> Expr {
-    let literal = Expr::Literal(value, None);
-    match wrapper {
-        Some(function) => Expr::ScalarFunction(ScalarFunction::new_udf(
-            Arc::clone(&function.func),
-            vec![literal],
-        )),
-        None => literal,
     }
 }

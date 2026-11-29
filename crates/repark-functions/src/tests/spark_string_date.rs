@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use arrow::array::{Array, AsArray, DictionaryArray, Int32Array, RecordBatch, StringArray};
 use arrow::datatypes::{DataType, Field, Int32Type, Schema};
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::prelude::{SessionConfig, SessionContext};
 
 use crate::ansi::with_spark_ansi_config;
@@ -175,7 +176,6 @@ async fn invalid_text_is_null_without_ansi_and_cast_invalid_input_with_it() {
         "SELECT CAST(s AS DATE) FROM t",
         "SELECT to_date(s) FROM t",
         "SELECT year(s) FROM t",
-        "SELECT CAST('bad' AS DATE)",
     ] {
         let message = refusal(&on, sql).await;
         assert!(message.contains("CAST_INVALID_INPUT"), "{sql}: {message}");
@@ -195,7 +195,7 @@ async fn a_string_to_date_column_is_nullable() {
 }
 
 #[tokio::test]
-async fn a_valid_literal_folds_to_a_date_at_analysis() {
+async fn a_valid_literal_folds_to_a_date_before_the_scan() {
     let ctx = spark_context(false);
     ctx.sql("CREATE TABLE d_t AS SELECT * FROM (VALUES (DATE '2024-06-15')) AS v(d)")
         .await
@@ -204,9 +204,12 @@ async fn a_valid_literal_folds_to_a_date_at_analysis() {
         .await
         .expect("create");
     let sql = "SELECT d FROM d_t WHERE d = '2024-06-15 10:00'";
-    let plan = ctx.state().create_logical_plan(sql).await.expect(sql);
-    let analyzed = analyze_eagerly(&ctx.state(), plan).expect("analyze");
-    let text = analyzed.display_indent().to_string();
+    let frame = ctx.sql(sql).await.expect(sql);
+    let text = frame
+        .into_optimized_plan()
+        .expect(sql)
+        .display_indent()
+        .to_string();
     assert!(text.contains("Date32(\"2024-06-15\")"), "{text}");
     assert!(!text.contains("string_to_date"), "{text}");
     assert_eq!(dates(&ctx, sql).await, vec![Some(JUN_15)]);
@@ -218,6 +221,33 @@ async fn a_valid_literal_folds_to_a_date_at_analysis() {
         .await,
         vec![Some(JUN_15)]
     );
+}
+
+#[tokio::test]
+async fn a_literal_takes_the_kernel_only_where_arrow_reads_another_day() {
+    for ansi in [false, true] {
+        let ctx = spark_context(ansi);
+        for (text, rewritten) in [
+            ("2024-06-15 12:34", true),
+            ("2024-06-15", false),
+            ("x", false),
+        ] {
+            let sql = format!("SELECT CAST('{text}' AS DATE)");
+            let plan = ctx.state().create_logical_plan(&sql).await.expect(&sql);
+            let analyzed = analyze_eagerly(&ctx.state(), plan).expect(&sql);
+            let shown = analyzed.display_indent().to_string();
+            assert_eq!(
+                shown.contains("__repark_string_to_date__"),
+                rewritten,
+                "{shown}"
+            );
+        }
+    }
+    let on = spark_context(true);
+    for (text, day) in [("20240615", JUN_15), ("2024-06-15 12:34", JUN_15)] {
+        let sql = format!("SELECT CAST('{text}' AS DATE)");
+        assert_eq!(dates(&on, &sql).await, vec![Some(day)], "{sql}");
+    }
 }
 
 #[tokio::test]
@@ -250,10 +280,20 @@ async fn widening_contexts_keep_the_arrow_cast_without_ansi() {
 }
 
 #[tokio::test]
-async fn an_invalid_constant_refuses_with_ansi_even_without_rows() {
+async fn an_invalid_constant_keeps_the_arrow_refusal_in_every_position() {
     let on = spark_context(true);
-    let empty = "SELECT CAST(s AS DATE) FROM (SELECT 'x' AS s) AS src WHERE 1 = 0";
-    let message = refusal(&on, empty).await;
+    register_texts(&on, &[Some("2024-06-15")]);
+    for sql in [
+        "SELECT CAST('bad' AS DATE)",
+        "SELECT CASE WHEN id < 0 THEN CAST('zzz' AS DATE) ELSE DATE '2024-01-01' END FROM t",
+        "SELECT CASE WHEN id > 5 THEN CAST('x' AS DATE) END, CAST('x' AS DATE) FROM t WHERE id < 0",
+        "SELECT coalesce(CAST('x' AS DATE), CAST(s AS DATE)) FROM t WHERE id < 0",
+        "SELECT CASE WHEN 1 = 0 THEN CAST('x' AS DATE) END FROM t WHERE id < 0",
+        "SELECT IF(true, CAST('x' AS DATE), DATE '2024-01-01') FROM t WHERE id < 0",
+    ] {
+        let message = refusal(&on, sql).await;
+        assert!(message.contains("Cast error"), "{sql}: {message}");
+    }
     let schema_only = "SELECT CAST('bad' AS DATE) AS d";
     let plan = on
         .state()
@@ -261,12 +301,57 @@ async fn an_invalid_constant_refuses_with_ansi_even_without_rows() {
         .await
         .expect(schema_only);
     analyze_eagerly(&on.state(), plan).expect(schema_only);
+}
+
+#[tokio::test]
+async fn a_column_bound_to_an_invalid_literal_refuses_at_simplify() {
+    let bound = "SELECT id FROM (SELECT 'x' AS s, id FROM t WHERE id < 0) AS src \
+                 WHERE CAST(s AS DATE) IS NULL";
+    let on = spark_context(true);
+    register_texts(&on, &[Some("2024-06-15")]);
+    let message = refusal(&on, bound).await;
     assert!(message.contains("CAST_INVALID_INPUT"), "{message}");
-    let dead = "SELECT CASE WHEN id < 0 THEN CAST('zzz' AS DATE) ELSE DATE '2024-01-01' END \
-                FROM (VALUES (1)) AS v(id)";
-    assert_eq!(dates(&on, dead).await, vec![Some(JAN_1)]);
     let off = spark_context(false);
-    assert_eq!(dates(&off, empty).await, Vec::<Option<i32>>::new());
+    register_texts(&off, &[Some("2024-06-15")]);
+    let batches = off
+        .sql(bound)
+        .await
+        .expect(bound)
+        .collect()
+        .await
+        .expect(bound);
+    assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 0);
+}
+
+#[tokio::test]
+async fn to_date_of_an_invalid_literal_keeps_the_arrow_value_with_ansi() {
+    let on = spark_context(true);
+    for (sql, day) in [
+        ("SELECT to_date('x')", None),
+        ("SELECT to_date('20240615')", Some(JUN_15)),
+        ("SELECT to_date('2024-06-15 12:34')", Some(JUN_15)),
+    ] {
+        assert_eq!(dates(&on, sql).await, vec![day], "{sql}");
+    }
+}
+
+#[tokio::test]
+async fn only_the_non_try_call_names_its_operand_to_the_overwrite_guard() {
+    let ctx = spark_context(true);
+    register_texts(&ctx, &[Some("2024-06-15")]);
+    let sql = "SELECT CAST(s AS DATE) AS a, TRY_CAST(s AS DATE) AS b FROM t";
+    let plan = ctx.state().create_logical_plan(sql).await.expect(sql);
+    let analyzed = analyze_eagerly(&ctx.state(), plan).expect(sql);
+    let mut found = Vec::new();
+    for expr in analyzed.expressions() {
+        expr.apply(|node| {
+            let parts = crate::cast_map::string_date_cast_parts(node);
+            found.extend(parts.map(|(operand, target)| (operand.to_string(), target)));
+            Ok(TreeNodeRecursion::Continue)
+        })
+        .expect(sql);
+    }
+    assert_eq!(found, vec![("t.s".to_owned(), DataType::Date32)]);
 }
 
 #[tokio::test]
@@ -285,48 +370,4 @@ async fn an_insert_values_row_keeps_the_arrow_cast() {
         .await
         .expect("plain");
     assert_eq!(dates(&on, "SELECT d FROM ins").await, vec![Some(JUN_15)]);
-}
-
-#[tokio::test]
-async fn only_the_cast_inside_a_branch_waits_for_rows() {
-    let on = spark_context(true);
-    register_texts(&on, &[Some("2024-06-15")]);
-    let twice = "SELECT CASE WHEN id > 5 THEN CAST('x' AS DATE) END, CAST('x' AS DATE) \
-                 FROM t WHERE id < 0";
-    let message = refusal(&on, twice).await;
-    assert!(message.contains("CAST_INVALID_INPUT"), "{message}");
-    let branch = "SELECT coalesce(CAST('x' AS DATE), CAST(s AS DATE)) FROM t WHERE id < 0";
-    assert_eq!(dates(&on, branch).await, Vec::<Option<i32>>::new());
-}
-
-#[tokio::test]
-async fn an_all_constant_conditional_refuses_where_it_reaches_the_invalid_text() {
-    let on = spark_context(true);
-    register_texts(&on, &[Some("2024-06-15")]);
-    for reached in [
-        "coalesce(CAST('x' AS DATE), DATE '2024-01-01')",
-        "CASE WHEN 1 = 1 THEN CAST('x' AS DATE) END",
-        "IF(true, CAST('x' AS DATE), DATE '2024-01-01')",
-    ] {
-        let sql = format!("SELECT {reached} FROM t WHERE id < 0");
-        let message = refusal(&on, &sql).await;
-        assert!(message.contains("CAST_INVALID_INPUT"), "{sql}: {message}");
-    }
-    for dead in [
-        "CASE WHEN 1 = 0 THEN CAST('x' AS DATE) END",
-        "IF(false, CAST('x' AS DATE), DATE '2024-01-01')",
-        "coalesce(DATE '2024-01-01', CAST('x' AS DATE))",
-    ] {
-        let sql = format!("SELECT {dead} FROM t WHERE id < 0");
-        assert_eq!(dates(&on, &sql).await, Vec::<Option<i32>>::new(), "{sql}");
-    }
-    let tested = "SELECT id FROM t WHERE coalesce(CAST('x' AS DATE), DATE '2024-01-01') IS NULL";
-    let batches = on
-        .sql(tested)
-        .await
-        .expect(tested)
-        .collect()
-        .await
-        .expect(tested);
-    assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 0);
 }
