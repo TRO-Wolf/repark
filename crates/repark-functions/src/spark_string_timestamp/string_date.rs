@@ -54,10 +54,9 @@ pub(crate) fn local_dates(array: &ArrayRef, options: &ConfigOptions) -> Result<A
     if !is_string_type(array.data_type()) {
         return Ok(cast(array.as_ref(), &DataType::Date32)?);
     }
-    let failure = failure_mode(false, options);
     representable(
-        cast_strings_to_date32(array, failure)?,
-        failure == StringCastFailure::Raise,
+        cast_strings_to_date32(array, failure_mode(false, options))?,
+        false,
     )
 }
 
@@ -164,7 +163,7 @@ impl AnalyzerRule for SparkStringDateCast {
             if !ansi {
                 keep_set_operation_casts(node, &mut kept);
             }
-            keep_insert_values(node, &mut kept);
+            keep_insert_values(node, &mut kept)?;
             node.apply_expressions(|expr| {
                 expr.apply(|leaf| {
                     found |= is_date_cast(leaf);
@@ -226,15 +225,19 @@ fn keep_widening_casts(expr: &Expr, ansi: bool, kept: &mut HashSet<Expr>) {
     }
 }
 
-fn keep_insert_values(node: &LogicalPlan, kept: &mut HashSet<Expr>) {
+fn keep_insert_values(node: &LogicalPlan, kept: &mut HashSet<Expr>) -> Result<()> {
     if let LogicalPlan::Dml(dml) = node
         && let WriteOp::Insert(_) = dml.op
-        && let LogicalPlan::Projection(projection) = dml.input.as_ref()
-        && let LogicalPlan::Values(values) = projection.input.as_ref()
     {
-        let rows = values.values.iter().flatten();
-        kept.extend(rows.map(|expr| expr.clone().unalias()));
+        dml.input.apply_with_subqueries(|inner| {
+            if let LogicalPlan::Values(values) = inner {
+                let rows = values.values.iter().flatten();
+                kept.extend(rows.map(|expr| expr.clone().unalias()));
+            }
+            Ok(TreeNodeRecursion::Continue)
+        })?;
     }
+    Ok(())
 }
 
 fn rewrite_plan(
@@ -267,7 +270,9 @@ fn string_date_replacement(expr: &Expr, schema: &DFSchema, ansi: bool) -> Option
         Expr::TryCast(cast) => (cast.expr.as_ref(), true),
         Expr::ScalarFunction(function) if ansi && is_date_cast(expr) => {
             let (text, _) = literal_text(function.args.first()?)?;
-            if function.args.len() > 1 || spark_string_to_date(text.as_bytes()).is_some() {
+            if function.args.len() > 1
+                || spark_string_to_date(text.as_bytes()).is_some_and(in_range)
+            {
                 return None;
             }
             let value = Expr::Literal(ScalarValue::Date32(arrow_day(text)), None);

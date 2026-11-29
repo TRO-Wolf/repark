@@ -17,7 +17,9 @@ Only tests; `mod.rs` is the module manifest.
   kernel only where Arrow reads another day (`'20240615'` keeps main's date); an invalid constant keeps
   main's Arrow refusal in every position; a column bound to an invalid literal refuses at `simplify`;
   `to_date` of an invalid literal keeps Arrow's value with ANSI; only the non-`TRY` call names its
-  operand to the overwrite guard (`string_date_cast_parts`).
+  operand to the overwrite guard (`string_date_cast_parts`). Delta 2: a `VALUES` list under a join, an
+  `IN` subquery or a scalar subquery of an insert keeps Arrow's refusal and a plain text still stores;
+  `to_date` of a year past chrono's range is NULL in both modes, literal and column.
 - `spark_date_part.rs` — **DATE-PART-SESSION-ZONE-1 (2026-11-23, delta 1):** pins `date_part`,
   `datepart`, and `extract` through `SparkDatePart` + `SparkExtractDatePart` (with double analysis
   via `analyze_eagerly`): the card row (`2024-01-01T02:00:00Z`) in `America/New_York` and `UTC`

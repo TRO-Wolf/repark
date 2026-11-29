@@ -371,3 +371,64 @@ async fn an_insert_values_row_keeps_the_arrow_cast() {
         .expect("plain");
     assert_eq!(dates(&on, "SELECT d FROM ins").await, vec![Some(JUN_15)]);
 }
+
+#[tokio::test]
+async fn a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast() {
+    let on = spark_context(true);
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("id", DataType::Int32, true),
+        Field::new("d", DataType::Date32, true),
+    ]));
+    let table = datafusion::datasource::MemTable::try_new(schema, vec![vec![]]).expect("table");
+    on.register_table("pair", Arc::new(table))
+        .expect("register pair");
+    for sql in [
+        "INSERT INTO pair SELECT v.id, v.d FROM (VALUES (9, '2024-06-15 12:34')) AS v(id, d) \
+         JOIN pair AS o ON o.id = v.id",
+        "INSERT INTO pair SELECT id, d FROM pair \
+         WHERE d IN (SELECT x FROM (VALUES (0, '2024-06-15 12:34')) AS v(k, x))",
+        "INSERT INTO pair SELECT 9, (SELECT max(x) FROM (VALUES (0, '2024-06-15 12:34')) AS v(k, x))",
+    ] {
+        let outcome = match on.sql(sql).await {
+            Ok(frame) => frame.collect().await.map(|_| ()),
+            Err(error) => Err(error),
+        };
+        let message = outcome.expect_err(sql).to_string();
+        assert!(message.contains("Cast error"), "{sql}: {message}");
+    }
+    let plain = "INSERT INTO pair SELECT v.id, v.d FROM (VALUES (9, '2024-06-15')) AS v(id, d) \
+                 WHERE v.id IN (SELECT k FROM (VALUES (9, '2024-06-15')) AS w(k, x))";
+    on.sql(plain)
+        .await
+        .expect(plain)
+        .collect()
+        .await
+        .expect(plain);
+    assert_eq!(dates(&on, "SELECT d FROM pair").await, vec![Some(JUN_15)]);
+}
+
+#[tokio::test]
+async fn a_year_past_chrono_from_to_date_is_null_in_both_modes() {
+    for ansi in [false, true] {
+        let ctx = spark_context(ansi);
+        register_texts(&ctx, &[Some("+1000000-01-01"), Some("262143-12-31")]);
+        for sql in [
+            "SELECT to_date('+1000000-01-01')",
+            "SELECT to_date('-262144-01-01')",
+            "SELECT to_date(s) FROM t",
+        ] {
+            let found = dates(&ctx, sql).await;
+            assert!(found.iter().all(Option::is_none), "{sql}: {found:?}");
+        }
+    }
+    let on = spark_context(true);
+    let literal = "SELECT to_date('+1000000-01-01') AS d";
+    let plan = on
+        .state()
+        .create_logical_plan(literal)
+        .await
+        .expect(literal);
+    let analyzed = analyze_eagerly(&on.state(), plan).expect(literal);
+    let text = analyzed.display_indent().to_string();
+    assert!(!text.contains("+1000000"), "{text}");
+}
