@@ -314,3 +314,117 @@ impl OptimizerRule for BoomOnProjection {
         Ok(Transformed::no(plan))
     }
 }
+
+fn optimized_text(frame: &datafusion::prelude::DataFrame) -> String {
+    let plan = frame.clone().into_optimized_plan().unwrap();
+    plan.display_indent().to_string()
+}
+
+async fn physical_text(frame: &datafusion::prelude::DataFrame) -> String {
+    let plan = frame.clone().create_physical_plan().await.unwrap();
+    datafusion::physical_plan::displayable(plan.as_ref())
+        .indent(true)
+        .to_string()
+}
+
+async fn row_count(frame: datafusion::prelude::DataFrame) -> usize {
+    let batches = frame.collect().await.unwrap();
+    batches
+        .iter()
+        .map(datafusion::arrow::array::RecordBatch::num_rows)
+        .sum()
+}
+
+async fn session_with_ids(max_passes: Option<u8>) -> ReparkSession {
+    let session = ReparkSession::new().unwrap();
+    if let Some(passes) = max_passes {
+        let set = format!("SET datafusion.optimizer.max_passes = {passes}");
+        session.context().sql(&set).await.unwrap();
+    }
+    let ids: datafusion::arrow::array::ArrayRef =
+        Arc::new(datafusion::arrow::array::Int64Array::from(vec![1, 2, 3]));
+    let batch = datafusion::arrow::array::RecordBatch::try_from_iter([("id", ids)]).unwrap();
+    session.context().register_batch("t", batch).unwrap();
+    session
+}
+
+#[tokio::test]
+async fn constant_only_group_keys_over_no_rows_answer_no_row() {
+    for max_passes in [None, Some(1)] {
+        let session = session_with_ids(max_passes).await;
+        for query in [
+            "SELECT count(*) FROM t WHERE id > 5 GROUP BY 'k'",
+            "SELECT sum(id), max(id) FROM t WHERE id > 5 GROUP BY 'a', 1 + 1",
+            "SELECT 'k', count(*) FROM t WHERE id > 5 GROUP BY 'k' HAVING 1 / count(*) = 1",
+            "SELECT * FROM (SELECT 'k' AS k, count(*) AS c FROM t WHERE id > 5 GROUP BY 'k') \
+             WHERE 1 / c = 1",
+        ] {
+            let frame = session.sql(query).await.unwrap();
+            let plan = optimized_text(&frame);
+            let key_less = plan.contains("groupBy=[[]]");
+            assert_eq!(
+                key_less,
+                max_passes.is_none(),
+                "{max_passes:?} {query}: {plan}"
+            );
+            assert_eq!(row_count(frame).await, 0, "{max_passes:?} {query}: {plan}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_column_key_beside_a_constant_keeps_the_datafusion_rewrite() {
+    let session = ReparkSession::new().unwrap();
+    let query = "SELECT count(*) FROM (VALUES (1), (2)) AS v(id) GROUP BY id, 'k'";
+    let frame = session.sql(query).await.unwrap();
+    let plan = optimized_text(&frame);
+    assert!(plan.contains("groupBy=[[v.id]]"), "{plan}");
+    assert!(!plan.contains("__repark_group_rows"), "{plan}");
+    assert_eq!(row_count(frame).await, 2, "{plan}");
+}
+
+#[tokio::test]
+async fn a_constant_key_count_reuses_its_count_and_answers_from_row_count_statistics() {
+    let session = session_with_ids(None).await;
+    let frame = session
+        .sql("SELECT 'k', count(*) FROM t GROUP BY 1")
+        .await
+        .unwrap();
+    let plan = optimized_text(&frame);
+    assert!(
+        plan.contains("Filter: count(Int64(1)) > Int64(0)"),
+        "{plan}"
+    );
+    assert!(!plan.contains("__repark_group_rows"), "{plan}");
+    let physical = physical_text(&frame).await;
+    assert!(physical.contains("PlaceholderRowExec"), "{physical}");
+    assert!(!physical.contains("AggregateExec"), "{physical}");
+    assert_eq!(row_count(frame).await, 1, "{physical}");
+}
+
+#[tokio::test]
+async fn a_constant_key_without_a_plain_count_adds_one_under_a_free_alias() {
+    let session = session_with_ids(None).await;
+    for (query, rows) in [
+        ("SELECT 'k', sum(id) FROM t WHERE id > 5 GROUP BY 'k'", 0),
+        (
+            "SELECT 'k', count(NULL), count(1) FILTER (WHERE id > 5) FROM t GROUP BY 'k'",
+            1,
+        ),
+        ("SELECT 'k', count(id) FROM t WHERE id > 5 GROUP BY 'k'", 0),
+        (
+            "SELECT 'k', sum(id) AS __repark_group_rows_1, max(id) AS __repark_group_rows_2 \
+             FROM t GROUP BY 'k'",
+            1,
+        ),
+    ] {
+        let frame = session.sql(query).await.unwrap();
+        let plan = optimized_text(&frame);
+        let added = plan
+            .matches("count(Int64(1)) AS __repark_group_rows_")
+            .count();
+        assert_eq!(added, 1, "{query}: {plan}");
+        assert!(plan.contains("> Int64(0)"), "{query}: {plan}");
+        assert_eq!(row_count(frame).await, rows, "{query}: {plan}");
+    }
+}

@@ -21,6 +21,7 @@ pub(crate) mod attr_lineage;
 pub mod case_bind;
 mod cast_shield;
 pub use cast_shield::cast_shield_udf;
+mod constant_keys;
 pub(crate) mod duplicate_names;
 pub(crate) mod frame_lineage;
 pub(crate) mod join_exact;
@@ -261,6 +262,9 @@ fn unnest_safe_optimizer_rules(
             }
             LEAF_PUSHDOWN_RULE_NAME => {
                 rules.push(Arc::new(UnnestSafeLeafProjectionPushdown { inner: rule }));
+            }
+            "eliminate_group_by_constant" => {
+                rules.push(Arc::new(constant_keys::KeepConstantKeys { inner: rule }));
             }
             _ => rules.push(rule),
         }
