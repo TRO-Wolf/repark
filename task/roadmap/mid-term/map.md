@@ -145,7 +145,8 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   BEFORE the COPY, so a failed overwrite leaves the destination empty; Spark's commit protocol
   keeps the old data until commit; same on `3d4f2030` and on base.
 - [COALESCE-SHUFFLE-FLAKE-1](coalesce-shuffle-flake-1-card-2026-10-01.md) — **card (2026-10-01, owner backlog, #888 re-verify 7):**
-  an attack3 coalesce/shuffle wrong-result flake, reproduced on base; evidence `/tmp/oc-worker/direct/wo/reverify7-nvl/` (evidence location, retained).
+  an attack3 coalesce/shuffle wrong-result flake, reproduced on base; evidence
+  `/tmp/oc-worker/direct/wo/reverify7-nvl/` (evidence location, retained).
 - [JSON-NTZ-NULL-INFERENCE-1](json-ntz-null-inference-1-card-2026-10-01.md) — **card (2026-10-01, owner backlog, #889 fold):** a
   mostly-null NTZ column drops out of JSON read-back key inference, so appending such a frame to
   its own seed fails append validation.
