@@ -224,6 +224,7 @@ battery (names under the declared-rename map; the not-yet-ported subset is liste
   **TRY-CAST-NONNULL-FIELD-1 (2026-11-24):** `df_guards.rs` registers `__repark_nullable_field__` (`stack::nullable_field_udf`); `df_guards/skipping_limit.rs` wraps `SanityCheckPlan` with `TryCastSafeSanityCheck` (`stack::repair_inlined_try_cast_plan`, same name and rule count).
   **U11-EDGE-1 (2026-09-26):** `df_guards.rs` declares `df_guards/case_bind.rs` (`frame_names`).
   **ATTR-ID-1 S1/S2b/S4/SJ-1 (2026-09-30..10-02):** `df_guards.rs` declares `attr_id.rs`, `attr_lineage.rs`, `frame_lineage.rs`, `self_join.rs` (`df_guards/map.md`); `StripAttributeIds` runs first in `unnest_safe_optimizer_rules`.
+  **GROUPBY-CONST-EMPTY-1 (2026-11-29):** `unnest_safe_optimizer_rules` wraps `eliminate_group_by_constant` in `df_guards/constant_keys.rs` (`df_guards/map.md`).
 - `tests/df_guard.rs` — DF 54.1 guard pins (split from `tests.rs`): Guard 1 (scalar-subquery default), Guard 2 (six leaf-pushdown pins, eighth `LEFT JOIN` extraction-collision decline, ninth `BoomOnProjection`), and the optimizer rule-order pin (`StripAttributeIds`, subquery, signed-zero, cast-shield, `repark_scalar_subquery_nullability` / `repark_strip_scalar_nullable`).
 - `spill.rs` — **S-1:** FairSpillPool install + runtime `SET datafusion.runtime.memory_limit`
   intercept (R1). DataFusion 54.1 has no in-place resize (`pool_size` lives outside the mutex),

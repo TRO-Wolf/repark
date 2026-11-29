@@ -27,7 +27,9 @@ alias of `element_at` in [`../collection.rs`](../collection.rs).
   (`csv/field.rs::spark_string_to_date`, DATE-STRING-PARSE-1): NULL when the text has no date
   or the day is outside chrono's range.
   Live Spark 4.1.2 `try_to_time` raises `UNSUPPORTED_TIME_TYPE`; this kernel matches that.
-  `try_to_date` Java patterns default missing month/day to 01 and parse `MMM`/`MMMM`.
+  `try_to_date` with a format parses through the shared Java-pattern parser with ANSI off
+  (DATETIME-PATTERN-PARSE-1, [`../java_datetime/`](../java_datetime/map.md)); its own date-only
+  tokenizer is gone. Pin: `tests::try_to_date_parses_time_bearing_and_year_less_patterns`.
   **FN-FIX-1:** non-foldable `try_to_number` format raises `NON_FOLDABLE_INPUT`.
   The number-format grammar and the binary decoders are `pub(crate)` for `strict.rs`.
 - `strict.rs` — **FNP-11B step 5 (2026-09-15):** the raising twins `to_number` /

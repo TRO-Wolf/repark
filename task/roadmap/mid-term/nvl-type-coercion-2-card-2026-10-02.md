@@ -9,7 +9,7 @@ sources: the #888 park note (<https://github.com/TRO-Wolf/repark/pull/888#issuec
 all verified present 2026-10-02. PR #888 stays a draft at `be5193c3`
 (`fix/nvl-type-coercion-1`); the round-10 fold head `54bc9ac2` stays parked on
 `wip/fix/nvl-type-coercion-1-2026-10-01`. The PR's comments were not re-read in
-this lane). **Severity:** S1 in default mode (round-11 finding VN12-2).
+this lane). **Severity:** S1 in default mode (round-11 finding VN12-2). Re-rated S1 by the owner on 2026-11-29 for its silent wrong writes (step 0 append below).
 **Status:** parked design unit. **Target:** mid-term, design first — **an Opus
 design sketch comes before any code.**
 
@@ -84,3 +84,52 @@ COALESCE-ANSI-WIDEN-1, not to this unit.
 ## Append (2026-11-16): nullif takes the common type, from Fable's sweep
 
 Fable's type-pair sweep of 2026-11-16 (family 6) measured `nullif` beside two integer widths: `nullif(INT, BIGINT)` types `int` on Spark and `bigint` on main, in both ANSI modes (cells `f:nullif:INT:BIGINT` and `t:nullif:INT:BIGINT`, class T). The values agree in the measured rows, so only the type differs. This card names `nullif` in the nvl family's per-mode typing, so the cell belongs to this seat. Measured before #1341 and #1345, on main's package `pkg-ddu1-7b21bde3` against Spark 4.1.2. Reproduction: `python3 <scratchpad>/sweep/v.py f:nullif:INT:BIGINT`, with `<scratchpad>` the Fable sweep scratch folder (not committed).
+
+## Append (2026-11-29): step 0 measured the family on main 862d7155a
+
+Owner word ~01:15Z 2026-11-29: "Yes to a measure-only step 0 for NVL-TYPE-COERCION-2 on slot c after #1448's
+verifier; no product code." Run by `claude-opus-5-5`, 101,400 grid cells plus 8,068 write cells against Spark 4.1.2.
+Functions `nvl`, `ifnull`, `nvl2`, `nullif`, with `coalesce` as the control. Doors SQL, `F.expr`, `selectExpr` and
+typed. 71 operand pairs as literals and as columns, nine positions, CTAS and INSERT into Iceberg and Parquet read
+back on Spark, and eight sessions (built LTZ, built NTZ and runtime NTZ, New York and UTC, ANSI on and off). No
+timeouts. Every cell is in the step 0 scratch folder (`step0.json`), not committed.
+
+**The seat moved.** `SparkNvlFamilyRewrite` never reached main (`git log -S` finds no commit under `crates/`). On main
+the text doors bind DataFusion's `NVLFunc` directly (`datafusion_functions::core::nvl::NVLFunc::new`,
+`Signature::uniform(2, SUPPORTED_NVL_TYPES)`, aliased `ifnull`). Its type list has no Decimal, Date, Timestamp,
+Binary, List, Map or Struct. The typed `F.nvl`/`F.ifnull` build `coalesce` and have no fault of their own.
+
+**The cause is mostly mode-blind, not per-mode.** Of 17,512 in-family cells that diverge, 538 (3 %) depend on ANSI
+mode. That slice is `nvl('abc', int)`, which answers `'abc'` where Spark ANSI raises `CAST_INVALID_INPUT`, and
+`nvl(int, '42')`, which types `string` where Spark types `bigint`. The rest answer the same in both modes:
+
+| family | cells | wrong stores (value / type) |
+|---|---:|---:|
+| A1 decimal to `double` (NVL-DECIMAL-DOUBLE-1) | 5,962 | 320 / 192 |
+| A2 date, timestamp, timestamp_ntz, binary, array to `string` | 5,652 | 128 / 296 |
+| B `nullif` takes the comparison common type (`NullIfFunc`, `Signature::comparable(2)`), not the left type | 3,229 | 32 / 48 |
+| A3 map, struct refused at `type_coercion` | 1,632 | 0 / 0 |
+| A4 ANSI string and number typing (this card's original S1) | 538 | 0 / 24 |
+| C `nvl2` own (`NVL2Func::coerce_types`, `type_union_coercion`) | 499 | 8 / 14 |
+
+**Wrong stores: 1,062 in family** (488 wrong values). The worst is an `INSERT` of `nvl(m, m)` into a correctly declared
+DECIMAL(38,10) column, which stores `1234567890123456900000000000` for `1234567890123456789012345678.0123456789`.
+Others: `nullif(bigint, double)` stores 9007199254740992 for ...993; an array is stored as the text `[1, 2]`; date~ntz
+is stored as the string `2024-03-10`.
+
+**Scope for the design sketch.** One Spark-typed rewrite of `nvl`/`ifnull`/`nvl2` (and `nullif`'s left-type return) on
+the text doors. It runs before DataFusion's signature coercion and takes the Spark common type per mode; the
+signature coercion is what this unit removes. C-004 holds as measured: ANSI off differs from ANSI on only in the A4
+slice. Proposed clauses:
+
+- **C-005** No `nvl`/`ifnull`/`nvl2`/`nullif` store differs from Spark's in type or value across the step 0 write matrix.
+- **C-006** `nullif` answers the left operand's type on every door, typed `F.nullif` included.
+- **C-007** The typed `F.nvl`/`F.ifnull` answers stay equal to `coalesce`'s.
+
+**Outside the unit, measured:** 4,831 cells shared with `coalesce` (`date_add` over a timestamp, `float + 1`, `int~'42'`
+for COALESCE-ANSI-WIDEN-1, Parquet tinyint/smallint stored as `int`). In NTZ sessions, a union-built `TIMESTAMP`
+column types LTZ with shifted values, and in built NTZ `CAST(str AS TIMESTAMP_LTZ)` comes out shifted. Main's
+`CAST('2024-03-10 02:30:00' AS TIMESTAMP_NTZ)` answers 03:30. These three belong to the NTZ family; 4,830 cells were
+set aside for them.
+
+**Rating (the owner, 2026-11-29):** S1. The owner's twin rule, clause (d), verbatim: "The twin's wrong answer is on a card before merge, S1 if it is a silent wrong write. NVL-TYPE-COERCION-2 is S1 on that ground."

@@ -1,0 +1,438 @@
+{
+ "unit": "GROUPBY-CONST-EMPTY-1",
+ "round": 2,
+ "form": "repaired variant B",
+ "spark": "4.1.2",
+ "main": "862d7155a",
+ "head": "693502e00",
+ "grid": {
+  "sessions": [
+   "America_New_York-TIMESTAMP_LTZ-false",
+   "America_New_York-TIMESTAMP_LTZ-true",
+   "America_New_York-TIMESTAMP_NTZ-false",
+   "America_New_York-TIMESTAMP_NTZ-true",
+   "UTC-TIMESTAMP_LTZ-false",
+   "UTC-TIMESTAMP_LTZ-true",
+   "UTC-TIMESTAMP_NTZ-false",
+   "UTC-TIMESTAMP_NTZ-true"
+  ],
+  "cells": 1904,
+  "classes": {
+   "OTHER": 200,
+   "PROTECTED": 906,
+   "TARGET": 798
+  },
+  "moved": {
+   "OTHER/same": 200,
+   "PROTECTED/same": 906,
+   "TARGET/changed": 32,
+   "TARGET/on": 766
+  },
+  "other_causes": {
+   "APPROX: approx_count_distinct estimate differs": 1,
+   "FN-UNRESOLVED: first/any_value are unresolved in SQL": 16,
+   "GROUPING-FN: grouping() over CUBE refused (resolve_grouping_id)": 2,
+   "GSET-EMPTY: a grouping set list holding () answers one row over an empty input (column keys too)": 171,
+   "STATIC-PARTITION-OVERWRITE: INSERT OVERWRITE ... PARTITION (...) refused": 8,
+   "TS-LITERAL: TIMESTAMP literal key displays in another zone": 2
+  },
+  "changed": {
+   "W.date.overwrite": 8,
+   "W.dkey.overwrite": 8,
+   "W.dkey.poverwrite": 8,
+   "W.dkey.poverwrite_dyn": 8
+  }
+ },
+ "plans": {
+  "TARGET hidden filter": 582,
+  "hidden filter only": 406,
+  "hidden filter only, const+agg": 406,
+  "equal": 581,
+  "differs": 13
+ },
+ "plans_residual": [
+  "D.selexpr_col.ev",
+  "P.exists2.date.f",
+  "P.exists2.expr.f",
+  "P.exists2.str.f",
+  "P.having.date.f",
+  "P.having.expr.f",
+  "P.having.str.f",
+  "P.notexists.date.f",
+  "P.notexists.expr.f",
+  "P.notexists.str.f",
+  "P.scalar.date.f",
+  "P.scalar.expr.f",
+  "P.scalar.str.f"
+ ],
+ "section1": {
+  "main.default": {
+   "cells": 95,
+   "equal": 58,
+   "differ": [
+    "alias_df.e",
+    "alias_df_both.e",
+    "alias_df_first.e",
+    "alias_sql",
+    "alias_sql_both.e",
+    "alias_sql_first.e",
+    "alias_sql_second.e",
+    "base",
+    "df_count.e",
+    "exists_sub",
+    "having_assert",
+    "having_div",
+    "having_div_or",
+    "join_div",
+    "limit_div",
+    "minmax",
+    "noreuse.col.e",
+    "noreuse.distinct.e",
+    "noreuse.filter.e",
+    "noreuse.null.e",
+    "order_div",
+    "rand_div",
+    "reuse.dec.e",
+    "reuse.one.e",
+    "reuse.star.e",
+    "reuse.str.e",
+    "scalar_sub",
+    "sel_div",
+    "sel_div_having",
+    "sel_elem",
+    "sel_raise",
+    "sub_where_div",
+    "two.col_one.e",
+    "two.null_one.e",
+    "two.sum_star.e",
+    "union",
+    "win_div"
+   ]
+  },
+  "main.1": {
+   "cells": 95,
+   "equal": 58,
+   "differ": [
+    "alias_df.e",
+    "alias_df_both.e",
+    "alias_df_first.e",
+    "alias_sql",
+    "alias_sql_both.e",
+    "alias_sql_first.e",
+    "alias_sql_second.e",
+    "base",
+    "df_count.e",
+    "exists_sub",
+    "having_assert",
+    "having_div",
+    "having_div_or",
+    "join_div",
+    "limit_div",
+    "minmax",
+    "noreuse.col.e",
+    "noreuse.distinct.e",
+    "noreuse.filter.e",
+    "noreuse.null.e",
+    "order_div",
+    "rand_div",
+    "reuse.dec.e",
+    "reuse.one.e",
+    "reuse.star.e",
+    "reuse.str.e",
+    "scalar_sub",
+    "sel_div",
+    "sel_div_having",
+    "sel_elem",
+    "sel_raise",
+    "sub_where_div",
+    "two.col_one.e",
+    "two.null_one.e",
+    "two.sum_star.e",
+    "union",
+    "win_div"
+   ]
+  },
+  "head.default": {
+   "cells": 95,
+   "equal": 94,
+   "differ": [
+    "sel_raise"
+   ]
+  },
+  "head.1": {
+   "cells": 95,
+   "equal": 94,
+   "differ": [
+    "sel_raise"
+   ]
+  }
+ },
+ "cost_bar": 1.15,
+ "cost_worst_ratio": 1.104,
+ "cost": [
+  {
+   "table": "iceberg",
+   "shape": "const_count",
+   "main_ms": 2.96,
+   "head_ms": 3.265,
+   "ratio": 1.103,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "global_count",
+   "main_ms": 2.484,
+   "head_ms": 2.451,
+   "ratio": 0.987,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "const_filtered",
+   "main_ms": 34.735,
+   "head_ms": 34.93,
+   "ratio": 1.006,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "global_filtered",
+   "main_ms": 37.44,
+   "head_ms": 36.722,
+   "ratio": 0.981,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "const_sum",
+   "main_ms": 30.087,
+   "head_ms": 31.477,
+   "ratio": 1.046,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "global_sum",
+   "main_ms": 28.859,
+   "head_ms": 28.705,
+   "ratio": 0.995,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "const_count_sum",
+   "main_ms": 32.644,
+   "head_ms": 32.575,
+   "ratio": 0.998,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "const_max",
+   "main_ms": 30.819,
+   "head_ms": 31.116,
+   "ratio": 1.01,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "two_const",
+   "main_ms": 5.087,
+   "head_ms": 5.521,
+   "ratio": 1.085,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "mod100",
+   "main_ms": 55.112,
+   "head_ms": 54.843,
+   "ratio": 0.995,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "mod100_const",
+   "main_ms": 55.893,
+   "head_ms": 56.624,
+   "ratio": 1.013,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "iceberg",
+   "shape": "df_lit_count",
+   "main_ms": 4.878,
+   "head_ms": 4.715,
+   "ratio": 0.967,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "const_count",
+   "main_ms": 4.256,
+   "head_ms": 4.665,
+   "ratio": 1.096,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "global_count",
+   "main_ms": 2.791,
+   "head_ms": 2.8,
+   "ratio": 1.003,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "const_filtered",
+   "main_ms": 34.393,
+   "head_ms": 31.906,
+   "ratio": 0.928,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "global_filtered",
+   "main_ms": 33.415,
+   "head_ms": 32.788,
+   "ratio": 0.981,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "const_sum",
+   "main_ms": 31.628,
+   "head_ms": 32.403,
+   "ratio": 1.025,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "global_sum",
+   "main_ms": 30.579,
+   "head_ms": 30.509,
+   "ratio": 0.998,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "const_count_sum",
+   "main_ms": 32.576,
+   "head_ms": 32.903,
+   "ratio": 1.01,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "const_max",
+   "main_ms": 5.008,
+   "head_ms": 5.524,
+   "ratio": 1.103,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "two_const",
+   "main_ms": 3.512,
+   "head_ms": 3.877,
+   "ratio": 1.104,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "mod100",
+   "main_ms": 55.929,
+   "head_ms": 55.069,
+   "ratio": 0.985,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "mod100_const",
+   "main_ms": 54.77,
+   "head_ms": 52.946,
+   "ratio": 0.967,
+   "runs": [
+    5,
+    5
+   ]
+  },
+  {
+   "table": "parquet",
+   "shape": "df_lit_count",
+   "main_ms": 4.83,
+   "head_ms": 5.256,
+   "ratio": 1.088,
+   "runs": [
+    5,
+    5
+   ]
+  }
+ ]
+}

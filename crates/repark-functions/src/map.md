@@ -606,8 +606,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   session has no carrier). Served by the binding's `set_runtime_config` /
   `unset_runtime_config`; read live by the self-join bindings. One inline test module pins
   the defaults, the parser and the unset path.
-- `cast_map.rs` (+ [`cast_map/`](cast_map/map.md)) — re-exports `string_date_cast_parts` from
-  `spark_string_timestamp/string_date.rs` for the overwrite guard (DATE-STRING-PARSE-1 delta 1). **CAST-MAP-SPELL-1 (2026-09-19):**
+- `cast_map.rs` (+ [`cast_map/`](cast_map/map.md)) — re-exports `string_date_cast_parts` (DATE-STRING-PARSE-1). **CAST-MAP-SPELL-1 (2026-09-19):**
   the Spark `CAST` / `TRY_CAST` to any type naming `MAP<…>`, shared by both SQL doors and the
   DataFrame `.cast`. Stock DataFusion plans no SQL map type, so `cast_map/rewrite.rs` turns
   the call into `__repark_cast_map__(v, '<arrow type>', <try>)` (a bare `map()` operand into
@@ -1065,7 +1064,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   `cast_columnar_strings_to_ltz` (NULL or `CAST_INVALID_INPUT` on failure), the analyzer's
   string `CAST` literal fold `spark_string_literal`, and `rewrite_string_try_cast` (a string
   `TRY_CAST(… AS TIMESTAMP)` → folded literal or `try_to_timestamp`). The rule lives in
-  [`spark_string_timestamp/`](spark_string_timestamp/map.md), as is the string→`DATE` rule.
+  [`spark_string_timestamp/`](spark_string_timestamp/map.md).
   `is_string_type` also accepts a dictionary of strings; `instant_ts.rs`'s cast-source check and
   `timestamp_ltz_ntz.rs`'s `try_to_timestamp` use it.
 - `tests/` — crate-root unit battery ([tests/map.md](tests/map.md)).
@@ -1138,7 +1137,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   1-arg path with the format ignored. `to_timestamp` 1-arg malformed strings translate to
   `[CAST_INVALID_INPUT]` under ANSI and NULL otherwise. SQL-door double-quoted pattern
   literals stay a run-16c parser seam (cells 129/130).
-  `java_datetime::tests::*`.
+  `java_datetime::tests::*`. **DATETIME-PATTERN-PARSE-1:** the walk, `[ ]` and 1-to-*n* `S`; `compile_exact_java_pattern` for the CSV options: [`java_datetime/`](java_datetime/map.md).
   **TYPES-1 (2026-09-05):** `parse_session_zone` is `pub(crate)` for
   `spark_from_unixtime.rs`.
 - `timestamp_ns_cast.rs` — **ICE-TSNS-FLOOR-DOORS-1 (2026-10-14, R-009):** `store_micros(array,
