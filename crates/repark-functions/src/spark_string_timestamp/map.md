@@ -16,8 +16,13 @@ of the rule. Closes when the Spark grammar changes (a Spark bump re-records the 
   `__repark_string_to_date__` (NULL, `CAST_INVALID_INPUT` with ANSI) or `__repark_try_string_to_date__`,
   both nullable. With ANSI an invalid literal, or a column a one-input chain binds to one, becomes
   `__repark_string_to_date_folded__(<literal>)`, which refuses `CAST_INVALID_INPUT` at `simplify` (analysis and
-  the schema stand), as Spark's constant folding does even over no rows; inside
-  `CASE`, `IF`, `COALESCE`, `NVL`, `NVL2`, `IFNULL` it raises only when evaluated. Kept on the Arrow cast: an invalid literal without ANSI (`DATE 'x'` is the same plan and
+  the schema stand), as Spark's constant folding does even over no rows. Inside `CASE`, `IF`,
+  `COALESCE`, `NVL`, `NVL2`, `IFNULL`, `NULLIF` only that occurrence waits for evaluation (delta 1, F2),
+  unless every input of the conditional is constant (a column the chain binds to a literal counts):
+  then DataFusion's simplifier evaluates it at analysis, and where the evaluation reaches the invalid
+  text its casts refuse at `simplify` as above (F3); `IS NULL` of a conditional that cannot be NULL is
+  left to evaluation, as Spark's null propagation folds it to `false` first. The row casts of an
+  `INSERT … VALUES` keep main's Arrow cast (F1). Kept on the Arrow cast: an invalid literal without ANSI (`DATE 'x'` is the same plan and
   Spark refuses it), `greatest`/`least` arguments, and without ANSI `CASE` arms, `IN` lists, `UNION`
   branches and `INTERSECT`/`EXCEPT` keys (Spark widens to `STRING`). A day chrono cannot hold refuses
   `DATETIME_OVERFLOW` (`TRY_CAST`: NULL). `local_dates` is `datetime.rs::invoke_local_dates`'s string arm.

@@ -268,3 +268,65 @@ async fn an_invalid_constant_refuses_with_ansi_even_without_rows() {
     let off = spark_context(false);
     assert_eq!(dates(&off, empty).await, Vec::<Option<i32>>::new());
 }
+
+#[tokio::test]
+async fn an_insert_values_row_keeps_the_arrow_cast() {
+    let on = spark_context(true);
+    let schema = Arc::new(Schema::new(vec![Field::new("d", DataType::Date32, true)]));
+    let table = datafusion::datasource::MemTable::try_new(schema, vec![vec![]]).expect("table");
+    on.register_table("ins", Arc::new(table))
+        .expect("register ins");
+    let message = refusal(&on, "INSERT INTO ins VALUES ('2024-06-15 12:34')").await;
+    assert!(!message.contains("CAST_INVALID_INPUT"), "{message}");
+    on.sql("INSERT INTO ins VALUES ('2024-06-15')")
+        .await
+        .expect("plain")
+        .collect()
+        .await
+        .expect("plain");
+    assert_eq!(dates(&on, "SELECT d FROM ins").await, vec![Some(JUN_15)]);
+}
+
+#[tokio::test]
+async fn only_the_cast_inside_a_branch_waits_for_rows() {
+    let on = spark_context(true);
+    register_texts(&on, &[Some("2024-06-15")]);
+    let twice = "SELECT CASE WHEN id > 5 THEN CAST('x' AS DATE) END, CAST('x' AS DATE) \
+                 FROM t WHERE id < 0";
+    let message = refusal(&on, twice).await;
+    assert!(message.contains("CAST_INVALID_INPUT"), "{message}");
+    let branch = "SELECT coalesce(CAST('x' AS DATE), CAST(s AS DATE)) FROM t WHERE id < 0";
+    assert_eq!(dates(&on, branch).await, Vec::<Option<i32>>::new());
+}
+
+#[tokio::test]
+async fn an_all_constant_conditional_refuses_where_it_reaches_the_invalid_text() {
+    let on = spark_context(true);
+    register_texts(&on, &[Some("2024-06-15")]);
+    for reached in [
+        "coalesce(CAST('x' AS DATE), DATE '2024-01-01')",
+        "CASE WHEN 1 = 1 THEN CAST('x' AS DATE) END",
+        "IF(true, CAST('x' AS DATE), DATE '2024-01-01')",
+    ] {
+        let sql = format!("SELECT {reached} FROM t WHERE id < 0");
+        let message = refusal(&on, &sql).await;
+        assert!(message.contains("CAST_INVALID_INPUT"), "{sql}: {message}");
+    }
+    for dead in [
+        "CASE WHEN 1 = 0 THEN CAST('x' AS DATE) END",
+        "IF(false, CAST('x' AS DATE), DATE '2024-01-01')",
+        "coalesce(DATE '2024-01-01', CAST('x' AS DATE))",
+    ] {
+        let sql = format!("SELECT {dead} FROM t WHERE id < 0");
+        assert_eq!(dates(&on, &sql).await, Vec::<Option<i32>>::new(), "{sql}");
+    }
+    let tested = "SELECT id FROM t WHERE coalesce(CAST('x' AS DATE), DATE '2024-01-01') IS NULL";
+    let batches = on
+        .sql(tested)
+        .await
+        .expect(tested)
+        .collect()
+        .await
+        .expect(tested);
+    assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 0);
+}
