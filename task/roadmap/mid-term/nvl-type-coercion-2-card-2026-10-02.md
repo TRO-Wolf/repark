@@ -133,3 +133,5 @@ column types LTZ with shifted values, and in built NTZ `CAST(str AS TIMESTAMP_LT
 set aside for them.
 
 **Rating (the owner, 2026-11-29):** S1. The owner's twin rule, clause (d), verbatim: "The twin's wrong answer is on a card before merge, S1 if it is a silent wrong write. NVL-TYPE-COERCION-2 is S1 on that ground."
+
+**Label:** the label's blocking set lists this card in the owner's rulings record of 2026-11-29, [rulings-2026-11-29.md](../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-29.md).
