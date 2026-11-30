@@ -15,7 +15,7 @@ pins.
 - [test_column_access.py](test_column_access.py) — Group G1 — column-access sugar: ``df.x``, ``df["x"]``, ``-col``.
 - [test_column_parity_1.py](test_column_parity_1.py) — COLUMN-PARITY-1 oracle pins — ``facade_column_oracle.json`` ``col`` cells (PySpark 4.1.2).
 - [test_column_parity_1_critic.py](test_column_parity_1_critic.py) — COLUMN-PARITY-1 critic-round pins — sequential ``UpdateFields`` and L-005..L-010.
-- [test_column_x1_census.py](test_column_x1_census.py) — Column surface unblocks (between, pow, string predicates, bitwise, lit temporal).
+- [test_column_x1_census.py](test_column_x1_census.py) — Column surface unblocks (between, pow, string predicates, bitwise, lit temporal). **LIT-NAIVE-DATETIME-1 (2026-11-30):** `test_hour_minute_second_on_time` sets the process zone to UTC (the session's), where Spark's `hour` of the naive literal is 15.
 - [test_columns.py](test_columns.py) — Facade tests for the Column / expression surface.
 - [test_cross_join_condition_1.py](test_cross_join_condition_1.py) — CROSS-JOIN-CONDITION-1: a cross join with a join condition answers the inner rows like Spark.
 - [test_dataframe_actions.py](test_dataframe_actions.py) — R-TAIL — DataFrame action surface: take / head / first / tail / isEmpty / toLocalIterator.
