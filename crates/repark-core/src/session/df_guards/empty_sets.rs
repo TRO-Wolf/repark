@@ -14,7 +14,7 @@ use super::constant_keys::{counts_rows, row_count};
 pub(super) struct DropEmptyInputSets;
 
 impl OptimizerRule for DropEmptyInputSets {
-    fn name(&self) -> &str {
+    fn name(&self) -> &'static str {
         "repark_drop_empty_input_sets"
     }
 
