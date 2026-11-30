@@ -11,7 +11,8 @@ use datafusion::logical_expr::{DmlStatement, Expr, ExprSchemable, LogicalPlan, U
 use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::planner::{IdentNormalizer, object_name_to_table_reference};
 use datafusion::sql::sqlparser::ast::{
-    Insert, ObjectName, Query, SetExpr, Statement, TableObject, Visit, Visitor,
+    Expr as SqlExpr, Insert, ObjectName, Query, SetExpr, Statement, TableObject, Value, Values,
+    Visit, Visitor,
 };
 use repark_core::column_resolution::plan_statement_with_column_repair;
 use repark_iceberg::write::insert_defaults::query_has_default_marker;
@@ -20,14 +21,18 @@ pub(crate) fn takes_seat(statement: &Statement) -> bool {
     let Statement::Insert(insert) = statement else {
         return false;
     };
-    insert.source.as_ref().is_some_and(|source| {
-        source.visit(&mut ValuesFinder).is_break() && !query_has_default_marker(source)
-    }) && plain_append(insert)
+    let (TableObject::TableName(name), Some(source)) = (&insert.table, &insert.source) else {
+        return false;
+    };
+    let unlike = || source.visit(&mut ValuesFinder(rows_unlike)).is_break();
+    source.visit(&mut ValuesFinder(|_| true)).is_break()
+        && !query_has_default_marker(source)
+        && plain_append(insert)
+        && (!unlike() || declined::<()>("G1", name).is_some())
 }
 
 fn plain_append(insert: &Insert) -> bool {
-    matches!(insert.table, TableObject::TableName(_))
-        && !(insert.overwrite || insert.replace_into || insert.ignore)
+    !(insert.overwrite || insert.replace_into || insert.ignore)
         && insert.or.is_none()
         && insert.partitioned.is_none()
         && insert.after_columns.is_empty()
@@ -47,24 +52,53 @@ fn plain_append(insert: &Insert) -> bool {
         && insert.multi_table_else_clause.is_none()
 }
 
-struct ValuesFinder;
+struct ValuesFinder(fn(&Values) -> bool);
 
 impl Visitor for ValuesFinder {
     type Break = ();
 
     fn pre_visit_query(&mut self, query: &Query) -> ControlFlow<Self::Break> {
-        if holds_values(&query.body) {
+        if values_where(&query.body, self.0) {
             return ControlFlow::Break(());
         }
         ControlFlow::Continue(())
     }
 }
 
-fn holds_values(body: &SetExpr) -> bool {
+fn values_where(body: &SetExpr, test: fn(&Values) -> bool) -> bool {
     match body {
-        SetExpr::Values(_) => true,
-        SetExpr::SetOperation { left, right, .. } => holds_values(left) || holds_values(right),
+        SetExpr::Values(values) => test(values),
+        SetExpr::SetOperation { left, right, .. } => {
+            values_where(left, test) || values_where(right, test)
+        }
         _ => false,
+    }
+}
+
+fn rows_unlike(values: &Values) -> bool {
+    let width = values.rows.first().map_or(0, |row| row.content.len());
+    (0..width).any(|column| {
+        let mut first = None;
+        let mut cells = values.rows.iter().filter_map(|row| row.content.get(column));
+        cells.any(|cell| match constant_kind(cell) {
+            Some(kind) if kind.is_empty() => false,
+            Some(kind) => *first.get_or_insert_with(|| kind.clone()) != kind,
+            None => true,
+        })
+    })
+}
+
+fn constant_kind(cell: &SqlExpr) -> Option<String> {
+    match cell {
+        SqlExpr::Value(value) if value.value == Value::Null => Some(String::new()),
+        SqlExpr::Value(value) => Some(format!("{:?}", std::mem::discriminant(&value.value))),
+        SqlExpr::TypedString(typed) => Some(typed.data_type.to_string()),
+        SqlExpr::Cast {
+            expr, data_type, ..
+        } => constant_kind(expr).map(|_| data_type.to_string()),
+        SqlExpr::UnaryOp { expr, .. } => constant_kind(expr),
+        SqlExpr::Nested(inner) => constant_kind(inner),
+        _ => None,
     }
 }
 
@@ -84,29 +118,23 @@ pub(crate) async fn plan_values_insert(
     plan_statement_with_column_repair(state, statement, case_insensitive).await
 }
 
-async fn seated_plan(
-    state: &SessionState,
-    insert: &Insert,
-    case_insensitive: bool,
-) -> Option<LogicalPlan> {
+async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Option<LogicalPlan> {
     let (TableObject::TableName(name), Some(source)) = (&insert.table, &insert.source) else {
         return None;
     };
     let query = DfStatement::Statement(Box::new(Statement::Query(source.clone())));
-    let Ok(planned) = plan_statement_with_column_repair(state, query, case_insensitive).await
-    else {
+    let Ok(planned) = plan_statement_with_column_repair(state, query, fold).await else {
         return declined("G1", name);
     };
     if text_beside_non_text_union(&planned) {
         return declined("G4", name);
     }
-    let normalize =
-        case_insensitive && state.config_options().sql_parser.enable_ident_normalization;
+    let normalize = fold && state.config_options().sql_parser.enable_ident_normalization;
     let plan = conform(state, name, &insert.columns, planned, normalize).await;
     plan.or_else(|| declined("G3", name))
 }
 
-fn declined(guard: &str, table: &ObjectName) -> Option<LogicalPlan> {
+fn declined<T>(guard: &str, table: &ObjectName) -> Option<T> {
     tracing::debug!(guard, %table, "VALUES insert keeps the planner's target typing");
     None
 }

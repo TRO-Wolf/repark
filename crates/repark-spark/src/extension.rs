@@ -186,9 +186,7 @@ impl SessionExtension for SparkExtension {
                 rules,
             )?;
         let rules = crate::values_marker::insert_values_typing_first(rules)?;
-        let mut rules = repark_functions::generator::with_alias_mark_first(rules);
-        rules.insert(0, Arc::new(repark_iceberg::InsertStoreAssignment));
-        Ok(rules)
+        Ok(repark_functions::generator::with_alias_mark_first(rules))
     }
 
     /// Register Spark functions and analyzer rules, then compose the TA window extension.
