@@ -11,6 +11,8 @@ from repark import _native
 from repark.spark._idents import sql_string_literal
 from repark.spark.column import Column, Scalar
 
+_SPARK_REBASE_YEAR = 1900
+
 
 def _spark_micros(value: datetime.datetime) -> int:
     if value.tzinfo is None:
@@ -25,7 +27,7 @@ def _lit_datetime(value: datetime.datetime) -> Column:
 
     wall = value if value.tzinfo is None else value.astimezone(datetime.UTC).replace(tzinfo=None)
     text = wall.strftime("%Y-%m-%d %H:%M:%S.%f").rstrip("0").rstrip(".")
-    if value.tzinfo is None and is_default_timestamp_ntz():
+    if value.year < _SPARK_REBASE_YEAR or (value.tzinfo is None and is_default_timestamp_ntz()):
         parts = _native.PyColumnParts.lit_timestamp(text)
     else:
         parts = _native.PyColumnParts.lit_timestamp_micros(_spark_micros(value), text)
