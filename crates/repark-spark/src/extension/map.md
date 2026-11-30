@@ -29,6 +29,8 @@ function-registry + analyzer-rule installation + the composed
   `configure` (`masking_a_configuration_message_changes_only_the_url_password`,
   `configure_masks_a_url_password_in_the_case_sensitive_refusal`,
   `configure_masks_a_url_password_in_the_ansi_refusal`).
+  **GSET-EMPTY-1 (2026-11-30):** `the_spark_door_answers_no_grand_total_row_over_an_empty_input`
+  (a `ROLLUP` over no row answers none in both ANSI modes; over two rows, three).
   **Q10:** `configure_defaults_timestamp_type_ltz`,
   `configure_honors_timestamp_type_ntz`, `configure_refuses_invalid_timestamp_type`.
   **FNP-8 (2026-09-07):** `analyzer_configuration_seats_hof_preparation_and_float_stringify_before_type_coercion`

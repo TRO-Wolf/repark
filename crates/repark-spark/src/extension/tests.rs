@@ -560,3 +560,36 @@ async fn register_composes_the_ta_extension_window_udfs() {
         );
     }
 }
+
+#[tokio::test]
+async fn the_spark_door_answers_no_grand_total_row_over_an_empty_input() {
+    assert!(SparkExtension.drops_empty_input_sets());
+    for ansi in ["true", "false"] {
+        let session = repark_core::ReparkSession::builder()
+            .with_sql_dialect(Arc::new(crate::SparkDialect))
+            .with_extension(Arc::new(SparkExtension))
+            .config("spark.sql.ansi.enabled", ansi)
+            .build()
+            .expect("session");
+        for (query, expected) in [
+            (
+                "SELECT id, count(*) FROM VALUES (1), (2) AS v(id) WHERE id > 5 GROUP BY ROLLUP(id)",
+                0,
+            ),
+            (
+                "SELECT id, count(*) FROM VALUES (1), (2) AS v(id) GROUP BY ROLLUP(id)",
+                3,
+            ),
+        ] {
+            let batches = session
+                .sql(query)
+                .await
+                .expect("plan")
+                .collect()
+                .await
+                .expect("collect");
+            let rows: usize = batches.iter().map(RecordBatch::num_rows).sum();
+            assert_eq!(rows, expected, "{ansi} {query}");
+        }
+    }
+}
