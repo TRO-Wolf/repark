@@ -46,9 +46,13 @@ impl OptimizerRule for KeepConstantKeys {
     }
 }
 
-fn row_count(aggregate: &Aggregate, config: &dyn OptimizerConfig) -> Result<(Aggregate, Expr)> {
+pub(super) fn row_count(
+    aggregate: &Aggregate,
+    config: &dyn OptimizerConfig,
+) -> Result<(Aggregate, Expr)> {
     if let Some(index) = aggregate.aggr_expr.iter().position(counts_rows) {
-        let rows = Expr::from(aggregate.schema.qualified_field(index));
+        let field = aggregate.group_expr_len()? + index;
+        let rows = Expr::from(aggregate.schema.qualified_field(field));
         return Ok((aggregate.clone(), rows));
     }
     let mut name = config.alias_generator().next("__repark_group_rows");
@@ -57,11 +61,12 @@ fn row_count(aggregate: &Aggregate, config: &dyn OptimizerConfig) -> Result<(Agg
     }
     let mut aggr_expr = aggregate.aggr_expr.clone();
     aggr_expr.push(count(lit(COUNT_STAR_EXPANSION)).alias(&name));
-    let added = Aggregate::try_new(Arc::clone(&aggregate.input), Vec::new(), aggr_expr)?;
+    let group_expr = aggregate.group_expr.clone();
+    let added = Aggregate::try_new(Arc::clone(&aggregate.input), group_expr, aggr_expr)?;
     Ok((added, ident(name)))
 }
 
-fn counts_rows(expr: &Expr) -> bool {
+pub(super) fn counts_rows(expr: &Expr) -> bool {
     let Expr::AggregateFunction(AggregateFunction { func, params }) = expr.clone().unalias() else {
         return false;
     };

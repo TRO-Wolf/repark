@@ -28,6 +28,7 @@ links its files. The pre-condensation record is
 | time | [time_travel/map.md](time_travel/map.md), [time_travel.rs](time_travel.rs), [time_window.rs](time_window.rs), [window_range.rs](window_range.rs) | time travel, window frames |
 | values | [values_marker/map.md](values_marker/map.md), [values_marker.rs](values_marker.rs) | VALUES markers |
 | extension | [extension/map.md](extension/map.md), [extension.rs](extension.rs), [format_version.rs](format_version.rs), [metadata_tables.rs](metadata_tables.rs) | session extension (pre-coercion Spark analyzer rules incl. `spark_extract_date_part`; installs `with_partition_column_type_inference` and `with_partition_pruning_ansi` for PARQUET-PARTITION-DISCOVERY-1; seats `repark_insert_store_assignment` first so it judges the conform `CAST(<column> AS T)` before `spark_float_stringify` or a date-string rule rewrites it, STORE-STRING-ASSIGN-1), format versions, metadata tables |
+| extension | [extension/map.md](extension/map.md), [extension.rs](extension.rs), [format_version.rs](format_version.rs), [metadata_tables.rs](metadata_tables.rs) | session extension (pre-coercion Spark analyzer rules incl. `spark_extract_date_part`; installs `with_partition_column_type_inference` and `with_partition_pruning_ansi` for PARQUET-PARTITION-DISCOVERY-1; `drops_empty_input_sets()` is `true`, GSET-EMPTY-1), format versions, metadata tables |
 | tests | [tests/map.md](tests/map.md) | lib-root unit battery, by production module |
 
 Rules for new files: a new leaf joins the row of its area; a new area is a new row
