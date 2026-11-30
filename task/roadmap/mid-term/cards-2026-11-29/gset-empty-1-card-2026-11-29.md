@@ -61,3 +61,4 @@ there to reuse).
   GROUP BY ROLLUP(id)`) no longer stores main's `[2024-06-15, 0]`: the empty-source overwrite guard (P5C1-Q-001 /
   O4-C2-Q-001) now refuses it and keeps the prior rows, where Spark empties the table. It is the guard of
   GROUPBY-CONST-EMPTY-1's 32 cells, not this seat. `INSERT INTO` from the same source stores no row, as Spark does.
+- **`max_passes = 1` with ANSI on keeps the division error**: an outer `1 / count(*)` (or `10 / n`) over the phantom `()` row still raises `DIVIDE_BY_ZERO`, as on main, because the physical filter puts the parent's condition before `count > 0`. At the default `max_passes` the cell answers no row, as Spark does.
