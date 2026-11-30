@@ -9,7 +9,7 @@ use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::utils::take_function_args;
 use datafusion::common::{DFSchema, NullEquality, Result, ScalarValue, exec_err};
-use datafusion::logical_expr::expr::{InSubquery, ScalarFunction, SetComparison};
+use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
@@ -117,8 +117,10 @@ impl ScalarUDFImpl for SparkStringToDate {
         Ok(DataType::Date32)
     }
 
-    fn return_field_from_args(&self, _args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
-        Ok(Arc::new(Field::new(self.name(), DataType::Date32, true)))
+    fn return_field_from_args(&self, args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
+        let [arg] = take_function_args(self.name(), args.arg_fields)?;
+        let field = Field::new(self.name(), DataType::Date32, true);
+        Ok(Arc::new(field.with_metadata(arg.metadata().clone())))
     }
 
     fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
@@ -197,7 +199,9 @@ fn keep_set_operation_casts(node: &LogicalPlan, kept: &mut HashSet<Expr>) {
     match node {
         LogicalPlan::Union(union) => {
             for input in &union.inputs {
-                keep_projection(input, kept);
+                if let LogicalPlan::Projection(projection) = input.as_ref() {
+                    kept.extend(projection.expr.iter().map(|expr| expr.clone().unalias()));
+                }
             }
         }
         LogicalPlan::Join(join) if join.null_equality == NullEquality::NullEqualsNull => {
@@ -222,12 +226,9 @@ fn keep_widening_casts(expr: &Expr, ansi: bool, kept: &mut HashSet<Expr>) {
             kept.extend(thens.chain(case.else_expr.as_deref()).cloned());
         }
         Expr::InList(in_list) if !ansi => kept.extend(in_list.list.iter().cloned()),
-        Expr::InSubquery(InSubquery { subquery, .. })
-        | Expr::SetComparison(SetComparison { subquery, .. })
-            if !ansi =>
-        {
-            keep_projection(&subquery.subquery, kept);
-        }
+        Expr::InSubquery(sub) if !ansi => keep_projection(&sub.subquery.subquery, kept),
+        Expr::SetComparison(sub) => keep_projection(&sub.subquery.subquery, kept),
+        Expr::ScalarSubquery(sub) if kept.contains(expr) => keep_projection(&sub.subquery, kept),
         Expr::ScalarFunction(function) if matches!(function.name(), "greatest" | "least") => {
             kept.extend(function.args.iter().cloned());
         }

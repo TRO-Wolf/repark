@@ -20,7 +20,8 @@ Only tests; `mod.rs` is the module manifest.
   operand to the overwrite guard (`string_date_cast_parts`). Delta 2: a `VALUES` list under a join, an
   `IN` subquery or a scalar subquery of an insert keeps Arrow's refusal and a plain text still stores;
   `to_date` of a year past chrono's range is NULL in both modes, literal and column. Delta 3: an offset text
-  in a string `IN`/`NOT IN` subquery keeps the Arrow cast without ANSI and reads the kernel's day with it.
+  in a string `IN`/`NOT IN` subquery keeps the Arrow cast without ANSI and reads the kernel's day with it;
+  `= ANY` and a `greatest`/`least` scalar subquery keep the Arrow cast in both modes.
 - `spark_date_part.rs` — **DATE-PART-SESSION-ZONE-1 (2026-11-23, delta 1):** pins `date_part`,
   `datepart`, and `extract` through `SparkDatePart` + `SparkExtractDatePart` (with double analysis
   via `analyze_eagerly`): the card row (`2024-01-01T02:00:00Z`) in `America/New_York` and `UTC`

@@ -408,7 +408,7 @@ async fn a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast() {
 }
 
 #[tokio::test]
-async fn an_offset_text_in_a_string_subquery_keeps_the_arrow_cast_without_ansi() {
+async fn a_string_subquery_keeps_the_arrow_cast_where_spark_widens_or_refuses() {
     let seed = "SELECT CAST(v.id AS INT) FROM (VALUES (1, DATE '2024-06-14'), \
                 (2, DATE '2024-06-15'), (3, DATE '2024-06-16')) AS v(id, d) WHERE ";
     for (ansi, matched, unmatched) in [(false, [3], [1, 2]), (true, [2], [1, 3])] {
@@ -419,6 +419,15 @@ async fn an_offset_text_in_a_string_subquery_keeps_the_arrow_cast_without_ansi()
             (
                 "v.d NOT IN (SELECT s FROM t) ORDER BY 1",
                 unmatched.to_vec(),
+            ),
+            ("v.d = ANY (SELECT s FROM t)", vec![3]),
+            (
+                "least(v.d, (SELECT max(s) FROM t)) = v.d ORDER BY 1",
+                vec![1, 2, 3],
+            ),
+            (
+                "greatest(v.d, (SELECT max(s) FROM t)) = v.d ORDER BY 1",
+                vec![3],
             ),
         ] {
             let sql = format!("{seed}{predicate}");
