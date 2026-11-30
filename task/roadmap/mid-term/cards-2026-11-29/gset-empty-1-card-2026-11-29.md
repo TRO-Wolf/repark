@@ -43,12 +43,13 @@ evidence: [task/wo/gset-empty-1/](../../../wo/gset-empty-1/). Measured against m
 |---|---:|---:|---:|
 | the step 0 grid, 8 sessions | 5,163 | 2,140 (every `()`-row cell) | 0 |
 | its writes, read back on Spark | 816 | 416 | 0 |
-| the native door | 786 | 0 (786 unchanged, by the owner's word) | 0 |
+| the native door | 786 | 0 (unchanged, by the owner's word)* | 0 |
 | GROUPBY-CONST-EMPTY-1's grid | 1,904 | 171 (every GSET-EMPTY cell; 766 TARGET still equal) | 0 |
 | the Spark-door scoreboard | 16,645 | 15 (EQUAL 9,223 to 9,238) | 0 |
 
-The grid's unordered `LIMIT 5` over a `CUBE` answers any 5 of 13 groups on both engines; its 6 cells change subset and
-are not counted. Cost on 1,000,000 rows: `ROLLUP` 0.98×, `CUBE` 1.12×, `GROUPING SETS ((k), ())` 1.09×, `ORDER BY …
+\* The grid's unordered `LIMIT 5` over a `CUBE` answers any 5 of 13 groups on both engines; its cells change subset
+between runs (main's own native door did so once in four re-runs) and are not counted. Every other native cell is
+unchanged; the native door never seats the rule. Cost on 1,000,000 rows: `ROLLUP` 0.98×, `CUBE` 1.12×, `GROUPING SETS ((k), ())` 1.09×, `ORDER BY …
 LIMIT` 1.02× (a filter and a projection above the final aggregate, and an added `count(1)` where no plain count is
 there to reuse).
 

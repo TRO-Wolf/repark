@@ -100,7 +100,10 @@
  },
  "native_door": {
   "cells": 786,
-  "unchanged": 786,
+  "unchanged": 785,
+  "nondeterministic": {
+   "P.limit.c2.f": "unordered LIMIT 5 over 13 CUBE groups; main's own re-runs change its subset (1 of 4), head 1400761e4 equal to main, head d5a9bbfd2 another subset"
+  },
   "sql_standard_row_kept": {
    "sql": 252,
    "positions": 30,
@@ -163,5 +166,6 @@
   "native_door": 1,
   "main": "43 failed, 16 passed",
   "head": "59 passed"
- }
+ },
+ "final_head": "d5a9bbfd2"
 }
