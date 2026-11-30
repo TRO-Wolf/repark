@@ -216,7 +216,10 @@ fn cast_invalid_input_date(text: &str) -> DataFusionError {
     ))
 }
 
-fn cast_strings_to_date32(strings: &ArrayRef, failure: StringCastFailure) -> Result<ArrayRef> {
+pub(crate) fn cast_strings_to_date32(
+    strings: &ArrayRef,
+    failure: StringCastFailure,
+) -> Result<ArrayRef> {
     let texts = cast(strings.as_ref(), &DataType::Utf8)?;
     let texts = texts.as_string::<i32>();
     let mut builder = Date32Array::builder(texts.len());

@@ -86,4 +86,4 @@ def test_a_string_time_field_plans_as_the_instant_cast(
     _, plans = measured
     assert f"{fn}(to_timestamp(" in plans[fn], plans[fn]
     assert "Date32" not in plans[fn], plans[fn]
-    assert "Date32" in plans["year"], plans["year"]
+    assert "__repark_string_to_date__" in plans["year"], plans["year"]

@@ -1,0 +1,515 @@
+{
+ "cells": {
+  "d3_ansi_on_in_insert_west": {
+   "ansi": "true",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'west')",
+   "zone": "America/New_York"
+  },
+  "d3_ansi_on_union_merge_delete": {
+   "ansi": "true",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": []
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "MERGE INTO sc.ns.t t USING (SELECT id FROM sc.ns.t WHERE d IN (SELECT d FROM sc.ns.t WHERE id = 1 UNION SELECT s FROM sc.ns.strs WHERE k = 'plain')) src ON t.id = src.id WHEN MATCHED THEN DELETE",
+   "zone": "America/New_York"
+  },
+  "d3_any_insert_hhmm": {
+   "ansi": "true",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:PARSE_SYNTAX_ERROR",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE d = ANY (SELECT s FROM sc.ns.strs WHERE k = 'hhmm')",
+   "zone": "America/New_York"
+  },
+  "d3_in_delete_west": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "DELETE FROM sc.ns.t WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'west')",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_in_insert_east": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'east')",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_in_insert_west": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'west')",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_in_merge_delete_west": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "MERGE INTO sc.ns.t t USING (SELECT id FROM sc.ns.t WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'west')) src ON t.id = src.id WHEN MATCHED THEN DELETE",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_in_read_east": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "2"
+     ]
+    ]
+   },
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": []
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "SELECT id FROM sc.ns.t WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'east')",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_in_update_west": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "102",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "UPDATE sc.ns.t SET id = id + 100 WHERE d IN (SELECT s FROM sc.ns.strs WHERE k = 'west')",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_least_insert_hhmm": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "11",
+      "2024-01-01"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:DATATYPE_MISMATCH.DATA_DIFF_TYPES",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE least(d, (SELECT max(s) FROM sc.ns.strs WHERE k = 'hhmm')) = d",
+   "zone": "America/Los_Angeles"
+  },
+  "d3_not_in_insert_west": {
+   "ansi": "false",
+   "expect": "spark",
+   "head_21e47dc11": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "11",
+      "2024-01-01"
+     ]
+    ]
+   },
+   "kind": "write",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "11",
+      "2024-01-01"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "11",
+      "2024-01-01"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE d NOT IN (SELECT s FROM sc.ns.strs WHERE k = 'west')",
+   "zone": "America/Los_Angeles"
+  }
+ },
+ "oracle": "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]; main 855555b49"
+}

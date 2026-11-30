@@ -1,0 +1,2055 @@
+{
+ "cells": {
+  "d1_east|America/Los_Angeles|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|false|year|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T03:04:05.123456+05:30') AS STRING) AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|America/Los_Angeles|true|year|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T03:04:05.123456+05:30') AS STRING) AS STRING)",
+   "zone": "America/Los_Angeles"
+  },
+  "d1_east|Asia/Kolkata|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|false|year|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T03:04:05.123456+05:30') AS STRING) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|Asia/Kolkata|true|year|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T03:04:05.123456+05:30') AS STRING) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "d1_east|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|false|year|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T03:04:05.123456+05:30') AS STRING) AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T03:04:05.123456+05:30' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T03:04:05.123456+05:30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d1_east|UTC|true|year|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T03:04:05.123456+05:30') AS STRING) AS STRING)",
+   "zone": "UTC"
+  },
+  "d2_west|America/New_York|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T23:30:00-08:00' AS DATE) AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T23:30:00-08:00') AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T23:30:00-08:00' AS DATE) AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|year|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|false|year|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T23:30:00-08:00') AS STRING) AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(CAST('2024-01-01T23:30:00-08:00' AS DATE) AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(to_date('2024-01-01T23:30:00-08:00') AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-01-01T23:30:00-08:00' AS DATE) AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|year|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-01-01T23:30:00-08:00') AS v(s)",
+   "zone": "America/New_York"
+  },
+  "d2_west|America/New_York|true|year|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-01-01T23:30:00-08:00') AS STRING) AS STRING)",
+   "zone": "America/New_York"
+  },
+  "d3_hhmm|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST('2024-06-15 12:34' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date('2024-06-15 12:34') AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15 12:34' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|false|year|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-06-15 12:34') AS STRING) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST('2024-06-15 12:34' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date('2024-06-15 12:34') AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15 12:34' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15 12:34') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_hhmm|UTC|true|year|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-06-15 12:34') AS STRING) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-6-5' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-05"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-6-5' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_one_digit|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-6-5') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('  2024-06-15  ' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('  2024-06-15  ' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_padded|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('  2024-06-15  ') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('10000-01-01' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "10000"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "+10000-01-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('10000-01-01' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_y10000|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "10000"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('10000-01-01') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-02' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024-02-01"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-02' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d3_year_month|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-02') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('bad' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('bad' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d4_bad|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('bad') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-02-30' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-02-30' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d4_feb30|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-02-30') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('20240615' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('20240615' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d5_compact|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('20240615') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15t12:00:00' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    null
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15t12:00:00' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "d5_lower_t|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": "ERR:CAST_INVALID_INPUT",
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15t12:00:00') AS v(s)",
+   "zone": "UTC"
+  },
+  "d6_offset_filter|UTC|false": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "1"
+   ],
+   "sql": "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-01-01') AS v(d) WHERE d = '2024-01-01T03:04:05.123456+05:30'",
+   "zone": "UTC"
+  },
+  "d6_offset_filter|UTC|true": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "1"
+   ],
+   "sql": "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-01-01') AS v(d) WHERE d = '2024-01-01T03:04:05.123456+05:30'",
+   "zone": "UTC"
+  },
+  "d7_time_filter|UTC|false": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "1"
+   ],
+   "sql": "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) WHERE d = '2024-06-15 10:00'",
+   "zone": "UTC"
+  },
+  "d7_time_filter|UTC|true": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "rows",
+   "spark": [
+    "1"
+   ],
+   "sql": "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) WHERE d = '2024-06-15 10:00'",
+   "zone": "UTC"
+  },
+  "d8_column_cast|UTC|false": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "schema",
+   "spark": [
+    "date",
+    true
+   ],
+   "sql": "SELECT CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v",
+   "zone": "UTC"
+  },
+  "d8_column_cast|UTC|true": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "schema",
+   "spark": [
+    "date",
+    true
+   ],
+   "sql": "SELECT CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v",
+   "zone": "UTC"
+  },
+  "d8_column_year|UTC|false": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "schema",
+   "spark": [
+    "int",
+    true
+   ],
+   "sql": "SELECT year(s) AS y FROM (SELECT '2024-06-15' AS s) AS v",
+   "zone": "UTC"
+  },
+  "d8_column_year|UTC|true": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "schema",
+   "spark": [
+    "int",
+    true
+   ],
+   "sql": "SELECT year(s) AS y FROM (SELECT '2024-06-15' AS s) AS v",
+   "zone": "UTC"
+  },
+  "protected_date_part_east|UTC|false": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(date_part('year', '2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_date_part_east|UTC|true": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(date_part('year', '2024-01-01T03:04:05.123456+05:30') AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain_filter|UTC|false": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "1"
+   ],
+   "sql": "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) WHERE d = '2024-06-15'",
+   "zone": "UTC"
+  },
+  "protected_plain_filter|UTC|true": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "1"
+   ],
+   "sql": "SELECT CAST(count(*) AS STRING) FROM VALUES (DATE'2024-06-15') AS v(d) WHERE d = '2024-06-15'",
+   "zone": "UTC"
+  },
+  "protected_plain|Asia/Kolkata|false|cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|to_date|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date('2024-06-15') AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|year|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|false|year|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-06-15') AS STRING) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|to_date|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date('2024-06-15') AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|year|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|Asia/Kolkata|true|year|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-06-15') AS STRING) AS STRING)",
+   "zone": "Asia/Kolkata"
+  },
+  "protected_plain|UTC|false|cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|to_date|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|to_date|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date('2024-06-15') AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|try_cast|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|try_cast|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|year|column": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|false|year|literal": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-06-15') AS STRING) AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|to_date|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date(s) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|to_date|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(to_date('2024-06-15') AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|try_cast|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST(s AS DATE) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|try_cast|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT CAST(TRY_CAST('2024-06-15' AS DATE) AS STRING)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|year|column": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year(s) AS STRING) AS STRING) FROM VALUES ('2024-06-15') AS v(s)",
+   "zone": "UTC"
+  },
+  "protected_plain|UTC|true|year|literal": {
+   "ansi": "true",
+   "kind": "PROTECTED",
+   "shape": "rows",
+   "spark": [
+    "2024"
+   ],
+   "sql": "SELECT CAST(CAST(year('2024-06-15') AS STRING) AS STRING)",
+   "zone": "UTC"
+  },
+  "store_east|America/Los_Angeles|false": {
+   "ansi": "false",
+   "kind": "TARGET",
+   "shape": "store",
+   "spark": [
+    "2024-01-01"
+   ],
+   "sql": "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-01-01T03:04:05.123456+05:30' AS s) AS v",
+   "zone": "America/Los_Angeles"
+  },
+  "store_hhmm|UTC|true": {
+   "ansi": "true",
+   "kind": "TARGET",
+   "shape": "store",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-06-15 12:34' AS s) AS v",
+   "zone": "UTC"
+  },
+  "store_plain|UTC|false": {
+   "ansi": "false",
+   "kind": "PROTECTED",
+   "shape": "store",
+   "spark": [
+    "2024-06-15"
+   ],
+   "sql": "SELECT 0 AS id, CAST(s AS DATE) AS d FROM (SELECT '2024-06-15' AS s) AS v",
+   "zone": "UTC"
+  }
+ },
+ "oracle": "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]"
+}

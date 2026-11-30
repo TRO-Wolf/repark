@@ -291,3 +291,17 @@ fn g3e8_statement_valve_covers_both_verbs_and_renders_the_parsed_target() {
             .unwrap_or_else(|err| panic!("the statement valve must NOT fire on {sql:?}: {err}"));
     }
 }
+
+#[tokio::test]
+async fn a_string_to_date_call_is_a_fallible_cast_but_its_try_form_is_not() {
+    let ctx = cast_walk_ctx();
+    for source in [
+        "SELECT CAST(a AS DATE) AS d FROM src2 WHERE false",
+        "SELECT CAST('2024-06-15 12:34' AS DATE) AS d",
+        "SELECT DATE '2024-01-01' AS d",
+    ] {
+        assert!(source_has_unsafe_cast(&ctx, source).await, "{source}");
+    }
+    let tried = "SELECT TRY_CAST(a AS DATE) AS d FROM src2 WHERE false";
+    assert!(!source_has_unsafe_cast(&ctx, tried).await, "{tried}");
+}

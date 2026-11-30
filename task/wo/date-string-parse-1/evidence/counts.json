@@ -1,0 +1,715 @@
+{
+ "cost": {
+  "cand3": {
+   "cast": {
+    "median_s": 0.016499196994118392,
+    "rows": [
+     "2029-12-28",
+     "2000-01-01"
+    ]
+   },
+   "year": {
+    "median_s": 0.02020646503660828,
+    "rows": [
+     "2014499900"
+    ]
+   }
+  },
+  "main": {
+   "cast": {
+    "median_s": 0.016587112098932266,
+    "rows": [
+     "2029-12-28",
+     "2000-01-01"
+    ]
+   },
+   "year": {
+    "median_s": 0.01830999494995922,
+    "rows": [
+     "2014499900"
+    ]
+   }
+  },
+  "ratio": {
+   "cast": 0.995,
+   "year": 1.104
+  }
+ },
+ "delta1_design_e": {
+  "cost_1m_strings": {
+   "bar": 1.15,
+   "cast_ratio_of_medians": 1.082,
+   "runs_per_side": 4,
+   "year_ratio_of_medians": 1.06
+  },
+  "f_repros": {
+   "F1_F2_F3_rep_rep2": "identical to main"
+  },
+  "fable_probe_18": {
+   "both_refuse_rows_kept_other_reason": 1,
+   "emptied_tables": 0,
+   "equal_to_main": 17
+  },
+  "grid_6157": {
+   "ansi_off": {
+    "cells": 1073,
+    "equal_head": 208,
+    "equal_main": 159,
+    "moved_off": 0
+   },
+   "ansi_on_cells_with_spark_answer": 4911,
+   "changed_unlike_constant_group_by_over_empty": 3,
+   "equal": {
+    "cand8_0701ed16c": 3680,
+    "fable_prediction": 2756,
+    "head": 2762,
+    "main": 2591
+   },
+   "moved_off_against_main": 0,
+   "moved_on": {
+    "fable_prediction": 165,
+    "head": 171
+   },
+   "writes_where_main_refuses_not_spark": 0
+  },
+  "grid_vs_cand8": {
+   "cand8_off_now_main": 44,
+   "cand8_off_now_main_and_spark": 714,
+   "changed": 2419,
+   "handed_back_to_main": 1661
+  },
+  "head": "a93416b6c",
+  "main": "862d7155a",
+  "overwrite_guard_corpora": {
+   "cand8_moved_on": 62,
+   "cells": 2928,
+   "false_acceptances": 0,
+   "lost_refusals": 0,
+   "moved_off": 0,
+   "moved_on": 30,
+   "new_false_refusals": 0
+  },
+  "package": "pkg-cand10-a93416b6",
+  "prior_corpora": {
+   "cells": 39093,
+   "differ_from_main": 0,
+   "main_vs_recorded_differ": 2
+  },
+  "risk_probe": {
+   "both_refuse_rows_kept": 2,
+   "cells": 126,
+   "equal_to_main": 71,
+   "moved_off": 0,
+   "moved_on": 53
+  },
+  "scoreboard": {
+   "cells": 16645,
+   "changed_unlike": 0,
+   "moved_off": 0,
+   "moved_on": 161,
+   "vs_cand8": {
+    "moved_off": 1,
+    "moved_on": 2
+   }
+  },
+  "step0": {
+   "cells": 153856,
+   "changed_unlike": 54,
+   "moved_off": 0,
+   "moved_on": 37065,
+   "new_stores_where_main_refused": 0,
+   "protected_kept": 89830,
+   "unchanged": 26715
+  },
+  "step0_vs_cand8": {
+   "changed": 1554,
+   "handed_back_to_main": 978,
+   "moved_on_vs_cand8": 576
+  },
+  "verifier_probes": {
+   "fprobe_cells": 144,
+   "fprobe_off": 0,
+   "vprobe_cells": 10152,
+   "vprobe_nul_skipped": 456,
+   "vprobe_off": 0,
+   "vprobe_on": 3780
+  }
+ },
+ "delta2": {
+  "cost_1m_strings": {
+   "bar": 1.15,
+   "cast_ratio_of_medians": 1.052,
+   "runs_per_side": 4,
+   "year_ratio_of_medians": 1.073
+  },
+  "fable_16_shapes": {
+   "at_4f17a52c8_stored": 64,
+   "cells": 64,
+   "head_equals_main_and_spark_refusal_seed_kept": 64
+  },
+  "fable_constant_key_cells": {
+   "cells": 21,
+   "kept": 6,
+   "moved_off": 0,
+   "moved_on": 1,
+   "same": 12,
+   "unlike_twin": 2
+  },
+  "head": "9b0be13e9",
+  "main": "1cd3bbb4c",
+  "main_package": "pkg-main-1cd3bbb4",
+  "mutants": {
+   "added": 4,
+   "killed": 4
+  },
+  "overwrite_guard_corpora": {
+   "cells": 2928,
+   "false_acceptances": 0,
+   "lost_refusals": 0,
+   "main_vs_recorded_differ": 0,
+   "moved_off": 0,
+   "moved_on": 30,
+   "new_false_refusals": 0
+  },
+  "package": "pkg-d2-9b0be13e",
+  "prior_corpora": {
+   "cells": 39093,
+   "differ_from_main": 0,
+   "main_vs_recorded_differ": 2
+  },
+  "product_lines_vs_4f17a52c8": {
+   "added": 15,
+   "deleted": 10
+  },
+  "product_lines_vs_main": {
+   "added": 334,
+   "deleted": 7
+  },
+  "scoreboard": {
+   "cells": 16645,
+   "changed_unlike": 0,
+   "flaky": 0,
+   "moved_off": 0,
+   "moved_on": 161
+  },
+  "shape_probe": {
+   "cells": 696,
+   "kept": 336,
+   "moved_off": 0,
+   "moved_on": 20,
+   "same": 336,
+   "unlike": 4
+  },
+  "step0": {
+   "cells": 153856,
+   "changed_unlike": 0,
+   "main_vs_recorded_differ": 16,
+   "moved_off": 0,
+   "moved_on": 37065,
+   "new_stores_where_main_refused": 0,
+   "protected_kept": 89830,
+   "unchanged": 26769
+  },
+  "verifier_probes": {
+   "eprobe": {
+    "cells": 2798,
+    "kept": 1306,
+    "off": 0,
+    "on": 900,
+    "same": 572,
+    "unlike": 20
+   },
+   "fprobe": {
+    "cells": 144,
+    "kept": 94,
+    "off": 0,
+    "same": 42,
+    "unlike_nul_skipped": 8
+   },
+   "rprobe": {
+    "cells": 138,
+    "kept": 104,
+    "off": 0,
+    "same": 34
+   },
+   "vprobe": {
+    "cells": 10152,
+    "kept": 4011,
+    "off": 0,
+    "on": 3780,
+    "same": 1905,
+    "unlike_nul_skipped": 456
+   }
+  }
+ },
+ "delta3": {
+  "cost_1m_strings": {
+   "bar": 1.15,
+   "cast_per_run_max": 1.282,
+   "cast_per_run_min": 0.997,
+   "cast_ratio_of_medians": 1.116,
+   "rows_equal": true,
+   "runs_per_side": 20,
+   "year_per_run_max": 1.336,
+   "year_per_run_min": 0.98,
+   "year_ratio_of_medians": 1.085
+  },
+  "head": "c0f4bfb71",
+  "main": "855555b49",
+  "main_package": "pkg-main-855555b4",
+  "mutants": {
+   "added": 1,
+   "killed": 1
+  },
+  "overwrite_guard_corpora": {
+   "cells": 2928,
+   "false_acceptances": 0,
+   "lost_refusals": 0,
+   "main_vs_recorded_differ": 0,
+   "moved_off": 0,
+   "moved_on": 30,
+   "new_false_refusals": 0
+  },
+  "package": "pkg-d3-c0f4bfb7",
+  "pins": {
+   "pr_head_21e47dc11_unlike_spark": 10,
+   "recorded_cells": 11
+  },
+  "product_lines_vs_21e47dc11": {
+   "added": 13,
+   "deleted": 2,
+   "fence": 15
+  },
+  "product_lines_vs_main": {
+   "added": 345,
+   "deleted": 7
+  },
+  "scoreboard": {
+   "cells": 16645,
+   "changed_unlike": 0,
+   "main_vs_recorded_moved": 0,
+   "moved_off": 0,
+   "moved_on": 161,
+   "moved_vs_delta2_head": 0
+  },
+  "step2_grid": {
+   "cells": 1700,
+   "head": {
+    "kept": 410,
+    "off": 0,
+    "on": 128,
+    "same": 1162,
+    "unlike": 0
+   },
+   "head_not_main_all_equal_spark": 128,
+   "pr_head_21e47dc11": {
+    "kept": 348,
+    "off": 62,
+    "off_wrong_store": 48,
+    "on": 125,
+    "same": 926,
+    "unlike": 239,
+    "unlike_wrong_store": 195
+   }
+  },
+  "verifier_probes": {
+   "aprobe": {
+    "cells": 1608,
+    "kept": 682,
+    "off": 0,
+    "on": 404,
+    "on_back_to_main": 2,
+    "same": 514,
+    "unlike": 8,
+    "unlike_to_main": 6
+   },
+   "eprobe": {
+    "cells": 2798,
+    "kept": 1306,
+    "off": 0,
+    "on": 900,
+    "same": 572,
+    "unlike": 20
+   },
+   "fprobe": {
+    "cells": 144,
+    "kept": 94,
+    "off": 0,
+    "same": 42,
+    "unlike_nul_skipped": 8
+   },
+   "main_vs_verifier_main_differ": {
+    "aprobe": 0,
+    "tprobe": 0
+   },
+   "pinprobe": {
+    "cells": 38,
+    "off": 0
+   },
+   "rprobe": {
+    "cells": 138,
+    "kept": 104,
+    "off": 0,
+    "same": 34
+   },
+   "tprobe": {
+    "cells": 1440,
+    "kept": 408,
+    "off": 0,
+    "on": 304,
+    "same": 728,
+    "unlike": 0,
+    "unlike_to_main": 352
+   },
+   "vprobe": {
+    "cells": 10152,
+    "kept": 4011,
+    "off": 0,
+    "on": 3776,
+    "on_back_to_main": 4,
+    "same": 1909,
+    "unlike_nul_skipped": 456
+   }
+  }
+ },
+ "prior_corpora": {
+  "date": {
+   "cells": 3564,
+   "differ_raw": 1428,
+   "moved_on": 1248,
+   "same_class": 180
+  },
+  "domain": {
+   "cells": 3901,
+   "differ_raw": 0
+  },
+  "extra": {
+   "cells": 36,
+   "differ_raw": 6,
+   "moved_on": 6
+  },
+  "ltz": {
+   "cells": 432,
+   "differ_raw": 23,
+   "moved_on": 21,
+   "same_class": 2
+  },
+  "ntz": {},
+  "ntzstep0": {},
+  "overwrite_corpora_1431_1440": {
+   "atk": {
+    "cells": 3660,
+    "changed_unlike": 590,
+    "moved_on": 8
+   },
+   "attack_round2": {
+    "cells": 244,
+    "moved_on": 4,
+    "no_spark": 1
+   },
+   "attack_suite": {
+    "cells": 9078,
+    "moved_on": 162,
+    "no_spark": 44
+   },
+   "c2": {
+    "cells": 348
+   },
+   "d1_attack": {
+    "cells": 2100,
+    "changed_unlike": 12,
+    "moved_on": 60
+   },
+   "d1_attack_r2": {
+    "cells": 255,
+    "changed_unlike": 3,
+    "moved_on": 15
+   },
+   "d1_extra_doors": {
+    "cells": 43
+   },
+   "note": "changed_unlike: atk are timing keys (/ms); d1 are refusals carrying Spark CAST_INVALID_INPUT where main accepted; no_spark: attack_suite exc keys where main raised and Spark and head did not"
+  },
+  "res": {
+   "cells": 3806,
+   "differ_raw": 4
+  },
+  "str": {
+   "cells": 487,
+   "differ_raw": 0
+  }
+ },
+ "scoreboard": {
+  "changed_unlike": 2,
+  "lanes": {
+   "card-writes": {
+    "moved_on": 2
+   },
+   "dates": {
+    "changed_unlike": 2,
+    "moved_on": 152
+   },
+   "rewrites-prior": {
+    "moved_on": 6
+   }
+  },
+  "moved_off": 0,
+  "moved_on": 160,
+  "shared_cells": 16645
+ },
+ "step0": {
+  "by_class_and_outcome": {
+   "PROTECTED/kept": 89830,
+   "TARGET/changed_unlike": 54,
+   "TARGET/moved_on": 37467,
+   "TARGET/unchanged": 26313
+  },
+  "cells": 153664,
+  "families": {
+   "enc:dict": {
+    "kept": 32,
+    "moved_on": 93,
+    "unchanged": 25
+   },
+   "enc:large": {
+    "kept": 44,
+    "moved_on": 106
+   },
+   "enc:utf8": {
+    "kept": 44,
+    "moved_on": 106
+   },
+   "enc:view": {
+    "kept": 44,
+    "moved_on": 106
+   },
+   "grid:add_months": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:between": {
+    "kept": 2928,
+    "moved_on": 1356,
+    "unchanged": 1056
+   },
+   "grid:case": {
+    "kept": 1860,
+    "moved_on": 636,
+    "unchanged": 2844
+   },
+   "grid:cast": {
+    "kept": 2784,
+    "moved_on": 1500,
+    "unchanged": 1056
+   },
+   "grid:coalesce": {
+    "kept": 600,
+    "unchanged": 4740
+   },
+   "grid:colon": {
+    "kept": 2784,
+    "moved_on": 1500,
+    "unchanged": 1056
+   },
+   "grid:date_fn": {
+    "kept": 4044,
+    "moved_on": 1224,
+    "unchanged": 72
+   },
+   "grid:datediff": {
+    "kept": 2784,
+    "moved_on": 1500,
+    "unchanged": 1056
+   },
+   "grid:day": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:dayofmonth": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:dayofweek": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:dayofyear": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:eq": {
+    "kept": 2880,
+    "moved_on": 1404,
+    "unchanged": 1056
+   },
+   "grid:in": {
+    "kept": 2538,
+    "moved_on": 588,
+    "unchanged": 2214
+   },
+   "grid:month": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:next_day": {
+    "kept": 600,
+    "unchanged": 4740
+   },
+   "grid:py_cast": {
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 36
+   },
+   "grid:py_dayofweek": {
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 36
+   },
+   "grid:py_eq": {
+    "kept": 900,
+    "moved_on": 840,
+    "unchanged": 36
+   },
+   "grid:py_expr": {
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 36
+   },
+   "grid:py_isin": {
+    "kept": 816,
+    "moved_on": 282,
+    "unchanged": 678
+   },
+   "grid:py_lit_cast": {
+    "kept": 852,
+    "moved_on": 588,
+    "unchanged": 336
+   },
+   "grid:py_selectexpr": {
+    "kept": 924,
+    "moved_on": 816,
+    "unchanged": 36
+   },
+   "grid:py_to_date": {
+    "changed_unlike": 18,
+    "kept": 852,
+    "moved_on": 888,
+    "unchanged": 18
+   },
+   "grid:py_when": {
+    "kept": 660,
+    "moved_on": 306,
+    "unchanged": 810
+   },
+   "grid:py_year": {
+    "kept": 924,
+    "moved_on": 816,
+    "unchanged": 36
+   },
+   "grid:quarter": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:to_date": {
+    "changed_unlike": 36,
+    "kept": 3492,
+    "moved_on": 1776,
+    "unchanged": 36
+   },
+   "grid:trunc": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:try_cast": {
+    "kept": 4044,
+    "moved_on": 1224,
+    "unchanged": 72
+   },
+   "grid:try_to_date": {
+    "kept": 4716,
+    "moved_on": 552,
+    "unchanged": 72
+   },
+   "grid:unix_date": {
+    "kept": 5340
+   },
+   "grid:weekday": {
+    "kept": 3492,
+    "moved_on": 1476,
+    "unchanged": 372
+   },
+   "grid:weekofyear": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "grid:year": {
+    "kept": 3636,
+    "moved_on": 1332,
+    "unchanged": 372
+   },
+   "pred:ice.p.fi": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "pred:ice.p.pi": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "pred:pf": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "pred:pp": {
+    "kept": 9,
+    "moved_on": 6,
+    "unchanged": 1
+   },
+   "write:ctas": {
+    "kept": 94,
+    "moved_on": 166,
+    "unchanged": 20
+   },
+   "write:ins_col": {
+    "kept": 94,
+    "moved_on": 186
+   },
+   "write:ins_lit": {
+    "kept": 94,
+    "moved_on": 166,
+    "unchanged": 20
+   },
+   "write:ins_raw": {
+    "kept": 56
+   },
+   "write:pq_col": {
+    "kept": 94,
+    "moved_on": 186
+   },
+   "write:pq_lit": {
+    "kept": 94,
+    "moved_on": 166,
+    "unchanged": 20
+   },
+   "write:raw": {
+    "unchanged": 4
+   },
+   "write:writeto": {
+    "kept": 94,
+    "moved_on": 186
+   }
+  }
+ },
+ "unit": "DATE-STRING-PARSE-1"
+}

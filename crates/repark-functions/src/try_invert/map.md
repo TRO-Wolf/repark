@@ -23,6 +23,9 @@ alias of `element_at` in [`../collection.rs`](../collection.rs).
   (Spark Duration max, 106751991 days). Interval `try_avg` is not here (FNP-11 refuse in
   [`../aggregate.rs`](../aggregate.rs)).
 - `convert.rs` — `try_to_date`, `try_to_number`, `try_to_binary`, `try_to_time`.
+  One-argument `try_to_date` reads its string by Spark's date rule
+  (`csv/field.rs::spark_string_to_date`, DATE-STRING-PARSE-1): NULL when the text has no date
+  or the day is outside chrono's range.
   Live Spark 4.1.2 `try_to_time` raises `UNSUPPORTED_TIME_TYPE`; this kernel matches that.
   `try_to_date` with a format parses through the shared Java-pattern parser with ANSI off
   (DATETIME-PATTERN-PARSE-1, [`../java_datetime/`](../java_datetime/map.md)); its own date-only

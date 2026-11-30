@@ -1,0 +1,145 @@
+[
+ {
+  "mutant": "M1_every_valid_literal_rewritten",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "if day.is_none() || arrow_day(text) == day {",
+  "with": "if day.is_none() {",
+  "test": "repark-functions --lib a_literal_takes_the_kernel_only_where_arrow_reads_another_day",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_literal_takes_the_kernel_only_where_arrow_reads_another_day' (3081965) panicked at crates/repark-functions/src/tests/spark_string_date.rs:239:13:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.01s"
+  ]
+ },
+ {
+  "mutant": "M2_invalid_literal_rewritten_with_ansi",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "if day.is_none() || arrow_day(text) == day {",
+  "with": "if day.is_some() && arrow_day(text) == day {",
+  "test": "repark-functions --lib an_invalid_constant_keeps_the_arrow_refusal_in_every_position",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::an_invalid_constant_keeps_the_arrow_refusal_in_every_position' (3091745) panicked at crates/repark-functions/src/tests/spark_string_date.rs:295:9:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.01s"
+  ]
+ },
+ {
+  "mutant": "M3_guard_arm_removed",
+  "file": "crates/repark-spark/src/insert_overwrite.rs",
+  "replace": ".or_else(|| repark_functions::cast_map::string_date_cast_parts(node))",
+  "with": "",
+  "test": "repark-spark --lib a_string_to_date_call_is_a_fallible_cast_but_its_try_form_is_not",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::normalize::a_string_to_date_call_is_a_fallible_cast_but_its_try_form_is_not' (3085589) panicked at crates/repark-spark/src/tests/normalize.rs:303:9:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3043 filtered out; finished in 0.02s"
+  ]
+ },
+ {
+  "mutant": "M4_simplify_never_refuses",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "cast_strings_to_date32(&value.to_array()?, StringCastFailure::Raise)?;",
+  "with": "",
+  "test": "repark-functions --lib a_column_bound_to_an_invalid_literal_refuses_at_simplify",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_column_bound_to_an_invalid_literal_refuses_at_simplify' (3086628) panicked at crates/repark-functions/src/tests/spark_string_date.rs:69:44:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.02s"
+  ]
+ },
+ {
+  "mutant": "M5_to_date_arm_removed",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "Expr::ScalarFunction(function) if ansi && is_date_cast(expr) => {",
+  "with": "Expr::ScalarFunction(function) if false && ansi && is_date_cast(expr) => {",
+  "test": "repark-functions --lib to_date_of_an_invalid_literal_keeps_the_arrow_value_with_ansi",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::to_date_of_an_invalid_literal_keeps_the_arrow_value_with_ansi' (3087777) panicked at crates/repark-functions/src/tests/spark_string_date.rs:47:66:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.02s"
+  ]
+ },
+ {
+  "mutant": "M6_values_rows_not_kept",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "keep_insert_values(node, &mut kept);",
+  "with": "",
+  "test": "repark-functions --lib an_insert_values_row_keeps_the_arrow_cast",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::an_insert_values_row_keeps_the_arrow_cast' (3089124) panicked at crates/repark-functions/src/tests/spark_string_date.rs:69:44:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.02s"
+  ]
+ },
+ {
+  "mutant": "M7_values_walk_direct_child_only",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "dml.input.apply_with_subqueries(|inner| {",
+  "with": "dml.input.apply_children(|inner| {",
+  "test": "repark-functions --lib a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast' (1345208) panicked at crates/repark-functions/src/tests/spark_string_date.rs:396:31:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1132 filtered out; finished in 0.03s"
+  ]
+ },
+ {
+  "mutant": "M8_values_walk_skips_subqueries",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "dml.input.apply_with_subqueries(|inner| {",
+  "with": "dml.input.apply(|inner| {",
+  "test": "repark-functions --lib a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast' (1347679) panicked at crates/repark-functions/src/tests/spark_string_date.rs:396:31:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1132 filtered out; finished in 0.03s"
+  ]
+ },
+ {
+  "mutant": "M9_local_dates_refuse_with_ansi",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "cast_strings_to_date32(array, failure_mode(false, options))?,\n        false,",
+  "with": "cast_strings_to_date32(array, failure_mode(false, options))?,\n        failure_mode(false, options) == StringCastFailure::Raise,",
+  "test": "repark-functions --lib a_year_past_chrono_from_to_date_is_null_in_both_modes",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_year_past_chrono_from_to_date_is_null_in_both_modes' (1352809) panicked at crates/repark-functions/src/tests/spark_string_date.rs:47:66:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1132 filtered out; finished in 0.05s"
+  ]
+ },
+ {
+  "mutant": "M10_to_date_arm_unfiltered",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": ".is_some_and(in_range)",
+  "with": ".is_some()",
+  "test": "repark-functions --lib a_year_past_chrono_from_to_date_is_null_in_both_modes",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_year_past_chrono_from_to_date_is_null_in_both_modes' (1355674) panicked at crates/repark-functions/src/tests/spark_string_date.rs:433:5:",
+   "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1132 filtered out; finished in 0.05s"
+  ]
+ },
+ {
+  "mutant": "M11_in_subquery_projection_unkept",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "        Expr::InSubquery(sub) if !ansi => keep_projection(&sub.subquery.subquery, kept),\n",
+  "with": "",
+  "test": "repark-functions --lib a_string_subquery_keeps_the_arrow_cast_where_spark_widens_or_refuses",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_string_subquery_keeps_the_arrow_cast_where_spark_widens_or_refuses' panicked at crates/repark-functions/src/tests/spark_string_date.rs:436:13:",
+   "test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.13s"
+  ]
+ }
+]

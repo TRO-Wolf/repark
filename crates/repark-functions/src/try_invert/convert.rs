@@ -122,11 +122,9 @@ impl ScalarUDFImpl for SparkTryToDate {
 }
 
 fn parse_default_date(text: &str) -> Option<NaiveDate> {
-    let trimmed = text.trim();
-    let date_part = trimmed.split(['T', ' ']).next().unwrap_or(trimmed);
-    NaiveDate::parse_from_str(date_part, "%Y-%m-%d")
-        .or_else(|_| NaiveDate::parse_from_str(date_part, "%Y/%m/%d"))
-        .ok()
+    crate::csv::field::spark_string_to_date(text.as_bytes())
+        .and_then(datafusion::arrow::temporal_conversions::date32_to_datetime)
+        .map(|stamp| stamp.date())
 }
 
 impl ScalarUDFImpl for SparkTryToNumber {

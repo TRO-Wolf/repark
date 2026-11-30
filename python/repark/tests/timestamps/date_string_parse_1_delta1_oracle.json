@@ -1,0 +1,978 @@
+{
+ "cells": {
+  "back_arrow_parsed_constant": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": null
+   },
+   "sql": "SELECT CAST('20240615' AS DATE)",
+   "zone": "America/New_York"
+  },
+  "back_ow_column_cast_empty": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "write",
+   "main": {
+    "class": "ERR:AnalysisException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT id, CAST(CAST(id AS STRING) AS DATE) FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "back_shielded_constant": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "rows",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": null
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "SELECT coalesce(CAST('x' AS DATE), d) FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "back_to_date_invalid_literal": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      null
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": null
+   },
+   "sql": "SELECT to_date('x')",
+   "zone": "America/New_York"
+  },
+  "d2_to_date_chrono_edge_type": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "date"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "date"
+     ]
+    ]
+   },
+   "sql": "SELECT typeof(to_date('262143-12-31'))",
+   "zone": "America/New_York"
+  },
+  "d2_to_date_far_year_column": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "0"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "0"
+     ]
+    ]
+   },
+   "sql": "SELECT count(*) FROM sc.ns.t WHERE to_date(concat('+100000', CAST(id AS STRING), '-01-01')) = DATE'2024-06-15'",
+   "zone": "America/New_York"
+  },
+  "d2_to_date_far_year_filter": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": []
+   },
+   "spark": {
+    "refused": false,
+    "rows": []
+   },
+   "sql": "SELECT id FROM sc.ns.t WHERE to_date('+1000000-01-01') = d",
+   "zone": "America/New_York"
+  },
+  "d2_to_date_far_year_type": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "rows",
+   "main": {
+    "refused": false,
+    "rows": [
+     [
+      "date"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "date"
+     ]
+    ]
+   },
+   "sql": "SELECT typeof(to_date('+1000000-01-01'))",
+   "zone": "America/New_York"
+  },
+  "d2_values_agg": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT max(id), max(d) FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_collist": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t (id, d) SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_collist_rev": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t (d, id) SELECT * FROM VALUES ('2024-06-15 12:34', 9) AS v(d, id)",
+   "zone": "America/New_York"
+  },
+  "d2_values_cols": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id, d FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_cte_post": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t WITH q AS (SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)) SELECT * FROM q",
+   "zone": "America/New_York"
+  },
+  "d2_values_distinct": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT DISTINCT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_expr": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 0, d FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_in_subquery": {
+   "ansi": "true",
+   "expect": "main",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "refused": false,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ],
+     [
+      "12",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t WHERE d IN (SELECT x FROM VALUES (0, '2024-06-15 12:34') AS v(k, x))",
+   "zone": "America/New_York"
+  },
+  "d2_values_join": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT v.id, v.d FROM VALUES (9, '2024-06-15 12:34') AS v(id, d) JOIN sc.ns.t o ON o.id = 1",
+   "zone": "America/New_York"
+  },
+  "d2_values_limit": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d) LIMIT 1",
+   "zone": "America/New_York"
+  },
+  "d2_values_nested": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM (SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)) q",
+   "zone": "America/New_York"
+  },
+  "d2_values_nested_cols": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT id, d FROM (SELECT id, d FROM VALUES (9, '2024-06-15 12:34') AS v(id, d) WHERE id > 0) q",
+   "zone": "America/New_York"
+  },
+  "d2_values_order": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d) ORDER BY id",
+   "zone": "America/New_York"
+  },
+  "d2_values_paren": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM (VALUES (9, '2024-06-15 12:34')) AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_scalar_subquery": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT 9, (SELECT max(x) FROM VALUES (0, '2024-06-15 12:34') AS v(k, x))",
+   "zone": "America/New_York"
+  },
+  "d2_values_star": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_union_vals": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d) UNION ALL SELECT * FROM VALUES (10, '2024-06-15 12:34') AS w(id, d)",
+   "zone": "America/New_York"
+  },
+  "d2_values_where": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t SELECT * FROM VALUES (9, '2024-06-15 12:34') AS v(id, d) WHERE id > 0",
+   "zone": "America/New_York"
+  },
+  "f1_values_hhmm": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT INTO sc.ns.t VALUES (9, '2024-06-15 12:34')",
+   "zone": "America/New_York"
+  },
+  "f2_overwrite_twice": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT id, CAST('x' AS DATE) FROM sc.ns.e WHERE CASE WHEN id > 5 THEN CAST('x' AS DATE) END IS NULL",
+   "zone": "America/New_York"
+  },
+  "f3_overwrite_coalesce": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:PySparkException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:CAST_INVALID_INPUT",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT id, coalesce(CAST('x' AS DATE), DATE'2024-01-01') FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "ow_column_cast_divide": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:AnalysisException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:DIVIDE_BY_ZERO",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT CAST(1 / 0 AS INT), CAST(CAST(id AS STRING) AS DATE) FROM sc.ns.e",
+   "zone": "America/New_York"
+  },
+  "ow_typed_literal_divide": {
+   "ansi": "true",
+   "expect": "spark",
+   "kind": "write",
+   "main": {
+    "class": "ERR:AnalysisException",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "spark": {
+    "class": "ERR:DIVIDE_BY_ZERO",
+    "refused": true,
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "2",
+      "2024-06-15"
+     ]
+    ]
+   },
+   "sql": "INSERT OVERWRITE sc.ns.t SELECT CAST(1 / 0 AS INT), DATE'2024-01-01' FROM sc.ns.e",
+   "zone": "America/New_York"
+  }
+ },
+ "oracle": "PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0, local[2]; main 1cd3bbb4c"
+}
