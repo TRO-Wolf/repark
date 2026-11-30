@@ -34,7 +34,7 @@ pins.
 - [test_fn_startswith_1.py](test_fn_startswith_1.py) — M8-STARTSWITH-1: SQL startswith answers the PD p17 predicate with Spark semantics.
 - [test_fn_trim_chars.py](test_fn_trim_chars.py) — FN-TRIM-CHARS-1: trim/ltrim/rtrim two-arg charset overloads (registry §7).
 - [test_fnp11a_r2.py](test_fnp11a_r2.py) — FNP-11A round-2 finding pins against the run-15a Spark oracle.
-- [test_fnp11a_temporal.py](test_fnp11a_temporal.py) — FNP-11A temporal constructors, intervals and arithmetic pins. **LIT-NAIVE-DATETIME-1 (2026-11-30):** `test_timestampdiff_python_lit_reads_the_process_zone` sets the process zone to the session zone and answers Spark's 1657 (EX-FN-26 fixed).
+- [test_fnp11a_temporal.py](test_fnp11a_temporal.py) — FNP-11A temporal constructors, intervals and arithmetic pins.
 - [test_fnp11b_temporal_formats.py](test_fnp11b_temporal_formats.py) — FNP-11B datetime formats, the TIME family, BL-13 and BL-14 pins.
 - [test_fnp11b_typeof.py](test_fnp11b_typeof.py) — TYPEOF pins over fnp11b_typeof_spark_oracle.json on the recorded door.
 - [test_fnp15_16_declared_refuse.py](test_fnp15_16_declared_refuse.py) — FNP-15/16 — declared-absent Spark functions refuse loudly.

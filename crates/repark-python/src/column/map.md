@@ -79,8 +79,6 @@ the Python facade's Column surface while DataFrame methods bind expressions to i
   parses inside the nanosecond `i64` range folds to `Literal(TimestampMicrosecond(µs, UTC))`;
   out-of-range or unparsable text (measured: Arrow's cast yields a null element, never an error)
   keeps the `to_timestamp(__repark_decimal_cast_nullable__(Utf8))` call form the SQL path stored.
-  **LIT-NAIVE-DATETIME-1 (2026-11-30):** `lit_timestamp_micros` (wrapper in `display.rs`) stores
-  a microsecond instant Python computed; see [display/map.md](display/map.md).
   `lit_date` / `lit_time` store `Cast(Utf8, Date32)` / `Cast(Utf8, Time64(Nanosecond))`;
   `lit_array_cast` stores `Cast(array-call, List<item: <element>, nullable>)` — `VARCHAR` maps to
   `Utf8View` internally and the Arrow exporter coerces views to `string` at the door.

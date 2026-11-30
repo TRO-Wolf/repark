@@ -4,7 +4,7 @@
 
 Timestamp semantics across every door: TIMESTAMP_LTZ / TIMESTAMP_NTZ, `timestamp_ns` / `timestamptz_ns`, session time zones and zone spellings, timestamp casts and store assignment, epoch constructors and wall-clock rendering.
 
-MAP-COLUMN-PANIC-1 (2026-10-20): the four dated rows `repro|v2_map_element_site|…` (the `list array` panic of `coalesce(element_at(map('a', c), 'a'), ts)`, ruling 93) leave `ice_tsns_type_planner_1_dated.json` (the cells store); `ice_tsns_type_planner_1_main.json` is an older snapshot. The U9-TYPES-1 residue R-9 of the two `INSERT … VALUES (map(NULL, 1))` and `(map('d', 1, 'd', 2))` steps now records Spark's `[NULL_MAP_KEY]` (2200E) and `[DUPLICATED_MAP_KEY]` (23505) text in `u9_types_1_spark_oracle.json`; Spark answers `INVALID_INLINE_TABLE`, so the residue stays.
+MAP-COLUMN-PANIC-1 (2026-10-20): the four dated rows `repro|v2_map_element_site|…` leave `ice_tsns_type_planner_1_dated.json` (the cells store); `ice_tsns_type_planner_1_main.json` is an older snapshot. The U9-TYPES-1 residue R-9 of the two `INSERT … VALUES (map(NULL, 1))` and `(map('d', 1, 'd', 2))` steps now records Spark's `[NULL_MAP_KEY]` (2200E) and `[DUPLICATED_MAP_KEY]` (23505) text in `u9_types_1_spark_oracle.json`; Spark answers `INVALID_INLINE_TABLE`, so the residue stays.
 
 Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules live in [../map.md](../map.md) "Layout". New tests go in the subsystem directory.
 
@@ -27,8 +27,7 @@ Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules live in [../map.md](../map.md)
 - [test_ntz_7_verify.py](test_ntz_7_verify.py) — WO NTZ-1 verifier fold: from_utc_timestamp and to_utc_timestamp keep Spark's TIMESTAMP.
 - [test_ntz_8_verify.py](test_ntz_8_verify.py) — WO NTZ-1 verifier fold part 2: zone-shift calls inside DML keep Spark's instant.
 - [test_ntz_9_verify.py](test_ntz_9_verify.py) — WO NTZ-1 re-verify fold: VALUES cells computed in LTZ store the session wall.
-- [test_datetime_pattern_parse_1.py](test_datetime_pattern_parse_1.py), [oracle](datetime_pattern_parse_1_spark_oracle.json) — DATETIME-PATTERN-PARSE-1 pins.
-- [test_lit_naive_datetime_1.py](test_lit_naive_datetime_1.py), [oracle](lit_naive_datetime_1_spark_oracle.json), [kept](lit_naive_datetime_1_kept.json), [recorder](_record_lit_naive_datetime_1.py) — LIT-NAIVE-DATETIME-1 pins: `F.lit`, comparisons, `isin`, `between`, `when`, `coalesce`, `filter` and Iceberg `append` / `insertInto` of a naive or aware `datetime` under Asia/Tokyo and America/New_York process zones (session UTC and the process zone) equal Spark 4.1.2; the session-zone doors (`createDataFrame`, `collect`, a collected value fed back) are pinned to their kept answers. The recorder runs one child per process zone with `TZ` set; `--engine repark` writes the kept file.
+- [test_datetime_pattern_parse_1.py](test_datetime_pattern_parse_1.py), [oracle](datetime_pattern_parse_1_spark_oracle.json) — DATETIME-PATTERN-PARSE-1 pins. LIT-NAIVE-DATETIME-1: [test_lit_naive_datetime_1.py](test_lit_naive_datetime_1.py), `lit_naive_datetime_1_spark_oracle.json`, `lit_naive_datetime_1_kept.json`, `_record_lit_naive_datetime_1.py`.
 - [test_timestamp_ltz_explicit_cast_1.py](test_timestamp_ltz_explicit_cast_1.py), [oracle](timestamp_ltz_explicit_cast_1_spark_oracle.json), [recorder](_record_timestamp_ltz_explicit_cast_1.py) — TIMESTAMP-LTZ-EXPLICIT-CAST-1 pins (19 Spark cells).
 - [test_ntz_store_doors_1.py](test_ntz_store_doors_1.py) — NTZ-STORE-DOORS-1: every write door stores Spark's TIMESTAMP_NTZ value, partitions included; the six `ow_part` cells pin the partition path's own refusal text (WS2-28).
 - [test_runtime_zone_spellings_1.py](test_runtime_zone_spellings_1.py) — Zone spellings against the batch-17 oracle — SET-ANSI-RUNTIME-1 review follow-up.
