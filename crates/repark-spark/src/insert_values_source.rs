@@ -193,6 +193,8 @@ async fn conform(
     }
     let mut exprs = Vec::with_capacity(indices.len());
     for (field, index) in table_schema.fields().iter().zip(indices) {
+        let text = index.is_some_and(|i| source.schema().field(i).data_type().is_string());
+        (!text || !field.data_type().is_floating()).then_some(())?;
         let value = match index {
             Some(index) => Expr::Column(Column::from(source.schema().qualified_field(index)))
                 .cast_to(field.data_type(), source.schema()),
