@@ -3,7 +3,8 @@
 **Severity:** S1 (main stores a wrong `DATE` and filters wrong rows). Owner word 2026-11-28: it merges before unit 2's
 NTZ batch. Size: the owner accepted 288 product lines (2026-11-28); the empty-source overwrite fix brought
 it to 379 added, 7 deleted, and the extra lines are with the owner. Delta 1, design (e): 329 added, 7 deleted against
-main (56 added, 106 deleted against `0701ed16c`). Parent: TIMESTAMP-NTZ-STRING-PARSE-1 (unit 2), which lists DATE strings as this candidate; scout family
+main (56 added, 106 deleted against `0701ed16c`). Delta 2: 15 added, 10 deleted against `4f17a52c8`; 334 added, 7
+deleted against main `1cd3bbb4c`. Parent: TIMESTAMP-NTZ-STRING-PARSE-1 (unit 2), which lists DATE strings as this candidate; scout family
 F01. Evidence: [../../wo/date-string-parse-1/](../../wo/date-string-parse-1/).
 
 ## The divergence
@@ -42,10 +43,30 @@ empty-source overwrite guard's verdict.
   reject (a column the optimiser binds to a literal), as DataFusion refuses main's failed literal `Cast`.
 - `datetime.rs::invoke_local_dates` reads a string with the same kernel, so `to_date(s)` and `date(s)` of a column
   answer NULL, or `CAST_INVALID_INPUT` with ANSI. With ANSI a one-argument `to_date` of a string literal the kernel
-  rejects keeps Arrow's value (NULL for `'x'`, main's answer). One-argument `try_to_date` uses the kernel too.
-- The row casts of an `INSERT … VALUES` keep main's Arrow cast (verifier F1).
+  rejects keeps Arrow's value (NULL for `'x'`, main's answer). One-argument `try_to_date` uses the kernel too. A day
+  outside chrono's range from a one-argument `to_date` of a string is NULL in both ANSI modes, main's answer, and
+  the one-argument `to_date` literal arm sends such a day to Arrow's value as it does a rejected text (delta 2, F2).
+- Every row of every `VALUES` node under an `INSERT INTO` or `INSERT OVERWRITE` keeps main's Arrow cast, through any
+  operator and inside `IN`, `EXISTS` and scalar subqueries (delta 2, verifier F1). DataFusion's planner casts those
+  rows to the target's column types by position; that is main's own bug and its own unit, so where main stores a
+  wrong value from a `VALUES` source, head keeps main's answer and neither fixes nor widens it.
 - Withdrawn: the claim that an invalid constant "refuses `CAST_INVALID_INPUT` at `simplify`, even over no rows". An
   invalid literal now refuses as main does, with Arrow's text, before anything is pruned (verifier F2, B3).
+
+## Delta 2 (2026-11-30): the verifier's F1, F2, B1, C1-C3
+
+The owner approved delta 2 as an exception to the last-round rule (2026-11-29). Measured against main `1cd3bbb4c`, main
+re-run the same night, every write read back on Spark 4.1.2:
+
+- **F1, Fable's 16 shapes** (`DATE` column, `'2024-06-15 12:34'`: `star`, `cols`, `paren`, `where`, `order`, `limit`,
+  `distinct`, `nested`, `nested_cols`, `union_vals`, `cte_post`, `join`, `expr`, `agg`, `collist`, `collist_rev`):
+  `4f17a52c8` stored `(9, 2024-06-15)`; head now refuses and keeps the seed, as Spark and main do, in New York and
+  UTC with ANSI on and off (64 of 64 cells). Fable's whole shape probe (4 types, 27 shapes) and the subquery and join
+  shapes: 696 cells, 0 off Spark against main, head unlike main in 24 (below).
+- **F2:** `typeof(to_date('+1000000-01-01'))`, `to_date('262143-12-31')`, `WHERE to_date('+1000000-01-01') = d` and
+  the column forms answer as Spark and main do; the verifier's `rprobe` is 0 off (was 54), `eprobe` 0 off (was 12).
+- **Replays:** step 0 153,856 cells, 37,065 on, 0 off, 0 new stores; the verifier's probes 0 off; guard corpora 30
+  on, 0 off, 0 lost refusals, 0 new false refusals, 0 false acceptances; prior corpora 39,093 cells, 0 differ from main; scoreboard 16,645 cells, 161 on, 0 off, 0 changed-unlike; cost over one million strings, four runs per side, `CAST` 1.05x and `year` 1.07x main (bar 1.15x).
 
 ## Cells closed (machine counts in the evidence directory)
 
@@ -86,8 +107,10 @@ step 0: 978):
    result arms, `IN` lists, `UNION` branches and `INTERSECT`/`EXCEPT`; `greatest`/`least` refuse in both modes.
    With ANSI on, `CASE`, `IN` and `UNION` now read Spark's date.
 4. **A year outside chrono's range** (after +262,142; `'262143-12-31'` already overflows; Spark reads up to seven
-   digits): a column refuses `DATETIME_OVERFLOW` from `CAST` and is NULL from `TRY_CAST`; a literal keeps main's
-   Arrow refusal.
+   digits and answers the date), measured at delta 2 in both ANSI modes: `CAST(s AS DATE)` and `year(s)` of a column
+   refuse `DATETIME_OVERFLOW` (main: Arrow's cast error); a literal in `CAST` or `year` keeps main's Arrow refusal;
+   `TRY_CAST`, `to_date` of a literal or a column, and `date(s)` without ANSI are NULL, as on main; `date(s)` with
+   ANSI refuses `CAST_INVALID_INPUT`, as on main. `to_date` is the verifier's C3: reads only, head equals main.
 5. **Special strings** `epoch`, `now`, `today`, `yesterday` and `tomorrow`: Spark reads them from a foldable string
    (`to_date('epoch')` is `1970-01-01`); here they have no date (NULL, or `CAST_INVALID_INPUT` with ANSI; main: NULL).
 6. **Coercion gaps:** `date_add`, `date_sub`, `last_day` and `next_day` refuse a `STRING` argument, and
@@ -97,3 +120,20 @@ step 0: 978):
    string (F03), the typed `F.dayname`/`F.monthname` (F13), `to_date`/`try_to_date` with a format and every
    pattern parser (DATETIME-PATTERN-PARSE-1), `date_part`/`EXTRACT` over strings, the CSV and JSON readers, and
    Iceberg partition transforms.
+
+## Card lines (split rule and twin rule, delta 2)
+
+1. **Twin cells** (twin rule of 2026-11-29; twin `'2024-06-15'`, Spark gives the cell and the twin one answer, head's
+   cell equals main's twin): `CTAS … nvl(CAST(t AS DATE), DATE'2024-01-01')` types `v` as `string`
+   ([NVL-TYPE-COERCION-2](nvl-type-coercion-2-card-2026-10-02.md)); `INSERT … GROUP BY ROLLUP(id)` over an empty
+   table stores a row ([GSET-EMPTY-1](cards-2026-11-29/gset-empty-1-card-2026-11-29.md)). The `GROUP BY 1` constant
+   cells ([GROUPBY-CONST-EMPTY-1](groupby-const-empty-1-card-2026-11-29.md)) equal Spark since #1451 merged.
+2. **`to_date` of a year past chrono's range** (verifier C3): Spark reads the date; main and head answer NULL.
+3. **A `DATE` column `IN` a string subquery without ANSI** (twin `'2024-06-15 00:00:00'`, which main parses): Spark
+   widens to `STRING` and compares texts; main compares dates for a text Arrow reads, head for a text the kernel
+   reads. `INSERT OVERWRITE t SELECT … WHERE c IN (SELECT x FROM VALUES (0, '2024-06-15 12:34') AS v(k, x))` or
+   `(SELECT s FROM strs)`, and the `INSERT INTO` form, store the matched row (Spark stores none; main refuses the
+   text and stores the row for the twin). Needs a card; S1 for the twin as a silent wrong write.
+4. **Handed back by delta 2:** a `VALUES` text under an insert that Spark reads through its own coercion keeps main's
+   refusal: `… UNION ALL SELECT id, c FROM t` (Spark widens and stores), and `IN`, `EXISTS`, scalar and join
+   comparisons in a subquery of an `INSERT INTO` (Spark compares dates with ANSI on and stores the matched rows).

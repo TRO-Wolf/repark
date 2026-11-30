@@ -135,6 +135,113 @@
    "vprobe_on": 3780
   }
  },
+ "delta2": {
+  "cost_1m_strings": {
+   "bar": 1.15,
+   "cast_ratio_of_medians": 1.052,
+   "runs_per_side": 4,
+   "year_ratio_of_medians": 1.073
+  },
+  "fable_16_shapes": {
+   "at_4f17a52c8_stored": 64,
+   "cells": 64,
+   "head_equals_main_and_spark_refusal_seed_kept": 64
+  },
+  "fable_constant_key_cells": {
+   "cells": 21,
+   "kept": 6,
+   "moved_off": 0,
+   "moved_on": 1,
+   "same": 12,
+   "unlike_twin": 2
+  },
+  "head": "9b0be13e9",
+  "main": "1cd3bbb4c",
+  "main_package": "pkg-main-1cd3bbb4",
+  "mutants": {
+   "added": 4,
+   "killed": 4
+  },
+  "overwrite_guard_corpora": {
+   "cells": 2928,
+   "false_acceptances": 0,
+   "lost_refusals": 0,
+   "main_vs_recorded_differ": 0,
+   "moved_off": 0,
+   "moved_on": 30,
+   "new_false_refusals": 0
+  },
+  "package": "pkg-d2-9b0be13e",
+  "prior_corpora": {
+   "cells": 39093,
+   "differ_from_main": 0,
+   "main_vs_recorded_differ": 2
+  },
+  "product_lines_vs_4f17a52c8": {
+   "added": 15,
+   "deleted": 10
+  },
+  "product_lines_vs_main": {
+   "added": 334,
+   "deleted": 7
+  },
+  "scoreboard": {
+   "cells": 16645,
+   "changed_unlike": 0,
+   "flaky": 0,
+   "moved_off": 0,
+   "moved_on": 161
+  },
+  "shape_probe": {
+   "cells": 696,
+   "kept": 336,
+   "moved_off": 0,
+   "moved_on": 20,
+   "same": 336,
+   "unlike": 4
+  },
+  "step0": {
+   "cells": 153856,
+   "changed_unlike": 0,
+   "main_vs_recorded_differ": 16,
+   "moved_off": 0,
+   "moved_on": 37065,
+   "new_stores_where_main_refused": 0,
+   "protected_kept": 89830,
+   "unchanged": 26769
+  },
+  "verifier_probes": {
+   "eprobe": {
+    "cells": 2798,
+    "kept": 1306,
+    "off": 0,
+    "on": 900,
+    "same": 572,
+    "unlike": 20
+   },
+   "fprobe": {
+    "cells": 144,
+    "kept": 94,
+    "off": 0,
+    "same": 42,
+    "unlike_nul_skipped": 8
+   },
+   "rprobe": {
+    "cells": 138,
+    "kept": 104,
+    "off": 0,
+    "same": 34
+   },
+   "vprobe": {
+    "cells": 10152,
+    "kept": 4011,
+    "off": 0,
+    "on": 3780,
+    "same": 1905,
+    "unlike_nul_skipped": 456
+   }
+  }
+ },
  "prior_corpora": {
   "date": {
    "cells": 3564,
