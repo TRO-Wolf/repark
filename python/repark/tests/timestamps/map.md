@@ -4,7 +4,7 @@
 
 Timestamp semantics across every door: TIMESTAMP_LTZ / TIMESTAMP_NTZ, `timestamp_ns` / `timestamptz_ns`, session time zones and zone spellings, timestamp casts and store assignment, epoch constructors and wall-clock rendering.
 
-MAP-COLUMN-PANIC-1 (2026-10-20): the four dated rows `repro|v2_map_element_site|…` leave `ice_tsns_type_planner_1_dated.json` (the cells store); `ice_tsns_type_planner_1_main.json` is an older snapshot. The U9-TYPES-1 residue R-9 of the two `INSERT … VALUES (map(NULL, 1))` and `(map('d', 1, 'd', 2))` steps now records Spark's `[NULL_MAP_KEY]` (2200E) and `[DUPLICATED_MAP_KEY]` (23505) text in `u9_types_1_spark_oracle.json`; Spark answers `INVALID_INLINE_TABLE`, so the residue stays.
+MAP-COLUMN-PANIC-1 (2026-10-20): the four dated rows `repro|v2_map_element_site|…` leave `ice_tsns_type_planner_1_dated.json`; `ice_tsns_type_planner_1_main.json` is an older snapshot. The U9-TYPES-1 residue R-9 of the two `INSERT … VALUES (map(NULL, 1))` and `(map('d', 1, 'd', 2))` steps now records Spark's `[NULL_MAP_KEY]` (2200E) and `[DUPLICATED_MAP_KEY]` (23505) text in `u9_types_1_spark_oracle.json`; Spark answers `INVALID_INLINE_TABLE`, so the residue stays.
 
 Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules live in [../map.md](../map.md) "Layout". New tests go in the subsystem directory.
 
