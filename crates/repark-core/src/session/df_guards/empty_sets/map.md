@@ -4,7 +4,8 @@
 
 GSET-EMPTY-1 (2026-11-30, S1, label-blocking), seat A, gated: the unit tests of
 [../empty_sets.rs](../empty_sets.rs), `DropEmptyInputSets` (`repark_drop_empty_input_sets`). Card:
-[gset-empty-1](../../../../../../task/roadmap/mid-term/cards-2026-11-29/gset-empty-1-card-2026-11-29.md).
+[gset-empty-1](../../../../../../task/roadmap/mid-term/cards-2026-11-29/gset-empty-1-card-2026-11-29.md); evidence:
+[task/wo/gset-empty-1/](../../../../../../task/wo/gset-empty-1/); facade pins: `python/repark/tests/dataframe/test_gset_empty_1.py`.
 
 ## Design
 
