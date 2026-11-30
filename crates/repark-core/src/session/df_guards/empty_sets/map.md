@@ -19,12 +19,12 @@ GSET-EMPTY-1 (2026-11-30, S1, label-blocking), seat A, gated: the unit tests of
 - **The rule.** For an `Aggregate` whose one group expression is such a `GroupingSet`, it keeps the aggregate under
   `Filter(rows > 0)` and a `Projection` back to the aggregate's own schema, `__grouping_id` included. `rows` is
   `constant_keys.rs::row_count`: the first plain `count(<non-NULL literal>)`, else an added
-  `count(COUNT_STAR_EXPANSION)` under an alias-generator name; `aggregate_offset` reads its field after the group
-  columns and `__grouping_id`. Only the phantom `()` row counts no row, so a real NULL-key group stays, and over a
+  `count(COUNT_STAR_EXPANSION)` under an alias-generator name, read after the group columns and `__grouping_id`
+  (`group_expr_len`). Only the phantom `()` row counts no row, so a real NULL-key group stays, and over a
   non-empty input the `()` row stays.
 - **One guard per aggregate.** The rule owns its recursion (`transform_down_up_with_subqueries`, subqueries
   included). An aggregate is left alone when its parent is a filter with a `> 0` conjunct on one of its plain
-  row counts, directly or through a column-only `Projection` (the shape `optimize_projections` leaves when it
+  row counts (the same `rows > 0` expression), directly or through a column-only `Projection` (the shape `optimize_projections` leaves when it
   prunes `__grouping_id`). So passes 2 and 3 add nothing, and a user's `HAVING count(*) > 0` already counts.
 - **The seat.** `../../df_guards.rs::unnest_safe_optimizer_rules` installs it right after `KeepConstantKeys`, in
   the `eliminate_group_by_constant` slot, only when `SessionExtension::drops_empty_input_sets()` is `true`: the

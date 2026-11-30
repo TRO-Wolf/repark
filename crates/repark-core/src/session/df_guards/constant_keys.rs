@@ -51,11 +51,8 @@ pub(super) fn row_count(
     config: &dyn OptimizerConfig,
 ) -> Result<(Aggregate, Expr)> {
     if let Some(index) = aggregate.aggr_expr.iter().position(counts_rows) {
-        let rows = Expr::from(
-            aggregate
-                .schema
-                .qualified_field(aggregate_offset(aggregate) + index),
-        );
+        let field = aggregate.group_expr_len()? + index;
+        let rows = Expr::from(aggregate.schema.qualified_field(field));
         return Ok((aggregate.clone(), rows));
     }
     let mut name = config.alias_generator().next("__repark_group_rows");
@@ -64,20 +61,9 @@ pub(super) fn row_count(
     }
     let mut aggr_expr = aggregate.aggr_expr.clone();
     aggr_expr.push(count(lit(COUNT_STAR_EXPANSION)).alias(&name));
-    let added = Aggregate::try_new(
-        Arc::clone(&aggregate.input),
-        aggregate.group_expr.clone(),
-        aggr_expr,
-    )?;
+    let group_expr = aggregate.group_expr.clone();
+    let added = Aggregate::try_new(Arc::clone(&aggregate.input), group_expr, aggr_expr)?;
     Ok((added, ident(name)))
-}
-
-pub(super) fn aggregate_offset(aggregate: &Aggregate) -> usize {
-    aggregate
-        .schema
-        .fields()
-        .len()
-        .saturating_sub(aggregate.aggr_expr.len())
 }
 
 pub(super) fn counts_rows(expr: &Expr) -> bool {

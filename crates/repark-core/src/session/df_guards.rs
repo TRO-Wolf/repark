@@ -175,10 +175,7 @@ pub(super) fn context_with_df_54_1_rule_guards(
         extension.configure_analyzer_rules(analyzer_rules_with_df_54_1_rule_guards()?)?;
     let analyzer_rules = dialect.configure_analyzer_rules(analyzer_rules)?;
     let mut analyzer_rules = scalar_nullable::insert_before_coercion(analyzer_rules)?;
-    let mut optimizer_rules = unnest_safe_optimizer_rules(
-        extension.signed_zero_policy(),
-        extension.drops_empty_input_sets(),
-    );
+    let mut optimizer_rules = unnest_safe_optimizer_rules(extension.as_ref());
     let seat = config.get_extension::<crate::extension::FrameViewSeat>();
     if let Some(seat) = &seat {
         analyzer_rules.insert(0, seat.rule());
@@ -241,9 +238,9 @@ pub(super) fn analyzer_rules_with_df_54_1_rule_guards()
 
 /// DataFusion's recommended rule list with `push_down_leaf_projections` wrapped.
 fn unnest_safe_optimizer_rules(
-    policy: crate::extension::SignedZeroPolicy,
-    drops_empty_input_sets: bool,
+    extension: &dyn SessionExtension,
 ) -> Vec<Arc<dyn OptimizerRule + Send + Sync>> {
+    let policy = extension.signed_zero_policy();
     let mut rules: Vec<Arc<dyn OptimizerRule + Send + Sync>> =
         vec![Arc::new(attr_id::StripAttributeIds)];
     for rule in Optimizer::new().rules {
@@ -270,7 +267,7 @@ fn unnest_safe_optimizer_rules(
             }
             "eliminate_group_by_constant" => {
                 rules.push(Arc::new(constant_keys::KeepConstantKeys { inner: rule }));
-                if drops_empty_input_sets {
+                if extension.drops_empty_input_sets() {
                     rules.push(Arc::new(empty_sets::DropEmptyInputSets));
                 }
             }
