@@ -360,7 +360,8 @@ fn leaf_store(
         return Ok(Some(call(udf, vec![value])));
     }
     if stores_in_session_zone(source, target) {
-        return Ok(Some(Expr::Cast(Cast::new(Box::new(column), target.clone()))));
+        let stored = Cast::new(Box::new(column), target.clone());
+        return Ok(Some(Expr::Cast(stored)));
     }
     if matches!(source, DataType::Float32 | DataType::Float64)
         && matches!(target, DataType::Decimal128(_, _))
@@ -591,7 +592,8 @@ fn seam_one_arrow_cast(
         };
         let value = function.args.swap_remove(0);
         *rewritten = true;
-        return Ok(Transformed::yes(Expr::Cast(Cast::new(Box::new(value), target))));
+        let stored = Cast::new(Box::new(value), target);
+        return Ok(Transformed::yes(Expr::Cast(stored)));
     }
     let Some(partial) = is_container(&target)
         .then(|| zone_partial_for(Some(&function.args[0]), &source, &target, schema))
