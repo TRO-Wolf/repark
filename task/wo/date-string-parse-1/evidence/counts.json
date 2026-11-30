@@ -242,6 +242,136 @@
    }
   }
  },
+ "delta3": {
+  "cost_1m_strings": {
+   "bar": 1.15,
+   "cast_per_run_max": 1.282,
+   "cast_per_run_min": 0.997,
+   "cast_ratio_of_medians": 1.116,
+   "rows_equal": true,
+   "runs_per_side": 20,
+   "year_per_run_max": 1.336,
+   "year_per_run_min": 0.98,
+   "year_ratio_of_medians": 1.085
+  },
+  "head": "c0f4bfb71",
+  "main": "855555b49",
+  "main_package": "pkg-main-855555b4",
+  "mutants": {
+   "added": 1,
+   "killed": 1
+  },
+  "overwrite_guard_corpora": {
+   "cells": 2928,
+   "false_acceptances": 0,
+   "lost_refusals": 0,
+   "main_vs_recorded_differ": 0,
+   "moved_off": 0,
+   "moved_on": 30,
+   "new_false_refusals": 0
+  },
+  "package": "pkg-d3-c0f4bfb7",
+  "pins": {
+   "pr_head_21e47dc11_unlike_spark": 10,
+   "recorded_cells": 11
+  },
+  "product_lines_vs_21e47dc11": {
+   "added": 13,
+   "deleted": 2,
+   "fence": 15
+  },
+  "product_lines_vs_main": {
+   "added": 345,
+   "deleted": 7
+  },
+  "scoreboard": {
+   "cells": 16645,
+   "changed_unlike": 0,
+   "main_vs_recorded_moved": 0,
+   "moved_off": 0,
+   "moved_on": 161,
+   "moved_vs_delta2_head": 0
+  },
+  "step2_grid": {
+   "cells": 1700,
+   "head": {
+    "kept": 410,
+    "off": 0,
+    "on": 128,
+    "same": 1162,
+    "unlike": 0
+   },
+   "head_not_main_all_equal_spark": 128,
+   "pr_head_21e47dc11": {
+    "kept": 348,
+    "off": 62,
+    "off_wrong_store": 48,
+    "on": 125,
+    "same": 926,
+    "unlike": 239,
+    "unlike_wrong_store": 195
+   }
+  },
+  "verifier_probes": {
+   "aprobe": {
+    "cells": 1608,
+    "kept": 682,
+    "off": 0,
+    "on": 404,
+    "on_back_to_main": 2,
+    "same": 514,
+    "unlike": 8,
+    "unlike_to_main": 6
+   },
+   "eprobe": {
+    "cells": 2798,
+    "kept": 1306,
+    "off": 0,
+    "on": 900,
+    "same": 572,
+    "unlike": 20
+   },
+   "fprobe": {
+    "cells": 144,
+    "kept": 94,
+    "off": 0,
+    "same": 42,
+    "unlike_nul_skipped": 8
+   },
+   "main_vs_verifier_main_differ": {
+    "aprobe": 0,
+    "tprobe": 0
+   },
+   "pinprobe": {
+    "cells": 38,
+    "off": 0
+   },
+   "rprobe": {
+    "cells": 138,
+    "kept": 104,
+    "off": 0,
+    "same": 34
+   },
+   "tprobe": {
+    "cells": 1440,
+    "kept": 408,
+    "off": 0,
+    "on": 304,
+    "same": 728,
+    "unlike": 0,
+    "unlike_to_main": 352
+   },
+   "vprobe": {
+    "cells": 10152,
+    "kept": 4011,
+    "off": 0,
+    "on": 3776,
+    "on_back_to_main": 4,
+    "same": 1909,
+    "unlike_nul_skipped": 456
+   }
+  }
+ },
  "prior_corpora": {
   "date": {
    "cells": 3564,

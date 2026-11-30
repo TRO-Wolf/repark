@@ -4,7 +4,8 @@
 NTZ batch. Size: the owner accepted 288 product lines (2026-11-28); the empty-source overwrite fix brought
 it to 379 added, 7 deleted, and the extra lines are with the owner. Delta 1, design (e): 329 added, 7 deleted against
 main (56 added, 106 deleted against `0701ed16c`). Delta 2: 15 added, 10 deleted against `4f17a52c8`; 334 added, 7
-deleted against main `1cd3bbb4c`. Parent: TIMESTAMP-NTZ-STRING-PARSE-1 (unit 2), which lists DATE strings as this candidate; scout family
+deleted against main `1cd3bbb4c`. Delta 3: 13 added, 2 deleted against `21e47dc11` (fence 15); 345 added, 7 deleted
+against main `855555b49`. Parent: TIMESTAMP-NTZ-STRING-PARSE-1 (unit 2), which lists DATE strings as this candidate; scout family
 F01. Evidence: [../../wo/date-string-parse-1/](../../wo/date-string-parse-1/).
 
 ## The divergence
@@ -68,6 +69,34 @@ re-run the same night, every write read back on Spark 4.1.2:
 - **Replays:** step 0 153,856 cells, 37,065 on, 0 off, 0 new stores; the verifier's probes 0 off; guard corpora 30
   on, 0 off, 0 lost refusals, 0 new false refusals, 0 false acceptances; prior corpora 39,093 cells, 0 differ from main; scoreboard 16,645 cells, 161 on, 0 off, 0 changed-unlike; cost over one million strings, four runs per side, `CAST` 1.05x and `year` 1.07x main (bar 1.15x).
 
+## Delta 3 (2026-11-30): N1 closed
+
+Owner, 2026-11-30: "delta 3 is approved as an exception: N1's fix and its pins only, fence 15 product lines, fresh
+builder, then a narrow re-check by a fresh verifier." Measured against main `855555b49`, main re-run the same day,
+every write read back on Spark 4.1.2.
+
+- **N1:** with ANSI off, coercion casts a string `IN`/`NOT IN` subquery's top projection to `DATE`; that cast now keeps
+  main's Arrow cast (`string_date.rs::keep_projection`), as `IN` lists and `UNION` branches already did. An offset
+  text no longer matches the local day that neither Spark (texts) nor main (the UTC day) matches; the
+  `'2024-06-15 12:34'` cells of card line 3 return to main's refusal. With ANSI on head still reads Spark's day.
+- **Step 2's grid** (`DATE` column against a `STRING` source; New York, UTC and Los Angeles with ANSI off, New York
+  with ANSI on; three offset texts and two controls; `IN`, `NOT IN`, `(d, k) IN`, `= ANY`, `INTERSECT`, `EXCEPT`,
+  `UNION`, `least`, `greatest` as a read and through `INSERT INTO`, `INSERT OVERWRITE`, CTAS, `DELETE`, `MERGE …
+  DELETE` and `UPDATE`; static `PARTITION` writes): 1,700 cells. At `21e47dc11`: 239 unlike both (195 wrong stores)
+  and 62 off Spark against main (48 stores). Besides N1 it found `= ANY` over a string subquery (Spark refuses the
+  syntax in both modes; `keep_projection` now covers it in both), a scalar subquery argument of `greatest`/`least`
+  (Spark refuses `DATA_DIFF_TYPES`; a kept scalar subquery keeps its cast), and, with ANSI on, a `UNION` inside a
+  `MERGE` source that refused on field metadata (the call's field now keeps its argument's metadata, as a `Cast`
+  does). At head: 0 unlike both, 0 off; 128 head ≠ main cells, all equal to Spark (`ny_t` set operations, the
+  `PARTITION` insert, the `MERGE` union). Multi-column `IN` refuses on main and head (`Too many columns`).
+- **Replays:** the last verifier's `tprobe` (1,440; 352 unlike → main's answer), `aprobe` (1,608; 2 cells back to
+  main's refusal: `r_in_sub` of `'x'` without ANSI), `eprobe`, `rprobe`, `fprobe`, `vprobe` (4 cells back to main's
+  refusal: `in_sub` of `'2024-06-15 12:34'` without ANSI) and `pinprobe`: 0 off. Guard corpora 2,928 cells: 30 on,
+  0 off, 0 lost refusals, 0 new false refusals, 0 false acceptances. Scoreboard 16,645 cells: 161 on, 0 off, 0
+  changed-unlike (0 moved against delta 2's head).
+- **Cost** (one million strings, 20 alternating process runs per side under one exclusive hold, each the median of 9):
+  `CAST` 1.116x main (per run 1.00-1.28), `year` 1.085x (0.98-1.34); rows equal (bar 1.15x).
+
 ## Cells closed (machine counts in the evidence directory)
 
 - Spark rule grid (6,157 cells, 4,911 ANSI-on cells with a Spark answer): 2,762 equal to Spark (main 2,591; Fable's
@@ -121,7 +150,7 @@ step 0: 978):
    pattern parser (DATETIME-PATTERN-PARSE-1), `date_part`/`EXTRACT` over strings, the CSV and JSON readers, and
    Iceberg partition transforms.
 
-## Card lines (split rule and twin rule, delta 2)
+## Card lines (split rule and twin rule, deltas 2 and 3)
 
 1. **Twin cells** (twin rule of 2026-11-29; twin `'2024-06-15'`, Spark gives the cell and the twin one answer, head's
    cell equals main's twin): `CTAS … nvl(CAST(t AS DATE), DATE'2024-01-01')` types `v` as `string`
@@ -129,11 +158,13 @@ step 0: 978):
    table stores a row ([GSET-EMPTY-1](cards-2026-11-29/gset-empty-1-card-2026-11-29.md)). The `GROUP BY 1` constant
    cells ([GROUPBY-CONST-EMPTY-1](groupby-const-empty-1-card-2026-11-29.md)) equal Spark since #1451 merged.
 2. **`to_date` of a year past chrono's range** (verifier C3): Spark reads the date; main and head answer NULL.
-3. **A `DATE` column `IN` a string subquery without ANSI** (twin `'2024-06-15 00:00:00'`, which main parses): Spark
-   widens to `STRING` and compares texts; main compares dates for a text Arrow reads, head for a text the kernel
-   reads. `INSERT OVERWRITE t SELECT … WHERE c IN (SELECT x FROM VALUES (0, '2024-06-15 12:34') AS v(k, x))` or
-   `(SELECT s FROM strs)`, and the `INSERT INTO` form, store the matched row (Spark stores none; main refuses the
-   text and stores the row for the twin). Needs a card; S1 for the twin as a silent wrong write.
+3. **A `DATE` column `IN` a string subquery without ANSI:** Spark widens to `STRING` and compares texts; main compares
+   dates with Arrow's cast. Since delta 3 head keeps main's cast there, so every door equals main
+   ([IN-SUBQUERY-DATE-STRING-1](in-subquery-date-string-1-card-2026-11-30.md)).
 4. **Handed back by delta 2:** a `VALUES` text under an insert that Spark reads through its own coercion keeps main's
    refusal: `… UNION ALL SELECT id, c FROM t` (Spark widens and stores), and `IN`, `EXISTS`, scalar and join
    comparisons in a subquery of an `INSERT INTO` (Spark compares dates with ANSI on and stores the matched rows).
+5. **A static `PARTITION` overwrite of an offset text** (split rule, main's wrong store kept; delta 3 step 2, New York,
+   UTC and Los Angeles with ANSI off and New York with it): `INSERT OVERWRITE tp PARTITION (d =
+   '2024-06-15T23:00:00-08:00') SELECT 9` replaces the 2024-06-16 partition (`'…+05:30'`: 2024-06-14), where Spark
+   replaces 2024-06-15; head equals main. The `INSERT INTO … PARTITION` form equals Spark.

@@ -128,5 +128,18 @@
    "thread 'tests::spark_string_date::a_year_past_chrono_from_to_date_is_null_in_both_modes' (1355674) panicked at crates/repark-functions/src/tests/spark_string_date.rs:433:5:",
    "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1132 filtered out; finished in 0.05s"
   ]
+ },
+ {
+  "mutant": "M11_in_subquery_projection_unkept",
+  "file": "crates/repark-functions/src/spark_string_timestamp/string_date.rs",
+  "replace": "        Expr::InSubquery(sub) if !ansi => keep_projection(&sub.subquery.subquery, kept),\n",
+  "with": "",
+  "test": "repark-functions --lib a_string_subquery_keeps_the_arrow_cast_where_spark_widens_or_refuses",
+  "rc": 101,
+  "killed": true,
+  "evidence": [
+   "thread 'tests::spark_string_date::a_string_subquery_keeps_the_arrow_cast_where_spark_widens_or_refuses' panicked at crates/repark-functions/src/tests/spark_string_date.rs:436:13:",
+   "test result: FAILED. 15 passed; 1 failed; 0 ignored; 0 measured; 1130 filtered out; finished in 0.13s"
+  ]
  }
 ]

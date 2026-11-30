@@ -172,7 +172,7 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
 - [fexpr-timestamp-zone-1-card-2026-10-01.md](fexpr-timestamp-zone-1-card-2026-10-01.md) — **card
   FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, owner backlog, #888 re-verify
   10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed by #1420 (2026-11-24). Open: `F.expr`
-  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 2 2026-11-30).
+  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 3 2026-11-30).
 - [datetime-pattern-parse-1-card-2026-11-28.md](datetime-pattern-parse-1-card-2026-11-28.md) — **card DATETIME-PATTERN-PARSE-1 (2026-11-28, S1):** Java-pattern fraction runs, `[ ]` sections, `try_to_date`; NTZ-session family excepted.
 - [in-subquery-date-string-1-card-2026-11-30.md](in-subquery-date-string-1-card-2026-11-30.md) — **card IN-SUBQUERY-DATE-STRING-1 (2026-11-30, S1):** ANSI off: `DATE IN` string subquery compares dates; Spark compares texts.
 - [ml-cv-fold-test-strength-1-card-2026-10-01.md](ml-cv-fold-test-strength-1-card-2026-10-01.md) — **card
