@@ -408,6 +408,28 @@ async fn a_values_list_anywhere_under_an_insert_keeps_the_arrow_cast() {
 }
 
 #[tokio::test]
+async fn an_offset_text_in_a_string_subquery_keeps_the_arrow_cast_without_ansi() {
+    let seed = "SELECT CAST(v.id AS INT) FROM (VALUES (1, DATE '2024-06-14'), \
+                (2, DATE '2024-06-15'), (3, DATE '2024-06-16')) AS v(id, d) WHERE ";
+    for (ansi, matched, unmatched) in [(false, [3], [1, 2]), (true, [2], [1, 3])] {
+        let ctx = spark_context(ansi);
+        register_texts(&ctx, &[Some("2024-06-15T23:00:00-08:00")]);
+        for (predicate, expected) in [
+            ("v.d IN (SELECT s FROM t)", matched.to_vec()),
+            (
+                "v.d NOT IN (SELECT s FROM t) ORDER BY 1",
+                unmatched.to_vec(),
+            ),
+        ] {
+            let sql = format!("{seed}{predicate}");
+            let found = ints(&ctx, &sql).await;
+            let expected: Vec<Option<i32>> = expected.into_iter().map(Some).collect();
+            assert_eq!(found, expected, "ansi {ansi}: {sql}");
+        }
+    }
+}
+
+#[tokio::test]
 async fn a_year_past_chrono_from_to_date_is_null_in_both_modes() {
     for ansi in [false, true] {
         let ctx = spark_context(ansi);

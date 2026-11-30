@@ -28,8 +28,9 @@ of the rule. Closes when the Spark grammar changes (a Spark bump re-records the 
   OVERWRITE`, through any operator and into `IN`, `EXISTS` and scalar subqueries, and every row of each `VALUES`
   node it meets keeps main's Arrow cast: DataFusion's planner casts those rows to the target's column types by
   position (main's own bug, its own unit), so a text main and Spark refuse is never stored. Kept on the Arrow cast:
-  `greatest`/`least` arguments, and without ANSI `CASE` arms, `IN` lists, `UNION` branches and
-  `INTERSECT`/`EXCEPT` keys (Spark widens to `STRING`). A column day chrono cannot hold refuses
+  `greatest`/`least` arguments, and without ANSI `CASE` arms, `IN` lists, `UNION` branches,
+  `INTERSECT`/`EXCEPT` keys (Spark widens to `STRING`) and, through `keep_projection`, the top projection of an
+  `IN`, `NOT IN` or `= ANY` subquery, where coercion casts a string subquery to `DATE` (delta 3, N1). A column day chrono cannot hold refuses
   `DATETIME_OVERFLOW` from `CAST` (`TRY_CAST`: NULL). `local_dates` is `datetime.rs::invoke_local_dates`'s string
   arm; it keeps a day chrono cannot hold NULL in both ANSI modes (main's answer), and the one-argument `to_date`
   literal arm sends such a day to Arrow's value as it does a rejected text (delta 2, F2).

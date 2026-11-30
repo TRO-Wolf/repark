@@ -9,7 +9,7 @@ use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion::common::utils::take_function_args;
 use datafusion::common::{DFSchema, NullEquality, Result, ScalarValue, exec_err};
-use datafusion::logical_expr::expr::ScalarFunction;
+use datafusion::logical_expr::expr::{InSubquery, ScalarFunction, SetComparison};
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion::logical_expr::{
@@ -197,9 +197,7 @@ fn keep_set_operation_casts(node: &LogicalPlan, kept: &mut HashSet<Expr>) {
     match node {
         LogicalPlan::Union(union) => {
             for input in &union.inputs {
-                if let LogicalPlan::Projection(projection) = input.as_ref() {
-                    kept.extend(projection.expr.iter().map(|expr| expr.clone().unalias()));
-                }
+                keep_projection(input, kept);
             }
         }
         LogicalPlan::Join(join) if join.null_equality == NullEquality::NullEqualsNull => {
@@ -211,6 +209,12 @@ fn keep_set_operation_casts(node: &LogicalPlan, kept: &mut HashSet<Expr>) {
     }
 }
 
+fn keep_projection(plan: &LogicalPlan, kept: &mut HashSet<Expr>) {
+    if let LogicalPlan::Projection(projection) = plan {
+        kept.extend(projection.expr.iter().map(|expr| expr.clone().unalias()));
+    }
+}
+
 fn keep_widening_casts(expr: &Expr, ansi: bool, kept: &mut HashSet<Expr>) {
     match expr {
         Expr::Case(case) if !ansi => {
@@ -218,6 +222,12 @@ fn keep_widening_casts(expr: &Expr, ansi: bool, kept: &mut HashSet<Expr>) {
             kept.extend(thens.chain(case.else_expr.as_deref()).cloned());
         }
         Expr::InList(in_list) if !ansi => kept.extend(in_list.list.iter().cloned()),
+        Expr::InSubquery(InSubquery { subquery, .. })
+        | Expr::SetComparison(SetComparison { subquery, .. })
+            if !ansi =>
+        {
+            keep_projection(&subquery.subquery, kept);
+        }
         Expr::ScalarFunction(function) if matches!(function.name(), "greatest" | "least") => {
             kept.extend(function.args.iter().cloned());
         }
