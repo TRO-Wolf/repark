@@ -173,8 +173,8 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   FEXPR-TIMESTAMP-ZONE-1 (2026-10-01, owner backlog, #888 re-verify
   10):** `F.expr` TIMESTAMP literals resolved in UTC; fixed by #1420 (2026-11-24). Open: `F.expr`
   still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [TIMESTAMP-LTZ-EXPLICIT-CAST-1](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1); [DATE strings](date-string-parse-1-card-2026-11-28.md) (S1; delta 2 2026-11-30).
-  still types an NTZ cast or `timestampType=TIMESTAMP_NTZ` literal as `timestamp` (S2 proposed). Unit 3 of #1432: [timestamp-ltz-explicit-cast-1-card-2026-11-27.md](timestamp-ltz-explicit-cast-1-card-2026-11-27.md) (S1).
 - [datetime-pattern-parse-1-card-2026-11-28.md](datetime-pattern-parse-1-card-2026-11-28.md) — **card DATETIME-PATTERN-PARSE-1 (2026-11-28, S1):** Java-pattern fraction runs, `[ ]` sections, `try_to_date`; NTZ-session family excepted.
+- [in-subquery-date-string-1-card-2026-11-30.md](in-subquery-date-string-1-card-2026-11-30.md) — **card IN-SUBQUERY-DATE-STRING-1 (2026-11-30, S1):** ANSI off: `DATE IN` string subquery compares dates; Spark compares texts.
 - [ml-cv-fold-test-strength-1-card-2026-10-01.md](ml-cv-fold-test-strength-1-card-2026-10-01.md) — **card
   ML-CV-FOLD-TEST-STRENGTH-1 (2026-10-01, owner backlog, VE4-2):**
   `test_ml_boost_oracle.py::test_cross_validator_materializes_fold_labels` cannot tell folds that
@@ -583,5 +583,5 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
 - [EXPLAIN-TABLE-RESOLVE-1](explain-table-resolve-1-card-2026-11-16.md) (S3) — **card (2026-11-16):** a table is not found.
 - [PARQUET-APPEND-STRING-VIEW-1](parquet-append-string-view-1-card-2026-11-16.md) (S3) — **card (2026-11-16):** second append refuses.
 - [TEMP-VIEW-OVER-CDF-VIEW-1](temp-view-over-cdf-view-1-card-2026-11-16.md) (S2) and [VALUES-INLINE-REFUSALS-1](values-inline-refusals-1-card-2026-11-16.md) (S3) — **cards (2026-11-16):** view chain refuses; VALUES answers where Spark refuses.
-- [cards-2026-11-29/](cards-2026-11-29/map.md) — **cards (2026-11-29, not dispatched):** GSET-EMPTY-1 (S1, label-blocking), STORE-STRING-ASSIGN-1 (rating asked), COLLECT-SESSION-WALL-1 (rating asked).
+- [cards-2026-11-29/](cards-2026-11-29/map.md) — **cards (2026-11-29, not dispatched):** GSET-EMPTY-1 (S1, label-blocking), STORE-STRING-ASSIGN-1 (S1, label-blocking), VALUES-POSITION-CAST-1 (S1, label-blocking), LIT-NAIVE-DATETIME-1 (S1, label-blocking), COLLECT-SESSION-WALL-1 (S2, kept by design).
 - [cards-2026-11-23/](cards-2026-11-23/map.md) — **cards (2026-11-23, not dispatched):** PARQUET-PARTITION-DISCOVERY-1 (S1), ARROW-ERROR-NUL-ABORT-1 (S2), SETOP-MIXED-TYPE-COERCION-1 (S3 proposed), VALUES-EXPLICIT-CAST-1 (S2 proposed).
