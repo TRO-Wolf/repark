@@ -2,9 +2,11 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), under the owner's twin rule of 2026-11-29, clause (d), verbatim: "The twin's wrong answer is on a card before merge, S1 if it is a silent wrong write."
 
-**Status:** filed 2026-11-29, not dispatched.
+**Status:** rated and filed 2026-11-29, not dispatched.
 
-**Rating:** the owner's to give (asked 2026-11-29). No severity is written on this card.
+**Rating:** S2, kept by design, not label-blocking (the owner, 2026-11-29). The owner's words, verbatim:
+
+> COLLECT-SESSION-WALL-1 is S2, kept by design, not label-blocking. Correct the card: it is not display only. createDataFrame of a naive datetime stores a different instant from Spark when the session zone differs from the process zone. That becomes a label input condition.
 
 ## Divergence
 
@@ -12,14 +14,30 @@ PySpark 4.1.2 turns a collected `TIMESTAMP` into a Python `datetime` in the Pyth
 
 The collected wall therefore differs whenever the session zone and the Python process's local zone differ.
 
-## Display only
+## Not display only: `createDataFrame` stores another instant
 
-Under `CAST(… AS STRING)`, `typeof` and `unix_micros`, RePark equals Spark. Every CTAS, `INSERT` and `INSERT OVERWRITE` of the measured cells reads back on Spark equal to Spark's table.
+SQL reads still equal Spark: in the 2026-11-29 probe on main `5f060597f`, the `unix_micros` and `CAST(... AS STRING)` of a SQL timestamp literal agree in all four pairs of that probe. The earlier "display only" measurement also found the CTAS, `INSERT` and `INSERT OVERWRITE` cells of the measured values reading back equal to Spark's table; the 2026-11-29 probe ran no SQL write of a timestamp value.
+
+`createDataFrame` of a naive `datetime` does not equal Spark. The 2026-11-29 probe set the Python process's zone with `TZ` and the session zone with `spark.sql.session.timeZone`, wrote `datetime(2024, 6, 15, 12, 0)` with `writeTo().append()` to an Iceberg table, and the stored value was read on Spark as `unix_micros`. Main's side is RePark's writer, Spark's side is PySpark's:
+
+- process Asia/Tokyo, session UTC: main stores `1718452800000000`, Spark `1718420400000000`;
+- process UTC, session America/New_York: main stores `1718467200000000`, Spark `1718452800000000`;
+- process and session Asia/Tokyo, and process and session UTC: main and Spark agree.
+
+An aware `datetime` (UTC) is stored equal in every pair, at `1718452800000000`.
+
+**Label input condition:** a naive `datetime` given to `createDataFrame` is stored as Spark stores it only when the session zone equals the Python process's local zone.
 
 ## Where it was seen (2026-11-29)
 
 The narrow re-check of DATETIME-PATTERN-PARSE-1 (#1448), after it merged main `3f5cab6b2`, ran 14 `SELECT` cells in UTC sessions: `to_timestamp('2024-06-15 12:34:56.5', 'yyyy-MM-dd HH:mm:ss.SSSSSS')` alone, under `GROUP BY 1`, `GROUP BY` the value, `HAVING`, `ROLLUP` and `GROUPING SETS`. The PR's answer equals main's answer for the twin text `'2024-06-15 12:34:56.500000'`, so under the twin rule these cells are card lines on #1448, carried by this card. [GROUPBY-CONST-EMPTY-1's card](../groupby-const-empty-1-card-2026-11-29.md) (#1451, merged 2026-11-29) also lists this divergence as out of scope.
 
+## Also seen
+
+`toPandas()` answers a UTC-aware pandas `Timestamp` where PySpark answers a naive session-zone wall, in all four pairs of the same probe (the parity registry already records the `datetime64[us, UTC]` dtype).
+
+A collected `TIMESTAMP` fed back as `filter(col("ts") == lit(v))` counts 0 rows on main where Spark counts 1 in both the New York and the Tokyo sessions; that line is on [LIT-NAIVE-DATETIME-1](lit-naive-datetime-1-card-2026-11-29.md).
+
 ## Not measured
 
-Other doors (`toPandas`, `toArrow`, `toLocalIterator`) and `TIMESTAMP_NTZ` columns.
+Other doors (`toArrow`, `toLocalIterator`) and `TIMESTAMP_NTZ` columns.

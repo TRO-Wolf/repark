@@ -4,6 +4,6 @@ The owner's "Go" on a scoped production label: format-v2 tables with scalar colu
 
 - [built/](built/) — the records of the built harness units: G6-HARNESS-REPAIR-1 (2026-11-21), the persisted-row grading of the flat matrix, the Stage-create seat and the tightened G5 assertions.
 - [design/](design/) — the G6 flat-matrix design (with the float-key section 2a), the G5 CTAS-failure cell design, and the owner's rulings of 2026-11-13.
-- [design/rulings-2026-11-29.md](design/rulings-2026-11-29.md) — the owner's ruling of 2026-11-29: GSET-EMPTY-1 joins the label's blocking set (S1).
+- [design/rulings-2026-11-29.md](design/rulings-2026-11-29.md) — the owner's rulings of 2026-11-29: GSET-EMPTY-1, NVL-TYPE-COERCION-2, STORE-STRING-ASSIGN-1, VALUES-POSITION-CAST-1 and LIT-NAIVE-DATETIME-1 join the label's blocking set (S1); COLLECT-SESSION-WALL-1 is kept by design (S2).
 
 Up: [../map.md](../map.md).
