@@ -164,6 +164,10 @@ impl SessionExtension for SparkExtension {
         }
     }
 
+    fn drops_empty_input_sets(&self) -> bool {
+        true
+    }
+
     fn configure_analyzer_rules(
         &self,
         rules: Vec<Arc<dyn AnalyzerRule + Send + Sync>>,
