@@ -4,7 +4,7 @@
 
 **Status:** filed, not dispatched.
 
-**Severity: S1** by clause (d): the twin's wrong answer is a silent wrong write. Whether it is label-blocking is the owner's to give (asked 2026-11-30). The label's scope is ANSI on; this card is ANSI off only.
+**Severity: S1** by clause (d): the twin's wrong answer is a silent wrong write. **Not label-blocking** (the owner, 2026-11-30), verbatim: "IN-SUBQUERY-DATE-STRING-1 is not label-blocking: it is ANSI off only. It stays S1."
 
 ## The divergence
 
