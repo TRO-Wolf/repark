@@ -26,7 +26,27 @@ SQL reads still equal Spark: in the 2026-11-29 probe on main `5f060597f`, the `u
 
 An aware `datetime` (UTC) is stored equal in every pair, at `1718452800000000`.
 
-**Label input condition:** a naive `datetime` given to `createDataFrame` is stored as Spark stores it only when the session zone equals the Python process's local zone.
+Widened by the owner on 2026-11-30. **Label input condition:** a Python `datetime` passed through `createDataFrame`, `collect` or a literal equals Spark only when the session zone equals the Python process's zone.
+
+## Named exception for LIT-NAIVE-DATETIME-1 (owner, 2026-11-30)
+
+The owner's words, verbatim (2026-11-30, item 3): "The 53 cells are a named exception on COLLECT-SESSION-WALL-1's card."
+
+- LIT-NAIVE-DATETIME-1 reads a naive `F.lit` in the Python process's zone, as PySpark does.
+- `createDataFrame` and `collect()` keep the session zone by this card's design.
+- So `filter(col == lit(v))`, with `v` taken from `collect()` or from `createDataFrame`, matched on main only because both sides were read in the same wrong zone. It moves off Spark in 53 cells of that unit's step 0 grid, every one in a pair whose session zone differs from the process zone:
+
+| process zone, session zone | form | cells |
+|---|---|---|
+| Asia/Tokyo, UTC | `filter(p == lit(collected p))` | 9 |
+| Asia/Tokyo, UTC | `createDataFrame([(v,)]).filter(ts == lit(v))`, explicit and inferred schema | 6 and 6 |
+| America/New_York, UTC | the same three forms | 9, 6 and 6 |
+| UTC with Asia/Tokyo; UTC with America/New_York; Asia/Tokyo with America/New_York | the same forms, value 9999-12-31 | 3 each |
+| America/New_York, Asia/Tokyo | the `createDataFrame` forms, value 9999-12-31 | 2 |
+
+No `F.lit`-alone, comparison or write cell moved off.
+
+NTZ sessions stay as main.
 
 ## Where it was seen (2026-11-29)
 
