@@ -65,7 +65,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Extract one existing method region when a charter changes that responsibility.",
     ),
     "python/repark/src/repark/spark/functions.py": (
-        1908,
+        1896,
         "Facade function exports and wrappers remain consolidated.",
         "Split by function family while preserving the public re-export surface.",
     ),

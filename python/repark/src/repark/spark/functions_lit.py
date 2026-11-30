@@ -2,10 +2,41 @@
 
 from __future__ import annotations
 
+import calendar
+import datetime
 import math
+import time
 
+from repark import _native
 from repark.spark._idents import sql_string_literal
-from repark.spark.column import Scalar
+from repark.spark.column import Column, Scalar
+
+
+def _spark_micros(value: datetime.datetime) -> int:
+    if value.tzinfo is None:
+        seconds = time.mktime(value.timetuple())
+    else:
+        seconds = calendar.timegm(value.utctimetuple())
+    return int(seconds) * 1_000_000 + value.microsecond
+
+
+def _lit_datetime(value: datetime.datetime) -> Column:
+    from repark.spark.session.timestamp_type import is_default_timestamp_ntz
+
+    wall = value if value.tzinfo is None else value.astimezone(datetime.UTC).replace(tzinfo=None)
+    text = wall.strftime("%Y-%m-%d %H:%M:%S.%f").rstrip("0").rstrip(".")
+    if value.tzinfo is None and is_default_timestamp_ntz():
+        parts = _native.PyColumnParts.lit_timestamp(text)
+    else:
+        parts = _native.PyColumnParts.lit_timestamp_micros(_spark_micros(value), text)
+    return Column(
+        parts[0],
+        spark_display=text,
+        projection_name=text,
+        stable_name=False,
+        sql_expr=parts[1],
+        is_foldable=True,
+    )
 
 
 def _lit_sql_expr(value: Scalar) -> str:
