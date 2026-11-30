@@ -4,6 +4,8 @@
 
 **Status:** filed, not dispatched. Its own unit after DATE-STRING-PARSE-1 (#1449) and DATETIME-PATTERN-PARSE-1 (#1448).
 
+**Unit order:** it runs after the STORE-STRING-ASSIGN-1 and VALUES-POSITION-CAST-1 unit (the owner, 2026-11-29); see the [rulings record](../../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-29.md).
+
 **Severity: S1, label-blocking** (the owner, 2026-11-29).
 
 ## The divergence
