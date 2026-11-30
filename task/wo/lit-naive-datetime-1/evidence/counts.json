@@ -1,0 +1,263 @@
+{
+ "unit": "LIT-NAIVE-DATETIME-1",
+ "spark": "4.1.2",
+ "main_package_tree": "pkg-main-855555b4 (product tree equals main 855555b49)",
+ "grid": {
+  "cells": 6012,
+  "totals": {
+   "cells": 6012,
+   "main_equal": 3410,
+   "head_equal": 4305,
+   "moved_on": 948,
+   "moved_off": 53,
+   "changed_unlike": 0
+  },
+  "by_form": {
+   "array_item": {
+    "cells": 324,
+    "main_equal": 132,
+    "head_equal": 204,
+    "moved_on": 72
+   },
+   "between": {
+    "cells": 324,
+    "main_equal": 206,
+    "head_equal": 278,
+    "moved_on": 72
+   },
+   "cdf_explicit": {
+    "cells": 144,
+    "main_equal": 70,
+    "head_equal": 70
+   },
+   "cdf_inferred": {
+    "cells": 144,
+    "main_equal": 53,
+    "head_equal": 53
+   },
+   "cdf_mix_explicit": {
+    "cells": 144,
+    "main_equal": 89,
+    "head_equal": 82,
+    "moved_on": 9,
+    "moved_off": 16
+   },
+   "cdf_mix_inferred": {
+    "cells": 144,
+    "main_equal": 108,
+    "head_equal": 101,
+    "moved_on": 9,
+    "moved_off": 16
+   },
+   "coalesce": {
+    "cells": 324,
+    "main_equal": 174,
+    "head_equal": 246,
+    "moved_on": 72
+   },
+   "collect": {
+    "cells": 162,
+    "main_equal": 54,
+    "head_equal": 54
+   },
+   "collect_roundtrip": {
+    "cells": 162,
+    "main_equal": 76,
+    "head_equal": 71,
+    "moved_on": 16,
+    "moved_off": 21
+   },
+   "eq": {
+    "cells": 324,
+    "main_equal": 206,
+    "head_equal": 278,
+    "moved_on": 72
+   },
+   "eq_sql_wall": {
+    "cells": 288,
+    "main_equal": 178,
+    "head_equal": 228,
+    "moved_on": 50
+   },
+   "fillna": {
+    "cells": 162,
+    "main_equal": 162,
+    "head_equal": 162
+   },
+   "filter_eq": {
+    "cells": 162,
+    "main_equal": 103,
+    "head_equal": 139,
+    "moved_on": 36
+   },
+   "filter_isin": {
+    "cells": 162,
+    "main_equal": 103,
+    "head_equal": 139,
+    "moved_on": 36
+   },
+   "ge": {
+    "cells": 324,
+    "main_equal": 264,
+    "head_equal": 300,
+    "moved_on": 36
+   },
+   "isin": {
+    "cells": 324,
+    "main_equal": 206,
+    "head_equal": 278,
+    "moved_on": 72
+   },
+   "lit": {
+    "cells": 324,
+    "main_equal": 132,
+    "head_equal": 204,
+    "moved_on": 72
+   },
+   "lt": {
+    "cells": 324,
+    "main_equal": 264,
+    "head_equal": 300,
+    "moved_on": 36
+   },
+   "na_fill": {
+    "cells": 162,
+    "main_equal": 162,
+    "head_equal": 162
+   },
+   "name_eq": {
+    "cells": 162,
+    "main_equal": 0,
+    "head_equal": 0
+   },
+   "name_lit": {
+    "cells": 162,
+    "main_equal": 0,
+    "head_equal": 0
+   },
+   "ne": {
+    "cells": 324,
+    "main_equal": 206,
+    "head_equal": 278,
+    "moved_on": 72
+   },
+   "when": {
+    "cells": 324,
+    "main_equal": 132,
+    "head_equal": 204,
+    "moved_on": 72
+   },
+   "when_otherwise": {
+    "cells": 324,
+    "main_equal": 174,
+    "head_equal": 246,
+    "moved_on": 72
+   },
+   "write_append": {
+    "cells": 144,
+    "main_equal": 78,
+    "head_equal": 114,
+    "moved_on": 36
+   },
+   "write_insert": {
+    "cells": 144,
+    "main_equal": 78,
+    "head_equal": 114,
+    "moved_on": 36
+   }
+  },
+  "moved_off_subset_of_step0_53": true
+ },
+ "pin_grid": {
+  "summary": "{'cells': 424, 'main_eq': 198, 'head_eq': 390, 'on': 206, 'off': 14}",
+  "off": [
+   "OFF America/New_York|UTC|aware_m5_2300|collect_roundtrip spark 1 main 1 head 0",
+   "OFF America/New_York|UTC|aware_p9|collect_roundtrip spark 1 main 1 head 0",
+   "OFF America/New_York|UTC|aware_utc_2300|collect_roundtrip spark 1 main 1 head 0",
+   "OFF America/New_York|UTC|aware_utc_9999|collect_roundtrip spark 1 main 1 head 0",
+   "OFF America/New_York|UTC|naive_micro|collect_roundtrip spark 1 main 1 head 0",
+   "OFF America/New_York|UTC|naive_pre1970|collect_roundtrip spark 1 main 1 head 0",
+   "OFF America/New_York|UTC|naive_whole|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|aware_m5_2300|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|aware_p9|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|aware_utc_2300|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|aware_utc_9999|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|naive_micro|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|naive_pre1970|collect_roundtrip spark 1 main 1 head 0",
+   "OFF Asia/Tokyo|UTC|naive_whole|collect_roundtrip spark 1 main 1 head 0"
+  ],
+  "changed": []
+ },
+ "far_year_probe": {
+  "summary": "{('TIMESTAMP_LTZ', 'on'): 120, ('TIMESTAMP_LTZ', 'equal'): 166, ('TIMESTAMP_LTZ', 'same'): 38, ('TIMESTAMP_NTZ', 'on'): 80, ('TIMESTAMP_NTZ', 'equal'): 153, ('TIMESTAMP_NTZ', 'same'): 37}",
+  "off": [],
+  "writes_read_on_spark": "{'on': 24, 'same': 10, 'equal': 20}",
+  "write_rows_not_equal": [
+   "on ('asia_tokyo', 'w_america_new_york', 0) spark 253402257600000000 main 253402275600000000 head 253402257600000000",
+   "on ('asia_tokyo', 'w_america_new_york', 1) spark 253402225200000000 main 253402243200000000 head 253402225200000000",
+   "on ('asia_tokyo', 'w_america_new_york', 2) spark 10413792000000000 main 10413810000000000 head 10413792000000000",
+   "on ('asia_tokyo', 'w_america_new_york', 3) spark 10413810000250000 main 10413828000250000 head 10413810000250000",
+   "same ('asia_tokyo', 'w_america_new_york', 4) spark -11676097139000000 main -11676078238000000 head -11676078238000000",
+   "on ('asia_tokyo', 'w_america_new_york', 6) spark 253402225200000000 main 253402275600000000 head 253402225200000000",
+   "on ('asia_tokyo', 'w_america_new_york', 7) spark 10413759600000000 main 10413810000000000 head 10413759600000000",
+   "same ('asia_tokyo', 'w_america_new_york', 8) spark -11676130678000000 main -11676078238000000 head -11676078238000000",
+   "on ('asia_tokyo', 'w_asia_tokyo', 0) spark 253402257600000000 main 253402225200000000 head 253402257600000000",
+   "on ('asia_tokyo', 'w_asia_tokyo', 1) spark 253402225200000000 main 253402192800000000 head 253402225200000000",
+   "on ('asia_tokyo', 'w_asia_tokyo', 2) spark 10413792000000000 main 10413759600000000 head 10413792000000000",
+   "on ('asia_tokyo', 'w_asia_tokyo', 3) spark 10413810000250000 main 10413777600250000 head 10413810000250000",
+   "same ('asia_tokyo', 'w_asia_tokyo', 4) spark -11676097139000000 main -11676129539000000 head -11676129539000000",
+   "same ('asia_tokyo', 'w_asia_tokyo', 8) spark -11676130678000000 main -11676129539000000 head -11676129539000000",
+   "same ('asia_tokyo', 'w_utc', 4) spark -11676097139000000 main -11676096000000000 head -11676096000000000",
+   "on ('asia_tokyo', 'w_utc', 6) spark 253402225200000000 main 253402257600000000 head 253402225200000000",
+   "on ('asia_tokyo', 'w_utc', 7) spark 10413759600000000 main 10413792000000000 head 10413759600000000",
+   "same ('asia_tokyo', 'w_utc', 8) spark -11676130678000000 main -11676096000000000 head -11676096000000000",
+   "on ('utc', 'w_america_new_york', 0) spark 253402257600000000 main 253402275600000000 head 253402257600000000",
+   "on ('utc', 'w_america_new_york', 1) spark 253402225200000000 main 253402243200000000 head 253402225200000000",
+   "on ('utc', 'w_america_new_york', 2) spark 10413792000000000 main 10413810000000000 head 10413792000000000",
+   "on ('utc', 'w_america_new_york', 3) spark 10413810000250000 main 10413828000250000 head 10413810000250000",
+   "same ('utc', 'w_america_new_york', 4) spark -11676096000000000 main -11676078238000000 head -11676078238000000",
+   "on ('utc', 'w_america_new_york', 6) spark 253402257600000000 main 253402275600000000 head 253402257600000000",
+   "on ('utc', 'w_america_new_york', 7) spark 10413792000000000 main 10413810000000000 head 10413792000000000",
+   "same ('utc', 'w_america_new_york', 8) spark -11676096000000000 main -11676078238000000 head -11676078238000000",
+   "on ('utc', 'w_asia_tokyo', 0) spark 253402257600000000 main 253402225200000000 head 253402257600000000",
+   "on ('utc', 'w_asia_tokyo', 1) spark 253402225200000000 main 253402192800000000 head 253402225200000000",
+   "on ('utc', 'w_asia_tokyo', 2) spark 10413792000000000 main 10413759600000000 head 10413792000000000",
+   "on ('utc', 'w_asia_tokyo', 3) spark 10413810000250000 main 10413777600250000 head 10413810000250000",
+   "same ('utc', 'w_asia_tokyo', 4) spark -11676096000000000 main -11676129539000000 head -11676129539000000",
+   "on ('utc', 'w_asia_tokyo', 6) spark 253402257600000000 main 253402225200000000 head 253402257600000000",
+   "on ('utc', 'w_asia_tokyo', 7) spark 10413792000000000 main 10413759600000000 head 10413792000000000",
+   "same ('utc', 'w_asia_tokyo', 8) spark -11676096000000000 main -11676129539000000 head -11676129539000000"
+  ]
+ },
+ "scoreboard": {
+  "base": "main (pkg-main-46768873, product tree equal)",
+  "head": "c28a0f1ab",
+  "equal_base": 9223,
+  "equal_head": 9223,
+  "cells": 16645,
+  "moved_on": 0,
+  "moved_off": 0,
+  "changed_unlike": 0,
+  "note": "the harness runs every engine with TZ=UTC"
+ },
+ "edited_pins": {
+  "test_fnp11a_temporal.py::test_timestampdiff_python_lit_reads_the_process_zone": "process zone = session zone; Spark 1657 in UTC/UTC and America/New_York/America/New_York, both ANSI; main 1657 / 1662; head 1657 / 1657",
+  "test_column_x1_census.py::test_hour_minute_second_on_time": "process zone UTC; Spark hour 15, main 15, head 15 (America/New_York process and session: Spark 15, main 10, head 15)",
+  "test_facade_2_column_display_goldens.py": "unchanged: the literal's display, name and SQL text stay main's, so the goldens pass in any process zone"
+ },
+ "fnp11a_frame_cells": {
+  "America/New_York process, UTC session": {
+   "spark": 1657,
+   "main": 1657,
+   "head": 1652
+  },
+  "Asia/Tokyo process, UTC session": {
+   "spark": 1657,
+   "main": 1657,
+   "head": 1666
+  },
+  "note": "createDataFrame reads ts in the session zone (COLLECT-SESSION-WALL-1), Spark in the process zone; over a SQL session-wall ts the literal equals Spark in all 12 process/session/ANSI cells"
+ },
+ "dst_overlap": "naive 2024-11-03 01:30 under an America/New_York process: Spark answered 1730615400000000 (EST) in step 0 and 1730611800000000 (EDT) in the pin recording; glibc mktime picks by call history",
+ "before_1900": "1600-01-01 under Asia/Tokyo: Spark -11676097139000000 (aware UTC) where the exact instant is -11676096000000000; values before 1900 keep main's path"
+}
