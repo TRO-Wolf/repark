@@ -12,7 +12,7 @@ Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules live in [../map.md](../map.md)
 
 - [test_cast_ts_string_1.py](test_cast_ts_string_1.py) — CAST-TS-STRING-1 — `CAST(<string> AS TIMESTAMP)` answers Spark 4.1.2.
 - [test_current_date_session_zone_1.py](test_current_date_session_zone_1.py) — CURRENT-DATE-SESSION-ZONE-1. DATE-PART-SESSION-ZONE-1 (+delta 1): [test_date_part_session_zone_1.py](test_date_part_session_zone_1.py), [_record_date_part_session_zone_1.py](_record_date_part_session_zone_1.py), [date_part_session_zone_1_spark_oracle.json](date_part_session_zone_1_spark_oracle.json).
-- [test_ice_ntz_nested_refuse_1.py](test_ice_ntz_nested_refuse_1.py) — ICE-NTZ-NESTED-REFUSE-1: instant for nested NTZ refuses outside UTC (DataFrame writers, 174 Spark cells, live re-derivation). **ZONE-SEAM-1 (2026-10-22, ZS-4):** container cast of an instant stores session wall (`1767305045123456` in NY) on all seven writers.
+- [test_ice_ntz_nested_refuse_1.py](test_ice_ntz_nested_refuse_1.py) — ICE-NTZ-NESTED-REFUSE-1: instant for nested NTZ refuses outside UTC (DataFrame writers, 174 Spark cells). **ZONE-SEAM-1 (2026-10-22, ZS-4):** container cast of an instant stores session wall (`1767305045123456` in NY) on all seven writers.
 - [test_ice_tsns_coercion_1.py](test_ice_tsns_coercion_1.py) — The ICE-TSNS-COERCION-1 slice 0 fixture is complete and matches its summary.
 - [test_ice_tsns_floor_doors_1.py](test_ice_tsns_floor_doors_1.py) — ICE-TSNS-FLOOR-DOORS-1: every write door stores the nanosecond floor in the session zone.
 - [test_ice_tsns_frame_door_1.py](test_ice_tsns_frame_door_1.py) — ICE-TSNS-FRAME-DOOR-1: a pandas or polars nanosecond timestamp column enters as microseconds.
@@ -27,7 +27,7 @@ Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules live in [../map.md](../map.md)
 - [test_ntz_7_verify.py](test_ntz_7_verify.py) — WO NTZ-1 verifier fold: from_utc_timestamp and to_utc_timestamp keep Spark's TIMESTAMP.
 - [test_ntz_8_verify.py](test_ntz_8_verify.py) — WO NTZ-1 verifier fold part 2: zone-shift calls inside DML keep Spark's instant.
 - [test_ntz_9_verify.py](test_ntz_9_verify.py) — WO NTZ-1 re-verify fold: VALUES cells computed in LTZ store the session wall.
-- [test_datetime_pattern_parse_1.py](test_datetime_pattern_parse_1.py), [oracle](datetime_pattern_parse_1_spark_oracle.json) — DATETIME-PATTERN-PARSE-1 pins. LIT-NAIVE-DATETIME-1: [test_lit_naive_datetime_1.py](test_lit_naive_datetime_1.py), `lit_naive_datetime_1_spark_oracle.json`, `lit_naive_datetime_1_kept.json`, `_record_lit_naive_datetime_1.py`.
+- [test_datetime_pattern_parse_1.py](test_datetime_pattern_parse_1.py), [oracle](datetime_pattern_parse_1_spark_oracle.json) — DATETIME-PATTERN-PARSE-1 pins. LIT-NAIVE-DATETIME-1: [test_lit_naive_datetime_1.py](test_lit_naive_datetime_1.py) (oracle, kept, recorder).
 - [test_timestamp_ltz_explicit_cast_1.py](test_timestamp_ltz_explicit_cast_1.py), [oracle](timestamp_ltz_explicit_cast_1_spark_oracle.json), [recorder](_record_timestamp_ltz_explicit_cast_1.py) — TIMESTAMP-LTZ-EXPLICIT-CAST-1 pins (19 Spark cells).
 - [test_ntz_store_doors_1.py](test_ntz_store_doors_1.py) — NTZ-STORE-DOORS-1: every write door stores Spark's TIMESTAMP_NTZ value, partitions included; the six `ow_part` cells pin the partition path's own refusal text (WS2-28).
 - [test_runtime_zone_spellings_1.py](test_runtime_zone_spellings_1.py) — Zone spellings against the batch-17 oracle — SET-ANSI-RUNTIME-1 review follow-up.
