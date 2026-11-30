@@ -15,6 +15,7 @@ use datafusion::sql::sqlparser::ast::{
     Visit, Visitor,
 };
 use repark_core::column_resolution::plan_statement_with_column_repair;
+use repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_LITERAL_NAME as NTZ_LITERAL;
 use repark_iceberg::write::insert_defaults::query_has_default_marker;
 
 pub(crate) fn takes_seat(statement: &Statement) -> bool {
@@ -96,6 +97,7 @@ fn constant_kind(cell: &SqlExpr) -> Option<String> {
         SqlExpr::Cast {
             expr, data_type, ..
         } => constant_kind(expr).map(|_| data_type.to_string()),
+        SqlExpr::Function(f) if f.name.to_string() == NTZ_LITERAL => Some(NTZ_LITERAL.into()),
         SqlExpr::UnaryOp { expr, .. } => constant_kind(expr),
         SqlExpr::Nested(inner) => constant_kind(inner),
         _ => None,
