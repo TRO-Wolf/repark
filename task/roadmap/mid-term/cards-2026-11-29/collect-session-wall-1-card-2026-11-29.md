@@ -32,9 +32,15 @@ Widened by the owner on 2026-11-30. **Label input condition:** a Python `datetim
 
 The owner's words, verbatim (2026-11-30, item 3): "The 53 cells are a named exception on COLLECT-SESSION-WALL-1's card."
 
+Widened by the owner on 2026-11-30 evening: the exception is the family, not the 53-cell list. The owner's words, verbatim (2026-11-30 evening, item 4, first sentence): "the exception is the family: a value that crossed createDataFrame or collect meets a literal, with the session zone unlike the process zone."
+
+The family: a value that crossed createDataFrame or collect meets a literal, with the session zone unlike the process zone.
+
+An off cell outside that family fails the verifier.
+
 - LIT-NAIVE-DATETIME-1 reads a naive `F.lit` in the Python process's zone, as PySpark does.
 - `createDataFrame` and `collect()` keep the session zone by this card's design.
-- So `filter(col == lit(v))`, with `v` taken from `collect()` or from `createDataFrame`, matched on main only because both sides were read in the same wrong zone. It moves off Spark in 53 cells of that unit's step 0 grid, every one in a pair whose session zone differs from the process zone:
+- So `filter(col == lit(v))`, with `v` taken from `collect()` or from `createDataFrame`, matched on main only because both sides were read in the same wrong zone. It moves off Spark in 53 cells, measured in step 0's grid, every one in a pair whose session zone differs from the process zone:
 
 | process zone, session zone | form | cells |
 |---|---|---|
@@ -43,6 +49,8 @@ The owner's words, verbatim (2026-11-30, item 3): "The 53 cells are a named exce
 | America/New_York, UTC | the same three forms | 9, 6 and 6 |
 | UTC with Asia/Tokyo; UTC with America/New_York; Asia/Tokyo with America/New_York | the same forms, value 9999-12-31 | 3 each |
 | America/New_York, Asia/Tokyo | the `createDataFrame` forms, value 9999-12-31 | 2 |
+
+Measured in the build's pin grid, the same family outside that list (10 cells, from LIT-NAIVE-DATETIME-1's card): `filter(p == lit(collected p))` with the far-year seeds (6 cells, process Asia/Tokyo and America/New_York, session UTC), and `timestamp_diff("HOUR", lit(datetime(2024, 1, 1)), ts)` after `createDataFrame(rows, ddl)` (4 cells, process Asia/Tokyo and America/New_York, session UTC, both ANSI modes).
 
 No `F.lit`-alone, comparison or write cell moved off.
 

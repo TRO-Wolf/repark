@@ -51,6 +51,8 @@ Asia/Tokyo session gave `10413759600000000` where Spark gives `10413792000000000
   and SQL text of the literal; `createDataFrame`, `collect()` and `TimestampType.toInternal` / `fromInternal`.
 - 51 added product lines (Python 36, Rust 15; the Rust unit test is 18 more), `functions.py` 1908 to 1896 lines.
 
+The far-year fix after 2262 only is accepted (owner, 2026-11-30).
+
 ## Moved cells (step 0 grid, re-run on the built package)
 
 Grid: process `TZ` UTC, Asia/Tokyo, America/New_York x the same three session zones x built LTZ and NTZ x ANSI on and
@@ -66,7 +68,9 @@ Moved on: `lit`, `when`, `when(...).otherwise`, `coalesce`, `array`, `==`, `!=`,
 The controls (`createDataFrame` explicit and inferred, `collect`, `fillna`, `na.fill`) and every NTZ-session cell
 answer as main.
 
-## The named exception: 53 cross-door cells
+## The named exception: the cross-door family
+
+The owner's words, verbatim (2026-11-30 evening, item 4, first two sentences): "the exception is the family: a value that crossed createDataFrame or collect meets a literal, with the session zone unlike the process zone. An off cell outside that family fails the verifier."
 
 The 53 cells that move off are the owner's named exception, filed on
 [COLLECT-SESSION-WALL-1](collect-session-wall-1-card-2026-11-29.md). Each one mixes the session-zone door with the
@@ -75,10 +79,10 @@ literal: `filter(col == lit(v))` with `v` a value `collect()` returned (21 cells
 sides in the session zone's terms when the session was UTC, so the pair agreed by compensation. The list is
 `evidence/moved-off-53.tsv`.
 
-### Members of the same family outside the 53-cell list
+### Family members measured outside step 0's grid
 
 The build measured more cells of the same cross-door family, each a value from the session-zone door meeting the
-literal when the session zone is UTC and the process zone is not. They are listed for the ruling, not filed:
+literal when the session zone is UTC and the process zone is not. The owner's family exception covers them:
 
 | process, session | cell | Spark | main | head |
 |---|---|---|---|---|
@@ -97,6 +101,8 @@ cells off (and 212 on) on the step 0 grid, through RePark's NTZ/LTZ coercion: `c
 
 ## Before 1900
 
+Card line (owner, 2026-11-30).
+
 Spark rebases a `java.sql.Timestamp` from before the zone's first standard-time transition through the JVM zone's
 calendar. At 1600 its literal sits 1,139 s (Asia/Tokyo process) or 238 s (America/New_York process) from the exact
 instant, naive or aware; in a UTC process it is exact. Reading those years exactly moved comparison cells off that
@@ -104,6 +110,8 @@ main and Spark both answered `False`, so values before 1900 keep main's path. Th
 years after 2262; an aware value before 1677 keeps main's session-zone reading.
 
 ## DST overlap
+
+Card line (owner, 2026-11-30).
 
 A naive value inside a daylight-saving overlap (`2024-11-03 01:30` in New York) is ambiguous to `time.mktime`; glibc
 picks the offset from its own call history. Spark answered EST (`1730615400000000`) in step 0 and EDT
