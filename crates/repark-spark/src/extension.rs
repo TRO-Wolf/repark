@@ -186,6 +186,11 @@ impl SessionExtension for SparkExtension {
                 rules,
             )?;
         let rules = crate::values_marker::insert_values_typing_first(rules)?;
+        let rules = repark_iceberg::write::insert_gate::insert_text_store_before(
+            rules,
+            "spark_timestamp_unit_widen",
+            crate::view_ddl::temp_view::definition_plan,
+        )?;
         Ok(repark_functions::generator::with_alias_mark_first(rules))
     }
 

@@ -36,6 +36,19 @@ the pre-cast source type is still in the plan. Error boundary: this tree
 re-exports `repark_common::{Error, Result}` for MERGE/append; the fold lives in
 repark-core's error map.
 
+STRING-CAST-SILENT-1, the store slice (seat S3, 2026-12-01): a text source into a `FLOAT` or
+`DOUBLE` column refuses `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` at analysis on the
+append doors (`INSERT INTO … SELECT`, `insertInto`, `writeTo().append()`, `saveAsTable` append),
+in both ANSI modes, through the same matrix call. The Spark door's `spark_float_stringify` turns
+that conform cast into its Java parse before `InsertStoreAssignment` runs, so the pair is judged
+by `InsertTextStore` ([insert_gate.rs](insert_gate.rs)), which the Spark door seats ahead of its
+pre-coercion rewrites. It refuses only a source Spark also types `STRING`: a text table column,
+a text literal, a `CAST(… AS STRING)`, `||` or a listed string function, through projections,
+aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are all text. A
+`CASE`, `coalesce`, other functions, an aggregate, or a cast inside a `UNION` arm is skipped:
+Spark's ANSI widening can type it `DOUBLE`, and it stores. An explicit `CAST` to a number in
+the source reaches the store as that number and is never judged.
+
 A door that builds its own store (`INSERT OVERWRITE`, `BY NAME`, `MERGE`, `UPDATE`)
 stores a top-level `TIMESTAMP` into a `DATE` or `STRING` column as a `CAST` that
 [conform_stage.rs](conform_stage.rs) (`leaf_store`, `seam_one_arrow_cast`) places in
