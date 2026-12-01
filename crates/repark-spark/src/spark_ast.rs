@@ -224,7 +224,7 @@ async fn execute_passthrough_inner(
             Box::pin(refuse_insert_void_values(ctx, catalogs, inner)).await?;
             may_have_bare_range_bound = window_range::statement_has_bare_range_bound(inner);
             timestamp_cells = crate::insert_timestamp_ns::timestamp_typed_values_cells(inner);
-            values_seat = crate::insert_values_source::takes_seat(inner);
+            values_seat = crate::insert_values_source::takes_seat(inner, &state);
             insert_columns = insert_defaults::insert_column_list(inner);
             preloaded = if let Some((catalog_name, ident)) = insert_defaults::insert_target(inner)
                 && let Some(catalog) = catalogs.get(&catalog_name)

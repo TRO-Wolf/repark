@@ -19,7 +19,7 @@ use repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_LITERAL_NAME as NTZ_LITE
 use repark_functions::timestamp_type::spark_timestamp_type_from_options;
 use repark_iceberg::write::insert_defaults::query_has_default_marker;
 
-pub(crate) fn takes_seat(statement: &Statement) -> bool {
+pub(crate) fn takes_seat(statement: &Statement, state: &SessionState) -> bool {
     let Statement::Insert(insert) = statement else {
         return false;
     };
@@ -32,6 +32,12 @@ pub(crate) fn takes_seat(statement: &Statement) -> bool {
         && plain_append(insert)
         && (!unlike() || declined::<()>("G1", name).is_some())
         && (!finds(source, set_operation_values) || declined::<()>("G5", name).is_some())
+        && (!ntz_timestamp(state, source) || declined::<()>("G1-ntz", name).is_some())
+}
+
+fn ntz_timestamp(state: &SessionState, source: &Query) -> bool {
+    spark_timestamp_type_from_options(state.config_options()).is_ntz()
+        && finds(source, |body| values_where(body, holds_timestamp))
 }
 
 fn plain_append(insert: &Insert) -> bool {
@@ -154,11 +160,6 @@ async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Optio
     let (TableObject::TableName(name), Some(source)) = (&insert.table, &insert.source) else {
         return None;
     };
-    if spark_timestamp_type_from_options(state.config_options()).is_ntz()
-        && finds(source, |body| values_where(body, holds_timestamp))
-    {
-        return declined("G1-ntz", name);
-    }
     let query = DfStatement::Statement(Box::new(Statement::Query(source.clone())));
     let Ok(planned) = plan_statement_with_column_repair(state, query, fold).await else {
         return declined("G1", name);
