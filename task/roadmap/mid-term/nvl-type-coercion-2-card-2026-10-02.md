@@ -161,3 +161,5 @@ pushed. Measured on one package against main `2e9623e30` and Spark 4.1.2:
 
 The owner, 2026-12-01, about 13:45Z (item A3): "NVL. Parked. No option A and no option B now. Keep the branch at
 ecc56f9ff with its uncommitted pins."
+
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
