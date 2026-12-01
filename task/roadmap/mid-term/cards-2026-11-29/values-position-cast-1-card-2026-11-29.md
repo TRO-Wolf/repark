@@ -37,6 +37,16 @@ Not wrong values; listed as seen. Main refuses and Spark stores:
 
 Step 0 confirms the cause.
 
+## Named exception: `IN (VALUES …)` (S3, 2026-12-01)
+
+`INSERT INTO t SELECT id, n FROM src WHERE id IN (VALUES ('1'), ('2'))`: Spark refuses it with `UNRESOLVED_ROUTINE`,
+because its grammar reads `VALUES(…)` as a function call; main refuses it with `Inconsistent data length`, this
+card's defect; PR #1458's seat stores the two rows the SQL means. Six cells of the #1458 verifier's attack corpus
+(`sp_in_text_key` in six sessions: New York with ANSI on and off, UTC, Tokyo, and New York and Tokyo built with
+`TIMESTAMP_NTZ`), measured 2026-12-01 on the head `d8090840d`, main `9a01c613e` and Spark 4.1.2 with Iceberg
+1.11.0. Rated S3 and kept as a named exception with no code, by the owner (2026-12-01): "F6 is a named exception
+with an S3 card line and no code."
+
 ## Not measured
 
 The DataFrame writers, `MERGE` and `UPDATE`, and the target types beyond the probe's `DOUBLE`, `STRING`, `DATE` and `INT` targets.
