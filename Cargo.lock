@@ -3300,7 +3300,7 @@ dependencies = [
 [[package]]
 name = "iceberg"
 version = "0.9.1"
-source = "git+file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
 dependencies = [
  "anyhow",
  "apache-avro",
@@ -3356,7 +3356,7 @@ dependencies = [
 [[package]]
 name = "iceberg-catalog-glue"
 version = "0.9.1"
-source = "git+file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3374,7 +3374,7 @@ dependencies = [
 [[package]]
 name = "iceberg-catalog-s3tables"
 version = "0.9.1"
-source = "git+file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3389,7 +3389,7 @@ dependencies = [
 [[package]]
 name = "iceberg-datafusion"
 version = "0.9.1"
-source = "git+file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -3405,12 +3405,12 @@ dependencies = [
 [[package]]
 name = "iceberg-sketches"
 version = "0.9.1"
-source = "git+file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
 
 [[package]]
 name = "iceberg-storage-opendal"
 version = "0.9.1"
-source = "git+file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
+source = "git+https://github.com/TRO-Wolf/iceberg-rust?rev=4388b8b94b46300321887aad3503a8bd5888d329#4388b8b94b46300321887aad3503a8bd5888d329"
 dependencies = [
  "anyhow",
  "async-trait",

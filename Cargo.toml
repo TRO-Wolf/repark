@@ -165,11 +165,11 @@ repark-distributed = { path = "crates/repark-distributed", default-features = fa
 # repark-iceberg catalog module (Glue primary + S3 Tables secondary builders).
 # -------------------------------------------------------------------------------------------
 [patch.crates-io]
-iceberg = { git = "file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-datafusion = { git = "file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-catalog-glue = { git = "file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-catalog-s3tables = { git = "file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-storage-opendal = { git = "file:///tmp/claude-1000/-home-john-CodeRepos-LocalRepark-repark/c35a2409-5561-40d0-a6c4-0195be25863c/scratchpad/slots/a/fork-iceberg", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
+iceberg = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
+iceberg-datafusion = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
+iceberg-catalog-glue = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
+iceberg-catalog-s3tables = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
+iceberg-storage-opendal = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
 
 # -------------------------------------------------------------------------------------------
 # Build profiles (carried from the private v1 repository). Profiles are architecture — every
