@@ -116,11 +116,11 @@ fn rows_unlike(values: &Values) -> bool {
 
 fn holds_timestamp(values: &Values) -> bool {
     let mut cells = values.rows.iter().flat_map(|row| &row.content);
-    cells.any(|cell| timed(constant_kind(cell)))
+    cells.any(|cell| constant_kind(cell).is_some_and(|kind| timed(&kind)))
 }
 
-fn timed(kind: Option<String>) -> bool {
-    kind.is_some_and(|kind| kind.to_ascii_uppercase().contains("TIMESTAMP"))
+fn timed(kind: &str) -> bool {
+    kind.to_ascii_uppercase().contains("TIMESTAMP")
 }
 
 fn constant_kind(cell: &SqlExpr) -> Option<String> {
@@ -128,10 +128,11 @@ fn constant_kind(cell: &SqlExpr) -> Option<String> {
         SqlExpr::Value(value) if value.value == Value::Null => Some(String::new()),
         SqlExpr::Value(value) => Some(format!("{:?}", std::mem::discriminant(&value.value))),
         SqlExpr::TypedString(typed) => Some(typed.data_type.to_string()),
-        SqlExpr::Cast { expr, .. } if timed(constant_kind(expr)) => None,
         SqlExpr::Cast {
             expr, data_type, ..
-        } => constant_kind(expr).map(|_| data_type.to_string()),
+        } => constant_kind(expr)
+            .filter(|kind| !timed(kind) || timed(&data_type.to_string()))
+            .map(|_| data_type.to_string()),
         SqlExpr::Function(f) if f.name.to_string() == NTZ_LITERAL => Some(NTZ_LITERAL.into()),
         SqlExpr::UnaryOp { expr, .. } => constant_kind(expr),
         SqlExpr::Nested(inner) => constant_kind(inner),

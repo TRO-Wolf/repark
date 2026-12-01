@@ -251,6 +251,9 @@ async fn g1_keeps_the_planner_for_a_cast_of_a_timestamp() {
     assert!(seats(
         "INSERT INTO t VALUES (9, CAST(DATE '2024-06-15' AS STRING))"
     ));
+    assert!(seats(
+        "INSERT INTO t VALUES (9, CAST(TIMESTAMP '2024-06-15 12:34:56' AS TIMESTAMP_NTZ))"
+    ));
     let cast =
         "INSERT INTO {t} VALUES (9, NULL), (10, CAST(TIMESTAMP '2024-06-15 12:34:56' AS STRING))";
     let rows = store("STRING", &[cast]).await.unwrap();
