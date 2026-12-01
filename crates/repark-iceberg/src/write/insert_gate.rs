@@ -470,7 +470,7 @@ mod tests {
                 "INSERT INTO t SELECT k, x FROM (SELECT k, v AS x FROM s) q",
                 "INSERT INTO t SELECT k, concat(v, '') FROM s",
                 "INSERT INTO t SELECT k, upper(v) FROM s",
-                "INSERT INTO t SELECT k, CAST(k AS STRING) FROM s",
+                "INSERT INTO t SELECT k, CAST(k AS STRING) AS c FROM s",
                 "INSERT INTO t SELECT a.k, b.v FROM s a JOIN s b ON a.k = b.k",
                 "INSERT INTO t SELECT 1 AS k, '2.5' AS v",
                 "INSERT INTO t (v, k) SELECT v, k FROM s",
