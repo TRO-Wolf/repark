@@ -709,6 +709,100 @@
    "type": "INT",
    "zone": "America/New_York"
   },
+  "fa_nested_leaf:in|ltzoff|ARRAY<INT>|array_text": {
+   "ansi": "false",
+   "group": "fa_nested_leaf",
+   "main_class": "EQ",
+   "seed": "array(0)",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "[0]"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT k, array(x) FROM VALUES ('5', 9) AS v(x, k)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "ARRAY<INT>",
+   "zone": "America/New_York"
+  },
+  "fa_nested_leaf:in|ltzon|ARRAY<INT>|array_text": {
+   "ansi": "true",
+   "group": "fa_nested_leaf",
+   "main_class": "EQ",
+   "seed": "array(0)",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "[0]"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT k, array(x) FROM VALUES ('5', 9) AS v(x, k)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "ARRAY<INT>",
+   "zone": "America/New_York"
+  },
+  "fa_nested_leaf:out|ltzoff|ARRAY<INT>|array_int": {
+   "ansi": "false",
+   "group": "fa_nested_leaf",
+   "main_class": "REFUSES_WHERE_SPARK_STORES",
+   "seed": "array(0)",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "[0]"
+     ],
+     [
+      "9",
+      "[5]"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT k, array(CAST(x AS INT)) FROM VALUES (5, 9) AS v(x, k)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "ARRAY<INT>",
+   "zone": "America/New_York"
+  },
+  "fa_nested_leaf:out|ltzon|ARRAY<INT>|array_int": {
+   "ansi": "true",
+   "group": "fa_nested_leaf",
+   "main_class": "REFUSES_WHERE_SPARK_STORES",
+   "seed": "array(0)",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "[0]"
+     ],
+     [
+      "9",
+      "[5]"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT k, array(CAST(x AS INT)) FROM VALUES (5, 9) AS v(x, k)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "ARRAY<INT>",
+   "zone": "America/New_York"
+  },
   "family:cte|nyoff-g1|BIGINT|s_ok|cte": {
    "ansi": "false",
    "group": "family",
@@ -6865,6 +6959,370 @@
    "type": "TIMESTAMP",
    "zone": "America/New_York"
   },
+  "fb_cte_setop:in|ltzoff|INT|cte_intersect_num": {
+   "ansi": "false",
+   "group": "fb_cte_setop",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (1, 1) AS v(a, b)) SELECT * FROM q INTERSECT SELECT id, n FROM {src}"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fb_cte_setop:in|ltzon|INT|cte_chain_except_text": {
+   "ansi": "true",
+   "group": "fb_cte_setop",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "4",
+      "4"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH p AS (VALUES (1, '1'), (4, '4')), q AS (SELECT * FROM p) SELECT * FROM q EXCEPT SELECT id, n FROM {src}"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fb_cte_setop:in|ltzon|INT|cte_intersect_num": {
+   "ansi": "true",
+   "group": "fb_cte_setop",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (1, 1) AS v(a, b)) SELECT * FROM q INTERSECT SELECT id, n FROM {src}"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fb_cte_setop:in|ltzon|INT|cte_intersect_text": {
+   "ansi": "true",
+   "group": "fb_cte_setop",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (1, '1') AS v(a, b)) SELECT * FROM q INTERSECT SELECT id, n FROM {src}"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fb_cte_setop:out|ltzoff|INT|cte_union_text": {
+   "ansi": "false",
+   "group": "fb_cte_setop",
+   "main_class": "STORES_WHERE_SPARK_REFUSES",
+   "seed": "0",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (1, '1') AS v(a, b)) SELECT * FROM q UNION ALL SELECT * FROM VALUES (2, '2') AS w(a, b)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fb_cte_setop:out|ltzon|INT|cte_union_text": {
+   "ansi": "true",
+   "group": "fb_cte_setop",
+   "main_class": "STORES_WHERE_SPARK_REFUSES",
+   "seed": "0",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (1, '1') AS v(a, b)) SELECT * FROM q UNION ALL SELECT * FROM VALUES (2, '2') AS w(a, b)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:in|ltzoff|INT|values_num": {
+   "ansi": "false",
+   "group": "fc_null_first",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "10",
+      "1"
+     ],
+     [
+      "11",
+      "2"
+     ],
+     [
+      "9",
+      null
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, 1) UNION ALL VALUES (11, 2.5)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:in|ltzon|INT|select_text": {
+   "ansi": "true",
+   "group": "fc_null_first",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "10",
+      "1"
+     ],
+     [
+      "11",
+      "2"
+     ],
+     [
+      "9",
+      null
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT 9, NULL UNION ALL SELECT * FROM VALUES (10, '1') UNION ALL SELECT 11, 2"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:in|ltzon|INT|values_num": {
+   "ansi": "true",
+   "group": "fc_null_first",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "10",
+      "1"
+     ],
+     [
+      "11",
+      "2"
+     ],
+     [
+      "9",
+      null
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, 1) UNION ALL VALUES (11, 2.5)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:in|ltzon|INT|values_text": {
+   "ansi": "true",
+   "group": "fc_null_first",
+   "main_class": "EQ",
+   "seed": "0",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0"
+     ],
+     [
+      "10",
+      "1"
+     ],
+     [
+      "11",
+      "2"
+     ],
+     [
+      "9",
+      null
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, '1') UNION ALL VALUES (11, 2)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:out|ltzoff|DOUBLE|values_text_double": {
+   "ansi": "false",
+   "group": "fc_null_first",
+   "main_class": "STORES_WHERE_SPARK_REFUSES",
+   "seed": "0D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.0"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL (VALUES (10, '2.5') UNION ALL VALUES (11, '3.5'))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:out|ltzoff|INT|values_text": {
+   "ansi": "false",
+   "group": "fc_null_first",
+   "main_class": "STORES_WHERE_SPARK_REFUSES",
+   "seed": "0",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, '1') UNION ALL VALUES (11, '2')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:out|ltzon|DOUBLE|values_text_double": {
+   "ansi": "true",
+   "group": "fc_null_first",
+   "main_class": "STORES_WHERE_SPARK_REFUSES",
+   "seed": "0D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.0"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL (VALUES (10, '2.5') UNION ALL VALUES (11, '3.5'))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "fc_null_first:out|ltzon|INT|values_text": {
+   "ansi": "true",
+   "group": "fc_null_first",
+   "main_class": "STORES_WHERE_SPARK_REFUSES",
+   "seed": "0",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, '1') UNION ALL VALUES (11, '2')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
   "g1|nyoff-h1|BIGINT|x_nvl_null|direct": {
    "ansi": "false",
    "group": "g1",
@@ -12703,6 +13161,6 @@
   }
  },
  "iceberg": "1.11.0",
- "recorded": "2026-11-30; the f1_ntz, f3_union, f4_nested and f5_setop cells 2026-12-01",
+ "recorded": "2026-11-30; the f1_ntz, f3_union, f4_nested and f5_setop cells 2026-12-01; the fa_nested_leaf, fb_cte_setop and fc_null_first cells 2026-12-01 (delta 2)",
  "spark": "4.1.2"
 }
