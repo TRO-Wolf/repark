@@ -231,7 +231,8 @@ async fn conform(
     let mut exprs = Vec::with_capacity(indices.len());
     for (field, index) in table_schema.fields().iter().zip(indices) {
         let kind = index.map(|i| source.schema().field(i).data_type());
-        let text = matches!(kind, Some(kind) if kind.is_string()) && field.data_type().is_floating();
+        let text =
+            matches!(kind, Some(kind) if kind.is_string()) && field.data_type().is_floating();
         let flat = kind.is_some_and(|kind| !kind.is_nested()) && field.data_type().is_nested();
         (!text && !flat).then_some(())?;
         let value = match index {
