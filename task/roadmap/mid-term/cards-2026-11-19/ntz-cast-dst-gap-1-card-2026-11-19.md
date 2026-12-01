@@ -30,4 +30,6 @@
 
 Step 0, clerk grade (Fable §6.1): the gap hour of three zones across the doors above, plus `try_cast`, `F.col.cast`, and an `INSERT` of text into an NTZ column.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

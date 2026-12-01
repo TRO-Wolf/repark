@@ -37,4 +37,6 @@ The consult's lead, not diagnosed: the `F.expr` context list runs `crates/repark
 
 Folded into [DOUBLE-DECIMAL-DATAFRAME-1](../double-decimal-dataframe-1-card-2026-11-13.md), ruling 2 and ruling 4. Its step 0 measures the breadth on current main.
 
+**Label (the owner, 2026-12-01, the re-rating):** inside the label and label-blocking: 2 workload cells answer a wrong value, `F.expr('CAST(coalesce(CAST(-0.0 AS DOUBLE), 0.0) AS DOUBLE)')` in both ANSI modes; the cause is not yet diagnosed. See [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

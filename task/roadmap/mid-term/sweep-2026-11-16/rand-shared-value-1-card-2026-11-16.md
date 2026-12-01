@@ -29,4 +29,6 @@ Reproduction, with `<scratchpad>` the Fable audit scratch folder (not committed)
 
 The seat. Not diagnosed. The non-determinism refusals in joins (`v1-5-4-release-notes-2026-10-10`) are a refusal class, not this sharing.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).
