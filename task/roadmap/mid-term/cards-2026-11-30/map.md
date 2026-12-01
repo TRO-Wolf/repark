@@ -9,5 +9,6 @@ Cards filed on 2026-11-30 and 2026-12-01 under the owner's rulings of those days
 - [NTZ-LTZ-WRITE-REFUSAL-1](ntz-ltz-write-refusal-1-card-2026-11-30.md) (S2, not label-blocking) — **card (2026-11-30):** an NTZ-built session refuses a write into a `TIMESTAMP_LTZ` column that Spark stores.
 - [NTZ-LITERAL-PAST-2262-1](ntz-literal-past-2262-1-card-2026-11-30.md) (S2, not label-blocking, year 9999 measured) — **card (2026-11-30):** a `TIMESTAMP_NTZ` literal or CAST after 2262-04-11 is refused where Spark accepts it.
 - [STORE-TIMESTAMP-NESTED-LEAF-1](store-timestamp-nested-leaf-1-card-2026-12-01.md) (S1, not label-blocking) — **card (2026-12-01):** a `TIMESTAMP` nested in a struct, array or map stores the UTC value into a `DATE`/`STRING` field; 162 cells.
+- [FEXPR-LITERAL-ANSI-CONTEXT-1](fexpr-literal-ansi-context-1-card-2026-12-01.md) (not yet rated) — **card (2026-12-01):** `F.expr` plans a literal-only expression with ANSI on whatever the session says; main raises on `1/0` with ANSI off.
 
 Up: [../map.md](../map.md).

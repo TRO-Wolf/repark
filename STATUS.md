@@ -9,12 +9,19 @@ _Last updated: 2026-11-22._
 
 ## Now
 
-As of 2026-11-22.
+As of 2026-12-01. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+
+| Number | Today |
+|---|---|
+| Open label blockers | 36 (30 cards and 6 gates), before the re-rating the owner has not yet ruled |
+| Gates met | 4 of 10 (G1, G2, G3, G7) |
+| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `2e9623e30`) |
+| Scoreboard cells that differ silently with ANSI on | 1,397 |
 
 - **Shipped:** v1.5.7 ([Release state](#release-state)).
-- **S1s in the 1.5.6 wheel, fixed in v1.5.7:** struct comparisons, native-door DataFrame writes, dynamic partitioned overwrites, casts over Parquet statistics, pre-1970 `unix_timestamp` ([Known correctness issues](#known-correctness-issues)).
+- **Fixed in v1.5.7** (the 1.5.6 data-safety S1s, listed in the [v1.5.7 notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
-- **In flight:** SIGNED-ZERO-NORMALIZE-1 part B part 2 (the nested-float write conditions), which blocks only the full v2 label (owner, 2026-11-17); parts A and B part 1 are on main as #1298 and #1326. The `UPDATE … WHERE v IN (w)` residue is carded as SIGNED-ZERO-UPDATE-IN-LIST-1. C-116 and C-118 closed.
+- **Open work, in the owner's order of 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1; then the fork lane (ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1); then SIGNED-ZERO-UPDATE-IN-LIST-1; then held-frame unit 1b. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
 - **Next:** the fixes for v1.5.8 ([Known correctness issues](#known-correctness-issues)).
 
 ## Release state
@@ -118,12 +125,8 @@ disposition yet**. A **divergence** (DECLARED or BACKLOG) moves its semantics to
 [registry](docs/spark-sql-iceberg-parity.md), keeping one line of state here. A known **defect with
 its fix scheduled** stays here until the fixing unit deletes the entry. Nothing is described twice.
 
-- **Struct comparison pairs fields by name (S1, write reach; fixed in v1.5.7)** — STRUCT-COMPARE-BY-POSITION-1, [card](task/roadmap/mid-term/struct-compare-by-position-1-card-2026-11-09.md); measured on the 1.5.6 wheel 2026-11-09; workaround: [1.5.6 notes](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md#known-issues).
 - **Spark-written INT96 timestamps read as zone-less (S1; fixed on main, fix for v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
 - **Sorted DataFrame written in source order (S2; card, not dispatched)** — WRITE-ORDER-DROPPED-1, [card](task/roadmap/mid-term/write-order-dropped-1-card-2026-11-22.md).
-- **Native-door DataFrame writes store nothing (S1; fixed in v1.5.7)** — NATIVE-DATAFRAME-WRITE-SILENT-1: a 1.5.6 `repark.sql(…)` frame write stores nothing, and a parquet, csv or json overwrite of an existing path deletes its rows; main refuses; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
-- **Dynamic partitioned path overwrites delete untouched partitions (S1; refused on main, fixed in v1.5.7)** — PLAIN-DYNAMIC-OVERWRITE-GUARD-1: on 1.5.6, `partitionOverwriteMode=dynamic` with a partitioned path overwrite replaces the whole directory, and an empty input empties it; main refuses every effective DYNAMIC partitioned path overwrite before any effect, including the forms where 1.5.6 gave Spark's rows (absent target, empty directory, input covering every partition); [registry](docs/spark-sql-iceberg-parity.md) row (with card). Workaround on 1.5.6: use an Iceberg table, or overwrite one partition's own directory path.
-- **Casts that reorder values give wrong max/min or drop rows on plain Parquet reads (S1; fixed in v1.5.7)** — CAST-STATS-SILENT-1: `max`/`min` of a cast that reorders values (a STRING id to INT, BIGINT to STRING or BOOLEAN) answer from the Parquet footer, so ids `10, 3, 25, 7` give `7, 10` for `25, 3`. A FLOAT or DOUBLE cast to an integer type, or DOUBLE to FLOAT, prunes row groups by footer bounds that leave NaN out, so `CAST(d AS INT) = 0` and `CAST(d AS FLOAT) > 100` drop the NaN row. [registry](docs/spark-sql-iceberg-parity.md) row (with card). Workaround (measured on main `c5370be6`, the 1.5.6 line) for `max`/`min`: `try_cast` in place of `CAST`, or `datafusion.execution.collect_statistics` set to false; none measured for the NaN drop.
 - **FNP-8 residuals** — **BACKLOG (2026-09-07)**: [FNP8-NULLABILITY and following rows](docs/spark-sql-iceberg-parity.md#fnp8-nullability--higher-order-result-metadata-retains-inherited-nullable-fields).
 - **Identifier case folding** — **DECLARED (2026-08-10)**: registry [ID-1](docs/spark-sql-iceberg-parity.md); revisiting it needs a new dated decision.
 - **The session-timezone family** — **TZ-8** partially FIXED (#100): only `last_day` / `date_add` over a TIMESTAMP (+ B-TZ-3) stay BACKLOG; TZ-4 in progress (residue: ANSI column-def `timestamp_ns`); F-V4-1 / F-V4-2 DECLARED, fork-routed; TIMESTAMP→INT nullability BACKLOG (G6-4). Registry TZ rows: [registry](docs/spark-sql-iceberg-parity.md).
@@ -156,7 +159,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.8:** none set; v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
+**For v1.5.8:** the label's blocking set, grouped in the [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md); v1.5.8 is cut once, on the owner's go ([rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md)). v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).

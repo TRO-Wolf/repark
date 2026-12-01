@@ -10,7 +10,7 @@ all verified present 2026-10-02. PR #888 stays a draft at `be5193c3`
 (`fix/nvl-type-coercion-1`); the round-10 fold head `54bc9ac2` stays parked on
 `wip/fix/nvl-type-coercion-1-2026-10-01`. The PR's comments were not re-read in
 this lane). **Severity:** S1 in default mode (round-11 finding VN12-2). Re-rated S1 by the owner on 2026-11-29 for its silent wrong writes (step 0 append below).
-**Status:** parked design unit. **Target:** mid-term, design first — **an Opus
+**Status:** parked by the owner on 2026-12-01 after delta 1 (variant C); see the last section. **Target:** mid-term, design first — **an Opus
 design sketch comes before any code.**
 
 ## The divergence it records
@@ -135,3 +135,29 @@ set aside for them.
 **Rating (the owner, 2026-11-29):** S1. The owner's twin rule, clause (d), verbatim: "The twin's wrong answer is on a card before merge, S1 if it is a silent wrong write. NVL-TYPE-COERCION-2 is S1 on that ground."
 
 **Label:** the label's blocking set lists this card in the owner's rulings record of 2026-11-29, [rulings-2026-11-29.md](../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-29.md).
+
+## Delta 1, variant C (2026-12-01): measured, then parked
+
+Variant C, ruled by the owner at about 10:20Z: the widening rule skips `nvl`/`ifnull` beside a `STRING` only with
+ANSI off; ANSI on keeps the cast. Head `ecc56f9ff` (main `2e9623e30` merged), 135 added product lines, not
+pushed. Measured on one package against main `2e9623e30` and Spark 4.1.2:
+
+- **The 33,080 cells:** 12,160 moved onto Spark and 8 moved off. The 8 are `F.expr` with ANSI off, in projection,
+  `CASE`, comparison and grouping, in a session built `TIMESTAMP_LTZ` in New York: the cause is
+  [FEXPR-LITERAL-ANSI-CONTEXT-1](cards-2026-11-30/fexpr-literal-ansi-context-1-card-2026-12-01.md). The SQL door and
+  `selectExpr` moved none off; with ANSI on no door moved any off.
+- **The texts not in timestamp form** (date-only, no seconds, a `T` separator), 3,760 cells in both ANSI modes:
+  834 moved onto Spark and 70 off. 54 are the same `F.expr` cause. 16 are comparisons with ANSI on in sessions
+  that use `TIMESTAMP_NTZ`, where the head types the daylight-saving-gap literal as a zoned timestamp (03:30; Spark
+  02:30).
+- **Writes unlike both main and Spark:** 84. In 12, main refuses and the head stores: the 4 run-time
+  `TIMESTAMP_NTZ` `INSERT` cells with the daylight-saving text that the owner named an exception, and 8 more of
+  the same kind. 28 go from one wrong value to another, 32 from a wrong value to a refusal, and 12 are refused by
+  both with different rows.
+- **Facade:** 49,945 cases, the 4 allow-listed failures only. **Cost** against main: at most 0.988× on every
+  shape.
+- The Python pins on the head and the four mutants did not run (a path error). They stay uncommitted on the
+  branch.
+
+The owner, 2026-12-01, about 13:45Z (item A3): "NVL. Parked. No option A and no option B now. Keep the branch at
+ecc56f9ff with its uncommitted pins."
