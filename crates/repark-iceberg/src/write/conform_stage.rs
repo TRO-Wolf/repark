@@ -359,6 +359,10 @@ fn leaf_store(
         };
         return Ok(Some(call(udf, vec![value])));
     }
+    if stores_in_session_zone(source, target) {
+        let stored = Cast::new(Box::new(column), target.clone());
+        return Ok(Some(Expr::Cast(stored)));
+    }
     if matches!(source, DataType::Float32 | DataType::Float64)
         && matches!(target, DataType::Decimal128(_, _))
     {
@@ -376,6 +380,14 @@ fn leaf_store(
         Box::new(column),
         Arc::new(instant),
     ))))
+}
+
+fn stores_in_session_zone(source: &DataType, target: &DataType) -> bool {
+    matches!(source, DataType::Timestamp(_, _))
+        && matches!(
+            target,
+            DataType::Date32 | DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
+        )
 }
 
 fn registered_kernel(
@@ -574,6 +586,15 @@ fn seam_one_arrow_cast(
     else {
         return Ok(Transformed::no(node));
     };
+    if stores_in_session_zone(&source, &target) {
+        let Expr::ScalarFunction(mut function) = node else {
+            return Ok(Transformed::no(node));
+        };
+        let value = function.args.swap_remove(0);
+        *rewritten = true;
+        let stored = Cast::new(Box::new(value), target);
+        return Ok(Transformed::yes(Expr::Cast(stored)));
+    }
     let Some(partial) = is_container(&target)
         .then(|| zone_partial_for(Some(&function.args[0]), &source, &target, schema))
         .flatten()

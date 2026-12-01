@@ -11,6 +11,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
+- [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
 - [test_ctas_division_writeback.py](test_ctas_division_writeback.py) — Facade write-path pins for CTAS integer-division type derivation.
 - [test_ctas_view_typed.py](test_ctas_view_typed.py) — Unpartitioned CTAS from a parquet-read temp view (Utf8View batches).
@@ -123,13 +124,12 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [ice_wap_branch_1_spark_oracle.json](ice_wap_branch_1_spark_oracle.json) — Recorded Spark oracle (27 cells) read by `test_ice_wap_branch_1.py`; re-derived by `_record_ice_wap_branch_1_oracle.py`.
 - [ice_write_df_1_spark_oracle.json](ice_write_df_1_spark_oracle.json) — The U7 writer oracle: recorded scoreboard observations and each probe shape's measured error or state; read by the `test_ice_write_df_*.py` files and `test_io_bucket_cluster_1.py`.
 - [ice_write_options_1_spark_oracle.json](ice_write_options_1_spark_oracle.json) — Recorded Spark oracle (52 cells) read by `test_ice_write_options_1.py`; re-derived by the three `_record_ice_write_options_*_oracle.py` recorders.
-- [u8_write_sql_nested_spark_oracle.json](u8_write_sql_nested_spark_oracle.json) — Recorded Spark oracle read by `test_ice_write_sql_1.py`.
-- [u8_write_sql_spark_oracle.json](u8_write_sql_spark_oracle.json) — Recorded Spark oracle read by `test_ice_write_sql_1.py`.
+- [u8_write_sql_spark_oracle.json](u8_write_sql_spark_oracle.json), [u8_write_sql_nested_spark_oracle.json](u8_write_sql_nested_spark_oracle.json) — Spark oracles read by `test_ice_write_sql_1.py`.
 
 ## Path expressions
 
-The move put every file here one level below the old flat directory. These files had a
-path expression repointed in the same unit and no other line changed:
+The move put every file here one level down; these files had a path expression
+repointed and no other line changed:
 
 | file | change |
 |---|---|
@@ -179,8 +179,8 @@ no Spark behaviour changed.
 
 ## ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26)
 
-- `test_ice_resource_bound_1.py` (new) — the facade cells, on format v2 and v3. An ordered `writeTo(...).option(...).append()` refuses at a 32 MiB pool and commits at 128 MiB. A MoR MERGE at 100 % (the key lowered to 0.002 at a 2048 MiB pool) refuses, and the default commits. The changelog `LIMIT 10` collect and `count(id)` to_arrow refuse at 32 MiB, with the export hint appended, and answer at 2048 MiB. Invalid values (`-0.1`, `abc`, `inf`) refuse at build naming the key. A runtime `conf.set` of each key refuses naming the builder door. The 4x and 16x cells (ordered append at 4M and 16M rows, the MoR MERGE and the changelog read) run only with `REPARK_RESOURCE_BOUND_SCALE=1`; the workflow `resource-bound-scale.yml` runs them on manual dispatch.
-- The cost gate's probe is `task/wo/ice-resource-bound-1/probe_cost.py`; its table and the protocol are in `docs/perf/resource-bound-2026-10-26.md`. It runs the write set below the bound against the branch base and the head.
+- `test_ice_resource_bound_1.py` — the facade cells, on format v2 and v3. An ordered `writeTo(...).option(...).append()` refuses at a 32 MiB pool and commits at 128 MiB. A MoR MERGE at 100 % (the key lowered to 0.002 at a 2048 MiB pool) refuses, and the default commits. The changelog `LIMIT 10` collect and `count(id)` to_arrow refuse at 32 MiB, with the export hint appended, and answer at 2048 MiB. Invalid values (`-0.1`, `abc`, `inf`) refuse at build naming the key. A runtime `conf.set` of each key refuses naming the builder door. The 4x and 16x cells (ordered append at 4M and 16M rows, the MoR MERGE and the changelog read) run only with `REPARK_RESOURCE_BOUND_SCALE=1`; the workflow `resource-bound-scale.yml` runs them on manual dispatch.
+- The cost gate's probe is `task/wo/ice-resource-bound-1/probe_cost.py`; its table and the protocol, base against head, are in `docs/perf/resource-bound-2026-10-26.md`.
 
 ## Pointers
 

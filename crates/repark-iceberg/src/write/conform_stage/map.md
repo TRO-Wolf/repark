@@ -3,6 +3,12 @@
 The directory holds the unit pins of [conform_stage.rs](../conform_stage.rs), the one plan-time conform stage (WRITE-SPINE-1 step 2, 2026-10-25).
 
 - [tests.rs](tests.rs) — the stage's unit pins: every site stores a FLOAT/DOUBLE leaf through the store UDF in the plan (DOUBLE-DECIMAL-STORE-ROUND-1: Spark's 1.26 and 1.254999995231628400 for a bare leaf and a planner-shaped cast), the partial type converts only wall date and instant leaves, a text leaf never enters the seam, an already stored or top-level value has no partial type, a map value converts and its key keeps its field, table targets resolve listed names and refuse an unknown column, a nested zone pair without the seam refuses and records nothing, the stage record holds each site once until cleared, and the staging sink pairs on every branch.
+  **STORE-TIMESTAMP-UTC-1 (2026-11-30):** `stores_in_session_zone` holds only a `TIMESTAMP` bound
+  for a `DATE` or text leaf; every site stages that leaf as `CAST` (a `DATE` bound for text stays
+  with the batch cast), and without the Spark analyzer rule the `CAST` stores Arrow's value, as
+  main did; a scalar `arrow_cast(<timestamp>, 'Date32' | 'Utf8')`, the `MERGE … UPDATE` store,
+  becomes `CAST`, and a `DATE` source keeps its `arrow_cast`. Each test is the killer of one
+  mutant in [mutants.json](../../../../../task/wo/store-timestamp-utc-1/evidence/mutants.json).
 
 - **The cost gate (WRITE-SPINE-1 step 2, verification round 2, 2026-10-26):** no unit test measures cost. The head's cost against base on the ZONE-SEAM-1 perf set, including the planned-plan reuse of fix round 2, is recorded in [step-2-cost-2026-10-26.md](../../../../../task/wo/write-spine-1/evidence/step-2-cost-2026-10-26.md) under alternated base and head order with thirty-run medians over twelve or more rounds (WS2-36).
 

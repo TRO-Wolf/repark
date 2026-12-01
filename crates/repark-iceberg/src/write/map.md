@@ -36,6 +36,12 @@ the pre-cast source type is still in the plan. Error boundary: this tree
 re-exports `repark_common::{Error, Result}` for MERGE/append; the fold lives in
 repark-core's error map.
 
+A door that builds its own store (`INSERT OVERWRITE`, `BY NAME`, `MERGE`, `UPDATE`)
+stores a top-level `TIMESTAMP` into a `DATE` or `STRING` column as a `CAST` that
+[conform_stage.rs](conform_stage.rs) (`leaf_store`, `seam_one_arrow_cast`) places in
+the plan, so the analyzer's session-zone kernels convert it as on `INSERT INTO`, never
+Arrow's UTC cast (STORE-TIMESTAMP-UTC-1, 2026-11-30).
+
 ## I want to...
 
 | ...do this | go to |
