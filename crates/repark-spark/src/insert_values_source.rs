@@ -11,8 +11,8 @@ use datafusion::logical_expr::{DmlStatement, Expr, ExprSchemable, LogicalPlan, U
 use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::planner::{IdentNormalizer, object_name_to_table_reference};
 use datafusion::sql::sqlparser::ast::{
-    Expr as SqlExpr, Insert, ObjectName, Query, SetExpr, SetOperator, Statement, TableObject,
-    Value, Values, Visit, Visitor,
+    Expr as SqlExpr, Insert, ObjectName, Query, SetExpr, SetOperator::Union as SetUnion, Statement,
+    TableObject, Value, Values, Visit, Visitor,
 };
 use repark_core::column_resolution::plan_statement_with_column_repair;
 use repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_LITERAL_NAME as NTZ_LITERAL;
@@ -32,12 +32,9 @@ pub(crate) fn takes_seat(statement: &Statement, state: &SessionState) -> bool {
         && plain_append(insert)
         && (!unlike() || declined::<()>("G1", name).is_some())
         && (!finds(source, set_operation_values) || declined::<()>("G5", name).is_some())
-        && (!ntz_timestamp(state, source) || declined::<()>("G1-ntz", name).is_some())
-}
-
-fn ntz_timestamp(state: &SessionState, source: &Query) -> bool {
-    spark_timestamp_type_from_options(state.config_options()).is_ntz()
-        && finds(source, |body| values_where(body, holds_timestamp))
+        && !(spark_timestamp_type_from_options(state.config_options()).is_ntz()
+            && finds(source, |body| values_where(body, holds_timestamp))
+            && declined::<()>("G1-ntz", name).is_none())
 }
 
 fn plain_append(insert: &Insert) -> bool {
@@ -83,15 +80,13 @@ fn any_values(body: &SetExpr) -> bool {
 }
 
 fn set_operation_values(body: &SetExpr) -> bool {
-    let SetExpr::SetOperation {
-        left, op, right, ..
-    } = body
-    else {
+    let SetExpr::SetOperation { left, right, .. } = body else {
         return false;
     };
+    let union = matches!(body, SetExpr::SetOperation { op: SetUnion, .. });
     let holds =
         |side: &SetExpr| any_values(side) || side.visit(&mut BodyFinder(any_values)).is_break();
-    (*op != SetOperator::Union && (holds(left) || holds(right)))
+    (!union && (holds(left) || holds(right)))
         || set_operation_values(left)
         || set_operation_values(right)
 }
@@ -120,9 +115,12 @@ fn rows_unlike(values: &Values) -> bool {
 }
 
 fn holds_timestamp(values: &Values) -> bool {
-    let timestamp = |kind: String| kind.to_ascii_uppercase().contains("TIMESTAMP");
     let mut cells = values.rows.iter().flat_map(|row| &row.content);
-    cells.any(|cell| constant_kind(cell).is_some_and(timestamp))
+    cells.any(|cell| timed(constant_kind(cell)))
+}
+
+fn timed(kind: Option<String>) -> bool {
+    kind.is_some_and(|kind| kind.to_ascii_uppercase().contains("TIMESTAMP"))
 }
 
 fn constant_kind(cell: &SqlExpr) -> Option<String> {
@@ -130,6 +128,7 @@ fn constant_kind(cell: &SqlExpr) -> Option<String> {
         SqlExpr::Value(value) if value.value == Value::Null => Some(String::new()),
         SqlExpr::Value(value) => Some(format!("{:?}", std::mem::discriminant(&value.value))),
         SqlExpr::TypedString(typed) => Some(typed.data_type.to_string()),
+        SqlExpr::Cast { expr, .. } if timed(constant_kind(expr)) => None,
         SqlExpr::Cast {
             expr, data_type, ..
         } => constant_kind(expr).map(|_| data_type.to_string()),

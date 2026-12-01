@@ -238,6 +238,26 @@ async fn g1_ntz_keeps_the_planner_for_a_timestamp_constant() {
 }
 
 #[tokio::test]
+async fn g1_keeps_the_planner_for_a_cast_of_a_timestamp() {
+    for cell in [
+        "CAST(TIMESTAMP '2024-06-15 12:34:56' AS STRING)",
+        "CAST(TIMESTAMP_NTZ '2024-06-15 12:34:56' AS VARCHAR(30))",
+    ] {
+        assert!(
+            !seats(&format!("INSERT INTO t VALUES (9, {cell})")),
+            "{cell}"
+        );
+    }
+    assert!(seats(
+        "INSERT INTO t VALUES (9, CAST(DATE '2024-06-15' AS STRING))"
+    ));
+    let cast =
+        "INSERT INTO {t} VALUES (9, NULL), (10, CAST(TIMESTAMP '2024-06-15 12:34:56' AS STRING))";
+    let rows = store("STRING", &[cast]).await.unwrap();
+    assert_eq!(rows, ["9:NULL", "10:2024-06-15 12:34:56"]);
+}
+
+#[tokio::test]
 async fn g4_keeps_the_planner_for_union_arms_of_two_types() {
     let rows = store(
         "FLOAT",
