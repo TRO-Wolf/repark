@@ -29,4 +29,6 @@ The pre-epoch day transform on write, and RePark's read of a pre-epoch day parti
 
 **Label path:** owner to decide (depends on the workload's reach).
 
+**Rated 2026-12-01 by the owner (item A7):** S1, label-blocking. "It is fixed in the fork lane with ICE-DECIMAL-WRITE-PRECISION-1, one pin bump for both. The day partition floors before 1970, and the reader still finds rows in files already written with the old value. The verifier's grid covers day, hour, month and year, both sides of midnight, with and without fractional seconds. If the unit stalls, it becomes a named input condition in the label and stops blocking."
+
 Up: [map.md](map.md).

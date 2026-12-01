@@ -139,6 +139,13 @@ session zone (10 process and session pairs), `9999-12-31 23:59:59.999999+00:00` 
 Asia/Tokyo, Asia/Kolkata or Europe/Moscow session, and `9999-12-31 12:00-05:00` under a UTC process with an
 Asia/Tokyo session (the aware ones in LTZ and NTZ sessions).
 
+Outside the family, an aware `9999-12-31 23:59:59.999999+00:00` collected under an Asia/Kolkata, Europe/Moscow or
+Asia/Tokyo process, with the session zone equal to the process zone, answers three ways. Spark raises `ValueError:
+year 10000 is out of range`, main returns `datetime(9999, 12, 31, 23, 59, 59, 999999)`, and RePark raises
+`OverflowError: date value out of range`. Main was already unlike Spark, so it is not an off cell. Measured
+2026-12-01 by the re-check, through `select(F.lit(v))`, `withColumn`, and the `array`, `coalesce`, `when`, join,
+`union`, `groupBy`, `max` and `struct` forms.
+
 Outside the family no cell moved off: in the re-measured corpora no cell that crosses neither `createDataFrame` nor
 `collect` (a literal, a comparison with a session-written column, `isin`, `between`, `when`, `coalesce`, a filter or
 a write) answers unlike Spark where main answered like it. Four such cells change while staying unlike Spark, as on
@@ -184,6 +191,12 @@ Card lines (F-4): these values are unlike Spark on main and on the head alike, b
   on; under the cut they answer as main again;
 - aware values whose instant precedes `1900-01-01T00:00:00Z`, such as `1900-01-01 00:30+14:00`, under Asia/Kolkata
   and Europe/Moscow processes.
+- a naive value before `1900-01-01T00:00:00Z` in a zone already on standard time by then (America/New_York from
+  1883, Asia/Tokyo from 1888, Europe/Berlin from 1893): Spark reads it exactly, and main and the head read the UTC
+  wall. Spark's literal less the exact instant is 0 s for New York 1890-06-01, 1899-06-01 and 1899-12-31, Tokyo 1890
+  and 1899, and Berlin 1899; the head's is −18,000 s, +32,400 s and +3,600 s. At the boundary, the New York and
+  Tokyo walls 1 µs before the instant give Spark `True`, `1` and a stored row, and main and the head `False`, `0`
+  and no row (measured 2026-12-01 by the re-check).
 
 An aware value before 1677 keeps main's session-zone reading.
 
