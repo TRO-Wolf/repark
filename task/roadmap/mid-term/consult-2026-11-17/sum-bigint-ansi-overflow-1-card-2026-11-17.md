@@ -38,7 +38,7 @@ Owner's order of 2026-12-01, item 3; the verifier's attack grid was written befo
   `Decimal128(38, 0)` partial) and raises `ARITHMETIC_OVERFLOW` (`long overflow`, SQLSTATE `22003`, Spark's text)
   when a value it produces is past the long range: the ungrouped or grouped total, and each window output row
   (each running or sliding frame). ANSI off and `try_sum` keep DataFusion's and datafusion-spark's accumulators;
-  `DECIMAL`, `DOUBLE` and the narrow integers (which coerce to `BIGINT`) answer as before. The seat:
+  `DECIMAL` and `DOUBLE` answer as before. With ANSI on, the narrow signed integers (`INT`, `SMALLINT`, `TINYINT`) coerce to `BIGINT` and take the checked path: they raise only when the `BIGINT` total passes the long range, as Spark does. The seat:
   `crates/repark-functions/src/aggregate/spark_sum.rs::SparkSum::long`, the accumulators in `sum_long.rs`; design
   note in [aggregate/map.md](../../../../crates/repark-functions/src/aggregate/map.md#sum-bigint-ansi-overflow-1-the-bigint-sum-with-ansi-on). 279 added product lines
   (band 300).
@@ -61,7 +61,7 @@ Owner's order of 2026-12-01, item 3; the verifier's attack grid was written befo
   the same; 0 moved on, 0 moved off; 4 changed while still unlike, all this defect's own cells
   (`aggregates.sum.overflow64.1`, `.store.1`, `.text.1`, `card.SUM-BIGINT-ANSI-OVERFLOW-1.on`), from
   ACCEPTED-WHERE-SPARK-REFUSED to BOTH-REFUSED with the error class and SQLSTATE matching. No flaky cell.
-- **Cost** (the grid's four shapes, one exclusive hold, six alternating runs per side, median of five timings each, release-fast packages). ANSI on, head over main: C1 ungrouped 10M 1.013, C2 1,000 groups 1.032, C3 running window 1M 0.864, C4 Iceberg read 10M 1.035; ANSI off 1.021, 1.027, 1.022, 1.006. Worst 1.035 against the 1.15 bar. The plans are main's: only the accumulator inside `sum` changes.
+- **Cost** (the grid's four shapes, one exclusive hold, six alternating runs per side, median of five timings each, release-fast packages). ANSI on, head over main: C1 ungrouped 10M 1.013, C2 1,000 groups 1.032, C3 running window 1M 0.864, C4 Iceberg read 10M 1.035; ANSI off 1.021, 1.027, 1.022, 1.006. Worst 1.035 against the 1.15 bar. The plans are main's: only the accumulator inside `sum` changes. The verifier (2026-12-01) re-measured with two more shapes, an ungrouped sum over 100 million rows and a grouped sum with 1,000,000 groups: worst 1.056 (the 1,000,000 groups with ANSI off), `EXPLAIN` identical. **Memory:** each group's state is 16 bytes (decision I's exact partial), so a partition needs more memory before it spills. Under a 64 MB pool over 16 partitions, a grouped sum of 500,000 groups refused with "Resources exhausted" in 3 of 4 runs where main and Spark answer; at 72 MB, with 4 partitions, or under the default pool (relative to RAM, up to 8 GiB) it spills and answers. A loud refusal, never a changed value: a card line for the owner to rate.
 - **Pins.** `python/repark/tests/types/test_sum_bigint_ansi_overflow_1.py`: 108 cases, 29 red on main `2e9623e3`;
   Rust: `crates/repark-functions/src/aggregate/sum_long/tests.rs` (8 tests). The edited Rust pin,
   `sum_tests.rs::non_decimal_sums_keep_datafusions_answers_and_the_linear_rewrite`, asserted main's wrapped

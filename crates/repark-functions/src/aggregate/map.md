@@ -78,7 +78,7 @@ that now also places each `sum`. Only the carry arithmetic is shared with `avg`
   total past the range raises in every partitioning, and so does the head. On a transient the head answers the
   exact total, which is main's answer: those cells stay as main has them and are card lines, not code.
 - **The seat.** `spark_sum.rs::SparkSum` takes these accumulators when its mode is `Ansi` and the result type
-  is `Int64` (every integral input coerces to `Int64`). With ANSI off (`Legacy`, placed by
+  is `Int64` (every signed integral input coerces to `Int64`). With ANSI off (`Legacy`, placed by
   `spark_avg_ansi_mode`) and in `try_sum`, DataFusion's and datafusion-spark's accumulators answer unchanged;
   `DECIMAL` and `DOUBLE` are untouched.
 - **The state.** One `Decimal128(38, 0)` column (`EXACT`) holds each partial exactly: n rows stay under n·2^63,
