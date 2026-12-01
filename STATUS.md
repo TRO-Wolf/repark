@@ -13,7 +13,7 @@ As of 2026-12-01. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 | Number | Today |
 |---|---|
-| Open label blockers | 36 (30 cards and 6 gates), before the re-rating the owner has not yet ruled |
+| Open label blockers | 16 (10 cards and 6 gates), re-rating ruled 2026-12-01 |
 | Gates met | 4 of 10 (G1, G2, G3, G7) |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `2e9623e30`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 |

@@ -33,4 +33,6 @@ Reproduction, with `<scratchpad>` the Fable sweep scratch folder (not committed)
 
 The analyzer lowers `CAST(ts AS DECIMAL)` through `__repark_epoch_seconds_real__` (`crates/repark-functions/src/analyzer.rs:193`, as TRY-CAST-TIMESTAMP-NUMERIC-1 records). The number-to-TIMESTAMP direction has no such lowering in the measured path. Step 0 measures which function the cast reaches.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

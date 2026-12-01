@@ -12,4 +12,6 @@
 
 **Main:** WRONG, unchanged on every build (the bar's table, column "result on every build (pre, part1, head)"; `pre` is main before part 1).
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).
