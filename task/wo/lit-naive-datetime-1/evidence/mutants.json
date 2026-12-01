@@ -1,0 +1,53 @@
+{
+ "unit": "LIT-NAIVE-DATETIME-1",
+ "product_commit": "0022f5e85",
+ "mutants": [
+  {
+   "id": "M1",
+   "change": "functions_lit.py::_spark_micros reads a naive value with calendar.timegm(value.timetuple()) in place of time.mktime(value.timetuple()): main's UTC reading of a naive F.lit",
+   "door": "Python",
+   "command": "run-facade <mutant package> python/repark/tests/timestamps/test_lit_naive_datetime_1.py (the box's own process zone; the pins set Asia/Tokyo and America/New_York themselves)",
+   "killed": true,
+   "result": "24 cases, 16 failed",
+   "red": [
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[between]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[coalesce]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[eq]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[filter_eq]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[ge]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[isin]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[lit]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[lt]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[ne]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[when]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[write_append]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[write_insert]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_naive_lit_reads_the_process_zone_not_utc",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_session_zone_doors_keep_main[collect_roundtrip]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_session_zone_doors_equal_spark_when_the_zones_match[collect_roundtrip]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_the_named_exception_is_the_cross_door_pair"
+   ],
+   "delta_1": {
+    "package": "pkg-head-0022f5e8 with functions_lit.py mutated",
+    "result": "26 cases, 16 failed",
+    "red_unchanged": true
+   }
+  },
+  {
+   "id": "M2",
+   "change": "functions_lit.py::_lit_datetime cuts on the wall's year (value.year < 1900) in place of the instant (micros < _SPARK_REBASE_MICROS): the build's cut restored",
+   "door": "Python",
+   "command": "run-facade <mutant package> python/repark/tests/timestamps/test_lit_naive_datetime_1.py",
+   "killed": true,
+   "result": "26 cases, 6 failed",
+   "red": [
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[between]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[eq]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[filter_append]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[filter_eq]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_form_equals_spark[isin]",
+    "python/repark/tests/timestamps/test_lit_naive_datetime_1.py::test_a_naive_wall_before_the_1900_instant_compares_like_spark"
+   ]
+  }
+ ]
+}

@@ -870,6 +870,13 @@ impl PyColumnParts {
     }
 
     #[staticmethod]
+    fn lit_timestamp_micros(micros: i64, text: &str) -> PyResult<(PyColumn, String)> {
+        fenced!("ColumnParts.lit_timestamp_micros", {
+            Ok(construct::lit_timestamp_micros(micros, text))
+        })
+    }
+
+    #[staticmethod]
     fn lit_date(text: &str) -> PyResult<(PyColumn, String)> {
         fenced!("ColumnParts.lit_date", { Ok(construct::lit_date(text)) })
     }

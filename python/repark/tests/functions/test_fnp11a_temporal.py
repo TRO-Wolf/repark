@@ -10,6 +10,7 @@ import datetime
 import inspect
 import json
 import re
+import time
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -435,25 +436,30 @@ def test_ntz_pair_ignores_session_zone() -> None:
         assert diffed.column("v").to_pylist() == [1]
 
 
-LIT_ZONE_ROWS: tuple[tuple[bool, str, int, int], ...] = (
-    (True, "UTC", 1652, 1657),
-    (False, "UTC", 1652, 1657),
-    (True, "America/New_York", 1657, 1662),
-    (False, "America/New_York", 1657, 1662),
+LIT_ZONE_ROWS: tuple[tuple[bool, str, int], ...] = (
+    (True, "UTC", 1657),
+    (False, "UTC", 1657),
+    (True, "America/New_York", 1657),
+    (False, "America/New_York", 1657),
 )
 
 
-@pytest.mark.parametrize("ansi,tz,spark_value,repark_value", LIT_ZONE_ROWS)
-def test_timestampdiff_python_lit_keeps_repark_lit_zone(
-    ansi: bool, tz: str, spark_value: int, repark_value: int
+@pytest.mark.parametrize("ansi,tz,spark_value", LIT_ZONE_ROWS)
+def test_timestampdiff_python_lit_reads_the_process_zone(
+    ansi: bool, tz: str, spark_value: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """pins: fnp-11a/C-002."""
-    session = _session(ansi, tz)
-    frame = session.table(FRAME_VIEW)
-    column = F.timestamp_diff("HOUR", F.lit(datetime.datetime(2024, 1, 1)), F.col("ts"))
-    table = frame.select(column.alias("v")).toArrow()
-    assert table.column("v").to_pylist() == [repark_value, None]
-    assert repark_value != spark_value
+    monkeypatch.setenv("TZ", tz)
+    time.tzset()
+    try:
+        session = _session(ansi, tz)
+        frame = session.table(FRAME_VIEW)
+        column = F.timestamp_diff("HOUR", F.lit(datetime.datetime(2024, 1, 1)), F.col("ts"))
+        table = frame.select(column.alias("v")).toArrow()
+    finally:
+        monkeypatch.undo()
+        time.tzset()
+    assert table.column("v").to_pylist() == [spark_value, None]
 
 
 def test_folded_literals_stay_nullable() -> None:
