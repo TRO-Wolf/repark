@@ -1,7 +1,6 @@
 use datafusion::arrow::array::AsArray;
 use datafusion::arrow::compute::cast;
 
-use super::super::*;
 use super::common::*;
 
 fn seats(sql: &str) -> bool {
