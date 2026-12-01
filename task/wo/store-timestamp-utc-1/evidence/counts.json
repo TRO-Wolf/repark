@@ -17,7 +17,7 @@
   "fence": 40
  },
  "grid": {
-  "sessions": "New York, Tokyo, UTC x ANSI on, off x built TIMESTAMP_LTZ, TIMESTAMP_NTZ (12); process zone America/New_York",
+  "sessions": "New York, Tokyo, UTC x ANSI on, off x built TIMESTAMP_LTZ, TIMESTAMP_NTZ (12)",
   "readback": "every main and head table read back on Spark 4.1.2 in a UTC session",
   "cells": 56532,
   "step0_cells": 51072,
