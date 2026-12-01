@@ -21,6 +21,9 @@ KEPT_FIXTURE = HERE / "lit_naive_datetime_1_kept.json"
 RECORDER = "python/repark/tests/timestamps/_record_lit_naive_datetime_1.py"
 PROCESS_ZONES: tuple[str, ...] = ("Asia/Tokyo", "America/New_York")
 KEPT_FORMS: tuple[str, ...] = ("cdf_explicit", "collect", "collect_roundtrip")
+REBASE_ZONE = "Asia/Kolkata"
+REBASE_VALUE = dt.datetime(1900, 1, 1)
+REBASE_FORMS: tuple[str, ...] = ("eq", "isin", "between", "filter_eq", "filter_append")
 UTC = dt.UTC
 VALUES: dict[str, dt.datetime] = {
     "naive_whole": dt.datetime(2024, 6, 15, 12, 0, 0),
@@ -153,6 +156,41 @@ def measure_process(
     return found
 
 
+def _append_read(session: Any, functions: Any, frame: Any, table: str) -> list[list[Any]]:
+    f = functions
+    frame.select(f.lit(0).cast("int").alias("id"), f.col("p").alias("ts")).writeTo(table).append()
+    rows = session.sql(f"SELECT id, unix_micros(ts) FROM {table} ORDER BY id").collect()
+    return [[int(row[0]), row[1]] for row in rows]
+
+
+def _rebase_cells(session: Any, functions: Any, table: str) -> dict[str, Any]:
+    f = functions
+    value = REBASE_VALUE
+    frame = session.range(1).select(f.timestamp_micros(f.lit(spark_micros(value))).alias("p"))
+    p = f.col("p")
+    kept = frame.filter(p == f.lit(value))
+    cells: dict[str, Callable[[], Any]] = {
+        "eq": lambda: _one(frame.select(p == value)),
+        "isin": lambda: _one(frame.select(p.isin(value))),
+        "between": lambda: _one(frame.select(p.between(value, value))),
+        "filter_eq": kept.count,
+        "filter_append": lambda: _append_read(session, f, kept, table),
+    }
+    return {form: _guard(fn) for form, fn in cells.items()}
+
+
+def measure_rebase(open_session: Callable[[str], Any], functions: Any, proc: str) -> dict[str, Any]:
+    found: dict[str, Any] = {}
+    for sess in ("UTC", proc):
+        session = open_session(sess)
+        session.sql("CREATE NAMESPACE IF NOT EXISTS lnd.w").collect()
+        table = f"lnd.w.rebase_{_ztag(proc)}_{_ztag(sess)}"
+        session.sql(f"CREATE TABLE {table} (id INT, ts TIMESTAMP_LTZ) USING iceberg").collect()
+        for form, answer in _rebase_cells(session, functions, table).items():
+            found[f"{proc}|{sess}|naive_19000101|{form}"] = answer
+    return found
+
+
 def is_kept(key: str) -> bool:
     return key.rsplit("|", 1)[1] in KEPT_FORMS
 
@@ -223,7 +261,10 @@ def _child(engine: str, proc: str, out: Path) -> None:
             from repark.spark import functions, types
 
             opener = repark_open(warehouse)
-        found = measure_process(opener, functions, types, proc)
+        if proc == REBASE_ZONE:
+            found = measure_rebase(opener, functions, proc)
+        else:
+            found = measure_process(opener, functions, types, proc)
         version = opener("UTC").version if engine == "spark" else ""
     out.write_text(json.dumps({"version": version, "cells": found}, default=str), encoding="utf-8")
 
@@ -232,7 +273,7 @@ def _record(engine: str) -> dict[str, Any]:
     cells: dict[str, Any] = {}
     version = ""
     with tempfile.TemporaryDirectory(prefix="lnd-parts-") as tmp:
-        for proc in PROCESS_ZONES:
+        for proc in (*PROCESS_ZONES, REBASE_ZONE):
             part = Path(tmp) / f"{_ztag(proc)}.json"
             env = dict(os.environ, TZ=proc)
             subprocess.run(
@@ -262,6 +303,7 @@ def main() -> int:
             "spark": recorded["version"],
             "recorder": RECORDER,
             "process_zones": list(PROCESS_ZONES),
+            "rebase_zone": REBASE_ZONE,
             "cells": dict(sorted(recorded["cells"].items())),
         }
         target = FIXTURE

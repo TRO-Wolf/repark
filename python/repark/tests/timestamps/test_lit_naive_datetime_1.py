@@ -11,9 +11,12 @@ from _record_lit_naive_datetime_1 import (
     KEPT_FIXTURE,
     KEPT_FORMS,
     PROCESS_ZONES,
+    REBASE_FORMS,
+    REBASE_ZONE,
     VALUES,
     is_kept,
     measure_process,
+    measure_rebase,
     process_zone,
     repark_open,
 )
@@ -42,6 +45,8 @@ def measured(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
             with process_zone(proc):
                 opener = repark_open(warehouse)
                 found.update(measure_process(opener, spark_functions, spark_types, proc))
+        with process_zone(REBASE_ZONE):
+            found.update(measure_rebase(repark_open(warehouse), spark_functions, REBASE_ZONE))
     finally:
         active = ReparkSession.getActiveSession()
         if active is not None:
@@ -61,6 +66,7 @@ def _diff(measured: dict[str, Any], expected: dict[str, Any], keys: list[str]) -
 def test_the_oracle_covers_every_form_and_zone() -> None:
     assert _ORACLE["spark"] == "4.1.2"
     assert tuple(_ORACLE["process_zones"]) == PROCESS_ZONES
+    assert _ORACLE["rebase_zone"] == REBASE_ZONE
     assert set(_KEPT) == {key for key in _SPARK if is_kept(key)}
     assert {key.rsplit("|", 1)[1] for key in _KEPT} == set(KEPT_FORMS)
 
@@ -93,6 +99,15 @@ def test_far_year_aware_keeps_its_offset(measured: dict[str, Any]) -> None:
             assert measured[f"{proc}|{sess}|aware_utc_2300|lit"][0] == 10413792000000000
             assert measured[f"{proc}|{sess}|aware_m5_2300|lit"][0] == 10413810000250000
             assert measured[f"{proc}|{sess}|aware_utc_9999|lit"][0] == 253402257600000000
+
+
+def test_a_naive_wall_before_the_1900_instant_compares_like_spark(measured: dict[str, Any]) -> None:
+    keys = sorted(key for key in _SPARK if key.startswith(f"{REBASE_ZONE}|"))
+    assert len(keys) == 2 * len(REBASE_FORMS)
+    assert _diff(measured, _SPARK, keys) == []
+    for sess in ("UTC", REBASE_ZONE):
+        cell = f"{REBASE_ZONE}|{sess}|naive_19000101"
+        assert [measured[f"{cell}|{form}"] for form in REBASE_FORMS] == [False, False, False, 0, []]
 
 
 @pytest.mark.parametrize("form", KEPT_FORMS)
