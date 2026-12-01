@@ -61,10 +61,12 @@ Owner's order of 2026-12-01, item 3; the verifier's attack grid was written befo
   the same; 0 moved on, 0 moved off; 4 changed while still unlike, all this defect's own cells
   (`aggregates.sum.overflow64.1`, `.store.1`, `.text.1`, `card.SUM-BIGINT-ANSI-OVERFLOW-1.on`), from
   ACCEPTED-WHERE-SPARK-REFUSED to BOTH-REFUSED with the error class and SQLSTATE matching. No flaky cell.
+- **Cost** (the grid's four shapes, one exclusive hold, six alternating runs per side, median of five timings each, release-fast packages). ANSI on, head over main: C1 ungrouped 10M 1.013, C2 1,000 groups 1.032, C3 running window 1M 0.864, C4 Iceberg read 10M 1.035; ANSI off 1.021, 1.027, 1.022, 1.006. Worst 1.035 against the 1.15 bar. The plans are main's: only the accumulator inside `sum` changes.
 - **Pins.** `python/repark/tests/types/test_sum_bigint_ansi_overflow_1.py`: 108 cases, 29 red on main `2e9623e3`;
   Rust: `crates/repark-functions/src/aggregate/sum_long/tests.rs` (8 tests). The edited Rust pin,
   `sum_tests.rs::non_decimal_sums_keep_datafusions_answers_and_the_linear_rewrite`, asserted main's wrapped
   `-9223372036854775808` with ANSI on; Spark 4.1.2 raises `ARITHMETIC_OVERFLOW` on that cell, and so does the head.
-  Three mutants (the ANSI arm off, the window arm off, a strict long bound) each turn a pin red.
+  Three mutants (the ANSI arm off, the window arm off, a strict long bound) each turn a pin red. The
+  facade on the head: 49,909 cases, the 4 allow-listed failures only.
 
 Up: [map.md](map.md).

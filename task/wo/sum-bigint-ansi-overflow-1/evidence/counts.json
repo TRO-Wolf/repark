@@ -141,5 +141,31 @@
    "main": 0,
    "head": 0
   }
+ },
+ "cost": {
+  "bar": 1.15,
+  "runs_per_side": 6,
+  "timings_per_run": 5,
+  "statistic": "median of per-run medians",
+  "on": {
+   "C1-ungrouped-10m": 1.013,
+   "C2-grouped-1000-10m": 1.032,
+   "C3-running-window-1m": 0.864,
+   "C4-iceberg-read-10m": 1.035
+  },
+  "off": {
+   "C1-ungrouped-10m": 1.021,
+   "C2-grouped-1000-10m": 1.027,
+   "C3-running-window-1m": 1.022,
+   "C4-iceberg-read-10m": 1.006
+  },
+  "worst": 1.035
+ },
+ "facade": {
+  "cases": 49909,
+  "skipped": 998,
+  "failed": 4,
+  "allow_listed": 4,
+  "verdict": "PASS"
  }
 }
