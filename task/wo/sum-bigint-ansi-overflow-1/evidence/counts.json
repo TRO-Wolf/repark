@@ -1,0 +1,171 @@
+{
+ "unit": "SUM-BIGINT-ANSI-OVERFLOW-1",
+ "spark": "4.1.2",
+ "iceberg": "1.11.0",
+ "main": "9fee03371",
+ "main_package": "2e9623e3 (same product tree as main)",
+ "seat_commit": "148d963ac",
+ "seat": [
+  "crates/repark-functions/src/aggregate/spark_sum.rs::SparkSum::long",
+  "crates/repark-functions/src/aggregate/sum_long.rs::LongSum",
+  "crates/repark-functions/src/aggregate/sum_long.rs::LongSumGroups",
+  "crates/repark-functions/src/aggregate/sum_long.rs::LongSumDistinct",
+  "crates/repark-functions/src/aggregate/sum_long.rs::fitted"
+ ],
+ "product_lines": {
+  "added": 279,
+  "removed": 1,
+  "band": 300
+ },
+ "grid": {
+  "cells": 818,
+  "per_mode": 409,
+  "zones": [
+   "UTC",
+   "America/New_York"
+  ],
+  "main": {
+   "on": {
+    "EQUAL": 187,
+    "SILENT": 198,
+    "REFUSED-WHERE-SPARK-ANSWERS": 10,
+    "BOTH-REFUSED": 14
+   },
+   "off": {
+    "EQUAL": 391,
+    "REFUSED-WHERE-SPARK-ANSWERS": 18
+   }
+  },
+  "head": {
+   "on": {
+    "EQUAL": 187,
+    "SILENT": 61,
+    "REFUSED-WHERE-SPARK-ANSWERS": 10,
+    "BOTH-REFUSED": 151
+   },
+   "off": {
+    "EQUAL": 391,
+    "REFUSED-WHERE-SPARK-ANSWERS": 18
+   }
+  },
+  "moved_onto_spark": {
+   "determinism/on/SILENT": 1,
+   "distinct/on/SILENT": 2,
+   "doors/on/SILENT": 48,
+   "exprs/on/SILENT": 8,
+   "filter/on/SILENT": 2,
+   "grouped/on/SILENT": 10,
+   "iceberg/on/SILENT": 16,
+   "window/on/SILENT": 50
+  },
+  "moved_onto_spark_total": 137,
+  "moved_off_spark": 0,
+  "unlike_both": 0,
+  "both_refused_other_condition": {
+   "note": "the 8 out-of-scope F.expr('sum(v)') and F.sum_distinct cells, as on main",
+   "on": 8
+  },
+  "kept_transient_silent_on": {
+   "determinism": {
+    "repartition1": 3,
+    "repartition3": 2,
+    "repartition4": 3,
+    "repartition8": 3,
+    "union-partitions": 3,
+    "union-partitions-grouped": 1
+   },
+   "doors": {
+    "F.sum": 4,
+    "agg-dict": 2,
+    "cte": 2,
+    "groupBy().agg": 4,
+    "groupBy().sum": 2,
+    "selectExpr": 4,
+    "sql": 4,
+    "subquery": 2
+   },
+   "filter": {
+    "filter": 2
+   },
+   "grouped": {
+    "grp-df": 2,
+    "grp-df-sum": 2,
+    "grp-sql": 2,
+    "having": 2,
+    "orderby": 2
+   },
+   "iceberg": {
+    "ctas": 2,
+    "insert-select": 2,
+    "read-sum": 2
+   },
+   "window": {
+    "win-unbounded": 2,
+    "win-unbounded-part": 2
+   }
+  },
+  "kept_transient_silent_on_total": 61,
+  "iceberg_stores_spark_does_not": {
+   "main": 14,
+   "head_now_store_nothing": 10,
+   "head_kept_transient_as_main": 4,
+   "note": "7 per zone; the 10 overflow writes (CTAS last/neg, INSERT last, grouped INSERT grp_one, writeTo append last) now refuse and leave no table or an empty one as Spark does; the 4 transient mid writes (CTAS, INSERT) store main's exact MAX-1 where Spark raises"
+  }
+ },
+ "pins": {
+  "file": "python/repark/tests/types/test_sum_bigint_ansi_overflow_1.py",
+  "cases": 108,
+  "red_on_main": 29,
+  "green_on_head": 108
+ },
+ "rust_tests": {
+  "module": "crates/repark-functions/src/aggregate/sum_long/tests.rs",
+  "tests": 8
+ },
+ "edited_pin": {
+  "test": "crates/repark-functions/src/aggregate/sum_tests.rs::non_decimal_sums_keep_datafusions_answers_and_the_linear_rewrite",
+  "cell": "SELECT sum(b) FROM (VALUES (CAST(9223372036854775807 AS BIGINT)), (CAST(1 AS BIGINT))) t(b)",
+  "spark_ansi_on": "ARITHMETIC_OVERFLOW 22003",
+  "main_ansi_on": "-9223372036854775808",
+  "head_ansi_on": "ARITHMETIC_OVERFLOW 22003",
+  "ansi_off_all_three": "-9223372036854775808"
+ },
+ "scoreboard": {
+  "main": "9,238 EQUAL of 16,645",
+  "head": "9,238 EQUAL of 16,645",
+  "moved_on": 0,
+  "moved_off": 0,
+  "changed_still_unlike": 4,
+  "changed_note": "the defect's own cells (aggregates.sum.overflow64 .1, .store.1, .text.1 and card.SUM-BIGINT-ANSI-OVERFLOW-1.on): ACCEPTED-WHERE-SPARK-REFUSED to BOTH-REFUSED, error class and SQLSTATE matching",
+  "flaky": {
+   "main": 0,
+   "head": 0
+  }
+ },
+ "cost": {
+  "bar": 1.15,
+  "runs_per_side": 6,
+  "timings_per_run": 5,
+  "statistic": "median of per-run medians",
+  "on": {
+   "C1-ungrouped-10m": 1.013,
+   "C2-grouped-1000-10m": 1.032,
+   "C3-running-window-1m": 0.864,
+   "C4-iceberg-read-10m": 1.035
+  },
+  "off": {
+   "C1-ungrouped-10m": 1.021,
+   "C2-grouped-1000-10m": 1.027,
+   "C3-running-window-1m": 1.022,
+   "C4-iceberg-read-10m": 1.006
+  },
+  "worst": 1.035
+ },
+ "facade": {
+  "cases": 49909,
+  "skipped": 998,
+  "failed": 4,
+  "allow_listed": 4,
+  "verdict": "PASS"
+ }
+}

@@ -58,6 +58,16 @@ under `task/wo/signed-zero-normalize-1/`.
   function call or placeholder is left alone. Idempotence: a key that is already a call, or a
   column whose defining expression below (through `Projection`, `Aggregate` group keys,
   `SubqueryAlias`, `Window`, `Filter`, `Sort`, `Limit`, `Repartition`, `Join`) is one, is skipped.
+  **SIGNED-ZERO-UPDATE-IN-LIST-1 (2026-12-01):** `rewrite_dml` is the one exception to "never
+  `TableScan.filters`". On a `Dml` `DELETE` or `UPDATE` it runs the same comparison rewrite over
+  the filters of every scan of the target (scope: the provider's full schema, qualified by the
+  scan's name). DataFusion's `extract_dml_filters` hands the provider the `Filter` conjuncts AND
+  every target scan filter; with an `Inexact` provider (the Iceberg fork's), `push_down_filter`
+  copied the raw `v IN (w)` (simplified to `w = v`) into the scan before this seat wrapped the
+  `Filter`, so the delete and update predicate also held the bit comparison and missed a `-0.0`
+  row against `0.0` and a NaN against `-NaN`. `SELECT`, `MERGE` and the plain identity
+  `UPDATE … WHERE v = w` never pass scan filters as a predicate. Evidence:
+  [task/wo/signed-zero-update-in-list-1/](../../../../../../task/wo/signed-zero-update-in-list-1/evidence/counts.json).
 - [key_tests.rs](key_tests.rs) — P5r over a MemTable (±0, both NaN signs, NULL, 1.5, on `DOUBLE`
   and `FLOAT`): every node kind against the Spark truth, integer-derived keys, `DISTINCT ON`,
   a recursive `UNION`; the `keys`-off session (bit-pattern keys) and a `SET` that cannot reach the
@@ -78,7 +88,7 @@ under `task/wo/signed-zero-normalize-1/`.
   fixpoint of both seats; seat 1b on a folded zero; seat 1b's output costs no further pass; one
   pin per grouping-set kind against the Spark truth, and their names; a volatile operand
   (`random()`) under `=`, `<>`, `<=>`, `IN`, `BETWEEN` and simple `CASE` stays unrewritten while
-  `random() < 0.0` rewrites, so the operand is never repeated. **SIGNED-ZERO-CONST-COMPARE-1 (2026-11-14):** four more pins: `two_folded_constant_zeros_compare_as_one_value_on_both_float_types` (21 shapes: the operators, `IN`, `BETWEEN`, both `CASE` forms, a scalar subquery, `nested`/`dec`, FLOAT, and two must-not-move cells), `a_folded_constant_comparison_keeps_its_output_name`, `a_folded_nan_operand_is_not_rewritten` (the first three failed on main) and `an_aliased_constant_operand_folds_like_a_bare_one`; `seat_1b_hands_the_next_pass_a_simplified_plan` now counts four seat runs, two per pass.
+  `random() < 0.0` rewrites, so the operand is never repeated. **SIGNED-ZERO-UPDATE-IN-LIST-1 (2026-12-01):** `InexactTable` (a `MemTable` whose pushdown is `Inexact`, as the Iceberg fork's) pins `DELETE` and `UPDATE` with `x IN (y)`, `x IN (y, 5.0)`, `x IN (5.0, y)` and `NOT (x NOT IN (y))`, both orders, on `DOUBLE` and `FLOAT` (16 forms, rows ±0 pairs, NaN/-NaN, NULLs), and the seat's plan: each target scan filter carries both wrappers and a second rewrite is the identity. **SIGNED-ZERO-CONST-COMPARE-1 (2026-11-14):** four more pins: `two_folded_constant_zeros_compare_as_one_value_on_both_float_types` (21 shapes: the operators, `IN`, `BETWEEN`, both `CASE` forms, a scalar subquery, `nested`/`dec`, FLOAT, and two must-not-move cells), `a_folded_constant_comparison_keeps_its_output_name`, `a_folded_nan_operand_is_not_rewritten` (the first three failed on main) and `an_aliased_constant_operand_folds_like_a_bare_one`; `seat_1b_hands_the_next_pass_a_simplified_plan` now counts four seat runs, two per pass.
 
 ## Part B part 1 outside this directory (their maps are at their size baselines)
 
