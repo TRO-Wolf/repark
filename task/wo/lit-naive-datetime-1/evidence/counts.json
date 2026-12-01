@@ -259,5 +259,492 @@
   "note": "createDataFrame reads ts in the session zone (COLLECT-SESSION-WALL-1), Spark in the process zone; over a SQL session-wall ts the literal equals Spark in all 12 process/session/ANSI cells"
  },
  "dst_overlap": "naive 2024-11-03 01:30 under an America/New_York process: Spark answered 1730615400000000 (EST) in step 0 and 1730611800000000 (EDT) in the pin recording; glibc mktime picks by call history",
- "before_1900": "1600-01-01 under Asia/Tokyo: Spark -11676097139000000 (aware UTC) where the exact instant is -11676096000000000; values before 1900 keep main's path"
+ "before_1900": "Spark rebases a literal whose instant precedes 1900-01-01T00:00:00Z (delta_1.boundary); 1600-01-01 under Asia/Tokyo: Spark -11676097139000000 (aware UTC) where the exact instant is -11676096000000000; those values keep main's path",
+ "delta_1": {
+  "product_commit": "0022f5e85",
+  "package": "pkg-head-0022f5e8 (BUILT_FROM 0022f5e85; crates 556c0f1b, python/repark/src 06f8c9dc)",
+  "main": "9a01c613e (pkg-main-9a01c613)",
+  "change": "the literal's microseconds first; main's lit_timestamp(text) when they precede -2208988800000000 (1900-01-01T00:00:00Z) or the value is naive in a TIMESTAMP_NTZ session",
+  "boundary": {
+   "zones": [
+    "Asia/Kolkata",
+    "Europe/Moscow",
+    "Europe/Paris",
+    "Asia/Shanghai",
+    "Asia/Dubai"
+   ],
+   "cells": 250,
+   "equal": 120,
+   "moved_on": 100,
+   "moved_off": 0,
+   "unlike_both": 30,
+   "note": "naive walls 1 us before, at and 1 s after the instant 1900-01-01T00:00:00Z, plus 1899-12-31 23:59:59 and 1900-01-01 00:00; UTC session and a session in the process zone answer alike; forms unix_micros(lit), ==, isin, between, filter count against timestamp_micros(exact)",
+   "unix_micros_utc_session": [
+    {
+     "process": "Asia/Kolkata",
+     "wall": "1900-01-01T05:21:09.999999",
+     "point": "b_minus_1us",
+     "spark_minus_exact_s": 530,
+     "main_minus_exact_s": 19270,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 19270
+    },
+    {
+     "process": "Asia/Kolkata",
+     "wall": "1900-01-01T05:21:10",
+     "point": "b",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 19270,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Asia/Kolkata",
+     "wall": "1900-01-01T05:21:11",
+     "point": "b_plus_1s",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 19270,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Asia/Kolkata",
+     "wall": "1900-01-01T00:00:00",
+     "point": "w_19000101",
+     "spark_minus_exact_s": 530,
+     "main_minus_exact_s": 19270,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 19270
+    },
+    {
+     "process": "Asia/Kolkata",
+     "wall": "1899-12-31T23:59:59",
+     "point": "w_18991231",
+     "spark_minus_exact_s": 530,
+     "main_minus_exact_s": 19270,
+     "build_minus_exact_s": 19270,
+     "head_minus_exact_s": 19270
+    },
+    {
+     "process": "Europe/Moscow",
+     "wall": "1900-01-01T02:30:16.999999",
+     "point": "b_minus_1us",
+     "spark_minus_exact_s": 1783,
+     "main_minus_exact_s": 9017,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 9017
+    },
+    {
+     "process": "Europe/Moscow",
+     "wall": "1900-01-01T02:30:17",
+     "point": "b",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 9017,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Europe/Moscow",
+     "wall": "1900-01-01T02:30:18",
+     "point": "b_plus_1s",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 9017,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Europe/Moscow",
+     "wall": "1900-01-01T00:00:00",
+     "point": "w_19000101",
+     "spark_minus_exact_s": 1783,
+     "main_minus_exact_s": 9017,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 9017
+    },
+    {
+     "process": "Europe/Moscow",
+     "wall": "1899-12-31T23:59:59",
+     "point": "w_18991231",
+     "spark_minus_exact_s": 1783,
+     "main_minus_exact_s": 9017,
+     "build_minus_exact_s": 9017,
+     "head_minus_exact_s": 9017
+    },
+    {
+     "process": "Europe/Paris",
+     "wall": "1900-01-01T00:09:20.999999",
+     "point": "b_minus_1us",
+     "spark_minus_exact_s": 3039,
+     "main_minus_exact_s": 561,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 561
+    },
+    {
+     "process": "Europe/Paris",
+     "wall": "1900-01-01T00:09:21",
+     "point": "b",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 561,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Europe/Paris",
+     "wall": "1900-01-01T00:09:22",
+     "point": "b_plus_1s",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 561,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Europe/Paris",
+     "wall": "1900-01-01T00:00:00",
+     "point": "w_19000101",
+     "spark_minus_exact_s": 3039,
+     "main_minus_exact_s": 561,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 561
+    },
+    {
+     "process": "Europe/Paris",
+     "wall": "1899-12-31T23:59:59",
+     "point": "w_18991231",
+     "spark_minus_exact_s": 3039,
+     "main_minus_exact_s": 561,
+     "build_minus_exact_s": 561,
+     "head_minus_exact_s": 561
+    },
+    {
+     "process": "Asia/Shanghai",
+     "wall": "1900-01-01T08:05:42.999999",
+     "point": "b_minus_1us",
+     "spark_minus_exact_s": -343,
+     "main_minus_exact_s": 29143,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 29143
+    },
+    {
+     "process": "Asia/Shanghai",
+     "wall": "1900-01-01T08:05:43",
+     "point": "b",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 29143,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Asia/Shanghai",
+     "wall": "1900-01-01T08:05:44",
+     "point": "b_plus_1s",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 29143,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Asia/Shanghai",
+     "wall": "1900-01-01T00:00:00",
+     "point": "w_19000101",
+     "spark_minus_exact_s": -343,
+     "main_minus_exact_s": 29143,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 29143
+    },
+    {
+     "process": "Asia/Shanghai",
+     "wall": "1899-12-31T23:59:59",
+     "point": "w_18991231",
+     "spark_minus_exact_s": -343,
+     "main_minus_exact_s": 29143,
+     "build_minus_exact_s": 29143,
+     "head_minus_exact_s": 29143
+    },
+    {
+     "process": "Asia/Dubai",
+     "wall": "1900-01-01T03:41:11.999999",
+     "point": "b_minus_1us",
+     "spark_minus_exact_s": 1128,
+     "main_minus_exact_s": 13272,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 13272
+    },
+    {
+     "process": "Asia/Dubai",
+     "wall": "1900-01-01T03:41:12",
+     "point": "b",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 13272,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Asia/Dubai",
+     "wall": "1900-01-01T03:41:13",
+     "point": "b_plus_1s",
+     "spark_minus_exact_s": 0,
+     "main_minus_exact_s": 13272,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 0
+    },
+    {
+     "process": "Asia/Dubai",
+     "wall": "1900-01-01T00:00:00",
+     "point": "w_19000101",
+     "spark_minus_exact_s": 1128,
+     "main_minus_exact_s": 13272,
+     "build_minus_exact_s": 0,
+     "head_minus_exact_s": 13272
+    },
+    {
+     "process": "Asia/Dubai",
+     "wall": "1899-12-31T23:59:59",
+     "point": "w_18991231",
+     "spark_minus_exact_s": 1128,
+     "main_minus_exact_s": 13272,
+     "build_minus_exact_s": 13272,
+     "head_minus_exact_s": 13272
+    }
+   ]
+  },
+  "kolkata_pin": {
+   "cells": 10,
+   "red_on_build_c55ec2b8": 10,
+   "green_on_delta_1": 10,
+   "main_equal_spark": 10
+  },
+  "attack_grid": {
+   "summary": {
+    "equal": 59846,
+    "unlike_both": 32103,
+    "moved_on": 23375,
+    "moved_off": 276,
+    "off_in_family": 276,
+    "NENE_changed": 1042,
+    "cells": 115600
+   },
+   "off_by_form": {
+    "collect_lit": 138,
+    "collect_withColumn": 138
+   },
+   "off_build_kept_returned_new": {
+    "kept": 274,
+    "returned_to_main": [
+     "Asia/Tokyo|UTC|LTZ|n_19000101|collect_lit",
+     "Asia/Tokyo|UTC|LTZ|n_19000101|collect_withColumn"
+    ],
+    "new": [
+     "America/New_York|UTC|LTZ|n_18991231|collect_lit",
+     "America/New_York|UTC|LTZ|n_18991231|collect_withColumn"
+    ]
+   },
+   "overflow_error_cells": 36,
+   "overflow_error_pairs": [
+    [
+     "America/New_York",
+     "Asia/Kolkata",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "America/New_York",
+     "Asia/Tokyo",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "America/New_York",
+     "Europe/Moscow",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "America/New_York",
+     "UTC",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "Asia/Kolkata",
+     "Asia/Tokyo",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "Europe/Moscow",
+     "Asia/Kolkata",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "Europe/Moscow",
+     "Asia/Tokyo",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Kolkata",
+     "TIMESTAMP_LTZ",
+     "a_utc_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Kolkata",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Kolkata",
+     "TIMESTAMP_NTZ",
+     "a_utc_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Tokyo",
+     "TIMESTAMP_LTZ",
+     "a_m5_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Tokyo",
+     "TIMESTAMP_LTZ",
+     "a_utc_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Tokyo",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Tokyo",
+     "TIMESTAMP_NTZ",
+     "a_m5_9999"
+    ],
+    [
+     "UTC",
+     "Asia/Tokyo",
+     "TIMESTAMP_NTZ",
+     "a_utc_9999"
+    ],
+    [
+     "UTC",
+     "Europe/Moscow",
+     "TIMESTAMP_LTZ",
+     "a_utc_9999"
+    ],
+    [
+     "UTC",
+     "Europe/Moscow",
+     "TIMESTAMP_LTZ",
+     "n_9999"
+    ],
+    [
+     "UTC",
+     "Europe/Moscow",
+     "TIMESTAMP_NTZ",
+     "a_utc_9999"
+    ]
+   ],
+   "changed_unlike_by_form": {
+    "collect_lit": 274,
+    "collect_struct": 490,
+    "collect_withColumn": 274,
+    "minus_1d": 4
+   },
+   "verifier_f1_cells": {
+    "cells": 192,
+    "head_equal_main_and_spark": 192
+   }
+  },
+  "writes_grid": {
+   "summary": {
+    "equal": 827,
+    "unlike_both": 323,
+    "moved_on": 1225,
+    "head_changed_vs_c55": 75,
+    "cells": 2375
+   },
+   "off": 0,
+   "unlike_both_changed_from_main": 0,
+   "verifier_off_10": "now no row stored, as Spark and main",
+   "verifier_changed_unlike_40": "now main's value"
+  },
+  "step0_grid": {
+   "answers_equal_recorded_build": "6048 of 6048",
+   "totals": {
+    "cells": 6012,
+    "main_equal": 3410,
+    "head_equal": 4305,
+    "moved_on": 948,
+    "moved_off": 53,
+    "changed_unlike": 0
+   },
+   "off_53_equal_moved_off_53_tsv": true
+  },
+  "pin_grid": {
+   "answers_equal_recorded_build": "424 of 424",
+   "cells": 424,
+   "main_equal": 198,
+   "head_equal": 390,
+   "on": 206,
+   "off": 14
+  },
+  "far_year_probe": {
+   "answers_equal_recorded_build": "594 of 594",
+   "on": 200,
+   "off": 0
+  },
+  "scoreboard": {
+   "base": "main 9a01c613e",
+   "head": "0022f5e85",
+   "cells": 16645,
+   "equal_base": 9238,
+   "equal_head": 9238,
+   "moved_on": 0,
+   "moved_off": 0,
+   "changed_unlike": 0,
+   "note": "the harness runs every engine with TZ=UTC"
+  },
+  "off_by_condition": {
+   "conditions": [
+    "session zone unlike the process zone",
+    "the cell crosses createDataFrame or collect",
+    "the literal's unix_micros equals Spark's"
+   ],
+   "attack_grid": {
+    "collect_lit": {
+     "cells": 138,
+     "sess_unlike_proc": true,
+     "crosses": true,
+     "lit_equal": true
+    },
+    "collect_withColumn": {
+     "cells": 138,
+     "sess_unlike_proc": true,
+     "crosses": true,
+     "lit_equal": true
+    }
+   },
+   "step0_grid": {
+    "cdf_mix_explicit|True|True|True": 16,
+    "cdf_mix_inferred|True|True|True": 16,
+    "collect_roundtrip|True|True|True": 21
+   },
+   "pin_grid": {
+    "collect_roundtrip": {
+     "cells": 14,
+     "sess_unlike_proc": true,
+     "crosses": true,
+     "lit_equal": 14
+    }
+   },
+   "roundtrip_lit_measure": "the literal of the value collect returned, evaluated on Spark and on RePark in the same process and session zones",
+   "grid_roundtrip_lit_equal": 21,
+   "outside_family": 0
+  }
+ }
 }
