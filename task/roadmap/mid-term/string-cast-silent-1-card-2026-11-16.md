@@ -131,7 +131,8 @@ label text. Evidence: [task/wo/string-cast-silent-1/](../../wo/string-cast-silen
   C1 (`INSERT INTO t SELECT id, d` of 10M `DOUBLE` rows) 0.962; C2 (10M `INT` rows into `DOUBLE`) 1.004; C3
   (`MERGE` of 1M rows into 1M, half matching) 0.933. Worst 1.004 against the 1.15 bar. The gate adds one walk of
   the insert projection at analysis; no plan changes for a non-text source.
-- **The facade** on the head: FACADE_TBD
+- **The facade** on the head (`--timeout=900`): 50,025 cases, the 4 allow-listed failures only (no new failure;
+  the 72 new pin cases pass).
 - **Card lines (not built here).**
   - An inline `VALUES` table inside a `SELECT` (`INSERT INTO t SELECT * FROM VALUES (1, '2.5') AS v(id, d)`,
     108 grid cells): DataFusion types the `VALUES` cells against the target's columns inside the `VALUES` node, so
