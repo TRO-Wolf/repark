@@ -592,6 +592,7 @@ jobs:
           role-to-assume: ${{ secrets.AWS_ACCEPTANCE_ROLE_ARN }}
           aws-region: ${{ vars.AWS_ACCEPTANCE_REGION }}
           role-session-name: repark-tier2-flat-matrix
+          role-duration-seconds: 18000
           mask-aws-account-id: true
       - name: flat-matrix or CTAS-failure cells (REPARK_AWS_ACCEPTANCE=1, scratch-only)
         env:
