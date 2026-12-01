@@ -1,0 +1,55 @@
+{
+ "unit": "SUM-BIGINT-ANSI-OVERFLOW-1",
+ "head": "148d963ac",
+ "restored": "after each mutant the two seat files were checked out from HEAD and `git diff` was empty",
+ "mutants": [
+  {
+   "id": "M1",
+   "key": "the ANSI check off",
+   "change": "spark_sum.rs::SparkSum::long returns false: no Int64 sum takes the checked arm with ANSI on, so every phase wraps as on main",
+   "door": "Rust",
+   "command": "cargo test -p repark-functions --lib -- aggregate::",
+   "killed": true,
+   "red": [
+    "aggregate::sum_tests::non_decimal_sums_keep_datafusions_answers_and_the_linear_rewrite",
+    "aggregate::sum_long::tests::every_phase_and_frame_raises_only_with_ansi_on_and_try_sum_stays_null"
+   ],
+   "result": "40 passed, 2 failed"
+  },
+  {
+   "id": "M2",
+   "key": "the window output check off",
+   "change": "spark_sum.rs::SparkSum::row_accumulator takes the long arm only when place != Place::Window: running and sliding window sums fall back to DataFusion's wrapping accumulators",
+   "door": "Rust",
+   "command": "cargo test -p repark-functions --lib -- aggregate::",
+   "killed": true,
+   "red": [
+    "aggregate::sum_long::tests::every_phase_and_frame_raises_only_with_ansi_on_and_try_sum_stays_null"
+   ],
+   "result": "41 passed, 1 failed"
+  },
+  {
+   "id": "M3",
+   "key": "the overflow test on the wrong bound",
+   "change": "sum_long.rs::fitted also refuses i64::MAX and i64::MIN (a strict bound): the exact Long.MAX_VALUE and Long.MIN_VALUE totals raise",
+   "door": "Rust",
+   "command": "cargo test -p repark-functions --lib -- aggregate::",
+   "killed": true,
+   "red": [
+    "aggregate::sum_long::tests::the_long_range_is_the_bound_on_both_sides",
+    "aggregate::sum_long::tests::an_ungrouped_total_answers_when_it_fits_and_raises_when_it_does_not",
+    "aggregate::sum_long::tests::every_phase_and_frame_raises_only_with_ansi_on_and_try_sum_stays_null"
+   ],
+   "result": "39 passed, 3 failed"
+  },
+  {
+   "id": "M1+M2+M3-py",
+   "key": "every arm absent",
+   "change": "main 2e9623e3's package against the facade pin file",
+   "door": "Python",
+   "command": "pytest python/repark/tests/types/test_sum_bigint_ansi_overflow_1.py",
+   "killed": true,
+   "result": "main 29 failed, 79 passed; head 108 passed. The 29 are every ANSI-on overflow cell: 12 doors on each of `last` and `neg`, `sum(DISTINCT)` on `dupover`, the overflowing `ROWS 1 PRECEDING` frame, the running window on `slide`, and the two Iceberg inserts that store nothing"
+  }
+ ]
+}
