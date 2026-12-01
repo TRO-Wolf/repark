@@ -63,8 +63,8 @@ Asia/Tokyo session gave `10413759600000000` where Spark gives `10413792000000000
 - Every form that turns a Python value into a column reaches it: `Column._to_column` (the operators, `eqNullSafe`),
   `isin`, `between`, `when` / `otherwise`, and explicit `F.lit` (`coalesce`, `array`, writes).
 - Kept as main: a naive value in a `TIMESTAMP_NTZ` session; any value whose instant precedes
-  `1900-01-01T00:00:00Z` (below); the display, column name
-  and SQL text of the literal; `createDataFrame`, `collect()` and `TimestampType.toInternal` / `fromInternal`.
+  `1900-01-01T00:00:00Z` (below); the display, column name and SQL text of the literal; `createDataFrame`,
+  `collect()` and `TimestampType.toInternal` / `fromInternal`.
 - 52 added product lines (Python 37, Rust 15; the Rust unit test is 18 more), `functions.py` 1908 to 1896 lines.
 
 The far-year fix after 2262 only is accepted (owner, 2026-11-30).
@@ -134,14 +134,16 @@ Asia/Tokyo process with a UTC session collects as `12:00` on Spark and main and 
 America/New_York process with a UTC, Asia/Tokyo, Asia/Kolkata or Europe/Moscow session: Spark (and main) return
 `datetime.datetime(9999, 12, 31, 23, 59, 59, 999999)`; RePark raises `OverflowError: date value out of range`,
 because `collect` renders the exact instant, `10000-01-01T04:59:59.999999Z`, in the session zone, past year 9999.
-In all 36 of the 276 cells raise it, every one inside the family: the naive value under a process zone west of the
+36 of the 276 cells raise it, every one inside the family: the naive value under a process zone west of the
 session zone (10 process and session pairs), `9999-12-31 23:59:59.999999+00:00` under a UTC process with an
 Asia/Tokyo, Asia/Kolkata or Europe/Moscow session, and `9999-12-31 12:00-05:00` under a UTC process with an
 Asia/Tokyo session (the aware ones in LTZ and NTZ sessions).
 
-Outside the family no cell moved off: in the re-measured corpora every literal that does not cross `collect`, every
-comparison with a session-written column, `isin`, `between`, `when`, `coalesce`, filter and write equals main or
-Spark.
+Outside the family no cell moved off: in the re-measured corpora no cell that crosses neither `createDataFrame` nor
+`collect` (a literal, a comparison with a session-written column, `isin`, `between`, `when`, `coalesce`, a filter or
+a write) answers unlike Spark where main answered like it. Four such cells change while staying unlike Spark, as on
+main: `lit(v) - INTERVAL 1 DAY` on the New York gap and overlap, where RePark subtracts 24 hours and Spark a
+calendar day in the session zone.
 
 ## NTZ sessions stay as main
 

@@ -79,8 +79,8 @@ and main return `datetime.datetime(9999, 12, 31, 23, 59, 59, 999999)`; RePark ra
 of range`, because the session-zone render of the exact instant passes year 9999. 36 of the 276 cells raise it (the
 list is on [LIT-NAIVE-DATETIME-1's card](lit-naive-datetime-1-card-2026-11-29.md)).
 
-Outside the family no cell moved off: every literal that does not cross `collect`, every comparison, `isin`,
-`between`, `when`, `coalesce`, filter and write equals main or Spark in the re-measured corpora.
+Outside the family no cell moved off: in the re-measured corpora no cell that crosses neither `createDataFrame` nor
+`collect` answers unlike Spark where main answered like it.
 
 NTZ sessions stay as main.
 
