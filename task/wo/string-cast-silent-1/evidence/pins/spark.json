@@ -1,0 +1,850 @@
+{
+ "ansi_false|ecast|insert_into|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_into|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_into|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_into|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_select|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_select|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_select|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|insert_select|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|save_as_table_append|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|save_as_table_append|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|save_as_table_append|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|save_as_table_append|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|write_to_append|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|write_to_append|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|write_to_append|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|ecast|write_to_append|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_false|literal|insert_select|lit|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|literal|insert_select|lit|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|overwrite|insert_overwrite|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|overwrite|insert_overwrite|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_into|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_into|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_into|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_into|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_select|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_select|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_select|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|insert_select|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|save_as_table_append|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|save_as_table_append|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|save_as_table_append|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|save_as_table_append|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|write_to_append|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|write_to_append|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|write_to_append|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_false|refuse|write_to_append|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|ecast|insert_into|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_into|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_into|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_into|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_select|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_select|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_select|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|insert_select|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|save_as_table_append|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|save_as_table_append|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|save_as_table_append|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|save_as_table_append|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|write_to_append|cast_double|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|write_to_append|cast_double|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|write_to_append|cast_float|DOUBLE": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|ecast|write_to_append|cast_float|FLOAT": {
+  "exc": null,
+  "rows": [
+   [
+    0,
+    "0.0"
+   ],
+   [
+    2,
+    "2.5"
+   ]
+  ],
+  "status": "ok"
+ },
+ "ansi_true|literal|insert_select|lit|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|literal|insert_select|lit|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|overwrite|insert_overwrite|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|overwrite|insert_overwrite|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_into|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_into|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_into|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_into|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_select|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_select|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_select|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|insert_select|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|save_as_table_append|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|save_as_table_append|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|save_as_table_append|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|save_as_table_append|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|write_to_append|column|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|write_to_append|column|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|write_to_append|expression|DOUBLE": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ },
+ "ansi_true|refuse|write_to_append|expression|FLOAT": {
+  "exc": "AnalysisException",
+  "rows": [
+   [
+    0,
+    "0.0"
+   ]
+  ],
+  "status": "ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+ }
+}
