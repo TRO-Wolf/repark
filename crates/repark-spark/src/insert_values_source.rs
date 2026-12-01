@@ -1,13 +1,16 @@
 use std::ops::ControlFlow;
 use std::sync::Arc;
 
+use datafusion::arrow::datatypes::DataType;
 use datafusion::common::tree_node::TreeNodeRecursion;
 use datafusion::common::{Column, DFSchema, Result, ScalarValue};
 use datafusion::datasource::provider_as_source;
 use datafusion::execution::SessionState;
 use datafusion::logical_expr::dml::InsertOp;
 use datafusion::logical_expr::logical_plan::builder::project;
-use datafusion::logical_expr::{DmlStatement, Expr, ExprSchemable, LogicalPlan, Union, WriteOp};
+use datafusion::logical_expr::{
+    Distinct, DmlStatement, Expr, ExprSchemable, LogicalPlan, Union, WriteOp,
+};
 use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::planner::{IdentNormalizer, object_name_to_table_reference};
 use datafusion::sql::sqlparser::ast::{
@@ -31,7 +34,7 @@ pub(crate) fn takes_seat(statement: &Statement, state: &SessionState) -> bool {
         && !query_has_default_marker(source)
         && plain_append(insert)
         && (!unlike() || declined::<()>("G1", name).is_some())
-        && (!finds(source, set_operation_values) || declined::<()>("G5", name).is_some())
+        && (!finds(source, set_operation) || declined::<()>("G5", name).is_some())
         && !(spark_timestamp_type_from_options(state.config_options()).is_ntz()
             && finds(source, |body| values_where(body, holds_timestamp))
             && declined::<()>("G1-ntz", name).is_none())
@@ -79,16 +82,17 @@ fn any_values(body: &SetExpr) -> bool {
     values_where(body, |_| true)
 }
 
-fn set_operation_values(body: &SetExpr) -> bool {
-    let SetExpr::SetOperation { left, right, .. } = body else {
-        return false;
-    };
-    let union = matches!(body, SetExpr::SetOperation { op: SetUnion, .. });
-    let holds =
-        |side: &SetExpr| any_values(side) || side.visit(&mut BodyFinder(any_values)).is_break();
-    (!union && (holds(left) || holds(right)))
-        || set_operation_values(left)
-        || set_operation_values(right)
+fn set_operation(body: &SetExpr) -> bool {
+    match body {
+        SetExpr::SetOperation {
+            op: SetUnion,
+            left,
+            right,
+            ..
+        } => set_operation(left) || set_operation(right),
+        SetExpr::SetOperation { .. } => true,
+        _ => false,
+    }
 }
 
 fn values_where(body: &SetExpr, test: fn(&Values) -> bool) -> bool {
@@ -188,14 +192,73 @@ fn union_arms_differ(plan: &LogicalPlan) -> bool {
 
 fn arms_differ(union: &Union) -> bool {
     (0..union.schema.fields().len()).any(|column| {
-        let mut kinds = union.inputs.iter().filter_map(|input| {
-            let kind = input.schema().fields().get(column)?.data_type();
-            (!kind.is_null()).then_some(kind)
-        });
-        kinds
-            .next()
-            .is_some_and(|first| kinds.any(|kind| kind != first))
+        let mut kinds = Vec::new();
+        let arms = &union.inputs;
+        let seen = arms.iter().all(|arm| leaf_kinds(arm, column, &mut kinds));
+        !seen || kinds.windows(2).any(|pair| pair[0] != pair[1])
     })
+}
+
+fn leaf_kinds(plan: &LogicalPlan, column: usize, kinds: &mut Vec<DataType>) -> bool {
+    let Some(field) = plan.schema().fields().get(column) else {
+        return false;
+    };
+    if !field.data_type().is_null() {
+        kinds.push(field.data_type().clone());
+        return true;
+    }
+    match plan {
+        LogicalPlan::Values(_) => true,
+        LogicalPlan::Projection(projection) => {
+            let mut expr = projection.expr.get(column);
+            while let Some(Expr::Alias(alias)) = expr {
+                expr = Some(&alias.expr);
+            }
+            match expr {
+                Some(Expr::Literal(ScalarValue::Null, _)) => true,
+                Some(Expr::Column(name)) => {
+                    let input = projection.input.as_ref();
+                    let index = input.schema().index_of_column(name);
+                    index.is_ok_and(|index| leaf_kinds(input, index, kinds))
+                }
+                _ => false,
+            }
+        }
+        LogicalPlan::Union(_)
+        | LogicalPlan::SubqueryAlias(_)
+        | LogicalPlan::Filter(_)
+        | LogicalPlan::Sort(_)
+        | LogicalPlan::Limit(_)
+        | LogicalPlan::Distinct(Distinct::All(_)) => {
+            let arms = plan.inputs();
+            arms.into_iter().all(|arm| leaf_kinds(arm, column, kinds))
+        }
+        _ => false,
+    }
+}
+
+fn leaves_agree(source: &DataType, target: &DataType) -> bool {
+    match (source, target) {
+        (
+            DataType::List(s) | DataType::LargeList(s),
+            DataType::List(t) | DataType::LargeList(t),
+        ) => leaves_agree(s.data_type(), t.data_type()),
+        (DataType::Map(s, _), DataType::Map(t, _)) => {
+            fields_agree(s.data_type(), t.data_type(), false)
+        }
+        (DataType::Struct(_), DataType::Struct(_)) => fields_agree(source, target, true),
+        _ => source == target || (source.is_string() && target.is_string()),
+    }
+}
+
+fn fields_agree(source: &DataType, target: &DataType, named: bool) -> bool {
+    let (DataType::Struct(source), DataType::Struct(target)) = (source, target) else {
+        return false;
+    };
+    source.len() == target.len()
+        && source.iter().zip(target.iter()).all(|(s, t)| {
+            (!named || s.name() == t.name()) && leaves_agree(s.data_type(), t.data_type())
+        })
 }
 
 async fn conform(
@@ -233,8 +296,9 @@ async fn conform(
         let kind = index.map(|i| source.schema().field(i).data_type());
         let text =
             matches!(kind, Some(kind) if kind.is_string()) && field.data_type().is_floating();
-        let flat = kind.is_some_and(|kind| !kind.is_nested()) && field.data_type().is_nested();
-        (!text && !flat).then_some(())?;
+        let target = field.data_type();
+        let nested = target.is_nested() && kind.is_some_and(|kind| !leaves_agree(kind, target));
+        (!text && !nested).then_some(())?;
         let value = match index {
             Some(index) => Expr::Column(Column::from(source.schema().qualified_field(index)))
                 .cast_to(field.data_type(), source.schema()),

@@ -314,3 +314,54 @@ async fn g5_stores_an_intersect_of_a_text_values_as_spark_does() {
     );
     assert_eq!(rows.await.unwrap(), ["1:1", "1:1"]);
 }
+
+#[tokio::test]
+async fn g3_keeps_the_planner_for_nested_leaves_of_another_type() {
+    let text = "INSERT INTO {t} SELECT k, array(x) FROM VALUES ('5', 9) AS v(x, k)";
+    assert!(store("ARRAY<INT>", &[text]).await.is_err());
+    let agree = "INSERT INTO {t} SELECT k, array(CAST(x AS INT)) FROM VALUES (5, 9) AS v(x, k)";
+    assert_eq!(store("ARRAY<INT>", &[agree]).await.unwrap(), ["9:[5]"]);
+}
+
+#[test]
+fn g5_follows_a_values_held_in_a_cte_or_a_subquery() {
+    for sql in [
+        "INSERT INTO t WITH q AS (SELECT * FROM VALUES (1, '1') AS v(a, b)) SELECT * FROM q INTERSECT SELECT id, n FROM s",
+        "INSERT INTO t WITH q AS (VALUES (1, '1')) SELECT id, n FROM s EXCEPT ALL SELECT * FROM q",
+        "INSERT INTO t WITH p AS (VALUES (1, '1')), q AS (SELECT * FROM p) SELECT * FROM q MINUS SELECT id, n FROM s",
+        "INSERT INTO t SELECT * FROM (WITH q AS (VALUES (1, '1')) SELECT * FROM q) INTERSECT SELECT id, n FROM s",
+        "INSERT INTO t WITH q AS (VALUES (1, '1') UNION ALL VALUES (2, '2')) SELECT * FROM q INTERSECT SELECT id, n FROM s",
+    ] {
+        assert!(!seats(sql), "{sql}");
+    }
+    assert!(seats(
+        "INSERT INTO t WITH q AS (VALUES (1, '1')) SELECT * FROM q UNION ALL SELECT id, n FROM s"
+    ));
+}
+
+#[tokio::test]
+async fn g5_stores_a_cte_held_values_under_intersect_as_spark_does() {
+    let rows = store(
+        "INT",
+        &[
+            "INSERT INTO {t} VALUES (1, 1)",
+            "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (1, '1') AS v(a, b)) SELECT * FROM q INTERSECT SELECT id, c FROM {t}",
+        ],
+    );
+    assert_eq!(rows.await.unwrap(), ["1:1", "1:1"]);
+}
+
+#[tokio::test]
+async fn g4_looks_through_a_null_first_nested_union_to_every_arm() {
+    let differ =
+        "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, '1') UNION ALL VALUES (11, 2)";
+    let rows = store("INT", &[differ]).await.unwrap();
+    assert_eq!(rows, ["9:NULL", "10:1", "11:2"]);
+    let select = "INSERT INTO {t} SELECT 9, NULL UNION ALL SELECT * FROM VALUES (10, '1') UNION ALL SELECT 11, 2";
+    let rows = store("INT", &[select]).await.unwrap();
+    assert_eq!(rows, ["9:NULL", "10:1", "11:2"]);
+    let agree =
+        "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, '1') UNION ALL VALUES (11, '2')";
+    let error = store("INT", &[agree]).await.unwrap_err();
+    assert!(error.contains("CANNOT_SAFELY_CAST"), "{error}");
+}
