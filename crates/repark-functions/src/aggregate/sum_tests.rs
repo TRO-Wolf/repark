@@ -947,8 +947,8 @@ fn every_sum_arm_and_decimal_try_sum_retract_a_sliding_frame() {
 #[tokio::test]
 async fn non_decimal_sums_keep_datafusions_answers_and_the_linear_rewrite() {
     let ctx = context(true, SessionConfig::new());
-    let wrapped = texts(&ctx, "SELECT sum(b) FROM (VALUES (CAST(9223372036854775807 AS BIGINT)), (CAST(1 AS BIGINT))) t(b)").await;
-    assert_eq!(wrapped, Ok(vec!["-9223372036854775808".to_string()]));
+    let overflow = texts(&ctx, "SELECT sum(b) FROM (VALUES (CAST(9223372036854775807 AS BIGINT)), (CAST(1 AS BIGINT))) t(b)").await;
+    assert!(overflow.is_err_and(|error| error.contains("[ARITHMETIC_OVERFLOW] long overflow")));
     let doubles = texts(&ctx, "SELECT sum(x) FROM (VALUES (1.5), (2.25)) t(x)").await;
     assert_eq!(doubles, Ok(vec!["3.75".to_string()]));
     let sum = sum_udaf();

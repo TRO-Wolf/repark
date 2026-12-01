@@ -743,7 +743,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   **AVG-DECIMAL-ROUND-1 (2026-11-17):** `avg`,
   `mean` (own instance; core `Avg` alias gone) and `try_avg` share
   `SparkAvgWithRetract` with an `AvgMode`; `SparkAvgAnsiMode` (in `registration.rs`, after
-  `SparkExprSemantics`) swaps in the null-on-overflow mode when ANSI is off; a float `mean(DISTINCT)` keeps core's. **SUM-DEC-I128WRAP-1 (2026-11-17):** registers `sum`/`try_sum` from [aggregate/](aggregate/map.md); the rule places each `sum`.
+  `SparkExprSemantics`) swaps in the null-on-overflow mode when ANSI is off; a float `mean(DISTINCT)` keeps core's. **SUM-DEC-I128WRAP-1 (2026-11-17):** registers `sum`/`try_sum` from [aggregate/](aggregate/map.md); the rule places each `sum`. Also `mod sum_long` (SUM-BIGINT-ANSI-OVERFLOW-1).
 - `avg_groups.rs` — **PERF-AGG-AVG-1 (2026-09-05):** the
   `GroupsAccumulator` for the Spark `avg` / `try_avg` UDAF, shaped on DataFusion 54.1's
   `AvgGroupsAccumulator`:

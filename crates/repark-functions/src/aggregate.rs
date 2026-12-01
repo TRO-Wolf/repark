@@ -28,6 +28,7 @@ use crate::avg_groups;
 
 mod spark_sum;
 mod sum_decimal;
+mod sum_long;
 #[cfg(test)]
 mod sum_precision_tests;
 #[cfg(test)]
