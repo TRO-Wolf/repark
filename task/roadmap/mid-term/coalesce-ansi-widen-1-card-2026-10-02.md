@@ -53,6 +53,16 @@ ANSI modes, on every door.
 - **C-002** BINARY shapes are measured against the oracle and pinned.
 - **C-003** The nvl-nested p12 cells keep their experiment answers.
 
+## Promoted text on the overwrite doors (rated S2, 2026-12-01)
+
+`INSERT OVERWRITE`, `INSERT … BY NAME`, `MERGE` (insert and update) and `UPDATE` refuse a text promoted beside a
+number, such as `CASE WHEN … THEN '1.5' ELSE 2.5D END` into a `DOUBLE` column, where Spark promotes the text and
+stores. Their store gates judge DataFusion's type after coercion, which is `STRING` for these expressions. Measured
+2026-12-01 by the DOUBLE/FLOAT step 0 under STORE-STRING-ASSIGN-1, on main `9a01c613e` and Spark 4.1.2 with Iceberg
+1.11.0: over 2,664 promoted-text cells into `DOUBLE` and `FLOAT`, main refuses 191 that Spark stores. Rated S2, not
+label-blocking, by the owner (2026-12-01): "promoted text refused on the overwrite doors S2, as a line on the
+widening card."
+
 ## Pointers
 
 - Up: [map.md](map.md) · Sibling card:
