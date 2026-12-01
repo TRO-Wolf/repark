@@ -58,7 +58,7 @@ Measured against main `9a01c613e`, Spark 4.1.2, every write read back on Spark:
 | the Spark-door scoreboard | 16,645 | 0 (EQUAL 9,238 on both) | 0 |
 
 Of the measurable `TIMESTAMP`-into-`DATE`/`STRING` cells main stored unlike Spark (2,554), the head stores 2,540 as
-Spark does; the 14 left are the 12 card lines below and the 2 no-`WHERE` `UPDATE … SET d = <literal>` cells described after them (main = head, unlike Spark). `UPDATE … SET d = <literal>` with no `WHERE` and `UPDATE … SET d =
+Spark does; the 14 left are the 12 card lines below and the 2 no-`WHERE` `UPDATE … SET d = <literal>` cells described after them (main = head, unlike Spark). Apart from those 2, `UPDATE … SET d = <literal>` with no `WHERE` and `UPDATE … SET d =
 <column>` with no `WHERE` already equalled Spark on main and are unchanged. Cost on 1,000,000 rows: `INSERT OVERWRITE … SELECT` into `DATE` 0.75×, into `STRING` 0.75×, the
 `TIMESTAMP_LTZ` control 0.97×; `MERGE … INSERT` into `DATE` 0.76×, `STRING` 0.80×; `MERGE … UPDATE SET` into `DATE`
 0.99×, `STRING` 1.01× (medians of nine runs per side, alternated). The store projection holds `CAST` and the
@@ -90,8 +90,8 @@ and head both `2024-03-10 02:30:00`). The pins hold all twelve at the head's ans
 - **`UPDATE t SET d = <date column> WHERE …` into a `STRING` column refuses** on main and on the head
   (`Cannot cast string 'seed' to value of Date32 type`: a row the `WHERE` keeps holds text that is no date), where
   Spark stores the date's text: 84 grid cells, every session. A `DATE` source, not this cause.
-- **Nested leaves (card line, the owner rates it).** The seat is scalar. A `TIMESTAMP` nested in a struct, array
-  or map and bound for a `DATE` or `STRING` field stores the UTC day, or ISO-8601 UTC text such as
+- **Nested leaves (rated S1, not label-blocking, its own card: [STORE-TIMESTAMP-NESTED-LEAF-1](store-timestamp-nested-leaf-1-card-2026-12-01.md)).** The seat is scalar. A `TIMESTAMP` nested in a struct, array
+  or map and bound for a `DATE` or `STRING` field stores the UTC day, ISO-8601 UTC text (LTZ source) or ISO `T`-form wall text (NTZ source), such as
   `{2024-06-16T03:59:59.999999Z}`, where Spark stores the session-zone value (`{2024-06-15 23:59:59.999999}`).
   It happens on `INSERT OVERWRITE` and `MERGE` insert, and on `INSERT INTO` for `TIMESTAMP_NTZ` into `STRING`:
   162 cells of the verifier's grid (New York, Tokyo, UTC, Kolkata and Sao Paulo sessions), main and head
