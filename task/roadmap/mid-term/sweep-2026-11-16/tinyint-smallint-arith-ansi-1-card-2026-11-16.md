@@ -32,4 +32,6 @@ Reproduction, with `<scratchpad>` the Fable sweep scratch folder (not committed)
 
 ANSI-DOOR-1 says the SQL door's datafusion-spark kernels read `execution.enable_ansi_mode`, which repark never sets. That explains the wrapped `abs` and ROUND-INT-ANSI-OVERFLOW-1, but it does not explain this card alone: INT and BIGINT products raise on the same door, so some ANSI check already runs for them. Step 0 finds which operator path TINYINT and SMALLINT take, and whether the INT check covers them.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

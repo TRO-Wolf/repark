@@ -16,4 +16,6 @@ Inventory row I4 gives the verdict "no for a sign-set NaN". The two seats are Da
 
 Fable, Q2 (consult reply of 2026-11-17): the parent's part 2 "holds three seats: the aggregate, the scalar `array_min`/`array_max`, and `median`/`percentile_approx`. Under the one-round cap I would make the aggregate the unit and card the other two, unless step 0 shows one seat serves all three." This card is one of those other two. Step 0 measures whether the quantile seat is shared with `array_min`/`array_max` (NAN-ARRAY-MINMAX-1) before any seat is chosen.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

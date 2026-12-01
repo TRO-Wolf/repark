@@ -48,6 +48,18 @@ Where Spark refuses, the other shapes refuse on main too, and `union_tab` stores
 
 BOOLEAN, BIGINT, DOUBLE, TIMESTAMP, `TIMESTAMP_NTZ`, ANSI off on the 27 shapes, the DataFrame writers, `MERGE` and `UPDATE`.
 
+## PR #1458 parked (2026-12-01)
+
+The last delta (head `7cb38f586`: keys for NTZ-built sessions, `UNION` arms of different types, nested targets from scalar sources, and `INTERSECT`/`EXCEPT` holding a `VALUES`; three grids with NTZ sessions, 0 cells off Spark outside F6) failed its last-round re-check on 2026-12-01 with 3 class (a) findings, 58 cells. The owner's words of 10:20Z park it: "This is the last round: a silent wrong store at the re-check parks it." It stays as a draft.
+
+- **F-A, a silent wrong store:** `INSERT INTO t SELECT k, array(x) FROM VALUES ('5', 9) AS v(x, k)` into `ARRAY<INT>` stores `[5]` on the head, where Spark refuses `CANNOT_SAFELY_CAST` and main refuses; also `[2.5]` into `ARRAY<DOUBLE>`, a date into `ARRAY<DATE>`, and through a join; all 8 sessions. The nested-target key declines only a scalar source, and the store-assignment check does not look inside a list. Main already stores `[5]` from `SELECT 9, array('5')`, with no `VALUES`.
+- **F-B:** a `VALUES` reached through a CTE under `INTERSECT` or `EXCEPT` escapes the set-operation key; with ANSI on, Spark and main store and the head refuses (35 cells).
+- **F-C:** a nested `UNION` whose first arm is a bare `NULL` hides the arms' type difference; with ANSI on, Spark and main store and the head refuses (15 cells).
+- The owner named the 70 run-time `TIMESTAMP_NTZ` cells an exception (2026-12-01, 17:05Z). The re-check measured 68 more of the same class in its own attack, and 18 where Spark refuses `CAST(<number> AS TIMESTAMP)` in such a session and the head stores.
+- **Card line (head = main, unlike Spark):** in a session built with `TIMESTAMP_NTZ`, `VALUES (9, NULL), (10, DATE '2024-06-15')` into a `TIMESTAMP_LTZ` column: main stores UTC midnight, Spark stores midnight in the session zone, and the head refuses with an internal error (6 cells).
+
+STORE-STRING-ASSIGN-1 and VALUES-POSITION-CAST-1 stay open and label-blocking. Part 2 of this card waits with them.
+
 ## Related
 
 DATE-STRING-PARSE-1 (#1449) keeps main's `VALUES` cast, so its head refuses `VALUES (9, '2024-06-15 12:34')` as main does.
