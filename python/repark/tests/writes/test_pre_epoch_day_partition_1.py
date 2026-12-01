@@ -10,6 +10,7 @@ from typing import Any
 
 import _pre_epoch_day_partition_1_cells as cells
 import pytest
+
 from repark.spark import SparkSession as ReparkSession
 
 _HERE = Path(__file__).resolve().parent
@@ -101,6 +102,8 @@ def test_wide_decimal_past_its_precision_is_refused(session: Any, tmp_path: Path
 
 def test_narrow_decimal_and_precision_maxima_commit(session: Any, tmp_path: Path) -> None:
     answers = cells.decimal_cells(session, cells.write_decimal_sources(tmp_path / "src"))
-    _assert_cells({k: v for k, v in answers.items() if k.startswith("decimal_max.")}, "decimal_max.")
+    _assert_cells(
+        {k: v for k, v in answers.items() if k.startswith("decimal_max.")}, "decimal_max."
+    )
     for key in ("decimal.10_2.none", "decimal.10_2.counts", "decimal.18_4.column_none"):
         assert answers[key] == {"ok": True, "rows": [[[2]], [[2]]]}, key

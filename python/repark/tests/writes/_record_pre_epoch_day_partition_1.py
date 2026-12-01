@@ -31,9 +31,7 @@ def main() -> int:
         .config(f"spark.sql.catalog.{cells.CATALOG}.warehouse", str(scratch / "wh"))
         .config(f"spark.sql.catalog.{cells.OLD_CATALOG}", "org.apache.iceberg.spark.SparkCatalog")
         .config(f"spark.sql.catalog.{cells.OLD_CATALOG}.type", "hadoop")
-        .config(
-            f"spark.sql.catalog.{cells.OLD_CATALOG}.warehouse", str(cells.FIXTURE_ROOT / "wh")
-        )
+        .config(f"spark.sql.catalog.{cells.OLD_CATALOG}.warehouse", str(cells.FIXTURE_ROOT / "wh"))
         .config("spark.sql.session.timeZone", "UTC")
         .getOrCreate()
     )

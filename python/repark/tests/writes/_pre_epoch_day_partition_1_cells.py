@@ -136,7 +136,7 @@ def partition_cells(session: Any) -> dict[str, Any]:
 
 def old_value_cells(session: Any, latest: dict[str, Path], register: bool) -> dict[str, Any]:
     out: dict[str, Any] = {}
-    for kind, table in zip(TYPES, FIXTURE_TABLES):
+    for kind, table in zip(TYPES, FIXTURE_TABLES, strict=True):
         if register:
             session.sql(
                 f"CALL {OLD_CATALOG}.system.register_table(table => 'db.{table}', "
@@ -149,11 +149,12 @@ def old_value_cells(session: Any, latest: dict[str, Path], register: bool) -> di
                     session, f"SELECT id FROM {OLD_CATALOG}.db.{t} WHERE {w}"
                 )
             )
-    for kind, table in zip(TYPES, FIXTURE_TABLES):
+    for kind, table in zip(TYPES, FIXTURE_TABLES, strict=True):
         out[f"delete_old.{kind}"] = attempt(
             lambda t=table, k=kind: (
                 session.sql(
-                    f"DELETE FROM {OLD_CATALOG}.db.{t} WHERE ts >= {literal(k)}'1969-12-31 00:00:00'"
+                    f"DELETE FROM {OLD_CATALOG}.db.{t} "
+                    f"WHERE ts >= {literal(k)}'1969-12-31 00:00:00'"
                 ).collect(),
                 rows_of(session, f"SELECT id FROM {OLD_CATALOG}.db.{t}"),
             )[1]
@@ -165,9 +166,11 @@ def dml_cells(session: Any) -> dict[str, Any]:
     out: dict[str, Any] = {}
     six = "TIMESTAMP'1969-12-30 06:00:00'"
     actions = {
-        "overwrite_partitions": lambda t: session.sql(f"SELECT 9 AS id, {six} AS ts")
-        .writeTo(f"{CATALOG}.db.{t}")
-        .overwritePartitions(),
+        "overwrite_partitions": lambda t: (
+            session.sql(f"SELECT 9 AS id, {six} AS ts")
+            .writeTo(f"{CATALOG}.db.{t}")
+            .overwritePartitions()
+        ),
         "insert_overwrite_dynamic": lambda t: session.sql(
             f"INSERT OVERWRITE {CATALOG}.db.{t} SELECT 9, {six}"
         ).collect(),
@@ -215,7 +218,9 @@ def decimal_cells(session: Any, sources: dict[str, Path]) -> dict[str, Any]:
             ).collect()
             out[f"decimal.{key}.{shape}"] = attempt(
                 lambda t=table, k=key: (
-                    session.sql(f"INSERT INTO {CATALOG}.db.{t} SELECT id, d FROM src_{k}").collect(),
+                    session.sql(
+                        f"INSERT INTO {CATALOG}.db.{t} SELECT id, d FROM src_{k}"
+                    ).collect(),
                     rows_of(session, f"SELECT count(*) FROM {CATALOG}.db.{t}"),
                     rows_of(session, f"SELECT id FROM {CATALOG}.db.{t} WHERE id <> 1"),
                 )[1:]
