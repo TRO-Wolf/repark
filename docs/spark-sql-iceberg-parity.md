@@ -18456,20 +18456,26 @@ field NAME.
   2026-09-16 by the SQL-door error map; the `BARE_NULLARY_SQL` skip retired in the
   same commit.
 
-### EX-FN-26 — naive Python datetime literals read as UTC; Spark reads the driver zone
+### EX-FN-26 — naive Python datetime literals read as UTC; Spark reads the driver zone — **FIXED 2026-11-30 (LIT-NAIVE-DATETIME-1)**
 
-- **repark** — `F.timestamp_diff("HOUR", F.lit(datetime.datetime(2024, 1, 1)), F.col("ts"))`
-  answers `1657` (UTC session) and `1662` (America/New_York session): a naive literal is
-  the UTC instant. The engine never reads the process zone (server-prep disciplines), so
-  it cannot follow Spark here.
-- **Apache Spark** — the same expression answers `1652` (UTC session) and `1657`
-  (America/New_York session): a naive literal is the driver-process wall clock (the
-  recording box runs America/New_York). *(oracle: live PySpark 4.1.2, both ANSI settings,
-  2026-09-14, FNP-11A batch.)*
-- **Pin** — `python/repark/tests/functions/test_fnp11a_temporal.py::test_timestampdiff_python_lit_keeps_repark_lit_zone`
-  asserts both values and that they differ.
-- **Rationale** — BACKLOG ARM, filed 2026-09-15 from the FNP-11A measurement. Matching
-  Spark would mean reading the driver zone, which the server-prep disciplines forbid.
+- **repark** — `F.lit` of a naive `datetime`, and every Python value that reaches it through
+  the `Column` operators, `isin`, `between` and `when`, reads the Python process's zone with
+  `time.mktime`, as PySpark's `DatetimeConverter` does (values from 1900; a naive value in a
+  `TIMESTAMP_NTZ` session keeps the old reading). `createDataFrame` and `collect()` keep the
+  session zone (TZ-7 Q12, COLLECT-SESSION-WALL-1), so a `createDataFrame` column diffed against
+  the literal equals Spark when the session zone equals the process zone:
+  `F.timestamp_diff("HOUR", F.lit(datetime.datetime(2024, 1, 1)), F.col("ts"))` answers `1657`
+  with process and session both UTC or both America/New_York.
+- **Apache Spark** — `1657` in every process and session zone for that frame (its
+  `createDataFrame` reads the process zone too). The FNP-11A recording's `1652` / `1657` came
+  from a frame whose `ts` was a session-zone wall. *(oracle: live PySpark 4.1.2, both ANSI
+  settings, process zones UTC, Asia/Tokyo and America/New_York, 2026-11-30.)*
+- **Pin** — `python/repark/tests/functions/test_fnp11a_temporal.py::test_timestampdiff_python_lit_reads_the_process_zone`
+  sets the process zone to the session zone; the literal's own cells are
+  `python/repark/tests/timestamps/test_lit_naive_datetime_1.py`.
+- **Rationale** — BACKLOG ARM, filed 2026-09-15 from the FNP-11A measurement; fixed by the
+  owner's ruling of 2026-11-30 (option (a)). Card:
+  [LIT-NAIVE-DATETIME-1](../task/roadmap/mid-term/cards-2026-11-29/lit-naive-datetime-1-card-2026-11-29.md).
 
 ### EX-FN-27 — bare-unit `timestampadd` / `timestampdiff` keywords refuse; Spark parses them — **FIXED 2026-09-16 (SPARK-SQL-GRAMMAR-1 C-008)**
 

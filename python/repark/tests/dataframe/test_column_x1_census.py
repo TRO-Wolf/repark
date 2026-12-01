@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import datetime
+import time
+from collections.abc import Iterator
 from enum import IntEnum
 
 import pytest
@@ -130,6 +132,16 @@ def test_lit_time_list_and_empty_array(spark: ReparkSession) -> None:
     assert list(row.empty) == []
 
 
+@pytest.fixture
+def utc_process_zone(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setenv("TZ", "UTC")
+    time.tzset()
+    yield
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.mark.usefixtures("utc_process_zone")
 def test_hour_minute_second_on_time(spark: ReparkSession) -> None:
     """hour/minute/second refuse a TIME input as PySpark 4.1.2 does; TIMESTAMP still answers.
 
