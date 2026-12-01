@@ -75,6 +75,7 @@ The full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../
 - [insert-overwrite-const-cast-1-narrow/](insert-overwrite-const-cast-1-narrow/) — **INSERT-OVERWRITE-CONST-CAST-1 (S2):** step 0 and decision table ([evidence/](insert-overwrite-const-cast-1-narrow/evidence/)).
 - [groupby-const-empty-1/](groupby-const-empty-1/) — **GROUPBY-CONST-EMPTY-1 (S1, 2026-11-29):** grid, section-1, plan and cost counts and the four mutants of round 2 ([evidence/](groupby-const-empty-1/evidence/)).
 - [gset-empty-1/](gset-empty-1/) — **GSET-EMPTY-1 (S1, 2026-11-30):** grid, Spark read-back, native-door, const-key-grid, scoreboard and cost counts and the mutants ([evidence/](gset-empty-1/evidence/)).
+- [store-timestamp-utc-1/](store-timestamp-utc-1/) — **STORE-TIMESTAMP-UTC-1 (S1, 2026-11-30):** grid, added rows, corpora, scoreboard, pin and cost counts and the mutants ([evidence/](store-timestamp-utc-1/evidence/)).
 - [timestamp-ltz-explicit-cast-1/](timestamp-ltz-explicit-cast-1/) — S1.
 - [file-extension-filter-1/](file-extension-filter-1/) — **FILE-EXTENSION-FILTER-1 (S1, 2026-11-25):** step 0 and delta 1 cells ([evidence/](file-extension-filter-1/evidence/)).
 - [csv-json-partition-discovery-1/](csv-json-partition-discovery-1/) — **CSV-JSON-PARTITION-DISCOVERY-1 (S1, 2026-11-26):** 1146-cell Step 0, #1430 corpora replay, pin recorder ([evidence/](csv-json-partition-discovery-1/evidence/)).
