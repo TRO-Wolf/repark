@@ -124,6 +124,15 @@ def measured(tmp_path: Path, zone: str, target: str, door: str) -> dict[str, Any
         spark.stop()
 
 
+def measured_with_string_rows(tmp_path: Path, zone: str, door: str) -> tuple[dict[str, Any], int]:
+    spark = doors.open_session(zone, tmp_path)
+    try:
+        cells = doors.measure(spark, "ts_ns", door)
+        return cells, spark.sql("SELECT count(*) FROM ice.ns.t_s").collect()[0][0]
+    finally:
+        spark.stop()
+
+
 def test_main_recorded_the_rule_wherever_it_answered_right() -> None:
     """The fixture is main's: right on 178 door cells, wrong on 38, a raw Arrow error on 9."""
     right = wrong = raw_errors = 0
@@ -149,10 +158,11 @@ def test_every_door_stores_the_session_wall_in_timestamp_ns(
     tmp_path: Path, zone: str, door: str
 ) -> None:
     """Each source type through ``door`` stores the rule's nanoseconds, or main's refusal."""
-    cells = measured(tmp_path, zone, "ts_ns", door)
+    cells, string_rows = measured_with_string_rows(tmp_path, zone, door)
     for source in doors.SOURCES:
         if (door, source) == ("insert_values", "s"):
             assert "CANNOT_SAFELY_CAST" in cells[source].get("message", ""), (zone, door, source)
+            assert string_rows == 0, (zone, door, source)
             continue
         assert cells[source] == expected_wall_cell(zone, door, source), (zone, door, source)
 

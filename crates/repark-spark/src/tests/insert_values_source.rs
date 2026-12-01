@@ -1,18 +1,43 @@
 use datafusion::arrow::array::AsArray;
 use datafusion::arrow::compute::cast;
 
+use datafusion::prelude::SessionConfig;
+use repark_functions::timestamp_type::{SparkTimestampType, with_spark_timestamp_type};
+
 use super::common::*;
 
 fn seats(sql: &str) -> bool {
+    seats_in(SparkTimestampType::Ltz, sql)
+}
+
+fn seats_in(timestamp_type: SparkTimestampType, sql: &str) -> bool {
+    let config = with_spark_timestamp_type(SessionConfig::new(), timestamp_type);
+    let state = SessionContext::new_with_config(config).state();
     let statement = Parser::parse_sql(&DatabricksDialect {}, sql)
         .unwrap()
         .remove(0);
-    crate::insert_values_source::takes_seat(&statement)
+    crate::insert_values_source::takes_seat(&statement, &state)
 }
 
 async fn store(column: &str, statements: &[&str]) -> Result<Vec<String>, String> {
+    store_with("TIMESTAMP_LTZ", column, statements).await
+}
+
+async fn store_with(
+    timestamp_type: &str,
+    column: &str,
+    statements: &[&str],
+) -> Result<Vec<String>, String> {
     let warehouse = TempDir::new().unwrap();
-    let session = super::call_orphan_cotenancy::memory_session(&warehouse, &["ice"]).await;
+    let session = repark_core::ReparkSession::builder()
+        .with_extension(Arc::new(crate::SparkExtension))
+        .with_sql_dialect(Arc::new(crate::SparkDialect))
+        .config("spark.sql.timestampType", timestamp_type)
+        .config("spark.sql.session.timeZone", "America/New_York")
+        .build()
+        .unwrap();
+    let path = warehouse.path().to_str().unwrap();
+    session.register_memory_catalog("ice", path).await.unwrap();
     let setup = [
         "CREATE NAMESPACE IF NOT EXISTS ice.sales".to_string(),
         format!("CREATE TABLE ice.sales.vs (id INT, c {column}) USING iceberg"),
@@ -177,4 +202,92 @@ async fn g4_keeps_the_planner_for_a_text_arm_beside_a_number_arm() {
         ],
     );
     assert_eq!(rows.await.unwrap(), ["1:1", "1:1", "9:42"]);
+}
+
+#[test]
+fn g1_ntz_keys_on_the_sessions_timestamp_type() {
+    for sql in [
+        "INSERT INTO t VALUES (9, TIMESTAMP '2024-06-15 12:34:56')",
+        "INSERT INTO t VALUES (9, NULL), (10, TIMESTAMP '2024-01-01 00:00:00')",
+        "INSERT INTO t SELECT k, x FROM VALUES (CAST('2024-06-15' AS TIMESTAMP_NTZ), 9) AS v(x, k)",
+        "INSERT INTO t VALUES (1, __repark_timestamp_ntz__(1))",
+    ] {
+        assert!(!seats_in(SparkTimestampType::Ntz, sql), "{sql}");
+        assert!(seats_in(SparkTimestampType::Ltz, sql), "{sql}");
+    }
+    assert!(seats_in(
+        SparkTimestampType::Ntz,
+        "INSERT INTO t VALUES (9, DATE '2024-06-15')"
+    ));
+}
+
+#[tokio::test]
+async fn g1_ntz_keeps_the_planner_for_a_timestamp_constant() {
+    let pair = "INSERT INTO {t} VALUES (9, NULL), (10, TIMESTAMP '2024-01-01 00:00:00')";
+    for timestamp_type in ["TIMESTAMP_NTZ", "TIMESTAMP_LTZ"] {
+        let rows = store_with(timestamp_type, "DATE", &[pair]).await;
+        assert_eq!(
+            rows.unwrap(),
+            ["9:NULL", "10:2024-01-01"],
+            "{timestamp_type}"
+        );
+    }
+    let text = "INSERT INTO {t} VALUES (9, '2024-06-15')";
+    let error = store_with("TIMESTAMP_NTZ", "DATE", &[text]).await;
+    assert!(error.unwrap_err().contains("CANNOT_SAFELY_CAST"));
+}
+
+#[tokio::test]
+async fn g4_keeps_the_planner_for_union_arms_of_two_types() {
+    let rows = store(
+        "FLOAT",
+        &[
+            "INSERT INTO {t} SELECT id, c FROM {t} WHERE id = 1 UNION ALL SELECT k, x FROM VALUES (1e3, 9) AS v(x, k)",
+        ],
+    );
+    assert_eq!(rows.await.unwrap(), ["9:1000.0"]);
+    let error = store(
+        "INT",
+        &["INSERT INTO {t} VALUES (9, '5') UNION ALL VALUES (10, '6')"],
+    );
+    assert!(error.await.unwrap_err().contains("CANNOT_SAFELY_CAST"));
+}
+
+#[tokio::test]
+async fn g3_keeps_the_planner_for_a_scalar_into_a_nested_column() {
+    let scalar = "INSERT INTO {t} SELECT k, x FROM VALUES (1, 9) AS v(x, k)";
+    assert!(store("ARRAY<INT>", &[scalar]).await.is_err());
+    let nested = "INSERT INTO {t} SELECT k, x FROM VALUES (CAST(NULL AS ARRAY<INT>), 9) AS v(x, k)";
+    assert_eq!(store("ARRAY<INT>", &[nested]).await.unwrap(), ["9:NULL"]);
+}
+
+#[test]
+fn g5_keeps_the_planner_for_values_under_intersect_or_except() {
+    for op in [
+        "INTERSECT",
+        "INTERSECT ALL",
+        "EXCEPT",
+        "EXCEPT ALL",
+        "MINUS",
+    ] {
+        let left = format!("INSERT INTO t SELECT * FROM VALUES (1, '1') {op} SELECT id, n FROM s");
+        let right = format!("INSERT INTO t SELECT id, n FROM s {op} VALUES (1, '1')");
+        assert!(!seats(&left), "{op}");
+        assert!(!seats(&right), "{op}");
+    }
+    assert!(seats(
+        "INSERT INTO t SELECT * FROM VALUES (1, '1') UNION SELECT id, n FROM s"
+    ));
+}
+
+#[tokio::test]
+async fn g5_stores_an_intersect_of_a_text_values_as_spark_does() {
+    let rows = store(
+        "INT",
+        &[
+            "INSERT INTO {t} VALUES (1, 1)",
+            "INSERT INTO {t} SELECT * FROM VALUES (1, '1') INTERSECT SELECT id, c FROM {t}",
+        ],
+    );
+    assert_eq!(rows.await.unwrap(), ["1:1", "1:1"]);
 }
