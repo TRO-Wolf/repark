@@ -9,6 +9,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** Spark 4.1.2-recorded `INSERT INTO` cells: a `VALUES` string, swapped, narrowed and widened `VALUES`, and `VALUES` under a join, `IN`, `EXISTS`, a scalar subquery, a CTE and a `UNION` arm, one per type and ANSI mode, with views, `insertInto` and `writeTo`; a text beside a function or a `CAST`, multi-row `VALUES`, and a control for each guard (G1's R2/R3 shapes, `DEFAULT`, the `DOUBLE`/`FLOAT` text decline, the text-beside-non-text `UNION`). The helper replays a cell on either engine; the recorder is outside the repository.
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).

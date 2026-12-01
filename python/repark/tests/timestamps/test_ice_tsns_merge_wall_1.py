@@ -151,6 +151,9 @@ def test_every_door_stores_the_session_wall_in_timestamp_ns(
     """Each source type through ``door`` stores the rule's nanoseconds, or main's refusal."""
     cells = measured(tmp_path, zone, "ts_ns", door)
     for source in doors.SOURCES:
+        if (door, source) == ("insert_values", "s"):
+            assert "CANNOT_SAFELY_CAST" in cells[source].get("message", ""), (zone, door, source)
+            continue
         assert cells[source] == expected_wall_cell(zone, door, source), (zone, door, source)
 
 

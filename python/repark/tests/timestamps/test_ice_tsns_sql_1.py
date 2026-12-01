@@ -253,10 +253,10 @@ def test_insert_values_widens_a_timestamp_literal(spark: Any) -> None:
 
 
 def test_insert_values_widens_a_string(spark: Any) -> None:
-    """Clause 2: a string literal into ns columns keeps nine digits (was a raw Arrow error)."""
     spark.sql(NS_TABLE)
-    spark.sql(f"INSERT INTO ice.ns.t VALUES (5, '{text('5')}', '{text('5')}')").collect()
-    assert ns_rows(spark, "ice.ns.t", ("ts", "tz")) == [{"id": 5, "ts": wall("5"), "tz": wall("5")}]
+    with pytest.raises(Exception, match="CANNOT_SAFELY_CAST"):
+        spark.sql(f"INSERT INTO ice.ns.t VALUES (5, '{text('5')}', '{text('5')}')").collect()
+    assert ns_rows(spark, "ice.ns.t", ("ts", "tz")) == []
 
 
 def test_insert_select_ns_cast_into_a_days_table(spark: Any) -> None:

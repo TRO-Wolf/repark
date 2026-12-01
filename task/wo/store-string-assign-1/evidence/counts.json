@@ -1,0 +1,248 @@
+{
+ "unit": "STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1",
+ "spark": "4.1.2 with Iceberg 1.11.0, local hadoop catalog, a fresh table per cell, every RePark table read back on Spark",
+ "main": "9a01c613e",
+ "head": "6962ad7f1",
+ "seat": "crates/repark-spark/src/spark_ast.rs::execute_passthrough_inner -> crates/repark-spark/src/insert_values_source.rs::plan_values_insert",
+ "guards": {
+  "G1": "a VALUES cell that is not a constant, a multi-row VALUES column holding constants of two kinds (NULL aside), or a source that does not plan alone",
+  "G2": "a DEFAULT cell in a VALUES",
+  "G3": "the target or a conform expression does not resolve, or a text source column lands in a DOUBLE/FLOAT column",
+  "G4": "a UNION puts a text column beside a non-text one"
+ },
+ "product_lines": {
+  "added": 220,
+  "fence": 220,
+  "files": {
+   "insert_values_source.rs": 215,
+   "spark_ast.rs": 4,
+   "lib.rs": 1,
+   "extension.rs": 0
+  }
+ },
+ "grid": {
+  "cells": 9086,
+  "sessions": [
+   "America/New_York ANSI on",
+   "America/New_York ANSI off",
+   "UTC ANSI on (DATE, TIMESTAMP, TIMESTAMP_NTZ)",
+   "UTC ANSI off (DATE, TIMESTAMP, TIMESTAMP_NTZ)"
+  ],
+  "main": {
+   "EQ": 6865,
+   "STORES_WHERE_SPARK_REFUSES": 600,
+   "WRONG_VALUE": 169,
+   "REFUSES_WHERE_SPARK_STORES": 1422,
+   "BOTH_REFUSE_ROWS_DIFFER": 30
+  },
+  "head": {
+   "EQ": 8487,
+   "STORES_WHERE_SPARK_REFUSES": 188,
+   "WRONG_VALUE": 19,
+   "REFUSES_WHERE_SPARK_STORES": 362,
+   "BOTH_REFUSE_ROWS_DIFFER": 30
+  },
+  "by_family": {
+   "direct_values": {
+    "on": 48,
+    "off": 0,
+    "unlike_both": 18
+   },
+   "select_values_inorder": {
+    "on": 464,
+    "off": 0,
+    "unlike_both": 182
+   },
+   "select_values_swapped": {
+    "on": 532,
+    "off": 0,
+    "unlike_both": 6
+   },
+   "nested_values": {
+    "on": 578,
+    "off": 0,
+    "unlike_both": 57,
+    "class_changed": 2
+   },
+   "no_values_source": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 24
+   },
+   "dataframe_door": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 18
+   },
+   "overwrite": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 12
+   },
+   "merge_byname_ctas_dml": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 282
+   }
+  },
+  "total": {
+   "on": 1622,
+   "off": 0,
+   "unlike_both": 599
+  },
+  "against_the_first_step_1": "1,790 on before; the 168 now missing are DOUBLE/FLOAT text cells the gate-first line put on Spark (126 with a VALUES source, 42 without); they keep main's store (double_float_text.json)"
+ },
+ "new_rows": {
+  "cells": 6576,
+  "main_eq": 4139,
+  "head_eq": 4359,
+  "by_family": {
+   "expr_cell": {
+    "on": 58,
+    "off": 0,
+    "unlike_both": 1556
+   },
+   "multi_row": {
+    "on": 138,
+    "off": 0,
+    "unlike_both": 439
+   },
+   "nested": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 140
+   },
+   "nested_single": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 16
+   },
+   "zoned": {
+    "on": 16,
+    "off": 0,
+    "unlike_both": 44
+   },
+   "zoned_single": {
+    "on": 8,
+    "off": 0,
+    "unlike_both": 22
+   }
+  },
+  "total": {
+   "on": 220,
+   "off": 0,
+   "unlike_both": 2217
+  }
+ },
+ "guards_measured": {
+  "grid": {
+   "G1": [
+    0,
+    0
+   ],
+   "G3": [
+    272,
+    126
+   ],
+   "G4": [
+    124,
+    39
+   ]
+  },
+  "new_rows": {
+   "G1": [
+    3632,
+    1593
+   ],
+   "G3": [
+    20,
+    16
+   ],
+   "G4": [
+    0,
+    0
+   ]
+  },
+  "facade_tests": {
+   "G1": [
+    810,
+    4
+   ],
+   "G3": [
+    16,
+    0
+   ],
+   "G4": [
+    9,
+    0
+   ]
+  },
+  "note": "[cells sent to main's plan, of which unlike Spark]; facade: [tests that logged the guard, of which failing]; every unlike cell is unlike on main too"
+ },
+ "facade": {
+  "cases": 49137,
+  "skipped": 998,
+  "allow_listed_failures": 4,
+  "new_failures_before_the_pin_edits": 6,
+  "pin_edits": 6
+ },
+ "insert_corpora": {
+  "cells": 2116,
+  "moved": 0,
+  "lost_refusals": 0,
+  "new_refusals": 0,
+  "false_refusals": 0,
+  "false_acceptances": 0
+ },
+ "scoreboard": {
+  "comparable": 16645,
+  "equal_main": 9238,
+  "equal_head": 9238,
+  "on": 0,
+  "off": 0,
+  "changed": 0
+ },
+ "cost": {
+  "hold": "one measure.sh exclusive hold, 2026-11-30T22:55:13Z to 2026-12-01T00:01:21Z, three alternating runs per side",
+  "values_100k": {
+   "main": [
+    329.374,
+    329.136,
+    329.714
+   ],
+   "head": [
+    327.785,
+    327.509,
+    329.505
+   ],
+   "ratio": 0.995
+  },
+  "select_table_1m": {
+   "main": [
+    0.036,
+    0.046,
+    0.04
+   ],
+   "head": [
+    0.04,
+    0.043,
+    0.035
+   ],
+   "ratio": 1.0
+  },
+  "values_100k_g1": {
+   "main": [
+    332.058,
+    331.718,
+    332.294
+   ],
+   "head": [
+    332.378,
+    331.56,
+    331.231
+   ],
+   "ratio": 0.999
+  },
+  "bar": 1.15
+ }
+}

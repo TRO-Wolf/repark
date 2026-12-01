@@ -1,0 +1,72 @@
+{
+ "unit": "STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1",
+ "head": "6962ad7f1",
+ "mutants": [
+  {
+   "id": "M1",
+   "cause": "the seat (both causes)",
+   "change": "takes_seat answers false",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::a_narrowed_or_widened_values_plans_from_the_source",
+    "tests::insert_values_source::a_swapped_values_stores_its_own_cell_types",
+    "tests::insert_values_source::a_values_of_constants_takes_the_seat",
+    "tests::insert_values_source::a_values_string_is_refused_where_spark_refuses"
+   ],
+   "result": "test result: FAILED. 6 passed; 4 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.24s",
+   "head": "6962ad7f1"
+  },
+  {
+   "id": "M2",
+   "cause": "G1, the constant and kind test",
+   "change": "rows_unlike answers false",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g1_keeps_the_planner_for_a_non_constant_cell",
+    "tests::insert_values_source::g1_keeps_the_planner_for_rows_of_two_kinds",
+    "tests::insert_values_source::g1_stores_a_text_beside_a_number_as_spark_does"
+   ],
+   "result": "test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.25s",
+   "head": "6962ad7f1"
+  },
+  {
+   "id": "M3",
+   "cause": "G3, the DOUBLE/FLOAT text decline",
+   "change": "drop the text-into-floating decline",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g3_keeps_mains_answer_for_text_into_a_double_column"
+   ],
+   "result": "test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.27s",
+   "head": "6962ad7f1"
+  },
+  {
+   "id": "M4",
+   "cause": "G4, the text-beside-non-text UNION",
+   "change": "text_beside_non_text_union answers false",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g4_keeps_the_planner_for_a_text_arm_beside_a_number_arm"
+   ],
+   "result": "test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.24s",
+   "head": "6962ad7f1"
+  },
+  {
+   "id": "M5-py",
+   "cause": "the seat absent (both causes): main 9a01c613e's package against the pin file",
+   "change": "PYTHONPATH=main's package",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_string_assign_1.py",
+   "killed": true,
+   "result": "main 218 failed, 313 passed; head 531 passed; the 218 are every pin where main is unlike Spark (family 182, multi_row 26, text_beside 8, g4 2); the 313 are controls and cells main already answers as Spark"
+  }
+ ]
+}

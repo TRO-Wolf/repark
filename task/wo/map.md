@@ -82,5 +82,6 @@ The full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../
 - [make-dt-interval-overflow-1/](make-dt-interval-overflow-1/) — **MAKE-DT-INTERVAL-OVERFLOW-1 (S1, 2026-11-25):** 1434 `make_dt_interval` cells on five doors and four sources vs Spark 4.1.2 and main, both ANSI modes ([evidence/](make-dt-interval-overflow-1/evidence/summary.md)).
 - [partitionby-null-write-1/](partitionby-null-write-1/) — **PARTITIONBY-NULL-WRITE-1 (S1, 2026-11-25):** 230-cell step 0 ([evidence/](partitionby-null-write-1/evidence/)).
 - [datetime-pattern-parse-1/](datetime-pattern-parse-1/) — **DATETIME-PATTERN-PARSE-1 (S1, 2026-11-28):** step 0 counts, the 51-lane scoreboard comparison, the NTZ-session store classes and twin check, mutants, cost, and delta 1's F1 grid and sweep (`delta1.md`) ([evidence/](datetime-pattern-parse-1/evidence/)).
+- [store-string-assign-1/](store-string-assign-1/) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** step 1 counts (both grids, guards, facade, insert corpora, scoreboard, cost), G1's residue cell by cell and the mutants ([evidence/](store-string-assign-1/evidence/)).
 
 Up: [../map.md](../map.md).

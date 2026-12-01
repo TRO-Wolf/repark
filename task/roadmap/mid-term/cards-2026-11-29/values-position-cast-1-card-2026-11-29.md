@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's ruling of 2026-11-29.
 
-**Status:** filed 2026-11-29, not dispatched.
+**Status:** built 2026-11-30 in one unit with [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (seat A′, G1 widened; the build and its guards are on that card). Filed 2026-11-29.
 
 **Rating:** S1, label-blocking (the owner, 2026-11-29). The owner's words, verbatim (item 4a):
 
@@ -40,3 +40,33 @@ Step 0 confirms the cause.
 ## Not measured
 
 The DataFrame writers, `MERGE` and `UPDATE`, and the target types beyond the probe's `DOUBLE`, `STRING`, `DATE` and `INT` targets.
+
+## Built (2026-11-30)
+
+The seat plans a non-overwrite `INSERT INTO` source that holds a `VALUES` from the source alone, so no `VALUES` takes
+the target's types by position; DataFusion's `insert_to_plan` typing stays only where G1–G4 keep it (see
+STORE-STRING-ASSIGN-1's card). Measured against main `9a01c613e` on Spark 4.1.2, every RePark table read back on
+Spark, step 0's grid (9,086 cells): 1,622 cells moved onto Spark, 0 off. Of them, 148 were main's wrong values and
+1,062 main's refusals where Spark stores:
+
+| shape (both ANSI modes, New York and UTC) | main's wrong value → Spark's | main's refusal → Spark's store |
+|---|---:|---:|
+| swapped `VALUES` (`swap`, `cte`, `group`, `order_swap`, `limit_swap`, `collist_rev_swap`) | 84 | 300 |
+| a swapped `VALUES` under a join or a scalar subquery (`join_swap`, `collist_join`, `collist_rev_join`, `scalar_sub`) | 56 | 184 |
+| a `VALUES` arm of a `UNION ALL` (`union_arm`) | 8 | 50 |
+| `IN` / `EXISTS` over a `VALUES` | 0 | 204 |
+| three columns, or one column under a two-column target (`Inconsistent data length`) | 0 | 276 |
+| other in-order shapes | 0 | 48 |
+
+Every wrong-value cell of the card's table answers Spark's row on the head (`(9, 1.7)`, `(9, 3.4)`, `(1, 1.7)`).
+
+## What stays as main (card lines)
+
+- **G1:** a swapped `VALUES` whose cell is an expression keeps the positional cast: `coalesce(<typed>, NULL)` 24,
+  `CAST(<expression> AS <type>)` 24, `CASE`/`nvl`/`if`/`coalesce` mixing text and the multi-row `mswap` shapes of
+  the new rows (counted on STORE-STRING-ASSIGN-1's card).
+- **G4:** a text `VALUES` arm beside a typed table arm (`union_arm`, `union_tab`): 124 grid cells keep main's plan,
+  39 unlike Spark, the same 39 as main.
+- **Outside this card:** `MERGE`/`UPDATE`/`DELETE` with a `VALUES` subquery refuse (246 grid cells), `INSERT
+  OVERWRITE` is not affected (it never takes the positional cast).
+
