@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's ruling of 2026-11-29.
 
-**Status:** built 2026-11-30 in one unit with [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (seat A′, G1 widened; the build and its guards are on that card). Filed 2026-11-29.
+**Status:** delta 1 built 2026-12-01 (on STORE-STRING-ASSIGN-1's card); built 2026-11-30 in one unit with [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (seat A′, G1 widened; the build and its guards are on that card). Filed 2026-11-29.
 
 **Rating:** S1, label-blocking (the owner, 2026-11-29). The owner's words, verbatim (item 4a):
 
@@ -70,3 +70,10 @@ Every wrong-value cell of the card's table answers Spark's row on the head (`(9,
 - **Outside this card:** `MERGE`/`UPDATE`/`DELETE` with a `VALUES` subquery refuse (246 grid cells), `INSERT
   OVERWRITE` is not affected (it never takes the positional cast).
 
+## Delta 1 (2026-12-01)
+
+The owner's words of 2026-12-01, the new keys and the full tables are on STORE-STRING-ASSIGN-1's card. Head
+`9f9c29722` against main `2e9623e30`: step 0's grid 1560 onto, 0 off (build 2: 1,622); the widened
+G4 gives back 62 grid cells (`union_arm`: an `INT` table arm beside a `BIGINT` `VALUES` arm), each answered as main
+answers it. A swapped `VALUES` holding a timestamp constant in a session built `TIMESTAMP_NTZ` keeps main's
+positional cast (G1-ntz).

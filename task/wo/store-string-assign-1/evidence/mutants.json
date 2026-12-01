@@ -1,6 +1,6 @@
 {
  "unit": "STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1",
- "head": "6962ad7f1",
+ "head": "9f9c29722",
  "mutants": [
   {
    "id": "M1",
@@ -67,6 +67,88 @@
    "command": "pytest python/repark/tests/writes/test_store_string_assign_1.py",
    "killed": true,
    "result": "main 218 failed, 313 passed; head 531 passed; the 218 are every pin where main is unlike Spark (family 182, multi_row 26, text_beside 8, g4 2); the 313 are controls and cells main already answers as Spark"
+  },
+  {
+   "id": "M6",
+   "cause": "F1/F2, the NTZ timestamp key",
+   "change": "the session-type test answers false (`false && spark_timestamp_type_from_options(...).is_ntz()`)",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g1_ntz_keeps_the_planner_for_a_timestamp_constant",
+    "tests::insert_values_source::g1_ntz_keys_on_the_sessions_timestamp_type"
+   ],
+   "result": "test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.31s",
+   "head": "9f9c29722",
+   "round": "delta 1"
+  },
+  {
+   "id": "M7",
+   "cause": "F3, G4 widened to any UNION whose arms differ in a column's type",
+   "change": "arms_differ compares text-ness only (the narrowed G4 of build 2)",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g4_keeps_the_planner_for_union_arms_of_two_types"
+   ],
+   "result": "test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.26s",
+   "head": "9f9c29722",
+   "round": "delta 1"
+  },
+  {
+   "id": "M8",
+   "cause": "F4, a scalar source into a nested column",
+   "change": "conform's `flat` decline is false",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g3_keeps_the_planner_for_a_scalar_into_a_nested_column"
+   ],
+   "result": "test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.24s",
+   "head": "9f9c29722",
+   "round": "delta 1"
+  },
+  {
+   "id": "M9",
+   "cause": "F5, a VALUES under INTERSECT, EXCEPT or MINUS",
+   "change": "set_operation_values never declines",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g5_keeps_the_planner_for_values_under_intersect_or_except",
+    "tests::insert_values_source::g5_stores_an_intersect_of_a_text_values_as_spark_does"
+   ],
+   "result": "test result: FAILED. 15 passed; 2 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.36s",
+   "head": "9f9c29722",
+   "round": "delta 1"
+  },
+  {
+   "id": "M10",
+   "cause": "G1, a CAST of a timestamp constant to a non-timestamp type (found by the F1/F2 key cells)",
+   "change": "constant_kind keeps every CAST of a constant",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g1_keeps_the_planner_for_a_cast_of_a_timestamp"
+   ],
+   "result": "test result: FAILED. 16 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.35s",
+   "head": "9f9c29722",
+   "round": "delta 1"
+  },
+  {
+   "id": "M11-py",
+   "cause": "F1/F2, F3, F4 and F5 together: build 2's seat on main 2e9623e30 (the merge commit 533a9c93d's package)",
+   "change": "PYTHONPATH=pkg-merged-533a9c93",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_string_assign_1.py",
+   "killed": true,
+   "result": "14 failed, 525 passed: f1_ntz 6, f3_union 4, f4_nested 2, f5_setop 2 (every inside cell of the four keys); main 2e9623e30 fails 206 (every pin where main is unlike Spark); head 9f9c29722 539 passed",
+   "round": "delta 1"
   }
  ]
 }

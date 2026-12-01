@@ -9,7 +9,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 
-- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 531 Spark-recorded `INSERT INTO` cells.
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 538 Spark-recorded `INSERT INTO` cells.
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
