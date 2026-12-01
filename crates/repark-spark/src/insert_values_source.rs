@@ -11,11 +11,12 @@ use datafusion::logical_expr::{DmlStatement, Expr, ExprSchemable, LogicalPlan, U
 use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::planner::{IdentNormalizer, object_name_to_table_reference};
 use datafusion::sql::sqlparser::ast::{
-    Expr as SqlExpr, Insert, ObjectName, Query, SetExpr, Statement, TableObject, Value, Values,
-    Visit, Visitor,
+    Expr as SqlExpr, Insert, ObjectName, Query, SetExpr, SetOperator, Statement, TableObject,
+    Value, Values, Visit, Visitor,
 };
 use repark_core::column_resolution::plan_statement_with_column_repair;
 use repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_LITERAL_NAME as NTZ_LITERAL;
+use repark_functions::timestamp_type::spark_timestamp_type_from_options;
 use repark_iceberg::write::insert_defaults::query_has_default_marker;
 
 pub(crate) fn takes_seat(statement: &Statement) -> bool {
@@ -25,11 +26,12 @@ pub(crate) fn takes_seat(statement: &Statement) -> bool {
     let (TableObject::TableName(name), Some(source)) = (&insert.table, &insert.source) else {
         return false;
     };
-    let unlike = || source.visit(&mut ValuesFinder(rows_unlike)).is_break();
-    source.visit(&mut ValuesFinder(|_| true)).is_break()
+    let unlike = || finds(source, |body| values_where(body, rows_unlike));
+    finds(source, any_values)
         && !query_has_default_marker(source)
         && plain_append(insert)
         && (!unlike() || declined::<()>("G1", name).is_some())
+        && (!finds(source, set_operation_values) || declined::<()>("G5", name).is_some())
 }
 
 fn plain_append(insert: &Insert) -> bool {
@@ -53,17 +55,39 @@ fn plain_append(insert: &Insert) -> bool {
         && insert.multi_table_else_clause.is_none()
 }
 
-struct ValuesFinder(fn(&Values) -> bool);
+struct BodyFinder(fn(&SetExpr) -> bool);
 
-impl Visitor for ValuesFinder {
+impl Visitor for BodyFinder {
     type Break = ();
 
     fn pre_visit_query(&mut self, query: &Query) -> ControlFlow<Self::Break> {
-        if values_where(&query.body, self.0) {
+        if (self.0)(&query.body) {
             return ControlFlow::Break(());
         }
         ControlFlow::Continue(())
     }
+}
+
+fn finds(query: &Query, test: fn(&SetExpr) -> bool) -> bool {
+    query.visit(&mut BodyFinder(test)).is_break()
+}
+
+fn any_values(body: &SetExpr) -> bool {
+    values_where(body, |_| true)
+}
+
+fn set_operation_values(body: &SetExpr) -> bool {
+    let SetExpr::SetOperation {
+        left, op, right, ..
+    } = body
+    else {
+        return false;
+    };
+    let holds =
+        |side: &SetExpr| any_values(side) || side.visit(&mut BodyFinder(any_values)).is_break();
+    (*op != SetOperator::Union && (holds(left) || holds(right)))
+        || set_operation_values(left)
+        || set_operation_values(right)
 }
 
 fn values_where(body: &SetExpr, test: fn(&Values) -> bool) -> bool {
@@ -87,6 +111,12 @@ fn rows_unlike(values: &Values) -> bool {
             None => true,
         })
     })
+}
+
+fn holds_timestamp(values: &Values) -> bool {
+    let timestamp = |kind: String| kind.to_ascii_uppercase().contains("TIMESTAMP");
+    let mut cells = values.rows.iter().flat_map(|row| &row.content);
+    cells.any(|cell| constant_kind(cell).is_some_and(timestamp))
 }
 
 fn constant_kind(cell: &SqlExpr) -> Option<String> {
@@ -124,11 +154,16 @@ async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Optio
     let (TableObject::TableName(name), Some(source)) = (&insert.table, &insert.source) else {
         return None;
     };
+    if spark_timestamp_type_from_options(state.config_options()).is_ntz()
+        && finds(source, |body| values_where(body, holds_timestamp))
+    {
+        return declined("G1-ntz", name);
+    }
     let query = DfStatement::Statement(Box::new(Statement::Query(source.clone())));
     let Ok(planned) = plan_statement_with_column_repair(state, query, fold).await else {
         return declined("G1", name);
     };
-    if text_beside_non_text_union(&planned) {
+    if union_arms_differ(&planned) {
         return declined("G4", name);
     }
     let normalize = fold && state.config_options().sql_parser.enable_ident_normalization;
@@ -141,25 +176,24 @@ fn declined<T>(guard: &str, table: &ObjectName) -> Option<T> {
     None
 }
 
-fn text_beside_non_text_union(plan: &LogicalPlan) -> bool {
+fn union_arms_differ(plan: &LogicalPlan) -> bool {
     let mut found = false;
     let _ = plan.apply_with_subqueries(|node| {
-        found |= matches!(node, LogicalPlan::Union(union) if mixed_text(union));
+        found |= matches!(node, LogicalPlan::Union(union) if arms_differ(union));
         Ok(TreeNodeRecursion::Continue)
     });
     found
 }
 
-fn mixed_text(union: &Union) -> bool {
+fn arms_differ(union: &Union) -> bool {
     (0..union.schema.fields().len()).any(|column| {
-        let (mut text, mut other) = (false, false);
-        for input in &union.inputs {
-            if let Some(field) = input.schema().fields().get(column) {
-                text |= field.data_type().is_string();
-                other |= !field.data_type().is_string() && !field.data_type().is_null();
-            }
-        }
-        text && other
+        let mut kinds = union.inputs.iter().filter_map(|input| {
+            let kind = input.schema().fields().get(column)?.data_type();
+            (!kind.is_null()).then_some(kind)
+        });
+        kinds
+            .next()
+            .is_some_and(|first| kinds.any(|kind| kind != first))
     })
 }
 
@@ -195,8 +229,10 @@ async fn conform(
     }
     let mut exprs = Vec::with_capacity(indices.len());
     for (field, index) in table_schema.fields().iter().zip(indices) {
-        let text = index.is_some_and(|i| source.schema().field(i).data_type().is_string());
-        (!text || !field.data_type().is_floating()).then_some(())?;
+        let kind = index.map(|i| source.schema().field(i).data_type());
+        let text = kind.is_some_and(|kind| kind.is_string()) && field.data_type().is_floating();
+        let flat = kind.is_some_and(|kind| !kind.is_nested()) && field.data_type().is_nested();
+        (!text && !flat).then_some(())?;
         let value = match index {
             Some(index) => Expr::Column(Column::from(source.schema().qualified_field(index)))
                 .cast_to(field.data_type(), source.schema()),
