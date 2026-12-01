@@ -40,7 +40,7 @@ Owner's order of 2026-12-01, item 3; the verifier's attack grid was written befo
   (each running or sliding frame). ANSI off and `try_sum` keep DataFusion's and datafusion-spark's accumulators;
   `DECIMAL`, `DOUBLE` and the narrow integers (which coerce to `BIGINT`) answer as before. The seat:
   `crates/repark-functions/src/aggregate/spark_sum.rs::SparkSum::long`, the accumulators in `sum_long.rs`; design
-  note in [sum_long/map.md](../../../../crates/repark-functions/src/aggregate/sum_long/map.md). 279 added product lines
+  note in [aggregate/map.md](../../../../crates/repark-functions/src/aggregate/map.md#sum-bigint-ansi-overflow-1-the-bigint-sum-with-ansi-on). 279 added product lines
   (band 300).
 - **The grid on the head** (818 cells, 409 per mode, UTC and New York). ANSI on: EQUAL 187, SILENT 61,
   REFUSED-WHERE-SPARK-ANSWERS 10, BOTH-REFUSED 151 (main: 187, 198, 10, 14). ANSI off: EQUAL 391 and 18 refused,
