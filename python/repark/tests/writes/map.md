@@ -11,6 +11,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
+- [test_signed_zero_update_in_list_1.py](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: Iceberg `UPDATE` and `DELETE` with `v IN (w)`, `v IN (w, 5.0D)`, `v IN (5.0D, w)` and `NOT (v NOT IN (w))`, both orders, over `DOUBLE` and `FLOAT`, both write modes and ANSI modes, match the ±0 and NaN pairs as Spark 4.1.2; `=` and `SELECT` controls; one `v IN (-0.0D)` partition cell keeps main's match, not Spark's by-bits pruning.
 - [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
 - [test_ctas_division_writeback.py](test_ctas_division_writeback.py) — Facade write-path pins for CTAS integer-division type derivation.
@@ -43,8 +44,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_ice_spark_table_1.py](test_ice_spark_table_1.py) — ICE-SPARK-TABLE-1 — RePark writes into a Spark-created Iceberg v2 CoW table.
 - [test_ice_struct_pairing_1.py](test_ice_struct_pairing_1.py) — ICE-STRUCT-PAIRING-1: struct values pair with the target struct the way Spark does on UPDATE / MERGE / INSERT.
 - [test_ice_struct_pairing_1_exception.py](test_ice_struct_pairing_1_exception.py) — ICE-STRUCT-PAIRING-1 exception round: every recorded update-from-subquery cell answers or refuses like Spark.
-- `test_ice_struct_pairing_1_round3.py` — **WRITE-SPINE-1 step 2 fix round 1 (2026-10-25):** `test_the_partition_carve_out_refuses_with_the_workaround` holds the 106 carve-out cells (ids in the step (2) evidence file).
-- [test_ice_struct_pairing_1_round3.py](test_ice_struct_pairing_1_round3.py) — ICE-STRUCT-PAIRING-1 round 3: the recorded groups hold every cell of the round-3 recorder and answer like Spark.
+- [test_ice_struct_pairing_1_round3.py](test_ice_struct_pairing_1_round3.py) — ICE-STRUCT-PAIRING-1 round 3: the recorded groups hold every cell of the round-3 recorder and answer like Spark. **WRITE-SPINE-1 step 2 fix round 1 (2026-10-25):** `test_the_partition_carve_out_refuses_with_the_workaround` holds the 106 carve-out cells (ids in the step (2) evidence file).
 - [test_ice_v3_write_default_1.py](test_ice_v3_write_default_1.py) — ICE-V3-WRITE-DEFAULT-1 — omitted columns fill from ``write_default`` on every write path.
 - [test_ice_wap_branch_1.py](test_ice_wap_branch_1.py) — ICE-WAP-BRANCH-1 — ``spark.wap.branch`` redirects writes and reads to an audit branch.
 - [test_ice_write_df_1.py](test_ice_write_df_1.py) — U7 PR1 — the DataFrame writer surface: ``save(name)``, ``bucketBy`` and ``output-spec-id``.
@@ -128,19 +128,18 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Path expressions
 
-The move put every file here one level down; these files had a path expression
-repointed and no other line changed:
+The move put every file here one level down; these files had a path expression repointed and no other line changed. (a) names its own or a sibling's new path in a docstring or recorded string; (b) puts the tests root on `sys.path` for its root-helper import when run as a script; (c) repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`).
 
 | file | change |
 |---|---|
-| `_record_dml_subquery_goldens.py`, `test_dml_subquery_parity.py`, `test_merge_differential_parity.py`, `test_partition_value_audit.py` | names its own or a sibling's new path in a docstring or recorded string. |
-| `_record_ice_append_storm_1.py`, `_record_ice_array_insert_1.py`, `_record_ice_evo_dml_1.py`, `_record_ice_list_null_1.py`, `_record_ice_rowid_order_1.py`, `_record_ice_write_options_rp_1.py` | puts the tests root on `sys.path` for its root-helper import when run as a script; repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`). |
-| `_record_ice_avro_name_1_oracle.py`, `_record_ice_overwrite_mode_1_oracle.py`, `_record_ice_overwrite_mode_1_transform.py`, `_record_ice_rtas_byname_1_oracle.py`, `_record_ice_session_write_conf_1_oracle.py`, `_record_ice_wap_branch_1_oracle.py`, `_record_ice_write_options_1_oracle.py`, `_record_ice_write_options_2_oracle.py`, `_record_ice_write_options_3_oracle.py`, `_record_merge_differential_goldens.py`, `_record_partition_value_goldens.py` | names its own or a sibling's new path in a docstring or recorded string; puts the tests root on `sys.path` for its root-helper import when run as a script. |
-| `_record_ice_meta_delete_1.py`, `_record_ice_sorted_insert_2_oracle.py`, `_record_ice_struct_pairing_1.py` | puts the tests root on `sys.path` for its root-helper import when run as a script. |
-| `_record_ice_sorted_insert_1_oracle.py` | names its own or a sibling's new path in a docstring or recorded string; reads the root `fixtures/` one level up. |
-| `_record_write_body_carriers_1_main.py` | names its own or a sibling's new path in a docstring or recorded string; repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`). |
-| `_record_write_body_carriers_1_spark.py` | names its own or a sibling's new path in a docstring or recorded string; puts the tests root on `sys.path` for its root-helper import when run as a script; repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`). |
-| `test_ice_dyn_overwrite_1.py`, `test_ice_dyn_overwrite_1_by_name.py`, `test_ice_occ_scoped_1.py`, `test_ice_rowid_order_1.py`, `test_ice_spark_table_1.py`, `test_ice_v3_write_default_1.py`, `test_ice_write_options_1.py`, `test_ice_write_options_rp_1.py` | repository-relative anchors gain one level (`parents[N]` to `parents[N+1]`). |
+| `_record_dml_subquery_goldens.py`, `test_dml_subquery_parity.py`, `test_merge_differential_parity.py`, `test_partition_value_audit.py` | (a). |
+| `_record_ice_append_storm_1.py`, `_record_ice_array_insert_1.py`, `_record_ice_evo_dml_1.py`, `_record_ice_list_null_1.py`, `_record_ice_rowid_order_1.py`, `_record_ice_write_options_rp_1.py` | (b); (c). |
+| `_record_ice_avro_name_1_oracle.py`, `_record_ice_overwrite_mode_1_oracle.py`, `_record_ice_overwrite_mode_1_transform.py`, `_record_ice_rtas_byname_1_oracle.py`, `_record_ice_session_write_conf_1_oracle.py`, `_record_ice_wap_branch_1_oracle.py`, `_record_ice_write_options_1_oracle.py`, `_record_ice_write_options_2_oracle.py`, `_record_ice_write_options_3_oracle.py`, `_record_merge_differential_goldens.py`, `_record_partition_value_goldens.py` | (a); (b). |
+| `_record_ice_meta_delete_1.py`, `_record_ice_sorted_insert_2_oracle.py`, `_record_ice_struct_pairing_1.py` | (b). |
+| `_record_ice_sorted_insert_1_oracle.py` | (a); reads the root `fixtures/` one level up. |
+| `_record_write_body_carriers_1_main.py` | (a); (c). |
+| `_record_write_body_carriers_1_spark.py` | (a); (b); (c). |
+| `test_ice_dyn_overwrite_1.py`, `test_ice_dyn_overwrite_1_by_name.py`, `test_ice_occ_scoped_1.py`, `test_ice_rowid_order_1.py`, `test_ice_spark_table_1.py`, `test_ice_v3_write_default_1.py`, `test_ice_write_options_1.py`, `test_ice_write_options_rp_1.py` | (c). |
 | `test_ice_sorted_insert_1.py` | reads the root `fixtures/` one level up. |
 | `test_io_bucket_cluster_1.py` | reads the root `facade_reader_writer_oracle.json` one level up. |
 
