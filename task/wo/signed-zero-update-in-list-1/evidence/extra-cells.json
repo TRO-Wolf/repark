@@ -1,0 +1,424 @@
+{
+ "what": "shapes outside the grid, measured 2026-12-01 on Spark 4.1.2 + Iceberg 1.11.0 (local hadoop catalog), main 36d4424df and the head 9a5ef3731",
+ "table": "(id INT, v DOUBLE, w DOUBLE, x DOUBLE) format v2, rows (1, -0.0, 0.0, 0.0), (2, 0.0, -0.0, 1.0), (3, NaN, -NaN, NaN), (4, 1.5, 2.5, 1.5), (5, -1.0, 0.0, -2.0), (6, NULL, 0.0, 0.0)",
+ "readback": "SELECT id FROM {t}",
+ "error_detail": "the refused DELETE: 'Schema error: No field named __common_expr_<n>' (the key wraps repeat __repark_normalize_zero__(v); the common-subexpression pass pulls it into a projection under the DML filter)",
+ "cells": [
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE v BETWEEN w AND x",
+   "spark": [
+    4,
+    5,
+    6
+   ],
+   "main": {
+    "error": "DELETE operation on table 'g.ns.t1'"
+   },
+   "head": {
+    "error": "DELETE operation on table 'g.ns.t1'"
+   }
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE v IN (w, x)",
+   "spark": [
+    5,
+    6
+   ],
+   "main": {
+    "error": "DELETE operation on table 'g.ns.t2'"
+   },
+   "head": {
+    "error": "DELETE operation on table 'g.ns.t2'"
+   }
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE v NOT IN (w)",
+   "spark": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "main": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "head": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE NOT (v IN (w))",
+   "spark": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "main": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "head": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "UPDATE {t} AS a SET id = a.id + 100 WHERE a.v IN (a.w)",
+   "spark": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ],
+   "main": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    103
+   ],
+   "head": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE v IN (w) AND x IN (w)",
+   "spark": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "main": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "head": [
+    2,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE CASE v WHEN w THEN true ELSE false END",
+   "spark": [
+    4,
+    5,
+    6
+   ],
+   "main": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "head": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE v + 0.0 IN (w)",
+   "spark": [
+    4,
+    5,
+    6
+   ],
+   "main": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "head": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "UPDATE {t} SET id = id + 100 WHERE (v IN (w)) = true",
+   "spark": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ],
+   "main": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ],
+   "head": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ]
+  },
+  {
+   "mode": "copy-on-write",
+   "statement": "DELETE FROM {t} WHERE v IN (w) OR id = 4",
+   "spark": [
+    5,
+    6
+   ],
+   "main": [
+    5,
+    6
+   ],
+   "head": [
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE v BETWEEN w AND x",
+   "spark": [
+    4,
+    5,
+    6
+   ],
+   "main": {
+    "error": "DELETE operation on table 'g.ns.t11'"
+   },
+   "head": {
+    "error": "DELETE operation on table 'g.ns.t11'"
+   }
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE v IN (w, x)",
+   "spark": [
+    5,
+    6
+   ],
+   "main": {
+    "error": "DELETE operation on table 'g.ns.t12'"
+   },
+   "head": {
+    "error": "DELETE operation on table 'g.ns.t12'"
+   }
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE v NOT IN (w)",
+   "spark": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "main": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "head": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE NOT (v IN (w))",
+   "spark": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "main": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "head": [
+    1,
+    2,
+    3,
+    6
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "UPDATE {t} AS a SET id = a.id + 100 WHERE a.v IN (a.w)",
+   "spark": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ],
+   "main": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    103
+   ],
+   "head": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE v IN (w) AND x IN (w)",
+   "spark": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "main": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "head": [
+    2,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE CASE v WHEN w THEN true ELSE false END",
+   "spark": [
+    4,
+    5,
+    6
+   ],
+   "main": [
+    1,
+    2,
+    4,
+    5,
+    6
+   ],
+   "head": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE v + 0.0 IN (w)",
+   "spark": [
+    4,
+    5,
+    6
+   ],
+   "main": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "head": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "UPDATE {t} SET id = id + 100 WHERE (v IN (w)) = true",
+   "spark": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ],
+   "main": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ],
+   "head": [
+    4,
+    5,
+    6,
+    101,
+    102,
+    103
+   ]
+  },
+  {
+   "mode": "merge-on-read",
+   "statement": "DELETE FROM {t} WHERE v IN (w) OR id = 4",
+   "spark": [
+    5,
+    6
+   ],
+   "main": [
+    5,
+    6
+   ],
+   "head": [
+    5,
+    6
+   ]
+  }
+ ]
+}

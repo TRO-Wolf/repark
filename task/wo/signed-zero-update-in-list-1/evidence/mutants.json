@@ -1,0 +1,47 @@
+{
+ "unit": "SIGNED-ZERO-UPDATE-IN-LIST-1",
+ "head": "9a5ef3731",
+ "restored": "after each mutant keys.rs was checked out from HEAD and `git diff` was empty",
+ "mutants": [
+  {
+   "id": "M1",
+   "key": "the normalization off on the re-plan",
+   "change": "keys.rs::rewrite_node answers Transformed::no for every Dml node, so rewrite_dml never runs and the target scan filters keep the raw bit comparison",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib -- session::df_guards::signed_zero::",
+   "killed": true,
+   "red": [
+    "session::df_guards::signed_zero::tests::update_and_delete_match_a_zero_pair_and_a_nan_pair_through_an_in_list (DELETE v IN (w): [1, 2, 3, 5, 6, 7], want [5, 6, 7])",
+    "session::df_guards::signed_zero::tests::the_dml_seat_wraps_the_target_scan_filters_and_a_second_optimize_is_the_identity (scan filter `m.w = m.v OR m.v = Float64(5)` carries 0 wrappers, want 2)"
+   ],
+   "result": "30 passed, 2 failed",
+   "facade": "main's package has no Dml arm, so it is M1 at the facade: 16 of the 44 cases of python/repark/tests/writes/test_signed_zero_update_in_list_1.py (every IN-list case) and the 4 z/*/update_in cases are red on main 36d4424df"
+  },
+  {
+   "id": "M2",
+   "key": "DELETE left out",
+   "change": "keys.rs::rewrite_dml accepts WriteOp::Update only, so a DELETE keeps the raw scan filters",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib -- session::df_guards::signed_zero::",
+   "killed": true,
+   "red": [
+    "session::df_guards::signed_zero::tests::update_and_delete_match_a_zero_pair_and_a_nan_pair_through_an_in_list (DELETE v IN (w): [1, 2, 3, 5, 6, 7], want [5, 6, 7])",
+    "session::df_guards::signed_zero::tests::the_dml_seat_wraps_the_target_scan_filters_and_a_second_optimize_is_the_identity (the DELETE's scan filter `m.w = m.v OR m.v = Float64(5)` carries 0 wrappers, want 2)"
+   ],
+   "result": "30 passed, 2 failed"
+  },
+  {
+   "id": "M3",
+   "key": "one-element lists only",
+   "change": "keys.rs::rewrite_dml rewrites a scan filter only when it is a top-level `=` (the simplified one-element list), so `v IN (w, 5.0)` (simplified to an OR) keeps the raw comparison",
+   "door": "Rust",
+   "command": "cargo test -p repark-core --lib -- session::df_guards::signed_zero::",
+   "killed": true,
+   "red": [
+    "session::df_guards::signed_zero::tests::update_and_delete_match_a_zero_pair_and_a_nan_pair_through_an_in_list (DELETE v IN (w, 5.0): [1, 2, 3, 5, 6, 7], want [5, 6, 7]; v IN (w) passed first)",
+    "session::df_guards::signed_zero::tests::the_dml_seat_wraps_the_target_scan_filters_and_a_second_optimize_is_the_identity (scan filter `m.w = m.v OR m.v = Float64(5)` carries 0 wrappers, want 2)"
+   ],
+   "result": "30 passed, 2 failed"
+  }
+ ]
+}
