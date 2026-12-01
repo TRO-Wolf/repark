@@ -9,7 +9,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 
-- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** Spark 4.1.2-recorded `INSERT INTO` cells: a `VALUES` string, swapped, narrowed and widened `VALUES`, and `VALUES` under a join, `IN`, `EXISTS`, a scalar subquery, a CTE and a `UNION` arm, one per type and ANSI mode, with views, `insertInto` and `writeTo`; a text beside a function or a `CAST`, multi-row `VALUES`, and a control for each guard (G1's R2/R3 shapes, `DEFAULT`, the `DOUBLE`/`FLOAT` text decline, the text-beside-non-text `UNION`). The helper replays a cell on either engine; the recorder is outside the repository.
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 531 Spark-recorded `INSERT INTO` cells.
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
@@ -180,8 +180,7 @@ no Spark behaviour changed.
 
 ## ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26)
 
-- `test_ice_resource_bound_1.py` (new) — the facade cells, on format v2 and v3. An ordered `writeTo(...).option(...).append()` refuses at a 32 MiB pool and commits at 128 MiB. A MoR MERGE at 100 % (the key lowered to 0.002 at a 2048 MiB pool) refuses, and the default commits. The changelog `LIMIT 10` collect and `count(id)` to_arrow refuse at 32 MiB, with the export hint appended, and answer at 2048 MiB. Invalid values (`-0.1`, `abc`, `inf`) refuse at build naming the key. A runtime `conf.set` of each key refuses naming the builder door. The 4x and 16x cells (ordered append at 4M and 16M rows, the MoR MERGE and the changelog read) run only with `REPARK_RESOURCE_BOUND_SCALE=1`; the workflow `resource-bound-scale.yml` runs them on manual dispatch.
-- The cost gate's probe is `task/wo/ice-resource-bound-1/probe_cost.py`; its table and the protocol are in `docs/perf/resource-bound-2026-10-26.md`. It runs the write set below the bound against the branch base and the head.
+- `test_ice_resource_bound_1.py` — v2/v3 facade cells: an ordered `writeTo(...).option(...).append()` refuses at a 32 MiB pool, commits at 128 MiB; a MoR MERGE at 100 % (key 0.002, 2 GiB pool) refuses, the default commits; the changelog `LIMIT 10` collect and `count(id)` to_arrow refuse at 32 MiB (export hint appended), answer at 2 GiB. Invalid values refuse at build, naming the key. A runtime `conf.set` of a key refuses (builder door). The 4x/16x cells (4M/16M rows) run only with `REPARK_RESOURCE_BOUND_SCALE=1` (manual `resource-bound-scale.yml`). The cost gate's probe is `task/wo/ice-resource-bound-1/probe_cost.py` (table, protocol: `docs/perf/resource-bound-2026-10-26.md`), base vs head.
 
 ## Pointers
 

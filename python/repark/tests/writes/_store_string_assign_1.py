@@ -27,12 +27,14 @@ def prepare(session: Any, cell: dict[str, Any]) -> None:
         session.sql(f"INSERT INTO {SOURCE} SELECT 1, 1 UNION ALL SELECT 2, 2 UNION ALL SELECT 3, 3")
 
 
+def pick(field: Any) -> str:
+    if field.dataType.typeName() == "timestamp":
+        return f"unix_micros({field.name})"
+    return f"CAST({field.name} AS STRING)"
+
+
 def readback(session: Any, table: str) -> list[list[str | None]]:
-    fields = session.table(table).schema.fields
-    picks = [
-        f"unix_micros({f.name})" if f.dataType.typeName() == "timestamp" else f"CAST({f.name} AS STRING)"
-        for f in fields
-    ]
+    picks = [pick(field) for field in session.table(table).schema.fields]
     try:
         rows = session.sql(f"SELECT {', '.join(picks)} FROM {table}").collect()
     except Exception as error:
