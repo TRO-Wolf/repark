@@ -46,8 +46,9 @@ pre-coercion rewrites. It refuses only a source Spark also types `STRING`: a tex
 a text literal, a `CAST(… AS STRING)`, `||` or a listed string function, through projections,
 aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are all text. A
 `CASE`, `coalesce`, other functions, an aggregate, or a cast inside a `UNION` arm is skipped:
-Spark's ANSI widening can type it `DOUBLE`, and it stores. An explicit `CAST` to a number in
-the source reaches the store as that number and is never judged.
+it stores as on main, and Spark refuses it unless a branch is a number with ANSI on (a card
+line). An explicit `CAST` to a number in the source reaches the store as that number and is
+never judged.
 
 A door that builds its own store (`INSERT OVERWRITE`, `BY NAME`, `MERGE`, `UPDATE`)
 stores a top-level `TIMESTAMP` into a `DATE` or `STRING` column as a `CAST` that

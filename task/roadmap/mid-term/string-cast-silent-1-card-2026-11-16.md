@@ -92,7 +92,18 @@ The owner, 2026-12-01, about 20:40Z, Q9, verbatim:
 
 So when this slice merges, the card stops blocking the scoped label ICE-V2-FLAT-AWS-LABEL-1, and its cast rows (the
 `CAST`/`TRY_CAST` rows of "Silent cells", seats S1 and S2, and the reader rows of S4) are named not covered in the
-label text. Evidence: [task/wo/string-cast-silent-1/](../../wo/string-cast-silent-1/evidence/counts.json)
+label text.
+
+The owner, 2026-12-02, about 01:40Z, Q3 (the rating and the label's input, verbatim):
+
+> - Rating: STRING-CAST-SILENT-1 keeps S1 and stops blocking when #1468
+>   merges. The label names the input: INSERT ... SELECT into FLOAT or DOUBLE
+>   of a text expression other than a column, a literal, CAST to STRING, ||
+>   or a listed function is stored where Spark refuses, in both ANSI modes.
+> - A follow-up slice, not label-blocking, after the blockers have seats:
+>   CASE, coalesce, nvl, IF, min, max, window and scalar-subquery sources
+>   whose every branch is text refuse. If it merges before v1.5.8 is cut,
+>   the label's wording shrinks to what is left. Evidence: [task/wo/string-cast-silent-1/](../../wo/string-cast-silent-1/evidence/counts.json)
 (`evidence/counts.json`, `evidence/mutants.json`, `evidence/pins/`, `evidence/record_pins.py`).
 
 - **Cause, measured.** The analyzer gate `InsertStoreAssignment` already refuses `STRING` into `FLOAT`/`DOUBLE`
@@ -140,10 +151,21 @@ label text. Evidence: [task/wo/string-cast-silent-1/](../../wo/string-cast-silen
     text. Refusing at that plan would refuse a cell Spark stores. Its seat is the `VALUES` gate
     (`void_type/select_values_arms.rs`, STORE-STRING-ASSIGN-1, PR #1458), which reads the SQL text.
   - `INSERT … VALUES` of a text into `FLOAT`/`DOUBLE` (108 grid cells): PR #1458, unchanged here.
-  - A source whose Spark type follows ANSI widening keeps main's store: `CASE`, `coalesce`/`nvl`/`if`, an
-    aggregate, a function outside the list, a cast inside a `UNION` arm. With ANSI on, Spark widens a text and a
-    number to `DOUBLE` and stores (pinned in `test_store_ts_to_numeric_1.py`, unchanged); with ANSI off, Spark
-    types the mix `STRING` and refuses where RePark stores, as on main.
+  - A text expression the gate does not judge keeps main's store: `CASE`, `coalesce`, `nvl`, `IF`, `min`, `max`,
+    a window function, a scalar subquery, a function outside the list (`format_string`, `date_format`,
+    `get_json_object`, `format_number`, …), an element (`split(…)[0]`, `array(…)[0]`, `element_at`, `m['k']`) or a
+    struct field, and a cast inside a `UNION` arm. Spark widens such a source to `DOUBLE` and stores it only when a
+    branch is a number and ANSI is on (pinned in `test_store_ts_to_numeric_1.py`, unchanged). When every branch is
+    text, Spark types it `STRING` and refuses in both ANSI modes, and the head stores it, as main does. Measured by
+    the verifier on Fable's 33 text sources (both modes, New York and UTC, read back on Spark): with ANSI on, 15
+    sources store where Spark refuses (all-text `coalesce`, `nvl`, `CASE` (two forms), `IF`, `max`, `min`,
+    `first_value … OVER`, a scalar subquery, `format_string`, `date_format`, `get_json_object`, `split(…)[0]`,
+    `array(…)[0]`, a struct field); with ANSI off, the same 15 plus the three text-and-number mixes. In each, the
+    head stores the same rows as main. The unseen set's 14 cells off Spark (7 sources) are of this kind, as is the
+    verifier's own attack outside the list (`greatest`, `least`, `nullif`, `lag`, `ROLLUP`, `regexp_extract`, a CSV
+    read without `inferSchema`). One Rust pin, `a_source_spark_types_other_than_text_still_stores`, lists
+    `max(v) … GROUP BY k` over a text `v`: it asserts this card line's store and flips when the follow-up slice
+    lands.
   - With ANSI on, an explicit `CAST('' AS DOUBLE)` or `CAST('' AS FLOAT)` stores NULL where Spark raises
     `CAST_INVALID_INPUT` (4 grid `control` cells): the cast kernel, seat S1.
   - With ANSI off, an explicit `CAST` of a junk text to `DECIMAL`, `DATE` or `BOOLEAN` refuses with Arrow's cast
