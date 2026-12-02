@@ -110,14 +110,14 @@ fn values_where(body: &SetExpr, test: fn(&Values) -> bool) -> bool {
 
 fn rows_unlike(values: &Values) -> bool {
     let width = values.rows.first().map_or(0, |row| row.content.len());
-    let dated = |text: String| "DATE TIME NOW TODAY".split(' ').any(|w| text.contains(w));
+    let dt = |text: String| "DATE TIME NOW TODAY".split(' ').any(|w| text.contains(w));
     (0..width).any(|column| {
         let mut first = None;
         let mut cells = values.rows.iter().filter_map(|row| row.content.get(column));
         cells.any(|cell| match constant_kind(cell) {
             Some(kind) if kind.is_empty() => false,
             Some(kind) => *first.get_or_insert_with(|| kind.clone()) != kind,
-            None => first.replace("".into()).is_some() || dated(cell.to_string().to_uppercase()),
+            None => first.replace(String::new()).is_some() || dt(cell.to_string().to_uppercase()),
         })
     })
 }

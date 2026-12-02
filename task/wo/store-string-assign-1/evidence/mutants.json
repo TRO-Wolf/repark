@@ -344,7 +344,7 @@
    "id": "M22",
    "key": "the delta 1 decline (a date- or time-named cell)",
    "cause": "the delta's decline dropped: rows_unlike keeps only the timestamp-text rule",
-   "change": "crates/repark-spark/src/insert_values_source.rs: None => first.replace(\"\".into()).is_some() || dated(cell.to_string().to_uppercase()), -> None => first.replace(\"\".into()).is_some() || timed(&cell.to_string()),",
+   "change": "crates/repark-spark/src/insert_values_source.rs: None => first.replace(String::new()).is_some() || dt(cell.to_string().to_uppercase()), -> None => first.replace(String::new()).is_some() || timed(&cell.to_string()),",
    "door": "Rust",
    "command": "cargo test -p repark-spark --lib insert_values_source",
    "killed": true,
