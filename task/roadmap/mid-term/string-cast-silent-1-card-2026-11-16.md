@@ -182,4 +182,68 @@ The owner, 2026-12-02, about 01:40Z, Q3 (the rating and the label's input, verba
   `the_text_store_gate_seats_before_its_anchor_or_refuses_without_it`). Three mutants (`evidence/mutants.json`): the gate back to a
   bare text column only, `FLOAT` left out, and the explicit-`CAST` exemption removed; each turns a Rust pin red.
 
+## The all-text slice (2026-12-02)
+
+The owner, 2026-12-02, about 01:40Z, Q3 (the follow-up, verbatim):
+
+> - A follow-up slice, not label-blocking, after the blockers have seats:
+>   CASE, coalesce, nvl, IF, min, max, window and scalar-subquery sources
+>   whose every branch is text refuse. If it merges before v1.5.8 is cut,
+>   the label's wording shrinks to what is left.
+
+Built on branch `fix/string-cast-silent-1-all-text` (S1, not label-blocking). Evidence beside the store slice's:
+`evidence/counts.json` (`all_text`), `evidence/mutants.json` (M4 to M7), `evidence/pins_all_text/`,
+`evidence/record_pins_all_text.py`.
+
+- **The rule.** `InsertTextStore` (`crates/repark-iceberg/src/write/insert_gate.rs`) now also judges a source whose
+  every branch is a proven text (the store slice's leaves) or a bare `NULL`, with at least one text: `CASE`,
+  `coalesce`, `nvl`, `ifnull`, `nvl2`, `IF`, `min` and `max`, a value window (`first_value`, `last_value`,
+  `nth_value`, `lag`, `lead`, `min` or `max … OVER`) and a scalar subquery, through any nesting, view, CTE, join,
+  `DISTINCT` or `UNION ALL` arm. Spark types it `STRING` and refuses `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST`
+  in both ANSI modes; the head refuses through the same matrix call. A number branch is not text, so the ANSI-on
+  widening to `DOUBLE` is unchanged. Each branch must also plan as text, and the walk runs before type coercion.
+- **A DataFrame source arrives analyzed.** The DataFrame doors register the frame as a view whose plan is already
+  coerced, so `CASE WHEN … THEN 1.0 ELSE s END` reaches the gate as a cast of `1.0` to text. A first build trusted
+  that cast and refused 8 frame-probe cells Spark stores (`CASE … 1.0 …` from a frame, ANSI on); under a
+  `SubqueryAlias` or a view a cast branch is now not trusted. 120 added product lines.
+- **The grid on the head** (4,908 cells, four sessions, against main `50739c607`): 2,392 moved onto Spark, 0 off,
+  0 other class changes, 0 stored rows changed. Onto by door, ANSI on / off: `INSERT INTO … SELECT` 912 / 1,264,
+  `insertInto` 28 / 44, `writeTo().append()` 28 / 44, `saveAsTable` append 28 / 44. `slice` cells still unlike Spark:
+  0 (main 996 on, 1,396 off); `slice` cells refused with another class: 0 (main 508 on, 108 off). Main `50739c607`
+  scores the grid as `f2b95813f` did: 0 moved.
+- **Unchanged here:** #1468's grid (3,680 cells) 0 moved; STORE-STRING-ASSIGN-1's insert corpora (2,116 cells)
+  0 moved; the Spark-door scoreboard (all 51 lanes) 9,238 EQUAL of 16,645 on both, 0 on, 0 off. A frame probe
+  (244 cells: frames made and written under either ANSI mode, temporary views, CTEs, subqueries, DataFrame-API
+  sources): 90 onto, 0 off.
+- **Cost** (the grid README's K1 to K3, one exclusive hold, six alternating runs per side, a fresh warehouse per run,
+  release-fast packages), head median over main: K1 0.955, K2 1.050, K3 0.940; bar 1.15.
+- **Card lines: still unlike Spark on the head, as on main.**
+  - With ANSI off, a source mixing text and a number branch is `STRING` to Spark and refuses; the head stores it
+    (92 grid cells: `CASE`, `coalesce`, `IF`, `nvl`, `ifnull`, `nvl2` with a number branch, a number `UNION ALL` arm).
+  - With ANSI on, an integral branch (`nvl(s, 0)`, `ifnull(s, 0)`) widens to `BIGINT` on Spark and `'2.5'` raises
+    `CAST_INVALID_INPUT`; the head stores 2.5 (8 cells). A decimal branch (`coalesce(s, 1.0)`) widens to `DOUBLE` on
+    Spark; the head types `DECIMAL` and refuses with Arrow's error (8 cells).
+  - A function outside the list, an element or a struct field (`format_string`, `date_format`, `get_json_object`,
+    `split(…)[0]`, `array(…)[0]`, `element_at`, a map value, `regexp_extract`, `greatest`, `nullif`,
+    `format_number`): 12 cells on, 44 off.
+  - A cast branch (`coalesce(s, CAST(id AS STRING))`) inside a derived table, CTE, view or DataFrame source, a cast
+    inside a `UNION` arm, and `lag`/`lead` with a default that is not text keep main's store where Spark refuses.
+  - The grid README's control lines (`s + 0` and `CAST(coalesce(s, '0') AS DOUBLE)` with ANSI off, `UPDATE … SET d =
+    (SELECT …)`, `try_cast(' 1' AS DOUBLE)`) are unchanged.
+- **The label line that shrinks** (the text lives in draft #1470): INSERT ... SELECT into FLOAT or DOUBLE of a text
+  expression is stored where Spark refuses, in both ANSI modes, when it is not built only from a text column, a
+  literal, CAST to STRING, `||`, a listed function and the all-text branching forms over them (CASE, coalesce, nvl,
+  ifnull, nvl2, IF, min, max, a value window, a scalar subquery); with ANSI off this includes a branching source
+  that mixes text with a number.
+- **Pins.** `python/repark/tests/writes/test_string_cast_silent_1_all_text.py`: 190 cases, each a Spark 4.1.2 cell
+  (`evidence/pins_all_text/spark.json`): 13 slice sources refuse into `DOUBLE` on each append door and into `FLOAT`,
+  12 nesting forms refuse, 4 number-branch sources store on every door with ANSI on, an all-`NULL` `CASE` stores
+  NULL, 6 sources store into a `STRING` column; 154 red on main, 190 green on the head. Rust, in `insert_gate.rs`:
+  `an_all_text_branching_source_refuses_through_any_nesting`,
+  `a_branch_that_is_a_number_or_every_branch_null_still_stores` and
+  `an_analyzed_frame_keeps_a_coerced_number_branch_and_its_text_literals`; the `max(v) … GROUP BY k` line of
+  `a_source_spark_types_other_than_text_still_stores` moved to the first, as the store slice's card line said.
+  Four mutants (M4 to M7), each turning a Rust pin red: the all-text test dropped, the walk stopping at one nesting
+  level, the gate refusing a mixed source, and a cast branch trusted under an alias.
+
 Up: [map.md](map.md).
