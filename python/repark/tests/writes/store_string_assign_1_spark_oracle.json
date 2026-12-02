@@ -13430,6 +13430,72 @@
    "type": "DOUBLE",
    "zone": "America/New_York"
   },
+  "given_back_coalesce_date_swapped|ansi_off": {
+   "ansi": "false",
+   "group": "given_back",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ],
+    "stored": false
+   },
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "9",
+      "2024-06-15"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "given_back_coalesce_date_swapped|ansi_on": {
+   "ansi": "true",
+   "group": "given_back",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ],
+    "stored": false
+   },
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "9",
+      "2024-06-15"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
   "kept_case_text_beside_number|ansi_on": {
    "ansi": "true",
    "group": "kept",
@@ -13592,54 +13658,6 @@
    "type": "INT",
    "zone": "America/New_York"
   },
-  "narrow_coalesce_typed_swapped|ansi_off": {
-   "ansi": "false",
-   "group": "narrowed",
-   "seed": "DATE'2024-01-01'",
-   "spark": {
-    "rows": [
-     [
-      "1",
-      "2024-01-01"
-     ],
-     [
-      "9",
-      "2024-06-15"
-     ]
-    ],
-    "stored": true
-   },
-   "statements": [
-    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
-   ],
-   "timestamp_type": "TIMESTAMP_LTZ",
-   "type": "DATE",
-   "zone": "America/New_York"
-  },
-  "narrow_coalesce_typed_swapped|ansi_on": {
-   "ansi": "true",
-   "group": "narrowed",
-   "seed": "DATE'2024-01-01'",
-   "spark": {
-    "rows": [
-     [
-      "1",
-      "2024-01-01"
-     ],
-     [
-      "9",
-      "2024-06-15"
-     ]
-    ],
-    "stored": true
-   },
-   "statements": [
-    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
-   ],
-   "timestamp_type": "TIMESTAMP_LTZ",
-   "type": "DATE",
-   "zone": "America/New_York"
-  },
   "narrow_concat_into_int|ansi_off": {
    "ansi": "false",
    "group": "narrowed",
@@ -13770,6 +13788,414 @@
    ],
    "timestamp_type": "TIMESTAMP_LTZ",
    "type": "STRING",
+   "zone": "America/New_York"
+  },
+  "rtntz_cast_concat_date_cte|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH v AS (SELECT * FROM VALUES (CAST(concat('2024-06-15', '') AS DATE), 9) AS q(x, k)) SELECT k, x FROM v"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_cast_concat_date_scalar_sub|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT 9, (SELECT max(x) FROM VALUES (CAST(concat('2024-06-15', '') AS DATE), 1) AS v(x, k))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_cast_concat_date_swap|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (CAST(concat('2024-06-15', '') AS DATE), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_coalesce_date_cte|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH v AS (SELECT * FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS q(x, k)) SELECT k, x FROM v"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_coalesce_date_scalar_sub|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT 9, (SELECT max(x) FROM VALUES (coalesce(DATE'2024-06-15', NULL), 1) AS v(x, k))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_coalesce_date_swap|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_greatest_date_cte|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH v AS (SELECT * FROM VALUES (greatest(DATE'2024-06-15', DATE'2024-01-01'), 9) AS q(x, k)) SELECT k, x FROM v"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_greatest_date_scalar_sub|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT 9, (SELECT max(x) FROM VALUES (greatest(DATE'2024-06-15', DATE'2024-01-01'), 1) AS v(x, k))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_greatest_date_swap|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-15 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (greatest(DATE'2024-06-15', DATE'2024-01-01'), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_last_day_cte|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-30 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} WITH v AS (SELECT * FROM VALUES (last_day(DATE'2024-06-15'), 9) AS q(x, k)) SELECT k, x FROM v"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_last_day_scalar_sub|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-30 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT 9, (SELECT max(x) FROM VALUES (last_day(DATE'2024-06-15'), 1) AS v(x, k))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
+   "zone": "America/New_York"
+  },
+  "rtntz_last_day_swap|ansi_on": {
+   "ansi": "true",
+   "group": "kept_rtntz",
+   "main": {
+    "rows": [
+     [
+      "1",
+      "1704085200000000"
+     ]
+    ],
+    "stored": false
+   },
+   "runtime_timestamp_type": "TIMESTAMP_NTZ",
+   "seed": "TIMESTAMP'2024-01-01 00:00:00'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01 00:00:00"
+     ],
+     [
+      "9",
+      "2024-06-30 00:00:00"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (last_day(DATE'2024-06-15'), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "TIMESTAMP",
    "zone": "America/New_York"
   },
   "seatc_collist_reversed|ansi_off": {
@@ -14193,6 +14619,6 @@
    "zone": "America/New_York"
   }
  },
- "recorded": "2026-11-30; the f1_ntz, f3_union, f4_nested and f5_setop cells 2026-12-01; the fa_nested_leaf, fb_cte_setop and fc_null_first cells 2026-12-01 (delta 2); the part2 cells 2026-12-02 (part 2: the G1 narrowing, seat C, the controls)",
+ "recorded": "2026-11-30; the f1_ntz, f3_union, f4_nested and f5_setop cells 2026-12-01; the fa_nested_leaf, fb_cte_setop and fc_null_first cells 2026-12-01 (delta 2); the part2 cells 2026-12-02 (part 2: the G1 narrowing, seat C, the controls); the given_back and kept_rtntz cells 2026-12-02 (part 2 delta 1, with main 5bc8993b9's answer)",
  "spark": "4.1.2"
 }

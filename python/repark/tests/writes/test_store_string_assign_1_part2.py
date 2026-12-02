@@ -17,7 +17,8 @@ ORACLE_PATH = Path(__file__).with_name("store_string_assign_1_spark_oracle.json"
 CELLS = json.loads(ORACLE_PATH.read_text(encoding="utf-8"))["part2"]
 LTZ = "TIMESTAMP_LTZ"
 NTZ_CELLS = sorted(key for key, cell in CELLS.items() if cell["timestamp_type"] != LTZ)
-LTZ_CELLS = sorted(set(CELLS) - set(NTZ_CELLS))
+MAIN_CELLS = sorted(key for key, cell in CELLS.items() if "main" in cell)
+LTZ_CELLS = sorted(set(CELLS) - set(NTZ_CELLS) - set(MAIN_CELLS))
 
 
 def open_session(tmp_path: Path, timestamp_type: str) -> Iterator[Any]:
@@ -48,8 +49,10 @@ def ntz_session(tmp_path: Path) -> Iterator[Any]:
 def test_the_part2_pins_cover_the_narrowing_seat_c_and_the_controls() -> None:
     assert {cell["group"] for cell in CELLS.values()} == {
         "control",
+        "given_back",
         "kept",
         "kept_ntz",
+        "kept_rtntz",
         "narrowed",
         "seat_c",
     }
@@ -70,4 +73,14 @@ def test_the_part2_cell_answers_as_spark_in_an_ntz_session(ntz_session: Any, key
     cell = CELLS[key]
     got = replay(ntz_session, cell, "ice.g.pin2")
     want = cell["spark"]
+    assert (got["stored"], got["rows"]) == (want["stored"], want["rows"]), key
+
+
+@pytest.mark.parametrize("key", MAIN_CELLS)
+def test_the_part2_cell_keeps_mains_refusal_where_spark_stores(session: Any, key: str) -> None:
+    cell = CELLS[key]
+    session.conf.set("spark.sql.timestampType", cell.get("runtime_timestamp_type", LTZ))
+    got = replay(session, cell, "ice.g.pin2")
+    want = cell["main"]
+    assert cell["spark"]["stored"] and not want["stored"], key
     assert (got["stored"], got["rows"]) == (want["stored"], want["rows"]), key
