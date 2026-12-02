@@ -20,3 +20,6 @@ oracle (`.crc` sidecars skipped).
 - [`parquet_int96_as_ntz_1/`](parquet_int96_as_ntz_1/map.md) — **PARQUET-INT96-AS-NTZ-1
   (2026-11-22):** the Spark- and pyarrow-written `INT96` and `INT64` timestamp files behind
   `parquet_int96_as_ntz_1_oracle.json`.
+- [`pre_epoch_day_partition_1/`](pre_epoch_day_partition_1/map.md) — **PRE-EPOCH-DAY-PARTITION-1
+  (2026-12-01):** the two `days(ts)` tables main `2e9623e3` wrote with the old pre-epoch day values,
+  behind `pre_epoch_day_partition_1_oracle.json`.
