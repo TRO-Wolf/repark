@@ -84,5 +84,6 @@ The full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../
 - [partitionby-null-write-1/](partitionby-null-write-1/) — **PARTITIONBY-NULL-WRITE-1 (S1, 2026-11-25):** 230-cell step 0 ([evidence/](partitionby-null-write-1/evidence/)).
 - [lit-naive-datetime-1/](lit-naive-datetime-1/) — **LIT-NAIVE-DATETIME-1 (S1, 2026-11-30):** the re-run step 0 grid (6,012 cells), the 53 moved-off cells, pin-grid and far-year counts, the mutants; delta 1 (2026-12-01): the 1900Z boundary, the attack and writes grids, off cells by the family's three conditions, M2 ([evidence/](lit-naive-datetime-1/evidence/)).
 - [datetime-pattern-parse-1/](datetime-pattern-parse-1/) — **DATETIME-PATTERN-PARSE-1 (S1, 2026-11-28):** step 0 counts, the 51-lane scoreboard comparison, the NTZ-session store classes and twin check, mutants, cost, and delta 1's F1 grid and sweep (`delta1.md`) ([evidence/](datetime-pattern-parse-1/evidence/)).
+- [pre-epoch-day-partition-1/](pre-epoch-day-partition-1/) — **PRE-EPOCH-DAY-PARTITION-1 and ICE-DECIMAL-WRITE-PRECISION-1 (S1, 2026-12-01):** grid, facade, scoreboard and cost counts, the mutants ([evidence/](pre-epoch-day-partition-1/evidence/)).
 
 Up: [../map.md](../map.md).
