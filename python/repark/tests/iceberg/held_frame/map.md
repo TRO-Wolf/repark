@@ -43,6 +43,14 @@ stay pinned. The parent [../map.md](../map.md) is at its size ceiling, so the pi
   `INSERT`, a derived `filter`, `localCheckpoint`, `saveAsTable`, `USE` undone, a UDF registered again with the same
   body, a SQL view created again the same way, `ADD COLUMN` under a SQL view and under `mergeInto`, and a pinned
   `VERSION AS OF`. pins: ice-held-frame-snapshot-1/1b.
+- `test_ice_held_frame_snapshot_1b_d1.py` — unit 1b delta 1 (2026-12-02): 52 cells (26 shapes, both ANSI modes) from
+  `_ice_held_frame_snapshot_1b_d1_cells.py`, recorded by the same recorder (`d1`) into
+  `ice_held_frame_snapshot_1b_d1_spark_oracle.json`. Refused where Spark answers: a cached, persisted, lazy or
+  `CACHE TABLE`-served frame after `USE`, a shadowing view, `ADD COLUMN` then `INSERT` or a written branch, and a cached
+  text's reorder; a UDF text, a text with a write word in a literal and a `WITH` text after `USE` or a shadowing view;
+  a DataFrame view rebuilt with other rows. Spark's answer: a cached frame after no change, an `INSERT`, a reorder or
+  `ADD COLUMN` alone and a moved tag, a cached text's widened column by name, a `CACHE TABLE` text's reorder, a view
+  rebuilt with the same rows. pins: ice-held-frame-snapshot-1/1b-delta-1.
 - `test_ice_held_frame_snapshot_1_cached.py` — unit 2 (2026-11-21): 68 cells (34 shapes in both ANSI modes) on a
   cached Iceberg frame against the recorded Spark answers. A same-session write (`INSERT`, `DELETE`, `MERGE`,
   `overwrite`, `insertInto`, `writeTo().append()`, two inserts) re-fills the cache for the next query, through a
