@@ -428,3 +428,47 @@ async fn a_constant_key_without_a_plain_count_adds_one_under_a_free_alias() {
         assert_eq!(row_count(frame).await, rows, "{query}: {plan}");
     }
 }
+
+async fn session_with_rows() -> ReparkSession {
+    let session = ReparkSession::new().unwrap();
+    let keys: datafusion::arrow::array::ArrayRef =
+        Arc::new(datafusion::arrow::array::Int32Array::from(vec![1, 2, 3]));
+    let names: datafusion::arrow::array::ArrayRef =
+        Arc::new(datafusion::arrow::array::StringArray::from(vec!["a", "b", "c"]));
+    let batch =
+        datafusion::arrow::array::RecordBatch::try_from_iter([("i", keys), ("s", names)]).unwrap();
+    session.context().register_batch("t", batch).unwrap();
+    session
+}
+
+async fn planned(session: &ReparkSession, sql: &str) -> String {
+    optimized_text(&session.context().sql(sql).await.unwrap())
+}
+
+#[tokio::test]
+async fn delete_and_update_plans_name_no_common_expression_column() {
+    let session = session_with_rows().await;
+    for sql in [
+        "DELETE FROM t WHERE abs(i) > 1 AND abs(i) < 3",
+        "DELETE FROM t WHERE CASE WHEN i = 1 THEN true END",
+        "UPDATE t SET s = 'z' WHERE abs(i) > 1 AND abs(i) < 3",
+        "UPDATE t SET s = CASE WHEN abs(i) > 1 AND abs(i) < 3 THEN 'z' ELSE s END",
+    ] {
+        let plan = planned(&session, sql).await;
+        assert!(plan.starts_with("Dml: op=["), "{sql}: {plan}");
+        assert!(!plan.contains("__common_expr"), "{sql}: {plan}");
+    }
+}
+
+#[tokio::test]
+async fn select_and_insert_plans_keep_common_expression_elimination() {
+    let session = session_with_rows().await;
+    for sql in [
+        "SELECT i FROM t WHERE abs(i) > 1 AND abs(i) < 3",
+        "SELECT CASE WHEN abs(i) > 1 AND abs(i) < 3 THEN 'z' ELSE s END FROM t",
+        "INSERT INTO t SELECT i, CASE WHEN abs(i) > 1 AND abs(i) < 3 THEN 'z' ELSE s END FROM t",
+    ] {
+        let plan = planned(&session, sql).await;
+        assert!(plan.contains("AS __common_expr_"), "{sql}: {plan}");
+    }
+}
