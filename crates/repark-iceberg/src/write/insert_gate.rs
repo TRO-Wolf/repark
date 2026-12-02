@@ -1,14 +1,27 @@
 //! WI-2 ANSI store-assignment gate for plain `INSERT` plans.
 
+use std::sync::Arc;
+
+use datafusion::arrow::datatypes::DataType;
 use datafusion::common::ExprSchema;
+use datafusion::common::ScalarValue;
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::TreeNodeRecursion;
-use datafusion::error::Result;
+use datafusion::datasource::source_as_provider;
+use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::dml::InsertOp;
-use datafusion::logical_expr::{Expr, LogicalPlan, WriteOp};
+use datafusion::logical_expr::{
+    Distinct, Expr, JoinType, LogicalPlan, Operator, TableScan, TableType, WriteOp,
+};
 use datafusion::optimizer::AnalyzerRule;
 
-use super::store_assign::refuse_unless_write_store_assignable;
+use super::negated_null_store::ViewPlanResolver;
+use super::store_assign::{normalize_for_assignment, refuse_unless_write_store_assignable};
+
+const TEXT_FUNCTIONS: &str = "btrim concat concat_ws initcap left lower lpad ltrim regexp_replace \
+    repeat replace right rpad rtrim substr substring translate upper";
+
+const MAX_TEXT_ORIGIN_DEPTH: usize = 256;
 
 /// The rule.
 #[derive(Debug, Default, Clone, Copy)]
@@ -80,6 +93,224 @@ fn refuse_unassignable_insert(plan: &LogicalPlan) -> Result<()> {
     Ok(())
 }
 
+#[derive(Debug, Clone, Copy)]
+pub struct InsertTextStore {
+    views: ViewPlanResolver,
+}
+
+impl InsertTextStore {
+    #[must_use]
+    pub const fn new(views: ViewPlanResolver) -> Self {
+        Self { views }
+    }
+}
+
+impl AnalyzerRule for InsertTextStore {
+    fn analyze(&self, plan: LogicalPlan, _config: &ConfigOptions) -> Result<LogicalPlan> {
+        plan.apply_with_subqueries(&mut |node: &LogicalPlan| {
+            refuse_text_into_float(node, self.views)?;
+            Ok(TreeNodeRecursion::Continue)
+        })?;
+        Ok(plan)
+    }
+
+    fn name(&self) -> &'static str {
+        "repark_insert_text_store"
+    }
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub fn insert_text_store_before(
+    mut rules: Vec<Arc<dyn AnalyzerRule + Send + Sync>>,
+    anchor: &str,
+    views: ViewPlanResolver,
+) -> Result<Vec<Arc<dyn AnalyzerRule + Send + Sync>>> {
+    let Some(position) = rules.iter().position(|rule| rule.name() == anchor) else {
+        return Err(DataFusionError::Plan(format!(
+            "the INSERT text store gate requires the {anchor} analyzer rule"
+        )));
+    };
+    rules.insert(position, Arc::new(InsertTextStore::new(views)));
+    Ok(rules)
+}
+
+fn refuse_text_into_float(plan: &LogicalPlan, views: ViewPlanResolver) -> Result<()> {
+    let LogicalPlan::Dml(dml) = plan else {
+        return Ok(());
+    };
+    let WriteOp::Insert(insert_op) = dml.op else {
+        return Ok(());
+    };
+    let LogicalPlan::Projection(projection) = dml.input.as_ref() else {
+        return Ok(());
+    };
+    let source = projection.input.as_ref();
+    for expr in &projection.expr {
+        let Expr::Alias(alias) = expr else {
+            continue;
+        };
+        let Expr::Cast(cast) = alias.expr.as_ref() else {
+            continue;
+        };
+        let target = cast.field.data_type();
+        if !matches!(
+            normalize_for_assignment(target),
+            DataType::Float32 | DataType::Float64
+        ) {
+            continue;
+        }
+        let Expr::Column(column) = cast.expr.as_ref() else {
+            continue;
+        };
+        let Ok(index) = source.schema().index_of_column(column) else {
+            continue;
+        };
+        let Some(field) = source.schema().fields().get(index) else {
+            continue;
+        };
+        if TextWalk::new(views).origin(source, index) {
+            refuse_unless_write_store_assignable(
+                insert_label(insert_op),
+                &alias.name,
+                field.data_type(),
+                target,
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn is_text(data_type: &DataType) -> bool {
+    matches!(
+        normalize_for_assignment(data_type),
+        DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View
+    )
+}
+
+fn is_text_value(value: &ScalarValue) -> bool {
+    matches!(
+        value,
+        ScalarValue::Utf8(_) | ScalarValue::LargeUtf8(_) | ScalarValue::Utf8View(_)
+    )
+}
+
+#[derive(Clone, Copy)]
+struct TextWalk {
+    views: ViewPlanResolver,
+    in_union: bool,
+    depth: usize,
+}
+
+impl TextWalk {
+    const fn new(views: ViewPlanResolver) -> Self {
+        Self {
+            views,
+            in_union: false,
+            depth: 0,
+        }
+    }
+
+    fn origin(self, plan: &LogicalPlan, index: usize) -> bool {
+        let typed_text = plan
+            .schema()
+            .fields()
+            .get(index)
+            .is_some_and(|field| is_text(field.data_type()));
+        if !typed_text || self.depth > MAX_TEXT_ORIGIN_DEPTH {
+            return false;
+        }
+        let walk = Self {
+            depth: self.depth + 1,
+            ..self
+        };
+        match plan {
+            LogicalPlan::Projection(projection) => projection
+                .expr
+                .get(index)
+                .is_some_and(|expr| walk.expr(expr, &projection.input)),
+            LogicalPlan::Aggregate(aggregate) => aggregate
+                .group_expr
+                .get(index)
+                .is_some_and(|expr| walk.expr(expr, &aggregate.input)),
+            LogicalPlan::SubqueryAlias(alias) => walk.origin(&alias.input, index),
+            LogicalPlan::Filter(filter) => walk.origin(&filter.input, index),
+            LogicalPlan::Sort(sort) => walk.origin(&sort.input, index),
+            LogicalPlan::Limit(limit) => walk.origin(&limit.input, index),
+            LogicalPlan::Window(window) => walk.origin(&window.input, index),
+            LogicalPlan::Distinct(Distinct::All(input)) => walk.origin(input, index),
+            LogicalPlan::Union(union) => union.inputs.iter().all(|input| {
+                Self {
+                    in_union: true,
+                    ..walk
+                }
+                .origin(input, index)
+            }),
+            LogicalPlan::Values(values) => values
+                .values
+                .iter()
+                .all(|row| row.get(index).is_some_and(is_text_cell)),
+            LogicalPlan::Join(join) => match join.join_type {
+                JoinType::Inner | JoinType::Left | JoinType::Right | JoinType::Full => {
+                    match index.checked_sub(join.left.schema().fields().len()) {
+                        None => walk.origin(&join.left, index),
+                        Some(right) => walk.origin(&join.right, right),
+                    }
+                }
+                JoinType::LeftSemi | JoinType::LeftAnti => walk.origin(&join.left, index),
+                JoinType::RightSemi | JoinType::RightAnti => walk.origin(&join.right, index),
+                JoinType::LeftMark | JoinType::RightMark => false,
+            },
+            LogicalPlan::TableScan(scan) => walk.scan(scan, index),
+            _ => false,
+        }
+    }
+
+    fn expr(self, expr: &Expr, input: &LogicalPlan) -> bool {
+        match expr {
+            Expr::Alias(alias) => self.expr(&alias.expr, input),
+            Expr::Column(column) => input
+                .schema()
+                .index_of_column(column)
+                .is_ok_and(|position| self.origin(input, position)),
+            Expr::Literal(value, _) => is_text_value(value),
+            Expr::Cast(_) => !self.in_union,
+            Expr::BinaryExpr(binary) => binary.op == Operator::StringConcat,
+            Expr::ScalarFunction(function) => TEXT_FUNCTIONS
+                .split_whitespace()
+                .any(|name| name == function.name()),
+            _ => false,
+        }
+    }
+
+    fn scan(self, scan: &TableScan, index: usize) -> bool {
+        let source_index = match &scan.projection {
+            Some(projection) => projection.get(index).copied(),
+            None => Some(index),
+        };
+        let Some(source_index) = source_index else {
+            return false;
+        };
+        if let Some(definition) = scan.source.get_logical_plan() {
+            return self.origin(&definition, source_index);
+        }
+        let Ok(provider) = source_as_provider(&scan.source) else {
+            return false;
+        };
+        if let Some(definition) = (self.views)(provider.as_ref()) {
+            return self.origin(&definition, source_index);
+        }
+        provider.table_type() == TableType::Base
+    }
+}
+
+fn is_text_cell(cell: &Expr) -> bool {
+    match cell {
+        Expr::Literal(value, _) => matches!(value, ScalarValue::Null) || is_text_value(value),
+        Expr::Cast(cast) => matches!(cast.expr.as_ref(), Expr::Literal(ScalarValue::Null, _)),
+        _ => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -88,7 +319,7 @@ mod tests {
     use datafusion::datasource::MemTable;
     use datafusion::prelude::SessionContext;
 
-    use super::InsertStoreAssignment;
+    use super::{InsertStoreAssignment, InsertTextStore, insert_text_store_before};
 
     /// A context with the rule installed and two empty tables: `t` and `s`.
     fn ctx(target: DataType, source: DataType) -> SessionContext {
@@ -196,5 +427,123 @@ mod tests {
         run(&ctx, "SELECT CAST(v AS INT) FROM s")
             .await
             .expect("the rule only reads Dml(Insert) nodes");
+    }
+
+    fn no_views(
+        _provider: &dyn datafusion::catalog::TableProvider,
+    ) -> Option<datafusion::logical_expr::LogicalPlan> {
+        None
+    }
+
+    fn text_ctx(target: DataType) -> SessionContext {
+        let ctx = SessionContext::new();
+        ctx.add_analyzer_rule(Arc::new(InsertTextStore::new(no_views)));
+        let tables = [
+            ("t", vec![("k", DataType::Int32), ("v", target)]),
+            (
+                "s",
+                vec![
+                    ("k", DataType::Int32),
+                    ("v", DataType::Utf8),
+                    ("d", DataType::Float64),
+                ],
+            ),
+        ];
+        for (name, columns) in tables {
+            let fields: Vec<Field> = columns
+                .into_iter()
+                .map(|(column, value_type)| Field::new(column, value_type, true))
+                .collect();
+            let schema = Arc::new(Schema::new(fields));
+            let table = MemTable::try_new(Arc::clone(&schema), vec![vec![]]).unwrap();
+            ctx.register_table(name, Arc::new(table)).unwrap();
+        }
+        ctx
+    }
+
+    #[tokio::test]
+    async fn a_text_source_into_float_or_double_refuses_as_spark_does() {
+        for target in [DataType::Float64, DataType::Float32] {
+            let ctx = text_ctx(target.clone());
+            for sql in [
+                "INSERT INTO t SELECT k, v FROM s",
+                "INSERT INTO t SELECT k, x FROM (SELECT k, v AS x FROM s) q",
+                "INSERT INTO t SELECT k, concat(v, '') FROM s",
+                "INSERT INTO t SELECT k, upper(v) FROM s",
+                "INSERT INTO t SELECT k, CAST(k AS STRING) AS c FROM s",
+                "INSERT INTO t SELECT a.k, b.v FROM s a JOIN s b ON a.k = b.k",
+                "INSERT INTO t SELECT 1 AS k, '2.5' AS v",
+                "INSERT INTO t (v, k) SELECT v, k FROM s",
+                "INSERT INTO t SELECT k, v FROM s UNION ALL SELECT k, v FROM s",
+                "INSERT INTO t SELECT k, v FROM s GROUP BY k, v",
+            ] {
+                let message = run(&ctx, sql)
+                    .await
+                    .expect_err(&format!("{sql} into {target:?} must refuse"));
+                assert!(
+                    message.contains("INSERT INTO cannot store-assign column `v`"),
+                    "{sql}: {message}"
+                );
+                assert!(
+                    message.contains("INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"),
+                    "{sql}: {message}"
+                );
+                assert!(message.contains(&format!("{target}")), "{sql}: {message}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_source_spark_types_other_than_text_still_stores() {
+        for target in [DataType::Float64, DataType::Float32] {
+            let ctx = text_ctx(target.clone());
+            for sql in [
+                "INSERT INTO t SELECT k, CAST(v AS DOUBLE) FROM s",
+                "INSERT INTO t SELECT k, CAST(v AS FLOAT) FROM s",
+                "INSERT INTO t SELECT k, d FROM s",
+                "INSERT INTO t SELECT k, CASE WHEN k > 0 THEN v ELSE d END FROM s",
+                "INSERT INTO t SELECT k, coalesce(v, d) FROM s",
+                "INSERT INTO t SELECT k, v FROM s UNION ALL SELECT k, d FROM s",
+                "INSERT INTO t SELECT k, max(v) FROM s GROUP BY k",
+                "INSERT INTO t VALUES (1, 2.5)",
+            ] {
+                run(&ctx, sql)
+                    .await
+                    .unwrap_or_else(|error| panic!("{sql} into {target:?} must store: {error}"));
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn text_into_other_targets_is_left_to_the_store_assignment_gate() {
+        for target in [DataType::Utf8, DataType::Int64, DataType::Date32] {
+            let ctx = text_ctx(target.clone());
+            let message = run(&ctx, "INSERT INTO t SELECT k, v FROM s").await;
+            assert!(
+                message
+                    .as_ref()
+                    .err()
+                    .is_none_or(|text| !text.contains("repark_insert_text_store")),
+                "{target:?}: {message:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_text_store_gate_seats_before_its_anchor_or_refuses_without_it() {
+        let rules: Vec<Arc<dyn datafusion::optimizer::AnalyzerRule + Send + Sync>> =
+            vec![Arc::new(InsertStoreAssignment)];
+        let seated =
+            insert_text_store_before(rules.clone(), "repark_insert_store_assignment", no_views)
+                .unwrap();
+        let names: Vec<&str> = seated.iter().map(|rule| rule.name()).collect();
+        assert_eq!(
+            names,
+            ["repark_insert_text_store", "repark_insert_store_assignment"]
+        );
+        let error = insert_text_store_before(rules, "spark_timestamp_unit_widen", no_views)
+            .expect_err("a missing anchor refuses")
+            .to_string();
+        assert!(error.contains("spark_timestamp_unit_widen"), "{error}");
     }
 }
