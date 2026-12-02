@@ -342,7 +342,7 @@ def _builtin_function_names() -> list[str]:
 def session_table(session: ReparkSession, table_name: str) -> DataFrame:
     """spark.table body with the catalog cache overlay. pins: catalog-surface-1/C-004, C-009"""
     from repark.spark.dataframe import DataFrame
-    from repark.spark.dataframe.writer_replan import _note_source
+    from repark.spark.writer_replan import _note_source
 
     inner = session._ensure_alive()
     token = session._alive_token

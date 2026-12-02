@@ -19,7 +19,6 @@ from repark.spark._integral import (
 from repark.spark._secrets import scrub_exception
 from repark.spark.column import Column
 from repark.spark.dataframe.export_errors import _export_engine_error
-from repark.spark.dataframe.writer_replan import _forget
 from repark.spark.types import (
     ArrayType,
     BinaryType,
@@ -43,6 +42,7 @@ from repark.spark.types import (
     TimestampType,
     VarcharType,
 )
+from repark.spark.writer_replan import _forget
 
 if TYPE_CHECKING:
     from repark.spark.dataframe.core import DataFrame

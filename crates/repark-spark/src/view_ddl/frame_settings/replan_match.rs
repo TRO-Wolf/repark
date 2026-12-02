@@ -4,8 +4,9 @@ use std::sync::Arc;
 
 use datafusion::arrow::datatypes::Schema;
 use datafusion::catalog::TableProvider;
+use datafusion::common::TableReference;
 use datafusion::common::tree_node::TreeNodeRecursion;
-use datafusion::datasource::source_as_provider;
+use datafusion::datasource::{MemTable, source_as_provider};
 use datafusion::logical_expr::LogicalPlan;
 use repark_core::time_travel::pin_of;
 use repark_iceberg::catalog::session_tables::binding;
@@ -29,7 +30,7 @@ pub enum Matching {
 #[derive(Default)]
 struct Walked {
     shape: Vec<Discriminant<LogicalPlan>>,
-    leaves: Vec<Arc<dyn TableProvider>>,
+    leaves: Vec<(TableReference, Arc<dyn TableProvider>)>,
 }
 
 #[must_use]
@@ -51,7 +52,9 @@ pub fn replan_difference(
         .leaves
         .iter()
         .zip(&after.leaves)
-        .find_map(|(held, fresh)| leaf_difference(held, fresh))
+        .find_map(|((was, held), (now, fresh))| {
+            leaf_difference(held, fresh).filter(|_| !same_scan(was, held, now, fresh))
+        })
 }
 
 fn same_output(held: &Schema, fresh: &Schema, matching: Matching) -> bool {
@@ -88,11 +91,29 @@ fn walk(plan: &LogicalPlan, walked: &mut Walked, depth: usize) {
             {
                 walk(&inner, walked, depth + 1);
             } else {
-                walked.leaves.push(Arc::clone(&provider));
+                walked
+                    .leaves
+                    .push((scan.table_name.clone(), Arc::clone(&provider)));
             }
         }
         Ok(TreeNodeRecursion::Continue)
     });
+}
+
+fn same_scan(
+    was: &TableReference,
+    held: &Arc<dyn TableProvider>,
+    now: &TableReference,
+    fresh: &Arc<dyn TableProvider>,
+) -> bool {
+    let (old, new): (&dyn Any, &dyn Any) = (held.as_ref(), fresh.as_ref());
+    was == now
+        && old.type_id() == new.type_id()
+        && !old.is::<MemTable>()
+        && binding(held).is_none()
+        && pin_of(held).is_none()
+        && old.downcast_ref::<ReplanningTempView>().is_none()
+        && held.schema() == fresh.schema()
 }
 
 fn leaf_difference(

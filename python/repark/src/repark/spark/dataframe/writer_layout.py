@@ -24,7 +24,7 @@ from repark.spark._integral import (
 from repark.spark._secrets import mask_credentials
 from repark.spark._temp_views import scratch_view_name
 from repark.spark.dataframe import cache_handle
-from repark.spark.dataframe.writer_replan import refuse_replanned_frame as refuse_replanned_frame
+from repark.spark.writer_replan import refuse_replanned_frame as refuse_replanned_frame
 
 if TYPE_CHECKING:
     from repark.spark.dataframe.core import DataFrame

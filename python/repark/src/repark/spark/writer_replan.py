@@ -91,7 +91,7 @@ def _replanned(facade: Any, kind: str, name: str, travel: Any, ansi: str) -> Any
 def refuse_replanned_frame(frame: Any, matching: str) -> None:
     """Raise Spark's error or HELD_FRAME_REPLAN when a bare frame no longer re-plans the same."""
     source = _SOURCES.get(frame)
-    if source is None:
+    if source is None or frame._persist_requested or frame.is_cached:
         return
     from repark.spark.catalog_surface import _raise_analysis
 

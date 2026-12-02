@@ -151,7 +151,7 @@ class MergeIntoWriter:
                 "[NO_MERGE_ACTION_SPECIFIED] df.mergeInto needs to be followed by at least "
                 "one of whenMatched/whenNotMatched/whenNotMatchedBySource. SQLSTATE: 42K0E"
             )
-        from repark.spark.dataframe.writer_replan import refuse_replanned_frame
+        from repark.spark.writer_replan import refuse_replanned_frame
 
         refuse_replanned_frame(self._dataframe, "named" if self._schema_evolution else "merge")
         session = self._dataframe._session

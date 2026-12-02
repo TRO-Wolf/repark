@@ -27,7 +27,7 @@ def run_sql(session: ReparkSession, query: str, *, built: bool) -> DataFrame:
         The result frame.
     """
     from repark.spark.dataframe import DataFrame
-    from repark.spark.dataframe.writer_replan import _note_source, _udf_entries
+    from repark.spark.writer_replan import _note_source, _udf_entries
     from repark.spark.udtf import try_sql_registered_udtf
 
     inner = session._ensure_alive()

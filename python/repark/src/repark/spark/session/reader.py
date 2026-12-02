@@ -393,7 +393,7 @@ class DataFrameReader:
         if window:
             return _reader_incremental.load_incremental(self._session, table_name, window, travel)
         if travel is not None:
-            from repark.spark.dataframe.writer_replan import _read_table
+            from repark.spark.writer_replan import _read_table
 
             return _read_table(self._session, table_name, travel)
         return self._session.table(table_name)
