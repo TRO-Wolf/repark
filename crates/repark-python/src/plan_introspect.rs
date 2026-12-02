@@ -52,7 +52,7 @@ fn held_replan_difference(
 fn held_columns_written(
     held: &PyDataFrame,
     fresh: &PyDataFrame,
-    cached: Option<Vec<PyRef<'_, PyDataFrame>>>,
+    cached: Option<Vec<Bound<'_, PyDataFrame>>>,
 ) -> PyResult<bool> {
     fenced!("plan_introspect.held_columns_written", {
         let depths = crate::deep_stack::max_depths(&held.depths(), &fresh.depths());
@@ -60,7 +60,7 @@ fn held_columns_written(
         let relations: Option<Vec<LogicalPlan>> = cached.map(|frames| {
             frames
                 .iter()
-                .map(|frame| frame.inner().logical_plan().clone())
+                .map(|frame| frame.borrow().inner().logical_plan().clone())
                 .collect()
         });
         Ok(crate::deep_stack::grown_sync(need, || {
