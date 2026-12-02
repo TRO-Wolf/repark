@@ -7,7 +7,7 @@ use datafusion::common::tree_node::{Transformed, TreeNodeRecursion, TreeNodeRewr
 use datafusion::common::{DataFusionError, Result as DataFusionResult, SchemaError};
 use datafusion::execution::SessionStateBuilder;
 use datafusion::execution::runtime_env::RuntimeEnv;
-use datafusion::logical_expr::LogicalPlan;
+use datafusion::logical_expr::{LogicalPlan, WriteOp};
 use datafusion::optimizer::{AnalyzerRule, ApplyOrder, Optimizer, OptimizerConfig, OptimizerRule};
 use datafusion::prelude::{SessionConfig, SessionContext};
 
@@ -265,6 +265,9 @@ fn unnest_safe_optimizer_rules(
             LEAF_PUSHDOWN_RULE_NAME => {
                 rules.push(Arc::new(UnnestSafeLeafProjectionPushdown { inner: rule }));
             }
+            "common_sub_expression_eliminate" => {
+                rules.push(Arc::new(KeepDmlExpressions { inner: rule }));
+            }
             "eliminate_group_by_constant" => {
                 rules.push(Arc::new(constant_keys::KeepConstantKeys { inner: rule }));
                 if extension.drops_empty_input_sets() {
@@ -278,6 +281,34 @@ fn unnest_safe_optimizer_rules(
     rules.push(Arc::new(cast_shield::CastShieldRule));
     rules.push(Arc::new(cast_shield::StatsBarrierRule));
     rules
+}
+
+#[derive(Debug)]
+struct KeepDmlExpressions {
+    inner: Arc<dyn OptimizerRule + Send + Sync>,
+}
+
+impl OptimizerRule for KeepDmlExpressions {
+    fn name(&self) -> &str {
+        self.inner.name()
+    }
+
+    fn apply_order(&self) -> Option<ApplyOrder> {
+        self.inner.apply_order()
+    }
+
+    fn rewrite(
+        &self,
+        plan: LogicalPlan,
+        config: &dyn OptimizerConfig,
+    ) -> DataFusionResult<Transformed<LogicalPlan>> {
+        match &plan {
+            LogicalPlan::Dml(dml) if matches!(dml.op, WriteOp::Delete | WriteOp::Update) => {
+                Ok(Transformed::no(plan))
+            }
+            _ => self.inner.rewrite(plan, config),
+        }
+    }
 }
 
 /// `push_down_leaf_projections`, scoped away from the plan shape it cannot rewrite.
