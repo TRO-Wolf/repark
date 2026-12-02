@@ -17,7 +17,7 @@ Part of FACADE-TESTS-LAYOUT-1 (2026-10-19); rules live in [../map.md](../map.md)
 - [test_ice_tsns_floor_doors_1.py](test_ice_tsns_floor_doors_1.py) — ICE-TSNS-FLOOR-DOORS-1: every write door stores the nanosecond floor in the session zone.
 - [test_ice_tsns_frame_door_1.py](test_ice_tsns_frame_door_1.py) — ICE-TSNS-FRAME-DOOR-1: a pandas or polars nanosecond timestamp column enters as microseconds.
 - [test_ice_tsns_merge_wall_1.py](test_ice_tsns_merge_wall_1.py) — ICE-TSNS-MERGE-WALL-1: every write door stores the same nanosecond wall. **ICE-TSNS-UPDATE-RANGE-CLASS-1 (2026-10-26, U-4, R-012):** the 16 out-of-range cells of an unfiltered `UPDATE` report INSERT's `[CAST_OVERFLOW]` text (`test_unfiltered_update_reports_inserts_overflow_class`); filtered `UPDATE` and strict-off NULL cells are controls; `test_range_cases_are_the_sixteen_row_cells` fixes the count.
-- [test_ice_tsns_sql_1.py](test_ice_tsns_sql_1.py) — ICE-TSNS-SQL-1: ``timestamp_ns`` / ``timestamptz_ns`` on the SQL door answer the Iceberg spec; a `VALUES` string refuses as Spark (STORE-STRING-ASSIGN-1, `test_insert_values_refuses_a_string_as_spark_does`).
+- [test_ice_tsns_sql_1.py](test_ice_tsns_sql_1.py) — ICE-TSNS-SQL-1: ``timestamp_ns`` / ``timestamptz_ns`` on the SQL door answer the Iceberg spec; a `VALUES` string refuses as Spark (STORE-STRING-ASSIGN-1).
 - [test_ice_tsns_type_planner_1.py](test_ice_tsns_type_planner_1.py) — ICE-TSNS-TYPE-PLANNER-1: the SQL type name decides the unit, on every door.
 - [test_ice_tstzns_wall_1.py](test_ice_tstzns_wall_1.py) — ICE-TSTZNS-WALL-1: every write door stores the same instant into ``timestamptz_ns``.
 - [test_ltz_stacked_sign_1.py](test_ltz_stacked_sign_1.py) — WO LTZ-STACKED-SIGN-1 re-verify fold (RN3-1): probe strings round-trip.
