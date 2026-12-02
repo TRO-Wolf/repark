@@ -1,0 +1,36 @@
+{
+ "unit": "STRING-CAST-SILENT-1 (store slice, seat S3)",
+ "head": "6b76f78f7",
+ "restored": "after each mutant insert_gate.rs was checked out from HEAD and `git diff` on it was empty",
+ "command": "cargo test -p repark-iceberg --lib -- write::insert_gate",
+ "mutants": [
+  {
+   "id": "M1",
+   "key": "the gate back to a bare text column only",
+   "change": "TextWalk::expr answers false for a text literal, a CAST to STRING, || and every listed string function, so only a column traced to a text table column is judged",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::a_text_source_into_float_or_double_refuses_as_spark_does (INSERT INTO t SELECT k, concat(v, '') FROM s into Float64 stores)"
+   ]
+  },
+  {
+   "id": "M2",
+   "key": "FLOAT left out",
+   "change": "refuse_text_into_float judges a Float64 target only",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::a_text_source_into_float_or_double_refuses_as_spark_does (INSERT INTO t SELECT k, v FROM s into Float32 stores)"
+   ]
+  },
+  {
+   "id": "M3",
+   "key": "the explicit-CAST exemption removed",
+   "change": "the walk no longer requires a text-typed column at each step and the matrix is handed the text it reached (Utf8) instead of the planned source type, so a CAST to a number in the source is judged as its text",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::a_source_spark_types_other_than_text_still_stores (INSERT INTO t SELECT k, CAST(v AS FLOAT) FROM s into Float64 refuses)"
+   ],
+   "note": "a first form of M3 that dropped only the text-type check survived: the matrix still judged the planned DOUBLE or FLOAT source, which stores; the exemption holds in two places, and this mutant removes both"
+  }
+ ]
+}

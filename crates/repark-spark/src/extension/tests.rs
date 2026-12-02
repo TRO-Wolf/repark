@@ -70,6 +70,7 @@ fn analyzer_configuration_seats_hof_preparation_and_float_stringify_before_type_
                 && name != "spark_negate_null_decimal"
                 && name != "spark_timestamp_unit_widen"
                 && name != "generator_alias_mark"
+                && name != "repark_insert_text_store"
         })
         .collect();
     assert_eq!(without_insertions, original_names);
