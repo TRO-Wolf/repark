@@ -394,8 +394,10 @@ pub async fn read_table_at(
     })
 }
 
+type PinnedProvider = (Weak<dyn TableProvider>, (u128, i64));
+
 struct Pins {
-    by_provider: HashMap<usize, (Weak<dyn TableProvider>, (u128, i64))>,
+    by_provider: HashMap<usize, PinnedProvider>,
     sweep_at: usize,
 }
 
