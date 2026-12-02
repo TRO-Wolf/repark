@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's word of 2026-11-29, verbatim: "Whether this is already on a card: main stores `INSERT INTO t VALUES (9, '2024-06-15')` into a DATE column where Spark refuses with CANNOT_SAFELY_CAST. If it is not, card it and ask me the rating."
 
-**Status:** delta 2, the last, built 2026-12-01 (below); delta 1 built 2026-12-01; built 2026-11-30 with [VALUES-POSITION-CAST-1](values-position-cast-1-card-2026-11-29.md), seat A′ with G1 widened and the gate-first line dropped (the owner, 2026-11-30: "widen G1 and drop the gate-first line from this PR; fence 220"). Rated and filed 2026-11-29. The `DOUBLE`/`FLOAT` text gate is its own unit under this card (below).
+**Status:** part 2 (the G1 narrowing and seat C, the `DOUBLE`/`FLOAT` text gate) built 2026-12-02 (below); delta 2, the last, built 2026-12-01; delta 1 built 2026-12-01; built 2026-11-30 with [VALUES-POSITION-CAST-1](values-position-cast-1-card-2026-11-29.md), seat A′ with G1 widened and the gate-first line dropped (the owner, 2026-11-30: "widen G1 and drop the gate-first line from this PR; fence 220"). Rated and filed 2026-11-29. The `DOUBLE`/`FLOAT` text gate is its own unit under this card (below).
 
 **Rating:** S1, label-blocking (the owner, 2026-11-29). The owner's words, verbatim:
 
@@ -302,3 +302,122 @@ the head refuses with DataFusion's internal error `cannot convert text Timestamp
 rows 1.026, a 1,000-row `VALUES` join 0.949, one row 1.091 at 1 ms resolution). The release-fast pair measured 1.230
 and 1.217 on the two 10,000-row shapes, which the delta does not reach (the G1 shape declines before any changed
 line); delta 1's seat on the same main measured level with main in the same diagnostic hold.
+
+## Part 2 (2026-12-02): the G1 narrowing, then seat C
+
+The owner's words, verbatim. 2026-12-01, about 01:55Z, item 4:
+
+> 4. STORE-STRING-ASSIGN-1 part 2, after #1458 merges: the G1 narrowing
+>    (fence 30), then seat C (fence 260), as two commits each measured. Cost is
+>    re-measured with the box to itself, a one-row insert included, before any
+>    pin. The walker refuses nothing it does not model. If seat C halts, the
+>    narrowing ships alone.
+
+2026-12-01, about 13:45Z:
+
+> 2. The verifier writes its attack grid before the build and keeps a
+>    small unseen set inside the label for the check.
+> 3. "No cell moves off Spark" binds inside the label. Outside it a moved
+>    cell is a card line, unless a refusal becomes a stored value Spark
+>    does not store; that still halts.
+> 4. Record text cannot fail a PR. The builder fixes it in one commit with
+>    no re-check.
+
+Built on main `5bc8993b9` (#1458 merged) by `claude-opus-5-5`. Every corpus was measured against main's package on
+Spark 4.1.2 with Iceberg 1.11.0, every RePark table read back on Spark.
+
+**The G1 narrowing: `3e6c2b84e` and its fix `8dbd60994` (30 added product lines, 28 + 2, fence 30).** A lone non-constant
+`VALUES` cell takes the seat when every value it is built from (a literal, a `CAST` to a non-nested type, the door's
+`TIMESTAMP_NTZ` literal; `NULL` aside) has the cell's own DataFusion type
+(`insert_values_source.rs::values_typed_alone`): no implicit coercion decides its type, so Spark's inline table types
+it the same. These keep main's plan (G1): a `nullif` (Spark refuses
+`INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE`), a `CASE`/`coalesce`/`if`/`nvl` mixing a text with
+another type (Spark's type follows the ANSI mode), a `CAST` to a nested type over values of other types, a
+non-constant cell beside another non-`NULL` row, a cell whose text names a timestamp (the run-time NTZ class: RePark
+cannot see a run-time `timestampType`, and the first try stored 10 such cells where main and Spark's NTZ session
+refuse), and every non-constant cell in a session built `TIMESTAMP_NTZ` (G1-ntz). Commit 1 alone moved one facade cell
+off Spark (`test_ice_struct_pairing_1_round3.py`, `r3_misc|explicit_cast_values`: `CAST(named_struct('a', '5', 'b',
+'y') AS STRUCT<a: BIGINT, b: STRING>)`, which Spark and main store and the narrowing refused); `8dbd60994` judges a
+`CAST` to a nested type by the values inside it and gives that shape back to main (4 counted grid cells, 1 run-time
+NTZ cell, all `nx_explicit_cast|swap`, onto at `5d61a1f94`, now as main).
+
+**Seat C: `5d61a1f94` (29 added product lines, fence 260).** A text column into a `FLOAT` or `DOUBLE` column takes the
+seat, whatever G1 and G4 say, where #1468's walk (`insert_gate.rs::text_origin`, the `InsertTextStore` walk) proves
+the column is text: a text literal, `NULL`, `CAST(… AS STRING)`, `||` or a listed string function, through
+projections, aliases, filters, sorts, joins, CTEs and all-text `UNION` arms. `InsertTextStore` then refuses it
+`INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` through #1468's matrix call, in both ANSI modes, on every `VALUES`
+door. A text the walk cannot prove keeps main's place (G3). The gate's `VALUES` arm judges a cell with the walk's own
+expression rules, so a text function in a `VALUES` refuses on every door. The ANSI-on controls, `CAST`, `try_cast`, a
+numeric `VALUES` and a `STRING` target keep storing.
+
+### Measured
+
+Each commit against main `5bc8993b9`; `onto` and `off` are cells that left or joined Spark's answer. The run-time
+NTZ class (any session that sets the timestamp type after it is built) is counted apart; 0 of its cells turned a
+refusal into a stored value at any commit.
+
+| corpus | cells | `3e6c2b84e` onto / off | `5d61a1f94` onto / off | head `8dbd60994` onto / off |
+|---|---:|---:|---:|---:|
+| the attack grid, part 1 (the narrowing), counted | 6,659 | 524 / 0 | 564 / 0 | 560 / 0 |
+| the attack grid, part 1, run-time NTZ class | 1,213 | 205 / 0 | 225 / 0 | 224 / 0 |
+| the attack grid, part 2 (seat C) | 4,088 | 8 / 0 | 956 / 0 | 956 / 0 |
+| #1458's grid, grid2, grid3 and keys, all sessions | 45,922 | 401 / 5 (4 counted, 1 run-time NTZ: the nested-cast shape) | not run to the end | 866 / 0 |
+| #1458's grid 4 (counted 4,188, run-time NTZ 1,396) | 5,584 | 0 / 0 | 0 / 0 | 0 / 0 |
+| #1458's unseen set | 704 | 0 / 0 | 0 / 0 | 0 / 0 |
+| the insert corpora (seven scripts) | 2,116 | 0 moved | 0 moved | 0 moved |
+| #1468's grid | 3,680 | 0 / 0 | 200 / 0 | 200 / 0 |
+| the Spark-door scoreboard, all 51 lanes | 16,645 | 0 / 0 | 0 / 0 | 0 / 0 |
+| the facade (`--timeout=900`) | 50,587 / 50,634 | 1 new failure | not run | PASS, the 4 allow-listed only |
+
+- **Commit 1 alone** moved 5 grid2 cells and 1 facade cell off Spark, all one shape: `VALUES (…, CAST(named_struct('a',
+  '5', 'b', 'y') AS STRUCT<a: BIGINT, b: STRING>))`, which Spark and main store and the narrowing refused. `8dbd60994`
+  gives that shape back to main; at the head the same cells answer as main.
+- **The head's onto cells, part 1 (560):** text functions into a non-text column refuse `CANNOT_SAFELY_CAST` as
+  Spark does (`key.t` 135, `res.narrow` `x_concat` 116 and `x_trim` 116, the `DOUBLE`/`FLOAT` ones through seat C);
+  `CAST(<expression> AS <type>)` (`key.c` 27, `x_cast_expr` 32), `coalesce(<typed>, NULL)` (`key.co` 72,
+  `x_fn_typed` 30), `nvl(NULL, <typed>)` (`x_nvl_null` 14) and same-type functions (`key.f` 18) in swapped, joined and
+  subquery shapes store Spark's value where main cast by position.
+- **The head's onto cells, part 2:** text into `DOUBLE`/`FLOAT` through `VALUES` on every modelled shape (`text.door`
+  532, `text.more` 264, `text.multi` 60, #1468's boundary cell 76, two text `UNION` arms 16) and 8 `STRING`-target
+  controls the narrowing put on Spark.
+
+**Cost** (one `measure.sh exclusive` hold, 11:05-11:18Z, six alternating runs per side, median seconds; the
+one-row shape is the mean of 200 inserts in a loop, in microseconds):
+
+| shape | release main | release head | ratio | release-fast main | release-fast head | ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| one row, `VALUES (i, 1.5D, DATE'2024-01-01')` | 39,894 µs | 39,627 µs | 0.993 | 42,763 µs | 42,434 µs | 0.992 |
+| 10,000-row `VALUES`, constants (seated) | 6.972 | 6.961 | 0.998 | 5.812 | 7.195 | 1.238 |
+| 10,000-row `VALUES`, one expression row (G1) | 7.247 | 7.263 | 1.002 | 6.137 | 7.494 | 1.221 |
+| 10,000-row `VALUES`, every row an expression (G1) | 9.755 | 9.763 | 1.001 | 8.858 | 10.262 | 1.159 |
+| `INSERT … SELECT` of 1,000,000 rows | 0.048 | 0.048 | 1.006 | 0.049 | 0.047 | 0.967 |
+| 1,000-row `VALUES` join over 1,000,000 rows | 0.336 | 0.334 | 0.995 | 0.344 | 0.360 | 1.047 |
+
+The release profile, which ships, is under the 1.15 bar on every shape. The release-fast pair repeats #1458's gap
+(1.230 and 1.217 there) on the 10,000-row shapes; two of them take main's plan on both sides (G1 declines a
+multi-row expression column before planning), so the gap is the two builds' layout, not the seat (main's
+release-fast package was built in another target directory).
+
+
+### What stays unlike Spark (card lines, head = main)
+
+- **Part 1 (the narrowing), counted:** 4,350 of 6,659 cells, all as main: the kinds the narrowing keeps (`nullif`
+  215 `key.k`, the mixed `CASE`/`coalesce`/`if`/`nvl` keys, `key.pair` expression rows beside literal rows, the
+  `res.keep` residue 1,884) and the `res.narrow` cells whose cell is coerced or names a timestamp (1,262).
+- **Part 2 (seat C), 488 cells, all as main:**
+  - the ANSI-off controls: `CASE … '1.5' ELSE 2.5D END` and `nvl('1.5', 1.0D)` (80) and `'1.5' UNION ALL 2.5D`
+    (20) store where Spark refuses (the common type is `STRING` with ANSI off); the walk does not model a
+    conditional's ANSI-off type, so it refuses none of them; the controls on swapped, subquery and `union_arm`
+    shapes main answers otherwise (64 `SILENT`, 16 + 4 refused where Spark stores) stay as main;
+  - text beside a `DOUBLE` row in one `VALUES` (`tnum`, `numt`: 80, Spark refuses `INCOMPATIBLE_TYPES_IN_INLINE_TABLE`
+    or `CANNOT_SAFELY_CAST`), G1's rows of two kinds and the DataFrame writer;
+  - a multi-row text `VALUES` whose first text cell carries the door's `VALUES` cell marker (`mcollist_rev`, 20):
+    the walk cannot see through the marker, so G3 keeps main;
+  - shapes the walk does not model: `max(c)` (`agg`, 28), a scalar subquery (`scalar_pos2`, 28), a text arm beside
+    a table arm (`union_tab`, 20, ANSI off), and #1468's mixed boundary cell (4);
+  - nested text leaves (`array('1.5')` into `ARRAY<DOUBLE>` and kin, 48) and the swapped nested and `STRING`-target
+    cells main already refuses (24 + 12);
+  - `delete_sub` (32) and `union_arm` (8): main refuses where Spark answers, unchanged.
+
+Evidence: [task/wo/store-string-assign-1/](../../../wo/store-string-assign-1/) (`counts.json` `part2`,
+`mutants.json` M16-M21).

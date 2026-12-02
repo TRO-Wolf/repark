@@ -202,6 +202,143 @@
    "killed": true,
    "result": "6 failed, 551 passed: fa_nested_leaf 2 (array_text, ANSI on and off), fb_cte_setop 2 (cte_intersect_text, cte_chain_except_text), fc_null_first 2 (values_text, select_text); main cb4a87839 fails 214 (every pin where main is unlike Spark); head 6b1108cb8 557 passed",
    "round": "delta 2"
+  },
+  {
+   "id": "M16",
+   "key": "the G1 narrowing's type test",
+   "cause": "the G1 narrowing's type test dropped",
+   "change": "crates/repark-spark/src/insert_values_source.rs: holds &= match leaf { -> holds |= match leaf {",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g1_keeps_the_planner_for_a_non_constant_cell",
+    "tests::insert_values_source::g1_stores_a_text_beside_a_number_as_spark_does",
+    "tests::insert_values_source::the_narrowing_keeps_the_planner_for_a_cast_to_a_nested_type",
+    "tests::insert_values_source::the_narrowing_keeps_the_planner_for_a_coerced_cell_or_a_nullif"
+   ],
+   "result": "test result: FAILED. 24 passed; 4 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.59s",
+   "head": "8dbd60994",
+   "round": "part 2"
+  },
+  {
+   "id": "M17",
+   "key": "the G1 narrowing's nullif decline",
+   "cause": "a nullif let through",
+   "change": "crates/repark-spark/src/insert_values_source.rs: Expr::ScalarFunction(f) if f.name() == \"nullif\" => false, -> (deleted)",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::the_narrowing_keeps_the_planner_for_a_coerced_cell_or_a_nullif"
+   ],
+   "result": "test result: FAILED. 27 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.71s",
+   "head": "8dbd60994",
+   "round": "part 2"
+  },
+  {
+   "id": "M18",
+   "key": "seat C's text test",
+   "cause": "seat C's text test dropped (every text into FLOAT/DOUBLE takes the seat)",
+   "change": "crates/repark-spark/src/insert_values_source.rs: let modeled = text && index.is_some_and( -> let modeled = text || index.is_some_and(",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::a_values_string_is_refused_where_spark_refuses",
+    "tests::insert_values_source::g1_ntz_keeps_the_planner_for_a_timestamp_constant",
+    "tests::insert_values_source::g4_keeps_the_planner_for_union_arms_of_two_types",
+    "tests::insert_values_source::seat_c_keeps_mains_place_for_a_shape_its_walker_does_not_model",
+    "tests::insert_values_source::seat_c_keeps_storing_what_spark_stores",
+    "tests::insert_values_source::the_narrowing_refuses_a_text_function_into_an_int_column_as_spark_does"
+   ],
+   "result": "test result: FAILED. 22 passed; 6 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.39s",
+   "head": "8dbd60994",
+   "round": "part 2"
+  },
+  {
+   "id": "M19",
+   "key": "seat C's ANSI-on controls",
+   "cause": "seat C refusing the ANSI-on controls (an nvl/coalesce holding a text counts as text)",
+   "change": "crates/repark-iceberg/src/write/insert_gate.rs: .any(|name| name == function.name()), -> .any(|name| name == function.name() || [\"nvl\", \"coalesce\"].contains(&function.name())),",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::seat_c_keeps_storing_what_spark_stores"
+   ],
+   "result": "test result: FAILED. 27 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.95s",
+   "head": "8dbd60994",
+   "round": "part 2"
+  },
+  {
+   "id": "M20-py",
+   "key": "the part 2 pins",
+   "cause": "main 5bc8993b9 (neither commit)",
+   "change": "PYTHONPATH=pkg-main-5bc8993b",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_string_assign_1_part2.py",
+   "killed": true,
+   "result": "27 failed, 20 passed in 39.15s",
+   "red_cells": [
+    "narrow_concat_into_int|ansi_on",
+    "narrow_trim_into_date|ansi_off",
+    "narrow_trim_into_date|ansi_on",
+    "narrow_upper_into_string_swapped|ansi_off",
+    "narrow_upper_into_string_swapped|ansi_on",
+    "seatc_collist_reversed|ansi_off",
+    "seatc_collist_reversed|ansi_on",
+    "seatc_cte|ansi_off",
+    "seatc_cte|ansi_on",
+    "seatc_direct_double|ansi_off",
+    "seatc_direct_double|ansi_on",
+    "seatc_direct_float|ansi_off",
+    "seatc_direct_float|ansi_on",
+    "seatc_join|ansi_off",
+    "seatc_join|ansi_on",
+    "seatc_null_text|ansi_off",
+    "seatc_null_text|ansi_on",
+    "seatc_star_double|ansi_off",
+    "seatc_text_function|ansi_off",
+    "seatc_text_function|ansi_on",
+    "seatc_two_rows|ansi_off",
+    "seatc_two_rows|ansi_on",
+    "seatc_union_of_values|ansi_off",
+    "seatc_union_of_values|ansi_on"
+   ],
+   "round": "part 2"
+  },
+  {
+   "id": "M21-py",
+   "key": "the part 2 pins",
+   "cause": "commit 1 3e6c2b84e (the narrowing, no seat C)",
+   "change": "PYTHONPATH=pkg-c1t2-50df057b",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_string_assign_1_part2.py",
+   "killed": true,
+   "result": "19 failed, 28 passed in 54.60s",
+   "red_cells": [
+    "seatc_collist_reversed|ansi_off",
+    "seatc_collist_reversed|ansi_on",
+    "seatc_cte|ansi_off",
+    "seatc_cte|ansi_on",
+    "seatc_direct_double|ansi_off",
+    "seatc_direct_double|ansi_on",
+    "seatc_direct_float|ansi_off",
+    "seatc_direct_float|ansi_on",
+    "seatc_join|ansi_off",
+    "seatc_join|ansi_on",
+    "seatc_null_text|ansi_off",
+    "seatc_null_text|ansi_on",
+    "seatc_star_double|ansi_off",
+    "seatc_text_function|ansi_off",
+    "seatc_text_function|ansi_on",
+    "seatc_two_rows|ansi_off",
+    "seatc_two_rows|ansi_on",
+    "seatc_union_of_values|ansi_off",
+    "seatc_union_of_values|ansi_on"
+   ],
+   "round": "part 2"
   }
  ]
 }

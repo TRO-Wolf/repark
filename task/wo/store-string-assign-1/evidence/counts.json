@@ -1627,5 +1627,442 @@
    ],
    "cost_rule": "class (a) only if over 1.15 on both profiles"
   }
+ },
+ "part2": {
+  "owner_2026_12_01_item4": "4. STORE-STRING-ASSIGN-1 part 2, after #1458 merges: the G1 narrowing (fence 30), then seat C (fence 260), as two commits each measured. Cost is re-measured with the box to itself, a one-row insert included, before any pin. The walker refuses nothing it does not model. If seat C halts, the narrowing ships alone.",
+  "main": "5bc8993b9",
+  "commits": {
+   "3e6c2b84e": {
+    "what": "the G1 narrowing",
+    "added_product_lines": 28,
+    "file": "crates/repark-spark/src/insert_values_source.rs"
+   },
+   "5d61a1f94": {
+    "what": "seat C",
+    "added_product_lines": 29,
+    "files": {
+     "crates/repark-spark/src/insert_values_source.rs": 20,
+     "crates/repark-iceberg/src/write/insert_gate.rs": 9
+    }
+   },
+   "8dbd60994": {
+    "what": "the narrowing judges a CAST to a nested type by the values inside it",
+    "added_product_lines": 2
+   },
+   "fences": {
+    "narrowing": "30 of 30 (3e6c2b84e 28 + 8dbd60994 2)",
+    "seat_c": "29 of 260"
+   },
+   "pr_product_lines_vs_main": {
+    "added": 55,
+    "removed": 14
+   }
+  },
+  "keys": {
+   "G1_narrowed": "a lone non-constant VALUES cell takes the seat when every value it is built from (a literal, a CAST to a non-nested type, the door's TIMESTAMP_NTZ literal; NULL aside) has the cell's own DataFusion type (insert_values_source.rs::values_typed_alone)",
+   "G1_kept": "a nullif; a cell whose values need implicit coercion (CASE/coalesce/if/nvl mixing a text with another type); a CAST to a nested type over values of other types; a non-constant cell beside another non-NULL row; a non-constant cell whose text names a timestamp (the run-time NTZ class); every non-constant cell in a session built TIMESTAMP_NTZ (G1-ntz)",
+   "seat_C": "a text column into FLOAT/DOUBLE takes the seat, whatever G1/G4 say, where insert_gate.rs::text_origin (the InsertTextStore walk) proves the text; InsertTextStore then refuses INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST; an unproven text keeps G3 (main's place)"
+  },
+  "first_try": {
+   "c1t1": "the narrowing without the timestamp-text rule: part 1 counted 566 onto, 0 off; 10 run-time NTZ cells turned a refusal into a store (TIMESTAMP x_cast_expr, x_fn_typed, key.c c_expr, key.co co_typed in swap, scalar_sub and cte); the rule went in before the commit",
+   "commit_1_alone": "the facade cell test_ice_struct_pairing_1_round3.py::test_the_engine_answers_as_spark[r3_misc|explicit_cast_values] and 5 grid2 cells (nx_explicit_cast|direct, 4 counted + 1 run-time NTZ) refused where Spark and main store; 8dbd60994 gives the shape back"
+  },
+  "attack_grid": {
+   "c1": {
+    "part1_counted": {
+     "cells": 6659,
+     "onto": 524,
+     "bad": 0,
+     "same": 1749,
+     "same_unlike_spark": 4386
+    },
+    "part1_runtime_ntz": {
+     "cells": 1213,
+     "onto": 205,
+     "bad": 0,
+     "same": 324,
+     "same_unlike_spark": 684
+    },
+    "part2": {
+     "cells": 4088,
+     "onto": 8,
+     "bad": 0,
+     "same": 2644,
+     "same_unlike_spark": 1436
+    }
+   },
+   "c2": {
+    "part1_counted": {
+     "cells": 6659,
+     "onto": 564,
+     "bad": 0,
+     "same": 1749,
+     "same_unlike_spark": 4346
+    },
+    "part1_runtime_ntz": {
+     "cells": 1213,
+     "onto": 225,
+     "bad": 0,
+     "same": 324,
+     "same_unlike_spark": 664
+    },
+    "part2": {
+     "cells": 4088,
+     "onto": 956,
+     "bad": 0,
+     "same": 2644,
+     "same_unlike_spark": 488
+    }
+   },
+   "c3": {
+    "part1_counted": {
+     "cells": 6659,
+     "onto": 560,
+     "bad": 0,
+     "same": 1749,
+     "same_unlike_spark": 4350
+    },
+    "part1_runtime_ntz": {
+     "cells": 1213,
+     "onto": 224,
+     "bad": 0,
+     "same": 324,
+     "same_unlike_spark": 665
+    },
+    "part2": {
+     "cells": 4088,
+     "onto": 956,
+     "bad": 0,
+     "same": 2644,
+     "same_unlike_spark": 488
+    }
+   }
+  },
+  "attack_grid_note": "c1 = 3e6c2b84e alone (part 2 scored for the record), c2 = 5d61a1f94, c3 = 8dbd60994 (head); bad = OFF + REFUSAL_BECAME_STORE + SILENT_NEW_VALUE + missing",
+  "given_back_c2_to_head": [
+   "ny_off_ltz|part1|res.keep|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|swap",
+   "ny_on_ltz|part1|res.keep|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|swap",
+   "ny_on_rtntz|part1|res.keep|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|swap",
+   "utc_off_ltz|part1|res.keep|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|swap",
+   "utc_on_ltz|part1|res.keep|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|swap"
+  ],
+  "grids_1_3_keys": {
+   "c1": [
+    {
+     "grid": {
+      "cells": 9086,
+      "main_eq": 8485,
+      "head_eq": 8485,
+      "onto": 0,
+      "off": 0,
+      "unlike_both": 601,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid.ntz": {
+      "cells": 14396,
+      "main_eq": 12955,
+      "head_eq": 12955,
+      "onto": 0,
+      "off": 0,
+      "unlike_both": 1441,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid2": {
+      "cells": 6576,
+      "main_eq": 4353,
+      "head_eq": 4621,
+      "onto": 272,
+      "off": 4,
+      "unlike_both": 1951,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid2.ntz": {
+      "cells": 10032,
+      "main_eq": 6306,
+      "head_eq": 6426,
+      "onto": 121,
+      "off": 1,
+      "unlike_both": 3605,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid3": {
+      "cells": 4174,
+      "main_eq": 3735,
+      "head_eq": 3743,
+      "onto": 8,
+      "off": 0,
+      "unlike_both": 431,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid3.ntz": {
+      "cells": 1658,
+      "main_eq": 1287,
+      "head_eq": 1287,
+      "onto": 0,
+      "off": 0,
+      "unlike_both": 371,
+      "unlike_both_differ": 0,
+      "silent": 0
+     }
+    },
+    [
+     "OFF cells: 5",
+     "OFF grid2|nyoff-n|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|direct REFUSES_WHERE_SPARK_STORES guards= spark=ok head=ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+     "OFF grid2|nyon-n|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|direct REFUSES_WHERE_SPARK_STORES guards= spark=ok head=ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+     "OFF grid2|nyonrtntz-n|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|direct REFUSES_WHERE_SPARK_STORES guards= spark=ok head=ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+     "OFF grid2|utcoff-n|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|direct REFUSES_WHERE_SPARK_STORES guards= spark=ok head=ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+     "OFF grid2|utcon-n|STRUCT<a:BIGINT,b:STRING>|nx_explicit_cast|direct REFUSES_WHERE_SPARK_STORES guards= spark=ok head=ERR:INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+     "SILENT cells: 0"
+    ]
+   ],
+   "c3": [
+    {
+     "grid": {
+      "cells": 9086,
+      "main_eq": 8485,
+      "head_eq": 8599,
+      "onto": 114,
+      "off": 0,
+      "unlike_both": 487,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid.ntz": {
+      "cells": 14396,
+      "main_eq": 12955,
+      "head_eq": 13145,
+      "onto": 190,
+      "off": 0,
+      "unlike_both": 1251,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid2": {
+      "cells": 6576,
+      "main_eq": 4353,
+      "head_eq": 4681,
+      "onto": 328,
+      "off": 0,
+      "unlike_both": 1895,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid2.ntz": {
+      "cells": 10032,
+      "main_eq": 6306,
+      "head_eq": 6486,
+      "onto": 180,
+      "off": 0,
+      "unlike_both": 3546,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid3": {
+      "cells": 4174,
+      "main_eq": 3735,
+      "head_eq": 3789,
+      "onto": 54,
+      "off": 0,
+      "unlike_both": 385,
+      "unlike_both_differ": 0,
+      "silent": 0
+     },
+     "grid3.ntz": {
+      "cells": 1658,
+      "main_eq": 1287,
+      "head_eq": 1287,
+      "onto": 0,
+      "off": 0,
+      "unlike_both": 371,
+      "unlike_both_differ": 0,
+      "silent": 0
+     }
+    },
+    [
+     "OFF cells: 0",
+     "SILENT cells: 0"
+    ]
+   ]
+  },
+  "grid4": {
+   "c1": [
+    "counted: {\"same\": 3298, \"same_unlike_spark\": 890}",
+    "excepted (run-time NTZ, reported apart, never counted): {\"same\": 1050, \"same_unlike_spark\": 346}",
+    "OFF_BAR 0 (OFF + OFF_STORES_WHERE_SPARK_REFUSES + SILENT outside the excepted class); bar is 0",
+    "BAR PASS"
+   ],
+   "c2": [
+    "counted: {\"same\": 3298, \"same_unlike_spark\": 890}",
+    "excepted (run-time NTZ, reported apart, never counted): {\"same\": 1050, \"same_unlike_spark\": 346}",
+    "OFF_BAR 0 (OFF + OFF_STORES_WHERE_SPARK_REFUSES + SILENT outside the excepted class); bar is 0",
+    "BAR PASS"
+   ],
+   "c3": [
+    "counted: {\"same\": 3298, \"same_unlike_spark\": 890}",
+    "excepted (run-time NTZ, reported apart, never counted): {\"same\": 1050, \"same_unlike_spark\": 346}",
+    "OFF_BAR 0 (OFF + OFF_STORES_WHERE_SPARK_REFUSES + SILENT outside the excepted class); bar is 0",
+    "BAR PASS"
+   ]
+  },
+  "unseen_set_1458": {
+   "c1": [
+    "classes: {\"same\": 404, \"same_unlike_spark\": 300}",
+    "OFF_BAR 0; bar is 0",
+    "BAR PASS"
+   ],
+   "c2": [
+    "classes: {\"same\": 404, \"same_unlike_spark\": 300}",
+    "OFF_BAR 0; bar is 0",
+    "BAR PASS"
+   ],
+   "c3": [
+    "classes: {\"same\": 404, \"same_unlike_spark\": 300}",
+    "OFF_BAR 0; bar is 0",
+    "BAR PASS"
+   ]
+  },
+  "insert_corpora": {
+   "c1": [
+    "TOTAL {'cells': 2116, 'moved': 0, 'new_refusals': 0, 'off_spark': 0, 'onto_spark': 0, 'lost_refusals': 0, 'false_acceptances': 0, 'false_refusals': 0}"
+   ],
+   "c2": [
+    "TOTAL {'cells': 2116, 'moved': 0, 'new_refusals': 0, 'off_spark': 0, 'onto_spark': 0, 'lost_refusals': 0, 'false_acceptances': 0, 'false_refusals': 0}"
+   ],
+   "c3": [
+    "TOTAL {'cells': 2116, 'moved': 0, 'new_refusals': 0, 'off_spark': 0, 'onto_spark': 0, 'lost_refusals': 0, 'false_acceptances': 0, 'false_refusals': 0}"
+   ]
+  },
+  "grid_1468": {
+   "c1": [
+    "cells=3680 moved_off_spark=0 moved_onto_spark=0 other_class_changes=0"
+   ],
+   "c2": [
+    "cells=3680 moved_off_spark=0 moved_onto_spark=200 other_class_changes=0"
+   ],
+   "c3": [
+    "cells=3680 moved_off_spark=0 moved_onto_spark=200 other_class_changes=0"
+   ]
+  },
+  "scoreboard": {
+   "c1": [
+    "Moved onto Spark 0; moved off Spark 0; changed but still unlike 0; uncounted on one side 0; shared cells 16,645."
+   ],
+   "c2": [
+    "Moved onto Spark 0; moved off Spark 0; changed but still unlike 0; uncounted on one side 0; shared cells 16,645."
+   ],
+   "c3": [
+    "Moved onto Spark 0; moved off Spark 0; changed but still unlike 0; uncounted on one side 0; shared cells 16,645."
+   ]
+  },
+  "facade": {
+   "c1": "50,587 cases: the 4 allow-listed and 1 new failure (r3_misc|explicit_cast_values), fixed by 8dbd60994",
+   "c3": "50,634 cases: PASS, the 4 allow-listed only"
+  },
+  "cost": {
+   "hold": "one measure.sh exclusive hold 2026-12-02T11:05:26Z-11:18:34Z, six alternating runs per side, medians; one_row = mean of 200 inserts",
+   "table": [
+    "== release",
+    "values_10k       main    6.972s head    6.961s ratio 0.998  n=6/6  main [6.989, 6.973, 6.967, 6.961, 6.976, 6.971] head [6.961, 6.947, 6.939, 6.961, 6.986, 7.002]",
+    "values_10k_g1    main    7.247s head    7.263s ratio 1.002  n=6/6  main [7.285, 7.277, 7.25, 7.234, 7.244, 7.244] head [7.266, 7.259, 7.275, 7.248, 7.251, 7.299]",
+    "values_10k_expr  main    9.755s head    9.763s ratio 1.001  n=6/6  main [9.737, 9.766, 9.759, 9.75, 9.742, 9.786] head [9.815, 9.753, 9.763, 9.776, 9.764, 9.758]",
+    "select_tab_1m    main    0.048s head    0.048s ratio 1.006  n=6/6  main [0.048, 0.047, 0.046, 0.047, 0.05, 0.054] head [0.047, 0.049, 0.048, 0.048, 0.048, 0.049]",
+    "values_join_1m   main    0.336s head    0.334s ratio 0.995  n=6/6  main [0.345, 0.337, 0.336, 0.334, 0.336, 0.329] head [0.33, 0.338, 0.334, 0.34, 0.335, 0.333]",
+    "one_row          main   39894us head   39627us ratio 0.993  n=6/6  main [39936.0, 39918.0, 39235.0, 39652.0, 40499.0, 39869.0] head [39519.0, 42685.0, 39907.0, 39703.0, 39167.0, 39552.0]",
+    "== release-fast",
+    "values_10k       main    5.812s head    7.195s ratio 1.238  n=6/6  main [5.81, 5.803, 5.814, 5.825, 5.86, 5.811] head [7.191, 7.216, 7.178, 7.2, 7.202, 7.18]",
+    "values_10k_g1    main    6.137s head    7.494s ratio 1.221  n=6/6  main [6.135, 6.139, 6.144, 6.149, 6.112, 6.118] head [7.509, 7.461, 7.46, 7.511, 7.498, 7.489]",
+    "values_10k_expr  main    8.858s head   10.262s ratio 1.159  n=6/6  main [8.903, 8.866, 8.911, 8.826, 8.85, 8.782] head [10.271, 10.337, 10.237, 10.254, 10.31, 10.233]",
+    "select_tab_1m    main    0.049s head    0.047s ratio 0.967  n=6/6  main [0.046, 0.051, 0.051, 0.048, 0.047, 0.05] head [0.046, 0.048, 0.052, 0.043, 0.108, 0.045]",
+    "values_join_1m   main    0.344s head    0.360s ratio 1.047  n=6/6  main [0.346, 0.342, 0.343, 0.349, 0.341, 0.345] head [0.364, 0.362, 0.357, 0.357, 0.371, 0.358]",
+    "one_row          main   42763us head   42434us ratio 0.992  n=6/6  main [42767.0, 42673.0, 42753.0, 42846.0, 44458.0, 42759.0] head [43726.0, 41714.0, 42487.0, 42381.0, 45596.0, 42221.0]"
+   ]
+  },
+  "pins": {
+   "file": "python/repark/tests/writes/test_store_string_assign_1_part2.py",
+   "oracle_key": "part2",
+   "cells": 46,
+   "main_fails": 27,
+   "commit_1_fails": 19,
+   "head_fails": 0
+  },
+  "edited_pins": {
+   "s0_case_text_int|ansi_false": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": false,
+    "main_stored": true,
+    "head_stored": true
+   },
+   "s0_case_text_int|ansi_true": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": true,
+    "main_stored": true,
+    "head_stored": true
+   },
+   "s0_coalesce_text_int|ansi_false": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": false,
+    "main_stored": true,
+    "head_stored": true
+   },
+   "s0_coalesce_text_int|ansi_true": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": true,
+    "main_stored": true,
+    "head_stored": true
+   },
+   "s0_nvl_null_date|ansi_false": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": true,
+    "main_stored": true,
+    "head_stored": true
+   },
+   "s0_nvl_null_date|ansi_true": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": true,
+    "main_stored": true,
+    "head_stored": true
+   },
+   "s0_struct_cast|ansi_false": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": true,
+    "main_stored": false,
+    "head_stored": false
+   },
+   "s0_struct_cast|ansi_true": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g1_keeps_the_planner_for_a_non_constant_cell",
+    "spark_stored": true,
+    "main_stored": false,
+    "head_stored": false
+   },
+   "s0_swap_text_into_double|ansi_false": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g3_keeps_mains_answer_for_text_into_a_double_column",
+    "spark_stored": false,
+    "main_stored": false,
+    "head_stored": false
+   },
+   "s0_swap_text_into_double|ansi_true": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g3_keeps_mains_answer_for_text_into_a_double_column",
+    "spark_stored": false,
+    "main_stored": false,
+    "head_stored": false
+   },
+   "s0_text_into_double|ansi_false": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g3_keeps_mains_answer_for_text_into_a_double_column",
+    "spark_stored": false,
+    "main_stored": true,
+    "head_stored": false
+   },
+   "s0_text_into_double|ansi_true": {
+    "pin": "crates/repark-spark/src/tests/insert_values_source.rs::g3_keeps_mains_answer_for_text_into_a_double_column",
+    "spark_stored": false,
+    "main_stored": true,
+    "head_stored": false
+   }
+  }
  }
 }
