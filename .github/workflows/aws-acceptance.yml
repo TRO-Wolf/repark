@@ -556,7 +556,7 @@ jobs:
     needs: flat-matrix-build
     if: github.event_name == 'workflow_dispatch' && (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure')
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 75
     environment: aws-acceptance
     permissions:
       id-token: write
