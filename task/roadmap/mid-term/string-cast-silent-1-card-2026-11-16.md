@@ -216,7 +216,8 @@ Built on branch `fix/string-cast-silent-1-all-text` (S1, not label-blocking). Ev
   (244 cells: frames made and written under either ANSI mode, temporary views, CTEs, subqueries, DataFrame-API
   sources): 90 onto, 0 off.
 - **Cost** (the grid README's K1 to K3, one exclusive hold, six alternating runs per side, a fresh warehouse per run,
-  release-fast packages), head median over main: K1 0.955, K2 1.050, K3 0.940; bar 1.15.
+  release-fast packages), head median over main: K1 0.955, K2 1.050, K3 0.940; bar 1.15. The fresh verifier, under
+  its own hold: K1 1.013, K2 1.024, K3 1.075. The spread is noise, and both sets are under the bar.
 - **Card lines: still unlike Spark on the head, as on main.**
   - With ANSI off, a source mixing text and a number branch is `STRING` to Spark and refuses; the head stores it
     (92 grid cells: `CASE`, `coalesce`, `IF`, `nvl`, `ifnull`, `nvl2` with a number branch, a number `UNION ALL` arm).
@@ -230,11 +231,19 @@ Built on branch `fix/string-cast-silent-1-all-text` (S1, not label-blocking). Ev
     inside a `UNION` arm, and `lag`/`lead` with a default that is not text keep main's store where Spark refuses.
   - The grid README's control lines (`s + 0` and `CAST(coalesce(s, '0') AS DOUBLE)` with ANSI off, `UPDATE … SET d =
     (SELECT …)`, `try_cast(' 1' AS DOUBLE)`) are unchanged.
+  - Found by the fresh verifier, head = main:
+    - A text column grouped under `ROLLUP`, `CUBE` or `GROUPING SETS` (`SELECT k, s … GROUP BY ROLLUP(k, s)`) stores
+      where Spark refuses. This is older than the slice.
+    - `try_cast(x AS STRING)` as a branch is a function outside the list.
+    - With ANSI on, a mixed DataFrame source refuses where Spark stores: `max(coalesce(s, x))` from `groupBy().agg`
+      or a `Window`, and `F.coalesce('s', 'x')`, including one built under ANSI off and written under ANSI on.
+      This is older than the slice.
 - **The label line that shrinks** (the text lives in draft #1470): INSERT ... SELECT into FLOAT or DOUBLE of a text
   expression is stored where Spark refuses, in both ANSI modes, when it is not built only from a text column, a
   literal, CAST to STRING, `||`, a listed function and the all-text branching forms over them (CASE, coalesce, nvl,
-  ifnull, nvl2, IF, min, max, a value window, a scalar subquery); with ANSI off this includes a branching source
-  that mixes text with a number.
+  ifnull, nvl2, IF, min, max, a value window, a scalar subquery). It is also stored when a CAST to STRING branch sits
+  inside a derived table, CTE, view, DataFrame source or UNION arm, and when a text column is grouped under ROLLUP,
+  CUBE or GROUPING SETS. With ANSI off this includes a branching source that mixes text with a number.
 - **Pins.** `python/repark/tests/writes/test_string_cast_silent_1_all_text.py`: 190 cases, each a Spark 4.1.2 cell
   (`evidence/pins_all_text/spark.json`): 13 slice sources refuse into `DOUBLE` on each append door and into `FLOAT`,
   12 nesting forms refuse, 4 number-branch sources store on every door with ANSI on, an all-`NULL` `CASE` stores
@@ -245,5 +254,12 @@ Built on branch `fix/string-cast-silent-1-all-text` (S1, not label-blocking). Ev
   `a_source_spark_types_other_than_text_still_stores` moved to the first, as the store slice's card line said.
   Four mutants (M4 to M7), each turning a Rust pin red: the all-text test dropped, the walk stopping at one nesting
   level, the gate refusing a mixed source, and a cast branch trusted under an alias.
+
+- **The fresh verifier (2026-12-02, Opus 5.5 high): PASS, 0 class (a).** Grid 2,392 onto, 0 off; the 408-cell
+  unseen set 260 onto, 0 off; its own attack (878 cells, a parquet target among them) 288 onto, 0 off, no false
+  refusal; #1468's grid, the insert corpora and the scoreboard 0 off; the facade the 4 allow-listed failures; 190
+  pins green on the head (154 red on main); M4 to M7 killed. Its three record nits are fixed above: the label line
+  names the cast-branch and grouping-set stores, the grouping-set and DataFrame lines are carded, and its cost is
+  recorded. The 120 added product lines are right (the check's brief said 121).
 
 Up: [map.md](map.md).
