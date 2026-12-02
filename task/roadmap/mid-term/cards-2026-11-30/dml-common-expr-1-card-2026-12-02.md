@@ -3,7 +3,7 @@
 **Date:** 2026-12-02. **Filed and built by:** `claude-opus-5-5`, on the owner's Q5 ruling of 2026-12-01.
 
 **Status:** built on `fix/dml-common-expr-1`; the fresh verifier (2026-12-02, Opus 5.5 high) passed it with 0 class (a)
-findings. There is no merge word for this unit: the PR waits for the owner.
+findings. The owner gave the merge word on 2026-12-02: "merge 1476, 1475 and 1477; treat the 19 like the 35".
 
 **Rating:** S2, not label-blocking. The owner's words, verbatim (2026-12-01, about 20:40Z, Q5, in part):
 
@@ -104,8 +104,9 @@ Spark defect. The group is a class, not the shape names: a copy-on-write `DELETE
 per mode, 38 cells), outside the grid's 43: `BETWEEN`/`NOT BETWEEN` over `upper`, `length`, `round`, `month`,
 `substr`, `hour`, a `CAST` to `STRING` and `abs` of arithmetic; inside `coalesce`; and under `NOT CASE`, on v2 and
 v3 copy-on-write layouts. On each, Spark refuses, main refused with `__common_expr`, and the head deletes exactly the
-predicate's rows, the rows Spark deletes on the merge-on-read twin. Whether C1's answer covers these by class is the
-owner's word.
+predicate's rows, the rows Spark deletes on the merge-on-read twin. The owner ruled them into the first group's class
+(2026-12-02, "treat the 19 like the 35"): the head answers with the predicate's meaning, and they share its card line
+as a Spark defect.
 
 ## Card lines outside the unit (left as main's)
 
