@@ -7,8 +7,8 @@ from typing import Any
 from repark import _native
 
 _SOURCES: weakref.WeakKeyDictionary[Any, tuple[Any, ...]] = weakref.WeakKeyDictionary()
-_QUERY = re.compile(r"(?:\s|--[^\n]*|/\*.*?\*/|\()*(?:SELECT|WITH)\b", re.IGNORECASE | re.DOTALL)
-_WRITES = re.compile(r"\b(?:INSERT|UPDATE|DELETE|MERGE)\b", re.IGNORECASE)
+_TOKENS = re.compile(r"\w+|[(),]")
+_QUERIES = frozenset({"SELECT", "VALUES", "TABLE"})
 _ANSI = "spark.sql.ansi.enabled"
 _REASONS = {
     "columns": "its columns changed",
@@ -23,17 +23,37 @@ def _ansi(facade: Any) -> str:
     return str(facade.conf.get(_ANSI)).lower()
 
 
+def _statement(text: str) -> str:
+    from repark.spark.session.sql_relations import _sql_mask_strings_and_comments
+
+    tokens = [token.upper() for token in _TOKENS.findall(_sql_mask_strings_and_comments(text))]
+    start = next((index for index, token in enumerate(tokens) if token != "("), len(tokens))
+    if start == len(tokens) or tokens[start] != "WITH":
+        return tokens[start] if start < len(tokens) else ""
+    depth, closed = 0, False
+    for token in tokens[start + 1 :]:
+        if token in ("(", ")"):
+            depth += 1 if token == "(" else -1
+            closed = depth == 0
+        elif depth == 0 and token in (",", "AS"):
+            closed = False
+        elif depth == 0 and closed:
+            return token
+    return ""
+
+
 def _note_source(
     frame: Any,
     kind: str,
     name: str,
     travel: dict[str, Any] | None = None,
     udfs: dict[str, Any] | None = None,
+    held: Any = None,
 ) -> Any:
     facade = frame._alive_token.get("facade_session")
-    if facade is None or (kind == "sql" and (not _QUERY.match(name) or _WRITES.search(name))):
+    if facade is None or (kind == "sql" and _statement(name) not in _QUERIES):
         return frame
-    _SOURCES[frame] = (kind, name, travel, _ansi(facade), udfs)
+    _SOURCES[frame] = (kind, name, travel, _ansi(facade), udfs, held)
     return frame
 
 
@@ -88,23 +108,51 @@ def _replanned(facade: Any, kind: str, name: str, travel: Any, ansi: str) -> Any
             facade.conf.set(_ANSI, live)
 
 
+def _relation_cached(token: dict[str, Any]) -> bool:
+    from repark.spark.catalog_surface import _CACHED_TABLES_KEY
+    from repark.spark.dataframe.cache_handle import _TABLE_LEVEL_KEY
+
+    tables, frames = token.get(_CACHED_TABLES_KEY), token.get(_TABLE_LEVEL_KEY)
+    entries = [entry[0] for entry in tables.values()] if isinstance(tables, dict) else []
+    return any(frame.is_cached for frame in [*entries, *(frames or ())])
+
+
+def _cache_serves(
+    frame: Any, reason: str, source: tuple[Any, ...], plans: tuple[Any, Any], matching: str
+) -> bool:
+    kind, name, travel, _hold_ansi, _udfs, held = source
+    cached = held is not None or frame.is_cached
+    if reason == "snapshot":
+        return cached and "branch" not in (travel or {}) and ".branch_" not in name.lower()
+    if reason != "columns":
+        return False
+    plan, fresh = plans
+    if kind == "sql" and frame.is_cached:
+        same = sorted(plan.column_names()) == sorted(fresh.column_names())
+        return matching != "ordered" and same
+    relation = cached or (kind == "sql" and _relation_cached(frame._alive_token))
+    return relation and not _native.held_columns_written(plan, fresh)
+
+
 def refuse_replanned_frame(frame: Any, matching: str) -> None:
     """Raise Spark's error or HELD_FRAME_REPLAN when a bare frame no longer re-plans the same."""
     source = _SOURCES.get(frame)
-    if source is None or frame._persist_requested or frame.is_cached:
+    if source is None:
         return
     from repark.spark.catalog_surface import _raise_analysis
 
-    kind, name, travel, ansi, udfs = source
+    kind, name, travel, ansi, udfs, held = source
     facade = frame._alive_token["facade_session"]
-    if udfs:
-        registry = facade._udf_registry()
-        if all(_same_function(entry, registry.get(key)) for key, entry in udfs.items()):
-            return
+    registry = facade._udf_registry() if udfs else {}
+    if udfs and not all(_same_function(entry, registry.get(key)) for key, entry in udfs.items()):
         reason: str | None = "function"
     else:
         fresh = _replanned(facade, kind, name, travel, ansi)
-        reason = _native.held_replan_difference(frame._inner, fresh, matching)
+        plan = held if held is not None else frame._lineage_inner
+        plan = frame._inner if plan is None else plan
+        reason = _native.held_replan_difference(plan, fresh, matching)
+        if reason is not None and _cache_serves(frame, reason, source, (plan, fresh), matching):
+            reason = None
     if reason is None:
         return
     built = "a SQL text" if kind == "sql" else f"the table name {name!r}"

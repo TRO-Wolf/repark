@@ -2,7 +2,9 @@ use std::any::Any;
 use std::mem::{Discriminant, discriminant};
 use std::sync::Arc;
 
+use datafusion::arrow::compute::concat_batches;
 use datafusion::arrow::datatypes::Schema;
+use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::catalog::TableProvider;
 use datafusion::common::TableReference;
 use datafusion::common::tree_node::TreeNodeRecursion;
@@ -54,6 +56,28 @@ pub fn replan_difference(
         .zip(&after.leaves)
         .find_map(|((was, held), (now, fresh))| {
             leaf_difference(held, fresh).filter(|_| !same_scan(was, held, now, fresh))
+        })
+}
+
+#[must_use]
+pub fn columns_written(held: &LogicalPlan, fresh: &LogicalPlan) -> bool {
+    let (mut before, mut after) = (Walked::default(), Walked::default());
+    walk(held, &mut before, 0);
+    walk(fresh, &mut after, 0);
+    before
+        .leaves
+        .iter()
+        .zip(&after.leaves)
+        .any(|((_, held), (_, fresh))| {
+            let (Some(was), Some(now)) = (binding(held), binding(fresh)) else {
+                return false;
+            };
+            let metadata = now.table().metadata();
+            metadata.current_schema_id() != was.table().metadata().current_schema_id()
+                && metadata
+                    .current_snapshot()
+                    .and_then(|snapshot| snapshot.schema_id())
+                    == Some(metadata.current_schema_id())
         })
 }
 
@@ -137,6 +161,14 @@ fn leaf_difference(
         return (was != now).then_some(SNAPSHOT);
     }
     let (was, now): (&dyn Any, &dyn Any) = (held.as_ref(), fresh.as_ref());
+    if let (Some(was), Some(now)) = (
+        was.downcast_ref::<MemTable>(),
+        now.downcast_ref::<MemTable>(),
+    ) {
+        let same = was.schema() == now.schema()
+            && rows(was).is_some_and(|before| rows(now) == Some(before));
+        return (!same).then_some(RELATION);
+    }
     match (
         was.downcast_ref::<ReplanningTempView>(),
         now.downcast_ref::<ReplanningTempView>(),
@@ -144,6 +176,14 @@ fn leaf_difference(
         (Some(was), Some(now)) if was.same_definition(now) => None,
         _ => Some(RELATION),
     }
+}
+
+fn rows(table: &MemTable) -> Option<RecordBatch> {
+    let mut batches = Vec::new();
+    for partition in &table.batches {
+        batches.extend(partition.try_read().ok()?.iter().cloned());
+    }
+    concat_batches(&table.schema(), &batches).ok()
 }
 
 #[cfg(test)]

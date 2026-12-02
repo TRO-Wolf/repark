@@ -23,11 +23,13 @@ record is
 Rules for new files: a new module joins the row of its area; a new area is a new row.
 
 **ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (2026-12-02), [../writer_replan.py](../writer_replan.py)** (outside this package, whose export set `test_dfcore_1_exports` pins). Spark 4.1.2 re-plans a **bare** frame
-(`spark.table`, `read.table` with or without travel options, `spark.sql` of a query, nothing after it) at each
+(`spark.table`, `read.table` with or without travel options, `spark.sql` of a text whose statement is `SELECT`, `VALUES`
+or `TABLE`, by `_statement`: strings and comments masked, a `WITH` list skipped by depth; nothing after it) at each
 `DataFrameWriterV2` action and at `mergeInto`, under the live session but with the ANSI mode it was parsed under. The
 owner's ruling (2026-11-20, 2026-11-23, 2026-12-01 A8: no workload reaches a shape) makes it a loud refusal, not a fix.
 `_note_source` keeps, in a weak map, the kind, the user's own name or text, the travel options, the hold-time
-`spark.sql.ansi.enabled` and, for a text through the registered-UDF rewrite, the registry entries it calls. Any
+`spark.sql.ansi.enabled`, for a text through the registered-UDF rewrite the registry entries it calls, and for a
+frame a `CACHE TABLE` serves that frame's lineage plan. Any
 DataFrame operation makes a new object without a source; `localCheckpoint` (it returns its receiver) calls `_forget`.
 `refuse_replanned_frame(frame, matching)` runs from `DataFrameWriterV2._existing_table_ref` (`named`) and
 `_run_ctas` (`ordered`), both through `writer_layout`, and from `MergeIntoWriter.merge` (`merge`). It re-plans the
@@ -35,12 +37,16 @@ source (a `table` source through `_resolve_table_identity` and `SELECT *`, with 
 hold-time ANSI, restored after; the re-plan's own error is raised as it is (Spark's class: a dropped view or
 namespace, a column `caseSensitive` no longer resolves). A registered UDF that is neither the same function nor one
 with the same code, constants, names, defaults and closure, or a native `held_replan_difference` reason, raises
-`[UNSUPPORTED_FEATURE.HELD_FRAME_REPLAN]` (SQLSTATE `0A000`); otherwise main's write runs unchanged. A text through
-the UDF rewrite is not re-planned: the rewrite materialises the UDF's input, so its leaves are new objects at every
-run and a no-change write would refuse (measured: 72 grid cells). Its check is the functions alone, so a name or
-table change under a UDF text keeps main's answer. RePark's planning gave the same output types and nullability under
+`[UNSUPPORTED_FEATURE.HELD_FRAME_REPLAN]` (SQLSTATE `0A000`); otherwise main's write runs unchanged. A UDF text whose
+functions match is re-planned too (delta 1, A2): the rewrite materialises its input into a `MemTable`, which matches
+by schema and rows (A4). RePark's planning gave the same output types and nullability under
 both ANSI modes in every shape probed, so carrying the hold-time ANSI changes no measured answer; it follows Spark's
-parse-time rule. A cached or persisted frame is not checked (Spark's re-plan reads its cache when the plan is unchanged; a no-change cached append refused in the first head's facade), so a cached bare frame keeps main's answer.
+parse-time rule. **Delta 1, A1:** a cached
+or persisted frame compares its lineage plan, not the cache scan. Spark serves a cache only while the re-plan still
+matches a cached plan, so `_cache_serves` keeps main's write for a column change on a cached relation (a cached
+`spark.table` frame, a `CACHE TABLE`, or a text in a session holding one) until the table is written after the
+change, for a by-name write of a cached text whose names stay, and for a moved tag; a name change, a recreate, a
+written branch and a cached text's other column changes refuse. Measured: the work order's unit 1b delta 1 record.
 
 ## Purpose
 

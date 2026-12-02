@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use datafusion::arrow::array::{ArrayRef, Int32Array};
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
+use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::catalog::TableProvider;
 use datafusion::datasource::{MemTable, ViewTable, provider_as_source};
 use datafusion::logical_expr::{LogicalPlan, LogicalPlanBuilder, col, lit};
@@ -88,12 +90,19 @@ async fn bed() -> Bed {
     bed
 }
 
-fn memory(names: &[&str]) -> Arc<dyn TableProvider> {
+fn memory(names: &[&str], seed: i32) -> Arc<dyn TableProvider> {
     let fields: Vec<Field> = names
         .iter()
         .map(|name| Field::new(*name, DataType::Int32, true))
         .collect();
-    let table = MemTable::try_new(Arc::new(Schema::new(fields)), vec![vec![]])
+    let schema = Arc::new(Schema::new(fields));
+    let columns: Vec<ArrayRef> = names
+        .iter()
+        .map(|_| Arc::new(Int32Array::from(vec![seed])) as ArrayRef)
+        .collect();
+    let batch = RecordBatch::try_new(Arc::clone(&schema), columns)
+        .unwrap_or_else(|error| panic!("batch: {error}"));
+    let table = MemTable::try_new(schema, vec![vec![batch]])
         .unwrap_or_else(|error| panic!("memory table: {error}"));
     Arc::new(table)
 }
@@ -152,8 +161,8 @@ async fn an_added_column_differs_for_a_writer_and_not_for_a_merge() {
 
 #[test]
 fn another_relation_under_the_name_differs_and_the_same_one_matches() {
-    let held = memory(&["n", "c"]);
-    let other = memory(&["n", "c"]);
+    let held = memory(&["n", "c"], 1);
+    let other = memory(&["n", "c"], 2);
     assert_eq!(
         replan_difference(&scan(&held), &scan(&held), Matching::Ordered),
         None
@@ -166,7 +175,7 @@ fn another_relation_under_the_name_differs_and_the_same_one_matches() {
 
 #[test]
 fn column_order_counts_for_a_create_and_not_by_name() {
-    let held = memory(&["n", "c"]);
+    let held = memory(&["n", "c"], 1);
     let reordered = LogicalPlanBuilder::from(scan(&held))
         .project(vec![col("c"), col("n")])
         .and_then(LogicalPlanBuilder::build)
@@ -184,9 +193,9 @@ fn column_order_counts_for_a_create_and_not_by_name() {
 
 #[test]
 fn a_pinned_leaf_compares_by_table_and_snapshot() {
-    let held = note_pin(memory(&["n"]), 7, 100);
-    let same = note_pin(memory(&["n"]), 7, 100);
-    let moved = note_pin(memory(&["n"]), 7, 101);
+    let held = note_pin(memory(&["n"], 1), 7, 100);
+    let same = note_pin(memory(&["n"], 1), 7, 100);
+    let moved = note_pin(memory(&["n"], 1), 7, 101);
     assert_eq!(
         replan_difference(&scan(&held), &scan(&same), Matching::Ordered),
         None
@@ -199,8 +208,8 @@ fn a_pinned_leaf_compares_by_table_and_snapshot() {
 
 #[test]
 fn a_view_is_compared_by_its_body_shape_and_leaves() {
-    let base = memory(&["n"]);
-    let other = memory(&["n"]);
+    let base = memory(&["n"], 1);
+    let other = memory(&["n"], 2);
     let held = view(scan(&base));
     let same = view(scan(&base));
     let replaced = view(scan(&other));
@@ -220,6 +229,29 @@ fn a_view_is_compared_by_its_body_shape_and_leaves() {
     );
     assert_eq!(
         replan_difference(&scan(&held), &scan(&filtered), Matching::Ordered),
+        Some(RELATION)
+    );
+}
+
+#[test]
+fn a_rebuilt_memory_table_matches_by_its_rows() {
+    let held = memory(&["n", "c"], 1);
+    let rebuilt = memory(&["n", "c"], 1);
+    let other = memory(&["n", "c"], 2);
+    assert_eq!(
+        replan_difference(&scan(&held), &scan(&rebuilt), Matching::Ordered),
+        None
+    );
+    assert_eq!(
+        replan_difference(
+            &scan(&view(scan(&held))),
+            &scan(&view(scan(&rebuilt))),
+            Matching::Named
+        ),
+        None
+    );
+    assert_eq!(
+        replan_difference(&scan(&held), &scan(&other), Matching::Ordered),
         Some(RELATION)
     );
 }

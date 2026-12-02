@@ -92,10 +92,11 @@ decision (recording the live ones then). With no memo in scope it reads the live
   pinned leaf (time travel, a branch or tag, a WAP read) by table UUID and snapshot (`repark_core::time_travel::pin_of`);
   a SQL temp view by `ReplanningTempView::same_definition` (home, text, creation schema: it re-plans its text at
   each scan, so a view created again the same way, or over a recreated table, is still the same view); another leaf
-  matches by scan name, provider type and schema (a path read re-plans to a new provider), except a `MemTable` (a
-  replaced in-memory view), which matches only as the same object. It answers `None` or the reason (`columns`, `relation`, `recreated`, `snapshot`). `held_iceberg.rs`'s
+  matches by scan name, provider type and schema (a path read re-plans to a new provider), and a `MemTable`
+  (an in-memory view, the UDF rewrite's input) by schema and rows, compared only when the object differs (delta 1). It answers `None` or the reason (`columns`, `relation`, `recreated`, `snapshot`). `columns_written` tells the
+  cached-frame rule whether a live leaf's table was written after its columns changed. `held_iceberg.rs`'s
   `column_changes` is `pub(super)` for it. Its tests are `replan_match/tests.rs` (a live table across a data write
-  and a recreate, an added column for each matching, another relation, column order, pinned leaves, view bodies).
+  and a recreate, an added column for each matching, another relation, column order, pinned leaves, view bodies, a rebuilt memory table).
 
 ## Pointers
 
