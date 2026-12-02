@@ -133,7 +133,10 @@ stay `EQUAL`, and the head's 2 cells off Spark (a `CACHE TABLE` text after a reo
   Rust's `a_rebuilt_memory_table_matches_by_its_rows`; the four delta mutants each turn pins red
   ([../evidence/mutants.json](../evidence/mutants.json), `delta1_*`); counts in `evidence/counts.json` (`delta1`).
 
-Product lines: 160 added, 15 deleted (above the 150 expected, under 200).
+`47eb1d6c6` then borrows the cached relations' plans in the PyO3 entry instead of cloning them outside the grown
+stack (the `grown_stack_guard_rejects_bypass_sites` test); its package (crates `57b01e05`) repeats the pins, the
+attack harness and the cached-frame cells with the same class in every cell. Product lines: 165 added, 15 deleted
+(above the 150 expected, under 200).
 
 ## Measured
 

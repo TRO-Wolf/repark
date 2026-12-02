@@ -91,6 +91,15 @@
    "failed_or_error": 4,
    "skipped": 994
   },
+  "final_head": {
+   "commit": "47eb1d6c6",
+   "package": "pkg-d1-47eb1d6c",
+   "same_class_as_368b33fcb": {
+    "a1_cache_cells": 1224,
+    "attack_cells": 224,
+    "pins": 256
+   }
+  },
   "grid": {
    "cells": 13072,
    "class_changes_vs_head": 0,
@@ -107,7 +116,7 @@
    "main_failed": 162
   },
   "product_lines": {
-   "added": 160,
+   "added": 165,
    "deleted": 15
   },
   "scoreboard": {
