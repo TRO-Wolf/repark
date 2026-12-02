@@ -1,0 +1,46 @@
+{
+ "pins": [
+  "crates/repark-spark/src/keyword_lower/ntz_cast_lower.rs (mod tests)",
+  "crates/repark-spark/src/tests/ntz_door.rs::delete_compares_an_ntz_cast_against_the_wall_in_any_zone",
+  "python/repark/tests/writes/test_ntz_delete_zone_shift_1.py"
+ ],
+ "method": "each mutant edits one product file in the lane (M2 and M3 at b68ec1d0f, M1 again at 0d14af9eb after the seat lines were boxed), runs cargo test -p repark-spark --lib -- ntz_cast_lower ntz_door::delete_compares, then restores the file with git checkout; git diff HEAD -- crates is empty after each. The Python pins were run against main's package (pkg-main-af531fab), whose behaviour is M1's: 33 of 44 red, 11 green (the oracle check and the ten control cells).",
+ "head": {
+  "rust": "4 passed at 0d14af9eb",
+  "python": "44 passed on pkg-ntzdel-0d14af9e"
+ },
+ "mutants": [
+  {
+   "id": "M1",
+   "key": "the seat: the identity DELETE sees its WHERE lowered",
+   "change": "spark_ast.rs: the two lines in try_execute_identity_dml that swap in the boxed delete_with_ntz_casts_lowered(inner) removed (main's behaviour)",
+   "red": [
+    "tests::ntz_door::delete_compares_an_ntz_cast_against_the_wall_in_any_zone"
+   ],
+   "rc": 101,
+   "tree_restored": true,
+   "red_python_on_main_package": 33
+  },
+  {
+   "id": "M2",
+   "key": "casts only: a typed TIMESTAMP_NTZ literal stays native",
+   "change": "ntz_cast_lower.rs: NtzCastCallLower calls lower_timestamp_ntz_cast (casts and typed strings) instead of lower_ntz_cast_call",
+   "red": [
+    "keyword_lower::ntz_cast_lower::tests::a_delete_selection_lowers_every_ntz_cast_and_keeps_typed_literals",
+    "keyword_lower::ntz_cast_lower::tests::only_a_delete_is_lowered"
+   ],
+   "rc": 101,
+   "tree_restored": true
+  },
+  {
+   "id": "M3",
+   "key": "DELETE only: an UPDATE or a SELECT is not lowered here",
+   "change": "ntz_cast_lower.rs: delete_with_ntz_casts_lowered lowers any statement whole (UPDATE and SELECT too), not a DELETE's WHERE",
+   "red": [
+    "keyword_lower::ntz_cast_lower::tests::only_a_delete_is_lowered"
+   ],
+   "rc": 101,
+   "tree_restored": true
+  }
+ ]
+}
