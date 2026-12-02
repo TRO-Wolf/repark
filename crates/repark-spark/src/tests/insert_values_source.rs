@@ -19,6 +19,22 @@ fn seats_in(timestamp_type: SparkTimestampType, sql: &str) -> bool {
     crate::insert_values_source::takes_seat(&statement, &state)
 }
 
+async fn keeps_planner(sql: &str) -> bool {
+    let statement = Parser::parse_sql(&DatabricksDialect {}, sql)
+        .unwrap()
+        .remove(0);
+    let Statement::Insert(insert) = &statement else {
+        return true;
+    };
+    let source = insert.source.as_ref().unwrap().to_string();
+    let plan = SessionContext::new()
+        .state()
+        .create_logical_plan(&source)
+        .await;
+    let typed = plan.is_ok_and(|plan| crate::insert_values_source::values_typed_alone(&plan));
+    !(seats(sql) && typed)
+}
+
 async fn store(column: &str, statements: &[&str]) -> Result<Vec<String>, String> {
     store_with("TIMESTAMP_LTZ", column, statements).await
 }
@@ -91,18 +107,11 @@ fn a_values_of_constants_takes_the_seat() {
     ));
 }
 
-#[test]
-fn g1_keeps_the_planner_for_a_non_constant_cell() {
-    assert!(!seats(
-        "INSERT INTO t VALUES (1, CASE WHEN true THEN '1' ELSE 2 END)"
-    ));
-    assert!(!seats(
-        "INSERT INTO t VALUES (0, nvl(NULL, DATE '2024-01-01'))"
-    ));
-    assert!(!seats("INSERT INTO t VALUES (1, coalesce('1', 2))"));
-    assert!(!seats(
-        "INSERT INTO t VALUES (1, CAST(named_struct('a', '5') AS STRUCT<a: BIGINT>))"
-    ));
+#[tokio::test]
+async fn g1_keeps_the_planner_for_a_non_constant_cell() {
+    assert!(keeps_planner("INSERT INTO t VALUES (1, CASE WHEN true THEN '1' ELSE 2 END)").await);
+    assert!(keeps_planner("INSERT INTO t VALUES (0, nvl(NULL, DATE '2024-01-01'))").await);
+    assert!(keeps_planner("INSERT INTO t VALUES (1, coalesce('1', 2))").await);
     assert!(!seats(
         "INSERT INTO t SELECT * FROM VALUES (1, map('a', 1)), (2, map('b', 2)) AS v(id, c)"
     ));
@@ -364,4 +373,54 @@ async fn g4_looks_through_a_null_first_nested_union_to_every_arm() {
         "INSERT INTO {t} VALUES (9, NULL) UNION ALL VALUES (10, '1') UNION ALL VALUES (11, '2')";
     let error = store("INT", &[agree]).await.unwrap_err();
     assert!(error.contains("CANNOT_SAFELY_CAST"), "{error}");
+}
+
+#[tokio::test]
+async fn the_narrowing_seats_a_cell_its_own_values_type() {
+    for cell in [
+        "concat('42', '')",
+        "trim('42')",
+        "upper('abc')",
+        "CAST(concat('42', '') AS INT)",
+        "coalesce(DATE '2024-06-15', NULL)",
+        "CASE WHEN 1 = 1 THEN 42 ELSE NULL END",
+        "abs(-42)",
+        "CAST(named_struct('a', '5') AS STRUCT<a: BIGINT>)",
+    ] {
+        let sql = format!("INSERT INTO t SELECT id, c FROM VALUES ({cell}, 9) AS v(c, id)");
+        assert!(!keeps_planner(&sql).await, "{cell}");
+    }
+}
+
+#[tokio::test]
+async fn the_narrowing_keeps_the_planner_for_a_coerced_cell_or_a_nullif() {
+    for cell in [
+        "nullif(42, NULL)",
+        "nullif('42', 42)",
+        "CASE WHEN 1 = 1 THEN '42' ELSE NULL END",
+        "to_timestamp('2024-06-15 12:34:56')",
+        "substring('abc', 1)",
+        "named_struct('a', 1)",
+    ] {
+        let sql = format!("INSERT INTO t VALUES (9, {cell})");
+        assert!(keeps_planner(&sql).await, "{cell}");
+    }
+    assert!(!seats(
+        "INSERT INTO t VALUES (9, concat('42', '')), (10, 42)"
+    ));
+    assert!(!seats_in(
+        SparkTimestampType::Ntz,
+        "INSERT INTO t VALUES (9, coalesce(DATE '2024-06-15', NULL))"
+    ));
+}
+
+#[tokio::test]
+async fn the_narrowing_refuses_a_text_function_into_an_int_column_as_spark_does() {
+    let error = store("INT", &["INSERT INTO {t} VALUES (9, concat('42', ''))"]).await;
+    assert!(error.unwrap_err().contains("CANNOT_SAFELY_CAST"));
+    let swapped =
+        "INSERT INTO {t} SELECT id, c FROM VALUES (CAST(concat('42', '') AS INT), 9) AS v(c, id)";
+    assert_eq!(store("INT", &[swapped]).await.unwrap(), ["9:42"]);
+    let kept = store("INT", &["INSERT INTO {t} VALUES (9, nullif(42, NULL))"]).await;
+    assert_eq!(kept.unwrap(), ["9:42"]);
 }

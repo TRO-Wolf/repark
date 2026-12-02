@@ -113,14 +113,14 @@ fn rows_unlike(values: &Values) -> bool {
         cells.any(|cell| match constant_kind(cell) {
             Some(kind) if kind.is_empty() => false,
             Some(kind) => *first.get_or_insert_with(|| kind.clone()) != kind,
-            None => true,
+            None => first.replace(String::new()).is_some() || timed(&cell.to_string()),
         })
     })
 }
 
 fn holds_timestamp(values: &Values) -> bool {
     let mut cells = values.rows.iter().flat_map(|row| &row.content);
-    cells.any(|cell| constant_kind(cell).is_some_and(|kind| timed(&kind)))
+    cells.any(|cell| constant_kind(cell).is_none_or(|kind| timed(&kind)))
 }
 
 fn timed(kind: &str) -> bool {
@@ -165,7 +165,8 @@ async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Optio
         return None;
     };
     let query = DfStatement::Statement(Box::new(Statement::Query(source.clone())));
-    let Ok(planned) = plan_statement_with_column_repair(state, query, fold).await else {
+    let planned = plan_statement_with_column_repair(state, query, fold).await;
+    let Some(planned) = planned.ok().filter(values_typed_alone) else {
         return declined("G1", name);
     };
     if union_arms_differ(&planned) {
@@ -179,6 +180,30 @@ async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Optio
 fn declined<T>(guard: &str, table: &ObjectName) -> Option<T> {
     tracing::debug!(guard, %table, "VALUES insert keeps the planner's target typing");
     None
+}
+
+pub(crate) fn values_typed_alone(plan: &LogicalPlan) -> bool {
+    let schema = DFSchema::empty();
+    let ty = |expr: &Expr| expr.get_type(&schema).ok();
+    let mut holds = true;
+    let _ = plan.apply_with_subqueries(|node| {
+        if let LogicalPlan::Values(values) = node {
+            for cell in values.values.iter().flatten() {
+                let fits = |e: &Expr| ty(e).is_some_and(|t| t.is_null() || Some(t) == ty(cell));
+                datafusion::common::tree_node::TreeNode::apply(cell, |leaf| {
+                    holds &= match leaf {
+                        Expr::Literal(..) | Expr::Cast(_) | Expr::TryCast(_) => fits(leaf),
+                        Expr::ScalarFunction(f) if f.name() == "nullif" => false,
+                        Expr::ScalarFunction(f) if f.name() == NTZ_LITERAL => fits(leaf),
+                        _ => return Ok(TreeNodeRecursion::Continue),
+                    };
+                    Ok(TreeNodeRecursion::Jump)
+                })?;
+            }
+        }
+        Ok(TreeNodeRecursion::Continue)
+    });
+    holds
 }
 
 fn union_arms_differ(plan: &LogicalPlan) -> bool {
