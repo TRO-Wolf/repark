@@ -445,7 +445,11 @@ never reaches `state.config_options()`.
 **The fix: `99145d05a`.** `rows_unlike` keeps main's plan (G1) for a non-constant cell whose text names `DATE`,
 `TIME`, `NOW` or `TODAY`, in place of `TIMESTAMP` alone, whatever the target column and whatever the session reports.
 A date- or time-typed cell that passes `values_typed_alone` is built from `CAST`s and typed literals that name their
-type, or from `now()`, `today()`, `current_date()` and kin, so every one of them now takes main's plan. Constant cells
+type, or from `now()`, `today()`, `current_date()` and kin, so nearly every one of them now takes main's plan. The
+re-check found three kinds with no typed leaf that name no word and still take the seat: a scalar subquery over a
+`DATE` column (`(SELECT max(x) FROM src)`), a registered Python UDF that returns a date, and a typed `NULL` such as
+`coalesce(NULL, NULL)`. The first two refuse on the head, on main and on Spark alike; the third is the re-check's
+near-miss below. Constant cells
 are untouched (`constant_kind` decides first). The narrowing stays at its count: one closure line added, the
 `DFSchema` line folded into `ty`; `git diff --numstat 5bc8993b9 HEAD` gives `insert_values_source.rs` 46 added lines
 before and after the delta (the narrowing 30 of 30 by commit, 28 + 2; 27 lines blamed to it at the head).
@@ -471,8 +475,11 @@ before and after the delta (the narrowing 30 of 30 by commit, 28 + 2; 27 lines b
 | the facade (`--timeout=900`) | 50,646 | PASS | PASS, the 4 allow-listed only |
 
 The 13 finding cells now refuse as main does; no refusal on main became a stored value in any session; no cell left
-Spark's answer in a counted session. Against `8dbd60994` the delta changes 239 cells, all to main's answer: the 13,
-the 206 below and the 20 `grid2` cells (`DATE` expression cells on the same shapes).
+Spark's answer in a counted session. In the builder's corpora, against `8dbd60994` the delta changes 239 cells, all to
+main's answer: the 13, the 206 below and the 20 `grid2` cells (`DATE` expression cells on the same shapes). The
+re-check found 46 more counted cells, all ANSI off, in seat C: text cells into `DOUBLE` or `FLOAT` whose text names a
+word (`upper('today')`, `lower('NOW')`, `trim(' date ')`, `concat('1', 'TIME')`, `concat('1.5', 'date')`,
+`CAST(current_date() AS STRING)`). Each went from Spark's refusal at `8dbd60994` to main's stored `NULL`.
 
 **Given back to main (card lines, head = main, unlike Spark):** 206 cells (166 counted, 40 run-time NTZ) beyond the
 13, every one a non-constant `DATE` cell on a shape where main casts by position, refused where Spark stores: the
@@ -489,7 +496,8 @@ one expression row (G1) 7.478 / 6.142 (0.821); every row an expression (G1) 10.7
 under the 1.15 bar. The two package builds' layouts differ (main's release package measured 6.972 s on the first
 shape at 11:05Z), so the ratios under 1 are not the delta's. Outside the bar: `INSERT … SELECT` of 1,000,000 rows
 0.067 / 0.094 (1.405, runs from 0.051 to 0.257 s; the statement holds no `VALUES`, so `takes_seat` returns before
-the changed line) and a 1,000-row `VALUES` join 0.367 / 0.404 (1.101).
+the changed line) and a 1,000-row `VALUES` join 0.367 / 0.404 (1.101). The 1.405 did not reproduce: the re-check timed
+`INSERT … SELECT` with twelve runs per side under one hold, 0.0458 / 0.0469 s (1.024), and the join at 0.992.
 
 **Pins.** 14 cells measured on Spark 4.1.2 under the oracle's `part2` key: the 12 finding statements (the four forms
 on `swap`, `scalar_sub` and `cte`) in the run-time NTZ class (`kept_rtntz`) and the given-back pair (`given_back`),
@@ -503,3 +511,17 @@ Spark stores. Rust: `the_narrowing_keeps_the_planner_for_a_cell_named_by_a_date_
 builder's grids but 13 in the verifier's attack; the first try's 10 cells were refused by main only, and Spark stores
 them; an `onto` cell joined Spark's answer and an `off` cell left it; and `8dbd60994`'s commit message says 29 lines
 where the count is 30 (commit messages stay as written).
+
+
+**The fresh re-check (2026-12-02, Opus 5.5 high): PASS, 0 class (a).** The 13 finding cells refuse as main does. No
+cell left Spark's answer in a counted session in any corpus, and no refusal on main became a value Spark does not
+store. Its own attack (`atk4`, 11,520 cells; `atk5`, 384) added these card lines:
+
+- **The 46 seat C give-backs above:** head = main, stored `NULL` where Spark refuses `CANNOT_SAFELY_CAST` (ANSI off).
+- **An interval into `STRING`** (`INSERT INTO t VALUES (9, INTERVAL '1' DAY)`; 30 counted and 10 run-time NTZ cells on
+  the direct, reversed-column, star, `UNION ALL` and join doors): Spark stores `INTERVAL '1' DAY`, main stores
+  `1 days`, and the head refuses `repark_insert_store_assignment` (the narrowing seats the interval and conform's store
+  gate refuses it). Head and main differ, and both are unlike Spark.
+- **`coalesce(NULL, NULL)` into `TIMESTAMP` in the run-time NTZ class** (`swap`, `cte`, `scalar_sub`; 6 cells): main
+  refuses by position, while the head and Spark both store `NULL`. The tables differ only in the seed row, which
+  RePark writes into an LTZ column (the class's existing card line).
