@@ -1,1 +1,60 @@
-{}
+{
+ "head": {
+  "killer": "test_ice_held_frame_snapshot_1b.py",
+  "package_overlay": "pkg-hf1b-618ce46b",
+  "red": [],
+  "tree_restored": true
+ },
+ "hold_time_ansi_not_carried": {
+  "killer": "test_ice_held_frame_snapshot_1b.py",
+  "package_overlay": "mut-ansi",
+  "red": [],
+  "tree_restored": true
+ },
+ "leaf_compare_dropped": {
+  "killer": "cargo test -p repark-spark --lib replan_match",
+  "mutant": "replan_match.rs::replan_difference returns None without comparing the leaves",
+  "red": [
+   "test view_ddl::frame_settings::replan_match::tests::another_relation_under_the_name_differs_and_the_same_one_matches ... FAILED",
+   "test view_ddl::frame_settings::replan_match::tests::a_pinned_leaf_compares_by_table_and_snapshot ... FAILED",
+   "test view_ddl::frame_settings::replan_match::tests::a_view_is_compared_by_its_body_shape_and_leaves ... FAILED",
+   "test view_ddl::frame_settings::replan_match::tests::a_live_table_matches_across_a_data_write_and_differs_after_a_recreate ... FAILED",
+   "test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.16s"
+  ],
+  "tree_restored": true
+ },
+ "localCheckpoint_keeps_the_source": {
+  "killer": "test_ice_held_frame_snapshot_1b.py",
+  "package_overlay": "mut-lcp",
+  "red": [
+   "false-dlcp|shadow|app",
+   "false-dlcp|shadow|create",
+   "true-dlcp|shadow|app",
+   "true-dlcp|shadow|create"
+  ],
+  "tree_restored": true
+ },
+ "mergeInto_left_out": {
+  "killer": "test_ice_held_frame_snapshot_1b.py",
+  "package_overlay": "mut-merge",
+  "red": [
+   "false-bident|ins_branch|mrg",
+   "false-bopt|ins_branch|mrg",
+   "false-sqlv|vrep|mrg",
+   "false-sql|shadow|mrg",
+   "false-tbl|use|mrg",
+   "false-tident|tag_move|mrg",
+   "false-tstext|ins_main|mrg",
+   "false-usql|udf|mrg",
+   "true-bident|ins_branch|mrg",
+   "true-bopt|ins_branch|mrg",
+   "true-sqlv|vrep|mrg",
+   "true-sql|shadow|mrg",
+   "true-tbl|use|mrg",
+   "true-tident|tag_move|mrg",
+   "true-tstext|ins_main|mrg",
+   "true-usql|udf|mrg"
+  ],
+  "tree_restored": true
+ }
+}
