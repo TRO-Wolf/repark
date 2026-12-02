@@ -55,12 +55,17 @@ fn held_columns_written(
     cached: Option<Vec<Bound<'_, PyDataFrame>>>,
 ) -> PyResult<bool> {
     fenced!("plan_introspect.held_columns_written", {
-        let depths = crate::deep_stack::max_depths(&held.depths(), &fresh.depths());
+        let frames: Option<Vec<_>> =
+            cached.map(|frames| frames.iter().map(Bound::borrow).collect());
+        let mut depths = crate::deep_stack::max_depths(&held.depths(), &fresh.depths());
+        for frame in frames.iter().flatten() {
+            depths = crate::deep_stack::max_depths(&depths, &frame.depths());
+        }
         let need = crate::deep_stack::clone_need_bytes(depths.plan, depths.expression);
-        let relations: Option<Vec<LogicalPlan>> = cached.map(|frames| {
+        let relations: Option<Vec<&LogicalPlan>> = frames.as_ref().map(|frames| {
             frames
                 .iter()
-                .map(|frame| frame.borrow().inner().logical_plan().clone())
+                .map(|frame| frame.inner().logical_plan())
                 .collect()
         });
         Ok(crate::deep_stack::grown_sync(need, || {

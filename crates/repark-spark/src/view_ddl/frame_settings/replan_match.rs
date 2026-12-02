@@ -63,7 +63,7 @@ pub fn replan_difference(
 pub fn columns_written(
     held: &LogicalPlan,
     fresh: &LogicalPlan,
-    cached: Option<&[LogicalPlan]>,
+    cached: Option<&[&LogicalPlan]>,
 ) -> bool {
     let (mut before, mut after, mut relations) =
         (Walked::default(), Walked::default(), Walked::default());
