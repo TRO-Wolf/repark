@@ -35,7 +35,12 @@ source (a `table` source through `_resolve_table_identity` and `SELECT *`, with 
 hold-time ANSI, restored after; the re-plan's own error is raised as it is (Spark's class: a dropped view or
 namespace, a column `caseSensitive` no longer resolves). A registered UDF that is neither the same function nor one
 with the same code, constants, names, defaults and closure, or a native `held_replan_difference` reason, raises
-`[UNSUPPORTED_FEATURE.HELD_FRAME_REPLAN]` (SQLSTATE `0A000`); otherwise main's write runs unchanged.
+`[UNSUPPORTED_FEATURE.HELD_FRAME_REPLAN]` (SQLSTATE `0A000`); otherwise main's write runs unchanged. A text through
+the UDF rewrite is not re-planned: the rewrite materialises the UDF's input, so its leaves are new objects at every
+run and a no-change write would refuse (measured: 72 grid cells). Its check is the functions alone, so a name or
+table change under a UDF text keeps main's answer. RePark's planning gave the same output types and nullability under
+both ANSI modes in every shape probed, so carrying the hold-time ANSI changes no measured answer; it follows Spark's
+parse-time rule.
 
 ## Purpose
 

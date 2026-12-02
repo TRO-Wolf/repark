@@ -33,6 +33,16 @@ stay pinned. The parent [../map.md](../map.md) is at its size ceiling, so the pi
   after a dropped column `count` and `explain()` raise `COLUMNS_MISMATCH`; after a drop `TABLE_OR_VIEW_NOT_FOUND`;
   after an insert `count` answers 3 and `explain` prints a plan. 20 are red on main and 14 on the delta 1 head.
   pins: ice-held-frame-snapshot-1/1a-delta-2.
+- `test_ice_held_frame_snapshot_1b.py` — unit 1b (2026-12-02): 204 cells (102 shapes in both ANSI modes) from
+  `_ice_held_frame_snapshot_1b_cells.py`, recorded on Spark 4.1.2 by `_record_ice_held_frame_snapshot_1b.py` into
+  `ice_held_frame_snapshot_1b_spark_oracle.json`. Each of the seven writers (`create`, `createOrReplace`, `replace`,
+  `append`, `overwritePartitions`, `overwrite(<filter>)`, bare `mergeInto`) × `USE`, a shadowing view, a replaced SQL
+  view, a reordered table, a branch (identifier and `branch` option), a moved tag, `TIMESTAMP AS OF`, a re-registered
+  UDF and `caseSensitive`: Spark's own error where Spark refuses, `[UNSUPPORTED_FEATURE.HELD_FRAME_REPLAN]` where it
+  answers, and Spark's answer for a reorder under the by-name writers. Controls answer as Spark: no change, a data-only
+  `INSERT`, a derived `filter`, `localCheckpoint`, `saveAsTable`, `USE` undone, a UDF registered again with the same
+  body, a SQL view created again the same way, `ADD COLUMN` under a SQL view and under `mergeInto`, and a pinned
+  `VERSION AS OF`. pins: ice-held-frame-snapshot-1/1b.
 - `test_ice_held_frame_snapshot_1_cached.py` — unit 2 (2026-11-21): 68 cells (34 shapes in both ANSI modes) on a
   cached Iceberg frame against the recorded Spark answers. A same-session write (`INSERT`, `DELETE`, `MERGE`,
   `overwrite`, `insertInto`, `writeTo().append()`, two inserts) re-fills the cache for the next query, through a

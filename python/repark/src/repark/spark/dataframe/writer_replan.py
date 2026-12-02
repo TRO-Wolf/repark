@@ -97,11 +97,13 @@ def refuse_replanned_frame(frame: Any, matching: str) -> None:
 
     kind, name, travel, ansi, udfs = source
     facade = frame._alive_token["facade_session"]
-    fresh = _replanned(facade, kind, name, travel, ansi)
-    registry = facade._udf_registry() if udfs else {}
-    if any(not _same_function(entry, registry.get(key)) for key, entry in (udfs or {}).items()):
+    if udfs:
+        registry = facade._udf_registry()
+        if all(_same_function(entry, registry.get(key)) for key, entry in udfs.items()):
+            return
         reason: str | None = "function"
     else:
+        fresh = _replanned(facade, kind, name, travel, ansi)
         reason = _native.held_replan_difference(frame._inner, fresh, matching)
     if reason is None:
         return
