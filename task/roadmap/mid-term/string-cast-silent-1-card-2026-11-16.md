@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-16. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's rulings of 2026-11-16. **Sources:** the 2026-11-16 string-cast sizing report, its sections 0 to 5 (held outside the repository, so its raw cells are not committed), and question 3 of the owner questions in the step 0 sketch of CAST-LITERAL-UNWRAP-1, [sketch.md](../../wo/cast-literal-unwrap-1/sketch.md).
 
-**Status:** ruled 2026-11-16, not dispatched. **Label-blocking.** The owner, 2026-11-16, about 16:25, verbatim: "adopt Fable's, run the string-cast sizing", which adopted the four side cards of CAST-LITERAL-UNWRAP-1 step 0 (question 6). The owner, 2026-11-16, about 17:05, verbatim: "go with your recommendation, merge 1343", on question 3. The recommendation it adopts:
+**Status:** ruled 2026-11-16; the store slice (seat S3) built 2026-12-01 on lane branch `fix/string-cast-silent-1-store`, READY_FOR_GATES (see "The store slice (2026-12-01)" below). **Label-blocking** until that slice merges (the owner, 2026-12-01). The owner, 2026-11-16, about 16:25, verbatim: "adopt Fable's, run the string-cast sizing", which adopted the four side cards of CAST-LITERAL-UNWRAP-1 step 0 (question 6). The owner, 2026-11-16, about 17:05, verbatim: "go with your recommendation, merge 1343", on question 3. The recommendation it adopts:
 1. the silent half blocks the scoped label ICE-V2-FLAT-AWS-LABEL-1, at S1;
 2. the loud refusals do not block it: [STRING-CAST-LENIENT-1](string-cast-lenient-1-card-2026-11-16.md) is carded S2, and the label text lists those refusals as exclusions;
 3. one build covers both, queued at the end of the current blocker list, after [SIGNED-ZERO-UPDATE-IN-LIST-1](signed-zero-update-in-list-1-card-2026-11-15.md). If it lands before the label, the exclusions drop.
@@ -80,5 +80,106 @@ The owner, 2026-11-16, about 23:40 UTC, verbatim "Merge those and defaults.", ru
 - The CSV reader, explicit schema, DOUBLE from `'nan'`: the card states no mode.
 
 A cell whose mode is not stated is not shown to be ANSI off only, so it stays in the blocking half until its mode is measured. This reading of A1 is the clerk's, for the owner to confirm. The card's status and severity lines are unchanged by this append.
+
+## The store slice (2026-12-01)
+
+The owner, 2026-12-01, about 20:40Z, Q9, verbatim:
+
+> Then a store slice of STRING-CAST-SILENT-1, grid first: INSERT ... SELECT
+> of a text column into FLOAT or DOUBLE refuses as Spark does. Main stores
+> it in both ANSI modes today. When it merges, the card stops blocking and
+> its cast rows are named not covered.
+
+So when this slice merges, the card stops blocking the scoped label ICE-V2-FLAT-AWS-LABEL-1, and its cast rows (the
+`CAST`/`TRY_CAST` rows of "Silent cells", seats S1 and S2, and the reader rows of S4) are named not covered in the
+label text.
+
+The owner, 2026-12-02, about 01:40Z, Q3 (the rating and the label's input, verbatim):
+
+> - Rating: STRING-CAST-SILENT-1 keeps S1 and stops blocking when #1468
+>   merges. The label names the input: INSERT ... SELECT into FLOAT or DOUBLE
+>   of a text expression other than a column, a literal, CAST to STRING, ||
+>   or a listed function is stored where Spark refuses, in both ANSI modes.
+> - A follow-up slice, not label-blocking, after the blockers have seats:
+>   CASE, coalesce, nvl, IF, min, max, window and scalar-subquery sources
+>   whose every branch is text refuse. If it merges before v1.5.8 is cut,
+>   the label's wording shrinks to what is left. Evidence: [task/wo/string-cast-silent-1/](../../wo/string-cast-silent-1/evidence/counts.json)
+(`evidence/counts.json`, `evidence/mutants.json`, `evidence/pins/`, `evidence/record_pins.py`).
+
+- **Cause, measured.** The analyzer gate `InsertStoreAssignment` already refuses `STRING` into `FLOAT`/`DOUBLE`
+  through the shared matrix (a Rust probe on a bare session refuses it). On the Spark door it never sees the pair:
+  the pre-coercion rule `spark_float_stringify` turns the insert's conform `CAST(s AS DOUBLE)` into
+  `__repark_parse_java_double__(s)` (or folds an aliased text literal) before the gate runs, so the store parses
+  the text with Java's rules. `INT`, `BIGINT`, `DECIMAL`, `BOOLEAN` and `DATE` targets refuse because
+  `spark_string_integral_cast` holds the insert projection; `spark_float_stringify` does not. The overwrite doors,
+  `BY NAME`, `MERGE` and `UPDATE` judge the planned source type at their own seats and already refused.
+- **The seat.** `crates/repark-iceberg/src/write/insert_gate.rs::InsertTextStore`, seated by
+  `crates/repark-spark/src/extension.rs::configure_analyzer_rules` before `spark_timestamp_unit_widen`, ahead of
+  the door's pre-coercion rewrites. For each `CAST(column AS FLOAT|DOUBLE)` of the insert projection it calls the
+  same matrix (`refuse_unless_write_store_assignable`) when the source is text and Spark also types it `STRING`:
+  a text table column, a text literal, `CAST(… AS STRING)`, `||`, or a listed string function (`concat`,
+  `substr`, `upper`, `trim`, …), through projections, aliases, filters, sorts, limits, joins, `GROUP BY` keys,
+  views (the session's definition plans) and `UNION` arms that are all text without a cast. This keeps
+  STORE-TS-TO-NUMERIC-1's narrowing rule (its ledger's C-007): a new refusal trusts RePark's planned type only
+  where it equals Spark's. 239 added product lines (band 300).
+- **The grid on the head** (the verifier's 3,680 cells, both ANSI modes, New York and UTC; `score.sh`):
+  - 850 moved onto Spark, 0 moved off; no cell's stored rows changed; every changed cell is in the slice's scope.
+  - By door, ANSI on / off: `INSERT INTO … SELECT` 190 / 238, `insertInto` 54 / 94, `writeTo().append()` 30 / 68,
+    `saveAsTable` append 24 / 34, partial column list 24 / 32, reordered list 24 / 32, full list 0 / 6.
+  - `slice` cells still off Spark: 0 (main 750). `slice` cells both refuse with another class: 0 (main 326, the
+    ANSI-on run-time `CAST_INVALID_INPUT` on `'abc'`; the NOT NULL cells' Arrow error).
+  - `slice-boundary`: the text-literal half (100 cells, `SELECT 2 AS id, '2.5' AS d`) moved onto Spark; the inline
+    `VALUES` half (108 cells) stays as main (see the card lines).
+  - Classes per mode, head (main): ANSI on EQUAL 126 (126), BOTH-REFUSED 1,614 (1,268), ACCEPTED-WHERE-SPARK-REFUSED
+    100 (446); ANSI off EQUAL 198 (198), BOTH-REFUSED 1,492 (988), ACCEPTED 120 (624), REFUSED-WHERE-SPARK-ANSWERS
+    30 (30).
+- **The insert corpora** of STORE-STRING-ASSIGN-1 (2,116 cells): 0 moved, 0 lost refusals, 0 new false refusals,
+  0 false acceptances.
+- **The Spark-door scoreboard** (all 51 lanes, release-fast packages): main and the head 9,238 EQUAL of 16,645;
+  0 moved on, 0 moved off, 0 changed while still unlike.
+- **Cost** (the grid README's three shapes on `(id INT, d DOUBLE)` hadoop-catalog v2 tables; one exclusive measure
+  hold, six alternating runs per side, a fresh table per run; release-fast packages). Head over main, medians:
+  C1 (`INSERT INTO t SELECT id, d` of 10M `DOUBLE` rows) 0.962; C2 (10M `INT` rows into `DOUBLE`) 1.004; C3
+  (`MERGE` of 1M rows into 1M, half matching) 0.933. Worst 1.004 against the 1.15 bar. The gate adds one walk of
+  the insert projection at analysis; no plan changes for a non-text source.
+- **The facade** on the head (`--timeout=900`): 50,025 cases, the 4 allow-listed failures only (no new failure;
+  the 72 new pin cases pass).
+- **Card lines (not built here).**
+  - An inline `VALUES` table inside a `SELECT` (`INSERT INTO t SELECT * FROM VALUES (1, '2.5') AS v(id, d)`,
+    108 grid cells): DataFusion types the `VALUES` cells against the target's columns inside the `VALUES` node, so
+    the insert projection holds no store cast, and an explicit `CAST('2.5' AS DOUBLE)` cell plans the same as the
+    text. Refusing at that plan would refuse a cell Spark stores. Its seat is the `VALUES` gate
+    (`void_type/select_values_arms.rs`, STORE-STRING-ASSIGN-1, PR #1458), which reads the SQL text.
+  - `INSERT … VALUES` of a text into `FLOAT`/`DOUBLE` (108 grid cells): PR #1458, unchanged here.
+  - A text expression the gate does not judge keeps main's store: `CASE`, `coalesce`, `nvl`, `IF`, `min`, `max`,
+    a window function, a scalar subquery, a function outside the list (`format_string`, `date_format`,
+    `get_json_object`, `format_number`, …), an element (`split(…)[0]`, `array(…)[0]`, `element_at`, `m['k']`) or a
+    struct field, and a cast inside a `UNION` arm. Spark widens such a source to `DOUBLE` and stores it only when a
+    branch is a number and ANSI is on (pinned in `test_store_ts_to_numeric_1.py`, unchanged). When every branch is
+    text, Spark types it `STRING` and refuses in both ANSI modes, and the head stores it, as main does. Measured by
+    the verifier on Fable's 33 text sources (both modes, New York and UTC, read back on Spark): with ANSI on, 15
+    sources store where Spark refuses (all-text `coalesce`, `nvl`, `CASE` (two forms), `IF`, `max`, `min`,
+    `first_value … OVER`, a scalar subquery, `format_string`, `date_format`, `get_json_object`, `split(…)[0]`,
+    `array(…)[0]`, a struct field); with ANSI off, the same 15 plus the three text-and-number mixes. In each, the
+    head stores the same rows as main. The unseen set's 14 cells off Spark (7 sources) are of this kind, as is the
+    verifier's own attack outside the list (`greatest`, `least`, `nullif`, `lag`, `ROLLUP`, `regexp_extract`, a CSV
+    read without `inferSchema`). One Rust pin, `a_source_spark_types_other_than_text_still_stores`, lists
+    `max(v) … GROUP BY k` over a text `v`: it asserts this card line's store and flips when the follow-up slice
+    lands.
+  - With ANSI on, an explicit `CAST('' AS DOUBLE)` or `CAST('' AS FLOAT)` stores NULL where Spark raises
+    `CAST_INVALID_INPUT` (4 grid `control` cells): the cast kernel, seat S1.
+  - With ANSI off, an explicit `CAST` of a junk text to `DECIMAL`, `DATE` or `BOOLEAN` refuses with Arrow's cast
+    error where Spark answers NULL (30 grid cells): seat S1 and STRING-CAST-LENIENT-1.
+  - A NULL into a `NOT NULL` column through an explicit `CAST` names Arrow's "declared as non-nullable" error
+    where Spark names `NOT_NULL_ASSERT_VIOLATION`; both refuse.
+- **Pins.** `python/repark/tests/writes/test_string_cast_silent_1_store.py`: 72 cases, each measured on Spark
+  4.1.2 (`evidence/pins/spark.json`): every append door (`INSERT INTO … SELECT`, `insertInto`,
+  `writeTo().append()`, `saveAsTable` append) refuses a text column and a `concat` expression into `FLOAT` and
+  `DOUBLE`, both ANSI modes, and writes nothing; a text literal refuses; an explicit `CAST` to either float type
+  stores on every door; `INSERT OVERWRITE` keeps refusing. 36 red on main `cb4a87839`, 72 green on the head.
+  Rust: four tests in `insert_gate.rs` (`a_text_source_into_float_or_double_refuses_as_spark_does`,
+  `a_source_spark_types_other_than_text_still_stores`, `text_into_other_targets_is_left_to_the_store_assignment_gate`,
+  `the_text_store_gate_seats_before_its_anchor_or_refuses_without_it`). Three mutants (`evidence/mutants.json`): the gate back to a
+  bare text column only, `FLOAT` left out, and the explicit-`CAST` exemption removed; each turns a Rust pin red.
 
 Up: [map.md](map.md).

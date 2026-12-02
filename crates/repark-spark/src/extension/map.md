@@ -37,6 +37,9 @@ function-registry + analyzer-rule installation + the composed
   pins both insertions (JAVA-DOUBLE-STR-1 round 2 seats `spark_float_stringify` pre-coercion;
   the LIKE/CASE/coalesce pins prove the seat) and proves every other default rule remains ordered;
   `analyzer_configuration_refuses_a_missing_type_coercion_rule` pins the loud failure.
+  **STRING-CAST-SILENT-1 (2026-12-01):** `repark_insert_text_store` is a fourth
+  insertion the contract test filters out; it sits just before
+  `spark_timestamp_unit_widen`, so the pinned run from there to `type_coercion` is unchanged.
   **DECIMAL-CACHE-1 (2026-09-15):** the same contract test now pins a third pre-coercion
   seat, `spark_decimal_precision` immediately before `type_coercion` (name kept so the
   FNP-8 citation still resolves); the facade `* Int32` min-precision pins prove the seat.

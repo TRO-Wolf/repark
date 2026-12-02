@@ -1,0 +1,114 @@
+{
+ "unit": "STRING-CAST-SILENT-1 (store slice, seat S3)",
+ "spark": "4.1.2",
+ "iceberg": "1.11.0",
+ "main": "cb4a87839",
+ "main_package": "pkg-main-cb4a8783 (release-fast)",
+ "head_package": "pkg-head-6b76f78f (release-fast)",
+ "seat": [
+  "crates/repark-iceberg/src/write/insert_gate.rs::InsertTextStore",
+  "crates/repark-spark/src/extension.rs::configure_analyzer_rules"
+ ],
+ "product_lines": {
+  "added": 239,
+  "removed": 4,
+  "band": 300
+ },
+ "grid": {
+  "cells": 3680,
+  "classes": {
+   "main": {
+    "ansi_off": {
+     "ACCEPTED-WHERE-SPARK-REFUSED": 624,
+     "BOTH-REFUSED": 988,
+     "EQUAL": 198,
+     "REFUSED-WHERE-SPARK-ANSWERS": 30
+    },
+    "ansi_on": {
+     "BOTH-REFUSED": 1268,
+     "EQUAL": 126,
+     "ACCEPTED-WHERE-SPARK-REFUSED": 446
+    }
+   },
+   "head": {
+    "ansi_off": {
+     "BOTH-REFUSED": 1492,
+     "EQUAL": 198,
+     "ACCEPTED-WHERE-SPARK-REFUSED": 120,
+     "REFUSED-WHERE-SPARK-ANSWERS": 30
+    },
+    "ansi_on": {
+     "BOTH-REFUSED": 1614,
+     "EQUAL": 126,
+     "ACCEPTED-WHERE-SPARK-REFUSED": 100
+    }
+   }
+  },
+  "moved_onto_spark": 850,
+  "moved_off_spark": 0,
+  "onto_by_mode_door_scope": {
+   "ansi_off|df_insertInto|slice": 94,
+   "ansi_off|df_saveAsTable_append|slice": 34,
+   "ansi_off|df_writeTo_append|slice": 68,
+   "ansi_off|ii_collist|slice": 6,
+   "ansi_off|ii_partial|slice": 32,
+   "ansi_off|ii_reorder|slice": 32,
+   "ansi_off|ii_sel|slice": 186,
+   "ansi_off|ii_sel|slice-boundary": 52,
+   "ansi_on|df_insertInto|slice": 54,
+   "ansi_on|df_saveAsTable_append|slice": 24,
+   "ansi_on|df_writeTo_append|slice": 30,
+   "ansi_on|ii_partial|slice": 24,
+   "ansi_on|ii_reorder|slice": 24,
+   "ansi_on|ii_sel|slice": 142,
+   "ansi_on|ii_sel|slice-boundary": 48
+  },
+  "in_scope_still_off_spark": {
+   "slice-boundary|ii_sel|inline": 108
+  }
+ },
+ "pins": {
+  "cells": 72,
+  "head_equal_spark": 72,
+  "main_equal_spark": 36
+ },
+ "corpora": {
+  "cells": 2116,
+  "moved": 0,
+  "lost_refusals": 0,
+  "new_false_refusals": 0,
+  "false_acceptances": 0
+ },
+ "scoreboard": {
+  "comparable": 16645,
+  "equal_main": 9238,
+  "equal_head": 9238,
+  "moved_on": 0,
+  "moved_off": 0,
+  "changed_still_unlike": 0
+ },
+ "cost": {
+  "C1": {
+   "main_median_s": 0.1411,
+   "head_median_s": 0.1357,
+   "ratio": 0.962,
+   "main_best_s": 0.1218,
+   "head_best_s": 0.122
+  },
+  "C2": {
+   "main_median_s": 0.0811,
+   "head_median_s": 0.0814,
+   "ratio": 1.004,
+   "main_best_s": 0.0771,
+   "head_best_s": 0.076
+  },
+  "C3": {
+   "main_median_s": 0.4889,
+   "head_median_s": 0.4559,
+   "ratio": 0.933,
+   "main_best_s": 0.4254,
+   "head_best_s": 0.4328
+  },
+  "method": "the grid README shapes on (id INT, d DOUBLE) hadoop-catalog v2 tables: C1 10M DOUBLE rows INSERT ... SELECT, C2 10M INT rows into DOUBLE, C3 MERGE of 1M source rows into 1M target rows (half matching); one exclusive measure hold, six alternating runs per side, one fresh warehouse and table per run, release-fast packages; ratio is head median over main median; bar 1.15"
+ }
+}
