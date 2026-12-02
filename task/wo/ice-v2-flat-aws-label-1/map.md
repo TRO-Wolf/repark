@@ -6,6 +6,9 @@ The owner's "Go" on a scoped production label: format-v2 tables with scalar colu
 - [design/](design/) — the G6 flat-matrix design (with the float-key section 2a), the G5 CTAS-failure cell design, and the owner's rulings of 2026-11-13.
 - [design/rulings-2026-11-29.md](design/rulings-2026-11-29.md) — the owner's rulings of 2026-11-29: GSET-EMPTY-1, NVL-TYPE-COERCION-2, STORE-STRING-ASSIGN-1, VALUES-POSITION-CAST-1 and LIT-NAIVE-DATETIME-1 join the label's blocking set (S1); COLLECT-SESSION-WALL-1 is kept by design (S2).
 - [design/rulings-2026-11-30.md](design/rulings-2026-11-30.md) — the owner's rulings of 2026-11-30: STORE-TIMESTAMP-UTC-1 joins the blocking set (S1); SQL-FUNC-COLUMN-NAME-1 (S2); the widened Python datetime input condition; the unit order.
-- [design/rulings-2026-12-01.md](design/rulings-2026-12-01.md) — the owner's rulings of 2026-12-01: LIT-NAIVE-DATETIME-1 delta 1, #1449's last delta, the NVL-TYPE-COERCION-2 and STORE-STRING-ASSIGN-1 part 2 builds, three S2 ratings and the merge words.
+- [design/rulings-2026-12-01.md](design/rulings-2026-12-01.md) — the owner's rulings of 2026-12-01: LIT-NAIVE-DATETIME-1 delta 1, #1449's last delta, the NVL-TYPE-COERCION-2 and STORE-STRING-ASSIGN-1 part 2 builds, three S2 ratings and the merge words; section 5 holds the owner's answers of about 20:40Z (Q1 to Q10).
+- [design/rulings-2026-12-02.md](design/rulings-2026-12-02.md) — the owner's words of 2026-12-02: the window's merge words and seat order (01:00Z), and the answers to the early consult (01:40Z: NTZ-DELETE-ZONE-SHIFT-1 S1 and label-blocking, #1468's input condition, the AWS split).
+- [design/label-text.md](design/label-text.md) — the DRAFT label text, not declared: what the label covers, one not-covered line per input condition, a pointer to the kept divergences, and the findings awaiting the owner's rating.
+- [design/kept-divergences.md](design/kept-divergences.md) — the kept divergences the label text names, by card and ruling.
 
 Up: [../map.md](../map.md).

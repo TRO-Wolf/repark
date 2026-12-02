@@ -1,6 +1,6 @@
 # ICE-V2-FLAT-AWS-LABEL-1 — kept divergences the label text names
 
-The owner's ruling of 2026-11-18 (about 20:05 UTC, decision I) says "The label text names `sum`'s kept divergence" ([rulings](rulings-2026-11-18.md), section 8). The label text is not written yet; this list is kept here until it is.
+The owner's ruling of 2026-11-18 (about 20:05 UTC, decision I) says "The label text names `sum`'s kept divergence" ([rulings](rulings-2026-11-18.md), section 8). The draft label text, [label-text.md](label-text.md), points here and does not copy these entries.
 
 ## `sum`: the exact total past 38 digits (SUM-EXACT-TOTAL-DIVERGENCE-1)
 
@@ -20,3 +20,24 @@ The label text names `PREPARE` as outside the label until the card refuses it. U
 - **Condition class:** 27 cells per build and mode, of which 4 store old rows; silent, S2, not on the label-blocking list.
 - **Card:** [ICE-HELD-PATH-READ-1](../../../roadmap/mid-term/cards-2026-11-19/ice-held-path-read-1-card-2026-11-20.md), filed 2026-11-20, not dispatched.
 - **Ruling:** [rulings-2026-11-20-am.md](rulings-2026-11-20-am.md), Q4 (b): the label's kept-divergences file names this path read before the label is declared.
+
+## The cached table and a fresh read (FRESH-READ-WHILE-TABLE-CACHED-1)
+
+- **Divergence:** while a table is cached, Spark answers every read of it in the session from the cache until `REFRESH TABLE` or a same-session write. RePark's SQL reads answer the committed state, so a job that mixes a cached table with fresh reads is not repeatable.
+- **Condition class:** a table cached in the session, another writer's commit, then a fresh SQL read. Both engines answer a committed state; RePark's is newer.
+- **Card:** [FRESH-READ-WHILE-TABLE-CACHED-1](../../../roadmap/mid-term/cards-2026-11-21/fresh-read-while-table-cached-1-card-2026-11-22.md), S3.
+- **Ruling:** the owner, 2026-11-22, recorded on the card ("Rating: S3, a kept divergence, ruled by the owner 2026-11-22"). No rulings file in this directory holds that day.
+
+## The as-of join's three edges (ASOF-JOIN-1)
+
+- **Divergence:** the owner accepted three kept divergences: "at the integer bounds with ANSI off, RePark returns the nearest row; a STRING as-of column is refused in both modes; for equal infinities, RePark picks the equal row."
+- **Condition class:** an as-of join at those three edges. ANSI off is outside the label in any case.
+- **Card:** [ASOF-JOIN-1](../../../roadmap/mid-term/cards-2026-11-19/asof-join-1-card-2026-11-20.md), S3, after the label.
+- **Ruling:** [rulings-2026-11-21.md](rulings-2026-11-21.md), sections 1 (decision 6) and 5.
+
+## The zero pruning on an Iceberg file of one signed zero
+
+- **Divergence:** the owner, 2026-12-01, about 20:40Z, Q5, verbatim: "The zero pruning is a kept divergence. Add it to kept-divergences.md with Fable's cells: on an Iceberg file holding only one signed zero, Spark returns nothing for =, IN, <= or >= against the other zero, and for w = 0 against a file holding only -0.0. DELETE and UPDATE with those predicates change nothing on Spark. RePark follows the predicate's meaning, on reads and writes."
+- **Condition class:** a predicate `=`, `IN`, `<=` or `>=` against `0.0` or `-0.0`, on a FLOAT or DOUBLE column, over an Iceberg file whose values for that column are only the other signed zero. Reads, `DELETE` and `UPDATE`.
+- **Card:** [SIGNED-ZERO-UPDATE-IN-LIST-1](../../../roadmap/mid-term/signed-zero-update-in-list-1-card-2026-11-15.md), its card line "The oracle quirk" (merged as #1465). The owner's Q3 asked #1465's verifier to confirm the zero-pruning cells are unchanged from main.
+- **Ruling:** [rulings-2026-12-01.md](rulings-2026-12-01.md), section 5, Q5.

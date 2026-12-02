@@ -9,19 +9,22 @@ _Last updated: 2026-11-22._
 
 ## Now
 
-As of 2026-12-01. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-02 (main `f2b95813f`). The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01). Its draft text, not declared: [label-text.md](task/wo/ice-v2-flat-aws-label-1/design/label-text.md).
 
 | Number | Today |
 |---|---|
-| Open label blockers | 15 (9 cards and 6 gates): re-rating ruled 2026-12-01, SUM-BIGINT-ANSI-OVERFLOW-1 merged (#1463) |
+| Open label blockers | 10 (4 cards and 6 gates). Cards: ICE-HELD-FRAME-SNAPSHOT-1 unit 1b, STORE-STRING-ASSIGN-1, VALUES-POSITION-CAST-1, NTZ-DELETE-ZONE-SHIFT-1. Gates: G4, G5, G6, G8, G9, G10 |
 | Gates met | 4 of 10 (G1, G2, G3, G7) |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `2e9623e30`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 |
 
+- **Merged since 2026-12-01's count:** #1465 (SIGNED-ZERO-UPDATE-IN-LIST-1), #1466 (ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1, one fork pin bump), #1468 (STRING-CAST-SILENT-1's store slice; the card stops blocking and its input is named not covered), #1469 (the flat matrix split into one shard per group). FEXPR-DECIMAL-LITERAL-1 and DOUBLE-DECIMAL-DATAFRAME-1 stopped blocking (owner, 2026-12-01 eve, Q6); NTZ-DELETE-ZONE-SHIFT-1 joined (owner, 2026-12-02, Q1). Records: [rulings-2026-12-01.md](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md), section 5, and [rulings-2026-12-02.md](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-02.md).
+- **Until #1458 merges, the count stays 10.** When it merges, the run-time `TIMESTAMP_NTZ` session class is named not covered (owner, 2026-12-01 eve, Q1), and STORE-STRING-ASSIGN-1 and VALUES-POSITION-CAST-1 stop blocking (the orchestrator, 2026-12-02).
+- **Open work, in the owner's order of 2026-12-02:** the NTZ DELETE unit; the draft PR of the label text, left for the owner; the STRING-CAST all-text slice; the `__common_expr` unit. Held-frame unit 1b and #1458 merge under their words. Waiting for the owner: G8, the v1.5.8 go and any label rating.
 - **Shipped:** v1.5.7 ([Release state](#release-state)).
 - **Fixed in v1.5.7** (the 1.5.6 data-safety S1s, listed in the [v1.5.7 notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
-- **Open work, in the owner's order of 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1; then the fork lane (ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1); then SIGNED-ZERO-UPDATE-IN-LIST-1; then held-frame unit 1b. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **The cards' groups:** [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
 - **Next:** the fixes for v1.5.8 ([Known correctness issues](#known-correctness-issues)).
 
 ## Release state
@@ -159,7 +162,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.8:** the label's blocking set, grouped in the [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md); v1.5.8 is cut once, on the owner's go ([rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md)). v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
+**For v1.5.8:** the label's blocking set ([Now](#now)), grouped in the [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md); the draft [label text](task/wo/ice-v2-flat-aws-label-1/design/label-text.md); v1.5.8 is cut once, on the owner's go ([rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md)). v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
