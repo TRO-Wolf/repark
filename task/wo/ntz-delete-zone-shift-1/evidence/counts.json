@@ -3,7 +3,7 @@
  "measured": "2026-12-02",
  "spark": "4.1.2 with iceberg-spark-runtime-4.1_2.13 1.11.0",
  "main_package": "pkg-main-af531fab (release-fast)",
- "head_package": "pkg-ntzdel-d3b71a42 (release-fast)",
+ "head_package": "pkg-ntzdel-0d14af9e (grid, scoreboard, pins); cost on pkg-ntzdel-d3b71a42 (release-fast)",
  "grid": {
   "cells": 1804,
   "per_ansi_mode": 902,
@@ -23,6 +23,7 @@
    "of": 40,
    "twin_differs_from_spark_select": 40
   },
+  "head_packages": "pkg-ntzdel-d3b71a42 and pkg-ntzdel-0d14af9e (the seat lines boxed): 0 of 1,804 answers differ between them",
   "by": {
    "zone": {
     "America/Los_Angeles": {
@@ -319,7 +320,7 @@
    }
   }
  },
- "facade": "verdict PASS: 50002 cases, 994 skipped, 4 failed = the 4 allow-listed (main's known four), wall 1441 s, pytest --timeout=900, at b68ec1d0f with pkg-ntzdel-d3b71a42",
+ "facade": "pkg-ntzdel-d3b71a42 at b68ec1d0f: verdict PASS, 50002 cases, 994 skipped, 4 failed = the 4 allow-listed. pkg-ntzdel-0d14af9e: two runs under box load each had one extra timing failure (test_ice_occ_scoped_1 concurrent MERGE race; test_perf_approxpct_1 wall bar), each passing alone 5 of 5 / 2 of 2; a third run is in the hand-back",
  "scoreboard": {
   "lanes": "all 51, replayed twice per package (batch 192 and 97)",
   "moved_off": 0,

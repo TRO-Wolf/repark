@@ -78,7 +78,7 @@ in either direction, no stored value outside the deleted set differs. `SILENT` o
 
 **Excepted by class: the 40 spring-forward gap cells** (`c0687-c0696`, `c0699-c0708`, `c1589-c1598`,
 `c1601-c1610`): New York, `L` at 2024-03-10 02:00 or 02:30. The cast itself answers the wall plus one hour there, in
-reads too ([NTZ-CAST-DST-GAP-1](ntz-cast-dst-gap-1-card-2026-12-02.md)). On the head each of the 40 removes exactly the rows its own `SELECT` twin matches (40 of 40), and every one of those twins differs from Spark's `SELECT`; they stay `SILENT` until that card is fixed.
+reads too ([NTZ-CAST-DST-GAP-1](../cards-2026-11-19/ntz-cast-dst-gap-1-card-2026-11-19.md)). On the head each of the 40 removes exactly the rows its own `SELECT` twin matches (40 of 40), and every one of those twins differs from Spark's `SELECT`; they stay `SILENT` until that card is fixed.
 
 Facade: the 4 allow-listed failures only (50,002 cases). Spark-door scoreboard, all 51 lanes, main against the head: 16,645 comparable cells, 0 moved off, 0 moved on. Cost, 1,000,000 rows, six alternating runs per side: copy-on-write 1.005×, merge-on-read 1.039× with the cast; 0.972× and 1.027× with the typed literal (runs overlap). Pins: `python/repark/tests/writes/test_ntz_delete_zone_shift_1.py` (42 Spark cells), Rust tests in `keyword_lower/ntz_cast_lower.rs` and `tests/ntz_door.rs`; three mutants, each red. Evidence: [task/wo/ntz-delete-zone-shift-1/](../../../wo/ntz-delete-zone-shift-1/).
 
@@ -94,6 +94,7 @@ Facade: the 4 allow-listed failures only (50,002 cases). Spark-door scoreboard, 
 
 ## Related
 
-- [NTZ-CAST-DST-GAP-1](ntz-cast-dst-gap-1-card-2026-12-02.md): the cast's own spring-forward gap.
+- [NTZ-CAST-DST-GAP-1](../cards-2026-11-19/ntz-cast-dst-gap-1-card-2026-11-19.md) (S1 by class, not label-blocking, re-rated 2026-12-01): the cast's own
+  spring-forward gap; its 2026-12-02 section records the 40 `DELETE` cells.
 
 Up: [map.md](map.md).
