@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-02. **Filed and built by:** `claude-opus-5-5`, on the owner's Q5 ruling of 2026-12-01.
 
-**Status:** built on `fix/dml-common-expr-1`. There is no merge word for this unit: the PR waits for the owner.
+**Status:** built on `fix/dml-common-expr-1`; the fresh verifier (2026-12-02, Opus 5.5 high) passed it with 0 class (a)
+findings. There is no merge word for this unit: the PR waits for the owner.
 
 **Rating:** S2, not label-blocking. The owner's words, verbatim (2026-12-01, about 20:40Z, Q5, in part):
 
@@ -47,7 +48,9 @@ the elimination. Product: 32 lines added, 1 changed (band: up to 100).
 
 Spark 4.1.2 with Iceberg 1.11.0 (local hadoop catalog, session zone UTC), head `9e2e04a82` (package
 `pkg-head-9e2e04a8`) against main `e016bbb79` (package `pkg-main-50739c60`, the same product tree), both
-release-fast.
+release-fast. The PR head `f9a044bd7` has the same product: its crates tree (`ac274079`) differs from the package's
+(`c3b10eb3`) only in `tests/df_guard.rs` and `tests/map.md`. The verifier measured `pkg-head-f9a044bd`, built from the
+head.
 
 - **The grid (4,856 cells).** 0 moved off Spark; 958 moved onto Spark (479 per mode). The 522 refusing cells per
   mode: 479 `EQUAL`, 35 `ACCEPTED-WHERE-SPARK-REFUSED`, 8 `SILENT` (`ZERO-PRUNE`); none refuses. No other cell
@@ -78,10 +81,10 @@ release-fast.
   0.333 s and 0.197 s (`DELETE`), 0.346 s and 0.217 s (`UPDATE`), and the one-row `CASE` `DELETE` in 0.193 s and
   0.073 s. Worst ratio 1.100 against the 1.15 bar.
 
-## The 43 cells per mode that need the owner's word
+## The 43 cells per mode, and the same Spark defect beyond the grid
 
 The build answers with the predicate's meaning on all 43, as the brief asked; each was a refusal on main and is now
-a change Spark does not make. No other cell turned a refusal into a stored value.
+a change Spark does not make. In the grid, no other cell turned a refusal into a stored value.
 
 | Group | Cells per mode | Main | Head | Spark |
 |---|---|---|---|---|
@@ -91,6 +94,18 @@ a change Spark does not make. No other cell turned a refusal into a stored value
 Classes on the head: the first group `ACCEPTED-WHERE-SPARK-REFUSED`, the second `SILENT`. Main already deletes by the
 meaning on 9 cells of the first family (`bt_year`, `bt_cast`, `nbt_cast` copy-on-write `DELETE`). The second group is
 the kind the owner's Q5 ruled a kept divergence ("RePark follows the predicate's meaning, on reads and writes").
+
+**The first group under the owner's rule C1.** The owner did not answer within two hours, so the recommendation
+stands (2026-12-02 20:24Z): the head answers with the predicate's meaning, and the group is a card line as a
+Spark defect. The group is a class, not the shape names: a copy-on-write `DELETE` whose predicate holds `BETWEEN` or
+`NOT BETWEEN` over a function or arithmetic, which Spark 4.1.2 refuses with Iceberg's `_common_expr` defect.
+
+**The same defect beyond the grid.** The fresh verifier found it on 8 unseen cells and 11 attack cells per mode (19
+per mode, 38 cells), outside the grid's 43: `BETWEEN`/`NOT BETWEEN` over `upper`, `length`, `round`, `month`,
+`substr`, `hour`, a `CAST` to `STRING` and `abs` of arithmetic; inside `coalesce`; and under `NOT CASE`, on v2 and
+v3 copy-on-write layouts. On each, Spark refuses, main refused with `__common_expr`, and the head deletes exactly the
+predicate's rows, the rows Spark deletes on the merge-on-read twin. Whether C1's answer covers these by class is the
+owner's word.
 
 ## Card lines outside the unit (left as main's)
 
@@ -112,6 +127,18 @@ the kind the owner's Q5 ruled a kept divergence ("RePark follows the predicate's
   the head (the kept divergence); `df_overwrite` still refuses.
 - Without the elimination, an `UPDATE … SET s = CASE WHEN <p> …` whose `p` repeats a sub-expression evaluates it at
   each occurrence; the cost below measures the shapes the README named.
+- Found by the fresh verifier, head = main:
+  - `DELETE`/`UPDATE … WHERE` with `rand()` or `uuid()`: Spark refuses `INVALID_NON_DETERMINISTIC_EXPRESSIONS`; main
+    and the head answer with identical rows (54 cells).
+  - A struct field in `DELETE`/`UPDATE` (`WHERE st.a BETWEEN 1 AND 3`, `WHERE CASE WHEN st.a > 1 THEN true END`)
+    refuses with "No field named `__datafusion_extracted_1`": the sibling rule `extract_leaf_expressions` hands the
+    provider an alias, the same mechanism as this unit. Spark answers. Outside the scalar label.
+  - An aliased `DELETE FROM t AS a WHERE CASE WHEN abs(a.i) > 2 THEN true END` refuses `UNRESOLVED_COLUMN`; Spark
+    answers.
+  - A subquery in a `DELETE`/`UPDATE` `WHERE` (90 cells) and a registered Python UDF (54 cells) are refused before
+    planning; Spark answers.
+  - `abs(i) BETWEEN 1 AND 3 AND abs(d) BETWEEN 1 AND 10`, copy-on-write `DELETE`: Spark refuses with the same
+    `_common_expr` defect; main and the head delete the meaning.
 
 ## Pins
 
@@ -126,13 +153,17 @@ the kind the owner's Q5 ruled a kept divergence ("RePark follows the predicate's
 - **Rust:** `crates/repark-core/src/session/tests/df_guard.rs`: `delete_and_update_plans_name_no_common_expression_column`
   (`DELETE` and `UPDATE … WHERE` with a repeated `abs(i)` and a boolean `CASE`, `UPDATE … SET … CASE`) and
   `select_and_insert_plans_keep_common_expression_elimination` (`SELECT` filter and projection, `INSERT … SELECT`).
+  `session::tests::df_guard` holds 15 tests; the filter `df_guard` also matches `df_guards::*` and runs 115, all green
+  on the head.
 - **Mutants** (`task/wo/dml-common-expr-1/evidence/mutants.json`): the fix dropped (DML-M1), the fix on `UPDATE …
   WHERE` only (DML-M2), the elimination dropped for every plan (DML-M3); each turns a Rust pin red, tree restored.
 
 ## The label
 
 Item 12 of the draft label text (PR #1470, not edited here) names this refusal. If this unit merges before v1.5.8 is
-cut, the owner's Q5 says the label does not name it; what the head leaves for the label is the 43 cells per mode
-above, which wait for the owner's word.
+cut, the owner's Q5 says the label does not name it. The head leaves no refusal: it answers the 43 per mode, and the
+same Spark defect beyond the grid, with the predicate's meaning. If an item stays, it names the class: a copy-on-write
+`DELETE` whose predicate holds `BETWEEN` or `NOT BETWEEN` over a function or arithmetic, which Spark refuses and
+RePark answers with the predicate's rows.
 
 Up: [map.md](map.md).

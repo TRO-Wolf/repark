@@ -39,7 +39,8 @@
    "change": "unnest_safe_optimizer_rules: the common_sub_expression_eliminate arm pushes nothing",
    "red": [
     "session::tests::df_guard::select_and_insert_plans_keep_common_expression_elimination",
-    "session::tests::df_guard::bare_session_without_extension_scopes_leaf_projection_pushdown"
+    "session::tests::df_guard::bare_session_without_extension_scopes_leaf_projection_pushdown",
+    "session::df_guards::signed_zero::key_tests::each_float_key_carries_one_wrapper_and_a_second_optimize_is_the_identity"
    ],
    "rc": 101,
    "tree_restored": true
