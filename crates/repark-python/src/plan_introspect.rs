@@ -48,12 +48,27 @@ fn held_replan_difference(
 
 #[allow(clippy::missing_errors_doc)]
 #[pyfunction]
-fn held_columns_written(held: &PyDataFrame, fresh: &PyDataFrame) -> PyResult<bool> {
+#[pyo3(signature = (held, fresh, cached=None))]
+fn held_columns_written(
+    held: &PyDataFrame,
+    fresh: &PyDataFrame,
+    cached: Option<Vec<PyRef<'_, PyDataFrame>>>,
+) -> PyResult<bool> {
     fenced!("plan_introspect.held_columns_written", {
         let depths = crate::deep_stack::max_depths(&held.depths(), &fresh.depths());
         let need = crate::deep_stack::clone_need_bytes(depths.plan, depths.expression);
+        let relations: Option<Vec<LogicalPlan>> = cached.map(|frames| {
+            frames
+                .iter()
+                .map(|frame| frame.inner().logical_plan().clone())
+                .collect()
+        });
         Ok(crate::deep_stack::grown_sync(need, || {
-            columns_written(held.inner().logical_plan(), fresh.inner().logical_plan())
+            columns_written(
+                held.inner().logical_plan(),
+                fresh.inner().logical_plan(),
+                relations.as_deref(),
+            )
         }))
     })
 }

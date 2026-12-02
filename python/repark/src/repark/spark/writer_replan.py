@@ -108,13 +108,18 @@ def _replanned(facade: Any, kind: str, name: str, travel: Any, ansi: str) -> Any
             facade.conf.set(_ANSI, live)
 
 
-def _relation_cached(token: dict[str, Any]) -> bool:
+def _cached_relations(token: dict[str, Any]) -> list[Any]:
     from repark.spark.catalog_surface import _CACHED_TABLES_KEY
     from repark.spark.dataframe.cache_handle import _TABLE_LEVEL_KEY
 
     tables, frames = token.get(_CACHED_TABLES_KEY), token.get(_TABLE_LEVEL_KEY)
     entries = [entry[0] for entry in tables.values()] if isinstance(tables, dict) else []
-    return any(frame.is_cached for frame in [*entries, *(frames or ())])
+    found = [*entries, *(frames or ())]
+    return [
+        frame._lineage_inner
+        for frame in found
+        if frame.is_cached and frame._lineage_inner is not None
+    ]
 
 
 def _cache_serves(
@@ -130,8 +135,10 @@ def _cache_serves(
     if kind == "sql" and frame.is_cached:
         same = sorted(plan.column_names()) == sorted(fresh.column_names())
         return matching != "ordered" and same
-    relation = cached or (kind == "sql" and _relation_cached(frame._alive_token))
-    return relation and not _native.held_columns_written(plan, fresh)
+    if cached:
+        return not _native.held_columns_written(plan, fresh)
+    relations = _cached_relations(frame._alive_token) if kind == "sql" else []
+    return bool(relations) and not _native.held_columns_written(plan, fresh, relations)
 
 
 def refuse_replanned_frame(frame: Any, matching: str) -> None:

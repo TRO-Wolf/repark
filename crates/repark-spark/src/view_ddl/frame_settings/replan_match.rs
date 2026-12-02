@@ -60,25 +60,44 @@ pub fn replan_difference(
 }
 
 #[must_use]
-pub fn columns_written(held: &LogicalPlan, fresh: &LogicalPlan) -> bool {
-    let (mut before, mut after) = (Walked::default(), Walked::default());
+pub fn columns_written(
+    held: &LogicalPlan,
+    fresh: &LogicalPlan,
+    cached: Option<&[LogicalPlan]>,
+) -> bool {
+    let (mut before, mut after, mut relations) =
+        (Walked::default(), Walked::default(), Walked::default());
     walk(held, &mut before, 0);
     walk(fresh, &mut after, 0);
-    before
+    cached
+        .unwrap_or_default()
+        .iter()
+        .for_each(|plan| walk(plan, &mut relations, 0));
+    let mut changed = before
         .leaves
         .iter()
         .zip(&after.leaves)
-        .any(|((_, held), (_, fresh))| {
-            let (Some(was), Some(now)) = (binding(held), binding(fresh)) else {
-                return false;
-            };
-            let metadata = now.table().metadata();
-            metadata.current_schema_id() != was.table().metadata().current_schema_id()
-                && metadata
-                    .current_snapshot()
-                    .and_then(|snapshot| snapshot.schema_id())
-                    == Some(metadata.current_schema_id())
+        .filter_map(|((_, held), (_, fresh))| {
+            let (was, now) = (binding(held)?, binding(fresh)?);
+            let id = was.table().metadata().current_schema_id();
+            (now.table().metadata().current_schema_id() != id).then_some(now)
         })
+        .peekable();
+    if cached.is_some() && changed.peek().is_none() {
+        return true;
+    }
+    changed.any(|now| {
+        let metadata = now.table().metadata();
+        let cached_here = relations.leaves.iter().any(|(_, leaf)| {
+            binding(leaf)
+                .is_some_and(|it| it.catalog() == now.catalog() && it.ident() == now.ident())
+        });
+        metadata
+            .current_snapshot()
+            .and_then(|snapshot| snapshot.schema_id())
+            == Some(metadata.current_schema_id())
+            || (cached.is_some() && !cached_here)
+    })
 }
 
 fn same_output(held: &Schema, fresh: &Schema, matching: Matching) -> bool {

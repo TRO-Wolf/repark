@@ -44,7 +44,7 @@ both ANSI modes in every shape probed, so carrying the hold-time ANSI changes no
 parse-time rule. **Delta 1, A1:** a cached
 or persisted frame compares its lineage plan, not the cache scan. Spark serves a cache only while the re-plan still
 matches a cached plan, so `_cache_serves` keeps main's write for a column change on a cached relation (a cached
-`spark.table` frame, a `CACHE TABLE`, or a text in a session holding one) until the table is written after the
+`spark.table` frame, a `CACHE TABLE`, or a text reading one) until the table is written after the
 change, for a by-name write of a cached text whose names stay, and for a moved tag; a name change, a recreate, a
 written branch and a cached text's other column changes refuse. Measured: the work order's unit 1b delta 1 record.
 
