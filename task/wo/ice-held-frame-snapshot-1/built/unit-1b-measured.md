@@ -28,7 +28,7 @@ Head `618ce46b`, package built from it (`release-fast`), against main `af531fab0
    48 INCOMPATIBLE_VIEW_SCHEMA_CHANGE
    28 CANNOT_UP_CAST_DATATYPE
    20 Error during planning: table 'lc.db.TN' not found
-   20 registered Python UDF in SQL is not supported for this statement shape in repark vN (SELEC
+   20 registered Python UDF in SQL is not supported for this statement shape in repark vN
    12 INSERT_COLUMN_ARITY_MISMATCH.TOO_MANY_DATA_COLUMNS
    8 INCOMPATIBLE_DATA_FOR_TABLE.EXTRA_COLUMNS
    8 Error during planning: table 'lc.db.tN' not found
