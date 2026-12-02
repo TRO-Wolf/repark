@@ -191,9 +191,9 @@ async fn g1_stores_a_text_beside_a_number_as_spark_does() {
 }
 
 #[tokio::test]
-async fn g3_keeps_mains_answer_for_text_into_a_double_column() {
+async fn seat_c_refuses_text_into_a_double_column_where_spark_does() {
     let rows = store("DOUBLE", &["INSERT INTO {t} VALUES (9, '2.5')"]);
-    assert_eq!(rows.await.unwrap(), ["9:2.5"]);
+    assert!(rows.await.unwrap_err().contains("CANNOT_SAFELY_CAST"));
     let error = store(
         "DOUBLE",
         &["INSERT INTO {t} SELECT id, c FROM VALUES ('2.5', 9) AS v(c, id)"],
@@ -423,4 +423,65 @@ async fn the_narrowing_refuses_a_text_function_into_an_int_column_as_spark_does(
     assert_eq!(store("INT", &[swapped]).await.unwrap(), ["9:42"]);
     let kept = store("INT", &["INSERT INTO {t} VALUES (9, nullif(42, NULL))"]).await;
     assert_eq!(kept.unwrap(), ["9:42"]);
+}
+
+#[tokio::test]
+async fn seat_c_refuses_a_modelled_text_on_every_values_door() {
+    for column in ["DOUBLE", "FLOAT"] {
+        for statement in [
+            "INSERT INTO {t} SELECT * FROM VALUES (9, 'abc') AS v(id, c)",
+            "INSERT INTO {t} (c, id) VALUES ('NaN', 9)",
+            "INSERT INTO {t} VALUES (9, '1.5') UNION ALL VALUES (10, '2.5')",
+            "INSERT INTO {t} VALUES (9, '1.5'), (10, NULL)",
+            "INSERT INTO {t} VALUES (9, CAST(NULL AS STRING))",
+            "INSERT INTO {t} VALUES (9, concat('1.5', ''))",
+            "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (9, '') AS v(id, c)) SELECT * FROM q",
+        ] {
+            let error = store(column, &[statement]).await.unwrap_err();
+            assert!(
+                error.contains("CANNOT_SAFELY_CAST"),
+                "{column} {statement}: {error}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn seat_c_keeps_storing_what_spark_stores() {
+    for (statement, want) in [
+        (
+            "INSERT INTO {t} VALUES (9, CASE WHEN true THEN '1.5' ELSE 2.5D END)",
+            vec!["9:1.5"],
+        ),
+        (
+            "INSERT INTO {t} VALUES (9, nvl('1.5', 1.0D))",
+            vec!["9:1.5"],
+        ),
+        (
+            "INSERT INTO {t} VALUES (9, CAST('1.5' AS DOUBLE))",
+            vec!["9:1.5"],
+        ),
+        ("INSERT INTO {t} VALUES (9, 1.5D)", vec!["9:1.5"]),
+        (
+            "INSERT INTO {t} SELECT * FROM VALUES (9, '1.5') AS v(id, c) \
+             UNION ALL SELECT * FROM VALUES (10, 2.5D) AS w(id, c)",
+            vec!["9:1.5", "10:2.5"],
+        ),
+    ] {
+        assert_eq!(
+            store("DOUBLE", &[statement]).await.unwrap(),
+            want,
+            "{statement}"
+        );
+    }
+    let text = "INSERT INTO {t} SELECT id, c FROM VALUES ('1.5', 9) AS v(c, id)";
+    assert_eq!(store("STRING", &[text]).await.unwrap(), ["9:1.5"]);
+}
+
+#[tokio::test]
+async fn seat_c_keeps_mains_place_for_a_shape_its_walker_does_not_model() {
+    let group = "INSERT INTO {t} SELECT k, max(x) FROM VALUES ('2.5', 9) AS v(x, k) GROUP BY k";
+    assert!(store("DOUBLE", &[group]).await.is_err());
+    let union = "INSERT INTO {t} SELECT * FROM VALUES (9, '1.5') AS v(id, c) UNION ALL SELECT id, c FROM {t}";
+    assert_eq!(store("DOUBLE", &[union]).await.unwrap(), ["9:1.5"]);
 }

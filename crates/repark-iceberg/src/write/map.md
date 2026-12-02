@@ -48,7 +48,10 @@ aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are
 `CASE`, `coalesce`, other functions, an aggregate, or a cast inside a `UNION` arm is skipped:
 it stores as on main, and Spark refuses it unless a branch is a number with ANSI on (a card
 line). An explicit `CAST` to a number in the source reaches the store as that number and is
-never judged.
+never judged. STORE-STRING-ASSIGN-1 part 2 (seat C, 2026-12-02): a `VALUES` cell counts as
+text when it is a text literal, `NULL` or a text expression of the list above, and `text_origin`
+lends the same walk to the Spark door's `VALUES` seat, which takes a text-into-`FLOAT`/`DOUBLE`
+column only where this walk proves the text, so this rule refuses it.
 
 A door that builds its own store (`INSERT OVERWRITE`, `BY NAME`, `MERGE`, `UPDATE`)
 stores a top-level `TIMESTAMP` into a `DATE` or `STRING` column as a `CAST` that

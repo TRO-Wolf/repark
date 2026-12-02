@@ -21,6 +21,9 @@ use repark_core::column_resolution::plan_statement_with_column_repair;
 use repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_LITERAL_NAME as NTZ_LITERAL;
 use repark_functions::timestamp_type::spark_timestamp_type_from_options;
 use repark_iceberg::write::insert_defaults::query_has_default_marker;
+use repark_iceberg::write::insert_gate::text_origin;
+
+use crate::view_ddl::temp_view::definition_plan;
 
 pub(crate) fn takes_seat(statement: &Statement, state: &SessionState) -> bool {
     let Statement::Insert(insert) = statement else {
@@ -165,16 +168,20 @@ async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Optio
         return None;
     };
     let query = DfStatement::Statement(Box::new(Statement::Query(source.clone())));
-    let planned = plan_statement_with_column_repair(state, query, fold).await;
-    let Some(planned) = planned.ok().filter(values_typed_alone) else {
+    let Ok(planned) = plan_statement_with_column_repair(state, query, fold).await else {
         return declined("G1", name);
     };
-    if union_arms_differ(&planned) {
-        return declined("G4", name);
-    }
+    let guard = match (values_typed_alone(&planned), union_arms_differ(&planned)) {
+        (false, _) => Some("G1"),
+        (true, true) => Some("G4"),
+        (true, false) => None,
+    };
     let normalize = fold && state.config_options().sql_parser.enable_ident_normalization;
-    let plan = conform(state, name, &insert.columns, planned, normalize).await;
-    plan.or_else(|| declined("G3", name))
+    match conform(state, name, &insert.columns, planned, normalize).await {
+        Some((plan, true)) => Some(plan),
+        Some((plan, false)) if guard.is_none() => Some(plan),
+        _ => declined(guard.unwrap_or("G3"), name),
+    }
 }
 
 fn declined<T>(guard: &str, table: &ObjectName) -> Option<T> {
@@ -292,7 +299,7 @@ async fn conform(
     columns: &[ObjectName],
     source: LogicalPlan,
     normalize: bool,
-) -> Option<LogicalPlan> {
+) -> Option<(LogicalPlan, bool)> {
     let table_name = object_name_to_table_reference(name.clone(), normalize).ok()?;
     let schema = state.schema_for_ref(table_name.clone()).ok()?;
     let table_source = provider_as_source(schema.table(table_name.table()).await.ok()??);
@@ -317,13 +324,16 @@ async fn conform(
         return None;
     }
     let mut exprs = Vec::with_capacity(indices.len());
+    let mut refused = false;
     for (field, index) in table_schema.fields().iter().zip(indices) {
         let kind = index.map(|i| source.schema().field(i).data_type());
         let text =
             matches!(kind, Some(kind) if kind.is_string()) && field.data_type().is_floating();
+        let modeled = text && index.is_some_and(|i| text_origin(&source, i, definition_plan));
+        refused |= modeled;
         let target = field.data_type();
         let nested = target.is_nested() && kind.is_some_and(|kind| !leaves_agree(kind, target));
-        (!text && !nested).then_some(())?;
+        (text == modeled && !nested).then_some(())?;
         let value = match index {
             Some(index) => Expr::Column(Column::from(source.schema().qualified_field(index)))
                 .cast_to(field.data_type(), source.schema()),
@@ -338,5 +348,5 @@ async fn conform(
     let input = project(source, exprs).ok()?;
     let op = WriteOp::Insert(InsertOp::Append);
     let dml = DmlStatement::new(table_name, table_source, op, Arc::new(input));
-    Some(LogicalPlan::Dml(dml))
+    Some((LogicalPlan::Dml(dml), refused))
 }
