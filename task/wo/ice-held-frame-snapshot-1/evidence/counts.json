@@ -52,7 +52,40 @@
    "other_cells_keep_head_class": 168
   },
   "attack_cells": 224,
-  "cost": {},
+  "cost": {
+   "bare_append_2m": {
+    "bar": 1.15,
+    "median_ratio": 1.019
+   },
+   "bare_append_after_insert": {
+    "bar": 1.15,
+    "median_ratio": 1.021
+   },
+   "c012p6": {
+    "bar": 1.05,
+    "median_ratio": 0.998
+   },
+   "c012rest": {
+    "bar": 1.05,
+    "median_ratio": 0.997
+   },
+   "cached_append_2m": {
+    "bar": 1.15,
+    "median_ratio": 0.965
+   },
+   "derived_append_2m": {
+    "bar": 1.0,
+    "median_ratio": 0.95
+   },
+   "join_text_cor": {
+    "bar": 1.15,
+    "median_ratio": 1.105
+   },
+   "short_append_10": {
+    "bar": 1.15,
+    "median_ratio": 0.985
+   }
+  },
   "facade": {
    "cases": 50843,
    "failed_or_error": 4,

@@ -125,7 +125,10 @@ stay `EQUAL`, and the head's 2 cells off Spark (a `CACHE TABLE` text after a reo
   class or error condition against the head;
 - the facade, `python/repark/tests` in one run: 50,843 cases, 994 skipped, the 4 allow-listed failures only;
 - the Spark-door scoreboard, all lanes: `EQUAL` 9,238 of 16,645 on both sides, moved off 0;
-- cost: the grid README's six shapes and a cached bare append, one exclusive hold (the next records commit);
+- cost, one exclusive hold, six alternating runs per side (C-012 main 4, delta 3), delta / main medians: C-012
+  `c012p6` 0.998 and `c012rest` 0.997 (hard 1.05), bare 2M append 1.019, the same after an `INSERT` 1.021, the join
+  text `createOrReplace` 1.105, the 10-row append 0.985 (bars 1.15), the derived append 0.950 (1.00), a cached bare
+  2M append 0.965 (1.15); every rc 0;
 - pins: `test_ice_held_frame_snapshot_1b_d1.py`, 52 cells (26 shapes, both ANSI modes) recorded on Spark 4.1.2, with
   Rust's `a_rebuilt_memory_table_matches_by_its_rows`; the four delta mutants each turn pins red
   ([../evidence/mutants.json](../evidence/mutants.json), `delta1_*`); counts in `evidence/counts.json` (`delta1`).
