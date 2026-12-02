@@ -112,6 +112,12 @@ async fn g1_keeps_the_planner_for_a_non_constant_cell() {
     assert!(keeps_planner("INSERT INTO t VALUES (1, CASE WHEN true THEN '1' ELSE 2 END)").await);
     assert!(keeps_planner("INSERT INTO t VALUES (0, nvl(NULL, DATE '2024-01-01'))").await);
     assert!(keeps_planner("INSERT INTO t VALUES (1, coalesce('1', 2))").await);
+    assert!(
+        keeps_planner(
+            "INSERT INTO t VALUES (1, CAST(named_struct('a', '5') AS STRUCT<a: BIGINT>))"
+        )
+        .await
+    );
     assert!(!seats(
         "INSERT INTO t SELECT * FROM VALUES (1, map('a', 1)), (2, map('b', 2)) AS v(id, c)"
     ));
@@ -385,7 +391,6 @@ async fn the_narrowing_seats_a_cell_its_own_values_type() {
         "coalesce(DATE '2024-06-15', NULL)",
         "CASE WHEN 1 = 1 THEN 42 ELSE NULL END",
         "abs(-42)",
-        "CAST(named_struct('a', '5') AS STRUCT<a: BIGINT>)",
     ] {
         let sql = format!("INSERT INTO t SELECT id, c FROM VALUES ({cell}, 9) AS v(c, id)");
         assert!(!keeps_planner(&sql).await, "{cell}");
@@ -401,6 +406,7 @@ async fn the_narrowing_keeps_the_planner_for_a_coerced_cell_or_a_nullif() {
         "to_timestamp('2024-06-15 12:34:56')",
         "substring('abc', 1)",
         "named_struct('a', 1)",
+        "CAST(named_struct('a', '5', 'b', 'y') AS STRUCT<a: BIGINT, b: STRING>)",
     ] {
         let sql = format!("INSERT INTO t VALUES (9, {cell})");
         assert!(keeps_planner(&sql).await, "{cell}");
@@ -484,4 +490,11 @@ async fn seat_c_keeps_mains_place_for_a_shape_its_walker_does_not_model() {
     assert!(store("DOUBLE", &[group]).await.is_err());
     let union = "INSERT INTO {t} SELECT * FROM VALUES (9, '1.5') AS v(id, c) UNION ALL SELECT id, c FROM {t}";
     assert_eq!(store("DOUBLE", &[union]).await.unwrap(), ["9:1.5"]);
+}
+
+#[tokio::test]
+async fn the_narrowing_keeps_the_planner_for_a_cast_to_a_nested_type() {
+    let cast = "CAST(named_struct('a', '5', 'b', 'y') AS STRUCT<a: BIGINT, b: STRING>)";
+    assert!(keeps_planner(&format!("INSERT INTO t VALUES (1, {cast})")).await);
+    assert!(!keeps_planner("INSERT INTO t VALUES (1, CAST(NULL AS ARRAY<INT>))").await);
 }

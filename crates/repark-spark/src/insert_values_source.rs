@@ -199,7 +199,8 @@ pub(crate) fn values_typed_alone(plan: &LogicalPlan) -> bool {
                 let fits = |e: &Expr| ty(e).is_some_and(|t| t.is_null() || Some(t) == ty(cell));
                 datafusion::common::tree_node::TreeNode::apply(cell, |leaf| {
                     holds &= match leaf {
-                        Expr::Literal(..) | Expr::Cast(_) | Expr::TryCast(_) => fits(leaf),
+                        Expr::Literal(..) | Expr::TryCast(_) => fits(leaf),
+                        Expr::Cast(cast) if !cast.field.data_type().is_nested() => fits(leaf),
                         Expr::ScalarFunction(f) if f.name() == "nullif" => false,
                         Expr::ScalarFunction(f) if f.name() == NTZ_LITERAL => fits(leaf),
                         _ => return Ok(TreeNodeRecursion::Continue),
