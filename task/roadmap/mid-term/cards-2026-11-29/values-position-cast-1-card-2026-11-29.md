@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's ruling of 2026-11-29.
 
-**Status:** delta 1 built 2026-12-01 (on STORE-STRING-ASSIGN-1's card); built 2026-11-30 in one unit with [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (seat A′, G1 widened; the build and its guards are on that card). Filed 2026-11-29.
+**Status:** delta 2, the last, built 2026-12-01 and delta 1 built 2026-12-01 (both on STORE-STRING-ASSIGN-1's card); built 2026-11-30 in one unit with [STORE-STRING-ASSIGN-1](store-string-assign-1-card-2026-11-29.md) (seat A′, G1 widened; the build and its guards are on that card). Filed 2026-11-29.
 
 **Rating:** S1, label-blocking (the owner, 2026-11-29). The owner's words, verbatim (item 4a):
 
@@ -87,3 +87,12 @@ The owner's words of 2026-12-01, the new keys and the full tables are on STORE-S
 G4 gives back 62 grid cells (`union_arm`: an `INT` table arm beside a `BIGINT` `VALUES` arm), each answered as main
 answers it. A swapped `VALUES` holding a timestamp constant in a session built `TIMESTAMP_NTZ` keeps main's
 positional cast (G1-ntz).
+
+## Delta 2, the last (2026-12-01)
+
+The owner's words of 2026-12-01 (Q1), the three widened declines and the full tables are on STORE-STRING-ASSIGN-1's
+card. Head `6b1108cb8` against main `cb4a87839`: step 0's grid 1,560 onto and 0 off, as delta 1; the re-check's
+attack corpus (grid 4) 0 off outside the run-time NTZ class, with F-A, F-B and F-C closed. A swapped `VALUES` feeding
+a nested column whose leaf type differs from the target's (`SELECT k, array(x) FROM VALUES (5, 9) AS v(x, k)` into
+`ARRAY<INT>`, a `BIGINT` leaf) now keeps main's positional cast and refuses where Spark stores: 56 grid 4 cells given
+back under G3, card lines.

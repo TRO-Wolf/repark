@@ -1,6 +1,6 @@
 {
  "unit": "STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1",
- "head": "9f9c29722",
+ "head": "6b1108cb8",
  "mutants": [
   {
    "id": "M1",
@@ -149,6 +149,59 @@
    "killed": true,
    "result": "14 failed, 525 passed: f1_ntz 6, f3_union 4, f4_nested 2, f5_setop 2 (every inside cell of the four keys); main 2e9623e30 fails 206 (every pin where main is unlike Spark); head 9f9c29722 539 passed",
    "round": "delta 1"
+  },
+  {
+   "id": "M12",
+   "cause": "F-A, nested leaves of another type",
+   "change": "conform's nested decline goes back to delta 1's: only a non-nested source into a nested column (`!kind.is_nested()` in place of `!leaves_agree(kind, target)`)",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g3_keeps_the_planner_for_nested_leaves_of_another_type"
+   ],
+   "result": "test result: FAILED. 20 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.35s",
+   "head": "6b1108cb8",
+   "round": "delta 2"
+  },
+  {
+   "id": "M13",
+   "cause": "F-B, a VALUES reached through a CTE, a chain of CTEs or a subquery under INTERSECT/EXCEPT/MINUS",
+   "change": "set_operation goes back to delta 1's test: a VALUES on a side of the set operation, or in a query nested in that side",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g5_follows_a_values_held_in_a_cte_or_a_subquery",
+    "tests::insert_values_source::g5_stores_a_cte_held_values_under_intersect_as_spark_does"
+   ],
+   "result": "test result: FAILED. 19 passed; 2 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.31s",
+   "head": "6b1108cb8",
+   "round": "delta 2"
+  },
+  {
+   "id": "M14",
+   "cause": "F-C, a NULL-first nested UNION",
+   "change": "leaf_kinds sets a NULL-typed arm aside without looking through it (delta 1's `NULL`-typed arms aside)",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::g4_looks_through_a_null_first_nested_union_to_every_arm"
+   ],
+   "result": "test result: FAILED. 20 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.22s",
+   "head": "6b1108cb8",
+   "round": "delta 2"
+  },
+  {
+   "id": "M15-py",
+   "cause": "F-A, F-B and F-C together: delta 1's seat on main cb4a87839 (the merge commit dab61248d's package)",
+   "change": "PYTHONPATH=pkg-merged2-dab61248",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_string_assign_1.py",
+   "killed": true,
+   "result": "6 failed, 551 passed: fa_nested_leaf 2 (array_text, ANSI on and off), fb_cte_setop 2 (cte_intersect_text, cte_chain_except_text), fc_null_first 2 (values_text, select_text); main cb4a87839 fails 214 (every pin where main is unlike Spark); head 6b1108cb8 557 passed",
+   "round": "delta 2"
   }
  ]
 }

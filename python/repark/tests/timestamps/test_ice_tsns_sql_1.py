@@ -252,7 +252,7 @@ def test_insert_values_widens_a_timestamp_literal(spark: Any) -> None:
     assert ns_rows(spark, "ice.ns.t", ("ts", "tz")) == [{"id": 4, "ts": wall("4"), "tz": wall("4")}]
 
 
-def test_insert_values_widens_a_string(spark: Any) -> None:
+def test_insert_values_refuses_a_string_as_spark_does(spark: Any) -> None:
     spark.sql(NS_TABLE)
     with pytest.raises(Exception, match="CANNOT_SAFELY_CAST"):
         spark.sql(f"INSERT INTO ice.ns.t VALUES (5, '{text('5')}', '{text('5')}')").collect()
