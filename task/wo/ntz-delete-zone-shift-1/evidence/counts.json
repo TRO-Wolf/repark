@@ -1,0 +1,398 @@
+{
+ "unit": "NTZ-DELETE-ZONE-SHIFT-1",
+ "measured": "2026-12-02",
+ "spark": "4.1.2 with iceberg-spark-runtime-4.1_2.13 1.11.0",
+ "main_package": "pkg-main-af531fab (release-fast)",
+ "head_package": "pkg-ntzdel-d3b71a42 (release-fast)",
+ "grid": {
+  "cells": 1804,
+  "per_ansi_mode": 902,
+  "main": {
+   "EQUAL": 880,
+   "SILENT": 924
+  },
+  "head": {
+   "EQUAL": 1764,
+   "SILENT": 40
+  },
+  "moved_onto_spark": 884,
+  "moved_off_spark": 0,
+  "still_silent": "the 40 spring-forward gap cells only (c0687-c0696, c0699-c0708, c1589-c1598, c1601-c1610)",
+  "gap_cells": {
+   "equal_to_own_select_twin": 40,
+   "of": 40,
+   "twin_differs_from_spark_select": 40
+  },
+  "by": {
+   "zone": {
+    "America/Los_Angeles": {
+     "cells": 186,
+     "silent_main": 116,
+     "silent_head": 0
+    },
+    "America/New_York": {
+     "cells": 632,
+     "silent_main": 380,
+     "silent_head": 40
+    },
+    "Asia/Kolkata": {
+     "cells": 186,
+     "silent_main": 116,
+     "silent_head": 0
+    },
+    "Asia/Tokyo": {
+     "cells": 382,
+     "silent_main": 196,
+     "silent_head": 0
+    },
+    "Australia/Sydney": {
+     "cells": 186,
+     "silent_main": 116,
+     "silent_head": 0
+    },
+    "UTC": {
+     "cells": 232,
+     "silent_main": 0,
+     "silent_head": 0
+    }
+   },
+   "op": {
+    "!=": {
+     "cells": 48,
+     "silent_main": 40,
+     "silent_head": 0
+    },
+    "-": {
+     "cells": 112,
+     "silent_main": 36,
+     "silent_head": 0
+    },
+    "<": {
+     "cells": 384,
+     "silent_main": 200,
+     "silent_head": 8
+    },
+    "<=": {
+     "cells": 284,
+     "silent_main": 152,
+     "silent_head": 8
+    },
+    "<>": {
+     "cells": 96,
+     "silent_main": 40,
+     "silent_head": 0
+    },
+    "=": {
+     "cells": 312,
+     "silent_main": 152,
+     "silent_head": 8
+    },
+    ">": {
+     "cells": 284,
+     "silent_main": 152,
+     "silent_head": 8
+    },
+    ">=": {
+     "cells": 284,
+     "silent_main": 152,
+     "silent_head": 8
+    }
+   },
+   "form": {
+    "bare": {
+     "cells": 72,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "cast": {
+     "cells": 672,
+     "silent_main": 424,
+     "silent_head": 40
+    },
+    "colon": {
+     "cells": 200,
+     "silent_main": 160,
+     "silent_head": 0
+    },
+    "datecast": {
+     "cells": 30,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "dateplus": {
+     "cells": 244,
+     "silent_main": 220,
+     "silent_head": 0
+    },
+    "ltzcast": {
+     "cells": 30,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "make": {
+     "cells": 72,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "minus": {
+     "cells": 144,
+     "silent_main": 120,
+     "silent_head": 0
+    },
+    "tontz": {
+     "cells": 72,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "typed": {
+     "cells": 268,
+     "silent_main": 0,
+     "silent_head": 0
+    }
+   },
+   "layout": {
+    "cow": {
+     "cells": 1384,
+     "silent_main": 640,
+     "silent_head": 20
+    },
+    "days": {
+     "cells": 76,
+     "silent_main": 44,
+     "silent_head": 0
+    },
+    "days_mor": {
+     "cells": 60,
+     "silent_main": 40,
+     "silent_head": 0
+    },
+    "hours": {
+     "cells": 140,
+     "silent_main": 120,
+     "silent_head": 20
+    },
+    "ident": {
+     "cells": 60,
+     "silent_main": 40,
+     "silent_head": 0
+    },
+    "mor": {
+     "cells": 84,
+     "silent_main": 40,
+     "silent_head": 0
+    }
+   },
+   "block": {
+    "A-core": {
+     "cells": 576,
+     "silent_main": 240,
+     "silent_head": 0
+    },
+    "B-summer": {
+     "cells": 288,
+     "silent_main": 240,
+     "silent_head": 0
+    },
+    "C-tables": {
+     "cells": 300,
+     "silent_main": 200,
+     "silent_head": 0
+    },
+    "D-shapes": {
+     "cells": 184,
+     "silent_main": 84,
+     "silent_head": 0
+    },
+    "E-dst": {
+     "cells": 192,
+     "silent_main": 160,
+     "silent_head": 40
+    },
+    "F-verbs": {
+     "cells": 144,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "G-columns": {
+     "cells": 120,
+     "silent_main": 0,
+     "silent_head": 0
+    }
+   },
+   "shape": {
+    "and": {
+     "cells": 28,
+     "silent_main": 18,
+     "silent_head": 0
+    },
+    "between": {
+     "cells": 28,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "in": {
+     "cells": 28,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "nontime": {
+     "cells": 24,
+     "silent_main": 16,
+     "silent_head": 0
+    },
+    "not": {
+     "cells": 24,
+     "silent_main": 16,
+     "silent_head": 0
+    },
+    "or": {
+     "cells": 28,
+     "silent_main": 18,
+     "silent_head": 0
+    },
+    "or_id": {
+     "cells": 24,
+     "silent_main": 16,
+     "silent_head": 0
+    },
+    "single": {
+     "cells": 1620,
+     "silent_main": 840,
+     "silent_head": 40
+    }
+   },
+   "col": {
+    "d": {
+     "cells": 60,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "ltz": {
+     "cells": 60,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "ntz": {
+     "cells": 1684,
+     "silent_main": 924,
+     "silent_head": 40
+    }
+   },
+   "verb": {
+    "delete": {
+     "cells": 1660,
+     "silent_main": 924,
+     "silent_head": 40
+    },
+    "merge_delete": {
+     "cells": 42,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "merge_update": {
+     "cells": 30,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "select": {
+     "cells": 30,
+     "silent_main": 0,
+     "silent_head": 0
+    },
+    "update": {
+     "cells": 42,
+     "silent_main": 0,
+     "silent_head": 0
+    }
+   },
+   "ansi": {
+    "off": {
+     "cells": 902,
+     "silent_main": 462,
+     "silent_head": 20
+    },
+    "on": {
+     "cells": 902,
+     "silent_main": 462,
+     "silent_head": 20
+    }
+   }
+  }
+ },
+ "facade": "verdict PASS: 50002 cases, 994 skipped, 4 failed = the 4 allow-listed (main's known four), wall 1441 s, pytest --timeout=900, at b68ec1d0f with pkg-ntzdel-d3b71a42",
+ "scoreboard": {
+  "lanes": "all 51, replayed twice per package (batch 192 and 97)",
+  "moved_off": 0,
+  "moved_on": 0,
+  "changed_unlike": 0,
+  "uncounted": 0,
+  "main_totals": {
+   "comparable": 16645,
+   "equal": 9238,
+   "equal_share": 0.555,
+   "flaky": 0
+  },
+  "head_totals": {
+   "comparable": 16645,
+   "equal": 9238,
+   "equal_share": 0.555,
+   "flaky": 0
+  }
+ },
+ "cost": {
+  "zone": "UTC",
+  "rows": 1000000,
+  "runs_per_side": 6,
+  "bar": 1.15,
+  "shapes": {
+   "cow_cast": {
+    "main_median_s": 0.5584,
+    "head_median_s": 0.561,
+    "ratio": 1.005,
+    "rows_left_main": [
+     900000
+    ],
+    "rows_left_head": [
+     900000
+    ]
+   },
+   "mor_cast": {
+    "main_median_s": 0.2865,
+    "head_median_s": 0.2976,
+    "ratio": 1.039,
+    "rows_left_main": [
+     900000
+    ],
+    "rows_left_head": [
+     900000
+    ]
+   },
+   "cow_typed": {
+    "main_median_s": 0.6133,
+    "head_median_s": 0.5961,
+    "ratio": 0.972,
+    "rows_left_main": [
+     900000
+    ],
+    "rows_left_head": [
+     900000
+    ]
+   },
+   "mor_typed": {
+    "main_median_s": 0.2904,
+    "head_median_s": 0.2982,
+    "ratio": 1.027,
+    "rows_left_main": [
+     900000
+    ],
+    "rows_left_head": [
+     900000
+    ]
+   }
+  }
+ },
+ "pins": {
+  "python": "42 Spark cells + 2 checks, 44 passed on the head, 33 failed on main",
+  "rust": 4
+ }
+}
