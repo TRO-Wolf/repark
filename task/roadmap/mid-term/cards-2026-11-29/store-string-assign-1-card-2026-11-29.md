@@ -253,7 +253,9 @@ the recordings) on Spark 4.1.2 with Iceberg 1.11.0, every RePark table read back
 | grid 4, the 4 run-time NTZ sessions | 1,396 | 254 | 18 | 68 |
 
 - **F-A, F-B and F-C closed:** 0 cells of each in any session, the run-time NTZ sessions included.
-- Grids 1-3 answer as delta 1's head on every cell; no new decline fires there.
+- Grids 1-3: the off and silent set (76 cells) and the class counts equal delta 1's head; the re-check compared
+  those, not every cell.
+- The unseen set (704 cells, eight sessions): 0 off, 0 F-A/F-B/F-C cells off, `BAR PASS`.
 - No cell stores a value neither main's nor Spark's, and no main refusal becomes a stored value Spark does not
   store, outside the run-time NTZ class and F6.
 - The insert corpora (2,116 cells), the all-lanes scoreboard (16,645) and the facade (50,510 cases) move nothing.
@@ -269,7 +271,8 @@ stores the LTZ answer. The label text names the class as not covered.
 
 ### The cells delta 2 gives back to main (card lines)
 
-Grid 4 only; grids 1-3 give back none. Each cell below moved onto Spark at `7cb38f586` and now answers as main does
+Grids 1-3 give back none. The unseen set gives back 152 (G3 88, G4 40, G5 24; 64 of them controls), each now
+answering as main (the re-check's lists). In grid 4, each cell below moved onto Spark at `7cb38f586` and now answers as main does
 (unlike Spark):
 
 | key | newly declined | of them unlike Spark | given back | families |

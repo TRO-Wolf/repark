@@ -1598,6 +1598,34 @@
    "head_passed": 557,
    "main_failed": 214,
    "delta1_seat_on_main_failed": 6
+  },
+  "unseen_set": {
+   "cells": 704,
+   "sessions": 8,
+   "off": 0,
+   "holes_FA_FB_FC": 0,
+   "bar": "PASS",
+   "given_back": {
+    "G3": 88,
+    "G4": 40,
+    "G5": 24,
+    "total": 152,
+    "controls": 64
+   }
+  },
+  "recheck": {
+   "verdict": "PASS",
+   "class_a": 0,
+   "judged_at": "805b938ad",
+   "cost_release_fast_10000_rows": [
+    1.206,
+    1.224
+   ],
+   "cost_release_10000_rows": [
+    0.794,
+    0.817
+   ],
+   "cost_rule": "class (a) only if over 1.15 on both profiles"
   }
  }
 }
