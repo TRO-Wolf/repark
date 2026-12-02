@@ -1,5 +1,6 @@
-use std::sync::Arc;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, LazyLock, Mutex, PoisonError, Weak};
 
 use datafusion::datasource::TableProvider;
 use datafusion::error::{DataFusionError, Result};
@@ -347,7 +348,9 @@ pub async fn read_table_at(
         }
         pinned => {
             let snapshot_id = resolve_snapshot_id(table.metadata(), pinned, zone)?;
-            if let TimeTravelSpec::VersionRef(name) = pinned {
+            let uuid = table.metadata().uuid().as_u128();
+            let provider: Arc<dyn TableProvider> = if let TimeTravelSpec::VersionRef(name) = pinned
+            {
                 Arc::new(
                     IcebergStaticTableProvider::try_new_from_table_ref(table, name)
                         .await
@@ -361,7 +364,8 @@ pub async fn read_table_at(
                         .map_err(iceberg_err)?
                         .with_uuid_as_string(true),
                 )
-            }
+            };
+            note_pin(provider, uuid, snapshot_id)
         }
     };
     let temp_name = next_temp_view_name();
@@ -388,6 +392,50 @@ pub async fn read_table_at(
             "time-travel temp view {qualified} unresolved: {error}"
         ))
     })
+}
+
+struct Pins {
+    by_provider: HashMap<usize, (Weak<dyn TableProvider>, (u128, i64))>,
+    sweep_at: usize,
+}
+
+static PINS: LazyLock<Mutex<Pins>> = LazyLock::new(|| {
+    Mutex::new(Pins {
+        by_provider: HashMap::new(),
+        sweep_at: 64,
+    })
+});
+
+fn provider_key(provider: &Arc<dyn TableProvider>) -> usize {
+    Arc::as_ptr(provider).cast::<()>() as usize
+}
+
+#[must_use]
+pub fn note_pin(
+    provider: Arc<dyn TableProvider>,
+    uuid: u128,
+    snapshot_id: i64,
+) -> Arc<dyn TableProvider> {
+    let mut guard = PINS.lock().unwrap_or_else(PoisonError::into_inner);
+    let pins = &mut *guard;
+    if pins.by_provider.len() >= pins.sweep_at {
+        pins.by_provider
+            .retain(|_, (held, _)| held.strong_count() > 0);
+        pins.sweep_at = (pins.by_provider.len() * 2).max(64);
+    }
+    pins.by_provider.insert(
+        provider_key(&provider),
+        (Arc::downgrade(&provider), (uuid, snapshot_id)),
+    );
+    provider
+}
+
+#[must_use]
+pub fn pin_of(provider: &Arc<dyn TableProvider>) -> Option<(u128, i64)> {
+    let pins = PINS.lock().unwrap_or_else(PoisonError::into_inner);
+    let (held, pin) = pins.by_provider.get(&provider_key(provider))?;
+    let alive = held.upgrade()?;
+    std::ptr::addr_eq(Arc::as_ptr(&alive), Arc::as_ptr(provider)).then_some(*pin)
 }
 
 #[must_use]

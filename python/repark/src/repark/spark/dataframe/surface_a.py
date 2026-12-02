@@ -19,6 +19,7 @@ from repark.spark._integral import (
 from repark.spark._secrets import scrub_exception
 from repark.spark.column import Column
 from repark.spark.dataframe.export_errors import _export_engine_error
+from repark.spark.dataframe.writer_replan import _forget
 from repark.spark.types import (
     ArrayType,
     BinaryType,
@@ -380,6 +381,7 @@ def localCheckpoint(  # noqa: N802
     """Truncate lineage by materializing to a MemTable (PySpark ``localCheckpoint``)."""
     _ = storageLevel
     frame._ensure_alive()
+    _forget(frame)
     frame._checkpoint_lazy = True
     frame._persist_requested = False
     frame._storage_level = None

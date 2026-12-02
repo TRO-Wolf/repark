@@ -27,6 +27,7 @@ def run_sql(session: ReparkSession, query: str, *, built: bool) -> DataFrame:
         The result frame.
     """
     from repark.spark.dataframe import DataFrame
+    from repark.spark.dataframe.writer_replan import _note_source, _udf_entries
     from repark.spark.udtf import try_sql_registered_udtf
 
     inner = session._ensure_alive()
@@ -41,10 +42,12 @@ def run_sql(session: ReparkSession, query: str, *, built: bool) -> DataFrame:
         if (frame := rewrite(session, query)) is not None:
             return frame
     if (udf_frame := session._sql_with_registered_udfs(query)) is not None:
-        return udf_frame
+        if built:
+            return udf_frame
+        return _note_source(udf_frame, "sql", query, None, _udf_entries(session, query))
     expanded = session._expand_bare_table_names_in_sql(query)
     native = inner.sql_built(expanded) if built else inner.sql(expanded)
     frame = DataFrame(native, inner, session._alive_token)
     if _is_catalog_state_statement(query):
         session._sync_catalog_state_from_engine()
-    return frame
+    return frame if built else _note_source(frame, "sql", query)

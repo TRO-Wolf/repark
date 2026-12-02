@@ -213,7 +213,7 @@ fn step(
     })))
 }
 
-fn column_changes(held: &Schema, current: &Schema, mode: BindMode) -> Vec<String> {
+pub(super) fn column_changes(held: &Schema, current: &Schema, mode: BindMode) -> Vec<String> {
     let mut changes = Vec::new();
     for field in held.fields() {
         match current.field_with_name(field.name()) {

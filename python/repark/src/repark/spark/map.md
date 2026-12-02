@@ -140,7 +140,8 @@ types, scalar/aggregate/UDF functions, and table/storage helpers. The package's
   **SOURCE-URL-REDACT-1 fold 3 (2026-10-06):** `getDatabase` reads the stored comment and location through
   `_native.namespace_metadata` instead of parsing the display-masked `DESCRIBE NAMESPACE`.
   **SPARK-DOOR-TEMP-VIEW-TARGET-1 fix round 2 (2026-10-29):** `tableExists` quotes a one-part name only when the caller quoted it (an unquoted non-ASCII name stays an error, as in Spark), and `dropTempView` passes the literal name, quoted, so it matches only the folded literal as Spark does (C-021). `clear_cache` also releases collected and stopped-session cache handles from the const-cast guard's count (INSERT-OVERWRITE-CONST-CAST-1 delta 2).
-- `catalog_surface.py` — **IDENT-DIALECT-1/1B (2026-11-03):** the identifier grammar runs first in `_resolve_table_identity` and `create_table`. **CATALOG-SURFACE-1 (2026-09-14):** the thirteen-name second
+- `catalog_surface.py` — **HELD-FRAME 1b (2026-12-02):** `session_table` notes a `table` re-plan source on a frame
+  not served from a table cache. **IDENT-DIALECT-1/1B (2026-11-03):** the identifier grammar runs first in `_resolve_table_identity` and `create_table`. **CATALOG-SURFACE-1 (2026-09-14):** the thirteen-name second
   half of the `Catalog` surface — `getTable` / `listColumns` / `listFunctions` / `getFunction`
   metadata (DESCRIBE + SHOW PARTITIONS + the `repark.spark.functions` export table), the
   `cacheTable` / `isCached` / `uncacheTable` trio over EAGER-OWN-1 cache handles keyed by resolved
@@ -689,7 +690,8 @@ types, scalar/aggregate/UDF functions, and table/storage helpers. The package's
   (`_fz`, then `_fwn`), and its import shares the temporal import line so
   `functions.py` stays at its 1960 baseline.
 - `merge.py` — `mergeInto` builder and SQL MERGE source registration. DML-A:
-  `whenNotMatchedBySource` DELETE/UPDATE execute.
+  `whenNotMatchedBySource` DELETE/UPDATE execute. **HELD-FRAME 1b (2026-12-02):** `merge()` checks a bare
+  source frame first (`writer_replan.refuse_replanned_frame`, `merge` matching; `named` with schema evolution).
   **ATTR-ID-1 S2 (2026-09-30):** the MERGE source view is registered stripped of
   `repark.attr`, like every other write source.
   **STRING-LITERAL-ESCAPE-1 re-verify fold (2026-09-30):** the built `MERGE`

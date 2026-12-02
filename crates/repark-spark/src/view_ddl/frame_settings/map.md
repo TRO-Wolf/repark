@@ -79,6 +79,22 @@ decision (recording the live ones then). With no memo in scope it reads the live
   (`session_tables::referenced_clone`), so a later recreate raises `TABLE_ID_MISMATCH` and a dropped column
   `COLUMNS_MISMATCH`, where the view's own re-bind skipped the identity check and named the view's error.
 - [held_iceberg/](held_iceberg/map.md) — its unit tests (the zero-inner-load proof).
+- `replan_match.rs` — ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (2026-12-02): `replan_difference(held, fresh, matching)`, the
+  compare behind the facade's held-frame refusal (`dataframe/writer_replan.py`). Planning only; no data is read and
+  no data snapshot of a live leaf is compared, so a same-session `INSERT`, `MERGE`, `UPDATE`, `DELETE` or partition
+  overwrite still matches. First the output: `Ordered` (`create`, `createOrReplace`, `replace`: names, types and
+  nullability in order), `Named` (`append`, `overwritePartitions`, `overwrite`: the same set by name, so a reordered
+  table appends what Spark appends) or `Merge` (`mergeInto` without schema evolution: every held column by name; a
+  column only the re-plan has is allowed, as `insertAll` never reads it, so `mergeInto` after `ADD COLUMN` keeps
+  main's answer, Spark's). Then the shape (node kinds, pre-order with subqueries, a view inlined through
+  `get_logical_plan`) and the leaves in order: the same object matches; a live Iceberg leaf matches by catalog,
+  identifier, table UUID and 1a's `column_changes` under the held binding's mode (the one rule, not a second); a
+  pinned leaf (time travel, a branch or tag, a WAP read) by table UUID and snapshot (`repark_core::time_travel::pin_of`);
+  a SQL temp view by `ReplanningTempView::same_definition` (home, text, creation schema: it re-plans its text at
+  each scan, so a view created again the same way, or over a recreated table, is still the same view); anything else
+  differs. It answers `None` or the reason (`columns`, `relation`, `recreated`, `snapshot`). `held_iceberg.rs`'s
+  `column_changes` is `pub(super)` for it. Its tests are `replan_match/tests.rs` (a live table across a data write
+  and a recreate, an added column for each matching, another relation, column order, pinned leaves, view bodies).
 
 ## Pointers
 

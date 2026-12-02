@@ -342,6 +342,7 @@ def _builtin_function_names() -> list[str]:
 def session_table(session: ReparkSession, table_name: str) -> DataFrame:
     """spark.table body with the catalog cache overlay. pins: catalog-surface-1/C-004, C-009"""
     from repark.spark.dataframe import DataFrame
+    from repark.spark.dataframe.writer_replan import _note_source
 
     inner = session._ensure_alive()
     token = session._alive_token
@@ -366,6 +367,8 @@ def session_table(session: ReparkSession, table_name: str) -> DataFrame:
     _drop_stale_identity_frames(inner, token, resolved, kind)
     frame = DataFrame(inner.sql_built(f"SELECT * FROM {scan_ref}"), inner, token)
     _frame_identities(token)[frame] = (resolved, kind)
+    if scan_ref == _sql_table_ref(resolved):
+        _note_source(frame, "table", table_name)
     if kind == "table":
         from repark.spark.dataframe.cache_handle import _note_table_level
 
