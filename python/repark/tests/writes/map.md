@@ -13,7 +13,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_signed_zero_update_in_list_1.py](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: Iceberg `UPDATE`/`DELETE` with `v IN (w)`, `v IN (w, 5.0D)`, `v IN (5.0D, w)`, `NOT (v NOT IN (w))`, both orders, `DOUBLE`/`FLOAT`, both write and ANSI modes, match Spark 4.1.2 on ±0 and NaN; `=`/`SELECT` controls; a `v IN (-0.0D)` partition cell keeps main's match over Spark's by-bits pruning.
-- [test_dml_common_expr_1.py](test_dml_common_expr_1.py) — DML-COMMON-EXPR-1: Spark cells.
+- [test_dml_common_expr_1.py](test_dml_common_expr_1.py) — DML-COMMON-EXPR-1.
 - [test_string_cast_silent_1_store.py](test_string_cast_silent_1_store.py) — STRING-CAST-SILENT-1: a text into `FLOAT`/`DOUBLE` refuses on every append door, both ANSI modes; 72 Spark cells.
 - [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
@@ -111,7 +111,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [_record_partition_value_goldens.py](_record_partition_value_goldens.py) — Record mode for the V-4 partition-value corpus — re-derive every Spark half from live Iceberg.
 - [_record_write_body_carriers_1_main.py](_record_write_body_carriers_1_main.py) — Record main's answers for CTAS statements whose body is a write, and the wrappers.
 - [_record_write_body_carriers_1_spark.py](_record_write_body_carriers_1_spark.py) — Record live Spark 4.1.2 answers for CTAS statements whose body is a write.
-- [cast_overflow_insert_1_spark_oracle.json](cast_overflow_insert_1_spark_oracle.json) — Spark oracle (98 cells) read by `test_cast_overflow_insert_1.py`.
+- [cast_overflow_insert_1_spark_oracle.json](cast_overflow_insert_1_spark_oracle.json) — Spark oracle (98 cells; `upd/div0-col` is Spark's since DML-COMMON-EXPR-1).
 - [ice_avro_name_1_spark_oracle.json](ice_avro_name_1_spark_oracle.json) — Spark oracle (20 cells) read by `test_ice_avro_name_1.py`; re-derived by `_record_ice_avro_name_1_oracle.py`.
 - [ice_merge_append_1_truth.json](ice_merge_append_1_truth.json) — Recorded truth read by `test_ice_merge_append_1.py`.
 - [ice_meta_delete_1_spark_oracle.json](ice_meta_delete_1_spark_oracle.json) — Spark oracle (72 cells) read by `test_ice_meta_delete_1.py`; re-derived by `_record_ice_meta_delete_1.py`.
