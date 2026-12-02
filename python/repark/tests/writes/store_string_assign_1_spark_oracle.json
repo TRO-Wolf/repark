@@ -13161,6 +13161,1038 @@
   }
  },
  "iceberg": "1.11.0",
- "recorded": "2026-11-30; the f1_ntz, f3_union, f4_nested and f5_setop cells 2026-12-01; the fa_nested_leaf, fb_cte_setop and fc_null_first cells 2026-12-01 (delta 2)",
+ "part2": {
+  "control_case|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "0.5D",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CASE WHEN true THEN '1.5' ELSE 2.5D END)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "control_cast|ansi_off": {
+   "ansi": "false",
+   "group": "control",
+   "seed": "0.5D",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CAST('1.5' AS DOUBLE))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "control_cast|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "0.5D",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CAST('1.5' AS DOUBLE))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "control_numeric|ansi_off": {
+   "ansi": "false",
+   "group": "control",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, 1.5D)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "control_numeric|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, 1.5D)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "control_nvl|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "0.5D",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, nvl('1.5', 1.0D))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "control_string_target|ansi_off": {
+   "ansi": "false",
+   "group": "control",
+   "seed": "'s'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "s"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES ('1.5', 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "STRING",
+   "zone": "America/New_York"
+  },
+  "control_string_target|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "'s'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "s"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES ('1.5', 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "STRING",
+   "zone": "America/New_York"
+  },
+  "control_try_cast|ansi_off": {
+   "ansi": "false",
+   "group": "control",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      null
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, try_cast('abc' AS DOUBLE)) AS v(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "control_try_cast|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "9",
+      null
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, try_cast('abc' AS DOUBLE)) AS v(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "control_union|ansi_on": {
+   "ansi": "true",
+   "group": "control",
+   "seed": "0.5D",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ],
+     [
+      "10",
+      "2.5"
+     ],
+     [
+      "9",
+      "1.5"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, '1.5') AS v(id, c) UNION ALL SELECT * FROM VALUES (10, 2.5D) AS w(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "kept_case_text_beside_number|ansi_on": {
+   "ansi": "true",
+   "group": "kept",
+   "seed": "1",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "1"
+     ],
+     [
+      "9",
+      "42"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CASE WHEN true THEN '42' ELSE 42 END)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "kept_ntz_cast_expr|ansi_on": {
+   "ansi": "true",
+   "group": "kept_ntz",
+   "seed": "1",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "1"
+     ],
+     [
+      "9",
+      "42"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CAST(concat('42', '') AS INT))"
+   ],
+   "timestamp_type": "TIMESTAMP_NTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "kept_ntz_coalesce|ansi_on": {
+   "ansi": "true",
+   "group": "kept_ntz",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "9",
+      "2024-06-15"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, coalesce(DATE'2024-06-15', NULL))"
+   ],
+   "timestamp_type": "TIMESTAMP_NTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "kept_nullif_swapped|ansi_off": {
+   "ansi": "false",
+   "group": "kept",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "condition": "INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE",
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (nullif(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "kept_nullif_swapped|ansi_on": {
+   "ansi": "true",
+   "group": "kept",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "condition": "INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE",
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (nullif(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "narrow_cast_expr_swapped|ansi_off": {
+   "ansi": "false",
+   "group": "narrowed",
+   "seed": "1",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "1"
+     ],
+     [
+      "9",
+      "42"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (CAST(concat('42', '') AS INT), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "narrow_cast_expr_swapped|ansi_on": {
+   "ansi": "true",
+   "group": "narrowed",
+   "seed": "1",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "1"
+     ],
+     [
+      "9",
+      "42"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (CAST(concat('42', '') AS INT), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "narrow_coalesce_typed_swapped|ansi_off": {
+   "ansi": "false",
+   "group": "narrowed",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "9",
+      "2024-06-15"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "narrow_coalesce_typed_swapped|ansi_on": {
+   "ansi": "true",
+   "group": "narrowed",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ],
+     [
+      "9",
+      "2024-06-15"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (coalesce(DATE'2024-06-15', NULL), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "narrow_concat_into_int|ansi_off": {
+   "ansi": "false",
+   "group": "narrowed",
+   "seed": "1",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, concat('42', ''))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "narrow_concat_into_int|ansi_on": {
+   "ansi": "true",
+   "group": "narrowed",
+   "seed": "1",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "1"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, concat('42', ''))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "INT",
+   "zone": "America/New_York"
+  },
+  "narrow_trim_into_date|ansi_off": {
+   "ansi": "false",
+   "group": "narrowed",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, trim('2024-06-15')) AS v(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "narrow_trim_into_date|ansi_on": {
+   "ansi": "true",
+   "group": "narrowed",
+   "seed": "DATE'2024-01-01'",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "2024-01-01"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, trim('2024-06-15')) AS v(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DATE",
+   "zone": "America/New_York"
+  },
+  "narrow_upper_into_string_swapped|ansi_off": {
+   "ansi": "false",
+   "group": "narrowed",
+   "seed": "'s'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "s"
+     ],
+     [
+      "9",
+      "ABC"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (upper('abc'), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "STRING",
+   "zone": "America/New_York"
+  },
+  "narrow_upper_into_string_swapped|ansi_on": {
+   "ansi": "true",
+   "group": "narrowed",
+   "seed": "'s'",
+   "spark": {
+    "rows": [
+     [
+      "1",
+      "s"
+     ],
+     [
+      "9",
+      "ABC"
+     ]
+    ],
+    "stored": true
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT id, c FROM VALUES (upper('abc'), 9) AS v(c, id)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "STRING",
+   "zone": "America/New_York"
+  },
+  "seatc_collist_reversed|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} (c, id) VALUES ('NaN', 9)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_collist_reversed|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} (c, id) VALUES ('NaN', 9)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_cte|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (9, '') AS v(id, c)) SELECT * FROM q"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "seatc_cte|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} WITH q AS (SELECT * FROM VALUES (9, '') AS v(id, c)) SELECT * FROM q"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "seatc_direct_double|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_direct_double|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_direct_float|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "seatc_direct_float|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "CAST(0.5 AS FLOAT)",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "FLOAT",
+   "zone": "America/New_York"
+  },
+  "seatc_join|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT v.id, v.c FROM VALUES (9, '1.5') AS v(id, c) JOIN {t} o ON o.id = 1"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_join|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT v.id, v.c FROM VALUES (9, '1.5') AS v(id, c) JOIN {t} o ON o.id = 1"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_null_text|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CAST(NULL AS STRING))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_null_text|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, CAST(NULL AS STRING))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_star_double|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, 'abc') AS v(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_star_double|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} SELECT * FROM VALUES (9, 'abc') AS v(id, c)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_text_function|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, concat('1.5', ''))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_text_function|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, concat('1.5', ''))"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_two_rows|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5'), (10, NULL)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_two_rows|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5'), (10, NULL)"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_union_of_values|ansi_off": {
+   "ansi": "false",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5') UNION ALL VALUES (10, '2.5')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  },
+  "seatc_union_of_values|ansi_on": {
+   "ansi": "true",
+   "group": "seat_c",
+   "seed": "0.5D",
+   "spark": {
+    "condition": "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST",
+    "rows": [
+     [
+      "1",
+      "0.5"
+     ]
+    ],
+    "stored": false
+   },
+   "statements": [
+    "INSERT INTO {t} VALUES (9, '1.5') UNION ALL VALUES (10, '2.5')"
+   ],
+   "timestamp_type": "TIMESTAMP_LTZ",
+   "type": "DOUBLE",
+   "zone": "America/New_York"
+  }
+ },
+ "recorded": "2026-11-30; the f1_ntz, f3_union, f4_nested and f5_setop cells 2026-12-01; the fa_nested_leaf, fb_cte_setop and fc_null_first cells 2026-12-01 (delta 2); the part2 cells 2026-12-02 (part 2: the G1 narrowing, seat C, the controls)",
  "spark": "4.1.2"
 }
