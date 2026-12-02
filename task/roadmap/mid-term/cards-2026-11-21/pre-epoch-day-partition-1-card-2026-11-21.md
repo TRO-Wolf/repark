@@ -5,7 +5,7 @@
 **Date:** 2026-11-21. **Filed by:** the records clerk (`claude-haiku-5-5`).
 **Source:** an outside gap-map audit of 2026-11-21 (finding id `NEW-fork-2`), replayed on main `dac2af61` by an Opus 5.5 agent on 2026-11-21. The replay measured the read impact that the audit did not.
 
-**Status:** filed 2026-11-21; not dispatched.
+**Status:** fixed on the fork lane, 2026-12-01, not merged: RePark branch `fix/ice-decimal-write-precision-1`, fork branch `fix/pre-epoch-day-decimal-precision` at `4388b8b9` (one pin bump with ICE-DECIMAL-WRITE-PRECISION-1). Evidence: [task/wo/pre-epoch-day-partition-1/](../../../wo/pre-epoch-day-partition-1/).
 
 **Severity: S1 (proposed).** Wrong partition metadata, plus a measured silent miss in RePark's own reader.
 
@@ -30,5 +30,19 @@ The pre-epoch day transform on write, and RePark's read of a pre-epoch day parti
 **Label path:** owner to decide (depends on the workload's reach).
 
 **Rated 2026-12-01 by the owner (item A7):** S1, label-blocking. "It is fixed in the fork lane with ICE-DECIMAL-WRITE-PRECISION-1, one pin bump for both. The day partition floors before 1970, and the reader still finds rows in files already written with the old value. The verifier's grid covers day, hour, month and year, both sides of midnight, with and without fractional seconds. If the unit stalls, it becomes a named input condition in the label and stops blocking."
+
+## Fix (2026-12-01, fork lane, builder `claude-opus-5-5`)
+
+**Design.**
+- **The day transform floors.** The fork's `day` over `timestamp`, `timestamptz`, `timestamp_ns` and `timestamptz_ns` is `floorDiv(value, unit per day)`, as Iceberg Java's `DateTimeUtil.convertMicros` computes (read from `javap` of the 1.11.0 runtime jar). The old code truncated the seconds toward zero.
+- **The projection still finds old-value files.** Java's `ProjectionUtil.fixInclusiveTimeProjection` widens a pre-epoch literal `v`: `<` and `<=` use `v + 1`, `=` becomes `IN (v, v + 1)`, `IN` adds `v + 1`. The fork applied it to `day` over `timestamp` (NTZ) only; it now applies it to every timestamp type. Java's `fixStrictTimeProjection` (`>` and `>=` use `v + 1` when `v <= 0`; `!=` becomes `NOT IN (v, v + 1)`; `NOT IN` adds `v + 1`) is new for `day` over a timestamp type, so a file with the old value never counts as fully matching. RePark's metadata-only `DELETE` (`can_delete_using_metadata`) and the fork's residual filter read the strict projection.
+
+**Grid B on the head** (1,296 cells, Spark 4.1.2 with Iceberg 1.11.0): 96 cells moved onto Spark, 0 moved off, 0 changed between two unlike classes. Classes: EQUAL 1,084 (main 988), SILENT 32 (main 128), REFUSED-WHERE-SPARK-ANSWERS 104, BOTH-REFUSED 76. Every `days`/`day` cell over `TIMESTAMP` is EQUAL. The old-value fixture reads (`rf`) on the timestamp families: 72 observations moved onto Spark, none moved off. The 32 SILENT and 104 refused cells are the out-of-scope lines below, unchanged from main.
+
+**Pins:** `python/repark/tests/writes/test_pre_epoch_day_partition_1.py` (69 Spark cells, red on main in four of its five tests). **Mutants** ([mutants.json](../../../wo/pre-epoch-day-partition-1/evidence/mutants.json)): the truncating transform turns three pin tests red and the NTZ-only widening one. With the strict fix off, no RePark pin turns red: RePark re-filters rows above the Iceberg scan, and its metadata-only `DELETE` takes no timestamp literal, so no door reads the strict day projection today. Two fork unit tests turn red.
+
+**Out of scope (card lines, not code):**
+- Main refuses `TIMESTAMP_NTZ` typed literals within 2^31 µs (about 35.8 minutes) of the epoch, and NTZ values in years 0001 and 1582 (`INVALID_TYPED_LITERAL` / `CAST_INVALID_INPUT`); with ANSI off the `CAST` stores `NULL`. These are grid B's remaining SILENT and REFUSED cells.
+- Java also widens `hour`, and widens the strict projection for every unit. The fork's `hour`, `month` and `year` transforms always floored, so no file RePark wrote holds an old value for them.
 
 Up: [map.md](map.md).
