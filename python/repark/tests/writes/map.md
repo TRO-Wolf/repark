@@ -9,6 +9,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 Spark-recorded `INSERT INTO` cells (delta 2: nested leaves, CTE-held set operations, `NULL`-first unions).
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_signed_zero_update_in_list_1.py](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: Iceberg `UPDATE` and `DELETE` with `v IN (w)`, `v IN (w, 5.0D)`, `v IN (5.0D, w)` and `NOT (v NOT IN (w))`, both orders, over `DOUBLE` and `FLOAT`, both write modes and ANSI modes, match the ±0 and NaN pairs as Spark 4.1.2; `=` and `SELECT` controls; one `v IN (-0.0D)` partition cell keeps main's match, not Spark's by-bits pruning.
@@ -178,8 +179,7 @@ no Spark behaviour changed.
 
 ## ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26)
 
-- `test_ice_resource_bound_1.py` — the facade cells, on format v2 and v3. An ordered `writeTo(...).option(...).append()` refuses at a 32 MiB pool and commits at 128 MiB. A MoR MERGE at 100 % (the key lowered to 0.002 at a 2048 MiB pool) refuses, and the default commits. The changelog `LIMIT 10` collect and `count(id)` to_arrow refuse at 32 MiB, with the export hint appended, and answer at 2048 MiB. Invalid values (`-0.1`, `abc`, `inf`) refuse at build naming the key. A runtime `conf.set` of each key refuses naming the builder door. The 4x and 16x cells (ordered append at 4M and 16M rows, the MoR MERGE and the changelog read) run only with `REPARK_RESOURCE_BOUND_SCALE=1`; the workflow `resource-bound-scale.yml` runs them on manual dispatch.
-- The cost gate's probe is `task/wo/ice-resource-bound-1/probe_cost.py`; its table and the protocol, base against head, are in `docs/perf/resource-bound-2026-10-26.md`.
+- `test_ice_resource_bound_1.py` — v2/v3 facade cells: an ordered `writeTo(...).option(...).append()` refuses at a 32 MiB pool, commits at 128 MiB; a MoR MERGE at 100 % (key 0.002, 2 GiB pool) refuses, the default commits; the changelog `LIMIT 10` collect and `count(id)` to_arrow refuse at 32 MiB (export hint appended), answer at 2 GiB. Invalid values refuse at build, naming the key; a runtime `conf.set` refuses (builder door). 4x/16x cells (4M/16M rows) run only with `REPARK_RESOURCE_BOUND_SCALE=1` (manual `resource-bound-scale.yml`). Cost probe: `task/wo/ice-resource-bound-1/probe_cost.py` (`docs/perf/resource-bound-2026-10-26.md`), base against head.
 
 ## Pointers
 

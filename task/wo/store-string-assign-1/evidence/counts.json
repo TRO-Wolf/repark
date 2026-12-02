@@ -1,0 +1,1631 @@
+{
+ "unit": "STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1",
+ "spark": "4.1.2 with Iceberg 1.11.0, local hadoop catalog, a fresh table per cell, every RePark table read back on Spark",
+ "main": "cb4a87839",
+ "head": "6b1108cb8",
+ "seat": "crates/repark-spark/src/spark_ast.rs::execute_passthrough_inner -> crates/repark-spark/src/insert_values_source.rs::plan_values_insert",
+ "guards": {
+  "G1": "a VALUES cell that is not a constant, a multi-row VALUES column holding constants of two kinds (NULL aside), or a source that does not plan alone; a CAST of a timestamp constant to a non-timestamp type is not a constant (delta 1)",
+  "G2": "a DEFAULT cell in a VALUES",
+  "G3": "the target or a conform expression does not resolve, or a text source column lands in a DOUBLE/FLOAT column; a nested target column fed by a non-nested source (delta 1, F4); a nested target column whose leaf types are not the source's leaf types (delta 2, F-A)",
+  "G4": "a UNION whose arms differ in a column's type, looking through NULL-typed arms (nested unions, column projections, aliases, filters, sorts, limits, DISTINCT) to every leaf arm; an arm it cannot see through counts as differing (delta 2, F-C; delta 1 set NULL-typed arms aside; build 2 was text beside non-text)",
+  "G1-ntz": "in a session built TIMESTAMP_NTZ (the seat reads the type from the planning state), a VALUES holding a timestamp constant (delta 1, F1/F2)",
+  "G5": "a source holding a VALUES and any INTERSECT, EXCEPT or MINUS, with or without ALL (delta 2, F-B; delta 1 needed the VALUES on a side of the set operation)"
+ },
+ "product_lines": {
+  "added": 257,
+  "fence": 260,
+  "files": {
+   "insert_values_source.rs": 252,
+   "spark_ast.rs": 4,
+   "lib.rs": 1,
+   "extension.rs": 0
+  }
+ },
+ "grid": {
+  "cells": 9086,
+  "sessions": [
+   "America/New_York ANSI on",
+   "America/New_York ANSI off",
+   "UTC ANSI on (DATE, TIMESTAMP, TIMESTAMP_NTZ)",
+   "UTC ANSI off (DATE, TIMESTAMP, TIMESTAMP_NTZ)"
+  ],
+  "main": {
+   "EQ": 6865,
+   "STORES_WHERE_SPARK_REFUSES": 600,
+   "WRONG_VALUE": 169,
+   "REFUSES_WHERE_SPARK_STORES": 1422,
+   "BOTH_REFUSE_ROWS_DIFFER": 30
+  },
+  "head": {
+   "EQ": 8487,
+   "STORES_WHERE_SPARK_REFUSES": 188,
+   "WRONG_VALUE": 19,
+   "REFUSES_WHERE_SPARK_STORES": 362,
+   "BOTH_REFUSE_ROWS_DIFFER": 30
+  },
+  "by_family": {
+   "direct_values": {
+    "on": 48,
+    "off": 0,
+    "unlike_both": 18
+   },
+   "select_values_inorder": {
+    "on": 464,
+    "off": 0,
+    "unlike_both": 182
+   },
+   "select_values_swapped": {
+    "on": 532,
+    "off": 0,
+    "unlike_both": 6
+   },
+   "nested_values": {
+    "on": 578,
+    "off": 0,
+    "unlike_both": 57,
+    "class_changed": 2
+   },
+   "no_values_source": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 24
+   },
+   "dataframe_door": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 18
+   },
+   "overwrite": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 12
+   },
+   "merge_byname_ctas_dml": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 282
+   }
+  },
+  "total": {
+   "on": 1622,
+   "off": 0,
+   "unlike_both": 599
+  },
+  "against_the_first_step_1": "1,790 on before; the 168 now missing are DOUBLE/FLOAT text cells the gate-first line put on Spark (126 with a VALUES source, 42 without); they keep main's store (double_float_text.json)"
+ },
+ "new_rows": {
+  "cells": 6576,
+  "main_eq": 4139,
+  "head_eq": 4359,
+  "by_family": {
+   "expr_cell": {
+    "on": 58,
+    "off": 0,
+    "unlike_both": 1556
+   },
+   "multi_row": {
+    "on": 138,
+    "off": 0,
+    "unlike_both": 439
+   },
+   "nested": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 140
+   },
+   "nested_single": {
+    "on": 0,
+    "off": 0,
+    "unlike_both": 16
+   },
+   "zoned": {
+    "on": 16,
+    "off": 0,
+    "unlike_both": 44
+   },
+   "zoned_single": {
+    "on": 8,
+    "off": 0,
+    "unlike_both": 22
+   }
+  },
+  "total": {
+   "on": 220,
+   "off": 0,
+   "unlike_both": 2217
+  }
+ },
+ "guards_measured": {
+  "grid": {
+   "G1": [
+    0,
+    0
+   ],
+   "G3": [
+    272,
+    126
+   ],
+   "G4": [
+    124,
+    39
+   ]
+  },
+  "new_rows": {
+   "G1": [
+    3632,
+    1593
+   ],
+   "G3": [
+    20,
+    16
+   ],
+   "G4": [
+    0,
+    0
+   ]
+  },
+  "facade_tests": {
+   "G1": [
+    810,
+    4
+   ],
+   "G3": [
+    16,
+    0
+   ],
+   "G4": [
+    9,
+    0
+   ]
+  },
+  "note": "[cells sent to main's plan, of which unlike Spark]; facade: [tests that logged the guard, of which failing]; every unlike cell is unlike on main too"
+ },
+ "facade": {
+  "cases": 49137,
+  "skipped": 998,
+  "allow_listed_failures": 4,
+  "new_failures_before_the_pin_edits": 6,
+  "pin_edits": 6
+ },
+ "insert_corpora": {
+  "cells": 2116,
+  "moved": 0,
+  "lost_refusals": 0,
+  "new_refusals": 0,
+  "false_refusals": 0,
+  "false_acceptances": 0
+ },
+ "scoreboard": {
+  "comparable": 16645,
+  "equal_main": 9238,
+  "equal_head": 9238,
+  "on": 0,
+  "off": 0,
+  "changed": 0
+ },
+ "cost": {
+  "hold": "one measure.sh exclusive hold, 2026-11-30T22:55:13Z to 2026-12-01T00:01:21Z, three alternating runs per side",
+  "values_100k": {
+   "main": [
+    329.374,
+    329.136,
+    329.714
+   ],
+   "head": [
+    327.785,
+    327.509,
+    329.505
+   ],
+   "ratio": 0.995
+  },
+  "select_table_1m": {
+   "main": [
+    0.036,
+    0.046,
+    0.04
+   ],
+   "head": [
+    0.04,
+    0.043,
+    0.035
+   ],
+   "ratio": 1.0
+  },
+  "values_100k_g1": {
+   "main": [
+    332.058,
+    331.718,
+    332.294
+   ],
+   "head": [
+    332.378,
+    331.56,
+    331.231
+   ],
+   "ratio": 0.999
+  },
+  "bar": 1.15
+ },
+ "delta1": {
+  "owner_2026_12_01": "2. #1458: one more delta, fresh builder, fence 260. Merge main first and replay every grid on the merged package. F1/F2: in an NTZ-built session a VALUES holding a timestamp constant keeps main's plan. F3: G4 may widen to any UNION whose arms differ in a column's type; report the cells given back. F4: a nested target with a non-nested source declines. F5: a set operation other than UNION holding a VALUES declines. F6 is a named exception with an S3 card line and no code. F7-F9 go in. The verifier's attack corpus becomes a third grid, and both builder grids add NTZ-session jobs. Fresh verifier: replay all three corpora and attack each new key from both sides. Merge on PASS, green CI and 0 off outside F6. This is the last round: a silent wrong store at the re-check parks it.",
+  "merge": {
+   "commit": "533a9c93d",
+   "main": "2e9623e30",
+   "grid": {
+    "onto": 1622,
+    "off": 0
+   },
+   "grid2": {
+    "onto": 220,
+    "off": 0
+   },
+   "differ_from_build2_head": {
+    "cells": 18,
+    "class": "grid DATE cells, main's wrong value -> Spark's, cause STORE-TIMESTAMP-UTC-1 (#1457); main gained the same 18 (6,865 -> 6,883 Spark-equal)"
+   }
+  },
+  "grids_head_vs_main": {
+   "grid": {
+    "cells": "9086",
+    "base_EQ": "6883",
+    "head_EQ": "8443",
+    "onto": "1560",
+    "OFF": "0",
+    "unlike_both": "643",
+    "head_ne_base": "0",
+    "SILENT": "0"
+   },
+   "grid.ntz": {
+    "cells": "14396",
+    "base_EQ": "10730",
+    "head_EQ": "12885",
+    "onto": "2155",
+    "OFF": "0",
+    "unlike_both": "1511",
+    "head_ne_base": "51",
+    "SILENT": "49"
+   },
+   "grid2": {
+    "cells": "6576",
+    "base_EQ": "4139",
+    "head_EQ": "4341",
+    "onto": "202",
+    "OFF": "0",
+    "unlike_both": "2235",
+    "head_ne_base": "0",
+    "SILENT": "0"
+   },
+   "grid2.ntz": {
+    "cells": "10032",
+    "base_EQ": "6015",
+    "head_EQ": "6282",
+    "onto": "267",
+    "OFF": "0",
+    "unlike_both": "3750",
+    "head_ne_base": "9",
+    "SILENT": "9"
+   },
+   "grid3": {
+    "cells": "4174",
+    "base_EQ": "3019",
+    "head_EQ": "3735",
+    "onto": "720",
+    "OFF": "4",
+    "unlike_both": "435",
+    "head_ne_base": "0",
+    "SILENT": "4"
+   },
+   "grid3.ntz": {
+    "cells": "1658",
+    "base_EQ": "1060",
+    "head_EQ": "1287",
+    "onto": "229",
+    "OFF": "2",
+    "unlike_both": "369",
+    "head_ne_base": "12",
+    "SILENT": "14"
+   }
+  },
+  "grids_merged_vs_main": {
+   "grid": {
+    "cells": "9086",
+    "base_EQ": "6883",
+    "head_EQ": "8505",
+    "onto": "1622",
+    "OFF": "0",
+    "unlike_both": "581",
+    "head_ne_base": "2",
+    "SILENT": "0"
+   },
+   "grid.ntz": {
+    "cells": "14396",
+    "base_EQ": "10730",
+    "head_EQ": "12871",
+    "onto": "2273",
+    "OFF": "132",
+    "unlike_both": "1393",
+    "head_ne_base": "58",
+    "SILENT": "52"
+   },
+   "grid2": {
+    "cells": "6576",
+    "base_EQ": "4139",
+    "head_EQ": "4359",
+    "onto": "220",
+    "OFF": "0",
+    "unlike_both": "2217",
+    "head_ne_base": "0",
+    "SILENT": "0"
+   },
+   "grid2.ntz": {
+    "cells": "10032",
+    "base_EQ": "6015",
+    "head_EQ": "6264",
+    "onto": "306",
+    "OFF": "57",
+    "unlike_both": "3711",
+    "head_ne_base": "10",
+    "SILENT": "10"
+   },
+   "grid3": {
+    "cells": "4174",
+    "base_EQ": "3019",
+    "head_EQ": "3871",
+    "onto": "891",
+    "OFF": "39",
+    "unlike_both": "264",
+    "head_ne_base": "14",
+    "SILENT": "10"
+   },
+   "grid3.ntz": {
+    "cells": "1658",
+    "base_EQ": "1060",
+    "head_EQ": "1252",
+    "onto": "346",
+    "OFF": "154",
+    "unlike_both": "252",
+    "head_ne_base": "38",
+    "SILENT": "52"
+   }
+  },
+  "build2_counts": {
+   "grid_onto": 1622,
+   "grid2_onto": 220
+  },
+  "given_back": {
+   "G1": {
+    "by_grid_family": {
+     "grid3.ntz/key_F1_out": 8,
+     "grid3/key_F1_out": 4
+    },
+    "cells": 12,
+    "head_equals_main": 12,
+    "unlike_spark": 12
+   },
+   "G1-ntz": {
+    "by_grid_family": {
+     "grid.ntz/nested_values": 21,
+     "grid.ntz/select_values_inorder": 6,
+     "grid.ntz/select_values_swapped": 21,
+     "grid2.ntz/multi_row": 9,
+     "grid2.ntz/zoned": 6,
+     "grid3.ntz/atk_multi": 11,
+     "grid3.ntz/atk_swap": 8,
+     "grid3.ntz/key_F1_in": 61
+    },
+    "cells": 143,
+    "head_equals_main": 143,
+    "unlike_spark": 143
+   },
+   "G3": {
+    "by_grid_family": {
+     "grid3.ntz/key_F4_scalar": 12,
+     "grid3/atk_swap": 6,
+     "grid3/key_F4_scalar": 6
+    },
+    "cells": 24,
+    "head_equals_main": 24,
+    "unlike_spark": 24
+   },
+   "G4": {
+    "by_grid_family": {
+     "grid.ntz/nested_values": 70,
+     "grid/nested_values": 62,
+     "grid2.ntz/expr_cell": 24,
+     "grid2/expr_cell": 18,
+     "grid3.ntz/atk_special": 4,
+     "grid3.ntz/key_F3": 8,
+     "grid3/atk_special": 8,
+     "grid3/atk_union": 138,
+     "grid3/key_F3": 4
+    },
+    "cells": 336,
+    "head_equals_main": 336,
+    "unlike_spark": 336
+   },
+   "G5": {
+    "by_grid_family": {
+     "grid3.ntz/atk_special": 1,
+     "grid3.ntz/key_F5_other": 4,
+     "grid3/atk_special": 1,
+     "grid3/key_F5_other": 4
+    },
+    "cells": 10,
+    "head_equals_main": 10,
+    "unlike_spark": 10
+   }
+  },
+  "given_back_names": {
+   "G1": [
+    "grid3|keys-nyoff|DATE|KF1.out.cast_str|direct",
+    "grid3|keys-nyoff|DATE|KF1.out.cast_str|pair_null",
+    "grid3|keys-nyoffntz|DATE|KF1.out.cast_str|direct",
+    "grid3|keys-nyoffntz|DATE|KF1.out.cast_str|pair_null",
+    "grid3|keys-nyon|DATE|KF1.out.cast_str|direct",
+    "grid3|keys-nyon|DATE|KF1.out.cast_str|pair_null",
+    "grid3|keys-nyonntz|DATE|KF1.out.cast_str|direct",
+    "grid3|keys-nyonntz|DATE|KF1.out.cast_str|pair_null",
+    "grid3|keys-nyonrtntz|DATE|KF1.out.cast_str|direct",
+    "grid3|keys-nyonrtntz|DATE|KF1.out.cast_str|pair_null",
+    "grid3|keys-tkyonntz|DATE|KF1.out.cast_str|direct",
+    "grid3|keys-tkyonntz|DATE|KF1.out.cast_str|pair_null"
+   ],
+   "G1-ntz": [
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|collist_join",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|collist_rev_join",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|collist_rev_swap",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|cte",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|exists",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|group",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|in_sub",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|join_swap",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|limit_swap",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|one_col",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|order_swap",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|scalar_sub",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|swap",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|three",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|three_swap",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|collist_join",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|collist_rev_join",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|collist_rev_swap",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|cte",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|exists",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|group",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|in_sub",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|join_swap",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|limit_swap",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|one_col",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|order_swap",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|scalar_sub",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|swap",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|three",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|three_swap",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|collist_join",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|collist_rev_join",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|collist_rev_swap",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|cte",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|exists",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|group",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|in_sub",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|join_swap",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|limit_swap",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|one_col",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|order_swap",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|scalar_sub",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|swap",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|three",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|three_swap",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|lit|union_arm",
+    "grid2|nyoffntz-h3|TIMESTAMP_NTZ|m_lit_lit|mswap",
+    "grid2|nyoffntz-h3|TIMESTAMP_NTZ|m_null_lit|mswap",
+    "grid2|nyoffntz-h3|TIMESTAMP|m_null_lit|mswap",
+    "grid2|nyoffntz-n|TIMESTAMP_NTZ|z_agree_ntz|mswap",
+    "grid2|nyoffntz-n|TIMESTAMP|z_agree_ntz|mswap",
+    "grid2|nyonntz-h3|TIMESTAMP_NTZ|m_lit_lit|mswap",
+    "grid2|nyonntz-h3|TIMESTAMP_NTZ|m_null_lit|mswap",
+    "grid2|nyonntz-h3|TIMESTAMP|m_null_lit|mswap",
+    "grid2|nyonntz-n|TIMESTAMP_NTZ|z_agree_ntz|mswap",
+    "grid2|nyonntz-n|TIMESTAMP|z_agree_ntz|mswap",
+    "grid2|tkyonntz-h3|TIMESTAMP_NTZ|m_lit_lit|mswap",
+    "grid2|tkyonntz-h3|TIMESTAMP_NTZ|m_null_lit|mswap",
+    "grid2|tkyonntz-h3|TIMESTAMP|m_null_lit|mswap",
+    "grid2|tkyonntz-n|TIMESTAMP_NTZ|z_agree_ntz|mswap",
+    "grid2|tkyonntz-n|TIMESTAMP|z_agree_ntz|mswap",
+    "grid3|keys-nyoffntz|DATE|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyoffntz|DATE|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyoffntz|DATE|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyoffntz|DATE|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyoffntz|DATE|KF1.in.typed|pair_null_swap",
+    "grid3|keys-nyoffntz|INT|KF1.in.other_col|direct",
+    "grid3|keys-nyoffntz|STRING|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyoffntz|STRING|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyoffntz|TIMESTAMP_NTZ|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP_NTZ|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP_NTZ|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP_NTZ|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP_NTZ|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyoffntz|TIMESTAMP_NTZ|KF1.in.typed|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyoffntz|TIMESTAMP|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyoffntz|TIMESTAMP|KF1.in.typed|pair_null_swap",
+    "grid3|keys-nyonntz|DATE|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyonntz|DATE|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyonntz|DATE|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyonntz|DATE|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyonntz|DATE|KF1.in.typed|pair_null_swap",
+    "grid3|keys-nyonntz|INT|KF1.in.other_col|direct",
+    "grid3|keys-nyonntz|STRING|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyonntz|STRING|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyonntz|TIMESTAMP_NTZ|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP_NTZ|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP_NTZ|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP_NTZ|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP_NTZ|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyonntz|TIMESTAMP_NTZ|KF1.in.typed|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyonntz|TIMESTAMP|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyonntz|TIMESTAMP|KF1.in.typed|pair_null_swap",
+    "grid3|keys-tkyonntz|DATE|KF1.in.cast|pair_null_swap",
+    "grid3|keys-tkyonntz|DATE|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-tkyonntz|DATE|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-tkyonntz|DATE|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-tkyonntz|DATE|KF1.in.typed_ntz|swap",
+    "grid3|keys-tkyonntz|DATE|KF1.in.typed|pair_null_swap",
+    "grid3|keys-tkyonntz|INT|KF1.in.other_col|direct",
+    "grid3|keys-tkyonntz|STRING|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-tkyonntz|STRING|KF1.in.typed_ntz|swap",
+    "grid3|keys-tkyonntz|TIMESTAMP_NTZ|KF1.in.cast|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP_NTZ|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP_NTZ|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP_NTZ|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP_NTZ|KF1.in.typed_ntz|swap",
+    "grid3|keys-tkyonntz|TIMESTAMP_NTZ|KF1.in.typed|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP|KF1.in.cast|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-tkyonntz|TIMESTAMP|KF1.in.typed_ntz|swap",
+    "grid3|keys-tkyonntz|TIMESTAMP|KF1.in.typed|pair_null_swap",
+    "grid3|nyonntz-temporal|DATE|ts1|mswap",
+    "grid3|nyonntz-temporal|DATE|v5|swap",
+    "grid3|nyonntz-temporal|STRING|v14|swap",
+    "grid3|nyonntz-temporal|TIMESTAMP_NTZ|ts1|mswap",
+    "grid3|nyonntz-temporal|TIMESTAMP_NTZ|ts4|mswap",
+    "grid3|nyonntz-temporal|TIMESTAMP_NTZ|v5|swap",
+    "grid3|nyonntz-temporal|TIMESTAMP|ts1|mswap",
+    "grid3|nyonntz-temporal|TIMESTAMP|ts4|mswap",
+    "grid3|nyonntz-temporal|TIMESTAMP|v5|swap",
+    "grid3|tkyoffntz-temporal|DATE|ts1|mswap",
+    "grid3|tkyoffntz-temporal|DATE|ts4|mswap",
+    "grid3|tkyoffntz-temporal|DATE|v5|swap",
+    "grid3|tkyoffntz-temporal|STRING|v14|swap",
+    "grid3|tkyoffntz-temporal|TIMESTAMP_NTZ|ts1|mswap",
+    "grid3|tkyoffntz-temporal|TIMESTAMP_NTZ|ts4|mswap",
+    "grid3|tkyoffntz-temporal|TIMESTAMP_NTZ|v5|swap",
+    "grid3|tkyoffntz-temporal|TIMESTAMP|ts1|mswap",
+    "grid3|tkyoffntz-temporal|TIMESTAMP|ts4|mswap",
+    "grid3|tkyoffntz-temporal|TIMESTAMP|v5|swap"
+   ],
+   "G3": [
+    "grid3|keys-nyoff|ARRAY<INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyoff|MAP<STRING,INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyoff|STRUCT<a:INT,b:STRING>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyoffntz|ARRAY<INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyoffntz|MAP<STRING,INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyoffntz|STRUCT<a:INT,b:STRING>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyon|ARRAY<INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyon|MAP<STRING,INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyon|STRUCT<a:INT,b:STRING>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyonntz|ARRAY<INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyonntz|MAP<STRING,INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyonntz|STRUCT<a:INT,b:STRING>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyonrtntz|ARRAY<INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyonrtntz|MAP<STRING,INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-nyonrtntz|STRUCT<a:INT,b:STRING>|KF4.scalar_swap_null|-",
+    "grid3|keys-tkyonntz|ARRAY<INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-tkyonntz|MAP<STRING,INT>|KF4.scalar_swap_null|-",
+    "grid3|keys-tkyonntz|STRUCT<a:INT,b:STRING>|KF4.scalar_swap_null|-",
+    "grid3|nyoff-scalar|ARRAY<INT>|v0|swap",
+    "grid3|nyoff-scalar|MAP<STRING,INT>|v0|swap",
+    "grid3|nyoff-scalar|STRUCT<a:INT,b:STRING>|v0|swap",
+    "grid3|nyon-scalar|ARRAY<INT>|v0|swap",
+    "grid3|nyon-scalar|MAP<STRING,INT>|v0|swap",
+    "grid3|nyon-scalar|STRUCT<a:INT,b:STRING>|v0|swap"
+   ],
+   "G4": [
+    "grid|nyoff-g1|DECIMAL(10,2)|lit|union_arm",
+    "grid|nyoff-g1|DECIMAL(10,2)|null|union_arm",
+    "grid|nyoff-g1|DECIMAL(10,2)|oth|union_arm",
+    "grid|nyoff-g2|DECIMAL(20,4)|lit|union_arm",
+    "grid|nyoff-g2|DOUBLE|lit|union_arm",
+    "grid|nyoff-g2|DOUBLE|oth|union_arm",
+    "grid|nyoff-g2|FLOAT|lit|union_arm",
+    "grid|nyoff-g2|STRING|lit|union_arm",
+    "grid|nyoff-g2|STRING|null|union_arm",
+    "grid|nyoff-g2|STRING|s_bad|union_arm",
+    "grid|nyoff-g2|STRING|s_ok|union_arm",
+    "grid|nyoff-g3|BOOLEAN|lit|union_arm",
+    "grid|nyoff-g3|BOOLEAN|null|union_arm",
+    "grid|nyoff-g3|DATE|lit|union_arm",
+    "grid|nyoff-g3|DATE|null|union_arm",
+    "grid|nyoff-g3|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|nyoff-g3|TIMESTAMP_NTZ|null|union_arm",
+    "grid|nyoff-g3|TIMESTAMP_NTZ|oth|union_arm",
+    "grid|nyoff-g3|TIMESTAMP_NTZ|oth|union_tab",
+    "grid|nyoff-g3|TIMESTAMP|lit|union_arm",
+    "grid|nyoff-g3|TIMESTAMP|null|union_arm",
+    "grid|nyoff-g3|TIMESTAMP|oth|union_arm",
+    "grid|nyoffntz-g1|DECIMAL(10,2)|lit|union_arm",
+    "grid|nyoffntz-g1|DECIMAL(10,2)|null|union_arm",
+    "grid|nyoffntz-g1|DECIMAL(10,2)|oth|union_arm",
+    "grid|nyoffntz-g2|DECIMAL(20,4)|lit|union_arm",
+    "grid|nyoffntz-g2|DOUBLE|lit|union_arm",
+    "grid|nyoffntz-g2|DOUBLE|oth|union_arm",
+    "grid|nyoffntz-g2|FLOAT|lit|union_arm",
+    "grid|nyoffntz-g2|STRING|lit|union_arm",
+    "grid|nyoffntz-g2|STRING|null|union_arm",
+    "grid|nyoffntz-g2|STRING|s_bad|union_arm",
+    "grid|nyoffntz-g2|STRING|s_ok|union_arm",
+    "grid|nyoffntz-g3|BOOLEAN|lit|union_arm",
+    "grid|nyoffntz-g3|BOOLEAN|null|union_arm",
+    "grid|nyoffntz-g3|DATE|lit|union_arm",
+    "grid|nyoffntz-g3|DATE|null|union_arm",
+    "grid|nyoffntz-g3|TIMESTAMP_NTZ|null|union_arm",
+    "grid|nyoffntz-g3|TIMESTAMP|null|union_arm",
+    "grid|nyon-g1|DECIMAL(10,2)|lit|union_arm",
+    "grid|nyon-g1|DECIMAL(10,2)|null|union_arm",
+    "grid|nyon-g1|DECIMAL(10,2)|oth|union_arm",
+    "grid|nyon-g2|DECIMAL(20,4)|lit|union_arm",
+    "grid|nyon-g2|DOUBLE|lit|union_arm",
+    "grid|nyon-g2|DOUBLE|oth|union_arm",
+    "grid|nyon-g2|FLOAT|lit|union_arm",
+    "grid|nyon-g2|STRING|lit|union_arm",
+    "grid|nyon-g2|STRING|null|union_arm",
+    "grid|nyon-g2|STRING|s_bad|union_arm",
+    "grid|nyon-g2|STRING|s_ok|union_arm",
+    "grid|nyon-g3|BOOLEAN|lit|union_arm",
+    "grid|nyon-g3|BOOLEAN|null|union_arm",
+    "grid|nyon-g3|DATE|lit|union_arm",
+    "grid|nyon-g3|DATE|null|union_arm",
+    "grid|nyon-g3|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|nyon-g3|TIMESTAMP_NTZ|null|union_arm",
+    "grid|nyon-g3|TIMESTAMP_NTZ|oth|union_arm",
+    "grid|nyon-g3|TIMESTAMP_NTZ|oth|union_tab",
+    "grid|nyon-g3|TIMESTAMP|lit|union_arm",
+    "grid|nyon-g3|TIMESTAMP|null|union_arm",
+    "grid|nyon-g3|TIMESTAMP|oth|union_arm",
+    "grid|nyonntz-g1|DECIMAL(10,2)|lit|union_arm",
+    "grid|nyonntz-g1|DECIMAL(10,2)|null|union_arm",
+    "grid|nyonntz-g1|DECIMAL(10,2)|oth|union_arm",
+    "grid|nyonntz-g2|DECIMAL(20,4)|lit|union_arm",
+    "grid|nyonntz-g2|DOUBLE|lit|union_arm",
+    "grid|nyonntz-g2|DOUBLE|oth|union_arm",
+    "grid|nyonntz-g2|FLOAT|lit|union_arm",
+    "grid|nyonntz-g2|STRING|lit|union_arm",
+    "grid|nyonntz-g2|STRING|null|union_arm",
+    "grid|nyonntz-g2|STRING|s_bad|union_arm",
+    "grid|nyonntz-g2|STRING|s_ok|union_arm",
+    "grid|nyonntz-g3|BOOLEAN|lit|union_arm",
+    "grid|nyonntz-g3|BOOLEAN|null|union_arm",
+    "grid|nyonntz-g3|DATE|lit|union_arm",
+    "grid|nyonntz-g3|DATE|null|union_arm",
+    "grid|nyonntz-g3|TIMESTAMP_NTZ|null|union_arm",
+    "grid|nyonntz-g3|TIMESTAMP|null|union_arm",
+    "grid|nyonrtntz-g1|DECIMAL(10,2)|lit|union_arm",
+    "grid|nyonrtntz-g1|DECIMAL(10,2)|null|union_arm",
+    "grid|nyonrtntz-g1|DECIMAL(10,2)|oth|union_arm",
+    "grid|nyonrtntz-g2|DECIMAL(20,4)|lit|union_arm",
+    "grid|nyonrtntz-g2|DOUBLE|lit|union_arm",
+    "grid|nyonrtntz-g2|DOUBLE|oth|union_arm",
+    "grid|nyonrtntz-g2|FLOAT|lit|union_arm",
+    "grid|nyonrtntz-g2|STRING|lit|union_arm",
+    "grid|nyonrtntz-g2|STRING|null|union_arm",
+    "grid|nyonrtntz-g2|STRING|s_bad|union_arm",
+    "grid|nyonrtntz-g2|STRING|s_ok|union_arm",
+    "grid|nyonrtntz-g3|BOOLEAN|lit|union_arm",
+    "grid|nyonrtntz-g3|BOOLEAN|null|union_arm",
+    "grid|nyonrtntz-g3|DATE|lit|union_arm",
+    "grid|nyonrtntz-g3|DATE|null|union_arm",
+    "grid|nyonrtntz-g3|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|nyonrtntz-g3|TIMESTAMP_NTZ|null|union_arm",
+    "grid|nyonrtntz-g3|TIMESTAMP_NTZ|oth|union_arm",
+    "grid|nyonrtntz-g3|TIMESTAMP_NTZ|oth|union_tab",
+    "grid|tkyonntz-g1|DECIMAL(10,2)|lit|union_arm",
+    "grid|tkyonntz-g1|DECIMAL(10,2)|null|union_arm",
+    "grid|tkyonntz-g1|DECIMAL(10,2)|oth|union_arm",
+    "grid|tkyonntz-g2|DECIMAL(20,4)|lit|union_arm",
+    "grid|tkyonntz-g2|DOUBLE|lit|union_arm",
+    "grid|tkyonntz-g2|DOUBLE|oth|union_arm",
+    "grid|tkyonntz-g2|FLOAT|lit|union_arm",
+    "grid|tkyonntz-g2|STRING|lit|union_arm",
+    "grid|tkyonntz-g2|STRING|null|union_arm",
+    "grid|tkyonntz-g2|STRING|s_bad|union_arm",
+    "grid|tkyonntz-g2|STRING|s_ok|union_arm",
+    "grid|tkyonntz-g3|BOOLEAN|lit|union_arm",
+    "grid|tkyonntz-g3|BOOLEAN|null|union_arm",
+    "grid|tkyonntz-g3|DATE|lit|union_arm",
+    "grid|tkyonntz-g3|DATE|null|union_arm",
+    "grid|tkyonntz-g3|TIMESTAMP_NTZ|null|union_arm",
+    "grid|tkyonntz-g3|TIMESTAMP|null|union_arm",
+    "grid|utcoff-gz|DATE|lit|union_arm",
+    "grid|utcoff-gz|DATE|null|union_arm",
+    "grid|utcoff-gz|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|utcoff-gz|TIMESTAMP_NTZ|null|union_arm",
+    "grid|utcoff-gz|TIMESTAMP_NTZ|oth|union_arm",
+    "grid|utcoff-gz|TIMESTAMP_NTZ|oth|union_tab",
+    "grid|utcoff-gz|TIMESTAMP|lit|union_arm",
+    "grid|utcoff-gz|TIMESTAMP|null|union_arm",
+    "grid|utcoff-gz|TIMESTAMP|oth|union_arm",
+    "grid|utcon-gz|DATE|lit|union_arm",
+    "grid|utcon-gz|DATE|null|union_arm",
+    "grid|utcon-gz|TIMESTAMP_NTZ|lit|union_arm",
+    "grid|utcon-gz|TIMESTAMP_NTZ|null|union_arm",
+    "grid|utcon-gz|TIMESTAMP_NTZ|oth|union_arm",
+    "grid|utcon-gz|TIMESTAMP_NTZ|oth|union_tab",
+    "grid|utcon-gz|TIMESTAMP|lit|union_arm",
+    "grid|utcon-gz|TIMESTAMP|null|union_arm",
+    "grid|utcon-gz|TIMESTAMP|oth|union_arm",
+    "grid2|nyoff-h1|DECIMAL(10,2)|x_cast_text|union_arm",
+    "grid2|nyoff-h2|DECIMAL(20,4)|x_cast_text|union_arm",
+    "grid2|nyoff-h2|DOUBLE|x_cast_text|union_arm",
+    "grid2|nyoff-h2|FLOAT|x_cast_text|union_arm",
+    "grid2|nyoff-h3|BOOLEAN|x_cast_text|union_arm",
+    "grid2|nyoff-h3|DATE|x_cast_text|union_arm",
+    "grid2|nyoff-h3|TIMESTAMP|x_cast_text|union_arm",
+    "grid2|nyoffntz-h1|DECIMAL(10,2)|x_cast_text|union_arm",
+    "grid2|nyoffntz-h2|DECIMAL(20,4)|x_cast_text|union_arm",
+    "grid2|nyoffntz-h2|DOUBLE|x_cast_text|union_arm",
+    "grid2|nyoffntz-h2|FLOAT|x_cast_text|union_arm",
+    "grid2|nyoffntz-h3|BOOLEAN|x_cast_text|union_arm",
+    "grid2|nyoffntz-h3|DATE|x_cast_text|union_arm",
+    "grid2|nyon-h1|DECIMAL(10,2)|x_cast_text|union_arm",
+    "grid2|nyon-h2|DECIMAL(20,4)|x_cast_text|union_arm",
+    "grid2|nyon-h2|DOUBLE|x_cast_text|union_arm",
+    "grid2|nyon-h2|FLOAT|x_cast_text|union_arm",
+    "grid2|nyon-h3|BOOLEAN|x_cast_text|union_arm",
+    "grid2|nyon-h3|DATE|x_cast_text|union_arm",
+    "grid2|nyon-h3|TIMESTAMP|x_cast_text|union_arm",
+    "grid2|nyonntz-h1|DECIMAL(10,2)|x_cast_text|union_arm",
+    "grid2|nyonntz-h2|DECIMAL(20,4)|x_cast_text|union_arm",
+    "grid2|nyonntz-h2|DOUBLE|x_cast_text|union_arm",
+    "grid2|nyonntz-h2|FLOAT|x_cast_text|union_arm",
+    "grid2|nyonntz-h3|BOOLEAN|x_cast_text|union_arm",
+    "grid2|nyonntz-h3|DATE|x_cast_text|union_arm",
+    "grid2|nyonrtntz-h1|DECIMAL(10,2)|x_cast_text|union_arm",
+    "grid2|nyonrtntz-h2|DECIMAL(20,4)|x_cast_text|union_arm",
+    "grid2|nyonrtntz-h2|DOUBLE|x_cast_text|union_arm",
+    "grid2|nyonrtntz-h2|FLOAT|x_cast_text|union_arm",
+    "grid2|nyonrtntz-h3|BOOLEAN|x_cast_text|union_arm",
+    "grid2|nyonrtntz-h3|DATE|x_cast_text|union_arm",
+    "grid2|tkyonntz-h1|DECIMAL(10,2)|x_cast_text|union_arm",
+    "grid2|tkyonntz-h2|DECIMAL(20,4)|x_cast_text|union_arm",
+    "grid2|tkyonntz-h2|DOUBLE|x_cast_text|union_arm",
+    "grid2|tkyonntz-h2|FLOAT|x_cast_text|union_arm",
+    "grid2|tkyonntz-h3|BOOLEAN|x_cast_text|union_arm",
+    "grid2|tkyonntz-h3|DATE|x_cast_text|union_arm",
+    "grid2|utcoff-hz|DATE|x_cast_text|union_arm",
+    "grid2|utcoff-hz|TIMESTAMP|x_cast_text|union_arm",
+    "grid2|utcon-hz|DATE|x_cast_text|union_arm",
+    "grid2|utcon-hz|TIMESTAMP|x_cast_text|union_arm",
+    "grid3|keys-nyoff|STRING|KF3.tab_text|union",
+    "grid3|keys-nyoff|STRING|KF3.vv_differ|union",
+    "grid3|keys-nyoffntz|STRING|KF3.tab_text|union",
+    "grid3|keys-nyoffntz|STRING|KF3.vv_differ|union",
+    "grid3|keys-nyon|STRING|KF3.tab_text|union",
+    "grid3|keys-nyon|STRING|KF3.vv_differ|union",
+    "grid3|keys-nyonntz|STRING|KF3.tab_text|union",
+    "grid3|keys-nyonntz|STRING|KF3.vv_differ|union",
+    "grid3|keys-nyonrtntz|STRING|KF3.tab_text|union",
+    "grid3|keys-nyonrtntz|STRING|KF3.vv_differ|union",
+    "grid3|keys-tkyonntz|STRING|KF3.tab_text|union",
+    "grid3|keys-tkyonntz|STRING|KF3.vv_differ|union",
+    "grid3|nyoff-scalar|ARRAY<INT>|v0|union",
+    "grid3|nyoff-scalar|ARRAY<INT>|v3|union",
+    "grid3|nyoff-scalar|BIGINT|v14|union",
+    "grid3|nyoff-scalar|BINARY|v0|union",
+    "grid3|nyoff-scalar|BINARY|v4|union",
+    "grid3|nyoff-scalar|BINARY|v5|union",
+    "grid3|nyoff-scalar|BOOLEAN|v0|union",
+    "grid3|nyoff-scalar|BOOLEAN|v6|union",
+    "grid3|nyoff-scalar|BOOLEAN|v7|union",
+    "grid3|nyoff-scalar|BOOLEAN|v8|union",
+    "grid3|nyoff-scalar|BOOLEAN|v9|union",
+    "grid3|nyoff-scalar|DATE|v2|union",
+    "grid3|nyoff-scalar|DATE|v7|union",
+    "grid3|nyoff-scalar|DATE|v8|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v10|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v11|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v17|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v18|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v20|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v21|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v28|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v7|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v8|union",
+    "grid3|nyoff-scalar|DECIMAL(10,2)|v9|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v10|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v11|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v12|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v13|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v14|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v15|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v17|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v18|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v24|union",
+    "grid3|nyoff-scalar|DECIMAL(38,10)|v9|union",
+    "grid3|nyoff-scalar|DOUBLE|v10|union",
+    "grid3|nyoff-scalar|DOUBLE|v11|union",
+    "grid3|nyoff-scalar|DOUBLE|v12|union",
+    "grid3|nyoff-scalar|DOUBLE|v13|union",
+    "grid3|nyoff-scalar|DOUBLE|v14|union",
+    "grid3|nyoff-scalar|DOUBLE|v15|union",
+    "grid3|nyoff-scalar|DOUBLE|v17|union",
+    "grid3|nyoff-scalar|DOUBLE|v18|union",
+    "grid3|nyoff-scalar|DOUBLE|v24|union",
+    "grid3|nyoff-scalar|DOUBLE|v9|union",
+    "grid3|nyoff-scalar|FLOAT|v14|union",
+    "grid3|nyoff-scalar|FLOAT|v18|union",
+    "grid3|nyoff-scalar|MAP<STRING,INT>|v0|union",
+    "grid3|nyoff-scalar|STRING|v18|union",
+    "grid3|nyoff-scalar|STRING|v19|union",
+    "grid3|nyoff-scalar|STRING|v20|union",
+    "grid3|nyoff-scalar|STRUCT<a:INT,b:STRING>|v0|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v10|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v11|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v2|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v3|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v4|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v5|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v6|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v7|union",
+    "grid3|nyoff-scalar|TIMESTAMP_NTZ|v9|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v10|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v11|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v2|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v3|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v4|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v5|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v6|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v7|union",
+    "grid3|nyoff-scalar|TIMESTAMP|v9|union",
+    "grid3|nyoff-special|-|sp_union_distinct|-",
+    "grid3|nyoff-special|-|sp_union_vals|-",
+    "grid3|nyon-scalar|ARRAY<INT>|v0|union",
+    "grid3|nyon-scalar|ARRAY<INT>|v3|union",
+    "grid3|nyon-scalar|BIGINT|v14|union",
+    "grid3|nyon-scalar|BINARY|v0|union",
+    "grid3|nyon-scalar|BINARY|v4|union",
+    "grid3|nyon-scalar|BINARY|v5|union",
+    "grid3|nyon-scalar|BOOLEAN|v0|union",
+    "grid3|nyon-scalar|BOOLEAN|v6|union",
+    "grid3|nyon-scalar|BOOLEAN|v7|union",
+    "grid3|nyon-scalar|BOOLEAN|v8|union",
+    "grid3|nyon-scalar|BOOLEAN|v9|union",
+    "grid3|nyon-scalar|DATE|v2|union",
+    "grid3|nyon-scalar|DATE|v7|union",
+    "grid3|nyon-scalar|DATE|v8|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v10|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v11|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v17|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v18|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v20|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v21|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v28|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v7|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v8|union",
+    "grid3|nyon-scalar|DECIMAL(10,2)|v9|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v10|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v11|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v12|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v13|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v14|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v15|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v17|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v18|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v24|union",
+    "grid3|nyon-scalar|DECIMAL(38,10)|v9|union",
+    "grid3|nyon-scalar|DOUBLE|v10|union",
+    "grid3|nyon-scalar|DOUBLE|v11|union",
+    "grid3|nyon-scalar|DOUBLE|v12|union",
+    "grid3|nyon-scalar|DOUBLE|v13|union",
+    "grid3|nyon-scalar|DOUBLE|v14|union",
+    "grid3|nyon-scalar|DOUBLE|v15|union",
+    "grid3|nyon-scalar|DOUBLE|v17|union",
+    "grid3|nyon-scalar|DOUBLE|v18|union",
+    "grid3|nyon-scalar|DOUBLE|v24|union",
+    "grid3|nyon-scalar|DOUBLE|v9|union",
+    "grid3|nyon-scalar|FLOAT|v14|union",
+    "grid3|nyon-scalar|FLOAT|v18|union",
+    "grid3|nyon-scalar|MAP<STRING,INT>|v0|union",
+    "grid3|nyon-scalar|STRING|v18|union",
+    "grid3|nyon-scalar|STRING|v19|union",
+    "grid3|nyon-scalar|STRING|v20|union",
+    "grid3|nyon-scalar|STRUCT<a:INT,b:STRING>|v0|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v10|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v11|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v2|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v3|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v4|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v5|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v6|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v7|union",
+    "grid3|nyon-scalar|TIMESTAMP_NTZ|v9|union",
+    "grid3|nyon-scalar|TIMESTAMP|v10|union",
+    "grid3|nyon-scalar|TIMESTAMP|v11|union",
+    "grid3|nyon-scalar|TIMESTAMP|v2|union",
+    "grid3|nyon-scalar|TIMESTAMP|v3|union",
+    "grid3|nyon-scalar|TIMESTAMP|v4|union",
+    "grid3|nyon-scalar|TIMESTAMP|v5|union",
+    "grid3|nyon-scalar|TIMESTAMP|v6|union",
+    "grid3|nyon-scalar|TIMESTAMP|v7|union",
+    "grid3|nyon-scalar|TIMESTAMP|v9|union",
+    "grid3|nyon-special|-|sp_union_distinct|-",
+    "grid3|nyon-special|-|sp_union_vals|-",
+    "grid3|nyonntz-temporal|-|sp_union_distinct|-",
+    "grid3|nyonntz-temporal|-|sp_union_vals|-",
+    "grid3|tkyoffntz-temporal|-|sp_union_distinct|-",
+    "grid3|tkyoffntz-temporal|-|sp_union_vals|-",
+    "grid3|tkyon-temporal|-|sp_union_distinct|-",
+    "grid3|tkyon-temporal|-|sp_union_vals|-",
+    "grid3|utcon-temporal|-|sp_union_distinct|-",
+    "grid3|utcon-temporal|-|sp_union_vals|-"
+   ],
+   "G5": [
+    "grid3|keys-nyoff|INT|KF5.text.intersect_all|bare_values",
+    "grid3|keys-nyoff|INT|KF5.text.intersect_all|vals_left",
+    "grid3|keys-nyoff|INT|KF5.text.intersect|bare_values",
+    "grid3|keys-nyoff|INT|KF5.text.intersect|vals_left",
+    "grid3|keys-nyoffntz|INT|KF5.text.intersect_all|bare_values",
+    "grid3|keys-nyoffntz|INT|KF5.text.intersect_all|vals_left",
+    "grid3|keys-nyoffntz|INT|KF5.text.intersect|bare_values",
+    "grid3|keys-nyoffntz|INT|KF5.text.intersect|vals_left",
+    "grid3|nyoff-special|-|sp_intersect|-",
+    "grid3|tkyoffntz-temporal|-|sp_intersect|-"
+   ]
+  },
+  "guards_head": {
+   "grid/G3": {
+    "cells": 272,
+    "unlike_spark": 126
+   },
+   "grid/G4": {
+    "cells": 304,
+    "unlike_spark": 107
+   },
+   "grid.ntz/G1-ntz": {
+    "cells": 342,
+    "unlike_spark": 144
+   },
+   "grid.ntz/G3": {
+    "cells": 544,
+    "unlike_spark": 210
+   },
+   "grid.ntz/G4": {
+    "cells": 462,
+    "unlike_spark": 144
+   },
+   "grid2/G1": {
+    "cells": 3632,
+    "unlike_spark": 1593
+   },
+   "grid2/G3": {
+    "cells": 20,
+    "unlike_spark": 16
+   },
+   "grid2/G4": {
+    "cells": 26,
+    "unlike_spark": 20
+   },
+   "grid2.ntz/G1": {
+    "cells": 5736,
+    "unlike_spark": 2551
+   },
+   "grid2.ntz/G1-ntz": {
+    "cells": 150,
+    "unlike_spark": 39
+   },
+   "grid2.ntz/G3": {
+    "cells": 40,
+    "unlike_spark": 32
+   },
+   "grid2.ntz/G4": {
+    "cells": 41,
+    "unlike_spark": 29
+   },
+   "grid3/G1": {
+    "cells": 206,
+    "unlike_spark": 64
+   },
+   "grid3/G3": {
+    "cells": 212,
+    "unlike_spark": 70
+   },
+   "grid3/G4": {
+    "cells": 602,
+    "unlike_spark": 274
+   },
+   "grid3/G5": {
+    "cells": 68,
+    "unlike_spark": 19
+   },
+   "grid3.ntz/G1": {
+    "cells": 140,
+    "unlike_spark": 58
+   },
+   "grid3.ntz/G1-ntz": {
+    "cells": 374,
+    "unlike_spark": 198
+   },
+   "grid3.ntz/G3": {
+    "cells": 92,
+    "unlike_spark": 20
+   },
+   "grid3.ntz/G4": {
+    "cells": 126,
+    "unlike_spark": 33
+   },
+   "grid3.ntz/G5": {
+    "cells": 124,
+    "unlike_spark": 31
+   }
+  },
+  "guards_merged": {
+   "grid/G3": {
+    "cells": 272,
+    "unlike_spark": 126
+   },
+   "grid/G4": {
+    "cells": 124,
+    "unlike_spark": 39
+   },
+   "grid.ntz/G3": {
+    "cells": 544,
+    "unlike_spark": 210
+   },
+   "grid.ntz/G4": {
+    "cells": 192,
+    "unlike_spark": 57
+   },
+   "grid2/G1": {
+    "cells": 3632,
+    "unlike_spark": 1593
+   },
+   "grid2/G3": {
+    "cells": 20,
+    "unlike_spark": 16
+   },
+   "grid2.ntz/G1": {
+    "cells": 5736,
+    "unlike_spark": 2551
+   },
+   "grid2.ntz/G3": {
+    "cells": 40,
+    "unlike_spark": 32
+   },
+   "grid3/G1": {
+    "cells": 194,
+    "unlike_spark": 65
+   },
+   "grid3/G3": {
+    "cells": 160,
+    "unlike_spark": 50
+   },
+   "grid3/G4": {
+    "cells": 146,
+    "unlike_spark": 76
+   },
+   "grid3.ntz/G1": {
+    "cells": 116,
+    "unlike_spark": 63
+   },
+   "grid3.ntz/G3": {
+    "cells": 48,
+    "unlike_spark": 0
+   },
+   "grid3.ntz/G4": {
+    "cells": 46,
+    "unlike_spark": 17
+   }
+  },
+  "F6_exception": {
+   "cells": [
+    "nyoff-special|-|sp_in_text_key|-",
+    "nyon-special|-|sp_in_text_key|-",
+    "nyonntz-temporal|-|sp_in_text_key|-",
+    "tkyoffntz-temporal|-|sp_in_text_key|-",
+    "tkyon-temporal|-|sp_in_text_key|-",
+    "utcon-temporal|-|sp_in_text_key|-"
+   ],
+   "class": "WHERE id IN (VALUES ('1'), ('2')): Spark refuses UNRESOLVED_ROUTINE, main refuses, the head stores two rows; a named exception (owner 2026-12-01), the S3 card line is the records clerk's on main"
+  },
+  "runtime_ntz_class": {
+   "cells": 70,
+   "same_session_wall_as_spark": 67,
+   "note": "spark.sql.timestampType set with conf.set after an LTZ build: RePark resolves the type at build only (session/timestamp_type.py, store-only at run time), so the engine, its DDL and the seat stay LTZ; in every one of these cells main refuses, and the head stores exactly what Spark stores for the same statement in an LTZ session (the 3 cells whose wall differs are the New York DST-gap wall 2024-03-10 02:30, which an LTZ instant cannot hold); the re-check of 2026-12-01 found 10 of the 70 (the exists and in_sub shapes) copy the table's seed row, so they equal a value main stores in that session only through the seed row",
+   "names": [
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|collist_join",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|collist_rev_join",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|collist_rev_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|cte",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|exists",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|group",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|in_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|join_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|limit_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|one_col",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|order_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|scalar_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|three",
+    "grid|nyonrtntz-g3|TIMESTAMP|lit|three_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|collist_join",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|collist_rev_join",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|collist_rev_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|cte",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|exists",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|group",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|in_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|join_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|limit_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|one_col",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|order_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|scalar_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|three",
+    "grid|nyonrtntz-g3|TIMESTAMP|null|three_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|collist_join",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|collist_rev_join",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|collist_rev_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|cte",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|exists",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|group",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|in_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|join_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|limit_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|one_col",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|order_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|scalar_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|three",
+    "grid|nyonrtntz-g3|TIMESTAMP|oth|three_swap",
+    "grid|nyonrtntz-g3|TIMESTAMP|s_bad|exists",
+    "grid|nyonrtntz-g3|TIMESTAMP|s_bad|in_sub",
+    "grid|nyonrtntz-g3|TIMESTAMP|s_ok|exists",
+    "grid|nyonrtntz-g3|TIMESTAMP|s_ok|in_sub",
+    "grid2|nyonrtntz-h3|TIMESTAMP|m_lit_lit|mswap",
+    "grid2|nyonrtntz-h3|TIMESTAMP|m_null_lit|mswap",
+    "grid2|nyonrtntz-h3|TIMESTAMP|m_null_null|mswap",
+    "grid2|nyonrtntz-h3|TIMESTAMP|x_cast_text|scalar_sub",
+    "grid2|nyonrtntz-h3|TIMESTAMP|x_cast_text|swap",
+    "grid2|nyonrtntz-n|TIMESTAMP_NTZ|z_agree_ltz|mswap",
+    "grid2|nyonrtntz-n|TIMESTAMP|z_agree_ltz|mswap",
+    "grid2|nyonrtntz-n|TIMESTAMP|z_agree_ntz|mswap",
+    "grid2|nyonrtntz-n|TIMESTAMP|zx_cast_ltz|swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.cast|pair_null_swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.cast|swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.midnight|pair_null_swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.midnight|swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.typed_ltz|pair_null_swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.typed_ltz|swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.typed_ntz|pair_null_swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.typed_ntz|swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.typed|pair_null_swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.in.typed|swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.out.date|pair_null_swap",
+    "grid3|keys-nyonrtntz|TIMESTAMP|KF1.out.date|swap"
+   ]
+  },
+  "spark_fresh_grid3": {
+   "cells": 3990,
+   "differ": 0
+  },
+  "coverage": "sessions: New York LTZ built ANSI on/off, UTC LTZ ANSI on/off, Tokyo LTZ ANSI on; NTZ built New York ANSI on/off, NTZ built Tokyo ANSI on/off, NTZ set at run time New York ANSI on; column types: the 12 scalar types of grid, nested ARRAY/MAP/STRUCT (grid2, grid3 and the keys), BINARY and wide DECIMAL (grid3)",
+  "facade": {
+   "head": "9f9c29722",
+   "cases": 50340,
+   "allow_listed": "4 of 4",
+   "new_failures": 0,
+   "verdict": "PASS"
+  },
+  "insert_corpora": {
+   "cells": 2116,
+   "moved": 0,
+   "lost_refusals": 0,
+   "new_refusals": 0,
+   "false_refusals": 0,
+   "false_acceptances": 0
+  },
+  "scoreboard": {
+   "shared": 16645,
+   "equal_both": 9238,
+   "on": 0,
+   "off": 0,
+   "changed": 0
+  },
+  "cost": {
+   "values_10000": {
+    "main_median_s": 5.908,
+    "head_median_s": 5.841,
+    "ratio": 0.989
+   },
+   "values_10k_g1": {
+    "main_median_s": 6.148,
+    "head_median_s": 6.162,
+    "ratio": 1.002
+   },
+   "select_tab_1m": {
+    "main_median_s": 0.047,
+    "head_median_s": 0.049,
+    "ratio": 1.043
+   },
+   "values_join_1m": {
+    "main_median_s": 0.353,
+    "head_median_s": 0.348,
+    "ratio": 0.984
+   },
+   "values_one_row": {
+    "main_median_s": 0.017,
+    "head_median_s": 0.017,
+    "ratio": 1.0
+   }
+  },
+  "pins": {
+   "cells": 538,
+   "new": 28,
+   "dropped_given_back_by_G4": 20,
+   "head_passed": 539,
+   "main_failed": 206,
+   "merged_failed": 14
+  }
+ },
+ "delta2": {
+  "owner_2026_12_01_q1": "Q1. #1458: one more delta, and it is the last. - It may only widen a decline or tighten the store check. It takes no new shape. Report the cells given back to main. - The bar is set before the build: F-A, F-B and F-C closed, and 0 cells off Spark on the four grids and the unseen set. The re-check replays that bar. It is not a new open attack. - The run-time NTZ exception is by class, not by cell id: any cell in a session that sets the timestamp type after the session is built. It covers the 70, the 68 more, and the 18 where Spark refuses and the head stores. The label text names that class as not covered. - Merge on PASS, green CI and that bar. If it fails, #1458 closes, and STORE-STRING-ASSIGN-1 and VALUES-POSITION-CAST-1 become one named input condition in the label and go to the typing sketch. - Part 2 stays held until #1458 merges or closes.",
+  "merge": {
+   "commit": "dab61248d",
+   "main": "cb4a87839",
+   "grid4_vs_7cb38f586": "equal cell for cell (given back 0, new onto 0; F-A 8, F-B 35, F-C 15 as the re-check)"
+  },
+  "change": {
+   "file": "crates/repark-spark/src/insert_values_source.rs",
+   "added": 85,
+   "removed": 21,
+   "pr_product_lines_vs_main": {
+    "insert_values_source.rs": 317,
+    "spark_ast.rs": 4,
+    "lib.rs": 1,
+    "total": 322
+   }
+  },
+  "main_replay": {
+   "grids_1_3_keys": {
+    "cells": 45922,
+    "differ_from_2e9623e30": 0
+   },
+   "grid4": {
+    "cells": 5584,
+    "differ_from_36d4424df": 0
+   }
+  },
+  "grids_1_3_head_vs_main": {
+   "answers_equal_delta1_head": 45922,
+   "new_declines": 0,
+   "off": "F6's six",
+   "silent": "70 run-time NTZ + 6 F6"
+  },
+  "grid4": {
+   "counted": {
+    "cells": 4188,
+    "onto": 711,
+    "same": 2587,
+    "same_unlike_spark": 884,
+    "unlike_both_head_refuses": 6,
+    "off": 0
+   },
+   "runtime_ntz_class": {
+    "cells": 1396,
+    "onto": 254,
+    "same": 796,
+    "same_unlike_spark": 260,
+    "stores_where_spark_refuses": 18,
+    "silent": 68
+   },
+   "holes_off_any_session": {
+    "F-A": 0,
+    "F-B": 0,
+    "F-C": 0
+   },
+   "bar": "PASS"
+  },
+  "runtime_ntz_exception": "by class (owner 2026-12-01): every cell in a session that sets the timestamp type after the session is built; measured: grids 1-3 70 silent, grid 4 68 silent and 18 CAST(<number> AS TIMESTAMP) where Spark refuses and the head stores",
+  "given_back": {
+   "G3": {
+    "cells": 112,
+    "unlike_spark": 64,
+    "was_onto": 56,
+    "head_equals_main": 112,
+    "excepted": 28
+   },
+   "G4": {
+    "cells": 147,
+    "unlike_spark": 64,
+    "was_onto": 56,
+    "head_equals_main": 147,
+    "excepted": 42
+   },
+   "G5": {
+    "cells": 416,
+    "unlike_spark": 99,
+    "was_onto": 21,
+    "head_equals_main": 416,
+    "excepted": 104
+   }
+  },
+  "given_back_names": {
+   "G3": [
+    "nyoff-rest|ARRAY<INT>|N.arr_num|-",
+    "nyoff-rest|ARRAY<INT>|N.arr_dec|-",
+    "nyoff-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "nyoff-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "nyoff-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "nyoff-rest|MAP<STRING,INT>|N.map_num|-",
+    "nyoff-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "nyoffntz-rest|ARRAY<INT>|N.arr_num|-",
+    "nyoffntz-rest|ARRAY<INT>|N.arr_dec|-",
+    "nyoffntz-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "nyoffntz-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "nyoffntz-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "nyoffntz-rest|MAP<STRING,INT>|N.map_num|-",
+    "nyoffntz-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "nyon-rest|ARRAY<INT>|N.arr_num|-",
+    "nyon-rest|ARRAY<INT>|N.arr_dec|-",
+    "nyon-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "nyon-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "nyon-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "nyon-rest|MAP<STRING,INT>|N.map_num|-",
+    "nyon-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "nyonntz-rest|ARRAY<INT>|N.arr_num|-",
+    "nyonntz-rest|ARRAY<INT>|N.arr_dec|-",
+    "nyonntz-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "nyonntz-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "nyonntz-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "nyonntz-rest|MAP<STRING,INT>|N.map_num|-",
+    "nyonntz-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "nyonrt-rest|ARRAY<INT>|N.arr_num|-",
+    "nyonrt-rest|ARRAY<INT>|N.arr_dec|-",
+    "nyonrt-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "nyonrt-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "nyonrt-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "nyonrt-rest|MAP<STRING,INT>|N.map_num|-",
+    "nyonrt-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "tkyoffrt-rest|ARRAY<INT>|N.arr_num|-",
+    "tkyoffrt-rest|ARRAY<INT>|N.arr_dec|-",
+    "tkyoffrt-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "tkyoffrt-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "tkyoffrt-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "tkyoffrt-rest|MAP<STRING,INT>|N.map_num|-",
+    "tkyoffrt-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "tkyon-rest|ARRAY<INT>|N.arr_num|-",
+    "tkyon-rest|ARRAY<INT>|N.arr_dec|-",
+    "tkyon-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "tkyon-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "tkyon-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "tkyon-rest|MAP<STRING,INT>|N.map_num|-",
+    "tkyon-rest|MAP<STRING,INT>|N.map_numkey|-",
+    "tkyonntz-rest|ARRAY<INT>|N.arr_num|-",
+    "tkyonntz-rest|ARRAY<INT>|N.arr_dec|-",
+    "tkyonntz-rest|STRUCT<a:INT,b:STRING>|N.st_num|-",
+    "tkyonntz-rest|STRUCT<a:INT,b:STRING>|N.st_swapnames_int|-",
+    "tkyonntz-rest|STRUCT<a:INT,b:STRING>|N.st_struct|-",
+    "tkyonntz-rest|MAP<STRING,INT>|N.map_num|-",
+    "tkyonntz-rest|MAP<STRING,INT>|N.map_numkey|-"
+   ],
+   "G4": [
+    "nyoff-rest|INT|U.nf_text|-",
+    "nyoff-rest|INT|U.nf_sel|-",
+    "nyoff-rest|INT|U.nf_multi|-",
+    "nyoff-rest|DOUBLE|U.nf_text|-",
+    "nyoff-rest|STRING|U.nf_num|-",
+    "nyoff-rest|STRING|U.nf_dec|-",
+    "nyoff-rest|STRING|U.nf_date_ts|-",
+    "nyoff-rest|STRING|U.nf_bool_num|-",
+    "nyoff-rest|TIMESTAMP_NTZ|U.nf_date_ts|-",
+    "nyoff-rest|TIMESTAMP_NTZ|U.nf_ntz_ltz|-",
+    "nyoffntz-rest|INT|U.nf_text|-",
+    "nyoffntz-rest|INT|U.nf_sel|-",
+    "nyoffntz-rest|INT|U.nf_multi|-",
+    "nyoffntz-rest|DOUBLE|U.nf_text|-",
+    "nyoffntz-rest|STRING|U.nf_num|-",
+    "nyoffntz-rest|STRING|U.nf_dec|-",
+    "nyoffntz-rest|STRING|U.nf_bool_num|-",
+    "nyon-rest|DOUBLE|U.nf_text|-",
+    "nyon-rest|STRING|U.nf_num|-",
+    "nyon-rest|STRING|U.nf_dec|-",
+    "nyon-rest|STRING|U.nf_date_ts|-",
+    "nyon-rest|STRING|U.nf_bool_num|-",
+    "nyon-rest|TIMESTAMP_NTZ|U.nf_date_ts|-",
+    "nyon-rest|TIMESTAMP_NTZ|U.nf_ntz_ltz|-",
+    "nyonntz-rest|DOUBLE|U.nf_text|-",
+    "nyonntz-rest|STRING|U.nf_num|-",
+    "nyonntz-rest|STRING|U.nf_dec|-",
+    "nyonntz-rest|STRING|U.nf_bool_num|-",
+    "nyonrt-rest|DOUBLE|U.nf_text|-",
+    "nyonrt-rest|STRING|U.nf_num|-",
+    "nyonrt-rest|STRING|U.nf_dec|-",
+    "nyonrt-rest|STRING|U.nf_date_ts|-",
+    "nyonrt-rest|STRING|U.nf_bool_num|-",
+    "nyonrt-rest|TIMESTAMP_NTZ|U.nf_date_ts|-",
+    "nyonrt-rest|TIMESTAMP_NTZ|U.nf_ntz_ltz|-",
+    "tkyoffrt-rest|INT|U.nf_text|-",
+    "tkyoffrt-rest|INT|U.nf_sel|-",
+    "tkyoffrt-rest|INT|U.nf_multi|-",
+    "tkyoffrt-rest|DOUBLE|U.nf_text|-",
+    "tkyoffrt-rest|STRING|U.nf_num|-",
+    "tkyoffrt-rest|STRING|U.nf_dec|-",
+    "tkyoffrt-rest|STRING|U.nf_date_ts|-",
+    "tkyoffrt-rest|STRING|U.nf_bool_num|-",
+    "tkyoffrt-rest|TIMESTAMP_NTZ|U.nf_date_ts|-",
+    "tkyoffrt-rest|TIMESTAMP_NTZ|U.nf_ntz_ltz|-",
+    "tkyon-rest|DOUBLE|U.nf_text|-",
+    "tkyon-rest|STRING|U.nf_num|-",
+    "tkyon-rest|STRING|U.nf_dec|-",
+    "tkyon-rest|STRING|U.nf_date_ts|-",
+    "tkyon-rest|STRING|U.nf_bool_num|-",
+    "tkyon-rest|TIMESTAMP_NTZ|U.nf_date_ts|-",
+    "tkyon-rest|TIMESTAMP_NTZ|U.nf_ntz_ltz|-",
+    "tkyonntz-rest|DOUBLE|U.nf_text|-",
+    "tkyonntz-rest|STRING|U.nf_num|-",
+    "tkyonntz-rest|STRING|U.nf_dec|-",
+    "tkyonntz-rest|STRING|U.nf_bool_num|-"
+   ],
+   "G5": [
+    "nyoff-rest|INT|CTE.text.intersect|left",
+    "nyoff-rest|INT|CTE.text.intersect_all|left",
+    "nyoff-rest|INT|CTE.text.except|left",
+    "nyoff-rest|INT|CTE.text.except_all|left",
+    "nyoff-rest|INT|CTE.text.intersect|bare",
+    "nyoff-rest|INT|CTE.text.except_all|bare",
+    "nyoff-rest|INT|NS.union_in_cte_intersect|-",
+    "nyoffntz-rest|INT|CTE.text.intersect|left",
+    "nyoffntz-rest|INT|CTE.text.intersect_all|left",
+    "nyoffntz-rest|INT|CTE.text.except|left",
+    "nyoffntz-rest|INT|CTE.text.except_all|left",
+    "nyoffntz-rest|INT|CTE.text.intersect|bare",
+    "nyoffntz-rest|INT|CTE.text.except_all|bare",
+    "nyoffntz-rest|INT|NS.union_in_cte_intersect|-",
+    "tkyoffrt-rest|INT|CTE.text.intersect|left",
+    "tkyoffrt-rest|INT|CTE.text.intersect_all|left",
+    "tkyoffrt-rest|INT|CTE.text.except|left",
+    "tkyoffrt-rest|INT|CTE.text.except_all|left",
+    "tkyoffrt-rest|INT|CTE.text.intersect|bare",
+    "tkyoffrt-rest|INT|CTE.text.except_all|bare",
+    "tkyoffrt-rest|INT|NS.union_in_cte_intersect|-"
+   ]
+  },
+  "F6_exception": "unchanged: the six grid3 sp_in_text_key cells",
+  "facade": {
+   "head": "6b1108cb8",
+   "cases": 50510,
+   "skipped": 994,
+   "allow_listed": "4 of 4",
+   "new_failures": 0,
+   "verdict": "PASS"
+  },
+  "insert_corpora": {
+   "cells": 2116,
+   "moved": 0,
+   "lost_refusals": 0,
+   "new_refusals": 0,
+   "false_refusals": 0,
+   "false_acceptances": 0
+  },
+  "scoreboard": {
+   "shared": 16645,
+   "equal_both": 9238,
+   "on": 0,
+   "off": 0,
+   "changed": 0
+  },
+  "cost": {
+   "release": {
+    "values_10000": {
+     "main_median_s": 7.027,
+     "head_median_s": 5.593,
+     "ratio": 0.796
+    },
+    "values_10k_g1": {
+     "main_median_s": 7.252,
+     "head_median_s": 5.924,
+     "ratio": 0.817
+    },
+    "select_tab_1m": {
+     "main_median_s": 0.039,
+     "head_median_s": 0.04,
+     "ratio": 1.026
+    },
+    "values_join_1m": {
+     "main_median_s": 0.331,
+     "head_median_s": 0.314,
+     "ratio": 0.949
+    },
+    "values_one_row": {
+     "main_median_s": 0.011,
+     "head_median_s": 0.012,
+     "ratio": 1.091
+    }
+   },
+   "release_fast": {
+    "values_10000": {
+     "main_median_s": 5.963,
+     "head_median_s": 7.335,
+     "ratio": 1.23
+    },
+    "values_10k_g1": {
+     "main_median_s": 6.157,
+     "head_median_s": 7.495,
+     "ratio": 1.217
+    },
+    "select_tab_1m": {
+     "main_median_s": 0.048,
+     "head_median_s": 0.05,
+     "ratio": 1.031
+    },
+    "values_join_1m": {
+     "main_median_s": 0.389,
+     "head_median_s": 0.368,
+     "ratio": 0.947
+    },
+    "values_one_row": {
+     "main_median_s": 0.012,
+     "head_median_s": 0.012,
+     "ratio": 1.0
+    }
+   }
+  },
+  "cost_note": "release-fast 10,000-row shapes over 1.15 judged build layout: the G1 shape declines before any changed line; in one diagnostic hold delta 1's seat on the same main (5.815 s) and 7cb38f586 (5.818 s) were level with main (5.927 s); the release profile puts the head under main",
+  "pins": {
+   "cells": 556,
+   "new": 18,
+   "head_passed": 557,
+   "main_failed": 214,
+   "delta1_seat_on_main_failed": 6
+  },
+  "unseen_set": {
+   "cells": 704,
+   "sessions": 8,
+   "off": 0,
+   "holes_FA_FB_FC": 0,
+   "bar": "PASS",
+   "given_back": {
+    "G3": 88,
+    "G4": 40,
+    "G5": 24,
+    "total": 152,
+    "controls": 64
+   }
+  },
+  "recheck": {
+   "verdict": "PASS",
+   "class_a": 0,
+   "judged_at": "805b938ad",
+   "cost_release_fast_10000_rows": [
+    1.206,
+    1.224
+   ],
+   "cost_release_10000_rows": [
+    0.794,
+    0.817
+   ],
+   "cost_rule": "class (a) only if over 1.15 on both profiles"
+  }
+ }
+}

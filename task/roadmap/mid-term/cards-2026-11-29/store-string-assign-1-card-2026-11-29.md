@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's word of 2026-11-29, verbatim: "Whether this is already on a card: main stores `INSERT INTO t VALUES (9, '2024-06-15')` into a DATE column where Spark refuses with CANNOT_SAFELY_CAST. If it is not, card it and ask me the rating."
 
-**Status:** rated and filed 2026-11-29, not dispatched.
+**Status:** delta 2, the last, built 2026-12-01 (below); delta 1 built 2026-12-01; built 2026-11-30 with [VALUES-POSITION-CAST-1](values-position-cast-1-card-2026-11-29.md), seat A′ with G1 widened and the gate-first line dropped (the owner, 2026-11-30: "widen G1 and drop the gate-first line from this PR; fence 220"). Rated and filed 2026-11-29. The `DOUBLE`/`FLOAT` text gate is its own unit under this card (below).
 
 **Rating:** S1, label-blocking (the owner, 2026-11-29). The owner's words, verbatim:
 
@@ -59,7 +59,246 @@ The last delta (head `7cb38f586`: keys for NTZ-built sessions, `UNION` arms of d
 - **Card line (head = main, unlike Spark):** in a session built with `TIMESTAMP_NTZ`, `VALUES (9, NULL), (10, DATE '2024-06-15')` into a `TIMESTAMP_LTZ` column: main stores UTC midnight, Spark stores midnight in the session zone, and the head refuses with an internal error (6 cells).
 
 STORE-STRING-ASSIGN-1 and VALUES-POSITION-CAST-1 stay open and label-blocking. Part 2 of this card waits with them.
+Delta 2 (below) answers F-A, F-B and F-C.
 
 ## Related
 
 DATE-STRING-PARSE-1 (#1449) keeps main's `VALUES` cast, so its head refuses `VALUES (9, '2024-06-15 12:34')` as main does.
+
+## Built (2026-11-30)
+
+Seat `crates/repark-spark/src/spark_ast.rs::execute_passthrough_inner` → `crates/repark-spark/src/insert_values_source.rs::plan_values_insert`:
+a non-overwrite `INSERT INTO` whose source holds a `VALUES` is planned from the source alone, so each `VALUES` keeps
+its own cell types as Spark's inline table does, and the conform projection and `Dml` are built as DataFusion's
+`insert_to_plan` builds them. 220 added product lines (fence 220). The planner's target typing stays where:
+
+- **G1:** a `VALUES` cell is not a constant (a literal, a typed literal, the door's `TIMESTAMP_NTZ` literal, a
+  signed or parenthesised constant, a `CAST` of a constant, `NULL`), a multi-row `VALUES` column holds constants of
+  two kinds (`NULL` aside), or the source does not plan alone;
+- **G2:** a `VALUES` row holds `DEFAULT`;
+- **G3:** the target or a conform expression does not resolve, or a text source column lands in a `DOUBLE`/`FLOAT`
+  column (the insert store gate keeps main's place after `spark_float_stringify`);
+- **G4:** a `UNION` puts a text column beside a non-text one (build 2's wording; widened by delta 1 and delta 2,
+  below).
+
+Measured against main `9a01c613e` on Spark 4.1.2 with Iceberg 1.11.0, every RePark table read back on Spark:
+
+| corpus | cells | moved onto Spark | moved off |
+|---|---:|---:|---:|
+| step 0's grid (12 types × 59 shapes, New York and UTC, ANSI on and off) | 9,086 | 1,622 | 0 |
+| the new rows (text beside a function or `CAST`, multi-row, nested and zoned `VALUES`) | 6,576 | 220 | 0 |
+| the insert corpora (seven attack scripts) | 2,116 | 0 | 0 |
+| the Spark-door scoreboard, all lanes | 16,645 | 0 | 0 |
+
+Evidence: [task/wo/store-string-assign-1/](../../../wo/store-string-assign-1/).
+
+## What stays as main (card lines)
+
+- **G1 on step 0's grid:** 0 cells (every grid cell is a constant).
+- **G1 on the new rows:** 3,632 cells keep main's plan; 1,593 are unlike Spark, the same 1,593 main answers. Of
+  those, 720 were Spark-equal on the first step 1's standalone plan, so a narrower G1 would put them on Spark: text
+  functions into a non-text column (`concat` 118, `trim` 118: main stores where Spark refuses), `CAST(<expression>
+  AS <type>)` 70, `coalesce(<typed>, NULL)` 68 and the `CASE`/`nvl`/`if`/`coalesce` cells of swapped shapes (main
+  casts by position). Such a key needs the cell's DataFusion type (about 25 more product lines, beyond the fence).
+  The rest (873) are unlike Spark on both plans: `nullif` beside a typed value 164 (Spark refuses
+  `INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE`, main stores), a text row beside a typed row 184
+  (Spark refuses `INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE`, main stores), `coalesce`/`if`/`CASE`/`nvl`
+  cells 285, an expression row beside a literal row 79, nested rows 120 (most under a swapped or star shape), text
+  functions in a `UNION ALL` arm 31 and zoned cells 10. Every cell is named in the evidence (`g1_residue.json`).
+- **G1 in the facade:** 810 tests take main's plan for at least one statement; all pass but the 4 whose other
+  statement is a pin edited below.
+- **G4:** 124 grid cells (`union_arm`, `union_tab`), 39 unlike Spark, the same 39 as main.
+- **`STRING` `CAST('abc' AS STRING)` in a `UNION ALL` arm** (2 new-row cells, both sessions): both refuse where Spark
+  stores; the head's text is DataFusion's `Internal error: cannot convert text Utf8View`, main's
+  `simplify_expressions` text.
+- **Unchanged and outside this card:** `WITH … INSERT` (DataFusion "not implemented", 92 grid cells),
+  `MERGE`/`UPDATE`/`DELETE` with a `VALUES` subquery (246), `DATE` from a `TIMESTAMP` in New York through `INSERT
+  OVERWRITE`, `MERGE` and `BY NAME` (18, STORE-TIMESTAMP-UTC-1), CTAS of `NULL` (30, read-back text only).
+
+## The `DOUBLE`/`FLOAT` text gate: its own unit under this card
+
+The owner, 2026-11-30, verbatim: "The DOUBLE/FLOAT text gate is its own unit under STORE-STRING-ASSIGN-1, still S1
+and label-blocking: step 0, measure only, when a seat frees."
+
+**S1, label-blocking. Step 0, measure only, when a seat frees.** `repark-functions/src/java_double.rs::rewrite_float_cast`
+(`spark_float_stringify`) rewrites the conform `CAST(<text> AS DOUBLE|FLOAT)` before the insert store gate runs, so
+every `INSERT INTO` door stores a text into a `DOUBLE` or `FLOAT` column where Spark refuses `CANNOT_SAFELY_CAST`
+(ANSI off: an unparsable text stores `NULL`). The gate-first line that closed it in the first step 1 refused mixed
+expressions Spark stores (`CASE … '1.5' ELSE 2.5D END`, `nvl('1.5', 1.0D)`, `'1.5' UNION ALL 2.5D`), so it left this
+PR. The cells, by count, all stores where Spark refuses and all as main:
+
+| corpus | cells |
+|---|---:|
+| step 0's grid, with a `VALUES` source (G3 keeps main's plan) | 126 |
+| step 0's grid, no `VALUES` source (`sel_lit`, `inline`, `view`, `view_swap` 24; `insertInto`, `writeTo` 18) | 42 |
+| the new rows, `DOUBLE`/`FLOAT` cells unlike Spark | 354 (G1 266, G3 16, no seat 72) |
+
+The first step 1 counted 184 such grid cells; 16 of them (`IN`/`EXISTS` subqueries, where the text is not stored)
+stay on Spark through the seat.
+
+## Delta 1 (2026-12-01)
+
+The owner, 2026-12-01, after the verifier's FAIL, verbatim:
+
+> 2. #1458: one more delta, fresh builder, fence 260. Merge main first and replay every grid on the merged package. F1/F2: in an NTZ-built session a VALUES holding a timestamp constant keeps main's plan. F3: G4 may widen to any UNION whose arms differ in a column's type; report the cells given back. F4: a nested target with a non-nested source declines. F5: a set operation other than UNION holding a VALUES declines. F6 is a named exception with an S3 card line and no code. F7-F9 go in. The verifier's attack corpus becomes a third grid, and both builder grids add NTZ-session jobs. Fresh verifier: replay all three corpora and attack each new key from both sides. Merge on PASS, green CI and 0 off outside F6. This is the last round: a silent wrong store at the re-check parks it.
+
+Main `2e9623e30` merged first (`533a9c93d`); on the merged package grid and grid2 answer as build 2's head did
+(1,622 and 220 onto, 0 off) but for 18 `DATE` grid cells that STORE-TIMESTAMP-UTC-1 (#1457) put on Spark on main too.
+Head `9f9c29722`, 257 added product lines (fence 260). The new keys:
+
+- **G1-ntz (F1/F2):** in a session built `TIMESTAMP_NTZ`, a `VALUES` holding a timestamp constant (a `TIMESTAMP`,
+  `TIMESTAMP_LTZ` or `TIMESTAMP_NTZ` typed literal, the door's NTZ literal cell, a `CAST` of a constant to a timestamp
+  type) keeps main's plan. The seat reads the type from the state that plans the statement, before the door's
+  `VALUES` cell marker runs.
+- **G1, a `CAST` of a timestamp constant to a non-timestamp type** (found by the F1/F2 key cells: `CAST(TIMESTAMP
+  '…' AS STRING)` and `AS VARCHAR` failed in the seat in every session, LTZ too) is not a constant.
+- **G4 (F3)** sends any `UNION` whose arms differ in a column's type to main's plan (`NULL`-typed arms aside: delta
+  1's wording; delta 2 looks through them, below).
+- **G3 (F4)** declines a nested target column fed by a non-nested source.
+- **G5 (F5)** declines a `VALUES` under `INTERSECT`, `EXCEPT` or `MINUS` (with or without `ALL`).
+
+Measured against main `2e9623e30` on Spark 4.1.2 with Iceberg 1.11.0, every RePark table read back on Spark (grid3
+re-measured on Spark in full: 3990 cells, 0 differ from the verifier's recording):
+
+| corpus | cells | main Spark-equal | head Spark-equal | onto | off | unlike both | silent |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| grid (step 0's 9,086 cells, LTZ sessions) | 9086 | 6883 | 8443 | 1560 | 0 | 643 | 0 |
+| grid, the four NTZ sessions | 14396 | 10730 | 12885 | 2155 | 0 | 1511 | 49 |
+| grid2 (build 2's 6,576 rows, LTZ) | 6576 | 4139 | 4341 | 202 | 0 | 2235 | 0 |
+| grid2, the four NTZ sessions | 10032 | 6015 | 6282 | 267 | 0 | 3750 | 9 |
+| grid3 (the verifier's attack corpus, LTZ) and the keys in LTZ | 4174 | 3019 | 3735 | 720 | 4 | 435 | 4 |
+| grid3's two NTZ sessions and the keys in NTZ | 1658 | 1060 | 1287 | 229 | 2 | 369 | 14 |
+
+The off cells are F6's six. The silent cells outside F6 are the run-time NTZ class below. Against build 2's counts
+(grid 1,622 and grid2 220 onto) the head puts 1,560 and 202 on Spark: the 62 and 18 cells the widened G4 gives back.
+The insert corpora (2,116 cells), the all-lanes scoreboard (16,645) and the facade (50,340 cases) move nothing.
+
+**F7, what the corpora ran:** New York LTZ (ANSI on, off), UTC LTZ (on, off), Tokyo LTZ (on); NTZ built in New York
+(on, off) and Tokyo (on, off); NTZ set at run time in New York (on). Column types: grid's 12 scalar types, nested
+`ARRAY`/`MAP`/`STRUCT` (grid2, grid3, the keys), `BINARY` and wide `DECIMAL` (grid3).
+
+### The cells the new keys give back (card lines)
+
+Each cell moved onto Spark on build 2's seat (the merged package) and the head now answers it as main does (head =
+main on every one), so each is unlike Spark:
+
+| new key | cells | head = main | by corpus and family |
+|---|---:|---:|---|
+| G1 | 12 | 12 | grid3.ntz/key_F1_out 8, grid3/key_F1_out 4 |
+| G1-ntz | 143 | 143 | grid.ntz/nested_values 21, grid.ntz/select_values_inorder 6, grid.ntz/select_values_swapped 21, grid2.ntz/multi_row 9, grid2.ntz/zoned 6, grid3.ntz/atk_multi 11, grid3.ntz/atk_swap 8, grid3.ntz/key_F1_in 61 |
+| G3 | 24 | 24 | grid3.ntz/key_F4_scalar 12, grid3/atk_swap 6, grid3/key_F4_scalar 6 |
+| G4 | 336 | 336 | grid.ntz/nested_values 70, grid/nested_values 62, grid2.ntz/expr_cell 24, grid2/expr_cell 18, grid3.ntz/atk_special 4, grid3.ntz/key_F3 8, grid3/atk_special 8, grid3/atk_union 138, grid3/key_F3 4 |
+| G5 | 10 | 10 | grid3.ntz/atk_special 1, grid3.ntz/key_F5_other 4, grid3/atk_special 1, grid3/key_F5_other 4 |
+
+G4's 336 by name, and every other key's, are in `evidence/counts.json` (`delta1.given_back_names`). Most of G4's
+are `union_arm` shapes: the table arm's `id` is `INT` and the `VALUES` arm's `9` is `BIGINT`, so the arms differ in
+every such cell. 20 pins of the build-2 oracle were those `union_arm` cells and left the oracle.
+
+### F6, the named exception
+
+`WHERE id IN (VALUES ('1'), ('2'))` stays as built (owner, 2026-12-01: a named exception, no code). Spark refuses
+`UNRESOLVED_ROUTINE`, main refuses, the head stores two rows. Its six cells: `nyoff-special|-|sp_in_text_key|-`, `nyon-special|-|sp_in_text_key|-`, `nyonntz-temporal|-|sp_in_text_key|-`, `tkyoffntz-temporal|-|sp_in_text_key|-`, `tkyon-temporal|-|sp_in_text_key|-`, `utcon-temporal|-|sp_in_text_key|-`. The S3 card line is written
+by the records clerk on main.
+
+### Run-time NTZ sessions
+
+With `spark.sql.timestampType` set by `conf.set` after an LTZ build, RePark resolves the type at build only
+(`repark.spark.session.timestamp_type`: store-only at run time), so the engine, its DDL and the seat stay LTZ: a bare
+`TIMESTAMP` column is `timestamptz` on RePark and `timestamp` on Spark. 70 cells store where main refuses and
+Spark's run-time NTZ table holds another column type; in each the head stores what Spark stores for the statement in
+an LTZ session (67 equal Spark's NTZ answer at the session wall; the other 3 are
+the New York DST-gap wall `2024-03-10 02:30`). Named in `evidence/counts.json` (`delta1.runtime_ntz_class`).
+
+## Delta 2, the last (2026-12-01)
+
+The owner, 2026-12-01, about 20:40Z, verbatim:
+
+> Q1. #1458: one more delta, and it is the last.
+>   - It may only widen a decline or tighten the store check. It takes no new
+>     shape. Report the cells given back to main.
+>   - The bar is set before the build: F-A, F-B and F-C closed, and 0 cells off
+>     Spark on the four grids and the unseen set. The re-check replays that bar.
+>     It is not a new open attack.
+>   - The run-time NTZ exception is by class, not by cell id: any cell in a
+>     session that sets the timestamp type after the session is built. It
+>     covers the 70, the 68 more, and the 18 where Spark refuses and the head
+>     stores. The label text names that class as not covered.
+>   - Merge on PASS, green CI and that bar. If it fails, #1458 closes, and
+>     STORE-STRING-ASSIGN-1 and VALUES-POSITION-CAST-1 become one named input
+>     condition in the label and go to the typing sketch.
+>   - Part 2 stays held until #1458 merges or closes.
+
+Main `cb4a87839` merged first (`dab61248d`); on the merged package the re-check's attack corpus (grid 4, 5,584 cells)
+answers as the head at `7cb38f586` did, cell for cell. Head `6b1108cb8` changes `insert_values_source.rs` only
+(+85 / -21 lines; the seat is 317 lines, 322 product lines against main). Three declines widen; the seat takes no
+new shape:
+
+- **F-A, G3:** a nested target column declines when its leaf types are not the source's leaf types (lists by
+  element, maps by key and value, structs by position with the same field names; text types agree with each other).
+  Delta 1's G3 declined only a non-nested source.
+- **F-B, G5:** a source that holds a `VALUES` and any `INTERSECT`, `EXCEPT` or `MINUS` (with or without `ALL`) keeps
+  main's plan, so a `VALUES` reached through a CTE, a chain of CTEs, an alias or a subquery declines too.
+- **F-C, G4:** `arms_differ` looks through a `NULL`-typed arm (a nested `UNION`, a projection of a column, an alias,
+  a filter, sort, limit or `DISTINCT`) to every leaf arm; an arm it cannot see through counts as differing.
+
+The bar, set before the build, measured against main `cb4a87839` (replayed in full: 0 of 51,506 cells differ from
+the recordings) on Spark 4.1.2 with Iceberg 1.11.0, every RePark table read back on Spark:
+
+| corpus | cells | onto | off | silent |
+|---|---:|---:|---:|---:|
+| grid, LTZ and the four NTZ sessions | 23,482 | 3,715 | 0 | 49 run-time NTZ |
+| grid2, LTZ and the four NTZ sessions | 16,608 | 469 | 0 | 9 run-time NTZ |
+| grid3 and the keys, all sessions | 5,832 | 949 | 6 F6 | 6 F6 + 12 run-time NTZ |
+| grid 4 (the re-check's attack corpus), 12 counted sessions | 4,188 | 711 | 0 | 0 |
+| grid 4, the 4 run-time NTZ sessions | 1,396 | 254 | 18 | 68 |
+
+- **F-A, F-B and F-C closed:** 0 cells of each in any session, the run-time NTZ sessions included.
+- Grids 1-3: the off and silent set (76 cells) and the class counts equal delta 1's head; the re-check compared
+  those, not every cell.
+- The unseen set (704 cells, eight sessions): 0 off, 0 F-A/F-B/F-C cells off, `BAR PASS`.
+- No cell stores a value neither main's nor Spark's, and no main refusal becomes a stored value Spark does not
+  store, outside the run-time NTZ class and F6.
+- The insert corpora (2,116 cells), the all-lanes scoreboard (16,645) and the facade (50,510 cases) move nothing.
+
+### The run-time NTZ exception, by class
+
+Per the owner's words above, the exception is the class of every cell in a session that sets the timestamp type
+after the session is built, not a list of cells. Measured in it: grids 1-3 70 cells (main refuses, the head stores
+Spark's LTZ-session answer; 10 of them, the `exists` and `in_sub` shapes, copy the table's seed row, so they equal a
+value main stores in that session only through the seed); grid 4 68 more and 18 where Spark refuses
+`CAST(<number> AS TIMESTAMP)` (`DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION`, `TIMESTAMP` being NTZ there) and the head
+stores the LTZ answer. The label text names the class as not covered.
+
+### The cells delta 2 gives back to main (card lines)
+
+Grids 1-3 give back none. The unseen set gives back 152 (G3 88, G4 40, G5 24; 64 of them controls), each now
+answering as main (the re-check's lists). In grid 4, each cell below moved onto Spark at `7cb38f586` and now answers as main does
+(unlike Spark):
+
+| key | newly declined | of them unlike Spark | given back | families |
+|---|---:|---:|---:|---|
+| G3 (F-A) | 112 | 64 | 56 | `arr_num`, `arr_dec`, `map_num`, `map_numkey`, `st_num`, `st_struct`, `st_swapnames_int`, 8 each |
+| G4 (F-C) | 147 | 64 | 56 | `nf_text` 11, `nf_date_ts` 10, `nf_num` 8, `nf_dec` 8, `nf_bool_num` 8, `nf_ntz_ltz` 5, `nf_multi` 3, `nf_sel` 3 |
+| G5 (F-B) | 416 | 99 | 21 | `CTE.text.intersect` 6, `CTE.text.except_all` 6, `CTE.text.except` 3, `CTE.text.intersect_all` 3, `NS.union_in_cte_intersect` 3 |
+
+G3's 56 hold a leaf of another type (`BIGINT` or a decimal into `INT`, struct fields by another name or type): Spark
+stores, main refuses (VALUES-POSITION-CAST-1). G5's 21 and most of G4's are the ANSI-off halves of F-B and F-C, where
+Spark refuses and main stores. Names: `evidence/counts.json` (`delta2.given_back`).
+
+### F6, named
+
+`WHERE id IN (VALUES ('1'), ('2'))` stays the owner's named exception (2026-12-01, no code): Spark refuses
+`UNRESOLVED_ROUTINE`, main refuses, the head stores two rows; the same six grid3 cells.
+
+### Card line (head = main's place, unlike Spark)
+
+In a session built `TIMESTAMP_NTZ`, `VALUES (9, NULL), (10, DATE '2024-06-15')` (and the `CAST('2024-06-15' AS
+DATE)` spelling) into a `TIMESTAMP_LTZ` column: Spark stores midnight in the session zone, main stores UTC midnight,
+the head refuses with DataFusion's internal error `cannot convert text Timestamp(µs) into byte Timestamp(µs, …)`
+(6 grid 4 cells, unchanged by delta 2).
+
+**Cost** (six alternating runs per side, one exclusive hold each): the release profile, which ships, is under
+1.15 on all five shapes (`VALUES` 10,000 rows 0.796, the same with a G1 decline 0.817, `INSERT … SELECT` 1,000,000
+rows 1.026, a 1,000-row `VALUES` join 0.949, one row 1.091 at 1 ms resolution). The release-fast pair measured 1.230
+and 1.217 on the two 10,000-row shapes, which the delta does not reach (the G1 shape declines before any changed
+line); delta 1's seat on the same main measured level with main in the same diagnostic hold.
