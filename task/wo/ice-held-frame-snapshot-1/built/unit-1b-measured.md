@@ -50,10 +50,9 @@ The 122 must-stay-EQUAL 1b cells per mode, the no-change and undo cells, derived
 
 ## Facade
 
-- facade: wall 1801 s, pytest rc 1, paths python/repark/tests
-- facade: cases 50162 skipped 994 failed-or-error 4 pytest rc 1
-- facade: allow-listed failures seen 4 of 4
-- facade: verdict PASS
+At the first build (`618ce46b0`): 50,162 cases, 994 skipped, the 4 allow-listed failures, PASS. At delta 1 (`368b33fcb`,
+after main `5bc8993b9` and 52 new pins): 50,843 cases, 994 skipped, the 4 allow-listed failures seen 4 of 4, PASS
+(wall 1,473 s, `--timeout=900`).
 
 ## Spark-door scoreboard (all lanes, main against head)
 

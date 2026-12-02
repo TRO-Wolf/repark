@@ -1,4 +1,63 @@
 {
+ "delta1_cached_frame_check_skipped": {
+  "killer": "test_ice_held_frame_snapshot_1b_d1.py",
+  "mutant": "writer_replan.refuse_replanned_frame returns on frame._persist_requested or frame.is_cached",
+  "package_overlay": "mut-cache-skip (pkg-d1-368b33fc)",
+  "red": [
+   "false-cache|bident|ins_branch|create",
+   "false-cache|sql|reorder_only|create",
+   "false-cache|tbl|add|create",
+   "false-cache|tbl|use|app",
+   "false-cache|tbl|use|create",
+   "false-cache|tbl|use|mrg",
+   "false-lazy|tbl|shadow|create",
+   "false-persist|sql|shadow|create",
+   "true-cache|bident|ins_branch|create",
+   "true-cache|sql|reorder_only|create",
+   "true-cache|tbl|add|create",
+   "true-cache|tbl|use|app",
+   "true-cache|tbl|use|create",
+   "true-cache|tbl|use|mrg",
+   "true-lazy|tbl|shadow|create",
+   "true-persist|sql|shadow|create"
+  ],
+  "tree_restored": true
+ },
+ "delta1_rebuilt_view_row_compare_dropped": {
+  "killer": "cargo test -p repark-spark --lib replan_match",
+  "mutant": "replan_match.rs::leaf_difference answers RELATION for two MemTable leaves without comparing rows",
+  "red": [
+   "test view_ddl::frame_settings::replan_match::tests::a_rebuilt_memory_table_matches_by_its_rows ... FAILED",
+   "test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 3065 filtered out; finished in 0.18s"
+  ],
+  "tree_restored": true
+ },
+ "delta1_udf_text_returns_after_fingerprint": {
+  "killer": "test_ice_held_frame_snapshot_1b_d1.py",
+  "mutant": "a UDF text whose functions match returns without the re-plan",
+  "package_overlay": "mut-udf-return (pkg-d1-368b33fc)",
+  "red": [
+   "false-none|usql|shadow|create",
+   "false-none|usql|use|create",
+   "false-none|usql|use|mrg",
+   "true-none|usql|shadow|create",
+   "true-none|usql|use|create",
+   "true-none|usql|use|mrg"
+  ],
+  "tree_restored": true
+ },
+ "delta1_word_search_restored": {
+  "killer": "test_ice_held_frame_snapshot_1b_d1.py",
+  "mutant": "_note_source also skips a text that \\b(INSERT|UPDATE|DELETE|MERGE)\\b finds anywhere",
+  "package_overlay": "mut-word-search (pkg-d1-368b33fc)",
+  "red": [
+   "false-none|lsqlu|shadow|create",
+   "false-none|lsql|use|create",
+   "true-none|lsqlu|shadow|create",
+   "true-none|lsql|use|create"
+  ],
+  "tree_restored": true
+ },
  "head": {
   "killer": "test_ice_held_frame_snapshot_1b.py",
   "package_overlay": "pkg-hf1b-618ce46b",
