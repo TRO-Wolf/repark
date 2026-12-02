@@ -339,6 +339,48 @@
     "seatc_union_of_values|ansi_on"
    ],
    "round": "part 2"
+  },
+  {
+   "id": "M22",
+   "key": "the delta 1 decline (a date- or time-named cell)",
+   "cause": "the delta's decline dropped: rows_unlike keeps only the timestamp-text rule",
+   "change": "crates/repark-spark/src/insert_values_source.rs: None => first.replace(\"\".into()).is_some() || dated(cell.to_string().to_uppercase()), -> None => first.replace(\"\".into()).is_some() || timed(&cell.to_string()),",
+   "door": "Rust",
+   "command": "cargo test -p repark-spark --lib insert_values_source",
+   "killed": true,
+   "red": [
+    "tests::insert_values_source::the_narrowing_keeps_the_planner_for_a_cell_named_by_a_date_or_a_time"
+   ],
+   "result": "test result: FAILED. 28 passed; 1 failed; 0 ignored; 0 measured; 3044 filtered out; finished in 0.93s",
+   "head": "99145d05a",
+   "round": "part 2 delta 1"
+  },
+  {
+   "id": "M22-py",
+   "key": "the part 2 pins",
+   "cause": "the head before delta 1, 8dbd60994 (the delta's decline dropped)",
+   "change": "PYTHONPATH=pkg-c3-8dbd6099",
+   "door": "Python",
+   "command": "pytest python/repark/tests/writes/test_store_string_assign_1_part2.py",
+   "killed": true,
+   "result": "14 failed, 45 passed in 2.93s",
+   "red_cells": [
+    "given_back_coalesce_date_swapped|ansi_off",
+    "given_back_coalesce_date_swapped|ansi_on",
+    "rtntz_cast_concat_date_cte|ansi_on",
+    "rtntz_cast_concat_date_scalar_sub|ansi_on",
+    "rtntz_cast_concat_date_swap|ansi_on",
+    "rtntz_coalesce_date_cte|ansi_on",
+    "rtntz_coalesce_date_scalar_sub|ansi_on",
+    "rtntz_coalesce_date_swap|ansi_on",
+    "rtntz_greatest_date_cte|ansi_on",
+    "rtntz_greatest_date_scalar_sub|ansi_on",
+    "rtntz_greatest_date_swap|ansi_on",
+    "rtntz_last_day_cte|ansi_on",
+    "rtntz_last_day_scalar_sub|ansi_on",
+    "rtntz_last_day_swap|ansi_on"
+   ],
+   "round": "part 2 delta 1"
   }
  ]
 }
