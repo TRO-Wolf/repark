@@ -20,8 +20,10 @@ TABLES = {
             "(1, 'a', TIMESTAMP '2020-06-01 10:00:00', 2.5D, 'a', 1)",
             "(2, 'b', TIMESTAMP '2021-06-01 10:00:00', -3.5D, 'a', 3)",
             "(3, 'C', TIMESTAMP '2019-06-01 10:00:00', 0.5D, 'C', 2)",
-            "(4, CAST(NULL AS STRING), TIMESTAMP '2020-12-31 23:00:00', 20.0D, 'x', CAST(NULL AS INT))",
-            "(5, 'b', TIMESTAMP '2020-01-01 00:00:00', CAST(NULL AS DOUBLE), CAST(NULL AS STRING), 5)",
+            "(4, CAST(NULL AS STRING), TIMESTAMP '2020-12-31 23:00:00', 20.0D, 'x', "
+            "CAST(NULL AS INT))",
+            "(5, 'b', TIMESTAMP '2020-01-01 00:00:00', CAST(NULL AS DOUBLE), "
+            "CAST(NULL AS STRING), 5)",
             "(6, 'd', CAST(NULL AS TIMESTAMP), -1.0D, 'd', 7)",
         ],
     ),
