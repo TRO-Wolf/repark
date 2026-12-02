@@ -48,9 +48,11 @@ aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are
 all-text slice (2026-12-02) adds, at any nesting, a source whose every branch is such a text or
 a bare `NULL`: `CASE`, `coalesce`, `nvl`, `ifnull`, `nvl2`, `IF`, `min`/`max`, a value window
 (`first_value`, `last_value`, `nth_value`, `lag`, `lead`, `min`/`max … OVER`) or a scalar
-subquery. The walk runs before type coercion, so each branch is still as written. A number
-branch (Spark widens to `DOUBLE` with ANSI on), a cast inside a `UNION` arm and a function
-outside the list keep main's store. An explicit `CAST` to a number in the source reaches the
+subquery. The walk runs before type coercion, so each branch is still as written, except under
+a `SubqueryAlias` or a view: a DataFrame source arrives analyzed, where a number branch may
+already be a cast to text, so a cast branch there is not trusted. A number branch (Spark widens
+to `DOUBLE` with ANSI on), a cast inside a `UNION` arm and a function outside the list keep
+main's store. An explicit `CAST` to a number in the source reaches the
 store as that number and is never judged.
 
 A door that builds its own store (`INSERT OVERWRITE`, `BY NAME`, `MERGE`, `UPDATE`)

@@ -214,6 +214,7 @@ fn is_text_value(value: &ScalarValue) -> bool {
 struct TextWalk {
     views: ViewPlanResolver,
     in_union: bool,
+    aliased: bool,
     depth: usize,
 }
 
@@ -222,6 +223,7 @@ impl TextWalk {
         Self {
             views,
             in_union: false,
+            aliased: false,
             depth: 0,
         }
     }
@@ -245,7 +247,11 @@ impl TextWalk {
                 .get(index)
                 .is_some_and(|expr| walk.expr(expr, &projection.input)),
             LogicalPlan::Aggregate(aggregate) => walk.aggregate(aggregate, index),
-            LogicalPlan::SubqueryAlias(alias) => walk.origin(&alias.input, index),
+            LogicalPlan::SubqueryAlias(alias) => Self {
+                aliased: true,
+                ..walk
+            }
+            .origin(&alias.input, index),
             LogicalPlan::Filter(filter) => walk.origin(&filter.input, index),
             LogicalPlan::Sort(sort) => walk.origin(&sort.input, index),
             LogicalPlan::Limit(limit) => walk.origin(&limit.input, index),
@@ -332,6 +338,9 @@ impl TextWalk {
             if matches!(branch, Expr::Literal(ScalarValue::Null, _)) {
                 continue;
             }
+            if walk.aliased && matches!(branch, Expr::Cast(_)) {
+                return false;
+            }
             let typed_text = branch
                 .get_type(input.schema())
                 .is_ok_and(|data_type| is_text(&data_type));
@@ -384,14 +393,18 @@ impl TextWalk {
         let Some(source_index) = source_index else {
             return false;
         };
+        let view = Self {
+            aliased: true,
+            ..self
+        };
         if let Some(definition) = scan.source.get_logical_plan() {
-            return self.origin(&definition, source_index);
+            return view.origin(&definition, source_index);
         }
         let Ok(provider) = source_as_provider(&scan.source) else {
             return false;
         };
         if let Some(definition) = (self.views)(provider.as_ref()) {
-            return self.origin(&definition, source_index);
+            return view.origin(&definition, source_index);
         }
         provider.table_type() == TableType::Base
     }
@@ -680,6 +693,45 @@ mod tests {
                     .await
                     .unwrap_or_else(|error| panic!("{sql} into {target:?} must store: {error}"));
             }
+        }
+    }
+
+    async fn register_analyzed(ctx: &SessionContext, name: &str, sql: &str) {
+        let (state, plan) = ctx.sql(sql).await.unwrap().into_parts();
+        let analyzed = state
+            .analyzer()
+            .execute_and_check(plan, state.config_options(), |_, _| {})
+            .unwrap();
+        let frame = datafusion::dataframe::DataFrame::new(state, analyzed);
+        ctx.register_table(name, frame.into_view()).unwrap();
+    }
+
+    #[tokio::test]
+    async fn an_analyzed_frame_keeps_a_coerced_number_branch_and_its_text_literals() {
+        for target in [DataType::Float64, DataType::Float32] {
+            let ctx = text_ctx(target.clone());
+            for (name, sql) in [
+                (
+                    "f1",
+                    "SELECT k, CASE WHEN k > 2 THEN k ELSE v END AS c FROM s",
+                ),
+                ("f2", "SELECT k, coalesce(v, d) AS c FROM s"),
+                ("f3", "SELECT k, coalesce(v, '0') AS c FROM s"),
+            ] {
+                register_analyzed(&ctx, name, sql).await;
+            }
+            for name in ["f1", "f2"] {
+                run(&ctx, &format!("INSERT INTO t SELECT k, c FROM {name}"))
+                    .await
+                    .unwrap_or_else(|error| panic!("{name} into {target:?} must store: {error}"));
+            }
+            let message = run(&ctx, "INSERT INTO t SELECT k, c FROM f3")
+                .await
+                .expect_err("an analyzed all-text frame still refuses");
+            assert!(
+                message.contains("INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"),
+                "{message}"
+            );
         }
     }
 
