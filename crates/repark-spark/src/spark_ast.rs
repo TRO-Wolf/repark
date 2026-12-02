@@ -379,8 +379,8 @@ async fn try_execute_identity_dml(
     catalogs: &CatalogRegistry,
     inner: &Statement,
 ) -> Result<Option<DataFrame>> {
-    let lowered = crate::keyword_lower::delete_with_ntz_casts_lowered(inner);
-    let inner = lowered.as_ref().unwrap_or(inner);
+    let lowered = crate::keyword_lower::delete_with_ntz_casts_lowered(inner).map(Box::new);
+    let inner = lowered.as_deref().unwrap_or(inner);
     let case_insensitive = crate::spark_door_case_insensitive(ctx.state().config().options());
     let (mut allowed, kind, object_name) = if let Some(allowed) =
         repark_iceberg::write::predicate_dml::try_allowed_delete_in(inner)?
