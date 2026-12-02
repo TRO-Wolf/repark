@@ -435,3 +435,105 @@ async fn ntz_literal_reaches_every_dml_door() {
         .collect();
     assert_eq!(fields, vec![("c".to_string(), "timestamp".to_string())]);
 }
+
+async fn ids_left_after_delete(
+    ctx: &SessionContext,
+    catalogs: &CatalogRegistry,
+    table: &str,
+    predicate: &str,
+) -> Vec<i32> {
+    run(
+        ctx,
+        catalogs,
+        &format!("CREATE TABLE ice.sales.{table} (id INT, ntz TIMESTAMP_NTZ) USING iceberg"),
+    )
+    .await;
+    run(
+        ctx,
+        catalogs,
+        &format!(
+            "INSERT INTO ice.sales.{table} VALUES (0, TIMESTAMP_NTZ '2024-01-15 07:00:00'), (1, \
+             TIMESTAMP_NTZ '2024-01-15 12:00:00'), (2, TIMESTAMP_NTZ '2024-01-15 17:00:00')"
+        ),
+    )
+    .await;
+    run(
+        ctx,
+        catalogs,
+        &format!("DELETE FROM ice.sales.{table} WHERE {predicate}"),
+    )
+    .await;
+    let out = batches(
+        ctx,
+        catalogs,
+        &format!("SELECT id FROM ice.sales.{table} ORDER BY id"),
+    )
+    .await;
+    out.iter()
+        .flat_map(|batch| {
+            batch
+                .column(0)
+                .as_primitive::<datafusion::arrow::datatypes::Int32Type>()
+                .values()
+                .to_vec()
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn delete_compares_an_ntz_cast_against_the_wall_in_any_zone() {
+    let cases: [(&str, &str, Vec<i32>); 9] = [
+        (
+            "America/New_York",
+            "ntz = CAST('2024-01-15 12:00:00' AS TIMESTAMP_NTZ)",
+            vec![0, 2],
+        ),
+        (
+            "America/New_York",
+            "ntz >= '2024-01-15 12:00:00'::TIMESTAMP_NTZ",
+            vec![0],
+        ),
+        (
+            "America/New_York",
+            "ntz < CAST(DATE '2024-01-15' AS TIMESTAMP_NTZ) + INTERVAL 12 HOURS",
+            vec![1, 2],
+        ),
+        (
+            "America/New_York",
+            "ntz <= CAST('2024-01-15 13:00:00' AS TIMESTAMP_NTZ) - INTERVAL 1 HOURS",
+            vec![2],
+        ),
+        (
+            "America/New_York",
+            "ntz = TRY_CAST('2024-01-15 12:00:00' AS TIMESTAMP_NTZ) OR id = 9",
+            vec![0, 2],
+        ),
+        (
+            "Asia/Tokyo",
+            "ntz < CAST('2024-01-15 12:00:00' AS TIMESTAMP_NTZ) AND id >= 0",
+            vec![1, 2],
+        ),
+        (
+            "America/Los_Angeles",
+            "ntz > CAST('2024-01-15 12:00:00' AS TIMESTAMP_NTZ)",
+            vec![0, 1],
+        ),
+        (
+            "America/New_York",
+            "ntz = TIMESTAMP_NTZ '2024-01-15 12:00:00'",
+            vec![0, 2],
+        ),
+        (
+            "America/New_York",
+            "ntz BETWEEN CAST('2024-01-15 12:00:00' AS TIMESTAMP_NTZ) AND \
+             CAST('2024-01-15 12:00:00' AS TIMESTAMP_NTZ)",
+            vec![0, 2],
+        ),
+    ];
+    for (index, (zone, predicate, expected)) in cases.into_iter().enumerate() {
+        let warehouse = TempDir::new().unwrap();
+        let (ctx, catalogs) = setup_ntz_at(&warehouse, zone).await;
+        let left = ids_left_after_delete(&ctx, &catalogs, &format!("d{index}"), predicate).await;
+        assert_eq!(left, expected, "{zone}: {predicate}");
+    }
+}

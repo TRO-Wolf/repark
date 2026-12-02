@@ -32,4 +32,17 @@ Step 0, clerk grade (Fable §6.1): the gap hour of three zones across the doors 
 
 **Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
 
+## It reaches a `DELETE` predicate (2026-12-02, NTZ-DELETE-ZONE-SHIFT-1)
+
+**[M]** The NTZ-DELETE-ZONE-SHIFT-1 grid writer's gap probe, main `af531fab0` against Spark 4.1.2, both ANSI modes:
+`CAST`, `::` and `to_timestamp_ntz` of `2024-03-10 02:00:00` and `02:30:00` answer `03:00:00` and `03:30:00` in New
+York, and `2024-03-31 02:30:00` answers `03:30:00` in Berlin; the typed literal and UTC agree. `INSERT ... VALUES`,
+`INSERT ... SELECT` and `UPDATE ... SET` with the cast store `03:30`, `03:15` and `03:45` where Spark stores `02:xx`.
+
+The shift also reaches the cast in a `DELETE` predicate. In the NTZ-DELETE-ZONE-SHIFT-1 grid it sits under 40 cells
+(New York, the literal at 2024-03-10 02:00 or 02:30, copy-on-write and `hours`, five operators, both ANSI modes:
+`c0687-c0696`, `c0699-c0708`, `c1589-c1598`, `c1601-c1610`), excepted by class from that unit. On that unit's head
+each of the 40 removes exactly the rows its own `SELECT` twin matches (40 of 40), and every twin is an hour late
+against Spark's, so they stay wrong until this card is fixed. The rating is unchanged.
+
 Up: [map.md](map.md).

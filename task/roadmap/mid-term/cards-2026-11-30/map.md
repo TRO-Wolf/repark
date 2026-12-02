@@ -1,6 +1,6 @@
 # map — task/roadmap/mid-term/cards-2026-11-30/
 
-Cards filed on 2026-11-30 and 2026-12-01 under the owner's rulings of those days.
+Cards filed from 2026-11-30 to 2026-12-02 under the owner's rulings of those days.
 
 ## Cards
 
@@ -10,5 +10,6 @@ Cards filed on 2026-11-30 and 2026-12-01 under the owner's rulings of those days
 - [NTZ-LITERAL-PAST-2262-1](ntz-literal-past-2262-1-card-2026-11-30.md) (S2, not label-blocking, year 9999 measured) — **card (2026-11-30):** a `TIMESTAMP_NTZ` literal or CAST after 2262-04-11 is refused where Spark accepts it.
 - [STORE-TIMESTAMP-NESTED-LEAF-1](store-timestamp-nested-leaf-1-card-2026-12-01.md) (S1, not label-blocking) — **card (2026-12-01):** a `TIMESTAMP` nested in a struct, array or map stores the UTC value into a `DATE`/`STRING` field; 162 cells.
 - [FEXPR-LITERAL-ANSI-CONTEXT-1](fexpr-literal-ansi-context-1-card-2026-12-01.md) (not yet rated) — **card (2026-12-01):** `F.expr` plans a literal-only expression with ANSI on whatever the session says; main raises on `1/0` with ANSI off.
+- [NTZ-DELETE-ZONE-SHIFT-1](ntz-delete-zone-shift-1-card-2026-12-02.md) (S1, label-blocking) — **card (2026-12-02), built the same day:** a `DELETE` against a `TIMESTAMP_NTZ` cast matched the wall plus the session zone's offset; 884 grid cells onto Spark, 0 off; the 40 spring-forward gap cells excepted.
 
 Up: [../map.md](../map.md).
