@@ -388,13 +388,31 @@ async fn the_narrowing_seats_a_cell_its_own_values_type() {
         "trim('42')",
         "upper('abc')",
         "CAST(concat('42', '') AS INT)",
-        "coalesce(DATE '2024-06-15', NULL)",
         "CASE WHEN 1 = 1 THEN 42 ELSE NULL END",
         "abs(-42)",
     ] {
         let sql = format!("INSERT INTO t SELECT id, c FROM VALUES ({cell}, 9) AS v(c, id)");
         assert!(!keeps_planner(&sql).await, "{cell}");
     }
+}
+
+#[test]
+fn the_narrowing_keeps_the_planner_for_a_cell_named_by_a_date_or_a_time() {
+    for cell in [
+        "coalesce(DATE '2024-06-15', NULL)",
+        "CAST(concat('2024-06-15', '') AS DATE)",
+        "greatest(DATE '2024-06-15', DATE '2024-01-01')",
+        "last_day(DATE '2024-06-15')",
+        "current_date()",
+        "now()",
+        "today()",
+    ] {
+        let sql = format!("INSERT INTO t SELECT id, c FROM VALUES ({cell}, 9) AS v(c, id)");
+        assert!(!seats(&sql), "{cell}");
+    }
+    assert!(seats(
+        "INSERT INTO t SELECT id, c FROM VALUES (DATE '2024-06-15', 9) AS v(c, id)"
+    ));
 }
 
 #[tokio::test]

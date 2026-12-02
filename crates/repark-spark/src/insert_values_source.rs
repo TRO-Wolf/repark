@@ -110,13 +110,14 @@ fn values_where(body: &SetExpr, test: fn(&Values) -> bool) -> bool {
 
 fn rows_unlike(values: &Values) -> bool {
     let width = values.rows.first().map_or(0, |row| row.content.len());
+    let dated = |text: String| "DATE TIME NOW TODAY".split(' ').any(|w| text.contains(w));
     (0..width).any(|column| {
         let mut first = None;
         let mut cells = values.rows.iter().filter_map(|row| row.content.get(column));
         cells.any(|cell| match constant_kind(cell) {
             Some(kind) if kind.is_empty() => false,
             Some(kind) => *first.get_or_insert_with(|| kind.clone()) != kind,
-            None => first.replace(String::new()).is_some() || timed(&cell.to_string()),
+            None => first.replace("".into()).is_some() || dated(cell.to_string().to_uppercase()),
         })
     })
 }
@@ -190,8 +191,7 @@ fn declined<T>(guard: &str, table: &ObjectName) -> Option<T> {
 }
 
 pub(crate) fn values_typed_alone(plan: &LogicalPlan) -> bool {
-    let schema = DFSchema::empty();
-    let ty = |expr: &Expr| expr.get_type(&schema).ok();
+    let ty = |expr: &Expr| expr.get_type(&DFSchema::empty()).ok();
     let mut holds = true;
     let _ = plan.apply_with_subqueries(|node| {
         if let LogicalPlan::Values(values) = node {
