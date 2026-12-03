@@ -393,9 +393,9 @@ class DataFrameReader:
         if window:
             return _reader_incremental.load_incremental(self._session, table_name, window, travel)
         if travel is not None:
-            # read_iceberg_table resolves bare/two-part/spark_catalog; do not
-            # bypass the shared layer by forwarding the raw user string only.
-            return self._session.read_iceberg_table(table_name, **travel)
+            from repark.spark.writer_replan import _read_table
+
+            return _read_table(self._session, table_name, travel)
         return self._session.table(table_name)
 
     orc = _reader_orc.orc

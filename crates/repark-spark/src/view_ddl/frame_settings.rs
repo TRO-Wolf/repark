@@ -36,6 +36,7 @@ use crate::view_ddl::temp_settings::{TempViewSettings, plan_under_overlay, view_
 use crate::view_ddl::temp_view::replanning_scan;
 
 mod held_iceberg;
+pub mod replan_match;
 
 pub(crate) const FRAME_SETTINGS_RULE: &str = "repark_frame_settings";
 pub(crate) const READER_PARSE_RULE: &str = "repark_reader_parse";

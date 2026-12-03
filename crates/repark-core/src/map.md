@@ -1261,8 +1261,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   (2026-09-20)** — `repark_iceberg`'s `IncrementalAppendTableProvider` for the
   `TimeTravelSpec::Incremental { from, to }` variant, on one table load instead of two), and
   **`next_temp_view_name` — the ONE minter of the `__repark_tt_` namespace** (H-1b fix pass,
-  2026-08-11). SQL-text rewriting
-  remains deferred with the phase-2 router.
+  2026-08-11). `note_pin`/`pin_of`: static scan UUID+snapshot (HELD-FRAME 1b).
   **ICE-TT-RESOLVE-1 (2026-09-19):** the module split at the 1000-line ceiling into
   `time_travel/sql_text.rs` (string/zone parsing, token extraction), `time_travel/sql_ast.rs`
   (column-refusal check), `time_travel/sql_eval.rs` (constant-expression
