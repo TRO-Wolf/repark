@@ -88,5 +88,6 @@ Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-
 - [pre-epoch-day-partition-1/](pre-epoch-day-partition-1/) — **PRE-EPOCH-DAY-PARTITION-1 and ICE-DECIMAL-WRITE-PRECISION-1 (S1, 2026-12-01):** merged ([evidence/](pre-epoch-day-partition-1/evidence/)).
 - [ntz-delete-zone-shift-1/](ntz-delete-zone-shift-1/) — **NTZ-DELETE-ZONE-SHIFT-1 (S1, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](ntz-delete-zone-shift-1/evidence/)).
 - [dml-common-expr-1/](dml-common-expr-1/) — **DML-COMMON-EXPR-1 (S2, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-common-expr-1/evidence/)).
+- [dml-struct-field-1/](dml-struct-field-1/) — **DML-STRUCT-FIELD-1 (S2, 2026-12-03):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-struct-field-1/evidence/)).
 
 Up: [../map.md](../map.md).

@@ -1,6 +1,6 @@
 # map — task/roadmap/mid-term/cards-2026-11-30/
 
-Cards filed from 2026-11-30 to 2026-12-02 under the owner's rulings of those days.
+Cards filed from 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
 
 ## Cards
 
@@ -12,5 +12,6 @@ Cards filed from 2026-11-30 to 2026-12-02 under the owner's rulings of those day
 - [FEXPR-LITERAL-ANSI-CONTEXT-1](fexpr-literal-ansi-context-1-card-2026-12-01.md) (not yet rated) — **card (2026-12-01):** `F.expr` plans a literal-only expression with ANSI on whatever the session says; main raises on `1/0` with ANSI off.
 - [NTZ-DELETE-ZONE-SHIFT-1](ntz-delete-zone-shift-1-card-2026-12-02.md) (S1, label-blocking) — **card (2026-12-02), merged as #1472, with its correction:** a `DELETE` against a `TIMESTAMP_NTZ` cast matched the wall plus the session zone's offset; 884 grid cells onto Spark, 0 off; the 40 spring-forward gap cells excepted.
 - [DML-COMMON-EXPR-1](dml-common-expr-1-card-2026-12-02.md) (S2, not label-blocking) — **card (2026-12-02), built:** `DELETE`/`UPDATE` refused with "No field named `__common_expr_<n>`"; 958 grid cells onto Spark, 0 off; verifier PASS; the 43 per mode and the 19 beyond the grid answer the predicate's meaning (rule C1; owner, 2026-12-02).
+- [DML-STRUCT-FIELD-1](dml-struct-field-1-card-2026-12-03.md) (S2, not label-blocking) — **card (2026-12-03), built:** `DELETE`/`UPDATE` over a struct field, nested field or map value refused with "No field named `__datafusion_extracted_<n>`"; 504 grid cells onto Spark, 0 off; absorbs STRUCT-MAP-SUBSCRIPT-DML-1; five card lines.
 
 Up: [../map.md](../map.md).
