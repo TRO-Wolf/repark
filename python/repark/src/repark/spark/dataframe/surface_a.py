@@ -42,6 +42,7 @@ from repark.spark.types import (
     TimestampType,
     VarcharType,
 )
+from repark.spark.writer_replan import _forget
 
 if TYPE_CHECKING:
     from repark.spark.dataframe.core import DataFrame
@@ -380,6 +381,7 @@ def localCheckpoint(  # noqa: N802
     """Truncate lineage by materializing to a MemTable (PySpark ``localCheckpoint``)."""
     _ = storageLevel
     frame._ensure_alive()
+    _forget(frame)
     frame._checkpoint_lazy = True
     frame._persist_requested = False
     frame._storage_level = None
