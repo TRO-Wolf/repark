@@ -54,6 +54,12 @@ impl ReplanningTempView {
     pub(crate) fn display(&self) -> &str {
         &self.definition.display
     }
+
+    pub(crate) fn same_definition(&self, other: &Self) -> bool {
+        self.definition.home == other.definition.home
+            && self.definition.sql == other.definition.sql
+            && self.schema == other.schema
+    }
 }
 
 pub(crate) fn definition_plan(provider: &dyn TableProvider) -> Option<LogicalPlan> {

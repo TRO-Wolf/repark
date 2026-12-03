@@ -11,7 +11,8 @@ VIEW` door and the temp-first DROP / DESCRIBE / SHOW VIEWS answers.
 ## Contents
 
 - `mod.rs` — module wiring: `parse` / `execute` / `read` / `describe` / `show_create` /
-  `show_tblproperties` / `temp_parse` / `temp_ddl` / `temp_view`.
+  `show_tblproperties` / `temp_parse` / `temp_ddl` / `temp_view`. `frame_settings` is `pub` for 1b's
+  `replan_match`; `temp_view.rs`'s `same_definition` compares two SQL temp views (HELD-FRAME 1b).
 - `parse.rs` — grammar only: `CREATE [OR REPLACE] [IF NOT EXISTS] VIEW` with
   alias/COMMENT/TBLPROPERTIES forms and verbatim body capture,
   `is_create_view_statement` (the durable head sniff the router skip uses),

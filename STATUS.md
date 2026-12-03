@@ -9,22 +9,20 @@ _Last updated: 2026-11-22._
 
 ## Now
 
-As of 2026-12-02 (main `f2b95813f`). The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01). Its draft text, not declared: [label-text.md](task/wo/ice-v2-flat-aws-label-1/design/label-text.md).
+As of 2026-12-03. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
-| Open label blockers | 10 (4 cards and 6 gates). Cards: ICE-HELD-FRAME-SNAPSHOT-1 unit 1b, STORE-STRING-ASSIGN-1, VALUES-POSITION-CAST-1, NTZ-DELETE-ZONE-SHIFT-1. Gates: G4, G5, G6, G8, G9, G10 |
-| Gates met | 4 of 10 (G1, G2, G3, G7) |
-| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `2e9623e30`) |
-| Scoreboard cells that differ silently with ANSI on | 1,397 |
+| Open label blockers | 6, the gates G4, G5, G6, G8, G9 and G10. Every label-blocking card has merged; the last was ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471, 2026-12-03) |
+| Gates met | 4 of 10 (G1, G2, G3, G7). G4 means v1.5.8 released; G5, G6 and G8 bind on the release commit; G10 is the label PR (owner, 2026-12-03) |
+| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
+| Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
 
-- **Merged since 2026-12-01's count:** #1465 (SIGNED-ZERO-UPDATE-IN-LIST-1), #1466 (ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1, one fork pin bump), #1468 (STRING-CAST-SILENT-1's store slice; the card stops blocking and its input is named not covered), #1469 (the flat matrix split into one shard per group). FEXPR-DECIMAL-LITERAL-1 and DOUBLE-DECIMAL-DATAFRAME-1 stopped blocking (owner, 2026-12-01 eve, Q6); NTZ-DELETE-ZONE-SHIFT-1 joined (owner, 2026-12-02, Q1). Records: [rulings-2026-12-01.md](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md), section 5, and [rulings-2026-12-02.md](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-02.md).
-- **Until #1458 merges, the count stays 10.** When it merges, VALUES-POSITION-CAST-1 is built and stops blocking, and 9 blockers remain. STORE-STRING-ASSIGN-1 stays open and label-blocking for its part 2: the G1 narrowing (fence 30), then seat C (fence 260) ([rulings-2026-12-01.md](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md), section 1, item 4). The run-time `TIMESTAMP_NTZ` session class is then named not covered (owner, 2026-12-01 eve, Q1).
-- **Open work, in the owner's order of 2026-12-02:** the NTZ DELETE unit; the draft PR of the label text, left for the owner; the STRING-CAST all-text slice; the `__common_expr` unit. Held-frame unit 1b and #1458 merge under their words. Waiting for the owner: G8, the v1.5.8 go and any label rating.
 - **Shipped:** v1.5.7 ([Release state](#release-state)).
 - **Fixed in v1.5.7** (the 1.5.6 data-safety S1s, listed in the [v1.5.7 notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
-- **The cards' groups:** [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **Next, on the owner's go:** v1.5.8 is cut once; G5, G6 and G8 run on the release commit; then the audit (G9) and the label PR (G10) (owner, 2026-12-01, item B7).
 - **Next:** the fixes for v1.5.8 ([Known correctness issues](#known-correctness-issues)).
 
 ## Release state
@@ -162,7 +160,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.8:** the label's blocking set ([Now](#now)), grouped in the [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md); the draft [label text](task/wo/ice-v2-flat-aws-label-1/design/label-text.md); v1.5.8 is cut once, on the owner's go ([rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md)). v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
+**For v1.5.8:** the label's blocking set, grouped in the [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md); v1.5.8 is cut once, on the owner's go ([rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md)). v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
