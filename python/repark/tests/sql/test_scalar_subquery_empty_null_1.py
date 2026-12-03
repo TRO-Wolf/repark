@@ -410,21 +410,20 @@ def measure_spark_writes(warehouse: Path, ansi: str) -> dict[str, Any]:
         )
         for key, stmt in (
             (
-                "delete_refused",
-                "DELETE FROM ice.ns.l_nn WHERE (SELECT b FROM ice.ns.empty_nn) IS NULL",
-            ),
-            (
-                "update_refused",
+                "update_subq",
                 "UPDATE ice.ns.l_nn SET v = 99 WHERE (SELECT b FROM ice.ns.empty_nn) IS NULL",
             ),
+            (
+                "delete_subq",
+                "DELETE FROM ice.ns.l_nn WHERE (SELECT b FROM ice.ns.empty_nn) IS NULL",
+            ),
         ):
-            try:
-                session.sql(stmt).collect()
-                out[key] = "OK"
-            except AnalysisException:
-                out[key] = "AnalysisException"
-            except Exception as exc:
-                out[key] = type(exc).__name__
+            out[key] = capture_arrow(
+                lambda q=stmt: (
+                    session.sql(q).collect(),
+                    session.sql("SELECT id, v FROM ice.ns.l_nn ORDER BY id").toArrow(),
+                )[1]
+            )
     finally:
         session.stop()
         _reset_active_session_for_tests()
@@ -752,8 +751,8 @@ def test_iceberg_hadoop_write_cells_spark_door(
     assert_cell_matches(
         writes["f002_insert_col_subq"], [[1, 10], [2, 10]], f"f002_insert_col (ansi={ansi})"
     )
-    assert writes["delete_refused"] == "AnalysisException"
-    assert writes["update_refused"] == "AnalysisException"
+    assert_cell_matches(writes["update_subq"], [[1, 99], [2, 99]], f"update_subq (ansi={ansi})")
+    assert_cell_matches(writes["delete_subq"], [], f"delete_subq (ansi={ansi})")
 
 
 @pytest.mark.parametrize("ansi", ANSI_MODES)
