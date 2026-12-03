@@ -5,7 +5,7 @@
 The Iceberg write path: INSERT, INSERT OVERWRITE, CTAS/RTAS, MERGE, UPDATE and DELETE on both SQL doors, the DataFrame writers (`write`, `writeTo`), write options and session write confs, distribution and ordering, store assignment, and concurrent commits.
 
 Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live in
-[../map.md](../map.md) "Layout". A new test goes in the directory of the subsystem it pins.
+[../map.md](../map.md) "Layout".
 
 ## Contents
 
@@ -13,7 +13,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_signed_zero_update_in_list_1.py](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: Iceberg `UPDATE`/`DELETE` with `v IN (w)`, `v IN (w, 5.0D)`, `v IN (5.0D, w)`, `NOT (v NOT IN (w))`, both orders, `DOUBLE`/`FLOAT`, both write and ANSI modes, match Spark 4.1.2 on ±0 and NaN; `=`/`SELECT` controls; a `v IN (-0.0D)` partition cell keeps main's match over Spark's by-bits pruning.
-- [test_dml_common_expr_1.py](test_dml_common_expr_1.py) — DML-COMMON-EXPR-1: repeated-expression `DELETE`/`UPDATE` as Spark.
+- [test_dml_common_expr_1.py](test_dml_common_expr_1.py), `test_dml_struct_field_1.py` — DML-COMMON-EXPR-1, -STRUCT-FIELD-1: repeated-expression, struct-field, map `DELETE`/`UPDATE` as Spark.
 - [test_string_cast_silent_1_store.py](test_string_cast_silent_1_store.py) — STRING-CAST-SILENT-1: a text into `FLOAT`/`DOUBLE` refuses on every append door, both ANSI modes; 72 Spark cells.
 - [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
