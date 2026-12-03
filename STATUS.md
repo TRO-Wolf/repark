@@ -5,7 +5,7 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-11-22._
+_Last updated: 2026-12-03._
 
 ## Now
 
@@ -22,10 +22,11 @@ As of 2026-12-03. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 - **Fixed in v1.5.7** (the 1.5.6 data-safety S1s, listed in the [v1.5.7 notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Next, on the owner's go:** v1.5.8 is cut once; G5, G6 and G8 run on the release commit; then the audit (G9) and the label PR (G10) (owner, 2026-12-01, item B7).
-- **Next:** the fixes for v1.5.8 ([Known correctness issues](#known-correctness-issues)).
+- **Being cut (the owner's go, 2026-12-03):** v1.5.8 ([notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md)); then G5, G6 and G8 on the release commit, the audit (G9) and the label PR (G10) (owner, 2026-12-01, item B7).
 
 ## Release state
+
+**v1.5.8 (prepared 2026-12-03, not tagged):** every label-blocking card of ICE-V2-FLAT-AWS-LABEL-1 merged; [notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md), [qualification record](task/roadmap/mid-term/v1-5-8-qualification-record.md).
 
 **v1.5.7 (2026-11-22):** the data-safety fixes for 1.5.6, listed in the [notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md). Tagged `v1.5.7` at `450a0dfe`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-7-qualification-record.md).
 
@@ -160,7 +161,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.8:** the label's blocking set, grouped in the [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md); v1.5.8 is cut once, on the owner's go ([rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md)). v1.5.7 shipped 2026-11-22. **For the format-v2 label:**
+**For v1.5.8:** none open. Every label-blocking card merged (the last, #1471, 2026-12-03); the owner's go came 2026-12-03 ([qualification record](task/roadmap/mid-term/v1-5-8-qualification-record.md)). **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).

@@ -474,3 +474,55 @@ async fn select_and_insert_plans_keep_common_expression_elimination() {
         assert!(plan.contains("AS __common_expr_"), "{sql}: {plan}");
     }
 }
+
+fn session_with_struct_rows() -> ReparkSession {
+    use datafusion::arrow::array::{ArrayRef, Int32Array, StringArray, StructArray};
+    use datafusion::arrow::datatypes::{DataType, Field};
+    let session = ReparkSession::new().unwrap();
+    let field_a: ArrayRef = Arc::new(Int32Array::from(vec![Some(1), Some(2), None]));
+    let st = StructArray::from(vec![(
+        Arc::new(Field::new("a", DataType::Int32, true)),
+        field_a,
+    )]);
+    let keys: ArrayRef = Arc::new(Int32Array::from(vec![1, 2, 3]));
+    let names: ArrayRef = Arc::new(StringArray::from(vec!["a", "b", "c"]));
+    let batch = datafusion::arrow::array::RecordBatch::try_from_iter([
+        ("i", keys),
+        ("s", names),
+        ("st", Arc::new(st) as ArrayRef),
+    ])
+    .unwrap();
+    session.context().register_batch("t", batch).unwrap();
+    session
+}
+
+#[tokio::test]
+async fn delete_and_update_plans_keep_their_struct_field_reads() {
+    let session = session_with_struct_rows();
+    for sql in [
+        "DELETE FROM t WHERE st['a'] BETWEEN 1 AND 2",
+        "DELETE FROM t WHERE st['a'] IS NULL",
+        "UPDATE t SET s = 'z' WHERE st['a'] IN (1, 3)",
+        "UPDATE t SET s = 'z' WHERE CASE WHEN st['a'] > 1 THEN true END",
+    ] {
+        let plan = planned(&session, sql).await;
+        assert!(plan.starts_with("Dml: op=["), "{sql}: {plan}");
+        assert!(
+            plan.contains("get_field(t.st, Utf8(\"a\"))"),
+            "{sql}: {plan}"
+        );
+        assert!(!plan.contains("__datafusion_extracted"), "{sql}: {plan}");
+    }
+}
+
+#[tokio::test]
+async fn select_and_insert_plans_keep_struct_field_extraction() {
+    let session = session_with_struct_rows();
+    for sql in [
+        "SELECT i FROM t WHERE st['a'] BETWEEN 1 AND 2",
+        "INSERT INTO t SELECT i, s, st FROM t WHERE st['a'] IS NULL",
+    ] {
+        let plan = planned(&session, sql).await;
+        assert!(plan.contains("AS __datafusion_extracted_"), "{sql}: {plan}");
+    }
+}

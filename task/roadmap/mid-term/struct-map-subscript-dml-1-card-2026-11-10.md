@@ -10,4 +10,6 @@
 
 **Status:** filed 2026-11-10, not dispatched.
 
+**Status (2026-12-03):** closed into DML-STRUCT-FIELD-1 (S2), on the owner's proxy's Q1 of 2026-12-03: "it absorbs STRUCT-MAP-SUBSCRIPT-DML-1 (close that one with a pointer)". The 20 cells answer as Spark on `fix/dml-struct-field-1` and leave the `KNOWN` list of `crates/repark-spark/tests/struct_compare_by_position.rs`. Card: [cards-2026-11-30/dml-struct-field-1-card-2026-12-03.md](cards-2026-11-30/dml-struct-field-1-card-2026-12-03.md).
+
 **Close:** fixed, or declined by a recorded ruling.
