@@ -108,39 +108,6 @@ def _replanned(facade: Any, kind: str, name: str, travel: Any, ansi: str) -> Any
             facade.conf.set(_ANSI, live)
 
 
-def _cached_relations(token: dict[str, Any]) -> list[Any]:
-    from repark.spark.catalog_surface import _CACHED_TABLES_KEY
-    from repark.spark.dataframe.cache_handle import _TABLE_LEVEL_KEY
-
-    tables, frames = token.get(_CACHED_TABLES_KEY), token.get(_TABLE_LEVEL_KEY)
-    entries = [entry[0] for entry in tables.values()] if isinstance(tables, dict) else []
-    found = [*entries, *(frames or ())]
-    return [
-        frame._lineage_inner
-        for frame in found
-        if frame.is_cached and frame._lineage_inner is not None
-    ]
-
-
-def _cache_serves(
-    frame: Any, reason: str, source: tuple[Any, ...], plans: tuple[Any, Any], matching: str
-) -> bool:
-    kind, name, travel, _hold_ansi, _udfs, held = source
-    cached = held is not None or frame.is_cached
-    if reason == "snapshot":
-        return cached and "branch" not in (travel or {}) and ".branch_" not in name.lower()
-    if reason != "columns":
-        return False
-    plan, fresh = plans
-    if kind == "sql" and frame.is_cached:
-        same = sorted(plan.column_names()) == sorted(fresh.column_names())
-        return matching != "ordered" and same
-    if cached:
-        return not _native.held_columns_written(plan, fresh)
-    relations = _cached_relations(frame._alive_token) if kind == "sql" else []
-    return bool(relations) and not _native.held_columns_written(plan, fresh, relations)
-
-
 def refuse_replanned_frame(frame: Any, matching: str) -> None:
     """Raise Spark's error or HELD_FRAME_REPLAN when a bare frame no longer re-plans the same."""
     source = _SOURCES.get(frame)
@@ -158,8 +125,6 @@ def refuse_replanned_frame(frame: Any, matching: str) -> None:
         plan = held if held is not None else frame._lineage_inner
         plan = frame._inner if plan is None else plan
         reason = _native.held_replan_difference(plan, fresh, matching)
-        if reason is not None and _cache_serves(frame, reason, source, (plan, fresh), matching):
-            reason = None
     if reason is None:
         return
     built = "a SQL text" if kind == "sql" else f"the table name {name!r}"

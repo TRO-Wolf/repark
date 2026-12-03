@@ -42,11 +42,9 @@ functions match is re-planned too (delta 1, A2): the rewrite materialises its in
 by schema and rows (A4). RePark's planning gave the same output types and nullability under
 both ANSI modes in every shape probed, so carrying the hold-time ANSI changes no measured answer; it follows Spark's
 parse-time rule. **Delta 1, A1:** a cached
-or persisted frame compares its lineage plan, not the cache scan. Spark serves a cache only while the re-plan still
-matches a cached plan, so `_cache_serves` keeps main's write for a column change on a cached relation (a cached
-`spark.table` frame, a `CACHE TABLE`, or a text reading one) until the table is written after the
-change, for a by-name write of a cached text whose names stay, and for a moved tag; a name change, a recreate, a
-written branch and a cached text's other column changes refuse. Measured: the work order's unit 1b delta 1 record.
+or persisted frame compares its lineage plan, not the cache scan. **Delta 2 (owner 2026-12-03):** no cache
+exception; a re-plan that differs refuses, cached or not, where Spark may serve its cache (card
+HELD-FRAME-CACHE-SERVE-1). Measured: the work order's unit 1b delta 2 record.
 
 ## Purpose
 

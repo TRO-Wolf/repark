@@ -3,9 +3,7 @@ use std::collections::HashMap;
 use datafusion::logical_expr::LogicalPlan;
 use pyo3::prelude::*;
 use pyo3::wrap_pyfunction;
-use repark_spark::view_ddl::frame_settings::replan_match::{
-    Matching, columns_written, replan_difference,
-};
+use repark_spark::view_ddl::frame_settings::replan_match::{Matching, replan_difference};
 
 use crate::dataframe::PyDataFrame;
 use crate::deep_stack::{block_on_grown_sized, frame_drive_segment_cached};
@@ -17,7 +15,6 @@ pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(semantic_hash, module)?)?;
     module.add_function(wrap_pyfunction!(same_semantics, module)?)?;
     module.add_function(wrap_pyfunction!(held_replan_difference, module)?)?;
-    module.add_function(wrap_pyfunction!(held_columns_written, module)?)?;
     Ok(())
 }
 
@@ -41,38 +38,6 @@ fn held_replan_difference(
                 held.inner().logical_plan(),
                 fresh.inner().logical_plan(),
                 matching,
-            )
-        }))
-    })
-}
-
-#[allow(clippy::missing_errors_doc)]
-#[pyfunction]
-#[pyo3(signature = (held, fresh, cached=None))]
-fn held_columns_written(
-    held: &PyDataFrame,
-    fresh: &PyDataFrame,
-    cached: Option<Vec<Bound<'_, PyDataFrame>>>,
-) -> PyResult<bool> {
-    fenced!("plan_introspect.held_columns_written", {
-        let frames: Option<Vec<_>> =
-            cached.map(|frames| frames.iter().map(Bound::borrow).collect());
-        let mut depths = crate::deep_stack::max_depths(&held.depths(), &fresh.depths());
-        for frame in frames.iter().flatten() {
-            depths = crate::deep_stack::max_depths(&depths, &frame.depths());
-        }
-        let need = crate::deep_stack::clone_need_bytes(depths.plan, depths.expression);
-        let relations: Option<Vec<&LogicalPlan>> = frames.as_ref().map(|frames| {
-            frames
-                .iter()
-                .map(|frame| frame.inner().logical_plan())
-                .collect()
-        });
-        Ok(crate::deep_stack::grown_sync(need, || {
-            columns_written(
-                held.inner().logical_plan(),
-                fresh.inner().logical_plan(),
-                relations.as_deref(),
             )
         }))
     })
