@@ -13,5 +13,6 @@ Cards filed on 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
 - [HELD-FRAME-CACHE-SERVE-1](held-frame-cache-serve-1-card-2026-12-03.md) (S2, after the label) — **card (2026-12-03):** unit 1b's held bare frame refuses where Spark serves its cache; 150 + 8 measured cells, 10 pinned.
 - [NTZ-DELETE-ZONE-SHIFT-1](ntz-delete-zone-shift-1-card-2026-12-02.md) (S1, label-blocking) — **card (2026-12-02), merged as #1472, with its correction:** a `DELETE` against a `TIMESTAMP_NTZ` cast matched the wall plus the session zone's offset; 884 grid cells onto Spark, 0 off; the 40 spring-forward gap cells excepted.
 - [DML-COMMON-EXPR-1](dml-common-expr-1-card-2026-12-02.md) (S2, not label-blocking) — **card (2026-12-02), built:** `DELETE`/`UPDATE` refused with "No field named `__common_expr_<n>`"; 958 grid cells onto Spark, 0 off; verifier PASS; the 43 per mode and the 19 beyond the grid answer the predicate's meaning (rule C1; owner, 2026-12-02).
+- [DML-STRUCT-FIELD-1](dml-struct-field-1-card-2026-12-03.md) (S2, not label-blocking) — **card (2026-12-03), built:** `DELETE`/`UPDATE` over a struct field, nested field or map value refused with "No field named `__datafusion_extracted_<n>`"; 504 grid cells onto Spark, 0 off; absorbs STRUCT-MAP-SUBSCRIPT-DML-1; five card lines.
 
 Up: [../map.md](../map.md).

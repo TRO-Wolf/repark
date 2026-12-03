@@ -19,7 +19,6 @@ const STRUCT_SETOP: &str = "unit C (#1283) refuses a reordered UNION ALL; not th
 const PARSE: &str = "PREPARE refuses without PARSE_SYNTAX_ERROR (SPARK-DOOR-PREPARE-PARSE-CLASS-1)";
 const PLANNER_CLASS: &str =
     "a SELECT-list struct clash refuses without Spark's class (STRUCT-COMPARE-PLANNER-CLASS-1)";
-const MAP_DML: &str = "a map subscript in a DML predicate cannot plan (STRUCT-MAP-SUBSCRIPT-DML-1)";
 
 fn known(key: &str) -> Option<&'static str> {
     KNOWN
@@ -43,26 +42,6 @@ const KNOWN: &[(&str, &str)] = &[
     ("01245", PLANNER_CLASS),
     ("01261", PLANNER_CLASS),
     ("01264", PLANNER_CLASS),
-    ("02491", MAP_DML),
-    ("02492", MAP_DML),
-    ("02510", MAP_DML),
-    ("02511", MAP_DML),
-    ("02529", MAP_DML),
-    ("02530", MAP_DML),
-    ("02548", MAP_DML),
-    ("02549", MAP_DML),
-    ("02567", MAP_DML),
-    ("02568", MAP_DML),
-    ("02586", MAP_DML),
-    ("02587", MAP_DML),
-    ("02605", MAP_DML),
-    ("02606", MAP_DML),
-    ("02624", MAP_DML),
-    ("02625", MAP_DML),
-    ("02643", MAP_DML),
-    ("02644", MAP_DML),
-    ("02662", MAP_DML),
-    ("02663", MAP_DML),
     ("03969", PLANNER_CLASS),
     ("03972", PLANNER_CLASS),
     ("03988", PLANNER_CLASS),

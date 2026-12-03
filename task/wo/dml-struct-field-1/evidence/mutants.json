@@ -1,0 +1,52 @@
+{
+ "unit": "DML-STRUCT-FIELD-1",
+ "pins": [
+  "crates/repark-core/src/session/tests/df_guard.rs::delete_and_update_plans_keep_their_struct_field_reads",
+  "crates/repark-core/src/session/tests/df_guard.rs::select_and_insert_plans_keep_struct_field_extraction",
+  "crates/repark-core/src/session/tests/df_guard.rs::a_plan_without_unnest_keeps_the_stock_leaf_pushdown",
+  "crates/repark-core/src/session/tests/df_guard.rs::bare_session_without_extension_scopes_leaf_projection_pushdown",
+  "python/repark/tests/writes/test_dml_struct_field_1.py"
+ ],
+ "method": "each mutant edits crates/repark-core/src/session/df_guards.rs in the lane at 0f84e8569, runs cargo test -p repark-core --lib -- session::tests::df_guard session::df_guards (117 tests), then restores the file with git checkout; git diff HEAD -- crates is empty after each.",
+ "head": {
+  "rust": "117 tests in the filter; each mutant run fails only the tests listed under red",
+  "python": "test_dml_struct_field_1.py 44 passed on pkg-cand-0f84e856; 16 of 44 red on pkg-head-f9a044bd (every DELETE/UPDATE struct-family test), the 28 controls green"
+ },
+ "mutants": [
+  {
+   "id": "DSF-M1",
+   "key": "the decline dropped",
+   "change": "unnest_safe_optimizer_rules: extract_leaf_expressions falls through unwrapped and push_down_leaf_projections is wrapped by UnnestSafeLeafProjectionPushdown only (#1477's head)",
+   "red": [
+    "session::tests::df_guard::delete_and_update_plans_keep_their_struct_field_reads (first statement: DELETE FROM t WHERE st['a'] BETWEEN 1 AND 2)"
+   ],
+   "rc": 101,
+   "tree_restored": true,
+   "red_python_on_base_package": 16
+  },
+  {
+   "id": "DSF-M2",
+   "key": "the decline applied to DELETE only",
+   "change": "KeepDmlExpressions declines a Dml plan only when its op is WriteOp::Delete",
+   "red": [
+    "session::tests::df_guard::delete_and_update_plans_keep_their_struct_field_reads (failing statement: UPDATE t SET s = 'z' WHERE st['a'] IN (1, 3))",
+    "session::tests::df_guard::delete_and_update_plans_name_no_common_expression_column"
+   ],
+   "rc": 101,
+   "tree_restored": true
+  },
+  {
+   "id": "DSF-M3",
+   "key": "the extraction dropped for every plan",
+   "change": "unnest_safe_optimizer_rules: the extract_leaf_expressions and push_down_leaf_projections arms push nothing",
+   "red": [
+    "session::tests::df_guard::select_and_insert_plans_keep_struct_field_extraction",
+    "session::tests::df_guard::a_plan_without_unnest_keeps_the_stock_leaf_pushdown",
+    "session::tests::df_guard::an_unnest_plan_the_rule_can_rewrite_still_gets_leaf_pushdown",
+    "session::tests::df_guard::bare_session_without_extension_scopes_leaf_projection_pushdown"
+   ],
+   "rc": 101,
+   "tree_restored": true
+  }
+ ]
+}
