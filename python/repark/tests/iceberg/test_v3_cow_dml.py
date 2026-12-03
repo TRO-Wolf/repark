@@ -15,7 +15,6 @@ import re
 from pathlib import Path
 
 import pyarrow as pa
-import pytest
 
 _ALLOW_CREATE_V3_KEY = "repark.sql.allowCreateFormatVersion3"
 _FORMAT_V3_ONLY = "'format-version' = '3'"

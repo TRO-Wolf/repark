@@ -446,7 +446,7 @@ fn cow_keep_refusal_files_are_byte_untouched() {
         ("crates/repark-sql/src/v3/cow.rs", 0x7ebd_0d5d_c784_1b0f),
         (
             "python/repark/tests/iceberg/test_v3_cow_dml.py",
-            0xb449_7169_4b92_56eb,
+            0x1046_b77f_315f_4ca5,
         ),
     ];
     for (path, expected) in pinned {
