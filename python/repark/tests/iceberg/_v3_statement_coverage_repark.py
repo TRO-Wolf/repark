@@ -261,29 +261,19 @@ REPARK: dict[str, Any] = {
         ],
     },
     "update-not-in-subquery-mor": {
-        "statements": [
-            [
-                "ERROR",
-                "Error during planning: UPDATE with a subquery in its WHERE clause is refused",
-            ]
-        ],
+        "statements": [["OK", None]],
         "probes": [
-            ["OK", [[1, "a"], [2, "b"], [3, "c"], [4, "d"]]],
-            ["OK", [[1, 0, 1], [2, 1, 1], [3, 2, 1], [4, 3, 1]]],
-            ["OK", []],
+            ["OK", [[1, "z"], [2, "b"], [3, "z"], [4, "z"]]],
+            ["OK", [[1, 0, 2], [2, 1, 1], [3, 2, 2], [4, 3, 2]]],
+            ["OK", [[1, "PUFFIN", 3]]],
         ],
     },
     "update-exists-subquery-mor": {
-        "statements": [
-            [
-                "ERROR",
-                "Error during planning: UPDATE with a subquery in its WHERE clause is refused",
-            ]
-        ],
+        "statements": [["OK", None]],
         "probes": [
-            ["OK", [[1, "a"], [2, "b"], [3, "c"], [4, "d"]]],
-            ["OK", [[1, 0, 1], [2, 1, 1], [3, 2, 1], [4, 3, 1]]],
-            ["OK", []],
+            ["OK", [[1, "a"], [2, "z"], [3, "c"], [4, "d"]]],
+            ["OK", [[1, 0, 1], [2, 1, 2], [3, 2, 1], [4, 3, 1]]],
+            ["OK", [[1, "PUFFIN", 1]]],
         ],
     },
     "update-partition-key-cow": {
