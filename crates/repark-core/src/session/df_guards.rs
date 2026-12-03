@@ -263,9 +263,11 @@ fn unnest_safe_optimizer_rules(
                 rules.push(signed_zero::literal_optimizer_seat(policy));
             }
             LEAF_PUSHDOWN_RULE_NAME => {
-                rules.push(Arc::new(UnnestSafeLeafProjectionPushdown { inner: rule }));
+                rules.push(Arc::new(KeepDmlExpressions {
+                    inner: Arc::new(UnnestSafeLeafProjectionPushdown { inner: rule }),
+                }));
             }
-            "common_sub_expression_eliminate" => {
+            "common_sub_expression_eliminate" | "extract_leaf_expressions" => {
                 rules.push(Arc::new(KeepDmlExpressions { inner: rule }));
             }
             "eliminate_group_by_constant" => {
