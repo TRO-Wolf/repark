@@ -127,6 +127,170 @@
    "moved_on": 0
   }
  },
+ "delta2": {
+  "commit": "fced7761f",
+  "cost_vs_delta1": {
+   "bare_append_2m": {
+    "aa_d1_over_d1": 0.945,
+    "bar": 1.15,
+    "median_ratio_hold1": 1.134,
+    "median_ratio_hold2": 1.024
+   },
+   "bare_append_after_insert": {
+    "aa_d1_over_d1": 0.975,
+    "bar": 1.15,
+    "median_ratio_hold1": 1.018,
+    "median_ratio_hold2": 1.002
+   },
+   "c012p6": {
+    "bar": 1.05,
+    "median_ratio_hold1": 1.006
+   },
+   "c012rest": {
+    "bar": 1.05,
+    "median_ratio_hold1": 1.006
+   },
+   "cached_append_2m": {
+    "aa_d1_over_d1": 0.995,
+    "bar": 1.15,
+    "median_ratio_hold1": 1.046,
+    "median_ratio_hold2": 1.003
+   },
+   "derived_append_2m": {
+    "aa_d1_over_d1": 1.013,
+    "bar": 1.0,
+    "median_ratio_hold1": 1.064,
+    "median_ratio_hold2": 0.991
+   },
+   "join_text_cor": {
+    "aa_d1_over_d1": 1.019,
+    "bar": 1.15,
+    "median_ratio_hold1": 0.951,
+    "median_ratio_hold2": 1.002
+   },
+   "short_append_10": {
+    "aa_d1_over_d1": 1.018,
+    "bar": 1.15,
+    "median_ratio_hold1": 1.037,
+    "median_ratio_hold2": 0.974
+   }
+  },
+  "facade": {
+   "allow_listed_seen": 4,
+   "cases": 50843,
+   "failed_or_error": 4,
+   "first_run_extra_load_flaky": "tests/perf/test_h3_spill_matrix.py::test_a_pool_refusal_is_the_documented_spark_shaped_exception[window_unbounded-64M]",
+   "load_flaky_cell_alone": {
+    "delta2_pass": 2,
+    "main_pass": 1
+   },
+   "skipped": 994
+  },
+  "first_check_harness": {
+   "cells": 224,
+   "equal_to_refused": {
+    "a_cache_reorder": 4,
+    "a_cache_tag_move": 4
+   },
+   "same_answer_as_fable_overlay": 224,
+   "silent": {
+    "a_meta_count_table_and_derived": 8,
+    "a_zone_merge_cast_and_hour": 8
+   },
+   "transitions_main_head_delta2": {
+    "BOTH_REFUSED->BOTH_REFUSED->BOTH_REFUSED": 36,
+    "EQUAL->EQUAL->EQUAL": 72,
+    "EQUAL->EQUAL->REFUSED": 8,
+    "REFUSED->REFUSED->REFUSED": 20,
+    "SILENT->REFUSED->REFUSED": 72,
+    "SILENT->SILENT->SILENT": 16
+   }
+  },
+  "grid": {
+   "cells": 13072,
+   "class_changes_vs_delta1": 0,
+   "condition_changes_vs_delta1": 0,
+   "is_1b_silent_or_stored_where_spark_refused": 0,
+   "moved_off_spark": 0
+  },
+  "owner_bar": {
+   "a_recheck_attack": {
+    "cells": 1678,
+    "equal_stays_equal": 518,
+    "equal_to_refused": 150,
+    "silent": 0,
+    "stored_where_spark_refuses": 0
+   },
+   "b_first_check_harness": {
+    "cells": 224,
+    "equal_to_refused": 8,
+    "silent": 16
+   },
+   "c_grid": {
+    "cells": 13072,
+    "is_1b_silent_or_stored_where_spark_refused": 0,
+    "moved_off_spark": 0
+   },
+   "e_replay_cells_moved": 0,
+   "e_scoreboard_moved_off": 0
+  },
+  "package": "pkg-d2-fced7761",
+  "pins": {
+   "cells": 256,
+   "declared_divergence_cells": 10,
+   "delta2_failed": 0,
+   "main_failed": 172
+  },
+  "product_lines": {
+   "added": 1,
+   "deleted": 112
+  },
+  "recheck_attack": {
+   "cells": 1678,
+   "equal_to_refused_by_change": {
+    "add": 28,
+    "branch_fast_forward": 4,
+    "branch_ins_add": 28,
+    "ins_add": 28,
+    "rebuilt_temp_view_F6": 8,
+    "recache_add": 28,
+    "reorder": 22,
+    "tag_move": 4
+   },
+   "equal_to_refused_by_form": {
+    "another_frame_caches_the_table": 8,
+    "cache": 52,
+    "cache_table": 44,
+    "cache_table_text": 2,
+    "lazy_cache": 18,
+    "persist": 18,
+    "rebuilt_temp_view_F6": 8
+   },
+   "same_answer_as_fable_overlay": 1678,
+   "transitions_main_head_delta2": {
+    "ACCEPTED->ACCEPTED->BOTH_REFUSED": 30,
+    "ACCEPTED->BOTH_REFUSED->BOTH_REFUSED": 70,
+    "BOTH_REFUSED->BOTH_REFUSED->BOTH_REFUSED": 164,
+    "EQUAL->EQUAL->EQUAL": 518,
+    "EQUAL->EQUAL->REFUSED": 130,
+    "EQUAL->REFUSED->REFUSED": 20,
+    "REFUSED->REFUSED->REFUSED": 296,
+    "SILENT->REFUSED->REFUSED": 428,
+    "SILENT->SILENT->REFUSED": 22
+   }
+  },
+  "replay_af53": {
+   "cells": 2510,
+   "moved": 0
+  },
+  "scoreboard": {
+   "cells": 16645,
+   "equal_delta2": 9238,
+   "equal_main": 9238,
+   "moved_off": 0,
+   "moved_on": 0
+  }
+ },
  "grid_cells": 13072,
  "head": "618ce46b",
  "head_counts": {

@@ -58,6 +58,24 @@
   ],
   "tree_restored": true
  },
+ "delta2_cache_exception_restored": {
+  "killer": "test_ice_held_frame_snapshot_1b_d1.py::test_spark_serves_its_cache_and_repark_refuses_as_a_declared_divergence",
+  "mutant": "the cache exception restored as it was at 3c6c23bae (writer_replan._cache_serves, _cached_relations, plan_introspect.held_columns_written, replan_match::columns_written)",
+  "package_overlay": "pkg-d1-47eb1d6c (product trees of 3c6c23bae: crates 57b01e05, python/repark/src 6b072ee2)",
+  "red": [
+   "false-cache|sql|widen_only|app",
+   "false-cache|tbl|add_only|create",
+   "false-cache|tbl|reorder_only|create",
+   "false-cache|tident|tag_move|create",
+   "false-ctab|sql|reorder_only|create",
+   "true-cache|sql|widen_only|app",
+   "true-cache|tbl|add_only|create",
+   "true-cache|tbl|reorder_only|create",
+   "true-cache|tident|tag_move|create",
+   "true-ctab|sql|reorder_only|create"
+  ],
+  "tree_restored": true
+ },
  "head": {
   "killer": "test_ice_held_frame_snapshot_1b.py",
   "package_overlay": "pkg-hf1b-618ce46b",
