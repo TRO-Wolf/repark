@@ -9,19 +9,20 @@ _Last updated: 2026-11-22._
 
 ## Now
 
-As of 2026-12-01. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-03. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
-| Open label blockers | 15 (9 cards and 6 gates): re-rating ruled 2026-12-01, SUM-BIGINT-ANSI-OVERFLOW-1 merged (#1463) |
-| Gates met | 4 of 10 (G1, G2, G3, G7) |
-| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `2e9623e30`) |
-| Scoreboard cells that differ silently with ANSI on | 1,397 |
+| Open label blockers | 6, the gates G4, G5, G6, G8, G9 and G10. Every label-blocking card has merged; the last was ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471, 2026-12-03) |
+| Gates met | 4 of 10 (G1, G2, G3, G7). G4 means v1.5.8 released; G5, G6 and G8 bind on the release commit; G10 is the label PR (owner, 2026-12-03) |
+| Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
+| Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
 
 - **Shipped:** v1.5.7 ([Release state](#release-state)).
 - **Fixed in v1.5.7** (the 1.5.6 data-safety S1s, listed in the [v1.5.7 notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
-- **Open work, in the owner's order of 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1; then the fork lane (ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1); then SIGNED-ZERO-UPDATE-IN-LIST-1; then held-frame unit 1b. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **Next, on the owner's go:** v1.5.8 is cut once; G5, G6 and G8 run on the release commit; then the audit (G9) and the label PR (G10) (owner, 2026-12-01, item B7).
 - **Next:** the fixes for v1.5.8 ([Known correctness issues](#known-correctness-issues)).
 
 ## Release state
