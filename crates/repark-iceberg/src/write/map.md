@@ -44,6 +44,16 @@ that conform cast into its Java parse before `InsertStoreAssignment` runs, so th
 by `InsertTextStore` ([insert_gate.rs](insert_gate.rs)), which the Spark door seats ahead of its
 pre-coercion rewrites. It refuses only a source Spark also types `STRING`: a text table column,
 a text literal, a `CAST(… AS STRING)`, `||` or a listed string function, through projections,
+aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are all text. The
+all-text slice (2026-12-02) adds, at any nesting, a source whose every branch is such a text or
+a bare `NULL`: `CASE`, `coalesce`, `nvl`, `ifnull`, `nvl2`, `IF`, `min`/`max`, a value window
+(`first_value`, `last_value`, `nth_value`, `lag`, `lead`, `min`/`max … OVER`) or a scalar
+subquery. The walk runs before type coercion, so each branch is still as written, except under
+a `SubqueryAlias` or a view: a DataFrame source arrives analyzed, where a number branch may
+already be a cast to text, so a cast branch there is not trusted. A number branch (Spark widens
+to `DOUBLE` with ANSI on), a cast inside a `UNION` arm and a function outside the list keep
+main's store. An explicit `CAST` to a number in the source reaches the
+store as that number and is never judged.
 aliases, filters, sorts, joins, `GROUP BY` keys, views and `UNION` arms that are all text. A
 `CASE`, `coalesce`, other functions, an aggregate, or a cast inside a `UNION` arm is skipped:
 it stores as on main, and Spark refuses it unless a branch is a number with ANSI on (a card

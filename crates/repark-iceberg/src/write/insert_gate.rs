@@ -10,8 +10,10 @@ use datafusion::common::tree_node::TreeNodeRecursion;
 use datafusion::datasource::source_as_provider;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::logical_expr::dml::InsertOp;
+use datafusion::logical_expr::expr::WindowFunction;
 use datafusion::logical_expr::{
-    Distinct, Expr, JoinType, LogicalPlan, Operator, TableScan, TableType, WriteOp,
+    Aggregate, Distinct, Expr, ExprSchemable, JoinType, LogicalPlan, Operator, TableScan,
+    TableType, Window, WriteOp,
 };
 use datafusion::optimizer::AnalyzerRule;
 
@@ -20,6 +22,16 @@ use super::store_assign::{normalize_for_assignment, refuse_unless_write_store_as
 
 const TEXT_FUNCTIONS: &str = "btrim concat concat_ws initcap left lower lpad ltrim regexp_replace \
     repeat replace right rpad rtrim substr substring translate upper";
+
+const EVERY_ARGUMENT_BRANCHES: &str = "coalesce nvl ifnull";
+
+const TEST_THEN_BRANCHES: &str = "if nvl2";
+
+const EXTREMA: &str = "min max";
+
+const VALUE_WINDOWS: &str = "first_value last_value nth_value min max";
+
+const SHIFT_WINDOWS: &str = "lag lead";
 
 const MAX_TEXT_ORIGIN_DEPTH: usize = 256;
 
@@ -192,6 +204,10 @@ fn is_text(data_type: &DataType) -> bool {
     )
 }
 
+fn listed(names: &str, name: &str) -> bool {
+    names.split_whitespace().any(|listed| listed == name)
+}
+
 fn is_text_value(value: &ScalarValue) -> bool {
     matches!(
         value,
@@ -203,6 +219,7 @@ fn is_text_value(value: &ScalarValue) -> bool {
 struct TextWalk {
     views: ViewPlanResolver,
     in_union: bool,
+    aliased: bool,
     depth: usize,
 }
 
@@ -211,6 +228,7 @@ impl TextWalk {
         Self {
             views,
             in_union: false,
+            aliased: false,
             depth: 0,
         }
     }
@@ -233,15 +251,16 @@ impl TextWalk {
                 .expr
                 .get(index)
                 .is_some_and(|expr| walk.expr(expr, &projection.input)),
-            LogicalPlan::Aggregate(aggregate) => aggregate
-                .group_expr
-                .get(index)
-                .is_some_and(|expr| walk.expr(expr, &aggregate.input)),
-            LogicalPlan::SubqueryAlias(alias) => walk.origin(&alias.input, index),
+            LogicalPlan::Aggregate(aggregate) => walk.aggregate(aggregate, index),
+            LogicalPlan::SubqueryAlias(alias) => Self {
+                aliased: true,
+                ..walk
+            }
+            .origin(&alias.input, index),
             LogicalPlan::Filter(filter) => walk.origin(&filter.input, index),
             LogicalPlan::Sort(sort) => walk.origin(&sort.input, index),
             LogicalPlan::Limit(limit) => walk.origin(&limit.input, index),
-            LogicalPlan::Window(window) => walk.origin(&window.input, index),
+            LogicalPlan::Window(window) => walk.window(window, index),
             LogicalPlan::Distinct(Distinct::All(input)) => walk.origin(input, index),
             LogicalPlan::Union(union) => union.inputs.iter().all(|input| {
                 Self {
@@ -278,12 +297,96 @@ impl TextWalk {
                 .index_of_column(column)
                 .is_ok_and(|position| self.origin(input, position)),
             Expr::Literal(value, _) => is_text_value(value),
-            Expr::Cast(_) => !self.in_union,
+            Expr::Cast(cast) => !self.in_union && is_text(cast.field.data_type()),
             Expr::BinaryExpr(binary) => binary.op == Operator::StringConcat,
-            Expr::ScalarFunction(function) => TEXT_FUNCTIONS
-                .split_whitespace()
-                .any(|name| name == function.name()),
+            Expr::ScalarFunction(function) => {
+                let name = function.name();
+                if listed(EVERY_ARGUMENT_BRANCHES, name) {
+                    self.branches(&function.args, input)
+                } else if listed(TEST_THEN_BRANCHES, name) {
+                    self.branches(function.args.iter().skip(1), input)
+                } else {
+                    listed(TEXT_FUNCTIONS, name)
+                }
+            }
+            Expr::Case(case) => self.branches(
+                case.when_then_expr
+                    .iter()
+                    .map(|(_, then)| then.as_ref())
+                    .chain(case.else_expr.as_deref()),
+                input,
+            ),
+            Expr::AggregateFunction(aggregate) => {
+                listed(EXTREMA, aggregate.func.name())
+                    && self.branches(aggregate.params.args.first(), input)
+            }
+            Expr::WindowFunction(window) => self.window_value(window, input),
+            Expr::ScalarSubquery(subquery) => self.origin(&subquery.subquery, 0),
             _ => false,
+        }
+    }
+
+    fn branches<'a>(
+        self,
+        branches: impl IntoIterator<Item = &'a Expr>,
+        input: &LogicalPlan,
+    ) -> bool {
+        let walk = Self {
+            depth: self.depth + 1,
+            ..self
+        };
+        if walk.depth > MAX_TEXT_ORIGIN_DEPTH {
+            return false;
+        }
+        let mut text = false;
+        for branch in branches {
+            if matches!(branch, Expr::Literal(ScalarValue::Null, _)) {
+                continue;
+            }
+            if walk.aliased && matches!(branch, Expr::Cast(_)) {
+                return false;
+            }
+            let typed_text = branch
+                .get_type(input.schema())
+                .is_ok_and(|data_type| is_text(&data_type));
+            if !typed_text || !walk.expr(branch, input) {
+                return false;
+            }
+            text = true;
+        }
+        text
+    }
+
+    fn aggregate(self, aggregate: &Aggregate, index: usize) -> bool {
+        let Ok(grouped) = aggregate.group_expr_len() else {
+            return false;
+        };
+        let expr = match index.checked_sub(grouped) {
+            None => aggregate.group_expr.get(index),
+            Some(position) => aggregate.aggr_expr.get(position),
+        };
+        expr.is_some_and(|expr| self.expr(expr, &aggregate.input))
+    }
+
+    fn window(self, window: &Window, index: usize) -> bool {
+        match index.checked_sub(window.input.schema().fields().len()) {
+            None => self.origin(&window.input, index),
+            Some(position) => window
+                .window_expr
+                .get(position)
+                .is_some_and(|expr| self.expr(expr, &window.input)),
+        }
+    }
+
+    fn window_value(self, window: &WindowFunction, input: &LogicalPlan) -> bool {
+        let name = window.fun.name();
+        let args = &window.params.args;
+        if listed(VALUE_WINDOWS, name) {
+            self.branches(args.first(), input)
+        } else if listed(SHIFT_WINDOWS, name) {
+            self.branches(args.first().into_iter().chain(args.get(2)), input)
+        } else {
+            false
         }
     }
 
@@ -295,14 +398,18 @@ impl TextWalk {
         let Some(source_index) = source_index else {
             return false;
         };
+        let view = Self {
+            aliased: true,
+            ..self
+        };
         if let Some(definition) = scan.source.get_logical_plan() {
-            return self.origin(&definition, source_index);
+            return view.origin(&definition, source_index);
         }
         let Ok(provider) = source_as_provider(&scan.source) else {
             return false;
         };
         if let Some(definition) = (self.views)(provider.as_ref()) {
-            return self.origin(&definition, source_index);
+            return view.origin(&definition, source_index);
         }
         provider.table_type() == TableType::Base
     }
@@ -324,7 +431,7 @@ mod tests {
     use datafusion::datasource::MemTable;
     use datafusion::prelude::SessionContext;
 
-    use super::{InsertStoreAssignment, InsertTextStore, insert_text_store_before};
+    use super::{InsertStoreAssignment, insert_text_store_before};
 
     /// A context with the rule installed and two empty tables: `t` and `s`.
     fn ctx(target: DataType, source: DataType) -> SessionContext {
@@ -441,8 +548,17 @@ mod tests {
     }
 
     fn text_ctx(target: DataType) -> SessionContext {
-        let ctx = SessionContext::new();
-        ctx.add_analyzer_rule(Arc::new(InsertTextStore::new(no_views)));
+        let rules = insert_text_store_before(
+            datafusion::optimizer::Analyzer::new().rules,
+            "type_coercion",
+            no_views,
+        )
+        .unwrap();
+        let state = datafusion::execution::SessionStateBuilder::new()
+            .with_default_features()
+            .with_analyzer_rules(rules)
+            .build();
+        let ctx = SessionContext::new_with_state(state);
         let tables = [
             ("t", vec![("k", DataType::Int32), ("v", target)]),
             (
@@ -509,13 +625,118 @@ mod tests {
                 "INSERT INTO t SELECT k, CASE WHEN k > 0 THEN v ELSE d END FROM s",
                 "INSERT INTO t SELECT k, coalesce(v, d) FROM s",
                 "INSERT INTO t SELECT k, v FROM s UNION ALL SELECT k, d FROM s",
-                "INSERT INTO t SELECT k, max(v) FROM s GROUP BY k",
                 "INSERT INTO t VALUES (1, 2.5)",
             ] {
                 run(&ctx, sql)
                     .await
                     .unwrap_or_else(|error| panic!("{sql} into {target:?} must store: {error}"));
             }
+        }
+    }
+
+    #[tokio::test]
+    async fn an_all_text_branching_source_refuses_through_any_nesting() {
+        for target in [DataType::Float64, DataType::Float32] {
+            let ctx = text_ctx(target.clone());
+            for sql in [
+                "INSERT INTO t SELECT k, CASE WHEN k > 2 THEN v ELSE '1.5' END FROM s",
+                "INSERT INTO t SELECT k, CASE k WHEN 1 THEN v END FROM s",
+                "INSERT INTO t SELECT k, CASE WHEN k > 2 THEN NULL ELSE v END FROM s",
+                "INSERT INTO t SELECT k, coalesce(NULL, v, CAST(k AS STRING)) FROM s",
+                "INSERT INTO t SELECT k, nvl(v, v || '') FROM s",
+                "INSERT INTO t SELECT k, ifnull(v, CAST(NULL AS STRING)) FROM s",
+                "INSERT INTO t SELECT k, nvl2(d, v, '0') FROM s",
+                "INSERT INTO t SELECT k, max(v) FROM s GROUP BY k",
+                "INSERT INTO t SELECT 1, min(v) FROM s",
+                "INSERT INTO t SELECT k, max(v) FROM s GROUP BY k HAVING count(*) > 0",
+                "INSERT INTO t SELECT k, first_value(v) OVER (PARTITION BY k ORDER BY d) FROM s",
+                "INSERT INTO t SELECT k, last_value(v) OVER (ORDER BY d) FROM s",
+                "INSERT INTO t SELECT k, lag(v) OVER (ORDER BY k) FROM s",
+                "INSERT INTO t SELECT k, lead(v, 1, '0') OVER (ORDER BY k) FROM s",
+                "INSERT INTO t SELECT k, max(v) OVER (PARTITION BY k) FROM s",
+                "INSERT INTO t SELECT k, (SELECT max(v) FROM s) FROM s",
+                "INSERT INTO t SELECT k, (SELECT v FROM s LIMIT 1) FROM s",
+                "INSERT INTO t SELECT k, coalesce(CASE WHEN k > 2 THEN nvl(v, '') END, v) FROM s",
+                "INSERT INTO t SELECT k, max(coalesce(v, '0')) FROM s GROUP BY k",
+                "INSERT INTO t SELECT k, coalesce(max(v), '0') FROM s GROUP BY k",
+                "INSERT INTO t SELECT k, max(CASE WHEN k > 2 THEN v END) OVER (PARTITION BY k) FROM s",
+                "INSERT INTO t WITH q AS (SELECT k, coalesce(v, '0') AS c FROM s) SELECT k, c FROM q",
+                "INSERT INTO t SELECT DISTINCT k, coalesce(v, '0') FROM s",
+                "INSERT INTO t SELECT a.k, coalesce(a.v, b.v) FROM s a JOIN s b ON a.k = b.k",
+                "INSERT INTO t SELECT a.k, q.c FROM s a JOIN (SELECT k, max(v) AS c FROM s GROUP BY k) q ON a.k = q.k",
+                "INSERT INTO t SELECT k, coalesce(v, '0') FROM s UNION ALL SELECT k, v FROM s",
+            ] {
+                let message = run(&ctx, sql)
+                    .await
+                    .expect_err(&format!("{sql} into {target:?} must refuse"));
+                assert!(
+                    message.contains("INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"),
+                    "{sql}: {message}"
+                );
+                assert!(message.contains(&format!("{target}")), "{sql}: {message}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_branch_that_is_a_number_or_every_branch_null_still_stores() {
+        for target in [DataType::Float64, DataType::Float32] {
+            let ctx = text_ctx(target.clone());
+            for sql in [
+                "INSERT INTO t SELECT k, CASE WHEN k > 2 THEN v ELSE 1.5 END FROM s",
+                "INSERT INTO t SELECT k, CASE WHEN k > 2 THEN NULL END FROM s",
+                "INSERT INTO t SELECT k, coalesce(v, CAST(NULL AS DOUBLE)) FROM s",
+                "INSERT INTO t SELECT k, nvl(v, k) FROM s",
+                "INSERT INTO t SELECT k, nvl2(v, v, d) FROM s",
+                "INSERT INTO t SELECT k, max(d) FROM s GROUP BY k",
+                "INSERT INTO t SELECT k, first_value(d) OVER (ORDER BY k) FROM s",
+                "INSERT INTO t SELECT k, (SELECT max(d) FROM s) FROM s",
+                "INSERT INTO t SELECT k, max(coalesce(v, d)) FROM s GROUP BY k",
+                "INSERT INTO t SELECT k, CAST(coalesce(v, '0') AS DOUBLE) FROM s",
+            ] {
+                run(&ctx, sql)
+                    .await
+                    .unwrap_or_else(|error| panic!("{sql} into {target:?} must store: {error}"));
+            }
+        }
+    }
+
+    async fn register_analyzed(ctx: &SessionContext, name: &str, sql: &str) {
+        let (state, plan) = ctx.sql(sql).await.unwrap().into_parts();
+        let analyzed = state
+            .analyzer()
+            .execute_and_check(plan, state.config_options(), |_, _| {})
+            .unwrap();
+        let frame = datafusion::dataframe::DataFrame::new(state, analyzed);
+        ctx.register_table(name, frame.into_view()).unwrap();
+    }
+
+    #[tokio::test]
+    async fn an_analyzed_frame_keeps_a_coerced_number_branch_and_its_text_literals() {
+        for target in [DataType::Float64, DataType::Float32] {
+            let ctx = text_ctx(target.clone());
+            for (name, sql) in [
+                (
+                    "f1",
+                    "SELECT k, CASE WHEN k > 2 THEN k ELSE v END AS c FROM s",
+                ),
+                ("f2", "SELECT k, coalesce(v, d) AS c FROM s"),
+                ("f3", "SELECT k, coalesce(v, '0') AS c FROM s"),
+            ] {
+                register_analyzed(&ctx, name, sql).await;
+            }
+            for name in ["f1", "f2"] {
+                run(&ctx, &format!("INSERT INTO t SELECT k, c FROM {name}"))
+                    .await
+                    .unwrap_or_else(|error| panic!("{name} into {target:?} must store: {error}"));
+            }
+            let message = run(&ctx, "INSERT INTO t SELECT k, c FROM f3")
+                .await
+                .expect_err("an analyzed all-text frame still refuses");
+            assert!(
+                message.contains("INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"),
+                "{message}"
+            );
         }
     }
 
