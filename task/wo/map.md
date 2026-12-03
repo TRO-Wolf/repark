@@ -87,5 +87,6 @@ Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-
 - [store-string-assign-1/](store-string-assign-1/) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** step 1 and delta 1-2 counts (four grids, NTZ sessions, guards, given-back cells, F6, run-time NTZ class, facade, corpora, scoreboard, cost), G1's residue by cell and mutants ([evidence/](store-string-assign-1/evidence/)).
 - [pre-epoch-day-partition-1/](pre-epoch-day-partition-1/) — **PRE-EPOCH-DAY-PARTITION-1 and ICE-DECIMAL-WRITE-PRECISION-1 (S1, 2026-12-01):** merged ([evidence/](pre-epoch-day-partition-1/evidence/)).
 - [ntz-delete-zone-shift-1/](ntz-delete-zone-shift-1/) — **NTZ-DELETE-ZONE-SHIFT-1 (S1, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](ntz-delete-zone-shift-1/evidence/)).
+- [dml-common-expr-1/](dml-common-expr-1/) — **DML-COMMON-EXPR-1 (S2, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-common-expr-1/evidence/)).
 
 Up: [../map.md](../map.md).

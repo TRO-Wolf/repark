@@ -103,6 +103,10 @@ Owner's order of 2026-12-01, item 3; the verifier's attack grid was written befo
     `DELETE`/`UPDATE` input) would turn 8 of the 64 per mode (`FLOAT` `v IN (-0.0D)` on `part_v`, `w IN (-0.0D)`
     on `part_p`) from a refusal into the predicate's meaning where Spark prunes by bits: a refusal becoming a
     value Spark does not store, so it needs a ruling on the oracle quirk first.
+    **Status (2026-12-02):** DML-COMMON-EXPR-1 ([its card](cards-2026-11-30/dml-common-expr-1-card-2026-12-02.md))
+    removes the cause: the common-subexpression pass no longer runs on a `DELETE` or `UPDATE` plan, so these
+    cells answer by the predicate's meaning. The 8 per mode where Spark prunes by bits are that card's `ZERO-PRUNE`
+    cells, kept divergence under the owner's Q5 of 2026-12-01.
   - Every `ACCEPTED-WHERE-SPARK-REFUSED` and `BOTH-REFUSED` cell on main (subqueries in `MERGE` conditions,
     `DELETE … IN (0.0D, NaN)`, `IN (SELECT …)` in a projection): unchanged.
 - **Pins.** `python/repark/tests/writes/test_signed_zero_update_in_list_1.py`: 44 cases (both ANSI modes),
