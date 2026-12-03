@@ -1,0 +1,58 @@
+{
+ "unit": "DML-SUBQUERY-UDF-1 part 1",
+ "package": "pkg-head-8573d1db (release-fast)",
+ "baseline": "pkg-main-13a92649",
+ "grid": {
+  "cells": 3435,
+  "main": {
+   "EQUAL": 1662,
+   "SILENT": 0,
+   "REFUSED-WHERE-SPARK-ANSWERS": 1606,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 12,
+   "BOTH-REFUSED": 155
+  },
+  "head": {
+   "EQUAL": 2490,
+   "SILENT": 0,
+   "REFUSED-WHERE-SPARK-ANSWERS": 778,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 12,
+   "BOTH-REFUSED": 155
+  },
+  "moved_onto_spark": 828,
+  "moved_off_spark": 0,
+  "refusal_became_value": 0,
+  "spark_door_subquery_delete_update_refusing_where_spark_answers": 0,
+  "spark_door_update_set_still_refusing": {
+   "set_scalar": 12,
+   "set_scalar_nowhere": 12,
+   "set_scalar_corr": 6,
+   "set_sub_where_sub": 12,
+   "set_case_exists": 6,
+   "set_case_in": 6
+  }
+ },
+ "builder_probe_extra": {
+  "cells": 672,
+  "moved_onto_spark": 414,
+  "moved_off_spark": 0,
+  "refusal_became_value": 0,
+  "silent_or_accepted_unchanged_from_main": 14
+ },
+ "builder_probe_correlation": {
+  "cells": 324,
+  "moved_onto_spark": 136,
+  "moved_off_spark": 0,
+  "refusal_became_value": 0,
+  "silent_or_accepted_unchanged_from_main": 5
+ },
+ "insert_corpora_1458": {
+  "cells": 2116,
+  "moved": 0
+ },
+ "spark_measured_pin_cells": {
+  "python_pin_file": 424,
+  "rust_and_parity": 33,
+  "v3_matrix": 4,
+  "decimal_values": 12
+ }
+}

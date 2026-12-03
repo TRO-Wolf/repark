@@ -84,3 +84,5 @@ The 1.5.6 note names it until routing lands.
 - **Later tidy unit (ruling Q7, 2026-10-16):** fold the Spark SQL door's G3-E8 copy
   (`crates/repark-spark/src/normalize.rs`) into the shared home, with its target renderer as a
   parameter.
+
+**2026-12-03, DML-SUBQUERY-UDF-1 part 1:** the Spark door answers a subquery `DELETE`/`UPDATE` through the identity executor; `repark.sql()` and the ANSI router keep this card's refusal. See [the card](cards-2026-11-30/dml-subquery-udf-1-card-2026-12-03.md).

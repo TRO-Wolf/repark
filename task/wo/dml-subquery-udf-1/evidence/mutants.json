@@ -1,0 +1,54 @@
+{
+ "unit": "DML-SUBQUERY-UDF-1 part 1",
+ "head": "8573d1db7",
+ "runner": "cargo test -p repark-iceberg -p repark-spark --lib -- dml_subquery_identity subquery_where",
+ "tree_restored_after_each": true,
+ "mutants": [
+  {
+   "mutant": "allow_list_reverted_to_main",
+   "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+   "killed": true,
+   "killers": [
+    "write::predicate_dml::tests::subquery_where::the_spark_door_allow_list_takes_every_subquery_where_and_keeps_the_rest"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "passthrough_guard_dropped",
+   "file": "crates/repark-spark/src/spark_ast.rs",
+   "killed": true,
+   "killers": [
+    "tests::dml_subquery_identity::a_correlation_spark_needs_a_domain_join_for_keeps_the_g3e8_refusal",
+    "tests::dml_subquery_identity::a_subquery_dml_the_identity_path_declines_never_reaches_the_dml_planner"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "update_routed_delete_not",
+   "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+   "killed": true,
+   "killers": [
+    "write::predicate_dml::tests::subquery_where::the_spark_door_allow_list_takes_every_subquery_where_and_keeps_the_rest"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "decorrelation_check_dropped",
+   "file": "crates/repark-spark/src/spark_ast.rs",
+   "killed": true,
+   "killers": [
+    "tests::dml_subquery_identity::a_correlation_spark_needs_a_domain_join_for_keeps_the_g3e8_refusal"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "spark_rewrites_dropped",
+   "file": "crates/repark-spark/src/spark_ast.rs",
+   "killed": true,
+   "killers": [
+    "tests::dml_subquery_identity::the_identity_selection_orders_nulls_first_as_spark_does"
+   ],
+   "compiled": true
+  }
+ ]
+}
