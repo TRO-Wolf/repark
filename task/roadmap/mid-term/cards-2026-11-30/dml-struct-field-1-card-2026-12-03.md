@@ -78,6 +78,10 @@ Spark 4.1.2 with Iceberg 1.11.0 (local hadoop catalog, session zone UTC). The br
 - **Cost** (1,000,000 rows, v2, six alternating runs per side under one exclusive hold, medians): the scalar twins
   `DELETE`/`UPDATE … WHERE v BETWEEN 10 AND 19` and the one-row `DELETE … WHERE k = 7` at 0.958 to 1.028 of the base
   (bar 1.15); the struct shapes, refused on the base, run at 0.983 to 1.040 of their scalar twins (0.21 s to 0.37 s).
+- **After main `5b176b787` merged in** (head `06d704136`, a fresh verifier on Opus 5.5 high, PASS, 2026-12-03): the
+  same results against main `5b176b787`; the facade 50,954 cases (main's newer tests), the 4 allow-listed failures
+  only; cost 0.961 to 1.080 of main on the scalar twins and the one-row `DELETE`, the struct shapes 1.001 to 1.049
+  of their twins.
 
 ## Card lines
 
