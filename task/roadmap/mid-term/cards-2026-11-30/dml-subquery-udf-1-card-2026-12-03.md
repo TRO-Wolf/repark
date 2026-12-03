@@ -49,6 +49,24 @@ added lines. Pins: `crates/repark-spark/src/tests/dml_subquery_identity.rs`, the
 cells, both ANSI modes, four layouts); five mutants, each killed
 ([mutants.json](../../../wo/dml-subquery-udf-1/evidence/mutants.json)).
 
+**The other grids and the cost** (same product, finished 2026-12-03): #1477's grid (4,856 cells) 0 off, identical
+cell by cell to #1477's head run; the struct-field (4,398 cells), signed-zero (4,584) and NTZ `DELETE` grids 0 off;
+the Spark-door scoreboard (16,645 cells) 0 on, 0 off. The empty-scalar-subquery `UPDATE`/`DELETE` in
+`test_scalar_subquery_empty_null_1.py` is re-pinned to Spark's rows, both ANSI modes. Cost on 1,000,000 rows,
+median ms of six alternating runs per side under one exclusive hold, head against main: the literal-`IN` twins and
+the one-row `DELETE` (C3) stay inside the 1.15x bar (C3 on copy-on-write is the closest, 1.12x); the subquery
+shapes, which main refuses or already routes, run 1.08-1.19x their literal twins on the head, under 2x.
+
+| shape | copy-on-write head / main ms | ratio | merge-on-read head / main ms | ratio |
+|---|---|---|---|---|
+| C1-lit | 371 / 369 | 1.00x | 204 / 208 | 0.98x |
+| C2-lit | 368 / 367 | 1.00x | 227 / 218 | 1.04x |
+| C3 | 262 / 234 | 1.12x | 140 / 137 | 1.02x |
+| C1-sub | 442 / 433 | 1.02x; 1.19x its literal twin | 220 / 205 | 1.08x; 1.08x its literal twin |
+| C2-sub | 398 / 385 | 1.03x; 1.08x its literal twin | 263 / 263 | 1.00x; 1.16x its literal twin |
+| C1-and | 441 / refused | 1.19x its literal twin | 224 / refused | 1.09x its literal twin |
+| C2-and | 401 / refused | 1.09x its literal twin | 253 / refused | 1.12x its literal twin |
+
 ## Part 2, not built
 
 Registered Python UDFs and pandas UDFs in a `DELETE`/`UPDATE`/`MERGE` refuse before the engine (`sql_run.py` sends
