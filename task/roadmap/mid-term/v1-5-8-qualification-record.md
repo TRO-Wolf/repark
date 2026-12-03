@@ -1,6 +1,6 @@
 # v1.5.8 qualification record (Master Plan Step 1.4)
 
-**Status:** prepared 2026-12-03 on branch `release/v1.5.8` by the release-prep clerk (`claude-haiku-5-5`). This record tags nothing, publishes nothing and triggers no workflow. The owner's go of 2026-12-03 covers the cut ("Yes on 1 and 3."; the standing ruling is `task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md`, section B, item 7). The squash-merge and the tag are orchestrator actions under that go; the `release` deployment approval is an owner action (section 8).
+**Status:** prepared 2026-12-03 on branch `release/v1.5.8` by the release-prep clerk (`claude-haiku-5-5`). This record tags nothing, publishes nothing and triggers no workflow. The owner's go of 2026-12-03 covers the cut ("Yes on 1 and 3."; the standing ruling is `task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md`, section B, item 7). The squash-merge and the tag are orchestrator actions under that go; the `release` deployment approval is an owner action (section 8). **Shipped 2026-12-03:** the release PR squash-merged as #1480 at `602eb6f71`, its tree equal to the reviewed head `0881e8709`'s; annotated tag `v1.5.8` (tag object `e1bfa43c`); `release.yml` run 47096340515 built five wheels; the orchestrator approved the `release` deployment on the owner's words of 2026-12-03, "Yes to 1 through 4, go ahead" (item 1); PyPI reports 1.5.8 with the `cp312-abi3` wheels for manylinux x86_64 and aarch64, macOS x86_64 and arm64, and Windows x86_64.
 
 ## 1. Source revision
 
@@ -108,10 +108,10 @@ Note on the docs pins: the one expected failure is `test_v1_gate_docs.py`, which
 
 ## 7. Residues and open items carried into 1.5.8
 
-- Known correctness issues on main, carried (STATUS.md, "Known correctness issues"): WRITE-ORDER-DROPPED-1 (S2, card, not dispatched), and the BACKLOG and DECLARED rows the notes list. PARQUET-INT96-AS-NTZ-1 is fixed in this release (#1411). The STATUS.md bullet for it still reads "fixed on main, fix for v1.5.8"; this commit leaves that bullet to the close-out, as the brief scopes the STATUS edits.
+- Known correctness issues on main, carried (STATUS.md, "Known correctness issues"): WRITE-ORDER-DROPPED-1 (S2, card, not dispatched), and the BACKLOG and DECLARED rows the notes list. PARQUET-INT96-AS-NTZ-1 is fixed in this release (#1411). The close-out changed that `STATUS.md` bullet to "fixed in v1.5.8".
 - The two S1 held-frame lines outside unit 1b that #1471 names (the notes' known issues).
-- The label's not-covered list and the eight card lines awaiting the owner's rating are in draft PR #1470, not on main.
-- G5, G6, G8, G9 and G10 follow the release: each AWS run on the owner's word.
+- The label's not-covered list and the eight card lines, which the owner rated on 2026-12-03, are in draft PR #1470, not on main.
+- G5 and G6 are running on the release commit on the owner's word of 2026-12-03; G8, G9 and G10 follow.
 
 ## 8. Release steps
 
@@ -119,6 +119,6 @@ Note on the docs pins: the one expected failure is `test_v1_gate_docs.py`, which
 2. **Orchestrator:** squash-merge the release PR on green required checks under the owner's 2026-12-03 go (as #1410 was merged on the owner's word).
 3. **Orchestrator:** tree equality (runbook step 2.1): `git rev-parse release/v1.5.8^{tree}` must equal `gh api repos/TRO-Wolf/repark/commits/<squash-sha> --jq .commit.tree.sha`.
 4. **Orchestrator:** tag (runbook step 2.2): `git tag -a v1.5.8 -m "RePark v1.5.8" <squash-sha>`, then `git push origin v1.5.8`.
-5. **Owner:** approve the `release` deployment when `release.yml` pauses.
+5. **Owner:** approve the `release` deployment when `release.yml` pauses. Done 2026-12-03 at about 16:02Z by the orchestrator on the owner's words "Yes to 1 through 4, go ahead" (item 1), as at v1.5.6.
 6. Registry check (runbook step 4.1): `https://pypi.org/pypi/repark/json` reports 1.5.8, and the wheel filename is `repark-1.5.8-cp312-abi3-manylinux...`.
 7. Close-out: run the compact-context-docs ritual so `STATUS.md` and the release-state documents show the shipped tag; then G5, G6 and G8 on the release commit, each AWS run on the owner's word.
