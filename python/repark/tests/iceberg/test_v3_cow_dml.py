@@ -428,13 +428,8 @@ def test_facade_adopted_v3_cow_subquery_where_dml_keeps_row_lineage(tmp_path: Pa
         spark.stop()
 
 
-def test_facade_v3_subquery_update_outside_the_hole_still_refuses(tmp_path: Path) -> None:
-    """`UPDATE ... WHERE NOT IN` is refused by the pre-existing subquery-shape guard.
-
-    pins: v3-8-subquery-where-lineage/C-002
-    """
+def test_facade_v3_subquery_update_not_in_answers_as_spark(tmp_path: Path) -> None:
     from repark import ReparkSession
-    from repark.errors import AnalysisException
 
     spark = (
         ReparkSession.builder.appName("v3-8-subquery-outside")
@@ -452,15 +447,12 @@ def test_facade_v3_subquery_update_outside_the_hole_still_refuses(tmp_path: Path
             f"TBLPROPERTIES ({_COW_V3})"
         )
         spark.sql("INSERT INTO ice.sales.outside VALUES (1, 'a'), (2, 'b'), (3, 'c')")
-        with pytest.raises(AnalysisException) as raised:
-            spark.sql(
-                "UPDATE ice.sales.outside SET name = 'm' "
-                "WHERE id NOT IN (SELECT id FROM ice.sales.srcids)"
-            ).collect()
-        assert "G3-E8" in str(raised.value)
-        assert "V3-COW-1" not in str(raised.value)
+        spark.sql(
+            "UPDATE ice.sales.outside SET name = 'm' "
+            "WHERE id NOT IN (SELECT id FROM ice.sales.srcids)"
+        ).collect()
         after = spark.sql("SELECT id, name FROM ice.sales.outside").to_arrow()
-        assert _id_name_rows(after) == [(1, "a"), (2, "b"), (3, "c")]
+        assert _id_name_rows(after) == [(1, "m"), (2, "b"), (3, "m")]
     finally:
         spark.stop()
 

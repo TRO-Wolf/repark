@@ -379,7 +379,7 @@ repark-parity slice.
   cannot hide the way `install_into` did.
   Proofs: `python/repark-parity/tests/test_ex_0_example_coverage.py`.
 
-- `check_rust_file_size.sh` + `check_rust_file_size.py` — the **general Rust file-size** guard
+- `check_rust_file_size.sh` + `check_rust_file_size.py` — the **general Rust file-size** guard (DML-SUBQUERY-UDF-1: `tests/dml.rs` 1072 → 1053)
   (G-8 companion to `check_lib_rs`). DML-A (2026-08-30): `merge/mod.rs` 2131 → 2086.
   RP-2 (2026-08-27): `call.rs` ratcheted 1404 → 1111 — the
   argument bag moved to `crates/repark-spark/src/call_args.rs` along the row's stated seam.

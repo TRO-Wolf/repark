@@ -250,14 +250,24 @@ DML = {
         [["1", "0.10", "0.1", "1"], SEEDED_ROW4],
     ),
 }
-DML_REFUSES = {
-    "delete_in_values": "DELETE FROM {t} WHERE v IN (SELECT c FROM VALUES " + VALS + " AS x(c))",
-    "update_in_values": "UPDATE {t} SET w = 9 WHERE v IN (SELECT c FROM VALUES "
-    + VALS
-    + " AS x(c))",
-    "delete_exists_values": "DELETE FROM {t} WHERE EXISTS (SELECT 1 FROM VALUES "
-    + VALS
-    + " AS x(c) WHERE x.c = {t}.v)",
+DML_SUBQUERY = {
+    "delete_in_values": (
+        "DELETE FROM {t} WHERE v IN (SELECT c FROM VALUES " + VALS + " AS x(c))",
+        [["3", "0.00", "0.0", "3"], ["4", "0.10", "0.10000000000000002", "4"]],
+    ),
+    "update_in_values": (
+        "UPDATE {t} SET w = 9 WHERE v IN (SELECT c FROM VALUES " + VALS + " AS x(c))",
+        [
+            ["1", "0.10", "0.1", "9"],
+            ["2", "0.00", "1e-20", "9"],
+            ["3", "0.00", "0.0", "3"],
+            ["4", "0.10", "0.10000000000000002", "4"],
+        ],
+    ),
+    "delete_exists_values": (
+        "DELETE FROM {t} WHERE EXISTS (SELECT 1 FROM VALUES " + VALS + " AS x(c) WHERE x.c = {t}.v)",
+        [["3", "0.00", "0.0", "3"], ["4", "0.10", "0.10000000000000002", "4"]],
+    ),
 }
 WRITES = {
     "insert_dec38": (
@@ -507,12 +517,14 @@ def test_a_dml_over_a_values_or_union_source_stores_sparks_rows(
 
 
 @pytest.mark.parametrize("mode", ["cow", "mor"])
-@pytest.mark.parametrize("cell", sorted(DML_REFUSES))
-def test_a_dml_where_subquery_over_values_still_refuses(spark: Any, mode: str, cell: str) -> None:
+@pytest.mark.parametrize("cell", sorted(DML_SUBQUERY))
+def test_a_dml_where_subquery_over_values_stores_sparks_rows(
+    spark: Any, mode: str, cell: str
+) -> None:
+    template, rows = DML_SUBQUERY[cell]
     table = seeded_table(spark, mode, cell)
-    with pytest.raises(Exception, match="subquery in its WHERE clause is refused"):
-        spark.sql(DML_REFUSES[cell].format(t=table)).collect()
-    assert len(spark.sql(f"SELECT id FROM {table}").collect()) == 4
+    spark.sql(template.format(t=table)).collect()
+    assert shown(spark.sql(f"SELECT id, d, v, w FROM {table} ORDER BY id")) == rows
 
 
 @pytest.mark.parametrize("cell", sorted(WRITES))

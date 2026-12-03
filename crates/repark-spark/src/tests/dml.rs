@@ -428,7 +428,7 @@ async fn bug001_mor_update_refuses_unpartitioned_after_partition_evolution() {
 // === G3-E8.
 
 /// A target + a one-key source table, the G3-E8 fixture.
-async fn g3e8_setup(wh: &TempDir) -> (SessionContext, CatalogRegistry) {
+pub(super) async fn g3e8_setup(wh: &TempDir) -> (SessionContext, CatalogRegistry) {
     let (ctx, catalogs) = setup(wh).await;
     run(
         &ctx,
@@ -446,7 +446,7 @@ async fn g3e8_setup(wh: &TempDir) -> (SessionContext, CatalogRegistry) {
 }
 
 /// The seeded contents of `ice.sales.tgt` — what every refusal must leave untouched.
-fn g3e8_seed() -> Vec<(i32, String)> {
+pub(super) fn g3e8_seed() -> Vec<(i32, String)> {
     vec![
         (1, "a".to_string()),
         (2, "b".to_string()),
@@ -455,7 +455,7 @@ fn g3e8_seed() -> Vec<(i32, String)> {
 }
 
 /// Assert the refusal is the G3-E8 valve's OWN message.
-fn assert_g3e8_message(text: &str, verb: &str, sql: &str) {
+pub(super) fn assert_g3e8_message(text: &str, verb: &str, sql: &str) {
     assert!(
         text.contains("subquery predicates are silently mis-executed"),
         "must name the defect class, sql={sql:?}, got {text}"
@@ -757,30 +757,10 @@ async fn g3e8_update_in_subquery_rewrites_only_the_matching_row() {
 #[tokio::test]
 async fn g3e8_delete_subquery_family_all_refuse() {
     for sql in [
-        // IN / NOT IN are the product hole.
-        "DELETE FROM ice.sales.tgt WHERE NOT (id IN (SELECT id FROM ice.sales.keys))",
-        "DELETE FROM ice.sales.tgt WHERE id = 1 OR id IN (SELECT id FROM ice.sales.keys)",
-        "DELETE FROM ice.sales.tgt WHERE id > 1 AND id IN (SELECT id FROM ice.sales.keys)",
-        // EXISTS / NOT EXISTS / correlated IN now execute.
         "DELETE FROM ice.sales.tgt WHERE id > ANY (SELECT id FROM ice.sales.keys)",
         "DELETE FROM ice.sales.tgt WHERE id > ALL (SELECT id FROM ice.sales.keys)",
         "DELETE FROM ice.sales.tgt WHERE id = ANY (SELECT id FROM ice.sales.keys)",
         "DELETE FROM ice.sales.tgt WHERE id <> ALL (SELECT id FROM ice.sales.keys)",
-        // nested subquery inside the subquery's own FROM.
-        "DELETE FROM ice.sales.tgt WHERE id IN (SELECT id FROM (SELECT id FROM ice.sales.keys) \
-         AS inner_alias)",
-        // correlated AGGREGATE scalar subquery.
-        "DELETE FROM ice.sales.tgt WHERE id = (SELECT max(k.id) FROM ice.sales.keys k \
-         WHERE k.name = ice.sales.tgt.name)",
-        // uncorrelated scalar subquery.
-        "DELETE FROM ice.sales.tgt WHERE id = (SELECT max(id) FROM ice.sales.keys)",
-        "DELETE FROM ice.sales.tgt WHERE (SELECT count(*) FROM ice.sales.keys) > 0",
-        // the remaining ⚠️ scalar comparisons.
-        "DELETE FROM ice.sales.tgt WHERE id > (SELECT max(id) FROM ice.sales.keys)",
-        "DELETE FROM ice.sales.tgt WHERE id <> (SELECT max(id) FROM ice.sales.keys)",
-        "DELETE FROM ice.sales.tgt WHERE (SELECT count(*) FROM ice.sales.keys) > 99",
-        // subquery over a TEMP VIEW — still uncorrelated IN, now executed.
-        "DELETE FROM ice.sales.tgt WHERE id IN (SELECT max(id) FROM ice.sales.keys)",
     ] {
         let wh = TempDir::new().unwrap();
         let (ctx, catalogs) = g3e8_setup(&wh).await;
@@ -800,19 +780,9 @@ async fn g3e8_delete_subquery_family_all_refuse() {
 #[tokio::test]
 async fn g3e8_update_subquery_family_all_refuse() {
     for sql in [
-        "UPDATE ice.sales.tgt SET name = 'z' WHERE id NOT IN (SELECT id FROM ice.sales.keys)",
-        "UPDATE ice.sales.tgt SET name = 'z' WHERE EXISTS (SELECT 1 FROM ice.sales.keys k \
-         WHERE k.id = ice.sales.tgt.id)",
-        "UPDATE ice.sales.tgt SET name = 'z' WHERE id = (SELECT max(k.id) FROM ice.sales.keys k \
-         WHERE k.name = ice.sales.tgt.name)",
-        // an assignment subquery is NOT the gated thing — the WHERE subquery is
         "UPDATE ice.sales.tgt SET name = (SELECT max(name) FROM ice.sales.keys) \
          WHERE id IN (SELECT id FROM ice.sales.keys)",
-        // deliberate over-refusal: the uncorrelated scalar WHERE subquery works today
-        "UPDATE ice.sales.tgt SET name = 'z' WHERE id = (SELECT max(id) FROM ice.sales.keys)",
-        // F-D's spellings on the UPDATE verb too — the boundary is per-shape, not per-verb
-        "UPDATE ice.sales.tgt SET name = 'z' WHERE NOT EXISTS (SELECT 1 FROM ice.sales.keys)",
-        "UPDATE ice.sales.tgt SET name = 'z' WHERE id IN (SELECT max(id) FROM ice.sales.keys)",
+        "UPDATE ice.sales.tgt SET name = 'z' WHERE id <> ALL (SELECT id FROM ice.sales.keys)",
     ] {
         let wh = TempDir::new().unwrap();
         let (ctx, catalogs) = g3e8_setup(&wh).await;
@@ -1025,8 +995,19 @@ async fn g3e8_subquery_valve_precedes_the_mor_multi_spec_valve() {
         "control must be the BUG-001 message, got {mor}"
     );
 
-    let sql = "DELETE FROM ice.sales.both WHERE id IN \
-               (SELECT max(id) FROM ice.sales.bothkeys)";
+    let routed = execute(
+        &ctx,
+        &catalogs,
+        "DELETE FROM ice.sales.both WHERE id IN (SELECT max(id) FROM ice.sales.bothkeys)",
+    )
+    .await
+    .expect_err("the routed subquery DELETE meets the BUG-001 valve on the identity path")
+    .to_string();
+    assert!(
+        routed.contains("merge-on-read") && !routed.contains("G3-E8"),
+        "{routed}"
+    );
+    let sql = "DELETE FROM ice.sales.both WHERE id > ANY (SELECT id FROM ice.sales.bothkeys)";
     let both = execute(&ctx, &catalogs, sql)
         .await
         .expect_err("a still-refused subquery DELETE on a BUG-001 table must still refuse")

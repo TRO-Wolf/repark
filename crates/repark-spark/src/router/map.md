@@ -32,8 +32,8 @@ modules, which live here because `lib.rs` is at its re-export ceiling.
   `spark_ast.rs` after planning; an `UPDATE` with no `WHERE` takes it); D7, D8 and D9 in `../merge/nested_assign.rs`. A
   `CALL` procedure that runs SQL through `router::execute` clears and records as its own
   statement. Pins: `../../tests/write_door_record.rs`.
-
-- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), delete-format check reverted by RP-61 (2026-10-28):** `execute_delete` and `execute_update` no longer run a delete-format check: `refuse_unreadable_delete_format`, `repark_writer_takes` and the fork-parse arm are removed, and the file is the pre-guard state on `3d24ad40`. The target resolution stays, because the encryption guard in `catalog_ops.rs` and the BUG-001 valve use it. An inherited or explicit Avro or ORC delete format now writes its position-delete files in that format on the RePark route and on the fork route, and the fork reads them back. The native door (`repark.sql()`) is a separate path, carded as NATIVE-DOOR-DELETE-FORMAT-1.
+- `delete_update.rs` — **ICE-DELETE-FORMAT-GUARD-1 (2026-10-28), delete-format check reverted by RP-61 (2026-10-28):** `execute_delete` and `execute_update` no longer run a delete-format check: `refuse_unreadable_delete_format`, `repark_writer_takes` and the fork-parse arm are removed, and the file is the pre-guard state on `3d24ad40`. The target resolution stays for the encryption guard and the BUG-001 valve. An Avro or ORC delete format writes and reads back on both routes. The native door (`repark.sql()`) is carded as NATIVE-DOOR-DELETE-FORMAT-1.
+- `delete_update.rs` — **DML-SUBQUERY-UDF-1 (2026-12-03):** G3-E8 also passes what `try_allowed_subquery_where` takes; `spark_ast` runs it or refuses it.
 - `delete_update.rs` — **ENC-1 round 2 (2026-10-09):** the DELETE/UPDATE doors moved out
   of `../router.rs` (pure move; it sat at its 1000-line ceiling) so the encrypted-write
   refusal fits: each door runs the house valves first, then refuses a target carrying

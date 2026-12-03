@@ -17,6 +17,9 @@ Identity DELETE/UPDATE tests. `predicate_dml.rs` declares `#[cfg(test)] mod test
   outside the allow-list, two-part names among them, refuse with or without it; six statements
   with no subquery in a DML `WHERE` pass either way; the `UPDATE` and `DELETE` texts equal the
   G3-E8 text byte for byte, and a target that is not a plain table renders `<table>`.
+  **DML-SUBQUERY-UDF-1 (2026-12-03):** ten forms the Spark door's widened allow-list takes
+  and nine it keeps out, and `spark_decorrelates` over eleven correlations Spark 4.1.2 answers
+  on copy-on-write and eleven it refuses there (each measured).
 - `plain.rs` — **RP-9 r2:** `try_allowed_plain_identity` accepts `DELETE … WHERE id = 0` on a
   three-part name and refuses a subquery `WHERE`, a literal `IN` list, an `UPDATE`, and a
   four-part branch selector (those stay on the IN/EXISTS allow-list or the fork delete exec).

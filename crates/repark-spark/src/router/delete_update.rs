@@ -1,6 +1,7 @@
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::{DataFrame, SessionContext};
 use repark_core::CatalogRegistry;
+use repark_iceberg::write::predicate_dml::subquery_where::try_allowed_subquery_where;
 
 use crate::{
     DmlSubqueryVerb, MorDmlKind, delete_target_object_name, object_name_from_table_with_joins,
@@ -23,7 +24,9 @@ pub(crate) async fn execute_delete(
     let object_name = delete_target_object_name(delete);
     {
         let as_statement = datafusion::sql::sqlparser::ast::Statement::Delete(delete.clone());
-        if repark_iceberg::write::predicate_dml::try_allowed_delete_in(&as_statement)?.is_none() {
+        if repark_iceberg::write::predicate_dml::try_allowed_delete_in(&as_statement)?.is_none()
+            && try_allowed_subquery_where(&as_statement)?.is_none()
+        {
             refuse_dml_subquery_predicate(
                 DmlSubqueryVerb::Delete,
                 delete.selection.as_ref(),
@@ -76,7 +79,9 @@ pub(crate) async fn execute_update(
     }
     {
         let as_statement = datafusion::sql::sqlparser::ast::Statement::Update(update.clone());
-        if repark_iceberg::write::predicate_dml::try_allowed_update_in(&as_statement)?.is_none() {
+        if repark_iceberg::write::predicate_dml::try_allowed_update_in(&as_statement)?.is_none()
+            && try_allowed_subquery_where(&as_statement)?.is_none()
+        {
             refuse_dml_subquery_predicate(
                 DmlSubqueryVerb::Update,
                 update.selection.as_ref(),

@@ -16,6 +16,13 @@ use crate::write::conflict_filter::top_level_field;
 
 #[allow(clippy::missing_errors_doc)]
 pub fn try_allowed_plain_identity(statement: &Statement) -> Result<Option<AllowedDeleteIn>> {
+    allowed_delete_with(statement, is_scalar_comparison)
+}
+
+pub(super) fn allowed_delete_with(
+    statement: &Statement,
+    accepts_selection: fn(&Expr) -> bool,
+) -> Result<Option<AllowedDeleteIn>> {
     let Statement::Delete(delete) = statement else {
         return Ok(None);
     };
@@ -31,7 +38,7 @@ pub fn try_allowed_plain_identity(statement: &Statement) -> Result<Option<Allowe
     let Some(selection) = delete.selection.as_ref() else {
         return Ok(None);
     };
-    if !is_scalar_comparison(selection) {
+    if !accepts_selection(selection) {
         return Ok(None);
     }
     let Some((object_name, alias)) = delete_target_and_alias(delete) else {
@@ -201,7 +208,7 @@ pub fn try_allowed_plain_update(statement: &Statement) -> Result<Option<AllowedD
     allowed_update_with(statement, is_scalar_comparison)
 }
 
-fn allowed_update_with(
+pub(super) fn allowed_update_with(
     statement: &Statement,
     accepts_selection: fn(&Expr) -> bool,
 ) -> Result<Option<AllowedDeleteIn>> {

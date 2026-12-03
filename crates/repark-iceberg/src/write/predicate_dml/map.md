@@ -92,6 +92,21 @@ works, so the attribute is gone rather than documented.
   where the guard had its own. The Spark SQL door keeps its copy in
   `repark-spark/src/normalize.rs` (ruling Q7 of round 2; a later tidy unit folds it).
 - [tests/](tests/map.md) — DELETE and identity UPDATE batteries.
+- `subquery_where.rs`, `plain.rs` — **DML-SUBQUERY-UDF-1 part 1 (2026-12-03):**
+  `try_allowed_subquery_where` is the Spark door's widened allow-list: a `DELETE`, or an
+  `UPDATE` whose `SET` holds no subquery, with any subquery in its `WHERE` (scalar, `[NOT] IN`,
+  `[NOT] EXISTS`, under `AND`/`OR`/`NOT`/`CASE`, two subqueries, the target itself, `VALUES`,
+  non-simple bodies) through `plain.rs`'s `allowed_delete_with`/`allowed_update_with`. It keeps
+  out `ANY`/`ALL` (Spark 4.1.2 refuses them as a parse error) and a full-name target column
+  read inside a subquery over the target (the rename to the alias would rebind it).
+  `spark_decorrelates` plans `SELECT 1 FROM <target> AS <alias> WHERE <selection>` and answers
+  false for a correlation Spark can only plan with a domain join over the target, which Spark
+  refuses on copy-on-write ("Unexpected row-level read relations"): an outer reference outside
+  a `WHERE`, a non-equality correlation under an aggregate, `DISTINCT`, `LIMIT` or `ORDER BY`,
+  any correlation under a set operation, join or window, `[NOT] EXISTS`/`IN` over an ungrouped
+  aggregate, `HAVING` with an outer reference, and a correlated subquery nested in a subquery.
+  The ANSI router and `repark.sql()` do not call either. Evidence:
+  [task/wo/dml-subquery-udf-1/](../../../../../task/wo/dml-subquery-udf-1/).
 - `plain.rs` — **WO U9-TYPES-1 PR2 (2026-09-26):** `selection_refs_non_primitive` becomes
   `selection_refs_needs_fork`: a `uuid` column in the `WHERE` joins the non-primitive ones on
   the fork path, and `plain_identity_needs_fork` also sends an UPDATE that assigns a `uuid`

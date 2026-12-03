@@ -1,8 +1,81 @@
+use std::sync::Arc;
+
+use datafusion::arrow::datatypes::{DataType, Field, Schema};
+use datafusion::catalog::{CatalogProvider, MemoryCatalogProvider, MemorySchemaProvider};
+use datafusion::datasource::MemTable;
+use datafusion::prelude::SessionContext;
+use datafusion::sql::TableReference;
 use datafusion::sql::sqlparser::ast::Statement;
 use datafusion::sql::sqlparser::dialect::GenericDialect;
 use datafusion::sql::sqlparser::parser::Parser;
+use iceberg::{NamespaceIdent, TableIdent};
 
-use super::super::subquery_where::refuse_dml_subquery_predicate;
+use super::super::PredicateDmlSpec;
+use super::super::subquery_where::{
+    refuse_dml_subquery_predicate, spark_decorrelates, try_allowed_subquery_where,
+};
+
+const ROUTED: [&str; 10] = [
+    "DELETE FROM ice.sales.t WHERE id = (SELECT max(id) FROM ice.sales.s)",
+    "DELETE FROM ice.sales.t AS t WHERE id IN (SELECT id FROM ice.sales.s) AND v > 25",
+    "DELETE FROM ice.sales.t AS t WHERE NOT (id IN (SELECT id FROM ice.sales.s))",
+    "DELETE FROM ice.sales.t AS t WHERE CASE WHEN v > 2 THEN id IN (SELECT id FROM ice.sales.s) \
+     ELSE false END",
+    "DELETE FROM ice.sales.t AS t WHERE v = (SELECT max(v) FROM ice.sales.t)",
+    "DELETE FROM ice.sales.t.branch_b WHERE id IN (SELECT x FROM (VALUES (1), (2)) AS v(x)) \
+     OR v = 1",
+    "UPDATE ice.sales.t AS t SET v = 5 WHERE id NOT IN (SELECT id FROM ice.sales.s)",
+    "UPDATE ice.sales.t AS t SET v = v + 1 WHERE EXISTS (SELECT 1 FROM ice.sales.s AS s \
+     WHERE s.id = t.id)",
+    "UPDATE ice.sales.t AS t SET v = 5 WHERE id = (SELECT max(s.id) FROM ice.sales.s AS s \
+     WHERE s.id = t.id)",
+    "UPDATE ice.sales.t SET v = 5 WHERE id IN (SELECT id FROM ice.sales.s) \
+     AND id NOT IN (SELECT w FROM ice.sales.s)",
+];
+
+const KEPT: [&str; 9] = [
+    "DELETE FROM ice.sales.t WHERE id > ANY (SELECT id FROM ice.sales.s)",
+    "UPDATE ice.sales.t SET v = 5 WHERE id <> ALL (SELECT id FROM ice.sales.s)",
+    "UPDATE ice.sales.t SET v = (SELECT max(v) FROM ice.sales.s) WHERE id IN \
+     (SELECT id FROM ice.sales.s)",
+    "UPDATE ice.sales.t SET v = CASE WHEN id IN (SELECT id FROM ice.sales.s) THEN 1 ELSE 2 END \
+     WHERE id IN (SELECT id FROM ice.sales.s)",
+    "DELETE FROM ice.sales.t AS t WHERE id IN (SELECT ice.sales.t.id FROM ice.sales.t)",
+    "DELETE FROM ice.sales.t WHERE id = 2",
+    "DELETE FROM t WHERE id IN (SELECT id FROM s)",
+    "UPDATE ice.sales.t SET v = 1 FROM ice.sales.s WHERE ice.sales.t.id IN \
+     (SELECT id FROM ice.sales.s)",
+    "SELECT id FROM ice.sales.t WHERE id IN (SELECT id FROM ice.sales.s)",
+];
+
+const DECORRELATED: [&str; 11] = [
+    "i = (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k)",
+    "i = (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k + 0)",
+    "i IN (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k GROUP BY s.grp)",
+    "EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k = t.k GROUP BY s.grp HAVING count(*) > 0)",
+    "i IN (SELECT DISTINCT s.i FROM ice.sales.s AS s WHERE s.k = t.k)",
+    "EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k = t.k OR s.i = t.i)",
+    "i = (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k AND t.i > 25)",
+    "EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k < t.k AND s.i > 25)",
+    "i IN (SELECT i FROM ice.sales.s UNION SELECT 60)",
+    "i IN (SELECT i FROM ice.sales.s WHERE i > (SELECT min(i) FROM ice.sales.s))",
+    "EXISTS (SELECT max(i) FROM ice.sales.s WHERE k < 0)",
+];
+
+const DOMAIN_JOINED: [&str; 11] = [
+    "i = (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k AND s.i > t.i - 100)",
+    "i = (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k + 0 = t.k)",
+    "i IN (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k < t.k)",
+    "EXISTS (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k)",
+    "i IN (SELECT DISTINCT s.i FROM ice.sales.s AS s WHERE s.k < t.k)",
+    "EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k < t.k LIMIT 1)",
+    "i = (SELECT max(s.i) FROM ice.sales.s AS s WHERE s.k = t.k OR s.k = 99)",
+    "i = (SELECT max(s.i) + t.k - t.k FROM ice.sales.s AS s WHERE s.k = t.k)",
+    "i IN (SELECT s.i FROM ice.sales.s AS s WHERE s.k = t.k UNION SELECT 60)",
+    "EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k IN (SELECT s2.k FROM ice.sales.s AS s2 \
+     WHERE s2.i = s.i) AND s.k = t.k)",
+    "NOT EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k < t.k HAVING count(*) > 1)",
+];
 
 const IDENTITY_FORMS: [&str; 5] = [
     "UPDATE ice.sales.t SET v = 5 WHERE id IN (SELECT id FROM ice.sales.s)",
@@ -119,4 +192,66 @@ fn the_refusal_text_is_the_g3_e8_text_for_both_verbs_and_the_fallback_target() {
         fallback.contains("MERGE INTO <table> AS target"),
         "{fallback}"
     );
+}
+
+#[test]
+fn the_spark_door_allow_list_takes_every_subquery_where_and_keeps_the_rest() {
+    for sql in ROUTED {
+        let allowed = try_allowed_subquery_where(&parsed(sql))
+            .unwrap_or_else(|error| panic!("{sql}: {error}"))
+            .unwrap_or_else(|| panic!("{sql}: the widened allow-list must take it"));
+        assert_eq!(
+            allowed.spec.assignments.is_some(),
+            sql.starts_with("UPDATE"),
+            "{sql}"
+        );
+    }
+    for sql in KEPT {
+        assert!(
+            try_allowed_subquery_where(&parsed(sql))
+                .unwrap_or_else(|error| panic!("{sql}: {error}"))
+                .is_none(),
+            "{sql}: must stay outside the widened allow-list"
+        );
+    }
+}
+
+fn decorrelation_ctx() -> SessionContext {
+    let ctx = SessionContext::new();
+    let catalog = Arc::new(MemoryCatalogProvider::new());
+    catalog
+        .register_schema("sales", Arc::new(MemorySchemaProvider::new()))
+        .unwrap();
+    ctx.register_catalog("ice", catalog);
+    let schema = Arc::new(Schema::new(vec![
+        Field::new("k", DataType::Int32, true),
+        Field::new("i", DataType::Int32, true),
+        Field::new("grp", DataType::Int32, true),
+    ]));
+    for table in ["t", "s"] {
+        let provider = MemTable::try_new(Arc::clone(&schema), vec![Vec::new()]).unwrap();
+        ctx.register_table(
+            TableReference::full("ice", "sales", table),
+            Arc::new(provider),
+        )
+        .unwrap();
+    }
+    ctx
+}
+
+#[tokio::test]
+async fn only_correlations_spark_decorrelates_without_a_domain_join_route() {
+    let ctx = decorrelation_ctx();
+    let target = TableIdent::new(NamespaceIdent::new("sales".into()), "t".into());
+    for (selections, expected) in [(DECORRELATED, true), (DOMAIN_JOINED, false)] {
+        for selection in selections {
+            let spec =
+                PredicateDmlSpec::identity(target.clone(), "t".into(), selection.to_string());
+            assert_eq!(
+                spark_decorrelates(&ctx, "ice", &spec).await,
+                expected,
+                "{selection}"
+            );
+        }
+    }
 }
