@@ -63,6 +63,10 @@ The fixes whose card is rated S1, in PR order. Each line states the input condit
 
 The open items in STATUS.md's "Known correctness issues". PARQUET-INT96-AS-NTZ-1 is fixed in this release (#1411, above).
 
+- **Two held-frame lines outside unit 1b (ICE-HELD-FRAME-SNAPSHOT-1, S1, not label-blocking).** `mergeInto` of a frame
+  built from SQL text after a session zone change keeps the zone of the hold, where Spark follows the live zone; and a
+  held count over a metadata table across an `INSERT` reads the metadata table at hold time. Both are named in the
+  label text (#1470).
 - **Sorted DataFrame written in source order (WRITE-ORDER-DROPPED-1, S2, card, not dispatched).** Card: `write-order-dropped-1-card-2026-11-22.md`.
 - **FNP-8 residuals (BACKLOG).** Nullability and higher-order result metadata that retains inherited nullable fields.
 - **Identifier case folding (DECLARED, 2026-08-10).** Registry row ID-1.

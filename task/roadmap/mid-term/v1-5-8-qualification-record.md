@@ -23,7 +23,7 @@
 ## 3. Platform and profile
 
 - Host: Linux 6.8.0-151-generic, x86_64, as v1.5.7.
-- This unit changes Markdown only. `run-gates` treats it as a docs-only unit: the cargo gates that build are marked N/A, `rust-fmt-check` runs, and no package is built in this lane.
+- The clerk's commit changes Markdown only, and its `run-gates fast` run treated it as docs-only: the cargo gates that build are marked N/A, `rust-fmt-check` runs, and no package is built there. The orchestrator's commits change `Cargo.toml`, `Cargo.lock`, the root `map.md` and the `STATUS.md` date pin in `python/repark-parity/tests/test_v1_gate_docs.py`.
 - One change from v1.5.7: the Rust gates are not run in this lane. The orchestrator's final gate run, after this commit, builds a `release-fast` package and runs the per-crate Rust gates (`cargo test -p`, the package build, the facade pre-hand-back). The release wheels are built by `release.yml` at the tag.
 
 ## 4. CI on the merged-main commit
@@ -109,6 +109,7 @@ Note on the docs pins: the one expected failure is `test_v1_gate_docs.py`, which
 ## 7. Residues and open items carried into 1.5.8
 
 - Known correctness issues on main, carried (STATUS.md, "Known correctness issues"): WRITE-ORDER-DROPPED-1 (S2, card, not dispatched), and the BACKLOG and DECLARED rows the notes list. PARQUET-INT96-AS-NTZ-1 is fixed in this release (#1411). The STATUS.md bullet for it still reads "fixed on main, fix for v1.5.8"; this commit leaves that bullet to the close-out, as the brief scopes the STATUS edits.
+- The two S1 held-frame lines outside unit 1b that #1471 names (the notes' known issues).
 - The label's not-covered list and the eight card lines awaiting the owner's rating are in draft PR #1470, not on main.
 - G5, G6, G8, G9 and G10 follow the release: each AWS run on the owner's word.
 
