@@ -1,0 +1,49 @@
+{
+ "unit": "DML-COMMON-EXPR-1",
+ "pins": [
+  "crates/repark-core/src/session/tests/df_guard.rs::delete_and_update_plans_name_no_common_expression_column",
+  "crates/repark-core/src/session/tests/df_guard.rs::select_and_insert_plans_keep_common_expression_elimination",
+  "crates/repark-core/src/session/tests/df_guard.rs::bare_session_without_extension_scopes_leaf_projection_pushdown",
+  "python/repark/tests/writes/test_dml_common_expr_1.py"
+ ],
+ "method": "each mutant edits crates/repark-core/src/session/df_guards.rs in the lane at a55bda3f9, runs cargo test -p repark-core --lib -- session::tests::df_guard, then restores the file with git checkout; git diff HEAD -- crates is empty after each. The Python pins were run on main's package (pkg-main-50739c60), whose behaviour is DML-M1's: 16 of 30 red (every unit test), 14 green (the controls).",
+ "head": {
+  "rust": "15 passed at 9e2e04a82 (session::tests::df_guard)",
+  "python": "30 passed on pkg-head-9e2e04a8"
+ },
+ "mutants": [
+  {
+   "id": "DML-M1",
+   "key": "the fix dropped",
+   "change": "unnest_safe_optimizer_rules: the common_sub_expression_eliminate arm removed, so the rule falls through unwrapped (main's behaviour)",
+   "red": [
+    "session::tests::df_guard::delete_and_update_plans_name_no_common_expression_column (first failing statement: DELETE FROM t WHERE abs(i) > 1 AND abs(i) < 3)"
+   ],
+   "rc": 101,
+   "tree_restored": true,
+   "red_python_on_main_package": 16
+  },
+  {
+   "id": "DML-M2",
+   "key": "the fix on UPDATE ... WHERE only, not UPDATE ... SET",
+   "change": "KeepDmlExpressions declines a DELETE or UPDATE plan only when its input carries a Filter",
+   "red": [
+    "session::tests::df_guard::delete_and_update_plans_name_no_common_expression_column (failing statement: UPDATE t SET s = CASE WHEN abs(i) > 1 AND abs(i) < 3 THEN 'z' ELSE s END)"
+   ],
+   "rc": 101,
+   "tree_restored": true
+  },
+  {
+   "id": "DML-M3",
+   "key": "the elimination dropped for every plan",
+   "change": "unnest_safe_optimizer_rules: the common_sub_expression_eliminate arm pushes nothing",
+   "red": [
+    "session::tests::df_guard::select_and_insert_plans_keep_common_expression_elimination",
+    "session::tests::df_guard::bare_session_without_extension_scopes_leaf_projection_pushdown",
+    "session::df_guards::signed_zero::key_tests::each_float_key_carries_one_wrapper_and_a_second_optimize_is_the_identity"
+   ],
+   "rc": 101,
+   "tree_restored": true
+  }
+ ]
+}
