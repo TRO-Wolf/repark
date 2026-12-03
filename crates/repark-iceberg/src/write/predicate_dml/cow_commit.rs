@@ -101,8 +101,8 @@ fn register_update_values_table(
         ));
     }
     let batches = batches
-        .iter()
-        .map(|batch| cast_one_batch_to_write_schema(values_schema, batch))
+        .into_iter()
+        .map(|batch| cast_one_batch_to_write_schema(values_schema, &batch))
         .collect::<Result<Vec<_>>>()?;
     let provider = MemTable::try_new(Arc::clone(values_schema), vec![batches])?;
     crate::write::merge::cow_scratch::register_scratch_provider(ctx, Arc::new(provider), "pred_upd")
