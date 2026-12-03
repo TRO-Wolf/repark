@@ -50,7 +50,10 @@ stay pinned. The parent [../map.md](../map.md) is at its size ceiling, so the pi
   text's reorder; a UDF text, a text with a write word in a literal and a `WITH` text after `USE` or a shadowing view;
   a DataFrame view rebuilt with other rows. Spark's answer: a cached frame after no change, an `INSERT`, a reorder or
   `ADD COLUMN` alone and a moved tag, a cached text's widened column by name, a `CACHE TABLE` text's reorder, a view
-  rebuilt with the same rows. pins: ice-held-frame-snapshot-1/1b-delta-1.
+  rebuilt with the same rows. pins: ice-held-frame-snapshot-1/1b-delta-1. **Delta 2 (owner 2026-12-03):** the cache
+  exception is gone, so those five cached shapes (`SPARK_SERVES_ITS_CACHE_D1`, 10 cells) are a declared divergence:
+  `test_spark_serves_its_cache_and_repark_refuses_as_a_declared_divergence` asserts Spark answered and RePark raises
+  `HELD_FRAME_REPLAN` (card HELD-FRAME-CACHE-SERVE-1). pins: ice-held-frame-snapshot-1/1b-delta-2.
 - `test_ice_held_frame_snapshot_1_cached.py` — unit 2 (2026-11-21): 68 cells (34 shapes in both ANSI modes) on a
   cached Iceberg frame against the recorded Spark answers. A same-session write (`INSERT`, `DELETE`, `MERGE`,
   `overwrite`, `insertInto`, `writeTo().append()`, two inserts) re-fills the cache for the next query, through a

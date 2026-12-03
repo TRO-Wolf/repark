@@ -34,6 +34,13 @@ CONTROLS_D1 = [
     "none|lsql|none|create",
     "none|cdfv|vsame|app",
 ]
+SPARK_SERVES_ITS_CACHE_D1 = [
+    "cache|tbl|reorder_only|create",
+    "cache|tbl|add_only|create",
+    "cache|tident|tag_move|create",
+    "cache|sql|widen_only|app",
+    "ctab|sql|reorder_only|create",
+]
 ALTER = {
     "add_only": "ADD COLUMN d INT",
     "reorder_only": "ALTER COLUMN c FIRST",
