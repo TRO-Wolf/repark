@@ -110,5 +110,142 @@
    "head_best_s": 0.4328
   },
   "method": "the grid README shapes on (id INT, d DOUBLE) hadoop-catalog v2 tables: C1 10M DOUBLE rows INSERT ... SELECT, C2 10M INT rows into DOUBLE, C3 MERGE of 1M source rows into 1M target rows (half matching); one exclusive measure hold, six alternating runs per side, one fresh warehouse and table per run, release-fast packages; ratio is head median over main median; bar 1.15"
+ },
+ "all_text": {
+  "unit": "STRING-CAST-SILENT-1 (all-text slice)",
+  "main": "50739c607",
+  "main_package": "pkg-main-50739c60 (release-fast)",
+  "head": "21e08f876",
+  "head_package": "pkg-head-21e08f87 (release-fast)",
+  "seat": [
+   "crates/repark-iceberg/src/write/insert_gate.rs::InsertTextStore"
+  ],
+  "product_lines": {
+   "added": 120,
+   "band": 150
+  },
+  "grid": {
+   "cells": 4908,
+   "classes": {
+    "main": {
+     "ansi_off": {
+      "ACCEPTED-WHERE-SPARK-REFUSED": 1532,
+      "BOTH-REFUSED": 502,
+      "EQUAL": 392,
+      "REFUSED-WHERE-SPARK-ANSWERS": 24,
+      "SILENT": 4
+     },
+     "ansi_on": {
+      "BOTH-REFUSED": 986,
+      "ACCEPTED-WHERE-SPARK-REFUSED": 1016,
+      "EQUAL": 430,
+      "REFUSED-WHERE-SPARK-ANSWERS": 18,
+      "SILENT": 4
+     }
+    },
+    "head": {
+     "ansi_off": {
+      "BOTH-REFUSED": 1898,
+      "EQUAL": 392,
+      "ACCEPTED-WHERE-SPARK-REFUSED": 136,
+      "REFUSED-WHERE-SPARK-ANSWERS": 24,
+      "SILENT": 4
+     },
+     "ansi_on": {
+      "BOTH-REFUSED": 1982,
+      "EQUAL": 430,
+      "REFUSED-WHERE-SPARK-ANSWERS": 18,
+      "ACCEPTED-WHERE-SPARK-REFUSED": 20,
+      "SILENT": 4
+     }
+    }
+   },
+   "moved_onto_spark": 2392,
+   "moved_off_spark": 0,
+   "other_class_changes": 0,
+   "stored_rows_changed": 0,
+   "onto_by_mode_door_scope": {
+    "ansi_off|df_insertInto|slice": 44,
+    "ansi_off|df_saveAsTable_append|slice": 44,
+    "ansi_off|df_writeTo_append|slice": 44,
+    "ansi_off|ii_sel|slice": 1264,
+    "ansi_on|df_insertInto|slice": 28,
+    "ansi_on|df_saveAsTable_append|slice": 28,
+    "ansi_on|df_writeTo_append|slice": 28,
+    "ansi_on|ii_sel|slice": 912
+   },
+   "slice_still_unlike_spark": {
+    "main": {
+     "ansi_on": 996,
+     "ansi_off": 1396
+    },
+    "head": {
+     "ansi_on": 0,
+     "ansi_off": 0
+    }
+   },
+   "main_50739c607_vs_f2b95813f": {
+    "moved": 0,
+    "rows_changed": 0
+   }
+  },
+  "store_slice_grid": {
+   "cells": 3680,
+   "moved": 0
+  },
+  "frame_probe": {
+   "cells": 244,
+   "moved_onto_spark": 90,
+   "moved_off_spark": 0,
+   "first_build_off": 8
+  },
+  "pins": {
+   "cells": 190,
+   "head_equal_spark": 190,
+   "main_equal_spark": 36,
+   "recorded_cells": 206
+  },
+  "corpora": {
+   "cells": 2116,
+   "moved": 0,
+   "lost_refusals": 0,
+   "new_false_refusals": 0,
+   "false_acceptances": 0
+  },
+  "scoreboard": {
+   "comparable": 16645,
+   "equal_main": 9238,
+   "equal_head": 9238,
+   "moved_on": 0,
+   "moved_off": 0,
+   "changed_still_unlike": 0
+  },
+  "cost": {
+   "K1": {
+    "main_median_s": 0.0704,
+    "head_median_s": 0.0672,
+    "ratio": 0.955,
+    "main_best_s": 0.0668,
+    "head_best_s": 0.0617,
+    "runs": 6
+   },
+   "K2": {
+    "main_median_s": 0.0476,
+    "head_median_s": 0.05,
+    "ratio": 1.05,
+    "main_best_s": 0.0432,
+    "head_best_s": 0.0439,
+    "runs": 6
+   },
+   "K3": {
+    "main_median_s": 0.0217,
+    "head_median_s": 0.0204,
+    "ratio": 0.94,
+    "main_best_s": 0.0199,
+    "head_best_s": 0.02,
+    "runs": 6
+   },
+   "method": "the grid README's K1-K3 on hadoop-catalog v2 tables: K1 1M STRING rows coalesce into STRING, K2 1M DOUBLE rows coalesce into DOUBLE, K3 1,000 rows CASE into STRING; one exclusive measure hold, six alternating runs per side, a fresh warehouse per run, release-fast packages; ratio is head median over main median; bar 1.15"
+  }
  }
 }

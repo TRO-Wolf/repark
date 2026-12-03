@@ -11,5 +11,6 @@ Cards filed on 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
 - [STORE-TIMESTAMP-NESTED-LEAF-1](store-timestamp-nested-leaf-1-card-2026-12-01.md) (S1, not label-blocking) — **card (2026-12-01):** a `TIMESTAMP` nested in a struct, array or map stores the UTC value into a `DATE`/`STRING` field; 162 cells.
 - [FEXPR-LITERAL-ANSI-CONTEXT-1](fexpr-literal-ansi-context-1-card-2026-12-01.md) (not yet rated) — **card (2026-12-01):** `F.expr` plans a literal-only expression with ANSI on whatever the session says; main raises on `1/0` with ANSI off.
 - [HELD-FRAME-CACHE-SERVE-1](held-frame-cache-serve-1-card-2026-12-03.md) (S2, after the label) — **card (2026-12-03):** unit 1b's held bare frame refuses where Spark serves its cache; 150 + 8 measured cells, 10 pinned.
+- [NTZ-DELETE-ZONE-SHIFT-1](ntz-delete-zone-shift-1-card-2026-12-02.md) (S1, label-blocking) — **card (2026-12-02), merged as #1472, with its correction:** a `DELETE` against a `TIMESTAMP_NTZ` cast matched the wall plus the session zone's offset; 884 grid cells onto Spark, 0 off; the 40 spring-forward gap cells excepted.
 
 Up: [../map.md](../map.md).
