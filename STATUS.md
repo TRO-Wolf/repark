@@ -13,20 +13,20 @@ As of 2026-12-03. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 | Number | Today |
 |---|---|
-| Open label blockers | 6, the gates G4, G5, G6, G8, G9 and G10. Every label-blocking card has merged; the last was ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471, 2026-12-03) |
-| Gates met | 4 of 10 (G1, G2, G3, G7). G4 means v1.5.8 released; G5, G6 and G8 bind on the release commit; G10 is the label PR (owner, 2026-12-03) |
+| Open label blockers | 5, the gates G5, G6, G8, G9 and G10. Every label-blocking card has merged; the last was ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471, 2026-12-03) |
+| Gates met | 5 of 10 (G1, G2, G3, G4, G7). G4 is v1.5.8 released (2026-12-03); G5 and G6 are running on the release commit and G8 binds on it; G10 is the label PR (owner, 2026-12-03) |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
 
-- **Shipped:** v1.5.7 ([Release state](#release-state)).
-- **Fixed in v1.5.7** (the 1.5.6 data-safety S1s, listed in the [v1.5.7 notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md)).
+- **Shipped:** v1.5.8 ([Release state](#release-state)).
+- **Fixed in v1.5.8:** 26 data-safety fixes since 1.5.7, every label-blocking card of ICE-V2-FLAT-AWS-LABEL-1 among them ([v1.5.8 notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Being cut (the owner's go, 2026-12-03):** v1.5.8 ([notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md)); then G5, G6 and G8 on the release commit, the audit (G9) and the label PR (G10) (owner, 2026-12-01, item B7).
+- **Next:** G5 and G6 on the release commit `602eb6f71` (running, on the owner's word of 2026-12-03), G8 on it after the owner's setup, then the audit (G9) and the label PR (G10) (owner, 2026-12-01, item B7).
 
 ## Release state
 
-**v1.5.8 (prepared 2026-12-03, not tagged):** every label-blocking card of ICE-V2-FLAT-AWS-LABEL-1 merged; [notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md), [qualification record](task/roadmap/mid-term/v1-5-8-qualification-record.md).
+**v1.5.8 (2026-12-03):** 26 data-safety fixes since 1.5.7, every label-blocking card of ICE-V2-FLAT-AWS-LABEL-1 among them, listed in the [notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md). Tagged `v1.5.8` at `602eb6f7`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-8-qualification-record.md).
 
 **v1.5.7 (2026-11-22):** the data-safety fixes for 1.5.6, listed in the [notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md). Tagged `v1.5.7` at `450a0dfe`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-7-qualification-record.md).
 
@@ -127,7 +127,7 @@ disposition yet**. A **divergence** (DECLARED or BACKLOG) moves its semantics to
 [registry](docs/spark-sql-iceberg-parity.md), keeping one line of state here. A known **defect with
 its fix scheduled** stays here until the fixing unit deletes the entry. Nothing is described twice.
 
-- **Spark-written INT96 timestamps read as zone-less (S1; fixed on main, fix for v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
+- **Spark-written INT96 timestamps read as zone-less (S1; fixed in v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
 - **Sorted DataFrame written in source order (S2; card, not dispatched)** — WRITE-ORDER-DROPPED-1, [card](task/roadmap/mid-term/write-order-dropped-1-card-2026-11-22.md).
 - **FNP-8 residuals** — **BACKLOG (2026-09-07)**: [FNP8-NULLABILITY and following rows](docs/spark-sql-iceberg-parity.md#fnp8-nullability--higher-order-result-metadata-retains-inherited-nullable-fields).
 - **Identifier case folding** — **DECLARED (2026-08-10)**: registry [ID-1](docs/spark-sql-iceberg-parity.md); revisiting it needs a new dated decision.
@@ -161,7 +161,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.8:** none open. Every label-blocking card merged (the last, #1471, 2026-12-03); the owner's go came 2026-12-03 ([qualification record](task/roadmap/mid-term/v1-5-8-qualification-record.md)). **For the format-v2 label:**
+**For v1.5.9:** none set; v1.5.8 shipped 2026-12-03. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
