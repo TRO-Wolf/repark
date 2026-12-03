@@ -2,7 +2,7 @@
 The orders an engine builds from. [TEMPLATE.md](TEMPLATE.md) defines the three grades (A self-directed, B guided,
 C clerk) and the skeleton every order follows; the engine band table is owner-gated, outside the repo. Committed here since 2026-10-01, not in a `/tmp` directory.
 
-Full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../../docs/history/task-wo/map.md).
+Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-wo/](../../docs/history/task-wo/map.md).
 
 - [TEMPLATE.md](TEMPLATE.md) — three grades, test of a grade-C order, skeleton, standing rules every order inherits.
 - [T-1](t-1-spark-tests-it.md) — **grade C:** fold `repark-spark`'s `src/tests/` into one `tests/it/main.rs` binary; pure move.
@@ -14,42 +14,42 @@ Full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../../d
 - [c-4-writes.md](c-4-writes.md) — **C-4, grade-B skeleton:** Postgres writes via COPY FROM STDIN with row fallback; flag surface PENDING.
 - [c-5-sqlserver.md](c-5-sqlserver.md) — **C-5, grade-B skeleton:** SQL Server over TDS as a pip opt-in; packaging PENDING on C-0 CC-5 measurement.
 - [c-6-python-conveniences.md](c-6-python-conveniences.md) — **C-6, grade-B skeleton:** `read_database` / `write_database` and their CC-4 rows; PENDING on C-2…C-5.
-- [CI-1](ci-1-wheel-smoke-time.md) — **grade C:** wheel smoke check cut from 45–50 minutes to under 25, unweakened; no `crates/` edit.
-- [CI-2](ci-2-slow-test-inputs.md) — **grade C (2026-10-03):** slow-test inputs once per xdist worker; **superseded 2026-10-19** ([../lessons.md](../lessons.md)).
-- [GROWN-STACK-GATE-1](grown-stack-gate-1.md) — **grade B (owner, 2026-10-04):** 34 unconditional `deep_stack::block_on` sites take frame doors' verdicts.
-- [TA-CHAIN-1](ta-chain-1-leading-prefix.md) — **grade B (v1.5.2, 2026-10-03):** a leading NaN/NULL run on a `ta_*` input is skipped; 1.02x cap.
-- [merge-mod-split-1/](merge-mod-split-1/) — **MERGE-MOD-SPLIT-1 (owner, 2026-10-12):** split `write/merge/mod.rs` at planned boundary; pure move.
+- [CI-1](ci-1-wheel-smoke-time.md) — **grade C:** merged.
+- [CI-2](ci-2-slow-test-inputs.md) — **grade C (2026-10-03):** **superseded 2026-10-19** ([../lessons.md](../lessons.md)).
+- [GROWN-STACK-GATE-1](grown-stack-gate-1.md) — **grade B (owner, 2026-10-04):** merged.
+- [TA-CHAIN-1](ta-chain-1-leading-prefix.md) — **grade B (v1.5.2, 2026-10-03):** merged.
+- [merge-mod-split-1/](merge-mod-split-1/) — **MERGE-MOD-SPLIT-1 (owner, 2026-10-12):** merged.
 - [attr-view-semantics-1/](attr-view-semantics-1/) — **ATTR-VIEW-SEMANTICS-1, grade B (owner, 2026-10-05):** temp views and aliases mint attribute ids; foreign column raises `MISSING_ATTRIBUTES`.
 - [attr-id-1/](attr-id-1/) — ATTR-ID-1 orders: design sketch, S0…S4, resumes, fixes.
 - [microbatch/](microbatch/) — micro-batch packet (docs only, 2026-10-05): decisions, MB-0 cells, sketch and slice orders.
 - [ice-tsns-coercion-1/](ice-tsns-coercion-1/map.md) — **ICE-TSNS-COERCION-1 slice 0 (2026-10-12):** twin and Spark-lattice measurement for R-017; no product code.
-- [ICE-TSNS-FRAME-DOOR-1](ice-tsns-frame-door-1/map.md) — **(2026-10-13):** frame door's cost evidence for nanosecond timestamps.
+- [ICE-TSNS-FRAME-DOOR-1](ice-tsns-frame-door-1/map.md) — **(2026-10-13):** merged.
 - [ice-ntz-nested-wall-1/](ice-ntz-nested-wall-1/map.md) — design note for nested TIMESTAMP_NTZ store kernel (parked 2026-10-12).
 - [ice-v2-flat-aws-label-1/](ice-v2-flat-aws-label-1/map.md) — scoped v2 label's live-cell records (G6 flat matrix, G5 CTAS failure).
-- [ICE-TSNS-TYPE-PLANNER-1](ice-tsns-type-planner-1/map.md) — **(2026-10-13):** Fable 5.1 sketch for R-017 by SQL type name; docs only; closes #1027 and #1042.
+- [ICE-TSNS-TYPE-PLANNER-1](ice-tsns-type-planner-1/map.md) — **(2026-10-13):** merged.
 - [ZONE-SEAM-1](zone-seam-1/map.md) — **grade B (owner adopted 2026-10-20):** one session-zone seam for zoned-timestamp conversions; root of R-007, R-015, R-011, ENC-1.
-- [MAP-COLUMN-PANIC-1](map-column-panic-1/map.md) **(2026-10-20)** and [MAP-COLUMN-PANIC-NATIVE-DOOR-1](map-column-panic-native-door-1/map.md) **(2026-10-21)**: `map(<key>, <non-literal value>)` answers Spark on every door. [PANIC-FATAL-SUITE-1](panic-fatal-suite-1/map.md) **(2026-10-21, PR #1134, merged):** a caught panic fails any facade test.
-- [REPLACE-LINEAR-PIN-1](replace-linear-pin-1/map.md) — **(2026-10-22):** REPLACE-LINEAR-1 depth-40 pin warms at depth 1. [SPILL-REACH-FAIR-POOL-FLAKE-1](spill-reach-fair-pool-flake-1/map.md), **same day:** spill probes use 80M pool; hangs carded as FAIR-POOL-HANG-1.
-- [zone-oracle-1/](zone-oracle-1/map.md) — **ZONE-ORACLE-1, grade C (owner adopted 2026-10-20):** recorded Spark oracle: about 1,500 timestamp and zone `SELECT` cells.
-- [ICE-STRUCT-PAIRING-1](ice-struct-pairing-1/map.md) — **(U-6, R-016, 2026-10-13):** sketch and grade A order for one struct pairing rule; docs only.
-- [ice-tsns-floor-doors-1.md](ice-tsns-floor-doors-1.md) — **ICE-TSNS-FLOOR-DOORS-1 (U-3, R-009, grade B, 2026-10-13):** one floor on every door into microsecond TIMESTAMP and TIMESTAMP_NTZ columns.
-- [WRITE-BODY-CARRIERS-1](write-body-carriers-1/map.md) — **step 0 (2026-10-14):** CTAS-with-write-body measurements; measurement only.
+- [MAP-COLUMN-PANIC-1](map-column-panic-1/map.md) **(2026-10-20)** and [MAP-COLUMN-PANIC-NATIVE-DOOR-1](map-column-panic-native-door-1/map.md) **(2026-10-21)**: merged. [PANIC-FATAL-SUITE-1](panic-fatal-suite-1/map.md) **(2026-10-21, PR #1134):** merged.
+- [REPLACE-LINEAR-PIN-1](replace-linear-pin-1/map.md) — **(2026-10-22):** merged. [SPILL-REACH-FAIR-POOL-FLAKE-1](spill-reach-fair-pool-flake-1/map.md), **same day:** merged.
+- [zone-oracle-1/](zone-oracle-1/map.md) — **ZONE-ORACLE-1, grade C (owner adopted 2026-10-20):** merged.
+- [ICE-STRUCT-PAIRING-1](ice-struct-pairing-1/map.md) — **(U-6, R-016, 2026-10-13):** merged.
+- [ice-tsns-floor-doors-1.md](ice-tsns-floor-doors-1.md) — **ICE-TSNS-FLOOR-DOORS-1 (U-3, R-009, grade B, 2026-10-13):** merged.
+- [WRITE-BODY-CARRIERS-1](write-body-carriers-1/map.md) — **step 0 (2026-10-14):** merged.
 - [ICE-SPARK-CROSS-READ-1](ice-spark-cross-read-1/map.md) — **(U-10, 2026-10-14):** Spark reads what RePark writes (tests only); AWS leg written, not run.
 - [ICE-INTEGRITY-PINS-1](ice-integrity-pins-1/map.md) — **(U-9, 2026-10-14):** Opus sketch of three integrity pins; docs only.
-- [ice-replace-kill-doors-1/](ice-replace-kill-doors-1/map.md) — **ICE-REPLACE-KILL-DOORS-1, grade B (release 1.5.6, 2026-10-27):** kill-mid-write pins K-8, K-9; ruling RKD-1.
-- [explain-dml-write-1/](explain-dml-write-1/map.md) — **EXPLAIN-DML-WRITE-1, grade B (2026-10-20, awaits the owner's adopt of P3):** `EXPLAIN ANALYZE` of DML and `PREPARE` of write refuse on every door.
+- [ice-replace-kill-doors-1/](ice-replace-kill-doors-1/map.md) — **ICE-REPLACE-KILL-DOORS-1, grade B (release 1.5.6, 2026-10-27):** merged.
+- [explain-dml-write-1/](explain-dml-write-1/map.md) — **EXPLAIN-DML-WRITE-1, grade B (2026-10-20):** merged.
 - [write-spine-1/](write-spine-1/map.md) — **WRITE-SPINE-1 records (card 2026-10-22):** read-only CRATE-BOUNDARY-EVAL-1; options A–D, D recommended.
-- [ICE-RESOURCE-BOUND-1](ice-resource-bound-1/map.md) — **(U-11), grade B (2026-10-20, awaits the owner's adopt of the plan):** resource pins PP-01, PP-02, PA-10, PA-11; opens after U-9.
+- [ICE-RESOURCE-BOUND-1](ice-resource-bound-1/map.md) — **(U-11), grade B (2026-10-20):** merged.
 - [ICE-V2-LABEL-1](ice-v2-label-1/map.md) — **(U-13), grade C (2026-10-26):** format-v2 PRODUCTION label order and its Outcome block.
-- [pa-dbt-mismatch-redact-1.md](pa-dbt-mismatch-redact-1.md), [pa-local-fs-policy-1.md](pa-local-fs-policy-1.md) — **U-5, grade B (2026-10-14), Muse xhigh. PA-DBT-MISMATCH-REDACT-1 (part 1, audit PA-01):** dbt mismatch refusal never names value or secret. **PA-LOCAL-FS-POLICY-1 (part 2, audits PA-02-PA-04):** local-file write policy below plan root.
+- [pa-dbt-mismatch-redact-1.md](pa-dbt-mismatch-redact-1.md), [pa-local-fs-policy-1.md](pa-local-fs-policy-1.md) — **U-5, grade B (2026-10-14):** both parts merged.
 - [NS-ARRAY-FLOOR-1](ns-array-floor-1/map.md) — **(2026-10-14):** pandas and Arrow doors' cells and refusal sites for R-020; no product code.
-- [REPARK-SQL-UPDATE-SUBQUERY-WHERE-1](repark-sql-update-subquery-where-1/map.md) — **(ruling 106, 2026-10-16):** routing sketch (docs only); seven owner questions.
-- [ice-ntz-nested-refuse-1/](ice-ntz-nested-refuse-1/map.md) — **ICE-NTZ-NESTED-REFUSE-1 (U-8, R-011, ruling T-3, 2026-10-20):** outside UTC, every door refuses not-provably-naive nested `TIMESTAMP_NTZ` value.
+- [REPARK-SQL-UPDATE-SUBQUERY-WHERE-1](repark-sql-update-subquery-where-1/map.md) — **(ruling 106, 2026-10-16):** merged.
+- [ice-ntz-nested-refuse-1/](ice-ntz-nested-refuse-1/map.md) — **ICE-NTZ-NESTED-REFUSE-1 (U-8, R-011, ruling T-3, 2026-10-20):** merged.
 - [AWS-EPHEMERAL-RUNS-1](aws-ephemeral-runs-1/map.md) — **(2026-10-24):** step 0 census of table-creating and -reading sites in aws-acceptance legs.
-- [GATE-RETIRE-1](gate-retire-1/order.md) — **grade B (1.5.6), concluded 2026-10-25, arm retained (GR-9):** folded into WRITE-SPINE-1 step 4.
-- [ns-truthup-1/](ns-truthup-1/map.md) — **NS-TRUTHUP-1, grade C (v3 core label plan, 2026-10-26):** nanosecond rows R-010, R-013, R-018 part 1, R-001; re-measured, re-dated.
-- [ice-tsns-update-range-class-1/](ice-tsns-update-range-class-1/map.md) — **ICE-TSNS-UPDATE-RANGE-CLASS-1 (U-4, row R-012), grade C (2026-10-26):** `UPDATE` reports INSERT's refusal class and text; 16 red-first pins.
-- [empty-dml-shared-guard-1/](empty-dml-shared-guard-1/map.md) — **EMPTY-DML-SHARED-GUARD-1, step 0.3 (2026-11-08):** probe tables on Spark oracle; no product code.
+- [GATE-RETIRE-1](gate-retire-1/order.md) — **grade B (1.5.6), concluded 2026-10-25:** merged.
+- [ns-truthup-1/](ns-truthup-1/map.md) — **NS-TRUTHUP-1, grade C (v3 core label plan, 2026-10-26):** merged.
+- [ice-tsns-update-range-class-1/](ice-tsns-update-range-class-1/map.md) — **ICE-TSNS-UPDATE-RANGE-CLASS-1 (U-4, row R-012), grade C (2026-10-26):** merged.
+- [empty-dml-shared-guard-1/](empty-dml-shared-guard-1/map.md) — **EMPTY-DML-SHARED-GUARD-1, step 0.3 (2026-11-08):** merged (#1277).
 - [sql-setop-all-multiset-1/](sql-setop-all-multiset-1/) — **SQL-SETOP-ALL-MULTISET-1 (2026-11-23):** multiset domain table; it retires SQL-SETOP-ALL-REFUSE-1.
 - [scalar-subquery-empty-null-1/](scalar-subquery-empty-null-1/) — **SCALAR-SUBQUERY-EMPTY-NULL-1 (S1, 2026-11-23):** step 0 domain table and design.
 - [native-ctas-iceberg-refuse-1/](native-ctas-iceberg-refuse-1/map.md), [sql-setop-all-refuse-1/](sql-setop-all-refuse-1/map.md), [native-dataframe-write-silent-1/](native-dataframe-write-silent-1/map.md) — **NATIVE-CTAS-ICEBERG-REFUSE-1, SQL-SETOP-ALL-REFUSE-1, NATIVE-DATAFRAME-WRITE-SILENT-1 (2026-11-12, 11-13).**
@@ -57,15 +57,15 @@ Full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../../d
 - [update-schema-batch-mismatch-1/](update-schema-batch-mismatch-1/map.md), [zero-partition-merge-1/](zero-partition-merge-1/map.md), [NAN-WRITE-CANONICAL-1](nan-write-canonical-1/map.md) — **UPDATE-SCHEMA-BATCH-MISMATCH-1, ZERO-PARTITION-MERGE-1, NAN-WRITE-CANONICAL-1 (2026-11-13).**
 - [NAN-MINMAX-1](nan-minmax-1/map.md) — **(part 1, S1, 2026-11-13):** constant-file NaN reads vs Spark 4.1.2; [SIGNED-ZERO-CONST-COMPARE-1](signed-zero-const-compare-1/map.md) (2026-11-14): folded zeros, by bits.
 - [decimal-double-union-coercion-1/](decimal-double-union-coercion-1/map.md), [nan-compare-spark-1/](nan-compare-spark-1/map.md), [double-decimal-store-round-1/](double-decimal-store-round-1/map.md) — **DECIMAL-DOUBLE-UNION-COERCION-1, NAN-COMPARE-SPARK-1, DOUBLE-DECIMAL-STORE-ROUND-1 (2026-11-13):** sketches.
-- [round-double-exact-1/](round-double-exact-1/map.md) — **ROUND-DOUBLE-EXACT-1 (2026-11-14):** FLOAT and DOUBLE `round` and `bround` match Spark's text; native gap carded.
+- [round-double-exact-1/](round-double-exact-1/map.md) — **ROUND-DOUBLE-EXACT-1 (2026-11-14):** merged (#1337).
 - [cast-literal-unwrap-1/](cast-literal-unwrap-1/map.md), [decimal-common-type-1/](decimal-common-type-1/map.md), [avg-decimal-round-1/](avg-decimal-round-1/map.md), [sum-dec-i128wrap-1/](sum-dec-i128wrap-1/map.md), [decimal-divide-literal-1/](decimal-divide-literal-1/map.md) — **CAST-LITERAL-UNWRAP-1, DECIMAL-COMMON-TYPE-1, AVG-DECIMAL-ROUND-1, SUM-DEC-I128WRAP-1, DECIMAL-DIVIDE-LITERAL-1 (2026-11-16 to 11-18):** decimal step 0s.
 - [csv-schema-timestamp-zone-1/](csv-schema-timestamp-zone-1/map.md) — **CSV-SCHEMA-TIMESTAMP-ZONE-1, built (S1, 2026-11-19):** CSV schema's `TIMESTAMP` parses under session zone.
-- [temp-view-session-settings-1/](temp-view-session-settings-1/map.md) — **TEMP-VIEW-SESSION-SETTINGS-1 step 0, revised (2026-11-17):** temp views under other session settings vs Spark 4.1.2.
+- [temp-view-session-settings-1/](temp-view-session-settings-1/map.md) — **TEMP-VIEW-SESSION-SETTINGS-1 step 0, revised (2026-11-17):** merged (#1359, #1362).
 - [avg-decimal-grouped-run-variance-1/](avg-decimal-grouped-run-variance-1/map.md) — **AVG-DECIMAL-GROUPED-RUN-VARIANCE-1 step 0 (S2, 2026-11-19):** grouped decimal `avg` vs Spark 4.1.2, 22 configurations.
 - [temp-view-frame-reader-parse-1/](temp-view-frame-reader-parse-1/map.md) — **TEMP-VIEW-FRAME-READER-PARSE-1 step 0 (2026-11-19):** a JSON or CSV frame view's parse vs Spark 4.1.2. Unit 1 built 2026-11-19 ([built/](temp-view-frame-reader-parse-1/built/)).
-- [string-hour-minute-second-1/](string-hour-minute-second-1/map.md) — **STRING-HOUR-MINUTE-SECOND-1 step 0 (S1, 2026-11-19):** `hour`, `minute`, `second` over `STRING` vs Spark 4.1.2, 75,032 cells.
+- [string-hour-minute-second-1/](string-hour-minute-second-1/map.md) — **STRING-HOUR-MINUTE-SECOND-1 step 0 (S1, 2026-11-19):** merged (#1370).
 - [map-ratchet-ceiling-1/](map-ratchet-ceiling-1/order.md) — **MAP-RATCHET-CEILING-1, grade A (H-A, 2026-11-19):** map size rows are ceilings.
-- [csv-string-field-text-1/](csv-string-field-text-1/map.md) — **CSV-STRING-FIELD-TEXT-1 step 0 (S1, 2026-11-20):** CSV `STRING` field's text vs Spark 4.1.2, 7,704 cells.
+- [csv-string-field-text-1/](csv-string-field-text-1/map.md) — **CSV-STRING-FIELD-TEXT-1 step 0 (S1, 2026-11-20):** merged (#1388).
 - [ice-held-frame-snapshot-1/](ice-held-frame-snapshot-1/map.md) — **ICE-HELD-FRAME-SNAPSHOT-1 step 0, revised (S1, 2026-11-20):** held Iceberg frame after same-session write vs Spark 4.1.2, 3,896 cells.
 - [temp-view-cache-lazy-parse-1/](temp-view-cache-lazy-parse-1/map.md) — **TEMP-VIEW-CACHE-LAZY-PARSE-1 step 0 (S1, 2026-11-20):** cache's and UDF frame's parse vs Spark 4.1.2, 2,402 cells.
 - [asof-join-1/](asof-join-1/map.md) — **ASOF-JOIN-1 step 0 (S3 proposed, 2026-11-20):** `DataFrame._joinAsOf` and `merge_asof` vs Spark 4.1.2, 3,523 main cells.
@@ -73,19 +73,19 @@ Full rows as of 2026-11-20 and 2026-11-27 are in [docs/history/task-wo/](../../d
 - [parquet-partition-discovery-1/](parquet-partition-discovery-1/) — **PARQUET-PARTITION-DISCOVERY-1 (S1, 2026-11-24):** step 0, 719 cells ([evidence/](parquet-partition-discovery-1/evidence/)).
 - [spark-door-over-accept-syntax-1/](spark-door-over-accept-syntax-1/) — **SPARK-DOOR-OVER-ACCEPT-SYNTAX-1 (S3, 2026-11-24):** step 0, 876 door cells ([evidence/](spark-door-over-accept-syntax-1/evidence/)).
 - [insert-overwrite-const-cast-1-narrow/](insert-overwrite-const-cast-1-narrow/) — **INSERT-OVERWRITE-CONST-CAST-1 (S2):** step 0 and decision table ([evidence/](insert-overwrite-const-cast-1-narrow/evidence/)).
-- [groupby-const-empty-1/](groupby-const-empty-1/) — **GROUPBY-CONST-EMPTY-1 (S1, 2026-11-29):** grid, section-1, plan and cost counts and four round-2 mutants ([evidence/](groupby-const-empty-1/evidence/)).
-- [gset-empty-1/](gset-empty-1/) — **GSET-EMPTY-1 (S1, 2026-11-30):** grid, Spark read-back, native-door, const-key-grid, scoreboard, cost counts and mutants ([evidence/](gset-empty-1/evidence/)).
-- [store-timestamp-utc-1/](store-timestamp-utc-1/) — **STORE-TIMESTAMP-UTC-1 (S1, 2026-11-30):** grid, added rows, corpora, scoreboard, pin and cost counts and mutants ([evidence/](store-timestamp-utc-1/evidence/)).
+- [groupby-const-empty-1/](groupby-const-empty-1/) — **GROUPBY-CONST-EMPTY-1 (S1, 2026-11-29):** merged (#1451) ([evidence/](groupby-const-empty-1/evidence/)).
+- [gset-empty-1/](gset-empty-1/) — **GSET-EMPTY-1 (S1, 2026-11-30):** merged (#1455) ([evidence/](gset-empty-1/evidence/)).
+- [store-timestamp-utc-1/](store-timestamp-utc-1/) — **STORE-TIMESTAMP-UTC-1 (S1, 2026-11-30):** merged (#1457) ([evidence/](store-timestamp-utc-1/evidence/)).
 - [timestamp-ltz-explicit-cast-1/](timestamp-ltz-explicit-cast-1/) — S1.
-- [file-extension-filter-1/](file-extension-filter-1/) — **FILE-EXTENSION-FILTER-1 (S1, 2026-11-25):** step 0 and delta 1 cells ([evidence/](file-extension-filter-1/evidence/)).
-- [csv-json-partition-discovery-1/](csv-json-partition-discovery-1/) — **CSV-JSON-PARTITION-DISCOVERY-1 (S1, 2026-11-26):** 1146-cell Step 0, #1430 corpora replay, pin recorder ([evidence/](csv-json-partition-discovery-1/evidence/)).
-- [try-cast-nonnull-field-1/](try-cast-nonnull-field-1/) — **TRY-CAST-NONNULL-FIELD-1 (S2, 2026-11-24):** 542-cell nullability sweep and delta 1 cells ([evidence/](try-cast-nonnull-field-1/evidence/)).
-- [make-dt-interval-overflow-1/](make-dt-interval-overflow-1/) — **MAKE-DT-INTERVAL-OVERFLOW-1 (S1, 2026-11-25):** 1434 `make_dt_interval` cells on five doors and four sources vs Spark 4.1.2 and main, both ANSI modes ([evidence/](make-dt-interval-overflow-1/evidence/summary.md)).
+- [file-extension-filter-1/](file-extension-filter-1/) — **FILE-EXTENSION-FILTER-1 (S1, 2026-11-25):** merged (#1437) ([evidence/](file-extension-filter-1/evidence/)).
+- [csv-json-partition-discovery-1/](csv-json-partition-discovery-1/) — **CSV-JSON-PARTITION-DISCOVERY-1 (S1, 2026-11-26):** merged ([evidence/](csv-json-partition-discovery-1/evidence/)).
+- [try-cast-nonnull-field-1/](try-cast-nonnull-field-1/) — **TRY-CAST-NONNULL-FIELD-1 (S2, 2026-11-24):** merged ([evidence/](try-cast-nonnull-field-1/evidence/)).
+- [make-dt-interval-overflow-1/](make-dt-interval-overflow-1/) — **MAKE-DT-INTERVAL-OVERFLOW-1 (S1, 2026-11-25):** merged (#1435) ([evidence/](make-dt-interval-overflow-1/evidence/summary.md)).
 - [partitionby-null-write-1/](partitionby-null-write-1/) — **PARTITIONBY-NULL-WRITE-1 (S1, 2026-11-25):** 230-cell step 0 ([evidence/](partitionby-null-write-1/evidence/)).
-- [lit-naive-datetime-1/](lit-naive-datetime-1/) — **LIT-NAIVE-DATETIME-1 (S1, 2026-11-30):** re-run step 0 grid (6,012 cells), 53 moved-off cells, pin-grid and far-year counts, mutants; delta 1 (2026-12-01): 1900Z boundary, attack and writes grids, off cells by the family's three conditions, M2 ([evidence/](lit-naive-datetime-1/evidence/)).
-- [datetime-pattern-parse-1/](datetime-pattern-parse-1/) — **DATETIME-PATTERN-PARSE-1 (S1, 2026-11-28):** step 0 counts, 51-lane scoreboard comparison, NTZ-session store classes and twin check, mutants, cost, delta 1's F1 grid and sweep (`delta1.md`) ([evidence/](datetime-pattern-parse-1/evidence/)).
+- [lit-naive-datetime-1/](lit-naive-datetime-1/) — **LIT-NAIVE-DATETIME-1 (S1, 2026-11-30):** merged (#1456) ([evidence/](lit-naive-datetime-1/evidence/)).
+- [datetime-pattern-parse-1/](datetime-pattern-parse-1/) — **DATETIME-PATTERN-PARSE-1 (S1, 2026-11-28):** merged ([evidence/](datetime-pattern-parse-1/evidence/)).
 - [store-string-assign-1/](store-string-assign-1/) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** step 1 and delta 1-2 counts (four grids, NTZ sessions, guards, given-back cells, F6, run-time NTZ class, facade, corpora, scoreboard, cost), G1's residue by cell and mutants ([evidence/](store-string-assign-1/evidence/)).
-- [pre-epoch-day-partition-1/](pre-epoch-day-partition-1/) — **PRE-EPOCH-DAY-PARTITION-1 and ICE-DECIMAL-WRITE-PRECISION-1 (S1, 2026-12-01):** grid, facade, scoreboard, cost counts and mutants ([evidence/](pre-epoch-day-partition-1/evidence/)).
+- [pre-epoch-day-partition-1/](pre-epoch-day-partition-1/) — **PRE-EPOCH-DAY-PARTITION-1 and ICE-DECIMAL-WRITE-PRECISION-1 (S1, 2026-12-01):** merged ([evidence/](pre-epoch-day-partition-1/evidence/)).
 - [ntz-delete-zone-shift-1/](ntz-delete-zone-shift-1/) — **NTZ-DELETE-ZONE-SHIFT-1 (S1, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](ntz-delete-zone-shift-1/evidence/)).
 
 Up: [../map.md](../map.md).

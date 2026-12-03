@@ -92,6 +92,25 @@ Facade: the 4 allow-listed failures only (50,002 cases). Spark-door scoreboard, 
 - A `SELECT` with a cast NTZ literal is not pushed into the Iceberg scan (`IcebergTableScan ... predicate:[]`); the
   typed literal is.
 
+## Correction and the fresh check (2026-12-02)
+
+The card's facade and scoreboard were measured on the package `pkg-ntzdel-0d14af9e` (crates tree `360dd862`),
+before the two merges of main. The fresh verifier's facade and scoreboard on the head `1270ed8d0` gave the same
+verdict. The grid's main side is `af531fab0`; re-run on `5bc8993b9`, it answers identically (181 of 181 sampled
+cells).
+
+The fresh check (Claude Opus 5.5, high) passed with 0 class (a) findings: grid 884 cells onto Spark, 0 off, each of
+the 40 gap cells deleting exactly its `SELECT` twin's rows; the unseen set 112 of 112 equal to Spark; its own
+486-cell attack 0 off; the scoreboard 0 moved off. It merged as #1472.
+
+Card lines (on the head, as on main, and unlike Spark):
+
+- `DELETE ... WHERE id IN (SELECT ...) AND|OR <a cast comparison>`, and the same with `EXISTS (...) AND` and
+  `NOT IN (...) AND`, refuse with "DELETE with a subquery in its WHERE clause is refused" where Spark answers
+  (the known G3-E8 refusal).
+- `DELETE ... WHERE CASE WHEN ... THEN <a cast comparison> ELSE <a cast comparison> END` refuses where Spark
+  deletes.
+
 ## Related
 
 - [NTZ-CAST-DST-GAP-1](../cards-2026-11-19/ntz-cast-dst-gap-1-card-2026-11-19.md) (S1 by class, not label-blocking, re-rated 2026-12-01): the cast's own

@@ -192,6 +192,11 @@ fn refuse_text_into_float(plan: &LogicalPlan, views: ViewPlanResolver) -> Result
     Ok(())
 }
 
+#[must_use]
+pub fn text_origin(plan: &LogicalPlan, index: usize, views: ViewPlanResolver) -> bool {
+    TextWalk::new(views).origin(plan, index)
+}
+
 fn is_text(data_type: &DataType) -> bool {
     matches!(
         normalize_for_assignment(data_type),
@@ -264,10 +269,10 @@ impl TextWalk {
                 }
                 .origin(input, index)
             }),
-            LogicalPlan::Values(values) => values
-                .values
-                .iter()
-                .all(|row| row.get(index).is_some_and(is_text_cell)),
+            LogicalPlan::Values(values) => values.values.iter().all(|row| {
+                row.get(index)
+                    .is_some_and(|cell| is_text_cell(cell) || walk.expr(cell, plan))
+            }),
             LogicalPlan::Join(join) => match join.join_type {
                 JoinType::Inner | JoinType::Left | JoinType::Right | JoinType::Full => {
                     match index.checked_sub(join.left.schema().fields().len()) {
