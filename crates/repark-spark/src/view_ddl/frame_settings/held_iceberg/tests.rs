@@ -501,28 +501,6 @@ async fn cached(
         .unwrap_or_else(|error| panic!("cached read: {error}"))
 }
 
-async fn served(frame: &DataFrame) -> (Vec<i32>, usize) {
-    let batches = frame
-        .clone()
-        .collect()
-        .await
-        .unwrap_or_else(|error| panic!("collect: {error}"));
-    let buffer = batches.first().map_or(0, |batch| {
-        batch.column(0).to_data().buffers()[0].as_ptr() as usize
-    });
-    let mut found = Vec::new();
-    for batch in &batches {
-        let values = batch
-            .column(0)
-            .as_any()
-            .downcast_ref::<Int32Array>()
-            .unwrap_or_else(|| panic!("int column"));
-        found.extend((0..values.len()).map(|row| values.value(row)));
-    }
-    found.sort_unstable();
-    (found, buffer)
-}
-
 const LEVELS: [CacheLevel; 2] = [CacheLevel::Table, CacheLevel::Query];
 
 #[tokio::test(flavor = "multi_thread")]
@@ -531,27 +509,29 @@ async fn a_cached_frame_refills_after_a_same_session_commit_and_keeps_its_fill_o
         let bed = bed().await;
         bed.run("CREATE TABLE c.ns.u (n INT) USING iceberg").await;
         let cached = cached(&bed, "__repark_cache_h", None, level).await;
-        let (rows, first) = served(&cached).await;
-        assert_eq!(rows, vec![1, 2]);
+        let first = read_cache(&cached).await;
+        assert_eq!(first.rows, vec![1, 2], "{level:?}");
         for sql in [
             "INSERT INTO c.ns.u VALUES (7)",
             "ALTER TABLE c.ns.t SET TBLPROPERTIES ('k' = 'v')",
             "ALTER TABLE c.ns.t ADD COLUMN d INT",
         ] {
             bed.run(sql).await;
+            let kept = read_cache(&cached).await;
             assert_eq!(
-                served(&cached).await,
-                (vec![1, 2], first),
+                (kept.rows, kept.buffer),
+                (vec![1, 2], first.buffer),
                 "{level:?} {sql}"
             );
         }
         bed.run("INSERT INTO c.ns.t VALUES (9, 'z', 5)").await;
-        let (rows, refilled) = served(&cached).await;
-        assert_eq!(rows, vec![1, 2, 9], "{level:?}");
-        assert_ne!(refilled, first, "{level:?}");
+        let refilled = read_cache(&cached).await;
+        assert_eq!(refilled.rows, vec![1, 2, 9], "{level:?}");
+        assert_ne!(refilled.buffer, first.buffer, "{level:?}");
+        let again = read_cache(&cached).await;
         assert_eq!(
-            served(&cached).await,
-            (vec![1, 2, 9], refilled),
+            (again.rows, again.buffer),
+            (vec![1, 2, 9], refilled.buffer),
             "{level:?}"
         );
     }
