@@ -184,7 +184,7 @@ answers; every stored table read back on Spark):
 | a. re-check attack, 1,678 cells | silent 0, stored where Spark refuses 0, equal → refused 150, equal stays 518 | 0, 0, **150**, **518**; every other cell keeps the delta 1 head's class |
 | b. first check's harness, 224 cells | equal → refused 8; the 16 silent cells are the two card lines | **8** (a cached frame after a reorder 4, after a moved tag 4); 16 = the zone `mergeInto` 8 and the metadata count 8 |
 | c. grid, 13,072 cells | 0 off, 0 silent 1b cells | 0 moved off, 0 1b `SILENT` or stored where Spark refused; 0 class and 0 condition changes against the delta 1 head |
-| c. unseen, 184 cells | 0 off, 0 silent 1b cells | the fresh verifier's to replay |
+| c. unseen, 184 cells | 0 off, 0 silent 1b cells | **0 moved** (the fresh verifier's replay); the only silent cells are 4 `u_metadata_count`, head = main: the owner's metadata-count line, outside 1b |
 | d. every equal → refused cell | `HELD_FRAME_REPLAN`, a cache or F6 | all 158 `HELD_FRAME_REPLAN`: 150 with a cache, 8 F6 |
 | e. scoreboard, facade, cost, replay | 0 off; allow-list only; bars unchanged; 0 moved | scoreboard moved off 0 (`EQUAL` 9,238 of 16,645 both sides); facade 50,843 cases, the 4 allow-listed failures only; cost (below): C-012 and the 1.15 shapes within their bars, the derived append 1.064 over its 1.00 in the first hold and 0.991 in a second; replay 0 of 2,510 cells moved |
 
@@ -245,5 +245,14 @@ harness.
   zone. A zone flip is not a 1b change kind.
 - A held `SELECT count(*) FROM t.snapshots` across a data `INSERT`: RePark reads the metadata table at hold, derived
   frames too; a data change is not a 1b change kind.
+
+By the owner's words of 2026-12-03 both lines are S1, not label-blocking, and each goes into the label text (draft
+#1470) as its own not-covered line, apart from the label line above.
+
+**The fresh verifier (2026-12-03, Opus 5.5 high): PASS, 0 class (a),** graded at `a655feb8d` against main
+`5bc8993b9`: a 0 / 0 / 150 / 518; b 8, the 16 silent cells the two lines above; c grid 0 off and 0 silent 1b cells,
+unseen 0 moved; d 158 of 158 `HELD_FRAME_REPLAN` (150 with a cache, 8 F6); e scoreboard 0 off, facade the 4
+allow-listed failures (50,843 cases, 996 skipped in its run), workload replay 0 of 2,510 moved, the derived append
+1.001; its own 392-cell attack found no no-change refusal. Its record nits are fixed here.
 
 Up: [../map.md](../map.md).

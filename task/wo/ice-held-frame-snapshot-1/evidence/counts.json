@@ -184,7 +184,8 @@
     "delta2_pass": 2,
     "main_pass": 1
    },
-   "skipped": 994
+   "skipped": 994,
+   "skipped_in_verifier_run": 996
   },
   "first_check_harness": {
    "cells": 224,
@@ -289,6 +290,16 @@
    "equal_main": 9238,
    "moved_off": 0,
    "moved_on": 0
+  },
+  "unseen": {
+   "cells": 184,
+   "moved_off": 0,
+   "silent_1b": 0,
+   "silent_outside_1b": {
+    "u_metadata_count": 4
+   },
+   "head_equals_main_on_silent": true,
+   "measured_by": "fresh verifier"
   }
  },
  "grid_cells": 13072,
