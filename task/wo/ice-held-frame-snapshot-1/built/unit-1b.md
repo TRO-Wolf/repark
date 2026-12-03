@@ -186,7 +186,7 @@ answers; every stored table read back on Spark):
 | c. grid, 13,072 cells | 0 off, 0 silent 1b cells | 0 moved off, 0 1b `SILENT` or stored where Spark refused; 0 class and 0 condition changes against the delta 1 head |
 | c. unseen, 184 cells | 0 off, 0 silent 1b cells | the fresh verifier's to replay |
 | d. every equal → refused cell | `HELD_FRAME_REPLAN`, a cache or F6 | all 158 `HELD_FRAME_REPLAN`: 150 with a cache, 8 F6 |
-| e. scoreboard, facade, cost, replay | 0 off; allow-list only; bars unchanged; 0 moved | scoreboard moved off 0 (`EQUAL` 9,238 of 16,645 both sides); facade 50,843 cases, the 4 allow-listed failures only; cost within the bars (below); replay 0 of 2,510 cells moved |
+| e. scoreboard, facade, cost, replay | 0 off; allow-list only; bars unchanged; 0 moved | scoreboard moved off 0 (`EQUAL` 9,238 of 16,645 both sides); facade 50,843 cases, the 4 allow-listed failures only; cost (below): C-012 and the 1.15 shapes within their bars, the derived append 1.064 over its 1.00 in the first hold and 0.991 in a second; replay 0 of 2,510 cells moved |
 
 The 150 of (a) by change: `ADD COLUMN` with no write after it 28, `INSERT` then `ADD COLUMN` 28, a branch `INSERT`
 then `ADD COLUMN` 28, a second frame re-caching then `ADD COLUMN` 28, a reorder 22, a moved tag under a cached tag
