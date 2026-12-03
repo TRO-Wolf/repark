@@ -36,7 +36,7 @@ The owner's words are quoted where the owner wrote the condition.
 3. **A TIMESTAMP stored into a nested DATE or STRING leaf:** "Nested timestamp leaves into DATE/STRING: S1, not label-blocking (the label covers scalar columns)". Card: [STORE-TIMESTAMP-NESTED-LEAF-1](../../../roadmap/mid-term/cards-2026-11-30/store-timestamp-nested-leaf-1-card-2026-12-01.md). Ruling: [rulings-2026-12-01.md](rulings-2026-12-01.md), section 2, item 3.
 4. **A Python datetime and a session zone unlike the process zone:** "a Python datetime passed through createDataFrame, collect or a literal equals Spark only when the session zone equals the Python process's zone." Card: [COLLECT-SESSION-WALL-1](../../../roadmap/mid-term/cards-2026-11-29/collect-session-wall-1-card-2026-11-29.md) (S2, kept by design). Ruling: [rulings-2026-11-30.md](rulings-2026-11-30.md), item 3.
 5. **A NaN computed in the same query:** "`max`, `min`, `greatest`, `least` and non-key comparisons over a NaN computed in the same query still answer unlike Spark." The exact text waits for its measurement. Card: [MATH-NAN-CANONICAL-1](../../../roadmap/mid-term/math-nan-canonical-1-card-2026-11-13.md). Ruling: [rulings-2026-11-13.md](rulings-2026-11-13.md), section 3.
-6. **INSERT ... SELECT of a text expression into FLOAT or DOUBLE:** INSERT ... SELECT into FLOAT or DOUBLE of a text expression is stored where Spark refuses, in both ANSI modes, when it is not built only from a text column, a literal, CAST to STRING, `||`, a listed function and the all-text branching forms over them (CASE, coalesce, nvl, ifnull, nvl2, IF, min, max, a value window, a scalar subquery). It is also stored when a CAST to STRING branch sits inside a derived table, CTE, view, DataFrame source or UNION arm, and when a text column is grouped under ROLLUP, CUBE or GROUPING SETS. With ANSI off this includes a branching source that mixes text with a number. Card: [STRING-CAST-SILENT-1](../../../roadmap/mid-term/string-cast-silent-1-card-2026-11-16.md). Ruling: [rulings-2026-12-02.md](rulings-2026-12-02.md), section 2, Q3; the all-text slice merged as #1475 before v1.5.8, so the wording shrank.
+6. **INSERT ... SELECT of a text expression into FLOAT or DOUBLE:** INSERT ... SELECT into FLOAT or DOUBLE of a text expression is stored where Spark refuses, in both ANSI modes, when it is not built only from a text column, a literal, CAST to STRING, `||`, a listed function and the all-text branching forms over them (CASE, coalesce, nvl, ifnull, nvl2, IF, min, max, a value window, a scalar subquery). It is also stored when a CAST to STRING branch sits inside a derived table, CTE, view, DataFrame source or UNION arm, and when a text column is grouped under ROLLUP, CUBE or GROUPING SETS. With ANSI off this includes a branching source that mixes text with a number. Card: [STRING-CAST-SILENT-1](../../../roadmap/mid-term/string-cast-silent-1-card-2026-11-16.md). Ruling: [rulings-2026-12-02.md](rulings-2026-12-02.md), section 2, Q3; the all-text slice merged as #1475 before v1.5.8, so the wording shrank. It is also stored when `lag` or `lead` over text has a non-text default (STRING-CAST-SILENT-1; rated S1, not label-blocking, 2026-12-03).
 7. **Text casts (CAST and TRY_CAST of text) and the JSON and CSV readers' text fields:** STRING-CAST-SILENT-1's cast rows: "When it merges, the card stops blocking and its cast rows are named not covered." Card: [STRING-CAST-SILENT-1](../../../roadmap/mid-term/string-cast-silent-1-card-2026-11-16.md), section "The store slice". Ruling: [rulings-2026-12-01.md](rulings-2026-12-01.md), section 5, Q9.
 8. **F.expr with an unsuffixed decimal literal, or a float literal cast to DECIMAL:** a wrong value; F.expr types the literal as DOUBLE. Owner: "F.expr with an unsuffixed decimal literal or a float literal cast to DECIMAL". Card: [FEXPR-DECIMAL-LITERAL-1](../../../roadmap/mid-term/decimal-common-type-1-side/fexpr-decimal-literal-1-card-2026-11-17.md). Ruling: [rulings-2026-12-01.md](rulings-2026-12-01.md), section 5, Q6.
 9. **na.fill on a DECIMAL column:** a DOUBLE is rounded into DECIMAL unlike Spark. Owner: "na.fill on a DECIMAL column". Card: [DOUBLE-DECIMAL-DATAFRAME-1](../../../roadmap/mid-term/double-decimal-dataframe-1-card-2026-11-13.md). Ruling: [rulings-2026-12-01.md](rulings-2026-12-01.md), section 5, Q6.
@@ -91,17 +91,17 @@ Ruled by the owner on 2026-12-01 at about 17:05Z ([rerating-2026-12-01.md](rerat
 
 The kept divergences are listed in [kept-divergences.md](kept-divergences.md). They are not copied here.
 
-## 4. Awaiting the owner's rating
+## 4. Card lines rated by the owner (2026-12-03)
 
-Proposed ratings are marked as proposed. Nothing here is rated.
+The owner rated these eight lines on 2026-12-03, in the words "Yes to 1 through 4, go ahead", with the proposed ratings accepted as proposed ([rulings-2026-12-03.md](rulings-2026-12-03.md)).
 
-- interval into STRING through `VALUES`: RePark refuses where Spark stores `INTERVAL '1' DAY` (STORE-STRING-ASSIGN-1, part 2's re-check, 40 cells). Proposed: none.
-- with ANSI on, a branching source widening text to DECIMAL, and DataFrame `max(coalesce(s, x))`, refuse where Spark stores (STRING-CAST-SILENT-1). Proposed: none.
-- `lag` or `lead` over text with a non-text default stores where Spark refuses (STRING-CAST-SILENT-1). Proposed: none.
-- `F.coalesce` built with ANSI off and written with ANSI on refuses where Spark stores (STRING-CAST-SILENT-1). Proposed: none.
-- `DELETE` or `UPDATE` with a subquery in `WHERE`, or with a registered Python UDF, refuses where Spark answers (DML-COMMON-EXPR-1). Proposed: none.
-- an aliased `DELETE FROM t AS a WHERE …` refuses with `UNRESOLVED_COLUMN` (DML-COMMON-EXPR-1). Proposed: none.
-- `writeTo(t).overwrite(<condition>)` refuses (DML-COMMON-EXPR-1). Proposed: none.
-- outside the label (struct columns), for the owner: `DELETE … WHERE st = named_struct(…)` deletes where Spark refuses, 14 cells (DML-STRUCT-FIELD-1). Proposed: none.
+- interval into STRING through `VALUES`: RePark refuses where Spark stores `INTERVAL '1' DAY` (STORE-STRING-ASSIGN-1, part 2's re-check, 40 cells). Rated: S2.
+- with ANSI on, a branching source widening text to DECIMAL, and DataFrame `max(coalesce(s, x))`, refuse where Spark stores (STRING-CAST-SILENT-1). Rated: S2.
+- `lag` or `lead` over text with a non-text default stores where Spark refuses (STRING-CAST-SILENT-1). Rated: S1, not label-blocking; see section 2.1, item 6.
+- `F.coalesce` built with ANSI off and written with ANSI on refuses where Spark stores (STRING-CAST-SILENT-1). Rated: S3.
+- `DELETE` or `UPDATE` with a subquery in `WHERE`, or with a registered Python UDF, refuses where Spark answers (DML-COMMON-EXPR-1). Rated: S2, the first unit after the label.
+- an aliased `DELETE FROM t AS a WHERE …` refuses with `UNRESOLVED_COLUMN` (DML-COMMON-EXPR-1). Rated: S2.
+- `writeTo(t).overwrite(<condition>)` refuses (DML-COMMON-EXPR-1). Rated: S2.
+- outside the label (struct columns), for the owner: `DELETE … WHERE st = named_struct(…)` deletes where Spark refuses, 14 cells (DML-STRUCT-FIELD-1). No new rating: the owner's ruling of 2026-11-09 holds these cells to the derived oracle ([source, line 115](../../struct-compare-by-position-1/evidence/fable-brief-2026-11-09.md)).
 
 Up: [map.md](../map.md).
