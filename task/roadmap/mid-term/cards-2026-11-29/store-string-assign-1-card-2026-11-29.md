@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-29. **Filed by:** the records clerk (`claude-haiku-5-5`), on the owner's word of 2026-11-29, verbatim: "Whether this is already on a card: main stores `INSERT INTO t VALUES (9, '2024-06-15')` into a DATE column where Spark refuses with CANNOT_SAFELY_CAST. If it is not, card it and ask me the rating."
 
-**Status:** delta 2, the last, built 2026-12-01 (below); delta 1 built 2026-12-01; built 2026-11-30 with [VALUES-POSITION-CAST-1](values-position-cast-1-card-2026-11-29.md), seat A′ with G1 widened and the gate-first line dropped (the owner, 2026-11-30: "widen G1 and drop the gate-first line from this PR; fence 220"). Rated and filed 2026-11-29. The `DOUBLE`/`FLOAT` text gate is its own unit under this card (below).
+**Status:** part 2 (the G1 narrowing and seat C, the `DOUBLE`/`FLOAT` text gate) built 2026-12-02 (below); delta 2, the last, built 2026-12-01; delta 1 built 2026-12-01; built 2026-11-30 with [VALUES-POSITION-CAST-1](values-position-cast-1-card-2026-11-29.md), seat A′ with G1 widened and the gate-first line dropped (the owner, 2026-11-30: "widen G1 and drop the gate-first line from this PR; fence 220"). Rated and filed 2026-11-29. The `DOUBLE`/`FLOAT` text gate is its own unit under this card (below).
 
 **Rating:** S1, label-blocking (the owner, 2026-11-29). The owner's words, verbatim:
 
@@ -302,3 +302,226 @@ the head refuses with DataFusion's internal error `cannot convert text Timestamp
 rows 1.026, a 1,000-row `VALUES` join 0.949, one row 1.091 at 1 ms resolution). The release-fast pair measured 1.230
 and 1.217 on the two 10,000-row shapes, which the delta does not reach (the G1 shape declines before any changed
 line); delta 1's seat on the same main measured level with main in the same diagnostic hold.
+
+## Part 2 (2026-12-02): the G1 narrowing, then seat C
+
+The owner's words, verbatim. 2026-12-01, about 01:55Z, item 4:
+
+> 4. STORE-STRING-ASSIGN-1 part 2, after #1458 merges: the G1 narrowing
+>    (fence 30), then seat C (fence 260), as two commits each measured. Cost is
+>    re-measured with the box to itself, a one-row insert included, before any
+>    pin. The walker refuses nothing it does not model. If seat C halts, the
+>    narrowing ships alone.
+
+2026-12-01, about 13:45Z:
+
+> 2. The verifier writes its attack grid before the build and keeps a
+>    small unseen set inside the label for the check.
+> 3. "No cell moves off Spark" binds inside the label. Outside it a moved
+>    cell is a card line, unless a refusal becomes a stored value Spark
+>    does not store; that still halts.
+> 4. Record text cannot fail a PR. The builder fixes it in one commit with
+>    no re-check.
+
+Built on main `5bc8993b9` (#1458 merged) by `claude-opus-5-5`. Every corpus was measured against main's package on
+Spark 4.1.2 with Iceberg 1.11.0, every RePark table read back on Spark.
+
+**The G1 narrowing: `3e6c2b84e` and its fix `8dbd60994` (30 added product lines, 28 + 2, fence 30; `8dbd60994`'s commit message says 29, and commit messages stay as
+written).** A lone non-constant
+`VALUES` cell takes the seat when every value it is built from (a literal, a `CAST` to a non-nested type, the door's
+`TIMESTAMP_NTZ` literal; `NULL` aside) has the cell's own DataFusion type
+(`insert_values_source.rs::values_typed_alone`): no implicit coercion decides its type, so Spark's inline table types
+it the same. These keep main's plan (G1): a `nullif` (Spark refuses
+`INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE`), a `CASE`/`coalesce`/`if`/`nvl` mixing a text with
+another type (Spark's type follows the ANSI mode), a `CAST` to a nested type over values of other types, a
+non-constant cell beside another non-`NULL` row, a cell whose text names a timestamp (the run-time NTZ class: RePark
+cannot see a run-time `timestampType`, and the first try stored 10 such cells where main refuses and Spark's run-time
+NTZ session stores an NTZ value; delta 1 widens the rule to a date or a time, below), and every non-constant cell in a session built `TIMESTAMP_NTZ` (G1-ntz). Commit 1 alone moved one facade cell
+off Spark (`test_ice_struct_pairing_1_round3.py`, `r3_misc|explicit_cast_values`: `CAST(named_struct('a', '5', 'b',
+'y') AS STRUCT<a: BIGINT, b: STRING>)`, which Spark and main store and the narrowing refused); `8dbd60994` judges a
+`CAST` to a nested type by the values inside it and gives that shape back to main (4 counted grid cells, 1 run-time
+NTZ cell, all `nx_explicit_cast|swap`, onto at `5d61a1f94`, now as main).
+
+**Seat C: `5d61a1f94` (29 added product lines, fence 260).** A text column into a `FLOAT` or `DOUBLE` column takes the
+seat, whatever G1 and G4 say, where #1468's walk (`insert_gate.rs::text_origin`, the `InsertTextStore` walk) proves
+the column is text: a text literal, `NULL`, `CAST(… AS STRING)`, `||` or a listed string function, through
+projections, aliases, filters, sorts, joins, CTEs and all-text `UNION` arms. `InsertTextStore` then refuses it
+`INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` through #1468's matrix call, in both ANSI modes, on every `VALUES`
+door. A text the walk cannot prove keeps main's place (G3). The gate's `VALUES` arm judges a cell with the walk's own
+expression rules, so a text function in a `VALUES` refuses on every door. The ANSI-on controls, `CAST`, `try_cast`, a
+numeric `VALUES` and a `STRING` target keep storing.
+
+### Measured
+
+Each commit against main `5bc8993b9`; an `onto` cell joined Spark's answer and an `off` cell left it. The
+run-time NTZ class (any session that sets the timestamp type after it is built) is counted apart. In these grids 0
+of its cells turned a refusal into a stored value at any commit, but the verifier's attack found 13 at `8dbd60994`,
+which delta 1 gives back to main (below).
+
+| corpus | cells | `3e6c2b84e` onto / off | `5d61a1f94` onto / off | head `8dbd60994` onto / off |
+|---|---:|---:|---:|---:|
+| the attack grid, part 1 (the narrowing), counted | 6,659 | 524 / 0 | 564 / 0 | 560 / 0 |
+| the attack grid, part 1, run-time NTZ class | 1,213 | 205 / 0 | 225 / 0 | 224 / 0 |
+| the attack grid, part 2 (seat C) | 4,088 | 8 / 0 | 956 / 0 | 956 / 0 |
+| #1458's grid, grid2, grid3 and keys, all sessions | 45,922 | 401 / 5 (4 counted, 1 run-time NTZ: the nested-cast shape) | not run to the end | 866 / 0 |
+| #1458's grid 4 (counted 4,188, run-time NTZ 1,396) | 5,584 | 0 / 0 | 0 / 0 | 0 / 0 |
+| #1458's unseen set | 704 | 0 / 0 | 0 / 0 | 0 / 0 |
+| the insert corpora (seven scripts) | 2,116 | 0 moved | 0 moved | 0 moved |
+| #1468's grid | 3,680 | 0 / 0 | 200 / 0 | 200 / 0 |
+| the Spark-door scoreboard, all 51 lanes | 16,645 | 0 / 0 | 0 / 0 | 0 / 0 |
+| the facade (`--timeout=900`) | 50,587 / 50,634 | 1 new failure | not run | PASS, the 4 allow-listed only |
+
+- **Commit 1 alone** moved 5 grid2 cells and 1 facade cell off Spark, all one shape: `VALUES (…, CAST(named_struct('a',
+  '5', 'b', 'y') AS STRUCT<a: BIGINT, b: STRING>))`, which Spark and main store and the narrowing refused. `8dbd60994`
+  gives that shape back to main; at the head the same cells answer as main.
+- **The head's onto cells, part 1 (560):** text functions into a non-text column refuse `CANNOT_SAFELY_CAST` as
+  Spark does (`key.t` 135, `res.narrow` `x_concat` 116 and `x_trim` 116, the `DOUBLE`/`FLOAT` ones through seat C);
+  `CAST(<expression> AS <type>)` (`key.c` 27, `x_cast_expr` 32), `coalesce(<typed>, NULL)` (`key.co` 72,
+  `x_fn_typed` 30), `nvl(NULL, <typed>)` (`x_nvl_null` 14) and same-type functions (`key.f` 18) in swapped, joined and
+  subquery shapes store Spark's value where main cast by position.
+- **The head's onto cells, part 2:** text into `DOUBLE`/`FLOAT` through `VALUES` on every modelled shape (`text.door`
+  532, `text.more` 264, `text.multi` 60, #1468's boundary cell 76, two text `UNION` arms 16) and 8 `STRING`-target
+  controls the narrowing put on Spark.
+
+**Cost** (one `measure.sh exclusive` hold, 11:05-11:18Z, six alternating runs per side, median seconds; the
+one-row shape is the mean of 200 inserts in a loop, in microseconds):
+
+| shape | release main | release head | ratio | release-fast main | release-fast head | ratio |
+|---|---:|---:|---:|---:|---:|---:|
+| one row, `VALUES (i, 1.5D, DATE'2024-01-01')` | 39,894 µs | 39,627 µs | 0.993 | 42,763 µs | 42,434 µs | 0.992 |
+| 10,000-row `VALUES`, constants (seated) | 6.972 | 6.961 | 0.998 | 5.812 | 7.195 | 1.238 |
+| 10,000-row `VALUES`, one expression row (G1) | 7.247 | 7.263 | 1.002 | 6.137 | 7.494 | 1.221 |
+| 10,000-row `VALUES`, every row an expression (G1) | 9.755 | 9.763 | 1.001 | 8.858 | 10.262 | 1.159 |
+| `INSERT … SELECT` of 1,000,000 rows | 0.048 | 0.048 | 1.006 | 0.049 | 0.047 | 0.967 |
+| 1,000-row `VALUES` join over 1,000,000 rows | 0.336 | 0.334 | 0.995 | 0.344 | 0.360 | 1.047 |
+
+The release profile, which ships, is under the 1.15 bar on every shape. The release-fast pair repeats #1458's gap
+(1.230 and 1.217 there) on the 10,000-row shapes; two of them take main's plan on both sides (G1 declines a
+multi-row expression column before planning), so the gap is the two builds' layout, not the seat (main's
+release-fast package was built in another target directory).
+
+
+### What stays unlike Spark (card lines, head = main)
+
+- **Part 1 (the narrowing), counted:** 4,350 of 6,659 cells, all as main: the kinds the narrowing keeps (`nullif`
+  215 `key.k`, the mixed `CASE`/`coalesce`/`if`/`nvl` keys, `key.pair` expression rows beside literal rows, the
+  `res.keep` residue 1,884) and the `res.narrow` cells whose cell is coerced or names a timestamp (1,262).
+- **Part 2 (seat C), 488 cells, all as main:**
+  - the ANSI-off controls: `CASE … '1.5' ELSE 2.5D END` and `nvl('1.5', 1.0D)` (80) and `'1.5' UNION ALL 2.5D`
+    (20) store where Spark refuses (the common type is `STRING` with ANSI off); the walk does not model a
+    conditional's ANSI-off type, so it refuses none of them; the controls on swapped, subquery and `union_arm`
+    shapes main answers otherwise (64 `SILENT`, 16 + 4 refused where Spark stores) stay as main;
+  - text beside a `DOUBLE` row in one `VALUES` (`tnum`, `numt`: 80, Spark refuses `INCOMPATIBLE_TYPES_IN_INLINE_TABLE`
+    or `CANNOT_SAFELY_CAST`), G1's rows of two kinds and the DataFrame writer;
+  - a multi-row text `VALUES` whose first text cell carries the door's `VALUES` cell marker (`mcollist_rev`, 20):
+    the walk cannot see through the marker, so G3 keeps main;
+  - shapes the walk does not model: `max(c)` (`agg`, 28), a scalar subquery (`scalar_pos2`, 28), a text arm beside
+    a table arm (`union_tab`, 20, ANSI off), and #1468's mixed boundary cell (4);
+  - nested text leaves (`array('1.5')` into `ARRAY<DOUBLE>` and kin, 48) and the swapped nested and `STRING`-target
+    cells main already refuses (24 + 12);
+  - `delete_sub` (32) and `union_arm` (8): main refuses where Spark answers, unchanged.
+
+Evidence: [task/wo/store-string-assign-1/](../../../wo/store-string-assign-1/) (`counts.json` `part2`,
+`mutants.json` M16-M21).
+
+### Delta 1 (2026-12-02): a cell named by a date or a time keeps main's plan
+
+The owner's words, verbatim. 2026-12-02, about 10:39Z: "Yes on 1 and 2 and 4". Item 2 set the merge terms:
+
+> Merge words. Unit 1b's PR and the NTZ DELETE unit's PR merge on a fresh
+> verifier's PASS, green CI and 0 cells off Spark. On a verifier FAIL of
+> #1468, unit 1b or the DELETE unit: one delta on the verifier's findings
+> only, then a fresh re-check. A second FAIL parks the PR for me.
+
+**The finding (class (a)).** In the run-time NTZ class (a session built `TIMESTAMP_LTZ` that then sets
+`spark.sql.timestampType` to `TIMESTAMP_NTZ`), a `VALUES` cell typed `DATE` going into a `TIMESTAMP` column on the
+`swap`, `scalar_sub` or `cte` shape was refused by main and stored by `8dbd60994`, as a value Spark does not store
+(Spark's column is NTZ and holds `2024-06-15 00:00:00`; RePark's is LTZ and held `2024-06-15T04:00Z`). Four forms do
+it: `coalesce(DATE'…', NULL)`, `CAST(concat('2024-06-15', '') AS DATE)`, `greatest(DATE'…', DATE'…')` and
+`last_day(DATE'…')`: 13 cells in the verifier's attack. The timestamp-text rule read only the cell's text, a `DATE`
+expression never names a timestamp, `values_typed_alone` accepted it (every value is `Date32`), and the run-time type
+never reaches `state.config_options()`.
+
+**The fix: `99145d05a`.** `rows_unlike` keeps main's plan (G1) for a non-constant cell whose text names `DATE`,
+`TIME`, `NOW` or `TODAY`, in place of `TIMESTAMP` alone, whatever the target column and whatever the session reports.
+A date- or time-typed cell that passes `values_typed_alone` is built from `CAST`s and typed literals that name their
+type, or from `now()`, `today()`, `current_date()` and kin, so nearly every one of them now takes main's plan. The
+re-check found three kinds with no typed leaf that name no word and still take the seat: a scalar subquery over a
+`DATE` column (`(SELECT max(x) FROM src)`), a registered Python UDF that returns a date, and a typed `NULL` such as
+`coalesce(NULL, NULL)`. The first two refuse on the head, on main and on Spark alike; the third is the re-check's
+near-miss below. Constant cells
+are untouched (`constant_kind` decides first). The narrowing stays at its count: one closure line added, the
+`DFSchema` line folded into `ty`; `git diff --numstat 5bc8993b9 HEAD` gives `insert_values_source.rs` 46 added lines
+before and after the delta (the narrowing 30 of 30 by commit, 28 + 2; 27 lines blamed to it at the head).
+
+**Measured** (package `pkg-d1-99145d05`, against main `5bc8993b9` and the head before the delta, `8dbd60994`):
+
+| corpus | cells | head `8dbd60994` onto / off / refusal stored | delta 1 onto / off / refusal stored |
+|---|---:|---:|---:|
+| the verifier's attack (`atk`), counted | 10,032 | 1,500 / 0 / 0 | 1,488 / 0 / 0 |
+| the verifier's attack (`atk`), run-time NTZ | 1,672 | 292 / 0 / 1 | 290 / 0 / 0 |
+| the verifier's attack (`atk2`), counted | 756 | 120 / 0 / 0 | 0 / 0 / 0 |
+| the verifier's attack (`atk2`), run-time NTZ | 189 | 28 / 0 / 12 | 0 / 0 / 0 |
+| the verifier's attack (`atk3`), counted / run-time NTZ | 52 / 13 | 4 / 0 / 0, 1 / 0 / 0 | the same |
+| the attack grid, part 1, counted | 6,659 | 560 / 0 / 0 | 526 / 0 / 0 |
+| the attack grid, part 1, run-time NTZ | 1,213 | 224 / 0 / 0 | 214 / 0 / 0 |
+| the attack grid, part 2 | 4,088 | 956 / 0 / 0 | 956 / 0 / 0 |
+| #1458's grid, grid2, grid3 and keys, all sessions | 45,922 | 866 / 0 / 0 | 846 / 0 / 0 (20 `grid2` cells given back) |
+| #1458's grid 4 (counted 4,188, run-time NTZ 1,396) | 5,584 | 0 / 0 / 0 | 0 / 0 / 0, bar PASS |
+| #1458's unseen set | 704 | 0 / 0 / 0 | 0 / 0 / 0, bar PASS |
+| the insert corpora (seven scripts) | 2,116 | 0 moved | 0 moved |
+| #1468's grid | 3,680 | 200 / 0 / 0 | 200 / 0 / 0 |
+| the Spark-door scoreboard, all 51 lanes | 16,645 | 0 / 0 | 0 / 0 |
+| the facade (`--timeout=900`) | 50,646 | PASS | PASS, the 4 allow-listed only |
+
+The 13 finding cells now refuse as main does; no refusal on main became a stored value in any session; no cell left
+Spark's answer in a counted session. In the builder's corpora, against `8dbd60994` the delta changes 239 cells, all to
+main's answer: the 13, the 206 below and the 20 `grid2` cells (`DATE` expression cells on the same shapes). The
+re-check found 46 more counted cells, all ANSI off, in seat C: text cells into `DOUBLE` or `FLOAT` whose text names a
+word (`upper('today')`, `lower('NOW')`, `trim(' date ')`, `concat('1', 'TIME')`, `concat('1.5', 'date')`,
+`CAST(current_date() AS STRING)`). Each went from Spark's refusal at `8dbd60994` to main's stored `NULL`.
+
+**Given back to main (card lines, head = main, unlike Spark):** 206 cells (166 counted, 40 run-time NTZ) beyond the
+13, every one a non-constant `DATE` cell on a shape where main casts by position, refused where Spark stores: the
+verifier's attack 14 and 148 (`atk` `narrow` `cast_cat_date|swap` into `DATE`, `STRING` and `TIMESTAMP`; `atk2` the four
+forms into `DATE`, `TIMESTAMP` and `TIMESTAMP_NTZ` on `swap`, `scalar_sub`, `cte` and `join`), and the attack grid's
+44 (`key.c` `c_expr` and `key.co` `co_typed` into `DATE`, `res.narrow` `x_cast_expr` and `x_fn_typed` into `DATE`, on
+`swap`, `scalar_sub` and `cte`). The PR's two `narrow_coalesce_typed_swapped` pins became `given_back_coalesce_date_swapped`
+(main's refusal, Spark's store recorded beside it). Lists: `counts.json` `part2_delta1`.
+
+**Cost** (one `measure.sh exclusive` hold, 16:41-16:48Z, six alternating runs per side, release profile, median
+seconds; the one-row shape is the mean of 200 inserts, in microseconds): one row, `VALUES (i, 1.5D, DATE'2024-01-01')`,
+main 42,310 µs, delta 42,111 µs, ratio 0.995; 10,000-row `VALUES` of constants 8.135 / 6.533 (0.803); the same with
+one expression row (G1) 7.478 / 6.142 (0.821); every row an expression (G1) 10.719 / 9.171 (0.856). All four are
+under the 1.15 bar. The two package builds' layouts differ (main's release package measured 6.972 s on the first
+shape at 11:05Z), so the ratios under 1 are not the delta's. Outside the bar: `INSERT … SELECT` of 1,000,000 rows
+0.067 / 0.094 (1.405, runs from 0.051 to 0.257 s; the statement holds no `VALUES`, so `takes_seat` returns before
+the changed line) and a 1,000-row `VALUES` join 0.367 / 0.404 (1.101). The 1.405 did not reproduce: the re-check timed
+`INSERT … SELECT` with twelve runs per side under one hold, 0.0458 / 0.0469 s (1.024), and the join at 0.992.
+
+**Pins.** 14 cells measured on Spark 4.1.2 under the oracle's `part2` key: the 12 finding statements (the four forms
+on `swap`, `scalar_sub` and `cte`) in the run-time NTZ class (`kept_rtntz`) and the given-back pair (`given_back`),
+each with main's answer; `test_the_part2_cell_keeps_mains_refusal_where_spark_stores` asserts main's refusal and that
+Spark stores. Rust: `the_narrowing_keeps_the_planner_for_a_cell_named_by_a_date_or_a_time` (the four forms, `now()`,
+`today()`, `current_date()`; a `DATE` constant still takes the seat), and `coalesce(DATE …)` left
+`the_narrowing_seats_a_cell_its_own_values_type`. Mutants: M22 (the decline dropped; 1 Rust pin red) and M22-py
+(`8dbd60994`'s package; the 14 new pins red).
+
+**Record fixes (class (b)).** The part 2 text above now says: the run-time NTZ class had 0 refusals stored in the
+builder's grids but 13 in the verifier's attack; the first try's 10 cells were refused by main only, and Spark stores
+them; an `onto` cell joined Spark's answer and an `off` cell left it; and `8dbd60994`'s commit message says 29 lines
+where the count is 30 (commit messages stay as written).
+
+
+**The fresh re-check (2026-12-02, Opus 5.5 high): PASS, 0 class (a).** The 13 finding cells refuse as main does. No
+cell left Spark's answer in a counted session in any corpus, and no refusal on main became a value Spark does not
+store. Its own attack (`atk4`, 11,520 cells; `atk5`, 384) added these card lines:
+
+- **The 46 seat C give-backs above:** head = main, stored `NULL` where Spark refuses `CANNOT_SAFELY_CAST` (ANSI off).
+- **An interval into `STRING`** (`INSERT INTO t VALUES (9, INTERVAL '1' DAY)`; 30 counted and 10 run-time NTZ cells on
+  the direct, reversed-column, star, `UNION ALL` and join doors): Spark stores `INTERVAL '1' DAY`, main stores
+  `1 days`, and the head refuses `repark_insert_store_assignment` (the narrowing seats the interval and conform's store
+  gate refuses it). Head and main differ, and both are unlike Spark.
+- **`coalesce(NULL, NULL)` into `TIMESTAMP` in the run-time NTZ class** (`swap`, `cte`, `scalar_sub`; 6 cells): main
+  refuses by position, while the head and Spark both store `NULL`. The tables differ only in the seed row, which
+  RePark writes into an LTZ column (the class's existing card line).

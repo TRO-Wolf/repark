@@ -31,6 +31,54 @@
     "write::insert_gate::tests::a_source_spark_types_other_than_text_still_stores (INSERT INTO t SELECT k, CAST(v AS FLOAT) FROM s into Float64 refuses)"
    ],
    "note": "a first form of M3 that dropped only the text-type check survived: the matrix still judged the planned DOUBLE or FLOAT source, which stores; the exemption holds in two places, and this mutant removes both"
+  },
+  {
+   "id": "M4",
+   "slice": "all-text",
+   "head": "21e08f876",
+   "key": "the all-text test dropped",
+   "change": "TextWalk::branches answers false for every branching source, so CASE, coalesce, nvl, ifnull, nvl2, IF, min, max and the value windows keep main's store",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::an_all_text_branching_source_refuses_through_any_nesting (CASE WHEN k > 2 THEN v ELSE '1.5' END into Float64 stores)",
+    "write::insert_gate::tests::an_analyzed_frame_keeps_a_coerced_number_branch_and_its_text_literals (an analyzed coalesce(v, '0') frame stores)"
+   ]
+  },
+  {
+   "id": "M5",
+   "slice": "all-text",
+   "head": "21e08f876",
+   "key": "the walk stopping at one nesting level",
+   "change": "TextWalk::branches answers false for a branch that is itself a CASE or a function, so a branching source nested in another is not followed",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::an_all_text_branching_source_refuses_through_any_nesting (coalesce(CASE WHEN k > 2 THEN nvl(v, '') END, v) into Float64 stores)"
+   ]
+  },
+  {
+   "id": "M6",
+   "slice": "all-text",
+   "head": "21e08f876",
+   "key": "the gate refusing a mixed source",
+   "change": "TextWalk::branches answers true when any branch is text, so a number branch beside text no longer keeps the store",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::a_branch_that_is_a_number_or_every_branch_null_still_stores (CASE WHEN k > 2 THEN v ELSE 1.5 END into Float64 refuses)",
+    "write::insert_gate::tests::a_source_spark_types_other_than_text_still_stores (CASE WHEN k > 0 THEN v ELSE d END into Float64 refuses)"
+   ]
+  },
+  {
+   "id": "M7",
+   "slice": "all-text",
+   "head": "21e08f876",
+   "key": "a cast branch trusted under an alias",
+   "change": "TextWalk::branches trusts a cast branch under a SubqueryAlias or a view, so a coerced number branch of an analyzed DataFrame source reads as text",
+   "killed": true,
+   "red": [
+    "write::insert_gate::tests::an_analyzed_frame_keeps_a_coerced_number_branch_and_its_text_literals (an analyzed CASE WHEN k > 2 THEN k ELSE v END frame into Float64 refuses)"
+   ]
   }
- ]
+ ],
+ "all_text_restored": "after each mutant insert_gate.rs was checked out from HEAD and git diff on it was empty",
+ "all_text_command": "cargo test -p repark-iceberg --lib -- write::insert_gate"
 }

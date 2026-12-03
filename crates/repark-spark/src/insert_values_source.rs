@@ -21,6 +21,9 @@ use repark_core::column_resolution::plan_statement_with_column_repair;
 use repark_functions::timestamp_ntz_cast::TIMESTAMP_NTZ_LITERAL_NAME as NTZ_LITERAL;
 use repark_functions::timestamp_type::spark_timestamp_type_from_options;
 use repark_iceberg::write::insert_defaults::query_has_default_marker;
+use repark_iceberg::write::insert_gate::text_origin;
+
+use crate::view_ddl::temp_view::definition_plan;
 
 pub(crate) fn takes_seat(statement: &Statement, state: &SessionState) -> bool {
     let Statement::Insert(insert) = statement else {
@@ -107,20 +110,21 @@ fn values_where(body: &SetExpr, test: fn(&Values) -> bool) -> bool {
 
 fn rows_unlike(values: &Values) -> bool {
     let width = values.rows.first().map_or(0, |row| row.content.len());
+    let dt = |text: String| "DATE TIME NOW TODAY".split(' ').any(|w| text.contains(w));
     (0..width).any(|column| {
         let mut first = None;
         let mut cells = values.rows.iter().filter_map(|row| row.content.get(column));
         cells.any(|cell| match constant_kind(cell) {
             Some(kind) if kind.is_empty() => false,
             Some(kind) => *first.get_or_insert_with(|| kind.clone()) != kind,
-            None => true,
+            None => first.replace(String::new()).is_some() || dt(cell.to_string().to_uppercase()),
         })
     })
 }
 
 fn holds_timestamp(values: &Values) -> bool {
     let mut cells = values.rows.iter().flat_map(|row| &row.content);
-    cells.any(|cell| constant_kind(cell).is_some_and(|kind| timed(&kind)))
+    cells.any(|cell| constant_kind(cell).is_none_or(|kind| timed(&kind)))
 }
 
 fn timed(kind: &str) -> bool {
@@ -168,17 +172,46 @@ async fn seated_plan(state: &SessionState, insert: &Insert, fold: bool) -> Optio
     let Ok(planned) = plan_statement_with_column_repair(state, query, fold).await else {
         return declined("G1", name);
     };
-    if union_arms_differ(&planned) {
-        return declined("G4", name);
-    }
+    let guard = match (values_typed_alone(&planned), union_arms_differ(&planned)) {
+        (false, _) => Some("G1"),
+        (true, true) => Some("G4"),
+        (true, false) => None,
+    };
     let normalize = fold && state.config_options().sql_parser.enable_ident_normalization;
-    let plan = conform(state, name, &insert.columns, planned, normalize).await;
-    plan.or_else(|| declined("G3", name))
+    match conform(state, name, &insert.columns, planned, normalize).await {
+        Some((plan, true)) => Some(plan),
+        Some((plan, false)) if guard.is_none() => Some(plan),
+        _ => declined(guard.unwrap_or("G3"), name),
+    }
 }
 
 fn declined<T>(guard: &str, table: &ObjectName) -> Option<T> {
     tracing::debug!(guard, %table, "VALUES insert keeps the planner's target typing");
     None
+}
+
+pub(crate) fn values_typed_alone(plan: &LogicalPlan) -> bool {
+    let ty = |expr: &Expr| expr.get_type(&DFSchema::empty()).ok();
+    let mut holds = true;
+    let _ = plan.apply_with_subqueries(|node| {
+        if let LogicalPlan::Values(values) = node {
+            for cell in values.values.iter().flatten() {
+                let fits = |e: &Expr| ty(e).is_some_and(|t| t.is_null() || Some(t) == ty(cell));
+                datafusion::common::tree_node::TreeNode::apply(cell, |leaf| {
+                    holds &= match leaf {
+                        Expr::Literal(..) | Expr::TryCast(_) => fits(leaf),
+                        Expr::Cast(cast) if !cast.field.data_type().is_nested() => fits(leaf),
+                        Expr::ScalarFunction(f) if f.name() == "nullif" => false,
+                        Expr::ScalarFunction(f) if f.name() == NTZ_LITERAL => fits(leaf),
+                        _ => return Ok(TreeNodeRecursion::Continue),
+                    };
+                    Ok(TreeNodeRecursion::Jump)
+                })?;
+            }
+        }
+        Ok(TreeNodeRecursion::Continue)
+    });
+    holds
 }
 
 fn union_arms_differ(plan: &LogicalPlan) -> bool {
@@ -267,7 +300,7 @@ async fn conform(
     columns: &[ObjectName],
     source: LogicalPlan,
     normalize: bool,
-) -> Option<LogicalPlan> {
+) -> Option<(LogicalPlan, bool)> {
     let table_name = object_name_to_table_reference(name.clone(), normalize).ok()?;
     let schema = state.schema_for_ref(table_name.clone()).ok()?;
     let table_source = provider_as_source(schema.table(table_name.table()).await.ok()??);
@@ -292,13 +325,16 @@ async fn conform(
         return None;
     }
     let mut exprs = Vec::with_capacity(indices.len());
+    let mut refused = false;
     for (field, index) in table_schema.fields().iter().zip(indices) {
         let kind = index.map(|i| source.schema().field(i).data_type());
         let text =
             matches!(kind, Some(kind) if kind.is_string()) && field.data_type().is_floating();
+        let modeled = text && index.is_some_and(|i| text_origin(&source, i, definition_plan));
+        refused |= modeled;
         let target = field.data_type();
         let nested = target.is_nested() && kind.is_some_and(|kind| !leaves_agree(kind, target));
-        (!text && !nested).then_some(())?;
+        (text == modeled && !nested).then_some(())?;
         let value = match index {
             Some(index) => Expr::Column(Column::from(source.schema().qualified_field(index)))
                 .cast_to(field.data_type(), source.schema()),
@@ -313,5 +349,5 @@ async fn conform(
     let input = project(source, exprs).ok()?;
     let op = WriteOp::Insert(InsertOp::Append);
     let dml = DmlStatement::new(table_name, table_source, op, Arc::new(input));
-    Some(LogicalPlan::Dml(dml))
+    Some((LogicalPlan::Dml(dml), refused))
 }
