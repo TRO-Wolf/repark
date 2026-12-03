@@ -9,7 +9,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 
-- [test_store_string_assign_1.py](test_store_string_assign_1.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 Spark-recorded `INSERT INTO` cells (delta 2: nested leaves, CTE-held set operations, `NULL`-first unions).
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [test_store_string_assign_1_part2.py](test_store_string_assign_1_part2.py), [_store_string_assign_1.py](_store_string_assign_1.py), [store_string_assign_1_spark_oracle.json](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 Spark `INSERT INTO` cells; `part2`: 58 (G1 narrowing, seat C, delta 1).
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [test_signed_zero_update_in_list_1.py](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: Iceberg `UPDATE` and `DELETE` with `v IN (w)`, `v IN (w, 5.0D)`, `v IN (5.0D, w)` and `NOT (v NOT IN (w))`, both orders, over `DOUBLE` and `FLOAT`, both write modes and ANSI modes, match the ±0 and NaN pairs as Spark 4.1.2; `=` and `SELECT` controls; one `v IN (-0.0D)` partition cell keeps main's match, not Spark's by-bits pruning.
