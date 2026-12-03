@@ -856,7 +856,7 @@ async fn adopted_v3_padded_merge_on_read_update_keeps_row_id() {
 }
 
 #[tokio::test]
-async fn adopted_v3_subquery_update_outside_the_hole_still_refuses() {
+async fn adopted_v3_subquery_update_not_in_answers_on_the_identity_path() {
     let _: &str = "pins: v3-8-subquery-where-lineage/C-002";
     let warehouse = TempDir::new().unwrap();
     let (ctx, catalogs) = setup_allow_create_format_version_3(&warehouse).await;
@@ -868,22 +868,16 @@ async fn adopted_v3_subquery_update_outside_the_hole_still_refuses() {
     )
     .await;
     run(&ctx, &catalogs, "INSERT INTO ice.sales.subkeys VALUES (2)").await;
-    let err = execute(
+    run(
         &ctx,
         &catalogs,
         "UPDATE ice.sales.adopt_sub SET name = 'x' WHERE id NOT IN \
          (SELECT id FROM ice.sales.subkeys)",
     )
-    .await
-    .expect_err("UPDATE NOT IN is outside the allow-listed subquery hole")
-    .to_string();
-    assert!(
-        err.contains("G3-E8") && !err.contains("V3-COW-1"),
-        "the residual refusal is the pre-existing subquery-shape guard, not lineage: {err}"
-    );
+    .await;
     assert_eq!(
         table_rows(&ctx, &catalogs, "ice.sales.adopt_sub").await,
-        vec![(1, "a".into()), (2, "b".into()), (3, "c".into())],
-        "the refused UPDATE leaves the table unmoved"
+        vec![(1, "x".into()), (2, "b".into()), (3, "x".into())],
+        "UPDATE NOT IN rewrites exactly the rows Spark rewrites"
     );
 }

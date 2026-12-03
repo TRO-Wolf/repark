@@ -13,7 +13,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [signed_zero](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: Iceberg `UPDATE`/`DELETE` with `v IN (w)`, `v IN (w, 5.0D)`, `v IN (5.0D, w)`, `NOT (v NOT IN (w))`, both orders, `DOUBLE`/`FLOAT`, both write and ANSI modes, match Spark 4.1.2 on ±0 and NaN; `=`/`SELECT` controls; a `v IN (-0.0D)` partition cell keeps main's match over Spark's by-bits pruning.
-- [dml_common_expr](test_dml_common_expr_1.py), `test_dml_struct_field_1.py` — DML-COMMON-EXPR-1, DML-STRUCT-FIELD-1: `DELETE`/`UPDATE` as Spark.
+- [dml_common_expr](test_dml_common_expr_1.py), `test_dml_struct_field_1.py`, `test_dml_subquery_identity_1.py` — DML-COMMON-EXPR-1, DML-STRUCT-FIELD-1, DML-SUBQUERY-UDF-1: `DELETE`/`UPDATE` as Spark.
 - [store](test_string_cast_silent_1_store.py), [all_text](test_string_cast_silent_1_all_text.py) — STRING-CAST-SILENT-1: a text or all-text branching source into `FLOAT`/`DOUBLE` refuses; 262 Spark cells.
 - [test_store_timestamp_utc_1.py](test_store_timestamp_utc_1.py) — STORE-TIMESTAMP-UTC-1: 636 Spark cells, `TIMESTAMP` into `DATE`/`STRING`, 12 card lines.
 - [test_cast_overflow_insert_1.py](test_cast_overflow_insert_1.py) — CAST-OVERFLOW-INSERT-1: overflowing stores replay Spark cells; `test_vo4_1_insert_into_overwrite_reports_arity_first`: arity first (WS2-29).
@@ -21,7 +21,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_ctas_view_typed.py](test_ctas_view_typed.py) — Unpartitioned CTAS from a parquet-read temp view (Utf8View batches).
 - [test_dml_b_partition_overwrite.py](test_dml_b_partition_overwrite.py) — Facade SQL INSERT OVERWRITE PARTITION pins (DML-B).
 - [test_dml_c_truncate.py](test_dml_c_truncate.py) — DML-C: facade and ANSI-callable TRUNCATE TABLE.
-- [test_dml_subquery_parity.py](test_dml_subquery_parity.py) — DELETE/UPDATE subquery-predicate differential rows (defect G3-E8).
+- [subquery_parity](test_dml_subquery_parity.py) — G3-E8 subquery DML differential rows.
 - [test_enc_1.py](test_enc_1.py) — ENC-1 — the DataFrame writers refuse a table carrying ``encryption.key-id``.
 - [test_ice_array_insert_1.py](test_ice_array_insert_1.py) — ICE-ARRAY-INSERT-1 — inserts into array columns answer Spark 4.1.2 on every door.
 - [test_ice_avro_name_1.py](test_ice_avro_name_1.py) — ICE-AVRO-NAME-1 — partition columns whose names are not valid Avro names write and read back.

@@ -89,5 +89,6 @@ Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-
 - [ntz-delete-zone-shift-1/](ntz-delete-zone-shift-1/) — **NTZ-DELETE-ZONE-SHIFT-1 (S1, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](ntz-delete-zone-shift-1/evidence/)).
 - [dml-common-expr-1/](dml-common-expr-1/) — **DML-COMMON-EXPR-1 (S2, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-common-expr-1/evidence/)).
 - [dml-struct-field-1/](dml-struct-field-1/) — **DML-STRUCT-FIELD-1 (S2, 2026-12-03):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-struct-field-1/evidence/)).
+- [dml-subquery-udf-1/](dml-subquery-udf-1/) — **DML-SUBQUERY-UDF-1 part 1 (S2, 2026-12-03):** grid counts, cost and mutants ([evidence/](dml-subquery-udf-1/evidence/)).
 
 Up: [../map.md](../map.md).

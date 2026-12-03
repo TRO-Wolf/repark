@@ -604,7 +604,7 @@ ROWS: list[DmlSubqueryRow] = [
     # UPDATE … WHERE NOT IN (subquery WITH a NULL)
     DmlSubqueryRow(
         name="update_not_in_subquery_with_null_key",
-        kind="split",
+        kind="content",
         keys_seed_sql=KEYS_SEED_WITH_NULL,
         dml_sql="UPDATE {target} SET name = 'z' WHERE id NOT IN (SELECT id FROM {keys})",
         read_sql=READ_BACK,
@@ -612,11 +612,25 @@ ROWS: list[DmlSubqueryRow] = [
             [("id", _I64, True), ("name", _STR, True)],
             {"id": [1, 2, 3], "name": ["a", "b", "c"]},
         ),
-        repark_error_needle=G3E8_NEEDLE,
         note=(
             "the UPDATE twin of the NULL trap: NOT IN over a NULL-bearing subquery matches no "
             "row, so Spark rewrites nothing. Recorded, not reasoned."
         ),
+    ),
+    DmlSubqueryRow(
+        name="update_set_subquery_where_in_subquery",
+        kind="split",
+        dml_sql=(
+            "UPDATE {target} SET name = (SELECT max(name) FROM {keys}) "
+            "WHERE id IN (SELECT id FROM {keys})"
+        ),
+        read_sql=READ_BACK,
+        spark=_table(
+            [("id", _I64, True), ("name", _STR, True)],
+            {"id": [1, 2, 3], "name": ["a", "K", "c"]},
+        ),
+        repark_error_needle=G3E8_NEEDLE,
+        note="a SET subquery keeps the WHERE subquery on the G3-E8 refusal; Spark rewrites id=2.",
     ),
 ]
 
@@ -714,7 +728,7 @@ def test_refusal_leaves_every_row_untouched(repark: ReparkSession) -> None:
     post-refusal contents; this row keeps the target alive and reads it back — the assertion
     that would have caught the original defect (the table came back empty).
     """
-    row = next(item for item in ROWS if item.name == "update_not_in_subquery_with_null_key")
+    row = next(item for item in ROWS if item.name == "update_set_subquery_where_in_subquery")
     fq_target = target_fqn(REPARK_CATALOG, REPARK_NAMESPACE, "guard_residue")
     fq_keys = target_fqn(REPARK_CATALOG, REPARK_NAMESPACE, "guard_residue_keys")
     ensure_namespace(repark, REPARK_CATALOG, REPARK_NAMESPACE)
@@ -793,6 +807,7 @@ def test_dml_subquery_row_set_covers_the_g3e8_budget() -> None:
             "update_in_subquery_multi_set",
             "update_in_subquery_expr",
             "update_in_subquery_empty",
+            "update_not_in_subquery_with_null_key",
         }:
             assert has_subquery, f"{control.name}: the content hole must keep its subquery"
             assert control.repark_error_needle is None
@@ -803,7 +818,7 @@ def test_dml_subquery_row_set_covers_the_g3e8_budget() -> None:
         )
 
     names = {row.name for row in splits}
-    for needle in ("update_not_in_subquery_with_null_key",):
+    for needle in ("update_set_subquery_where_in_subquery",):
         assert needle in names, f"missing split coverage for {needle!r}"
     contents = {row.name for row in ROWS if row.kind == "content"}
     assert "delete_in_subquery" in contents, "IN-DELETE is the PR-1 content hole"
@@ -831,7 +846,7 @@ def test_dml_subquery_row_set_covers_the_g3e8_budget() -> None:
     delete_trap = next(row for row in null_rows if row.name.startswith("delete_"))
     update_trap = next(row for row in null_rows if row.name.startswith("update_"))
     assert delete_trap.kind == "content", "DELETE NULL trap is the PR-2 content hole"
-    assert update_trap.kind == "split", "UPDATE NOT IN NULL trap stays refused (not this PR's hole)"
+    assert update_trap.kind == "content", "UPDATE NOT IN NULL trap is content"
 
     # Every split row pins the guard's OWN needle, never a generic failure.
     for row in splits:

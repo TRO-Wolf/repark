@@ -510,7 +510,7 @@ def test_a_dml_over_a_values_or_union_source_stores_sparks_rows(
 @pytest.mark.parametrize("cell", sorted(DML_REFUSES))
 def test_a_dml_where_subquery_over_values_still_refuses(spark: Any, mode: str, cell: str) -> None:
     table = seeded_table(spark, mode, cell)
-    with pytest.raises(Exception, match="subquery in its WHERE clause is refused"):
+    with pytest.raises(Exception, match="DECIMAL-DOUBLE-UNION-COERCION-1"):
         spark.sql(DML_REFUSES[cell].format(t=table)).collect()
     assert len(spark.sql(f"SELECT id FROM {table}").collect()) == 4
 

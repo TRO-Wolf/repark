@@ -234,7 +234,7 @@ async fn measure_v3_mor_subquery_delete_statement_wall() {
 
 const MATRIX_SEED: &str = "(1,'a'),(2,'b'),(3,'c'),(4,'d'),(5,'e'),(6,'f')";
 
-const MATRIX_CELLS: [(&str, &str, &[i32]); 10] = [
+const MATRIX_CELLS: [(&str, &str, &[i32]); 12] = [
     (
         "shadow_exists_alias",
         "DELETE FROM {t} s WHERE EXISTS (SELECT 1 FROM ice.sales.src s WHERE s.id = s.id)",
@@ -285,16 +285,15 @@ const MATRIX_CELLS: [(&str, &str, &[i32]); 10] = [
         "DELETE FROM {t} t WHERE EXISTS (SELECT 1 FROM ice.sales.src s WHERE s.id = t.id AND s.id > 1)",
         &[1, 3, 4, 6],
     ),
-];
-
-const MATRIX_REFUSED: [(&str, &str); 2] = [
     (
         "distinct",
         "DELETE FROM {t} WHERE id IN (SELECT DISTINCT id FROM ice.sales.src)",
+        &[1, 3, 4, 6],
     ),
     (
         "union",
         "DELETE FROM {t} WHERE id IN (SELECT id FROM ice.sales.src UNION SELECT id FROM ice.sales.src2)",
+        &[1, 3, 4],
     ),
 ];
 
@@ -391,16 +390,6 @@ async fn subquery_dml_matrix_matches_spark_with_the_residual_pushed() {
             matrix_ids(&ctx, &catalogs, &table).await,
             survivors.to_vec(),
             "cell {cell}"
-        );
-    }
-    for (cell, template) in MATRIX_REFUSED {
-        let table = seed_matrix_target(&ctx, &catalogs, cell).await;
-        let refusal = execute(&ctx, &catalogs, &template.replace("{t}", &table)).await;
-        assert!(refusal.is_err(), "cell {cell} must refuse, not answer");
-        assert_eq!(
-            matrix_ids(&ctx, &catalogs, &table).await,
-            vec![1, 2, 3, 4, 5, 6],
-            "cell {cell} leaves the table untouched"
         );
     }
 }
