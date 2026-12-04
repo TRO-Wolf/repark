@@ -1,0 +1,33 @@
+{
+ "unit": "STORE-STRING-ASSIGN-1 UPDATE (G9-003)",
+ "seat": "crates/repark-spark/src/update_cast.rs::refuse_incompatible_update_cast",
+ "run": "cargo test -p repark-spark --lib tests::update_cast; tree restored with git checkout after each",
+ "mutants": [
+  {
+   "id": "M1",
+   "mutant": "the DECIMAL judgment removed (the text_origin disjunct made false)",
+   "killed_by": [
+    "tests::update_cast::update_text_into_decimal_refuses_and_leaves_the_table_unchanged",
+    "tests::update_cast::update_alias_forms_judge_text_like_the_unaliased_form"
+   ],
+   "facade": "#1485's package lacks the change: 122 of the 284 pins red, the 16 + 8 DECIMAL text cells among them"
+  },
+  {
+   "id": "M2",
+   "mutant": "the alias fix removed (a qualified target skipped again, the probe planned over the unaliased table name)",
+   "killed_by": [
+    "tests::update_cast::update_alias_forms_judge_text_like_the_unaliased_form",
+    "tests::update_cast::update_alias_and_table_name_forms_judge_typed_sources"
+   ],
+   "facade": "#1485's package lacks the alias fix: the 74 text alias pins and the 24 typed-source alias and table-name pins red"
+  },
+  {
+   "id": "M3",
+   "mutant": "DECIMAL judged by DataFusion's type alone (any STRING-typed source judged)",
+   "killed_by": [
+    "tests::update_cast::update_text_mixed_with_a_decimal_branch_or_cast_still_stores"
+   ],
+   "facade": "the control pin test_text_mixed_with_a_typed_branch_into_decimal_stores_with_ansi_on_as_spark covers the same cells"
+  }
+ ]
+}

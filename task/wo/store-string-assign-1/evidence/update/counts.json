@@ -1,0 +1,11 @@
+{
+ "unit": "STORE-STRING-ASSIGN-1 UPDATE (G9-003)",
+ "measured": "2026-12-04, Spark 4.1.2 + Iceberg 1.11.0",
+ "packages": {"main": "13a92649", "pr1485": "23771a12 (grid and Fable baselines 8b828c26, same behaviour)", "head": "75bd9c13"},
+ "visible_grid_1116": {"accepted_where_spark_refused": {"main": 101, "pr1485": 104, "head": 0}, "head_classes": {"BOTH-REFUSED": 738, "EQUAL": 306, "REFUSED-WHERE-SPARK-ANSWERS": 72}, "moved_off": 0, "refusal_became_stored": 0, "merge_controls_changed": 0},
+ "owner_224": {"accepted_where_spark_refuses": {"main": 63, "pr1485": 94, "head": 0}, "equal_kept": 44, "refused_where_spark_answers_head": 2},
+ "pins_284": {"unlike_spark": {"main": 122, "pr1485": 122, "head": 0}},
+ "dml_grids_records_differ_from_pr1485_head": {"dml_struct_4398": 0, "common_expr_4856": 0, "subquery_dml_3437": 0},
+ "insert_corpora_2116": {"moved": 0},
+ "workload_replay_2510": {"moved": 0}
+}

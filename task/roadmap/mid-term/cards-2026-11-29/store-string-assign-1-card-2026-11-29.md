@@ -46,7 +46,7 @@ Where Spark refuses, the other shapes refuse on main too, and `union_tab` stores
 
 ## Not measured
 
-BOOLEAN, BIGINT, DOUBLE, TIMESTAMP, `TIMESTAMP_NTZ`, ANSI off on the 27 shapes, the DataFrame writers, `MERGE` and `UPDATE`.
+BOOLEAN, BIGINT, DOUBLE, TIMESTAMP, `TIMESTAMP_NTZ`, ANSI off on the 27 shapes, the DataFrame writers and `MERGE`. `UPDATE` was measured on 2026-12-04 ([below](#the-update-part-g9-003-2026-12-04)).
 
 ## PR #1458 parked (2026-12-01)
 
@@ -525,3 +525,52 @@ store. Its own attack (`atk4`, 11,520 cells; `atk5`, 384) added these card lines
 - **`coalesce(NULL, NULL)` into `TIMESTAMP` in the run-time NTZ class** (`swap`, `cte`, `scalar_sub`; 6 cells): main
   refuses by position, while the head and Spark both store `NULL`. The tables differ only in the seed row, which
   RePark writes into an LTZ column (the class's existing card line).
+
+## The `UPDATE` part (G9-003, 2026-12-04)
+
+**Ratings.** Two lines, both S1 and label-blocking; ledger row R-STN-10 ("into `DECIMAL` through `UPDATE`").
+
+1. **Text into a typed column** (the owner's proxy, 2026-12-03, in the owner's stead), verbatim:
+
+   > Q2. ADOPT, with a stall rule. G9-003 is the UPDATE part of STORE-STRING-ASSIGN-1, S1, label-blocking; built after Q1 with the same pattern; merge on PASS and green CI.
+   >  Why: it stores 1.56 from '1.555' where Spark stores nothing, the same class the owner rated S1 and label-blocking for INSERT.
+
+2. **The qualifier skip** (the owner, 2026-12-04 about 00:35Z): an `UPDATE` whose `SET` target or value is written as
+   `alias.col` or `table.col` skipped the store check for every source type. #1485 turns 31 copy-on-write refusals
+   into stored values Spark refuses (`INT` into `DATE` stores `1970-01-08`, `DATE` into `INT` `19724`, `TIMESTAMP`
+   into `BIGINT` raw microseconds); v1.5.8 stores them on merge-on-read already. The way round on v1.5.8: write the
+   column bare.
+
+**Release.** v1.5.8 does not carry the fix; v1.5.9 carries it with #1485 (the owner, 2026-12-03 and 2026-12-04).
+
+**Spark's rule (measured on Spark 4.1.2).** A source Spark types as `STRING` (a literal, a `STRING` column, a text
+function, `CAST(… AS STRING)`, `CAST(NULL AS STRING)`) into `DECIMAL`, an integer type, `DOUBLE`, `FLOAT`, `DATE`,
+`TIMESTAMP`, `TIMESTAMP_NTZ` or `BOOLEAN` refuses with `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` and leaves the
+table unchanged, in both ANSI modes, both write modes, format v2 and v3, partitioned or not, every `WHERE` shape and
+under an alias or the table name. An untyped `NULL` and `CAST(s AS <type>)` store. A branch mixing text with a typed
+value (`CASE`, `coalesce`, `if`, `nvl`) stores with ANSI on.
+
+**The fix.** One seat, the Spark door's store gate, which runs before both executors
+(`repark-spark/src/update_cast.rs::refuse_incompatible_update_cast`). It judges a `STRING` source into `DECIMAL` when
+`insert_gate::text_origin` proves it text, so a branch mixing text with a typed value still stores; it reads a
+qualified target (`SET x.v`, `SET t.v`, `SET ice.db.t.v`) through `nested_assign::unqualified`; it plans its probe
+over the aliased table; and a probe that fails to plan skips only its own assignment. The existing matrix and
+message, no new conversion rule. Product: two files, 20 lines added and 11 removed.
+
+**Counts** ([evidence/update/counts.json](../../../wo/store-string-assign-1/evidence/update/counts.json)):
+
+| set | main | #1485 | head |
+|---|---|---|---|
+| visible grid, 1,116 cells: stored where Spark refuses | 101 | 104 | 0 |
+| the owner's 224 cells: stored where Spark refuses | 63 | 94 | 0 |
+| pins, 284 cells: unlike Spark | 122 | 122 | 0 |
+
+**Card lines (head = main, unlike Spark).**
+
+- **A branch mixing text with a typed value, ANSI off:** Spark types it `STRING` and refuses into `DECIMAL`
+  (`CASE`, `coalesce`, `if`, `nvl` measured); main and the head store `1.56`. Into other typed targets the gate
+  refuses `CASE` by DataFusion's type and `coalesce`/`nvl` store. Not in this unit.
+- **An alias written in another letter case** (`UPDATE t AS A SET a.i = A.x`): Spark answers, RePark refuses
+  (S2, the owner, 2026-12-04).
+- The 72 `REFUSED-WHERE-SPARK-ANSWERS` cells of the grid (text mixed with a typed branch into non-`DECIMAL` targets,
+  the fork path's `CAST(s AS T)` with `IN`/`BETWEEN`, ANSI-off `CAST('abc' AS …)`): unchanged, still refused.
