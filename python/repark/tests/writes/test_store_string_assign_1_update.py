@@ -283,3 +283,243 @@ def test_a_typed_source_under_an_alias_or_the_table_name_refuses_as_spark(
     spark: Any, key: str
 ) -> None:
     assert wrong_cells(spark, "nontext", key) == {}
+
+
+DELTA1_TABLES: dict[str, tuple[str, str, str, list[tuple[Any, ...]]]] = {
+    "mc": (
+        "id INT, Iv INT, Dt DATE, Sv STRING, Dc DECIMAL(10,2), Bn BINARY",
+        "(1, 7, DATE '2024-01-02', '5', CAST(1.25 AS DECIMAL(10,2)), X'41'), "
+        "(2, 8, DATE '2024-02-03', 'abc', CAST(2.50 AS DECIMAL(10,2)), X'42')",
+        "SELECT id, Iv, CAST(Dt AS STRING), CAST(Dc AS STRING), CAST(Bn AS STRING) "
+        "FROM {t} ORDER BY id",
+        [(1, 7, "2024-01-02", "1.25", "A"), (2, 8, "2024-02-03", "2.50", "B")],
+    ),
+    "al": (
+        "id INT, p INT, i INT, d DATE, s STRING, dc DECIMAL(10,2)",
+        "(1, 1, 7, DATE '2024-01-02', '5', CAST(1.25 AS DECIMAL(10,2))), "
+        "(2, 2, 8, DATE '2024-02-03', 'abc', CAST(2.50 AS DECIMAL(10,2)))",
+        "SELECT id, p, CAST(d AS STRING), CAST(dc AS STRING) FROM {t} ORDER BY id",
+        [(1, 1, "2024-01-02", "1.25"), (2, 2, "2024-02-03", "2.50")],
+    ),
+    "st": (
+        "id INT, {short} STRUCT<p: INT, d: DATE>, i INT",
+        "(1, named_struct('p', 1, 'd', DATE '2024-01-02'), 7), "
+        "(2, named_struct('p', 2, 'd', DATE '2024-02-03'), 8)",
+        "SELECT id, {short}.p, CAST({short}.d AS STRING) FROM {t} ORDER BY id",
+        [(1, 1, "2024-01-02"), (2, 2, "2024-02-03")],
+    ),
+}
+CAST_ERR = "INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST"
+UNRES_ERR = "UNRESOLVED_COLUMN.WITH_SUGGESTION"
+MC_UPDATED = [(1, 8, "2024-01-02", "1.25", "A"), (2, 8, "2024-02-03", "2.50", "B")]
+AL_UPDATED = [(1, 9, "2024-01-02", "1.25"), (2, 2, "2024-02-03", "2.50")]
+ST_UPDATED = [(1, 9, "2024-01-02"), (2, 2, "2024-02-03")]
+DELTA1_MODES = list(itertools.product(("copy-on-write", "merge-on-read"), ("true", "false")))
+DELTA1_SHAPES: dict[str, list[tuple[str, str, str, str, str, list[tuple[Any, ...]] | None]]] = {
+    "mixed_case": [
+        ("mc_int_date", "mc", "false", "UPDATE {t} SET dt = Iv WHERE id = 1", CAST_ERR, None),
+        (
+            "mc_int_date_lower",
+            "mc",
+            "false",
+            "UPDATE {t} SET dt = iv WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        (
+            "mc_int_date_alias",
+            "mc",
+            "false",
+            "UPDATE {t} AS a SET a.dt = a.iv WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        ("mc_text_dec", "mc", "false", "UPDATE {t} SET dc = Sv WHERE id = 1", CAST_ERR, None),
+        (
+            "mc_text_dec_upper",
+            "mc",
+            "false",
+            "UPDATE {t} AS a SET a.dc = upper(a.sv) WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        ("mc_text_bin", "mc", "false", "UPDATE {t} SET bn = Sv WHERE id = 1", CAST_ERR, None),
+        ("mc_ctl_ok", "mc", "false", "UPDATE {t} SET iv = iv + 1 WHERE id = 1", "OK", MC_UPDATED),
+    ],
+    "case_sensitive": [
+        (
+            "cs_exact_int_date",
+            "mc",
+            "true",
+            "UPDATE {t} SET Dt = Iv WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        (
+            "cs_exact_text_dec",
+            "mc",
+            "true",
+            "UPDATE {t} SET Dc = Sv WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        (
+            "cs_wrong_val_case",
+            "mc",
+            "true",
+            "UPDATE {t} SET Dt = iv WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "cs_wrong_tgt_case",
+            "mc",
+            "true",
+            "UPDATE {t} SET dt = Iv WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        ("cs_exact_ok", "mc", "true", "UPDATE {t} SET Iv = Iv + 1 WHERE id = 1", "OK", MC_UPDATED),
+    ],
+    "hidden_qualifier": [
+        (
+            "tbl_under_alias_bad",
+            "al",
+            "false",
+            "UPDATE {t} AS a SET {short}.d = a.i WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "tbl_under_alias_dec",
+            "al",
+            "false",
+            "UPDATE {t} AS a SET {short}.dc = a.s WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "tbl_under_alias_ok_val",
+            "al",
+            "false",
+            "UPDATE {t} AS a SET {short}.p = 9 WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "db_tbl_under_alias_dec",
+            "al",
+            "false",
+            "UPDATE {t} AS a SET ns.{short}.dc = a.s WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "full_tbl_under_alias_dec",
+            "al",
+            "false",
+            "UPDATE {t} AS a SET {t}.dc = a.s WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "full_val_under_alias_bad",
+            "al",
+            "false",
+            "UPDATE {t} AS a SET d = {t}.i WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+    ],
+    "qualifier_controls": [
+        (
+            "alias_upper_eq_tbl_ok",
+            "al",
+            "false",
+            "UPDATE {t} AS {upper} SET {short}.p = 9 WHERE id = 1",
+            "OK",
+            AL_UPDATED,
+        ),
+        (
+            "alias_upper_eq_tbl_bad",
+            "al",
+            "false",
+            "UPDATE {t} AS {upper} SET {short}.d = {upper}.i WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        (
+            "alias_upper_eq_tbl_cs",
+            "al",
+            "true",
+            "UPDATE {t} AS {upper} SET {short}.p = 9 WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+        (
+            "struct_named_tbl_ok",
+            "st",
+            "false",
+            "UPDATE {t} AS a SET {short}.p = 9 WHERE id = 1",
+            "OK",
+            ST_UPDATED,
+        ),
+        (
+            "struct_named_tbl_bad",
+            "st",
+            "false",
+            "UPDATE {t} AS a SET {short}.d = a.i WHERE id = 1",
+            CAST_ERR,
+            None,
+        ),
+        (
+            "alias_same_db_tbl_refused",
+            "al",
+            "false",
+            "UPDATE {t} AS {short} SET ns.{short}.p = 9 WHERE id = 1",
+            UNRES_ERR,
+            None,
+        ),
+    ],
+}
+
+
+def run_delta1_group(spark: Any, group: str) -> dict[str, Any]:
+    bad: dict[str, Any] = {}
+    for label, kind, case_sensitive, template, want_tag, want_rows in DELTA1_SHAPES[group]:
+        cols, seed, read, before = DELTA1_TABLES[kind]
+        expected_rows = before if want_rows is None else want_rows
+        for mode, ansi in DELTA1_MODES:
+            short = f"d{next(COUNTER)}"
+            full = f"ice.ns.{short}"
+            spark.conf.set("spark.sql.caseSensitive", "false")
+            spark.conf.set("spark.sql.ansi.enabled", ansi)
+            spark.sql(
+                f"CREATE TABLE {full} ({cols.format(short=short)}) USING iceberg "
+                f"TBLPROPERTIES ('format-version' = '2', 'write.update.mode' = '{mode}')"
+            ).collect()
+            spark.sql(f"INSERT INTO {full} VALUES {seed}").collect()
+            spark.conf.set("spark.sql.caseSensitive", case_sensitive)
+            try:
+                spark.sql(
+                    template.format(t=full, short=short, upper=short.upper())
+                ).collect()
+                outcome: tuple[Any, ...] = ("stored", True)
+            except Exception as error:
+                message = str(error)
+                outcome = ("refused", want_tag in message, message.splitlines()[0][:120])
+            finally:
+                spark.conf.set("spark.sql.caseSensitive", "false")
+            after = [
+                tuple(int(v) if idx < 2 else str(v) for idx, v in enumerate(row))
+                for row in spark.sql(read.format(t=full, short=short)).collect()
+            ]
+            want = ("stored", True) if want_tag == "OK" else ("refused", True)
+            if outcome[:2] != want or after != expected_rows:
+                bad[f"{label}/{mode}/{ansi}"] = (outcome, after)
+    return bad
+
+
+@pytest.mark.parametrize("group", sorted(DELTA1_SHAPES))
+def test_mixed_case_and_aliased_qualifier_updates_match_spark(spark: Any, group: str) -> None:
+    assert run_delta1_group(spark, group) == {}

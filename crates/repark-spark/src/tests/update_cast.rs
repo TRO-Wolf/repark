@@ -419,3 +419,233 @@ async fn update_alias_and_table_name_forms_judge_typed_sources() {
         );
     }
 }
+
+async fn pretty_query(ctx: &SessionContext, catalogs: &CatalogRegistry, sql: &str) -> String {
+    let batches = execute(ctx, catalogs, sql)
+        .await
+        .unwrap()
+        .collect()
+        .await
+        .unwrap();
+    datafusion::arrow::util::pretty::pretty_format_batches(&batches)
+        .unwrap()
+        .to_string()
+}
+
+#[tokio::test]
+async fn update_mixed_case_source_columns_judge_casts_and_honor_case_sensitive() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&warehouse).await;
+    run(
+        &ctx,
+        &catalogs,
+        "CREATE TABLE ice.sales.mc (id INT, Iv INT, Dt DATE, Sv STRING, Dc DECIMAL(10,2), \
+         Bn BINARY, st STRUCT<dt: DATE>) USING iceberg",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "INSERT INTO ice.sales.mc VALUES (1, 7, DATE '2024-01-02', '5', 1.25, X'41', \
+         named_struct('dt', DATE '2024-01-02'))",
+    )
+    .await;
+    let before = pretty_query(
+        &ctx,
+        &catalogs,
+        "SELECT id, Iv, Dt, Dc, Bn, st.dt FROM ice.sales.mc ORDER BY id",
+    )
+    .await;
+    for sql in [
+        "UPDATE ice.sales.mc SET dt = Iv WHERE id = 1",
+        "UPDATE ice.sales.mc SET dt = iv WHERE id = 1",
+        "UPDATE ice.sales.mc AS a SET a.dt = a.iv WHERE id = 1",
+        "UPDATE ice.sales.mc SET dc = Sv WHERE id = 1",
+        "UPDATE ice.sales.mc AS a SET a.dc = upper(a.sv) WHERE id = 1",
+        "UPDATE ice.sales.mc SET bn = Sv WHERE id = 1",
+        "UPDATE ice.sales.mc SET st.dt = iv WHERE id = 1",
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(
+            err.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]"),
+            "{sql}: {err}"
+        );
+    }
+    assert_eq!(
+        pretty_query(
+            &ctx,
+            &catalogs,
+            "SELECT id, Iv, Dt, Dc, Bn, st.dt FROM ice.sales.mc ORDER BY id",
+        )
+        .await,
+        before
+    );
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.mc SET iv = iv + 1 WHERE id = 1",
+    )
+    .await;
+    assert!(
+        pretty_query(&ctx, &catalogs, "SELECT Iv FROM ice.sales.mc WHERE id = 1")
+            .await
+            .contains("| 8  |")
+    );
+    super::common::enable_case_sensitive(&ctx);
+    for sql in [
+        "UPDATE ice.sales.mc SET Dt = Iv WHERE id = 1",
+        "UPDATE ice.sales.mc SET Dc = Sv WHERE id = 1",
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(
+            err.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]"),
+            "{sql}: {err}"
+        );
+    }
+    for sql in [
+        "UPDATE ice.sales.mc SET Dt = iv WHERE id = 1",
+        "UPDATE ice.sales.mc SET dt = Iv WHERE id = 1",
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(err.contains("UNRESOLVED_COLUMN"), "{sql}: {err}");
+    }
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.mc SET Iv = Iv + 1 WHERE id = 1",
+    )
+    .await;
+    assert!(
+        ctx.state()
+            .config()
+            .options()
+            .sql_parser
+            .enable_ident_normalization
+    );
+    super::common::disable_case_sensitive(&ctx);
+    assert!(
+        pretty_query(&ctx, &catalogs, "SELECT Iv FROM ice.sales.mc WHERE id = 1")
+            .await
+            .contains("| 9  |")
+    );
+}
+
+#[tokio::test]
+async fn update_aliased_hidden_table_qualifiers_and_controls() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&warehouse).await;
+    run(
+        &ctx,
+        &catalogs,
+        "CREATE TABLE ice.sales.q (id INT, p INT, i INT, d DATE, s STRING, dc DECIMAL(10,2)) \
+         USING iceberg",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "INSERT INTO ice.sales.q VALUES (1, 1, 7, DATE '2024-01-02', '5', 1.25)",
+    )
+    .await;
+    let before = pretty_query(
+        &ctx,
+        &catalogs,
+        "SELECT id, p, i, d, dc FROM ice.sales.q ORDER BY id",
+    )
+    .await;
+    for sql in [
+        "UPDATE ice.sales.q AS a SET q.d = a.i WHERE id = 1",
+        "UPDATE ice.sales.q AS a SET q.dc = a.s WHERE id = 1",
+        "UPDATE ice.sales.q AS a SET q.p = 9 WHERE id = 1",
+        "UPDATE ice.sales.q AS a SET sales.q.dc = a.s WHERE id = 1",
+        "UPDATE ice.sales.q AS a SET ice.sales.q.dc = a.s WHERE id = 1",
+        "UPDATE ice.sales.q AS a SET d = ice.sales.q.i WHERE id = 1",
+        "UPDATE ice.sales.q AS q SET sales.q.p = 9 WHERE id = 1",
+        "UPDATE ice.sales.q SET zz.dc = s WHERE id = 1",
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(
+            err.contains("[UNRESOLVED_COLUMN.WITH_SUGGESTION]"),
+            "{sql}: {err}"
+        );
+    }
+    let bad_alias_case = plan_err(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.q AS Q SET q.d = Q.i WHERE id = 1",
+    )
+    .await;
+    assert!(
+        bad_alias_case.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]"),
+        "{bad_alias_case}"
+    );
+    super::common::enable_case_sensitive(&ctx);
+    let cs_alias = plan_err(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.q AS Q SET q.p = 9 WHERE id = 1",
+    )
+    .await;
+    assert!(
+        cs_alias.contains("[UNRESOLVED_COLUMN.WITH_SUGGESTION]"),
+        "{cs_alias}"
+    );
+    super::common::disable_case_sensitive(&ctx);
+    assert_eq!(
+        pretty_query(
+            &ctx,
+            &catalogs,
+            "SELECT id, p, i, d, dc FROM ice.sales.q ORDER BY id",
+        )
+        .await,
+        before
+    );
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.q AS Q SET q.p = 9 WHERE id = 1",
+    )
+    .await;
+    assert!(
+        pretty_query(&ctx, &catalogs, "SELECT p FROM ice.sales.q WHERE id = 1")
+            .await
+            .contains("| 9 |")
+    );
+    run(
+        &ctx,
+        &catalogs,
+        "CREATE TABLE ice.sales.sc (id INT, sc STRUCT<p: INT, d: DATE>, i INT) USING iceberg",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "INSERT INTO ice.sales.sc VALUES (1, named_struct('p', 1, 'd', DATE '2024-01-02'), 7)",
+    )
+    .await;
+    let struct_bad = plan_err(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.sc AS a SET sc.d = a.i WHERE id = 1",
+    )
+    .await;
+    assert!(
+        struct_bad.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]"),
+        "{struct_bad}"
+    );
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.sc AS a SET sc.p = 9 WHERE id = 1",
+    )
+    .await;
+    assert!(
+        pretty_query(
+            &ctx,
+            &catalogs,
+            "SELECT sc.p FROM ice.sales.sc WHERE id = 1",
+        )
+        .await
+        .contains("| 9 |")
+    );
+}

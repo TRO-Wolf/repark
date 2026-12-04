@@ -551,46 +551,115 @@ under an alias or the table name. An untyped `NULL` and `CAST(s AS <type>)` stor
 value (`CASE`, `coalesce`, `if`, `nvl`) stores with ANSI on.
 
 **The fix.** One seat, the Spark door's store gate, which runs before both executors
-(`repark-spark/src/update_cast.rs::refuse_incompatible_update_cast`). It judges a `STRING` source into `DECIMAL` when
-`insert_gate::text_origin` proves it text, so a branch mixing text with a typed value still stores; it reads a
-qualified target (`SET x.v`, `SET t.v`, `SET ice.db.t.v`) through `nested_assign::unqualified`; it plans its probe
-over the aliased table; and a probe that fails to plan skips only its own assignment. The existing matrix and
-message, no new conversion rule. Product: two files, 22 lines added and 11 removed (`update_cast.rs` +21/-10,
-`nested_assign.rs` +1/-1).
+(`repark-spark/src/update_cast.rs`, assisted by `repark-spark/src/merge/nested_assign.rs`). Initial build
+(`75bd9c138`, +22/-11 product lines vs #1485 `23771a120`): judges a `STRING` source into `DECIMAL` when
+`insert_gate::text_origin` proves it text (so ANSI-on mixed branches still store), reads qualified `SET` targets
+(`SET x.v`, `SET t.v`, `SET ice.db.t.v`) via `nested_assign::unqualified`, plans typing probes over `scope.probe_from`
+(the aliased table), and continues past a single unplannable probe instead of returning for the whole statement. It
+left two skips open (mixed-case probe columns folded away by DataFusion identifier normalization, and hidden table-name
+qualifiers under an alias); delta 1 below closes both. Existing store-assignment matrix and messages, no new conversion
+rule. Combined product diff vs `23771a120` at `d042e190c`: **2 files, 100 lines added and 33 removed** (`update_cast.rs`
++85/-26, `merge/nested_assign.rs` +15/-7; band 100, 1 adjacent file <= 20).
 
-**Counts** ([evidence/update/counts.json](../../../wo/store-string-assign-1/evidence/update/counts.json)):
+### Verifier FAIL and delta 1 (2026-12-04)
 
-| set | main | #1485 | head |
-|---|---|---|---|
-| visible grid, 1,116 cells: stored where Spark refuses | 101 | 104 | 0 |
-| the owner's 224 cells: stored where Spark refuses | 63 | 94 | 0 |
-| pins, 284 cells (34 pytest cases): unlike Spark | 122 | 122 | 0 |
+The fresh verifier failed PR #1486 (`6ea038d97`, package `75bd9c13`) with two class (a) findings (values Spark refuses
+still stored):
 
-- **`MERGE … UPDATE SET` controls** (block D, 108 cells: 54 `EQUAL`, 54 `BOTH-REFUSED`): 0 changed.
-- **DML grids** (all against #1485's head, 0 moved off Spark): struct-field (4,398), #1477 common-expr (4,856), and
-  subquery DML (3,435): 0 diffs; signed zero (4,584; 4,080 Spark readback: 3,780 `EQUAL`, 330 `BOTH-REFUSED`, 242
-  `ACCEPTED-WHERE-SPARK-REFUSED`, 40 `REFUSED-WHERE-SPARK-ANSWERS`, 192 `SILENT`): 0 moved off (0 class, record and
-  readback diffs vs #1485; 560 onto vs grid's main baseline); NTZ `DELETE` (1,804: 1,764 `EQUAL`, 40 `SILENT`): 0
-  moved off (0 class and record diffs vs #1485; 884 onto vs grid's main baseline); #1485's visible grid (393: 377
-  `EQUAL`, 7 `BOTH-REFUSED`, 9 `REFUSED-WHERE-SPARK-ANSWERS`, 0 `UNMATCHED-CHANGED`): 0 moved off (0 scored, RePark
-  and readback diffs vs #1485).
-- **#1458's insert corpora** (2,116 cells): 0 moved. **Workload replay** (2,510 cells): 0 moved.
-- **Facade** (`--timeout=900`): PASS — 51,265 cases (50,267 passed, 823 skipped, 171 xfailed, 4 failed = the 4
-  allow-listed); all 34 new pin cases passed.
-- **Spark-door scoreboard** (51 lanes, 16,645 comparable cells, batch sizes 192 and 97, 0 flaky on both sides):
-  9,238 `EQUAL` (55.50%) on both #1485 (`23771a12`) and head (`75bd9c13`); 0 moved on, 0 moved off, 0 changed still
-  unlike.
-- **Cost** (1,000,000 rows, format v2, `release-fast`, one exclusive hold, `2026-12-04T01:57:25Z..01:58:18Z`, six
-  alternating rounds per side, bar 1.15×, identical post-`UPDATE` sums): copy-on-write `one_row` 0.1930 s → 0.2040 s
-  (1.057×), `ten_pct` 0.2478 s → 0.2416 s (0.975×); merge-on-read `one_row` 0.1563 s → 0.1589 s (1.017×), `ten_pct`
-  0.2940 s → 0.2885 s (0.981×).
+- **A1 (mixed-case column in `SET` value skips the gate, 45 attack cells):** `SELECT (<value>) FROM <table>` ran with
+  identifier normalization on, so unquoted `Iv` normalized to `iv`, failed to plan, and `continue`d; `UPDATE` then
+  case-folded the name and stored (`UPDATE ice.db.m2 SET dt = Iv WHERE id = 1` stored `1970-01-08`; `SET dc = Sv` stored
+  `5.00`; Spark refuses `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST`).
+- **A2 (table name as `SET` target qualifier under an alias skips the gate, 9 attack cells + class (c) line 1):**
+  `UPDATE ice.db.b000 AS a SET b000.d = a.i WHERE id = 1` stored `1970-01-08` and `UPDATE t AS a SET t.p = 9` stored `9`
+  where Spark refuses `UNRESOLVED_COLUMN.WITH_SUGGESTION` because the alias hides the table name.
 
-**Card lines (head = main, unlike Spark).**
+**What delta 1 changed (`29a33aaa4`, `d042e190c`, package `d042e190`, `release-fast`):**
+
+1. **`plan_probe` (`update_cast.rs`, also called by `merge/nested_assign.rs::probe_type`):** parses probes with
+   `dialect_for_executing_parse`, applies `spark_ast::apply_pregate_judge_rewrites`, and plans through
+   `repark_core::column_resolution::plan_statement_with_column_repair(&state, statement, !case_sensitive)` without
+   changing the session's `enable_ident_normalization`. Closes A1 for flat and struct-field (`SET st.dt = iv`) targets
+   and honors `spark.sql.caseSensitive`. Target column lookup in `refuse_incompatible_update_cast` also checks
+   `case_sensitive`, and `nested_assign::unqualified` matches qualifier case exactly when `case_sensitive` is `true`.
+2. **`refuse_bad_target` (`update_cast.rs`, before `repeats_a_column`):** refuses unresolved multi-part `SET` targets
+   with `nested_assign::unresolved_key` (`UNRESOLVED_COLUMN.WITH_SUGGESTION`) when aliased (`scope.qualifiers.len() == 1`)
+   or when unaliased and the leaf matches a table column (`d042e190c`, preserving unaliased missing-leaf residue R-16).
+   Covers `t.x`, `db.t.x`, `ice.db.t.x` under an alias (including valid values, closing class (c) line 1), `db.t.x` under
+   `AS t`, and unknown unaliased qualifiers (`zz.x`). Controls measured on Spark 4.1.2 hold: `AS T SET t.p = 9` stores
+   when `caseSensitive=false` and refuses `UNRESOLVED_COLUMN` when `true`; a struct column named after the table
+   (`AS a SET t.p = 9`) updates the struct field (`t.d = a.i` refuses `CANNOT_SAFELY_CAST`); `MERGE … UPDATE SET` controls
+   unchanged (108/108).
+3. **`is_hidden_ref` (`update_cast.rs`):** closes a regression introduced by `75bd9c138`'s aliased probe on
+   `UPDATE ice.db.t AS a SET d = ice.db.t.i` (CoW, MoR, and subquery `WHERE`), where the probe failed and fell through
+   to `predicate_dml::rewrite_target_refs_in_expr`, which rewrote `ice.db.t.i` to `a.i` and stored `1970-01-08`. Now
+   propagates `UNRESOLVED_COLUMN.WITH_SUGGESTION` when an aliased single-table probe fails naming `` `cat`.`db`.`tbl`. ``.
+
+**Probe-skip audit (P and K families + edges):** `P-probe` (93 cells, 44 shapes) 93 `BOTH-REFUSED` (0 stored); `K` (63
+cells, 21 shapes) 54 `BOTH-REFUSED` (`CANNOT_SAFELY_CAST`) + 9 `EQUAL` (0 stored). Every remaining shape where
+`plan_probe` returns `Err` (`DIV` parse error, Iceberg metadata columns `[ICE-MC-1]`, `DEFAULT`, wrong-case under
+`caseSensitive=true`, case-twin `[AMBIGUOUS_REFERENCE]`, quoted alias case mismatch, missing/unresolved struct-field
+value, short hidden table ref `t.i` under alias, `UPDATE ... FROM`) also fails `UPDATE` planning and stores nothing.
+
+**Counts on delta 1 package `d042e190`** (vs #1485 `23771a12`, main `13a92649`, prior head `75bd9c13`;
+[evidence/update/counts.json](../../../wo/store-string-assign-1/evidence/update/counts.json)):
+
+| set | main | #1485 | `75bd9c13` | `d042e190` |
+|---|---:|---:|---:|---:|
+| verifier attack, 517 cells (r1 400 / r2 54 / r3 63): stored where Spark refuses | 113 | 187 | 55 | **0** |
+| visible grid, 1,116 cells: stored where Spark refuses | 101 | 104 | 0 | **0** |
+| the owner's 224 cells: stored where Spark refuses | 63 | 94 | 0 | **0** |
+| pins, 284 prior cells (34 pytest cases): unlike Spark | 122 | 122 | 0 | **0** |
+| pins, 96 delta-1 cells (4 pytest groups, 24 Spark-measured shapes): unlike Spark | — | — | 64 | **0** |
+
+- **Verifier attack (517 cells, Spark read-back):** 439 `BOTH-REFUSED`, 65 `EQUAL`, 13 `REFUSED-WHERE-SPARK-ANSWERS`,
+  **0 `ACCEPTED-WHERE-SPARK-REFUSED`**, 0 `WROTE-AFTER-REFUSAL`, 0 `SILENT`, 0 moved off vs main or #1485. Vs
+  `75bd9c13`: **55 class changes onto Spark** (r1: 1, class (c) line 1; r2: 9, all A2; r3: 45, all A1) + **28 same-class
+  error-tag upgrades** (r1: 4, r2: 21, r3: 3).
+- **Visible grid (1,116 cells):** 738 `BOTH-REFUSED`, 306 `EQUAL`, 72 `REFUSED-WHERE-SPARK-ANSWERS`, 0 `SILENT`, 0
+  moved off, 0 refusal→stored, 0 record diffs vs `75bd9c13`. **`MERGE … UPDATE SET` controls** (block D, 108 cells: 54
+  `EQUAL`, 54 `BOTH-REFUSED`): 0 changed.
+- **DML grids** (all 6 re-run on `d042e190`, 0 moved off vs #1485, 0 semantic diffs vs `75bd9c13`): struct-field (4,398:
+  `ansi=false` 1,894 `EQUAL`, 32 `BR`, 7 `ACC`, 266 `RWSA`; `ansi=true` 1,865 `EQUAL`, 34 `BR`, 36 `ACC`, 264 `RWSA`;
+  only 12 random parquet UUID paths in error text), #1477 common-expr (4,856: 958 onto vs grid main, 0 diffs), subquery
+  DML (3,435: 1,662 `EQUAL`, 1,606 `RWSA`, 155 `BR`, 12 `ACC`, 0 diffs), signed zero (4,584; 4,080 Spark read-back:
+  3,780 `EQUAL`, 330 `BR`, 242 `ACC`, 40 `RWSA`, 192 `SILENT`, 560 onto vs grid main, 0 diffs vs `75bd9c13` and #1485),
+  NTZ `DELETE` (1,804: 1,764 `EQUAL`, 40 `SILENT`, 884 onto vs grid main, 0 diffs vs `75bd9c13` and #1485), #1485's
+  visible grid (393: 377 `EQUAL`, 7 `BR`, 9 `RWSA`, 0 `UNMATCHED-CHANGED`, 0 diffs vs `75bd9c13` and #1485).
+- **#1458's insert corpora** (2,116 cells): 0 moved vs #1485, `75bd9c13`, and main. **Workload replay** (2,510 cells):
+  0 moved vs `75bd9c13` and main. **Owner's 224 cells:** 178 `BOTH-REFUSED`, 44 `EQUAL`, 2 `RWSA` (letter-case alias,
+  S2), 0 diffs vs `75bd9c13`.
+- **Facade** (`--timeout=900`, 5 disjoint slices covering all 14 dirs): PASS — 51,265 cases (50,267 passed, 823
+  skipped, 171 xfailed, 4 failed = the 4 allow-listed, 0 timing flakes, wall sum 1,265 s); `test_store_string_assign_1_update.py`
+  with the 96 new delta-1 pins (380 cells total): 38/38 passed (9 s).
+- **Spark-door scoreboard** (51 lanes, 17,264 definitions, 16,645 comparable cells, batch sizes 192 and 97, 0 flaky on
+  both sides, controls ok): 9,238 `EQUAL` (55.50%: ANSI on 4,524, off 4,714); 0 moved on, 0 moved off, 0 changed still
+  unlike, 0 uncounted vs both #1485 and `75bd9c13`.
+- **Cost** (1,000,000 rows, format v2, `release-fast`, one exclusive hold, `2026-12-04T06:38:22Z..06:39:16Z`, six
+  alternating rounds per side, bar 1.15×, max **1.026×**, identical post-`UPDATE` sums): copy-on-write `one_row`
+  0.2000 s → 0.1969 s (0.984×), `ten_pct` 0.2411 s → 0.2467 s (1.023×); merge-on-read `one_row` 0.1549 s → 0.1589 s
+  (1.026×), `ten_pct` 0.2855 s → 0.2854 s (1.000×). Prior `75bd9c13` hold (`01:57:25Z..01:58:18Z`): 0.975×–1.057×.
+- **Pins and mutants** ([evidence/update/mutants.json](../../../wo/store-string-assign-1/evidence/update/mutants.json)):
+  380 Spark-measured facade cells (284 prior + 96 delta 1 across 24 shapes × 2 write modes × 2 ANSI modes; 64/96 red on
+  `75bd9c13`, 0/380 on `d042e190`) + 6 Rust tests (2 added in delta 1; 15/15 in `tests::update_cast`). Mutants M1–M6
+  all killed (M1: 3 red, M2: 4 red, M3: 1 red, M4: 2 red, M5: 1 red, M6: 1 red; tree restored after each).
+
+**Card lines (unchanged, head = main, unlike Spark).**
 
 - **A branch mixing text with a typed value, ANSI off (outside the label: ANSI off):** Spark types it `STRING` and
   refuses into `DECIMAL` (`CASE`, `coalesce`, `if`, `nvl` measured); main and the head store `1.56`. Into other typed
   targets the gate refuses `CASE` by DataFusion's type and `coalesce`/`nvl` store. Not in this unit.
 - **An alias written in another letter case** (`UPDATE t AS A SET a.i = A.x`): Spark answers, RePark refuses
   (S2, the owner, 2026-12-04).
-- The 72 `REFUSED-WHERE-SPARK-ANSWERS` cells of the grid (text mixed with a typed branch into non-`DECIMAL` targets,
+- **The 72 `REFUSED-WHERE-SPARK-ANSWERS` cells of the grid** (text mixed with a typed branch into non-`DECIMAL` targets,
   the fork path's `CAST(s AS T)` with `IN`/`BETWEEN`, ANSI-off `CAST('abc' AS …)`): unchanged, still refused.
+- **Verifier class (c) line 2 — `CAST(… AS BINARY)` and `encode(…)` into `BINARY` (13 attack cells):** Spark stores,
+  RePark refuses (`REFUSED-WHERE-SPARK-ANSWERS`, unchanged vs `75bd9c13`, outside this unit).
+- **Verifier class (c) line 3 — `SET d = t.i` under an alias (`table_when_aliased`):** both refuse, but RePark gives a
+  schema error (`No field named t.i`) where Spark gives `UNRESOLVED_COLUMN.WITH_SUGGESTION` (unchanged vs `75bd9c13`,
+  outside this unit; class (c) line 1, `UPDATE t AS a SET t.p = 9`, is **closed** by delta 1).
+- **Pre-existing out-of-scope observations (head = main = #1485):** struct-field text into `DECIMAL` (`SET st.dc = '5'`
+  / `st.dc = s`, EXPERIMENTAL struct writes); `insert_gate::TEXT_FUNCTIONS` omitting `current_database()`,
+  `current_schema()`, and `format_string(...)` for `DECIMAL` targets (probe succeeds; non-`DECIMAL` targets refuse
+  `CANNOT_SAFELY_CAST`); branch write-ref target `UPDATE ice.db.t.branch_b1 SET dc = '5'` (outside flat v2 label);
+  `WHERE ice.db.t.id = 1` under an alias (`predicate_dml` rewrites full table refs in `WHERE`, not `SET`).

@@ -9,7 +9,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 
 ## Contents
 
-- [test_store_string_assign_1.py](test_store_string_assign_1.py), [part2](test_store_string_assign_1_part2.py), [update](test_store_string_assign_1_update.py), [cells](_store_string_assign_1.py), [oracle](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 Spark `INSERT` cells; `part2` 58; `update` 284 `UPDATE` (G9-003).
+- [test_store_string_assign_1.py](test_store_string_assign_1.py), [part2](test_store_string_assign_1_part2.py), [update](test_store_string_assign_1_update.py), [cells](_store_string_assign_1.py), [oracle](store_string_assign_1_spark_oracle.json) — STORE-STRING-ASSIGN-1: 556 `INSERT`; `part2` 58; `update` 380 `UPDATE` (G9-003, +96 d1).
 - [test_a13_ctas_fallback.py](test_a13_ctas_fallback.py) — Location-less CTAS under ``register_memory_catalog`` writes under the catalog warehouse.
 - [test_insert_overwrite_const_cast_1_narrow.py](test_insert_overwrite_const_cast_1_narrow.py) — INSERT-OVERWRITE-CONST-CAST-1 narrow: 417 recorded overwrite cells, both doors.
 - [signed_zero](test_signed_zero_update_in_list_1.py) — SIGNED-ZERO-UPDATE-IN-LIST-1: `UPDATE`/`DELETE` with `v IN (w)`, `(w, 5.0D)`, `(5.0D, w)`, `NOT (v NOT IN (w))`, both orders, `DOUBLE`/`FLOAT`, both write/ANSI modes, match Spark on ±0 and NaN; `=`/`SELECT` controls; a `v IN (-0.0D)` partition cell keeps main's match over Spark's by-bits pruning.

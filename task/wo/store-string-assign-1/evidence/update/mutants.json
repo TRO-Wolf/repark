@@ -1,23 +1,26 @@
 {
  "unit": "STORE-STRING-ASSIGN-1 UPDATE (G9-003)",
- "seat": "crates/repark-spark/src/update_cast.rs::refuse_incompatible_update_cast",
- "run": "cargo test -p repark-spark --lib tests::update_cast; tree restored with git checkout after each",
+ "seat": "crates/repark-spark/src/update_cast.rs",
+ "run": "cargo test -p repark-spark --lib tests::update_cast (15 tests; re-run on d042e190c delta 1); tree restored with git checkout after each",
  "mutants": [
   {
    "id": "M1",
    "mutant": "the DECIMAL judgment removed (the text_origin disjunct made false)",
    "killed_by": [
     "tests::update_cast::update_text_into_decimal_refuses_and_leaves_the_table_unchanged",
-    "tests::update_cast::update_alias_forms_judge_text_like_the_unaliased_form"
+    "tests::update_cast::update_alias_forms_judge_text_like_the_unaliased_form",
+    "tests::update_cast::update_mixed_case_source_columns_judge_casts_and_honor_case_sensitive"
    ],
-   "facade": "#1485's package lacks the change: 122 of the 284 pins red, the 16 + 8 DECIMAL text cells among them"
+   "facade": "#1485's package lacks the change: 122 of the 284 prior pins red, the 16 + 8 DECIMAL text cells among them"
   },
   {
    "id": "M2",
    "mutant": "the alias fix removed (a qualified target skipped again, the probe planned over the unaliased table name)",
    "killed_by": [
     "tests::update_cast::update_alias_forms_judge_text_like_the_unaliased_form",
-    "tests::update_cast::update_alias_and_table_name_forms_judge_typed_sources"
+    "tests::update_cast::update_alias_and_table_name_forms_judge_typed_sources",
+    "tests::update_cast::update_mixed_case_source_columns_judge_casts_and_honor_case_sensitive",
+    "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls"
    ],
    "facade": "#1485's package lacks the alias fix: the 74 text alias pins and the 24 typed-source alias and table-name pins red"
   },
@@ -28,6 +31,31 @@
     "tests::update_cast::update_text_mixed_with_a_decimal_branch_or_cast_still_stores"
    ],
    "facade": "the control pin test_text_mixed_with_a_typed_branch_into_decimal_stores_with_ansi_on_as_spark covers the same cells"
+  },
+  {
+   "id": "M4",
+   "mutant": "probe planned without the door's case fold (plan_probe calls ctx.sql(sql).await)",
+   "killed_by": [
+    "tests::update_cast::update_mixed_case_source_columns_judge_casts_and_honor_case_sensitive",
+    "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls"
+   ],
+   "facade": "prior PR package 75bd9c13 lacks plan_probe: 32 mixed-case/caseSensitive delta-1 cells red (24 mixed_case + 8 case_sensitive)"
+  },
+  {
+   "id": "M5",
+   "mutant": "table-name-under-alias refusal removed (refuse_bad_target ignored)",
+   "killed_by": [
+    "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls"
+   ],
+   "facade": "prior PR package 75bd9c13 lacks refuse_bad_target: 28 hidden-target qualifier cells red (20 hidden_qualifier + 8 qualifier_controls)"
+  },
+  {
+   "id": "M6",
+   "mutant": "aliased full hidden table prefix propagation in SET value removed (is_hidden_ref made false)",
+   "killed_by": [
+    "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls"
+   ],
+   "facade": "prior PR package 75bd9c13 lacks is_hidden_ref: 4 full_val_under_alias_bad cells red (total 64 of 96 new delta-1 cells red on 75bd9c13)"
   }
  ]
 }
