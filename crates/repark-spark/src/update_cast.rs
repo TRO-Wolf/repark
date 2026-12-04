@@ -262,10 +262,11 @@ fn refuse_bad_target(
             continue;
         };
         let parts = crate::name_parts(name);
-        if parts.len() == name.0.len()
-            && parts.len() >= 2
+        if let [first, .., last] = parts.as_slice()
+            && parts.len() == name.0.len()
+            && (scope.qualifiers.len() == 1 || source_field(fields, last, false).is_some())
             && unqualified(schema, scope, &parts, scope.case_sensitive).len() == parts.len()
-            && source_field(fields, &parts[0], scope.case_sensitive).is_none()
+            && source_field(fields, first, scope.case_sensitive).is_none()
         {
             return Err(nested_assign::unresolved_key(&parts, fields, qualifier));
         }
