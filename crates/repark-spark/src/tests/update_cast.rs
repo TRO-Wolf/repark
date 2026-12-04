@@ -241,3 +241,136 @@ async fn update_marks_user_casts_only_when_spark_cast_seam_is_installed() {
     };
     assert!(err.contains("CAST_OVERFLOW_IN_TABLE_INSERT"), "{err}");
 }
+
+async fn decimal_door() -> (TempDir, SessionContext, CatalogRegistry) {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&warehouse).await;
+    run(
+        &ctx,
+        &catalogs,
+        "CREATE TABLE ice.sales.d (id INT, s STRING, v DECIMAL(10,2), b BOOLEAN) USING iceberg",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "INSERT INTO ice.sales.d VALUES (1, '1.555', 0.00, false), (2, 'true', 0.00, false)",
+    )
+    .await;
+    (warehouse, ctx, catalogs)
+}
+
+async fn decimal_rows(ctx: &SessionContext, catalogs: &CatalogRegistry) -> String {
+    let batches = execute(
+        ctx,
+        catalogs,
+        "SELECT id, v, b FROM ice.sales.d ORDER BY id",
+    )
+    .await
+    .unwrap()
+    .collect()
+    .await
+    .unwrap();
+    datafusion::arrow::util::pretty::pretty_format_batches(&batches)
+        .unwrap()
+        .to_string()
+}
+
+const DECIMAL_ROWS_AS_INSERTED: &str = "+----+------+-------+\n\
+                                        | id | v    | b     |\n\
+                                        +----+------+-------+\n\
+                                        | 1  | 0.00 | false |\n\
+                                        | 2  | 0.00 | false |\n\
+                                        +----+------+-------+";
+
+#[tokio::test]
+async fn update_text_into_decimal_refuses_and_leaves_the_table_unchanged() {
+    let (_warehouse, ctx, catalogs) = decimal_door().await;
+    for sql in [
+        "UPDATE ice.sales.d SET v = '1.555' WHERE id = 1",
+        "UPDATE ice.sales.d SET v = s WHERE id = 1",
+        "UPDATE ice.sales.d SET v = upper(s) WHERE id IN (1, 2)",
+        "UPDATE ice.sales.d SET v = CAST(NULL AS STRING)",
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(
+            err.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]")
+                && err.contains("Cannot safely cast `v` \"STRING\" to \"DECIMAL(10,2)\""),
+            "{sql}: {err}"
+        );
+    }
+    assert_eq!(
+        decimal_rows(&ctx, &catalogs).await,
+        DECIMAL_ROWS_AS_INSERTED
+    );
+}
+
+#[tokio::test]
+async fn update_alias_forms_judge_text_like_the_unaliased_form() {
+    let (_warehouse, ctx, catalogs) = decimal_door().await;
+    for (sql, column, to) in [
+        (
+            "UPDATE ice.sales.d AS x SET v = x.s WHERE x.id = 1",
+            "v",
+            "DECIMAL(10,2)",
+        ),
+        (
+            "UPDATE ice.sales.d AS x SET x.v = '1.555' WHERE x.id = 1",
+            "v",
+            "DECIMAL(10,2)",
+        ),
+        (
+            "UPDATE ice.sales.d AS x SET x.b = x.s WHERE x.id = 2",
+            "b",
+            "BOOLEAN",
+        ),
+        (
+            "UPDATE ice.sales.d SET d.b = 'true' WHERE id = 2",
+            "b",
+            "BOOLEAN",
+        ),
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(
+            err.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]")
+                && err.contains(&format!(
+                    "Cannot safely cast `{column}` \"STRING\" to \"{to}\""
+                )),
+            "{sql}: {err}"
+        );
+    }
+    assert_eq!(
+        decimal_rows(&ctx, &catalogs).await,
+        DECIMAL_ROWS_AS_INSERTED
+    );
+}
+
+#[tokio::test]
+async fn update_text_mixed_with_a_decimal_branch_or_cast_still_stores() {
+    let (_warehouse, ctx, catalogs) = decimal_door().await;
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.d SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.d AS x SET x.v = CAST(x.s AS DECIMAL(10,2)) WHERE x.id = 1",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "UPDATE ice.sales.d SET v = NULL WHERE id = 2",
+    )
+    .await;
+    assert!(
+        decimal_rows(&ctx, &catalogs)
+            .await
+            .contains("| 1  | 1.56 | false |\n| 2  |      | false |"),
+        "{}",
+        decimal_rows(&ctx, &catalogs).await
+    );
+}

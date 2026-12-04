@@ -138,7 +138,7 @@ fn source_field<'a>(
     find_field(fields, name)
 }
 
-fn unqualified<'p>(
+pub(crate) fn unqualified<'p>(
     schema: &ArrowSchema,
     scope: &AssignmentScope,
     parts: &'p [String],

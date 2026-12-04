@@ -9,6 +9,7 @@ use datafusion::sql::sqlparser::ast::{
 use iceberg::{NamespaceIdent, TableIdent};
 use repark_core::CatalogRegistry;
 use repark_iceberg::catalog::uuid_presentation::presented_arrow_schema;
+use repark_iceberg::write::insert_gate::text_origin;
 use repark_iceberg::write::negated_null_store::refuse_negated_null_writes;
 use repark_iceberg::write::ntz_store::refuse_ntz_writes;
 use repark_iceberg::write::struct_pairing::StructPairing;
@@ -75,7 +76,7 @@ pub(crate) async fn refuse_cast_then_fold_nested(
             case_sensitive: !crate::spark_door_case_insensitive(ctx.state().config().options()),
         };
         if !nested_assign::repeats_a_column(&target.arrow_schema, &scope, &update.assignments) {
-            refuse_incompatible_update_cast(ctx, &target, object_name, update).await?;
+            refuse_incompatible_update_cast(ctx, &target, &scope, update).await?;
         }
         nested_assign::fold_nested_assignments(
             ctx,
@@ -231,10 +232,9 @@ fn integer_literal_source_type(value: &Expr) -> Option<ArrowDataType> {
 async fn refuse_incompatible_update_cast(
     ctx: &SessionContext,
     target: &UpdateTarget,
-    object_name: &ObjectName,
+    scope: &AssignmentScope,
     update: &Update,
 ) -> Result<()> {
-    let table_sql = object_name.to_string();
     let pairing = StructPairing::by_name(!crate::spark_door_case_insensitive(
         ctx.state().config().options(),
     ));
@@ -247,10 +247,14 @@ async fn refuse_incompatible_update_cast(
             .iter()
             .filter_map(|part| part.as_ident().map(|ident| ident.value.clone()))
             .collect();
-        if target_parts.len() != 1 {
+        let [column] = nested_assign::unqualified(
+            &target.arrow_schema,
+            scope,
+            &target_parts,
+            scope.case_sensitive,
+        ) else {
             continue;
-        }
-        let column = &target_parts[0];
+        };
         let mut resolved = None;
         for field in target.arrow_schema.fields() {
             if field.name() == column {
@@ -265,11 +269,12 @@ async fn refuse_incompatible_update_cast(
             continue;
         };
         let probe_sql = format!(
-            "SELECT ({}) FROM {table_sql}",
-            crate::void_type::parenthesize_stacked_minus(&assignment.value)
+            "SELECT ({}) FROM {}",
+            crate::void_type::parenthesize_stacked_minus(&assignment.value),
+            scope.probe_from
         );
         let Ok(frame) = ctx.sql(&probe_sql).await else {
-            return Ok(());
+            continue;
         };
         let pair = [(column.as_str(), field.data_type())];
         refuse_void_writes(ctx, "``", frame.logical_plan(), pair)?;
@@ -296,7 +301,13 @@ async fn refuse_incompatible_update_cast(
             incompatible_paired_update_message(pairing, "``", &column, source, field.data_type())
                 .is_some()
                 || (!is_string_type(source)
-                    && source_type_is_reliable(&assignment.value, field.data_type()));
+                    && source_type_is_reliable(&assignment.value, field.data_type()))
+                || (is_string_type(source)
+                    && text_origin(
+                        frame.logical_plan(),
+                        0,
+                        crate::view_ddl::temp_view::definition_plan,
+                    ));
         if judged
             && let Some(text) =
                 incompatible_paired_store_message(pairing, "``", &column, source, field.data_type())

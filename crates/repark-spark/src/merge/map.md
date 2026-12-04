@@ -47,7 +47,7 @@ and the star-sentinel rewrite live here instead of in it.
 - `nested_assign.rs` + [nested_assign/](nested_assign/map.md) — **U8 WRITE-SQL PR2
   (2026-09-25):** nested struct-field assignment for the Spark door's UPDATE and MERGE. It
   lives here because `lib.rs` is at its manifest ceiling and `merge.rs` is near the file-size
-  ceiling. `fold_nested_assignments` resolves each SET key as Spark's field extraction does:
+  ceiling. `fold_nested_assignments` (and, through `unqualified`, the `UPDATE` store gate) resolves each SET key as Spark's field extraction does:
   a qualifier, case-insensitive names, a map value or an array-of-struct field as extraction
   steps. It refuses `FIELD_NOT_FOUND`, `INVALID_EXTRACT_BASE_FIELD_TYPE` and
   `UNEXPECTED_INPUT_TYPE` at that step. Then it aligns the statement's assignments per
