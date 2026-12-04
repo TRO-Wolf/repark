@@ -374,3 +374,48 @@ async fn update_text_mixed_with_a_decimal_branch_or_cast_still_stores() {
         decimal_rows(&ctx, &catalogs).await
     );
 }
+
+#[tokio::test]
+async fn update_alias_and_table_name_forms_judge_typed_sources() {
+    let warehouse = TempDir::new().unwrap();
+    let (ctx, catalogs) = setup(&warehouse).await;
+    run(
+        &ctx,
+        &catalogs,
+        "CREATE TABLE ice.sales.n (id INT, i INT, d DATE, ts TIMESTAMP, b BIGINT, s STRING, \
+         bin BINARY) USING iceberg",
+    )
+    .await;
+    run(
+        &ctx,
+        &catalogs,
+        "INSERT INTO ice.sales.n VALUES (1, 7, DATE '2024-01-02', \
+         TIMESTAMP '2024-01-02 03:04:05', 70, 'true', X'41')",
+    )
+    .await;
+    for (sql, cast) in [
+        (
+            "UPDATE ice.sales.n AS x SET d = x.i WHERE x.id = 1",
+            "`d` \"INT\" to \"DATE\"",
+        ),
+        (
+            "UPDATE ice.sales.n AS x SET x.i = d WHERE x.id = 1",
+            "`i` \"DATE\" to \"INT\"",
+        ),
+        (
+            "UPDATE ice.sales.n SET n.b = ts WHERE id = 1",
+            "`b` \"TIMESTAMP\" to \"BIGINT\"",
+        ),
+        (
+            "UPDATE ice.sales.n SET ice.sales.n.bin = s WHERE id = 1",
+            "`bin` \"STRING\" to \"BINARY\"",
+        ),
+    ] {
+        let err = plan_err(&ctx, &catalogs, sql).await;
+        assert!(
+            err.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]")
+                && err.contains(&format!("Cannot safely cast {cast}")),
+            "{sql}: {err}"
+        );
+    }
+}
