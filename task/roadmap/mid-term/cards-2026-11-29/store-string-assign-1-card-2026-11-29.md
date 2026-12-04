@@ -538,8 +538,8 @@ store. Its own attack (`atk4`, 11,520 cells; `atk5`, 384) added these card lines
 2. **The qualifier skip** (the owner, 2026-12-04 about 00:35Z): an `UPDATE` whose `SET` target or value is written as
    `alias.col` or `table.col` skipped the store check for every source type. #1485 turns 31 copy-on-write refusals
    into stored values Spark refuses (`INT` into `DATE` stores `1970-01-08`, `DATE` into `INT` `19724`, `TIMESTAMP`
-   into `BIGINT` raw microseconds); v1.5.8 stores them on merge-on-read already. The way round on v1.5.8: write the
-   column bare.
+   into `BIGINT` raw microseconds); v1.5.8 stores them on merge-on-read already. Writing the column bare does not
+   help on v1.5.8: a value naming a mixed-case column skips the check too (delta 1, A1).
 
 **Release.** v1.5.8 does not carry the fix; v1.5.9 carries it with #1485 (the owner, 2026-12-03 and 2026-12-04).
 
