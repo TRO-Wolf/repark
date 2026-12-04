@@ -203,9 +203,8 @@ Evaluated intakes awaiting an owner charter. A document here names a unit list a
   design sketch comes first; no more folds on `54bc9ac2`.
 - [coalesce-ansi-widen-1-card-2026-10-02.md](coalesce-ansi-widen-1-card-2026-10-02.md) — **card
   COALESCE-ANSI-WIDEN-1 (2026-10-02, from the #888 review):** bare `coalesce`/`array`
-  widening over STRING with DATE, BINARY and DECIMAL, pre-existing on base (four measured
-  cells: `coalesce('2024-01-02', DATE'2024-01-02')`, `array(sdt, dt)`, `upper(TIMESTAMP)`,
-  `coalesce(1.50BD, '1.5')`); BINARY shapes not yet measured.
+  widening over STRING with DATE, BINARY and DECIMAL; S1, not label-blocking, named in the
+  label (owner, 2026-12-02, measured).
 - [bare-literal-function-column-1-card-2026-10-02.md](bare-literal-function-column-1-card-2026-10-02.md) — **card
   BARE-LITERAL-FUNCTION-COLUMN-1 (2026-10-02, S1, from the owner backlog,
   #894 round-6 VT7-1):** a STRING column named `current_timestamp`/`current_date` resolves

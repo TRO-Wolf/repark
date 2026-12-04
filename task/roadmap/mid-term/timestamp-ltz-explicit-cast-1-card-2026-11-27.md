@@ -43,7 +43,7 @@ not localize. New York, Iceberg, read back by Spark:
    NTZ literal it stores `02:30`. Its own card.
 3. **`INSERT … SELECT … UNION ALL` under built NTZ** stores an instant's UTC wall into an NTZ column (Kolkata `06:30`
    for `12:00`) and shifts an LTZ column: the DML store cast is not retargeted under NTZ. Not a `VALUES` column; it
-   goes with the [`leaf_store`](../../../crates/repark-iceberg/src/write/conform_stage.rs) follow-up.
+   goes with the [`leaf_store`](../../../crates/repark-iceberg/src/write/conform_stage.rs) follow-up. The union over `TIMESTAMP` literals and `CAST(text AS TIMESTAMP)` is its own card, [NTZ-SESSION-UNION-LTZ-1](cards-2026-11-30/ntz-session-union-ltz-1-card-2026-12-02.md), rated S1, not label-blocking, with no seat before the label (owner, 2026-12-02 about 11:40Z).
 4. **The bare NTZ cast and `to_timestamp_ntz` of a New York gap wall** answer `03:30` where Spark keeps `02:30`:
    unit 2 (the NTZ string kernel). This unit keeps the 736 cells where that bug cancels on Spark's answer.
 5. **NOT NULL columns:** a `NULL` into a required column refuses with Arrow's text where Spark raises
