@@ -18,6 +18,7 @@ use repark_iceberg::write::update_cast::{
     paired_nested_cast_sql,
 };
 
+use crate::update_cast::plan_probe;
 use crate::write_door::WriteDoor;
 
 mod expand;
@@ -127,7 +128,7 @@ fn find_field<'a>(fields: &'a Fields, name: &str) -> Option<&'a Arc<Field>> {
         })
 }
 
-fn source_field<'a>(
+pub(crate) fn source_field<'a>(
     fields: &'a Fields,
     name: &str,
     case_sensitive: bool,
@@ -149,10 +150,9 @@ pub(crate) fn unqualified<'p>(
         .iter()
         .filter(|qualifier| {
             parts.len() > qualifier.len()
-                && qualifier
-                    .iter()
-                    .zip(parts)
-                    .all(|(expected, part)| expected.eq_ignore_ascii_case(part))
+                && qualifier.iter().zip(parts).all(|(expected, part)| {
+                    expected.eq_ignore_ascii_case(part) && (!case_sensitive || expected == part)
+                })
                 && source_field(schema.fields(), &parts[qualifier.len()], case_sensitive).is_some()
         })
         .map(Vec::len)
@@ -280,13 +280,21 @@ fn pretty_assignment(
     )
 }
 
+pub(crate) fn unresolved_key(
+    parts: &[String],
+    fields: &Fields,
+    qualifier: Option<&String>,
+) -> DataFusionError {
+    render::unresolved_key(parts, fields, qualifier)
+}
+
 async fn probe_type(
     ctx: &SessionContext,
     scope: &AssignmentScope,
     value: &Expr,
 ) -> Option<DataType> {
     let sql = format!("SELECT ({value}) FROM {} LIMIT 0", scope.probe_from);
-    let frame = ctx.sql(&sql).await.ok()?;
+    let frame = plan_probe(ctx, &sql, !scope.case_sensitive).await.ok()?;
     frame
         .schema()
         .fields()
