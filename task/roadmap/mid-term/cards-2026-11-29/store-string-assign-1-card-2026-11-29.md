@@ -555,7 +555,8 @@ value (`CASE`, `coalesce`, `if`, `nvl`) stores with ANSI on.
 `insert_gate::text_origin` proves it text, so a branch mixing text with a typed value still stores; it reads a
 qualified target (`SET x.v`, `SET t.v`, `SET ice.db.t.v`) through `nested_assign::unqualified`; it plans its probe
 over the aliased table; and a probe that fails to plan skips only its own assignment. The existing matrix and
-message, no new conversion rule. Product: two files, 20 lines added and 11 removed.
+message, no new conversion rule. Product: two files, 22 lines added and 11 removed (`update_cast.rs` +21/-10,
+`nested_assign.rs` +1/-1).
 
 **Counts** ([evidence/update/counts.json](../../../wo/store-string-assign-1/evidence/update/counts.json)):
 
@@ -563,13 +564,32 @@ message, no new conversion rule. Product: two files, 20 lines added and 11 remov
 |---|---|---|---|
 | visible grid, 1,116 cells: stored where Spark refuses | 101 | 104 | 0 |
 | the owner's 224 cells: stored where Spark refuses | 63 | 94 | 0 |
-| pins, 284 cells: unlike Spark | 122 | 122 | 0 |
+| pins, 284 cells (34 pytest cases): unlike Spark | 122 | 122 | 0 |
+
+- **`MERGE … UPDATE SET` controls** (block D, 108 cells: 54 `EQUAL`, 54 `BOTH-REFUSED`): 0 changed.
+- **DML grids** (all against #1485's head, 0 moved off Spark): struct-field (4,398), #1477 common-expr (4,856), and
+  subquery DML (3,435): 0 diffs; signed zero (4,584; 4,080 Spark readback: 3,780 `EQUAL`, 330 `BOTH-REFUSED`, 242
+  `ACCEPTED-WHERE-SPARK-REFUSED`, 40 `REFUSED-WHERE-SPARK-ANSWERS`, 192 `SILENT`): 0 moved off (0 class, record and
+  readback diffs vs #1485; 560 onto vs grid's main baseline); NTZ `DELETE` (1,804: 1,764 `EQUAL`, 40 `SILENT`): 0
+  moved off (0 class and record diffs vs #1485; 884 onto vs grid's main baseline); #1485's visible grid (393: 377
+  `EQUAL`, 7 `BOTH-REFUSED`, 9 `REFUSED-WHERE-SPARK-ANSWERS`, 0 `UNMATCHED-CHANGED`): 0 moved off (0 scored, RePark
+  and readback diffs vs #1485).
+- **#1458's insert corpora** (2,116 cells): 0 moved. **Workload replay** (2,510 cells): 0 moved.
+- **Facade** (`--timeout=900`): PASS — 51,265 cases (50,267 passed, 823 skipped, 171 xfailed, 4 failed = the 4
+  allow-listed); all 34 new pin cases passed.
+- **Spark-door scoreboard** (51 lanes, 16,645 comparable cells, batch sizes 192 and 97, 0 flaky on both sides):
+  9,238 `EQUAL` (55.50%) on both #1485 (`23771a12`) and head (`75bd9c13`); 0 moved on, 0 moved off, 0 changed still
+  unlike.
+- **Cost** (1,000,000 rows, format v2, `release-fast`, one exclusive hold, `2026-12-04T01:57:25Z..01:58:18Z`, six
+  alternating rounds per side, bar 1.15×, identical post-`UPDATE` sums): copy-on-write `one_row` 0.1930 s → 0.2040 s
+  (1.057×), `ten_pct` 0.2478 s → 0.2416 s (0.975×); merge-on-read `one_row` 0.1563 s → 0.1589 s (1.017×), `ten_pct`
+  0.2940 s → 0.2885 s (0.981×).
 
 **Card lines (head = main, unlike Spark).**
 
-- **A branch mixing text with a typed value, ANSI off:** Spark types it `STRING` and refuses into `DECIMAL`
-  (`CASE`, `coalesce`, `if`, `nvl` measured); main and the head store `1.56`. Into other typed targets the gate
-  refuses `CASE` by DataFusion's type and `coalesce`/`nvl` store. Not in this unit.
+- **A branch mixing text with a typed value, ANSI off (outside the label: ANSI off):** Spark types it `STRING` and
+  refuses into `DECIMAL` (`CASE`, `coalesce`, `if`, `nvl` measured); main and the head store `1.56`. Into other typed
+  targets the gate refuses `CASE` by DataFusion's type and `coalesce`/`nvl` store. Not in this unit.
 - **An alias written in another letter case** (`UPDATE t AS A SET a.i = A.x`): Spark answers, RePark refuses
   (S2, the owner, 2026-12-04).
 - The 72 `REFUSED-WHERE-SPARK-ANSWERS` cells of the grid (text mixed with a typed branch into non-`DECIMAL` targets,

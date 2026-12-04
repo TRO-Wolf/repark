@@ -1,11 +1,114 @@
 {
  "unit": "STORE-STRING-ASSIGN-1 UPDATE (G9-003)",
  "measured": "2026-12-04, Spark 4.1.2 + Iceberg 1.11.0",
- "packages": {"main": "13a92649", "pr1485": "23771a12 (grid and Fable baselines 8b828c26, same behaviour)", "head": "75bd9c13"},
- "visible_grid_1116": {"accepted_where_spark_refused": {"main": 101, "pr1485": 104, "head": 0}, "head_classes": {"BOTH-REFUSED": 738, "EQUAL": 306, "REFUSED-WHERE-SPARK-ANSWERS": 72}, "moved_off": 0, "refusal_became_stored": 0, "merge_controls_changed": 0},
- "owner_224": {"accepted_where_spark_refuses": {"main": 63, "pr1485": 94, "head": 0}, "equal_kept": 44, "refused_where_spark_answers_head": 2},
- "pins_284": {"unlike_spark": {"main": 122, "pr1485": 122, "head": 0}},
- "dml_grids_records_differ_from_pr1485_head": {"dml_struct_4398": 0, "common_expr_4856": 0, "subquery_dml_3437": 0},
+ "packages": {
+  "main": "13a92649",
+  "pr1485": "23771a12 (prior grid and Fable baselines 8b828c26, same behaviour)",
+  "head": "75bd9c13",
+  "profile": "release-fast"
+ },
+ "visible_grid_1116": {
+  "accepted_where_spark_refused": {"main": 101, "pr1485": 104, "head": 0},
+  "main_classes": {"ACCEPTED-WHERE-SPARK-REFUSED": 101, "BOTH-REFUSED": 637, "EQUAL": 306, "REFUSED-WHERE-SPARK-ANSWERS": 72},
+  "pr1485_classes": {"ACCEPTED-WHERE-SPARK-REFUSED": 104, "BOTH-REFUSED": 634, "EQUAL": 306, "REFUSED-WHERE-SPARK-ANSWERS": 72},
+  "head_classes": {"BOTH-REFUSED": 738, "EQUAL": 306, "REFUSED-WHERE-SPARK-ANSWERS": 72},
+  "silent": 0,
+  "moved_off": 0,
+  "refusal_became_stored": 0,
+  "merge_controls_108": {"EQUAL": 54, "BOTH-REFUSED": 54, "changed": 0}
+ },
+ "owner_224": {
+  "accepted_where_spark_refuses": {"main": 63, "pr1485": 94, "head": 0},
+  "head_classes": {"BOTH-REFUSED": 178, "EQUAL": 44, "REFUSED-WHERE-SPARK-ANSWERS": 2},
+  "equal_kept": 44,
+  "refused_where_spark_answers_head": 2
+ },
+ "pins_284": {"pytest_cases": 34, "rust_tests": 4, "unlike_spark": {"main": 122, "pr1485": 122, "head": 0}},
+ "dml_grids": {
+  "dml_struct_4398": {"cells": 4398, "records_differ_vs_pr1485": 0, "moved_off_vs_pr1485": 0},
+  "common_expr_4856": {"cells": 4856, "records_differ_vs_pr1485": 0, "moved_off_vs_pr1485": 0},
+  "subquery_dml_3435": {"cells": 3435, "records_differ_vs_pr1485": 0, "moved_off_vs_pr1485": 0},
+  "signed_zero_4584": {
+   "cells": 4584,
+   "dml_spark_readback": 4080,
+   "head_classes": {"EQUAL": 3780, "BOTH-REFUSED": 330, "ACCEPTED-WHERE-SPARK-REFUSED": 242, "REFUSED-WHERE-SPARK-ANSWERS": 40, "SILENT": 192},
+   "vs_grid_main_baseline": {"moved_onto": 560, "still_off": 474, "moved_off": 0},
+   "class_diffs_vs_pr1485": 0,
+   "record_diffs_vs_pr1485": 0,
+   "readback_diffs_vs_pr1485": 0,
+   "note": "g02102 and g04128 cleared and re-run after CatalogCommitConflicts at interrupted timeout boundaries"
+  },
+  "ntz_delete_1804": {
+   "cells": 1804,
+   "head_classes": {"off_EQUAL": 882, "off_SILENT": 20, "on_EQUAL": 882, "on_SILENT": 20},
+   "vs_grid_main_baseline": {"moved_onto": 884, "still_silent": 40, "moved_off": 0},
+   "class_diffs_vs_pr1485": 0,
+   "record_diffs_vs_pr1485": 0
+  },
+  "pr1485_visible_grid_393": {
+   "cells": 393,
+   "head_classes": {"EQUAL": 377, "BOTH-REFUSED": 7, "REFUSED-WHERE-SPARK-ANSWERS": 9},
+   "targets": {"EQUAL": 188, "BOTH-REFUSED": 4},
+   "controls": {"EQUAL": 189, "BOTH-REFUSED": 3, "REFUSED-WHERE-SPARK-ANSWERS": 9},
+   "unmatched_changed": 0,
+   "moved_on_vs_pr1485": 0,
+   "moved_off_vs_pr1485": 0,
+   "scored_diffs_vs_pr1485": 0,
+   "repark_diffs_vs_pr1485": 0,
+   "readback_diffs_vs_pr1485": 0
+  }
+ },
  "insert_corpora_2116": {"moved": 0},
+ "facade": {
+  "verdict": "PASS",
+  "cases": 51265,
+  "passed": 50267,
+  "skipped": 823,
+  "xfailed": 171,
+  "failed": 4,
+  "allow_listed_seen": 4,
+  "new_pin_cases_passed": 34,
+  "wall_s": 1548
+ },
+ "scoreboard": {
+  "lanes": 51,
+  "definitions": 17264,
+  "comparable": 16645,
+  "excluded_at_run": 0,
+  "flaky_base": 0,
+  "flaky_head": 0,
+  "batch_sizes_checked": [192, 97],
+  "controls_expected_moves": 3,
+  "base_revision": "23771a120979d420367deb536b6cd8f58337067f",
+  "head_revision": "75bd9c1381280088d449d6b7f2da507b4f02361b",
+  "equal": {"base": 9238, "head": 9238, "share_pct": 55.5},
+  "head_classes": {
+   "EQUAL": {"all": 9238, "ansi_on": 4524, "ansi_off": 4714},
+   "BOTH-REFUSED": {"all": 1802, "ansi_on": 1130, "ansi_off": 672},
+   "WRONG-VALUE": {"all": 1040, "ansi_on": 521, "ansi_off": 519},
+   "WRONG-TYPE": {"all": 981, "ansi_on": 527, "ansi_off": 454},
+   "NULLABILITY-ONLY": {"all": 1260, "ansi_on": 569, "ansi_off": 691},
+   "ACCEPTED-WHERE-SPARK-REFUSED": {"all": 419, "ansi_on": 345, "ansi_off": 74},
+   "REFUSED-WHERE-SPARK-ANSWERS": {"all": 1905, "ansi_on": 923, "ansi_off": 982}
+  },
+  "moved_on": 0,
+  "moved_off": 0,
+  "changed_unlike": 0,
+  "uncounted": 0
+ },
+ "cost": {
+  "hold_utc": "2026-12-04T01:57:25Z..2026-12-04T01:58:18Z",
+  "profile": "release-fast",
+  "rows": 1000000,
+  "rounds_per_side": 6,
+  "trials_per_round": 3,
+  "bar_ratio": 1.15,
+  "shapes": {
+   "one_row/copy-on-write": {"base_median_s": 0.193, "head_median_s": 0.204, "ratio": 1.057, "sum_after": "499994012.35", "base_round_medians_s": [0.1883, 0.1932, 0.1889, 0.1929, 0.2011, 0.2035], "head_round_medians_s": [0.2072, 0.2051, 0.1998, 0.2029, 0.1998, 0.2074]},
+   "ten_pct/copy-on-write": {"base_median_s": 0.2478, "head_median_s": 0.2416, "ratio": 0.975, "sum_after": "453445000.00", "base_round_medians_s": [0.2358, 0.2515, 0.2442, 0.258, 0.2324, 0.257], "head_round_medians_s": [0.2403, 0.2442, 0.2353, 0.2429, 0.2444, 0.2363]},
+   "one_row/merge-on-read": {"base_median_s": 0.1563, "head_median_s": 0.1589, "ratio": 1.017, "sum_after": "499994012.35", "base_round_medians_s": [0.1565, 0.1545, 0.1593, 0.156, 0.1586, 0.1534], "head_round_medians_s": [0.1557, 0.1583, 0.1577, 0.1628, 0.165, 0.1595]},
+   "ten_pct/merge-on-read": {"base_median_s": 0.294, "head_median_s": 0.2885, "ratio": 0.981, "sum_after": "453445000.00", "base_round_medians_s": [0.2697, 0.2827, 0.2972, 0.3068, 0.2907, 0.3014], "head_round_medians_s": [0.2821, 0.3006, 0.2609, 0.2742, 0.3042, 0.2949]}
+  }
+ },
  "workload_replay_2510": {"moved": 0}
 }
