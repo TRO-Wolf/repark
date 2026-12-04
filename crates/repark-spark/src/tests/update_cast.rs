@@ -611,21 +611,25 @@ async fn update_aliased_hidden_table_qualifiers_and_controls() {
             .await
             .contains("| 9 |")
     );
+    assert_struct_named_after_table(&ctx, &catalogs).await;
+}
+
+async fn assert_struct_named_after_table(ctx: &SessionContext, catalogs: &CatalogRegistry) {
     run(
-        &ctx,
-        &catalogs,
+        ctx,
+        catalogs,
         "CREATE TABLE ice.sales.sc (id INT, sc STRUCT<p: INT, d: DATE>, i INT) USING iceberg",
     )
     .await;
     run(
-        &ctx,
-        &catalogs,
+        ctx,
+        catalogs,
         "INSERT INTO ice.sales.sc VALUES (1, named_struct('p', 1, 'd', DATE '2024-01-02'), 7)",
     )
     .await;
     let struct_bad = plan_err(
-        &ctx,
-        &catalogs,
+        ctx,
+        catalogs,
         "UPDATE ice.sales.sc AS a SET sc.d = a.i WHERE id = 1",
     )
     .await;
@@ -634,18 +638,14 @@ async fn update_aliased_hidden_table_qualifiers_and_controls() {
         "{struct_bad}"
     );
     run(
-        &ctx,
-        &catalogs,
+        ctx,
+        catalogs,
         "UPDATE ice.sales.sc AS a SET sc.p = 9 WHERE id = 1",
     )
     .await;
     assert!(
-        pretty_query(
-            &ctx,
-            &catalogs,
-            "SELECT sc.p FROM ice.sales.sc WHERE id = 1",
-        )
-        .await
-        .contains("| 9 |")
+        pretty_query(ctx, catalogs, "SELECT sc.p FROM ice.sales.sc WHERE id = 1")
+            .await
+            .contains("| 9 |")
     );
 }
