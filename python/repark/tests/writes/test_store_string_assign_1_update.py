@@ -501,9 +501,7 @@ def run_delta1_group(spark: Any, group: str) -> dict[str, Any]:
             spark.sql(f"INSERT INTO {full} VALUES {seed}").collect()
             spark.conf.set("spark.sql.caseSensitive", case_sensitive)
             try:
-                spark.sql(
-                    template.format(t=full, short=short, upper=short.upper())
-                ).collect()
+                spark.sql(template.format(t=full, short=short, upper=short.upper())).collect()
                 outcome: tuple[Any, ...] = ("stored", True)
             except Exception as error:
                 message = str(error)
