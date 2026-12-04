@@ -22,6 +22,7 @@ The scope lines the rulings fixed:
 - **ANSI mode:** ANSI on, Spark 4's default ([rulings-2026-11-16.md](rulings-2026-11-16.md), A1): "The label text says ANSI off is not covered, and a defect seen only with ANSI off no longer blocks the label."
 - **Which functions, casts and writes:** those the workload replay reaches, as the re-rating read it ([rerating-2026-12-01.md](rerating-2026-12-01.md), section "Ruled").
 - **Exit tests (G6, G8, G9):** the owner's item A10 ([rulings-2026-12-01.md](rulings-2026-12-01.md), section 3). G5, G6 and G8 bind on the release commit (item B7). G4 means v1.5.8 released and stays open; G10 is the label PR (the owner, 2026-12-03, carried from 2026-12-02 11:05Z; [rulings-2026-12-03.md](rulings-2026-12-03.md)).
+- **Open label blockers since the G9 audit (2026-12-03):** two cards, COW-UPDATE-UNMATCHED-1 (G9-001 and G9-002, PR #1485) and the `UPDATE` part of STORE-STRING-ASSIGN-1 (G9-003, PR #1486, with the qualifier skip: an `UPDATE` that writes a column as `alias.col` or `table.col`, or reads one so, skips the store check, rated S1, label-blocking by the owner on 2026-12-04). G5, G6 and G8 bind on the v1.5.9 release commit, which carries both or is not cut (the owner, 2026-12-03 about 20:51Z, amended 2026-12-04 about 00:35Z; [rulings-2026-12-04.md](rulings-2026-12-04.md)).
 
 ## 2. Not covered
 
@@ -60,15 +61,19 @@ The owner's words are quoted where the owner wrote the condition.
 20. **`mergeInto` of a SQL-text frame after a session zone change:** the merge keeps the zone of the hold where Spark follows the live zone. S1, not label-blocking. Card: [ICE-HELD-FRAME-SNAPSHOT-1](../../../roadmap/mid-term/cards-2026-11-19/ice-held-frame-snapshot-1-card-2026-11-20.md). Ruling: [rulings-2026-12-03.md](rulings-2026-12-03.md), Q1.
 21. **A held count over a metadata table across an `INSERT`:** RePark reads the metadata table at hold time. S1, not label-blocking. Card: [ICE-HELD-FRAME-SNAPSHOT-1](../../../roadmap/mid-term/cards-2026-11-19/ice-held-frame-snapshot-1-card-2026-11-20.md). Ruling: [rulings-2026-12-03.md](rulings-2026-12-03.md), Q1.
 22. **CSV reads with `inferSchema=true`:** excluded from the label by name; the S2 card stays. Card: [CSV-INFER-SCHEMA-SHAPES-1](../../../roadmap/mid-term/cards-2026-11-19/csv-infer-schema-shapes-1-card-2026-11-20.md). Ruling: [rulings-2026-11-20.md](rulings-2026-11-20.md), Q5; [rulings-2026-12-03.md](rulings-2026-12-03.md).
+23. **Negated or arithmetic NULL into DATE:** a negated or arithmetic NULL (-NULL, CAST(-NULL AS DATE), coalesce(-NULL, NULL)) stored into a DATE column stores NULL where Spark refuses. S2, not label-blocking. Card: to be filed (it takes ledger residues R-STN-8 and R-STN-9). Ruling: [rulings-2026-12-03.md](rulings-2026-12-03.md), Q3.
+24. **MERGE with a subquery:** MERGE with a subquery in ON or in a WHEN condition changes rows where Spark refuses. S1, not label-blocking; the 12 recorded cells change exactly the rows the condition selects (Q7(b)). Card: to be filed. Ruling: [rulings-2026-12-03.md](rulings-2026-12-03.md), Q7.
+25. **Copy-on-write UPDATE with an IN list or BETWEEN:** a copy-on-write `UPDATE` with an `IN` list or `BETWEEN` evaluates `SET` on rows it does not select and refuses where Spark stores (18 cells). S2, named in the label. Card: to be filed. Ruling: [rulings-2026-12-04.md](rulings-2026-12-04.md), item 6.
+26. **Text mixed with a typed branch into a non-DECIMAL column:** text mixed with a typed branch (`CASE`, `if`, `nvl`, `coalesce`) assigned by `UPDATE` to a non-DECIMAL column refuses where Spark stores (48 cells). S2, named in the label. Card: to be filed. Ruling: [rulings-2026-12-04.md](rulings-2026-12-04.md), item 6.
 
 ### 2.2 The cards the re-rating ruled not label-blocking
 
-Ruled by the owner on 2026-12-01 at about 17:05Z ([rerating-2026-12-01.md](rerating-2026-12-01.md), section "Ruled"). Each keeps its S1 rating. Item 21 was ruled on 2026-12-02 about 11:40Z ([rulings-2026-12-02.md](rulings-2026-12-02.md), section 3, item 3). Each line is the card's input condition and what happens.
+Ruled by the owner on 2026-12-01 at about 17:05Z ([rerating-2026-12-01.md](rerating-2026-12-01.md), section "Ruled"). Each keeps its S1 rating. Item 21 was ruled on 2026-12-02 about 11:40Z ([rulings-2026-12-02.md](rulings-2026-12-02.md), section 3, item 3). The items after 21 are S1, not label-blocking, ruled by the owner's proxy on 2026-12-03 (Q6, with a link to [rulings-2026-12-03.md](rulings-2026-12-03.md)). Each line is the card's input condition and what happens.
 
 1. **`array_min` or `array_max` over a NaN with the sign bit set:** answers unlike Spark. Card: [NAN-ARRAY-MINMAX-1](../../../roadmap/mid-term/consult-2026-11-17/nan-array-minmax-1-card-2026-11-17.md).
 2. **`median` or `percentile_approx` over a NaN with the sign bit set:** answers unlike Spark. Card: [NAN-QUANTILE-SIGNSET-1](../../../roadmap/mid-term/consult-2026-11-17/nan-quantile-signset-1-card-2026-11-17.md).
 3. **`try_add`, `try_subtract`, `try_multiply`, `try_divide` or `try_mod` on a DECIMAL beside an integer:** the DECIMAL is cast to INT. Card: [TRY-ARITH-DECIMAL-INT-1](../../../roadmap/mid-term/consult-2026-11-17/try-arith-decimal-int-1-card-2026-11-17.md).
-4. **TINYINT or SMALLINT `+` or `*` with ANSI on:** wraps where Spark raises. Card: [TINYINT-SMALLINT-ARITH-ANSI-1](../../../roadmap/mid-term/sweep-2026-11-16/tinyint-smallint-arith-ansi-1-card-2026-11-16.md).
+4. **TINYINT or SMALLINT `+`, `*` or `-` with ANSI on:** wraps where Spark raises. Card: [TINYINT-SMALLINT-ARITH-ANSI-1](../../../roadmap/mid-term/sweep-2026-11-16/tinyint-smallint-arith-ansi-1-card-2026-11-16.md) (G9-018).
 5. **Two `rand()` calls in one projection:** both share one value. Card: [RAND-SHARED-VALUE-1](../../../roadmap/mid-term/sweep-2026-11-16/rand-shared-value-1-card-2026-11-16.md).
 6. **A lazy `.cache()` of a JSON or CSV frame view, or a Python UDF column:** parsed at the view's registration, not at the first action. Card: [TEMP-VIEW-CACHE-LAZY-PARSE-1](../../../roadmap/mid-term/cards-2026-11-19/temp-view-cache-lazy-parse-1-card-2026-11-19.md).
 7. **A default CSV read of a quoted field holding `\"`:** the fields shift. Card: [CSV-TOKENIZER-BACKSLASH-ESCAPE-1](../../../roadmap/mid-term/cards-2026-11-19/csv-tokenizer-backslash-escape-1-card-2026-11-20.md).
@@ -86,6 +91,16 @@ Ruled by the owner on 2026-12-01 at about 17:05Z ([rerating-2026-12-01.md](rerat
 19. **`F.expr` over a string literal outside UTC:** the text is read as UTC, in a projection and in a filter. Card: [FEXPR-STRING-LITERAL-ZONE-1](../../../roadmap/mid-term/cards-2026-11-19/fexpr-string-literal-zone-1-card-2026-11-19.md).
 20. **A text cast to `TIMESTAMP_NTZ` at a daylight-saving gap:** the wall clock moves forward an hour. Card: [NTZ-CAST-DST-GAP-1](../../../roadmap/mid-term/cards-2026-11-19/ntz-cast-dst-gap-1-card-2026-11-19.md).
 21. **`coalesce` or `array` over text beside DECIMAL, DATE or BINARY:** refuses, or types DECIMAL and rounds the text to the DECIMAL's scale. Card: [COALESCE-ANSI-WIDEN-1](../../../roadmap/mid-term/coalesce-ansi-widen-1-card-2026-10-02.md), S1, not label-blocking (owner, 2026-12-02 about 11:40Z). Ruling: [rulings-2026-12-02.md](rulings-2026-12-02.md), section 3, item 3.
+22. **`date_format` over a `TIMESTAMP_NTZ` in a spring daylight-saving gap:** in a New York session, `date_format` over the gap wall time `2026-03-08 02:30:00` answers `2026-03-08 02:30:00` where Spark answers `2026-03-08 03:30:00`, and an `INSERT … SELECT` commits the RePark value. Card: to be filed (G9-004). S1, not label-blocking.
+23. **`date_trunc` over a `TIMESTAMP_NTZ` in a CTAS:** in a New York session, `date_trunc('hour', …)` of `2026-03-08 02:30:00` stores a `TIMESTAMP_NTZ` at `02:00`, where Spark stores a `TIMESTAMP` at `03:00-04:00`; the type differs in every zone, and outside UTC the instant differs too. Card: to be filed; ledger residue R-NTZ-S3-3 (G9-005). S1, not label-blocking.
+24. **A right or full `USING` join key:** `l.join(r, 'k', 'right')` or `'full'`, in the DataFrame and SQL forms, with an unmatched right-side row (`k = 3`) answers the key column as `NULL`, where Spark coalesces it to `3`. Card: to be filed (G9-010). S1, not label-blocking.
+25. **`date_format` over text that is not a date:** `date_format('not-a-date', 'yyyy-MM-dd HH:mm')` answers `NULL`, where Spark refuses with `CAST_INVALID_INPUT` under ANSI on. Card: to be filed (G9-011). S1, not label-blocking.
+26. **Unary minus at the integer minimum:** `-x` at `INT_MIN` or `BIGINT_MIN` over an Iceberg column wraps and stores where Spark raises `ARITHMETIC_OVERFLOW`, with ANSI on. Card: a line on [SPARK-DOOR-SCOREBOARD-1](../../../roadmap/mid-term/spark-door-scoreboard-1-card-2026-11-27.md), line 55 (G9-012). S1, not label-blocking.
+27. **`first_value(v, true)` or `last_value(v, true)` in SQL:** the flag is ignored. Over `[NULL, 20, NULL, 40]`, Spark's `first_value(v, true)` answers `[NULL, 20, 20, 20]` and RePark's answers `[NULL, NULL, NULL, NULL]`. Card: to be filed (G9-013). S1, not label-blocking.
+28. **`Window.orderBy` with no frame over tied keys (DataFrame):** RePark computes ROWS where Spark uses the default RANGE frame, so a running sum over tied keys is `[2, 4]` where Spark gives `[4, 4]`; `rangeBetween(0, 0)` over an all-NULL peer group returns a non-null `min` (2 and 10) where Spark returns NULL. Card: to be filed, pointing at registry EX-WIN-1 (G9-014). S1, not label-blocking.
+29. **`timestamp + INTERVAL 1 DAY` across a daylight-saving transition in New York:** RePark adds 24 hours across both transitions, where Spark adds 23 hours in March and 25 in November. Card: a line on [TRANSITION-DAY-ARITHMETIC-1](../../../roadmap/mid-term/transition-day-arithmetic-1-card-2026-10-08.md), whose wording the audit found inverted (G9-015). S1, not label-blocking.
+30. **`fillna` or `dropna` over a `DOUBLE` holding `NaN`:** Spark replaces and drops the `NaN` rows as it does NULL; RePark leaves `NaN` untouched and replaces or drops only NULL. Card: to be filed (G9-016). S1, not label-blocking.
+31. **`mod` or `pmod` by zero:** with ANSI on, `mod(7, 0)` and `pmod(7, 0)` over INT columns raise `REMAINDER_BY_ZERO` in Spark; RePark returns and stores NULL. Card: a line on [ANSI-REMAINDER-CLASS-1](../../../roadmap/mid-term/ansi-remainder-class-1-card-2026-10-05.md) (G9-017). S1, not label-blocking.
 
 ## 3. Kept divergences
 
@@ -96,12 +111,34 @@ The kept divergences are listed in [kept-divergences.md](kept-divergences.md). T
 The owner rated these eight lines on 2026-12-03, in the words "Yes to 1 through 4, go ahead", with the proposed ratings accepted as proposed ([rulings-2026-12-03.md](rulings-2026-12-03.md)).
 
 - interval into STRING through `VALUES`: RePark refuses where Spark stores `INTERVAL '1' DAY` (STORE-STRING-ASSIGN-1, part 2's re-check, 40 cells). Rated: S2.
-- with ANSI on, a branching source widening text to DECIMAL, and DataFrame `max(coalesce(s, x))`, refuse where Spark stores (STRING-CAST-SILENT-1). Rated: S2.
+- with ANSI on, a branching source widening text to DECIMAL on SQL is COALESCE-ANSI-WIDEN-1, and silent ('2.555' stores 2.56): already S1 in section 2.2, item 21 (corrected by the owner, 2026-12-04, item 7).
 - `lag` or `lead` over text with a non-text default stores where Spark refuses (STRING-CAST-SILENT-1). Rated: S1, not label-blocking; see section 2.1, item 6.
-- `F.coalesce` built with ANSI off and written with ANSI on refuses where Spark stores (STRING-CAST-SILENT-1). Rated: S3.
+- `F.coalesce` given column names as strings crashes; it was recorded as the DataFrame `max(coalesce(s, x))` half of the line above and as `F.coalesce` built with ANSI off. A line on COLUMNS-LIST-ARG-1 ([card](../../../roadmap/mid-term/cards-2026-11-19/columns-list-arg-1-card-2026-11-20.md)). Rated: S2 (the owner, 2026-12-04, item 7).
 - `DELETE` or `UPDATE` with a subquery in `WHERE`, or with a registered Python UDF, refuses where Spark answers (DML-COMMON-EXPR-1). Rated: S2, the first unit after the label.
 - an aliased `DELETE FROM t AS a WHERE …` refuses with `UNRESOLVED_COLUMN` (DML-COMMON-EXPR-1). Rated: S2.
 - `writeTo(t).overwrite(<condition>)` refuses (DML-COMMON-EXPR-1). Rated: S2.
 - outside the label (struct columns), for the owner: `DELETE … WHERE st = named_struct(…)` deletes where Spark refuses, 14 cells (DML-STRUCT-FIELD-1). No new rating: the owner's ruling of 2026-11-09 holds these cells to the derived oracle ([source, line 115](../../struct-compare-by-position-1/evidence/fable-brief-2026-11-09.md)).
+
+### Card lines rated by the owner (2026-12-04)
+
+The rest of item 6 of the owner's words of 2026-12-04 about 00:35Z ([rulings-2026-12-04.md](rulings-2026-12-04.md)), one line each:
+
+- ANSI off `CAST('abc' AS …)` in `UPDATE` refuses where Spark stores NULL (6 cells): outside the label, S3.
+- `'1e3'` into `DECIMAL` refuses where Spark stores `1000.00`: a line on [STRING-DECIMAL-EXPONENT-1](../../../roadmap/mid-term/string-decimal-exponent-1-card-2026-11-15.md), the exponent card that [STRING-CAST-LENIENT-1](../../../roadmap/mid-term/string-cast-lenient-1-card-2026-11-16.md) points to, so its id is confirmed.
+- `repark.sql()` in-memory `UPDATE` stores `1.56` from `'1.555'`: outside the label; a card line, rated after the label.
+- An alias written in another letter case, `UPDATE t AS A SET a.i = A.x`, refuses where Spark answers (2 cells): S2.
+
+### Card lines proposed from the G9 audit (not rated)
+
+- G9-021 (copy-on-write `UPDATE` setting a `STRING` from a `BOOLEAN`, or from a `DATE` over non-date text, refuses where Spark stores) is to be closed by COW-UPDATE-UNMATCHED-1; its verifier's record will show whether those cells turn EQUAL (proxy Q9, 2026-12-03).
+- `date_format` with the pattern letter `z` refuses with `unsupported pattern letter 'z'`, where Spark answers `EST` or `EDT` in New York. No card on the branch names the letter. Proposed; not rated.
+- `<column> IS DISTINCT FROM <column>` and `IS NOT DISTINCT FROM`, with a table column on the right-hand side, refuse at planning (`UNRESOLVED_COLUMN`) where Spark answers. [DISTINCT-FROM-LITERAL-LEFT-1](../../../roadmap/mid-term/distinct-from-literal-left-1-card-2026-11-15.md) names only the literal-on-the-left shape. Proposed; not rated.
+- Infix `DIV` does not parse where Spark answers the integer quotient (`5 DIV 2` is `2`; `INT_MIN DIV -1` is `2147483648`). [ANSI-REMAINDER-CLASS-1](../../../roadmap/mid-term/ansi-remainder-class-1-card-2026-10-05.md) has only the `5 div 0` row. Proposed; not rated.
+- SQL `first(v, true)` and `last(v, true)` aggregates, `locate('l', s, 4)` and the two-argument `trim('x', s)` refuse (`UNRESOLVED_ROUTINE`, `ParserError`) where Spark answers. `first` is recorded only in an evidence file ([written casts](../../ice-tsns-coercion-1/evidence/written-casts.md)); no card names the three. Proposed; not rated.
+- A copy-on-write `UPDATE` whose `WHERE` is an `IN` list or `BETWEEN`, with a decimal-arithmetic `SET` whose result type changes, refuses with `arguments need to have the same data type` (3 cells) where Spark answers. The triager proposed S2; no card on the branch names it. Proposed; not rated.
+
+### Record items from the G9 audit
+
+- G9-032, G9-033 and G9-034: G9-032's two declared G6 classes are named in [kept-divergences.md](kept-divergences.md) by this PR; the killed-CTAS caveat S3T-CTAS-KILL-1 is a record item for the label PR's final pass. G9-033 (telemetry gaps in the G5 Glue and G6 S3 Tables evidence) and G9-034 (the `writeTo(t).overwrite(<condition>)` line above overstates the refusal) are each a record item for the label PR's final pass.
 
 Up: [map.md](../map.md).
