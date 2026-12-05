@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use datafusion::arrow::datatypes::{DataType, TimeUnit};
+use datafusion::arrow::datatypes::{DataType, IntervalUnit, TimeUnit};
 use datafusion::error::{DataFusionError, Result};
 use repark_common::spark_error;
 
@@ -168,11 +168,40 @@ pub fn incompatible_paired_message(
 }
 
 #[must_use]
+pub fn unnamed_update_message(
+    pairing: StructPairing,
+    column: &str,
+    (from, to): (&DataType, &DataType),
+) -> Option<String> {
+    let (from, to) = (normalize_for_assignment(from), normalize_for_assignment(to));
+    let pairs = (!ansi_store_assignable(from, to))
+        .then(|| pair_store_value_at(pairing, "``", column, from, to).ok())??;
+    leaf_cast_message("``", &pairs, true)
+}
+
+#[must_use]
 pub fn unassignable_leaf_message(table: &str, pairs: &StorePairs) -> Option<String> {
+    leaf_cast_message(table, pairs, false)
+}
+
+fn leaf_cast_message(table: &str, pairs: &StorePairs, strict: bool) -> Option<String> {
+    use DataType::{Duration, Interval, LargeUtf8, Time32, Time64, Utf8, Utf8View};
+    use IntervalUnit::{DayTime, MonthDayNano, YearMonth};
+    let name = |data_type: &DataType| match data_type {
+        Duration(_) | Interval(DayTime) if strict => Some("INTERVAL DAY TO SECOND".into()),
+        Interval(YearMonth) if strict => Some("INTERVAL YEAR TO MONTH".into()),
+        Interval(MonthDayNano) if strict => Some("INTERVAL".into()),
+        Time32(_) | Time64(_) if strict => Some("TIME(6)".into()),
+        other => spark_leaf_type_name(other)
+            .or_else(|| strict.then(|| without_field_metadata(other).to_string().into())),
+    };
     pairs.leaves().iter().find_map(|leaf| {
         let from = normalize_for_assignment(&leaf.source);
         let to = normalize_for_assignment(&leaf.target);
-        if ansi_store_assignable(from, to) {
+        let time_ok = strict
+            && matches!(from, Time32(_) | Time64(_))
+            && matches!(to, Utf8 | LargeUtf8 | Utf8View | Time32(_) | Time64(_));
+        if ansi_store_assignable(from, to) || time_ok {
             return None;
         }
         Some(spark_error::message(
@@ -180,8 +209,8 @@ pub fn unassignable_leaf_message(table: &str, pairs: &StorePairs) -> Option<Stri
             &[
                 ("tableName", table),
                 ("columnName", &leaf.path),
-                ("fromType", &spark_leaf_type_name(from)?),
-                ("toType", &spark_leaf_type_name(to)?),
+                ("fromType", &name(from)?),
+                ("toType", &name(to)?),
             ],
         ))
     })

@@ -16,7 +16,7 @@ use repark_iceberg::write::negated_null_store::refuse_negated_null_writes;
 use repark_iceberg::write::ntz_store::refuse_ntz_writes;
 use repark_iceberg::write::struct_pairing::StructPairing;
 use repark_iceberg::write::update_cast::{
-    incompatible_paired_store_message, incompatible_paired_update_message,
+    incompatible_paired_store_message, incompatible_paired_update_message, unnamed_update_message,
 };
 use repark_iceberg::write::void_store::refuse_void_writes;
 
@@ -356,10 +356,12 @@ async fn refuse_incompatible_update_cast(
                     && source_type_is_reliable(&assignment.value, field.data_type()))
                 || (is_string_type(source)
                     && text_origin(frame.logical_plan(), 0, definition_plan));
-        if judged
-            && let Some(text) =
-                incompatible_paired_store_message(pairing, "``", &column, source, field.data_type())
-        {
+        let to = field.data_type();
+        let text = match incompatible_paired_store_message(pairing, "``", &column, source, to) {
+            Some(text) => judged.then_some(text),
+            None => unnamed_update_message(pairing, &column, (source, to)),
+        };
+        if let Some(text) = text {
             return Err(DataFusionError::Plan(text));
         }
     }
