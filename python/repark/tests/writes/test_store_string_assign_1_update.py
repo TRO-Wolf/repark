@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
+import pyarrow as pa
 import pytest
 
 from repark import ReparkSession
@@ -521,3 +522,245 @@ def run_delta1_group(spark: Any, group: str) -> dict[str, Any]:
 @pytest.mark.parametrize("group", sorted(DELTA1_SHAPES))
 def test_mixed_case_and_aliased_qualifier_updates_match_spark(spark: Any, group: str) -> None:
     assert run_delta1_group(spark, group) == {}
+
+
+ROUND3_COLS = (
+    "id INT, s STRING, i INT, big BIGINT, x DOUBLE, d DATE, ts TIMESTAMP, dc DECIMAL(10,2)"
+)
+ROUND3_SEED = (
+    "(1, 'true', 7, CAST(70 AS BIGINT), 1.5D, DATE '2024-01-02', "
+    "TIMESTAMP '2024-01-02 03:04:05', 1.25BD), "
+    "(2, 'abc', 8, CAST(80 AS BIGINT), 2.5D, DATE '2024-02-03', "
+    "TIMESTAMP '2024-02-03 04:05:06', 2.50BD)"
+)
+ROUND3_BEFORE = [
+    (1, "true", 7, 70, 1.5, "1.25"),
+    (2, "abc", 8, 80, 2.5, "2.50"),
+]
+ROUND3_SHAPES: dict[str, list[tuple[str, str, str | None, str | None]]] = {
+    "interval_into_numeric": [
+        (
+            "tsdiff_big",
+            "UPDATE {t} SET big = ts - TIMESTAMP '2024-01-01 00:00:00' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "BIGINT"',
+            None,
+        ),
+        (
+            "tsdiff_x",
+            "UPDATE {t} SET x = ts - TIMESTAMP '2024-01-01 00:00:00' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DOUBLE"',
+            None,
+        ),
+        (
+            "tsdiff_i",
+            "UPDATE {t} SET i = ts - TIMESTAMP '2024-01-01 00:00:00' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "INT"',
+            None,
+        ),
+        (
+            "tsdiff_dc",
+            "UPDATE {t} SET dc = ts - TIMESTAMP '2024-01-01 00:00:00' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DECIMAL(10,2)"',
+            None,
+        ),
+        (
+            "tsdiff1s_i",
+            "UPDATE {t} SET i = ts - TIMESTAMP '2024-01-02 03:04:04' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "INT"',
+            None,
+        ),
+        (
+            "tsdiff1s_big",
+            "UPDATE {t} SET big = ts - TIMESTAMP '2024-01-02 03:04:04' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "BIGINT"',
+            None,
+        ),
+        (
+            "tsdiff1s_x",
+            "UPDATE {t} SET x = ts - TIMESTAMP '2024-01-02 03:04:04' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DOUBLE"',
+            None,
+        ),
+        (
+            "tsdiff1s_dc",
+            "UPDATE {t} SET dc = ts - TIMESTAMP '2024-01-02 03:04:04' WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DECIMAL(10,2)"',
+            None,
+        ),
+        (
+            "alias_big",
+            "UPDATE {t} AS a SET a.big = a.ts - TIMESTAMP '2024-01-01 00:00:00' WHERE a.id = 1",
+            '"INTERVAL DAY TO SECOND" to "BIGINT"',
+            None,
+        ),
+        (
+            "case_big",
+            "UPDATE {t} SET big = CASE WHEN id = 1 THEN ts - TIMESTAMP '2024-01-01 00:00:00' END "
+            "WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "BIGINT"',
+            None,
+        ),
+        (
+            "case_dc",
+            "UPDATE {t} SET dc = CASE WHEN id = 1 THEN ts - TIMESTAMP '2024-01-02 03:04:04' END "
+            "WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DECIMAL(10,2)"',
+            None,
+        ),
+        (
+            "coalesce_big",
+            "UPDATE {t} SET big = coalesce(ts - TIMESTAMP '2024-01-01 00:00:00', ts - ts) "
+            "WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "BIGINT"',
+            None,
+        ),
+        ("ivday_big", "UPDATE {t} SET big = INTERVAL '1' DAY WHERE id = 1", 'to "BIGINT"', None),
+        ("ivday_x", "UPDATE {t} SET x = INTERVAL '1' DAY WHERE id = 1", 'to "DOUBLE"', None),
+        ("ivday_i", "UPDATE {t} SET i = INTERVAL '1' DAY WHERE id = 1", 'to "INT"', None),
+        (
+            "ivday_dc",
+            "UPDATE {t} SET dc = INTERVAL '1' DAY WHERE id = 1",
+            'to "DECIMAL(10,2)"',
+            None,
+        ),
+        (
+            "mkdt_big",
+            "UPDATE {t} SET big = make_dt_interval(0, 0, 0, 5) WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "BIGINT"',
+            None,
+        ),
+        (
+            "mkdt_x",
+            "UPDATE {t} SET x = make_dt_interval(0, 0, 0, 5) WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DOUBLE"',
+            None,
+        ),
+        (
+            "mkdt_i",
+            "UPDATE {t} SET i = make_dt_interval(0, 0, 0, 5) WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "INT"',
+            None,
+        ),
+        (
+            "mkdt_dc",
+            "UPDATE {t} SET dc = make_dt_interval(0, 0, 0, 5) WHERE id = 1",
+            '"INTERVAL DAY TO SECOND" to "DECIMAL(10,2)"',
+            None,
+        ),
+        (
+            "mkym_big",
+            "UPDATE {t} SET big = make_ym_interval(1, 2) WHERE id = 1",
+            '"INTERVAL YEAR TO MONTH" to "BIGINT"',
+            None,
+        ),
+        (
+            "mkiv_s",
+            "UPDATE {t} SET s = make_interval(0, 0, 0, 0, 0, 0, 5) WHERE id = 1",
+            '"INTERVAL" to "STRING"',
+            None,
+        ),
+    ],
+    "array_and_time": [
+        (
+            "arrint_s",
+            "UPDATE {t} SET s = array(1, 2) WHERE id = 1",
+            'to "STRING"',
+            None,
+        ),
+        (
+            "arrstr_s",
+            "UPDATE {t} SET s = array('a', 'b') WHERE id = 1",
+            '"ARRAY<STRING>" to "STRING"',
+            None,
+        ),
+        (
+            "arrts_s",
+            "UPDATE {t} SET s = array(ts) WHERE id = 1",
+            '"ARRAY<TIMESTAMP>" to "STRING"',
+            None,
+        ),
+        (
+            "slice_s",
+            "UPDATE {t} SET s = slice(array(1, 2), 1, 1) WHERE id = 1",
+            'to "STRING"',
+            None,
+        ),
+        (
+            "split_s",
+            "UPDATE {t} SET s = split(s, 'r') WHERE id = 1",
+            '"ARRAY<STRING>" to "STRING"',
+            None,
+        ),
+        (
+            "time_big",
+            "UPDATE {t} SET big = TIME '00:00:05' WHERE id = 1",
+            '"TIME(6)" to "BIGINT"',
+            None,
+        ),
+        ("time_s", "UPDATE {t} SET s = TIME '00:00:05' WHERE id = 1", None, "00:00:05"),
+        (
+            "time_frac_s",
+            "UPDATE {t} SET s = TIME '00:00:05.123456' WHERE id = 1",
+            None,
+            "00:00:05.123456",
+        ),
+    ],
+}
+
+
+def run_round3_group(spark: Any, group: str) -> dict[str, Any]:
+    bad: dict[str, Any] = {}
+    for label, template, want_needle, want_string in ROUND3_SHAPES[group]:
+        for ansi in ("true", "false"):
+            full = f"ice.ns.r3_{next(COUNTER)}"
+            spark.conf.set("spark.sql.caseSensitive", "false")
+            spark.conf.set("spark.sql.ansi.enabled", ansi)
+            spark.sql(
+                f"CREATE TABLE {full} ({ROUND3_COLS}) USING iceberg "
+                "TBLPROPERTIES ('format-version' = '2', 'write.update.mode' = 'copy-on-write')"
+            ).collect()
+            spark.sql(f"INSERT INTO {full} VALUES {ROUND3_SEED}").collect()
+            try:
+                spark.sql(template.format(t=full)).collect()
+                outcome: tuple[Any, ...] = ("stored", want_needle is None)
+            except Exception as error:
+                message = str(error)
+                matched = (
+                    want_needle is not None
+                    and CAST_ERR in message
+                    and "SQLSTATE: KD000" in message
+                    and want_needle in message
+                )
+                outcome = ("refused", matched, message.splitlines()[0][:140])
+            table = spark.sql(f"SELECT id, s, i, big, x, dc FROM {full} ORDER BY id").toArrow()
+            s_type = table.schema.field("s").type
+            is_text = (
+                pa.types.is_string(s_type)
+                or pa.types.is_large_string(s_type)
+                or pa.types.is_string_view(s_type)
+            )
+            after = [
+                (
+                    table.column("id")[row].as_py(),
+                    table.column("s")[row].as_py(),
+                    table.column("i")[row].as_py(),
+                    table.column("big")[row].as_py(),
+                    table.column("x")[row].as_py(),
+                    str(table.column("dc")[row].as_py()),
+                )
+                for row in range(table.num_rows)
+            ]
+            expected = (
+                ROUND3_BEFORE
+                if want_string is None
+                else [(1, want_string, 7, 70, 1.5, "1.25"), ROUND3_BEFORE[1]]
+            )
+            want = ("stored", True) if want_needle is None else ("refused", True)
+            if outcome[:2] != want or after != expected or not is_text:
+                bad[f"{label}/{ansi}"] = (outcome, after, str(s_type))
+    return bad
+
+
+@pytest.mark.parametrize("group", sorted(ROUND3_SHAPES))
+def test_unnamed_source_types_and_time_updates_match_spark(spark: Any, group: str) -> None:
+    assert run_round3_group(spark, group) == {}

@@ -649,3 +649,126 @@ async fn assert_struct_named_after_table(ctx: &SessionContext, catalogs: &Catalo
             .contains("| 9 |")
     );
 }
+
+const UNNAMED_UPDATE_REFUSALS: &[(&str, &str)] = &[
+    (
+        "UPDATE ice.sales.iv SET big = ts - TIMESTAMP '2024-01-01 00:00:00' WHERE id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET x = ts - TIMESTAMP '2024-01-01 00:00:00' WHERE id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"DOUBLE\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET i = ts - TIMESTAMP '2024-01-02 03:04:04' WHERE id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"INT\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET dc = ts - TIMESTAMP '2024-01-02 03:04:04' WHERE id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"DECIMAL(10,2)\"",
+    ),
+    (
+        "UPDATE ice.sales.iv AS a SET a.big = a.ts - TIMESTAMP '2024-01-01 00:00:00' \
+         WHERE a.id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET dc = CASE WHEN id = 1 THEN \
+         ts - TIMESTAMP '2024-01-02 03:04:04' END WHERE id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"DECIMAL(10,2)\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET big = INTERVAL '1' DAY WHERE id = 1",
+        "\"INTERVAL\" to \"BIGINT\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET big = make_dt_interval(0, 0, 0, 5) WHERE id = 1",
+        "\"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET s = make_interval(0, 0, 0, 0, 0, 0, 5) WHERE id = 1",
+        "\"INTERVAL\" to \"STRING\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET s = array(i, i) WHERE id = 1",
+        "\"ARRAY<INT>\" to \"STRING\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET s = array(1, 2) WHERE id = 1",
+        "to \"STRING\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET s = array('a', 'b') WHERE id = 1",
+        "\"ARRAY<STRING>\" to \"STRING\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET big = TIME '00:00:05' WHERE id = 1",
+        "\"TIME(6)\" to \"BIGINT\"",
+    ),
+    (
+        "UPDATE ice.sales.iv SET arrbig = array(ts - TIMESTAMP '2024-01-01 00:00:00') \
+         WHERE id = 1",
+        "`arrbig`.`element` \"INTERVAL DAY TO SECOND\" to \"BIGINT\"",
+    ),
+];
+
+async fn session_pretty(session: &repark_core::ReparkSession, sql: &str) -> String {
+    let batches = session.sql(sql).await.unwrap().collect().await.unwrap();
+    datafusion::arrow::util::pretty::pretty_format_batches(&batches)
+        .unwrap()
+        .to_string()
+}
+
+#[tokio::test]
+async fn update_refuses_intervals_arrays_and_time_into_numeric_and_stores_time_into_string() {
+    use std::sync::Arc;
+
+    let warehouse = TempDir::new().unwrap();
+    let session = repark_core::ReparkSession::builder()
+        .with_extension(Arc::new(crate::SparkExtension))
+        .with_sql_dialect(Arc::new(crate::SparkDialect))
+        .config("spark.sql.session.timeZone", "UTC")
+        .build()
+        .unwrap();
+    session
+        .register_memory_catalog("ice", warehouse.path().to_str().unwrap())
+        .await
+        .unwrap();
+    for ddl in [
+        "CREATE NAMESPACE ice.sales",
+        "CREATE TABLE ice.sales.iv (id INT, s STRING, i INT, big BIGINT, x DOUBLE, ts TIMESTAMP, \
+         dc DECIMAL(10,2), arrbig ARRAY<BIGINT>, arrs ARRAY<STRING>) USING iceberg \
+         TBLPROPERTIES ('format-version'='2', 'write.update.mode'='copy-on-write')",
+        "INSERT INTO ice.sales.iv VALUES (1, 'true', 7, CAST(70 AS BIGINT), 1.5, \
+         TIMESTAMP '2024-01-02 03:04:05', 1.25, array(CAST(1 AS BIGINT)), array('x')), \
+         (2, 'abc', 8, CAST(80 AS BIGINT), 2.5, TIMESTAMP '2024-02-03 04:05:06', 2.50, \
+         array(CAST(2 AS BIGINT)), array('y'))",
+    ] {
+        session.sql(ddl).await.unwrap().collect().await.unwrap();
+    }
+    let read_sql = "SELECT id, s, i, big, x, dc FROM ice.sales.iv ORDER BY id";
+    let before = session_pretty(&session, read_sql).await;
+    for (sql, needle) in UNNAMED_UPDATE_REFUSALS {
+        let err = match session.sql(sql).await {
+            Ok(_) => panic!("`{sql}` must refuse at planning"),
+            Err(error) => error.to_string(),
+        };
+        assert!(
+            err.contains("[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]")
+                && err.contains(needle),
+            "{sql}: {err}"
+        );
+    }
+    assert_eq!(session_pretty(&session, read_sql).await, before);
+    for ok_sql in [
+        "UPDATE ice.sales.iv SET s = TIME '00:00:05' WHERE id = 1",
+        "UPDATE ice.sales.iv SET arrs = array(TIME '00:00:05') WHERE id = 1",
+    ] {
+        session.sql(ok_sql).await.unwrap().collect().await.unwrap();
+    }
+    let after = session_pretty(&session, "SELECT id, s FROM ice.sales.iv ORDER BY id").await;
+    assert!(
+        after.contains("| 1  | 00:00:05 |") && after.contains("| 2  | abc      |"),
+        "{after}"
+    );
+}

@@ -1,7 +1,7 @@
 {
  "unit": "STORE-STRING-ASSIGN-1 UPDATE (G9-003)",
- "seat": "crates/repark-spark/src/update_cast.rs",
- "run": "cargo test -p repark-spark --lib tests::update_cast (15 tests; re-run on d042e190c delta 1); tree restored with git checkout after each",
+ "seat": "crates/repark-spark/src/update_cast.rs + crates/repark-iceberg/src/write/update_cast.rs",
+ "run": "cargo test -p repark-spark --lib tests::update_cast (16 tests) and cargo test -p repark-iceberg --lib write::update_cast (10 tests); re-run on 94ecce308 round 3; tree restored after each",
  "mutants": [
   {
    "id": "M1",
@@ -20,7 +20,8 @@
     "tests::update_cast::update_alias_forms_judge_text_like_the_unaliased_form",
     "tests::update_cast::update_alias_and_table_name_forms_judge_typed_sources",
     "tests::update_cast::update_mixed_case_source_columns_judge_casts_and_honor_case_sensitive",
-    "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls"
+    "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls",
+    "tests::update_cast::update_refuses_intervals_arrays_and_time_into_numeric_and_stores_time_into_string"
    ],
    "facade": "#1485's package lacks the alias fix: the 74 text alias pins and the 24 typed-source alias and table-name pins red"
   },
@@ -56,6 +57,23 @@
     "tests::update_cast::update_aliased_hidden_table_qualifiers_and_controls"
    ],
    "facade": "prior PR package 75bd9c13 lacks is_hidden_ref: 4 full_val_under_alias_bad cells red (total 64 of 96 new delta-1 cells red on 75bd9c13)"
+  },
+  {
+   "id": "M7",
+   "mutant": "refusal of an unnamed UPDATE source type removed (None => None in refuse_incompatible_update_cast)",
+   "killed_by": [
+    "tests::update_cast::update_refuses_intervals_arrays_and_time_into_numeric_and_stores_time_into_string"
+   ],
+   "facade": "delta 1 package d042e190 lacks unnamed_update_message: 56 of 60 new round-3 cells red (interval_into_numeric 44/44, array_and_time 12/16; 4 time-to-STRING controls already pass); main 13a92649 fails 60/60"
+  },
+  {
+   "id": "M8",
+   "mutant": "TIME no longer allowed into STRING (Utf8 | LargeUtf8 | Utf8View removed from time_ok in leaf_cast_message)",
+   "killed_by": [
+    "write::update_cast::tests::unnamed_update_message_allows_time_to_string_and_named_leaves",
+    "tests::update_cast::update_refuses_intervals_arrays_and_time_into_numeric_and_stores_time_into_string"
+   ],
+   "facade": "the 4 TIME-into-STRING control cells in test_unnamed_source_types_and_time_updates_match_spark[array_and_time] pin Spark's stored 00:00:05 and 00:00:05.123456 in both ANSI modes"
   }
  ]
 }
