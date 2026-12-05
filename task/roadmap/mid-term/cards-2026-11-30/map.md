@@ -1,6 +1,6 @@
 # map — task/roadmap/mid-term/cards-2026-11-30/
 
-Cards filed on 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
+Cards filed on 2026-11-30 to 2026-12-05 under the owner's rulings of those days.
 
 ## Cards
 
@@ -15,5 +15,7 @@ Cards filed on 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
 - [DML-COMMON-EXPR-1](dml-common-expr-1-card-2026-12-02.md) (S2, not label-blocking) — **card (2026-12-02), built:** `DELETE`/`UPDATE` refused with "No field named `__common_expr_<n>`"; 958 grid cells onto Spark, 0 off; verifier PASS; the 43 per mode and the 19 beyond the grid answer the predicate's meaning (rule C1; owner, 2026-12-02).
 - [DML-STRUCT-FIELD-1](dml-struct-field-1-card-2026-12-03.md) (S2, not label-blocking) — **card (2026-12-03), built:** `DELETE`/`UPDATE` over a struct field, nested field or map value refused with "No field named `__datafusion_extracted_<n>`"; 504 grid cells onto Spark, 0 off; absorbs STRUCT-MAP-SUBSCRIPT-DML-1; five card lines.
 - [HELD-FRAME-TEST-ADDR-REUSE-1](held-frame-test-addr-reuse-1-card-2026-12-03.md) (test-only, not rated) — **card (2026-12-03), built:** a held-frame cache test compared the address of a fill it had already dropped and failed once when the refill reused it; the test now keeps its fills alive, no product change.
+- [DATE-MINUS-DATE-TYPE-1](date-minus-date-type-1-card-2026-12-05.md) (awaiting the owner's rating) — **card (2026-12-05):** `DATE` minus `DATE` is typed `BIGINT` (a day count) where Spark types `INTERVAL DAY`; an `UPDATE` into a numeric column stores the count where Spark refuses.
+- [INSERT-ARRAY-INTO-STRING-1](insert-array-into-string-1-card-2026-12-05.md) (awaiting the owner's rating) — **card (2026-12-05):** an `INSERT` of an array into a `STRING` column stores its text where Spark refuses `CANNOT_SAFELY_CAST`; first seen 2026-09-30 (VO4-PRE-3).
 
 Up: [../map.md](../map.md).
