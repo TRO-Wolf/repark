@@ -198,10 +198,10 @@ fn leaf_cast_message(table: &str, pairs: &StorePairs, strict: bool) -> Option<St
     pairs.leaves().iter().find_map(|leaf| {
         let from = normalize_for_assignment(&leaf.source);
         let to = normalize_for_assignment(&leaf.target);
-        let time_ok = strict
-            && matches!(from, Time32(_) | Time64(_))
+        let named = store_type_name(from, true).is_some() && store_type_name(to, true).is_some();
+        let time_ok = matches!(from, Time32(_) | Time64(_))
             && matches!(to, Utf8 | LargeUtf8 | Utf8View | Time32(_) | Time64(_));
-        if ansi_store_assignable(from, to) || time_ok {
+        if ansi_store_assignable(from, to) || (strict && (named || time_ok)) {
             return None;
         }
         Some(spark_error::message(
