@@ -1,6 +1,7 @@
 use datafusion::arrow::datatypes::{DataType as ArrowDataType, Schema as ArrowSchema};
 use datafusion::error::{DataFusionError, Result};
-use datafusion::prelude::SessionContext;
+use datafusion::prelude::{DataFrame, SessionContext};
+use datafusion::sql::parser::Statement as DfStatement;
 use datafusion::sql::sqlparser::ast::{
     Assignment, AssignmentTarget, CastKind, DataType as SqlDataType, Expr, Function, FunctionArg,
     FunctionArgExpr, FunctionArgumentList, FunctionArguments, Ident, ObjectName, Statement,
@@ -8,20 +9,24 @@ use datafusion::sql::sqlparser::ast::{
 };
 use iceberg::{NamespaceIdent, TableIdent};
 use repark_core::CatalogRegistry;
+use repark_core::column_resolution::plan_statement_with_column_repair;
 use repark_iceberg::catalog::uuid_presentation::presented_arrow_schema;
+use repark_iceberg::write::insert_gate::text_origin;
 use repark_iceberg::write::negated_null_store::refuse_negated_null_writes;
 use repark_iceberg::write::ntz_store::refuse_ntz_writes;
 use repark_iceberg::write::struct_pairing::StructPairing;
 use repark_iceberg::write::update_cast::{
-    incompatible_paired_store_message, incompatible_paired_update_message,
+    incompatible_paired_store_message, incompatible_paired_update_message, unnamed_update_message,
 };
 use repark_iceberg::write::void_store::refuse_void_writes;
 
-use crate::merge::nested_assign::{self, AssignmentScope};
+use crate::merge::nested_assign::{self, AssignmentScope, source_field, unqualified};
+use crate::view_ddl::temp_view::definition_plan;
 use crate::void_type::{is_string_type, source_type_is_reliable};
 
 struct UpdateTarget {
     arrow_schema: ArrowSchema,
+    qualified: Vec<String>,
 }
 
 async fn load_update_target(
@@ -43,7 +48,10 @@ async fn load_update_target(
     let ident = TableIdent::new(namespace, qualified[qualified.len() - 1].clone());
     let table = catalog.load_table(&ident).await.ok()?;
     let arrow_schema = presented_arrow_schema(table.metadata().current_schema()).ok()?;
-    Some(UpdateTarget { arrow_schema })
+    Some(UpdateTarget {
+        arrow_schema,
+        qualified,
+    })
 }
 
 pub(crate) async fn refuse_cast_then_fold_nested(
@@ -63,7 +71,7 @@ pub(crate) async fn refuse_cast_then_fold_nested(
         };
         let written = crate::name_parts(object_name);
         let qualifiers = alias.clone().map_or_else(
-            || nested_assign::name_suffixes(&written),
+            || nested_assign::name_suffixes(&target.qualified),
             |alias| vec![vec![alias]],
         );
         let scope = AssignmentScope {
@@ -74,8 +82,9 @@ pub(crate) async fn refuse_cast_then_fold_nested(
             probe_from: update.table.to_string(),
             case_sensitive: !crate::spark_door_case_insensitive(ctx.state().config().options()),
         };
+        refuse_bad_target(&target, &scope, update)?;
         if !nested_assign::repeats_a_column(&target.arrow_schema, &scope, &update.assignments) {
-            refuse_incompatible_update_cast(ctx, &target, object_name, update).await?;
+            refuse_incompatible_update_cast(ctx, &target, &scope, update).await?;
         }
         nested_assign::fold_nested_assignments(
             ctx,
@@ -228,13 +237,63 @@ fn integer_literal_source_type(value: &Expr) -> Option<ArrowDataType> {
     }
 }
 
+pub(crate) async fn plan_probe(ctx: &SessionContext, sql: &str, fold: bool) -> Result<DataFrame> {
+    let state = ctx.state();
+    let base = state.config_options().sql_parser.dialect;
+    let dialect = crate::dialect_for_executing_parse(sql, base);
+    let mut statement = state.sql_to_statement(sql, &dialect)?;
+    if let DfStatement::Statement(inner) = &mut statement {
+        crate::spark_ast::apply_pregate_judge_rewrites(sql, inner, fold);
+    }
+    let plan = plan_statement_with_column_repair(&state, statement, fold).await?;
+    ctx.execute_logical_plan(plan).await
+}
+
+fn refuse_bad_target(
+    target: &UpdateTarget,
+    scope: &AssignmentScope,
+    update: &Update,
+) -> Result<()> {
+    let schema = &target.arrow_schema;
+    let fields = schema.fields();
+    let qualifier = scope.qualifiers.last().and_then(|item| item.last());
+    for assignment in &update.assignments {
+        let AssignmentTarget::ColumnName(name) = &assignment.target else {
+            continue;
+        };
+        let parts = crate::name_parts(name);
+        if let [first, .., last] = parts.as_slice()
+            && parts.len() == name.0.len()
+            && (scope.qualifiers.len() == 1 || source_field(fields, last, false).is_some())
+            && unqualified(schema, scope, &parts, scope.case_sensitive).len() == parts.len()
+            && source_field(fields, first, scope.case_sensitive).is_none()
+        {
+            return Err(nested_assign::unresolved_key(&parts, fields, qualifier));
+        }
+    }
+    Ok(())
+}
+
+fn is_hidden_ref(
+    error: &DataFusionError,
+    target: &UpdateTarget,
+    scope: &AssignmentScope,
+    update: &Update,
+) -> bool {
+    if scope.qualifiers.len() != 1 || update.from.is_some() || !update.table.joins.is_empty() {
+        return false;
+    }
+    let text = error.to_string().to_ascii_lowercase();
+    let prefix = target.qualified.join("`.`").to_ascii_lowercase();
+    text.contains("[unresolved_column") && text.contains(&format!("with name `{prefix}`.`"))
+}
+
 async fn refuse_incompatible_update_cast(
     ctx: &SessionContext,
     target: &UpdateTarget,
-    object_name: &ObjectName,
+    scope: &AssignmentScope,
     update: &Update,
 ) -> Result<()> {
-    let table_sql = object_name.to_string();
     let pairing = StructPairing::by_name(!crate::spark_door_case_insensitive(
         ctx.state().config().options(),
     ));
@@ -247,29 +306,27 @@ async fn refuse_incompatible_update_cast(
             .iter()
             .filter_map(|part| part.as_ident().map(|ident| ident.value.clone()))
             .collect();
-        if target_parts.len() != 1 {
+        let [column] = unqualified(
+            &target.arrow_schema,
+            scope,
+            &target_parts,
+            scope.case_sensitive,
+        ) else {
             continue;
-        }
-        let column = &target_parts[0];
-        let mut resolved = None;
-        for field in target.arrow_schema.fields() {
-            if field.name() == column {
-                resolved = Some(field);
-                break;
-            }
-            if resolved.is_none() && field.name().eq_ignore_ascii_case(column) {
-                resolved = Some(field);
-            }
-        }
-        let Some(field) = resolved else {
+        };
+        let fields = target.arrow_schema.fields();
+        let Some(field) = source_field(fields, column, scope.case_sensitive) else {
             continue;
         };
         let probe_sql = format!(
-            "SELECT ({}) FROM {table_sql}",
-            crate::void_type::parenthesize_stacked_minus(&assignment.value)
+            "SELECT ({}) FROM {}",
+            crate::void_type::parenthesize_stacked_minus(&assignment.value),
+            scope.probe_from
         );
-        let Ok(frame) = ctx.sql(&probe_sql).await else {
-            return Ok(());
+        let frame = match plan_probe(ctx, &probe_sql, !scope.case_sensitive).await {
+            Ok(frame) => frame,
+            Err(error) if is_hidden_ref(&error, target, scope, update) => return Err(error),
+            Err(_) => continue,
         };
         let pair = [(column.as_str(), field.data_type())];
         refuse_void_writes(ctx, "``", frame.logical_plan(), pair)?;
@@ -296,11 +353,15 @@ async fn refuse_incompatible_update_cast(
             incompatible_paired_update_message(pairing, "``", &column, source, field.data_type())
                 .is_some()
                 || (!is_string_type(source)
-                    && source_type_is_reliable(&assignment.value, field.data_type()));
-        if judged
-            && let Some(text) =
-                incompatible_paired_store_message(pairing, "``", &column, source, field.data_type())
-        {
+                    && source_type_is_reliable(&assignment.value, field.data_type()))
+                || (is_string_type(source)
+                    && text_origin(frame.logical_plan(), 0, definition_plan));
+        let to = field.data_type();
+        let text = match incompatible_paired_store_message(pairing, "``", &column, source, to) {
+            Some(text) => judged.then_some(text),
+            None => unnamed_update_message(pairing, &column, (source, to)),
+        };
+        if let Some(text) = text {
             return Err(DataFusionError::Plan(text));
         }
     }

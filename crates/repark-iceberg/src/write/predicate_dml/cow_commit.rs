@@ -1,21 +1,22 @@
 use std::sync::Arc;
 
 use datafusion::arrow::array::RecordBatch;
+use datafusion::arrow::datatypes::SchemaRef;
 use datafusion::datasource::MemTable;
 use datafusion::error::{DataFusionError, Result};
 use datafusion::prelude::SessionContext;
 use iceberg::Catalog;
 use iceberg::table::Table;
 
-use super::lineage::{rewrite_column_names, survivor_sql};
+use super::lineage::{rewrite_column_names, survivor_sql, update_values_schema};
 use super::{register_affected_rewrite_target, register_identity_table};
 use crate::write::concurrency::concurrency_from_ctx;
 use crate::write::merge::cow_scratch::quote_scratch_name;
 use crate::write::merge::row_lineage::table_carries_merge_lineage;
 use crate::write::merge::session_staging::write_new_data_files_from_stream_with;
 use crate::write::merge::{
-    CommitScope, commit_overwrite_on_ref, deregister_merge_scratch, quote_ident,
-    resolve_affected_data_files,
+    CommitScope, cast_one_batch_to_write_schema, commit_overwrite_on_ref, deregister_merge_scratch,
+    quote_ident, resolve_affected_data_files,
 };
 use crate::write::position_delete::PositionDeletePair;
 use crate::write::position_delete_batch::position_delete_batch_rows;
@@ -44,8 +45,9 @@ pub(super) async fn commit_identity_update_cow(
     let ident_table = register_identity_table(ctx, &pairs, batch_rows)?;
     let rewrite_name =
         register_affected_rewrite_target(ctx, table, snapshot_id, write_schema, &affected)?;
-    let new_table = register_update_values_table(ctx, data_batches)?;
     let carry_lineage = table_carries_merge_lineage(table);
+    let values_schema = update_values_schema(write_schema, carry_lineage);
+    let new_table = register_update_values_table(ctx, &values_schema, data_batches)?;
     let columns = rewrite_column_names(write_schema, carry_lineage)
         .iter()
         .map(|name| quote_ident(name))
@@ -88,14 +90,21 @@ pub(super) async fn commit_identity_update_cow(
     .await
 }
 
-fn register_update_values_table(ctx: &SessionContext, batches: Vec<RecordBatch>) -> Result<String> {
+fn register_update_values_table(
+    ctx: &SessionContext,
+    values_schema: &SchemaRef,
+    batches: Vec<RecordBatch>,
+) -> Result<String> {
     if batches.is_empty() {
         return Err(DataFusionError::Internal(
             "identity UPDATE COW rewrite has no new-value batches".to_string(),
         ));
     }
-    let schema = batches[0].schema();
-    let provider = MemTable::try_new(schema, vec![batches])?;
+    let batches = batches
+        .into_iter()
+        .map(|batch| cast_one_batch_to_write_schema(values_schema, &batch))
+        .collect::<Result<Vec<_>>>()?;
+    let provider = MemTable::try_new(Arc::clone(values_schema), vec![batches])?;
     crate::write::merge::cow_scratch::register_scratch_provider(ctx, Arc::new(provider), "pred_upd")
 }
 
