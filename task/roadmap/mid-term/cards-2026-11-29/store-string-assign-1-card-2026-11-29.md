@@ -732,8 +732,9 @@ the PR body was also pre-delta-1-pin; after adding its 4 new pytest cases the sa
     also gains the check (`moved.py` vs main: `{('upd', 'X', 'E'): 1, ('upd', 'W', 'X'): 5, ('upd', 'A', 'R'): 12}`):
     **12 MoR `A -> R` onto Spark** (`upd_tsdiff_{big,x}`, `upd_tsdiff1s_{i,big,x,dc}`, `upd_time_big`, `upd_arrint_s`,
     `upd_arrstr_s`, `upd_mkdt_{i,big}`, `upd_mkiv_s`) and **5 MoR `W -> X`** (off-Spark wrong string replaced by
-    off-Spark refusal: `upd_tsdiff_s`, `upd_tsdiff1s_s`, `upd_ivsec_s`, `upd_mkdt_s`, `upd_ivday_s`). **0 moved off
-    Spark.** Vs delta 1: 47 class changes (`copy`: 20 `A->R`, 10 `W->X`; `merg`: 12 `A->R`, 5 `W->X`).
+    off-Spark refusal: `upd_tsdiff_s`, `upd_tsdiff1s_s`, `upd_ivsec_s`, `upd_mkdt_s`, `upd_ivday_s`). **0 of the 351
+    moved off Spark** (the third verifier's zero-row and `NULL` cells did: see the third FAIL below).
+    Vs delta 1: 47 class changes (`copy`: 20 `A->R`, 10 `W->X`; `merg`: 12 `A->R`, 5 `W->X`).
 - **Bar F — F1 reproducers (`rp_iv.py` + 20-cell matrix across ANSI on/off × CoW/MoR × plain/alias):** all 16
   `ts - TIMESTAMP'2024-01-01 00:00:00'` cells (8 CoW **and** 8 MoR, plain and alias, ANSI on and off) refuse with
   `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST` (`"INTERVAL DAY TO SECOND"`) and leave rows unchanged; all 4
@@ -764,7 +765,7 @@ the PR body was also pre-delta-1-pin; after adding its 4 new pytest cases the sa
   1 in `repark-spark::tests::update_cast`, 16/16 pass). Mutants **M1–M8** all killed (M1: 3 red, M2: 5 red, M3: 1 red,
   M4: 2 red, M5: 1 red, M6: 1 red, M7: 1 red, M8: 2 red across both crates; tree restored after each).
 
-**Open card lines after round 3 (every one off Spark on main too):**
+**Open card lines after round 3 (off Spark on main too, except the six cells of the third FAIL below):**
 
 - **Interval (and `INSERT`/`MERGE` `TIME`) into `STRING` refused where Spark stores (31 `X` cells in Fable's 351):**
   13 CoW `upd` (`upd_tsdiff_s`, `upd_tsdiff1s_s`, `upd_ivday_s`, `upd_ivyear_s`, `upd_ivsec_s`, `upd_ivym_s`,
@@ -789,3 +790,46 @@ the PR body was also pre-delta-1-pin; after adding its 4 new pytest cases the sa
 - **Pre-existing struct-field unnamed-source `UPDATE` (head = main, shared `merge/nested_assign.rs`):** `SET st.big =
   ts - TIMESTAMP'...'`, `SET st.s = array(1, 2)`, and `SET st.big = TIME'00:00:05'` stay untouched (`MERGE` shares
   `nested_assign.rs`), as does `ARRAY<STRING> -> ARRAY<TIMESTAMP>` (WRITE-SPINE-1 F6/D10).
+
+### Third verifier FAIL (F1): an interval into `STRING` is refused when nothing would be stored (2026-12-05)
+
+The third fresh verifier failed round 3 (head `2c62242e9`, product `94ecce308`) with one class (a) finding. Every
+bar above held: Bar R on the 351 cells, Bar F, every earlier corpus, the facade, cost, the pins and all 8 mutants.
+
+**The six cells.** The round-3 rule refuses by source type at plan time. Spark stores an ANSI interval into `STRING`,
+so these `UPDATE`s answer on Spark and are refused on the head with `INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST`
+(`"INTERVAL"` to `"STRING"`), in both write modes:
+
+| cell | Spark 4.1.2 | main | #1485 | head |
+|---|---|---|---|---|
+| `SET s = INTERVAL '1' DAY WHERE id = 99` (no row matches) | ok, table unchanged | equal, both modes | equal | refused |
+| `SET s = CASE WHEN id = 5 THEN INTERVAL '1' DAY END WHERE id = 1` | ok, `s` is `NULL` | copy-on-write refused (`type_coercion`), merge-on-read equal | equal | refused |
+| `SET s = ts - TIMESTAMP'2024-01-01 00:00:00' WHERE id = 3` (`ts` is `NULL`) | ok | copy-on-write refused (`type_coercion`), merge-on-read equal | equal | refused |
+
+That is 6 cells off Spark against #1485 and 4 against main. All six move toward refusal: unselected rows are exact
+and nothing is stored that Spark refuses. The workload replay holds no `UPDATE` with an interval source. Under the
+owner's rule 3 of 2026-12-01 (outside the label a moved cell is a card line, unless a refusal becomes a stored value
+Spark does not store) they are recorded here as card lines.
+
+**Why a type check cannot do better.** RePark carries no Spark interval types. DataFusion's SQL planner drops the
+unit of an interval literal, so `INTERVAL '1' DAY` (an ANSI interval, which Spark stores into `STRING` as
+`INTERVAL '1' DAY`) and `make_interval(0, 0, 0, 1)` (a calendar interval, which Spark refuses) both reach the check
+as Arrow `Interval(MonthDayNano)`. When a row does match, #1485 stores `1 days`: the write casts the new batch to
+the column types with Arrow's own cast, and Arrow's interval text is not Spark's. So on this type the choices are a
+refusal or a wrong string. Storing Spark's text needs the interval's start and end
+fields kept through planning, which is its own unit. The unit loss is recorded debt: FNP-11B-TYPEOF-INTERVAL-1,
+FNP-11B-YM-AVG-1 (ruling R-17a-16) and FNP-11B-BL14-1 in `docs/spark-sql-iceberg-parity.md`.
+
+**Card lines the third verifier adds (head = main unless said):**
+
+- **The six cells above:** an interval-typed source into `STRING` is refused where Spark answers, when no row matches
+  or the value is `NULL` (main: 2 of the 6 refused on copy-on-write; #1485: all 6 equal).
+- **Interval leaves:** `SET sts = named_struct('a', INTERVAL '1' DAY, 'b', 'x')` into `STRUCT<a: STRING, b: STRING>`
+  and `SET arrs = array(INTERVAL '1' DAY)` into `ARRAY<STRING>` are refused on the head. Spark stores both; main and
+  #1485 stored a wrong value (main refused the array on copy-on-write).
+- **Refusal text names DataFusion's types.** Of the verifier's 102 new head refusals that Spark also refuses with
+  `CANNOT_SAFELY_CAST`, 43 match Spark's text and 59 differ only in the type name: `INTERVAL '1' DAY` reads
+  `"INTERVAL"` (Spark: `"INTERVAL DAY"`, `"INTERVAL DAY TO HOUR"`, `"INTERVAL SECOND"`), `array(1, 2)` reads
+  `"ARRAY<BIGINT>"` (Spark: `"ARRAY<INT>"`) and `array(array(1))` reads `"ARRAY<ARRAY<BIGINT>>"`. The check's probe
+  (`plan_probe` in `crates/repark-spark/src/update_cast.rs`) plans the source without the Spark door's analyzer pass,
+  so a whole-number literal keeps DataFusion's `BIGINT`.
