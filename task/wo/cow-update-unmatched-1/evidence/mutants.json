@@ -1,0 +1,49 @@
+{
+ "unit": "COW-UPDATE-UNMATCHED-1",
+ "head": "8b828c266",
+ "restored": "after each mutant cow_commit.rs was checked out from HEAD and `git diff` on it was empty",
+ "mutants": [
+  {
+   "id": "M1",
+   "key": "the cast removed",
+   "change": "cow_commit.rs::register_update_values_table registers the new-value batches as they come, typed by the first batch (main's code)",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib -- write::predicate_dml::tests::cow_update",
+   "killed": true,
+   "red": [
+    "write::predicate_dml::tests::cow_update::a_date_set_into_a_string_column_leaves_the_unselected_text_exact (v2: rows 2 and 3 read '2026-01-05' and '2026-01-06', want '2026-01-05 12:34:56' and '2026-01-06 00:00:01')",
+    "write::predicate_dml::tests::cow_update::a_boolean_set_into_a_string_column_stores_its_text_and_keeps_the_unselected_rows (v2: type_coercion, Incompatible inputs for Union: Utf8 against Boolean on column 's')"
+   ],
+   "result": "1 passed, 2 failed",
+   "facade": "main's package is M1 at the facade: 60 of the 108 cells of python/repark/tests/writes/test_cow_update_unmatched_1.py are unlike Spark on pkg-main-13a92649 (evidence/pins/main.json), every copy-on-write UPDATE cell; the 48 merge-on-read and MERGE controls equal Spark on both"
+  },
+  {
+   "id": "M2",
+   "key": "the cast applied to DECIMAL only",
+   "change": "register_update_values_table casts a column to its type only when the column is Decimal128; every other column keeps the batch's type",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib -- write::predicate_dml::tests::cow_update",
+   "killed": true,
+   "red": [
+    "write::predicate_dml::tests::cow_update::a_date_set_into_a_string_column_leaves_the_unselected_text_exact (v2: rows 2 and 3 read '2026-01-05' and '2026-01-06', want '2026-01-05 12:34:56' and '2026-01-06 00:00:01')",
+    "write::predicate_dml::tests::cow_update::a_boolean_set_into_a_string_column_stores_its_text_and_keeps_the_unselected_rows (v2: type_coercion, Incompatible inputs for Union: Utf8 against Boolean on column 's')"
+   ],
+   "result": "1 passed, 2 failed",
+   "facade": "the facade's strdate, strbool and strdatetext families (STRING columns) are the same shapes"
+  },
+  {
+   "id": "M3",
+   "key": "the cast applied after the union instead of before",
+   "change": "register_update_values_table registers the batches uncast and the union's output stream is mapped through cast_one_batch_to_write_schema(values_schema) before the writer",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib -- write::predicate_dml::tests::cow_update",
+   "killed": true,
+   "red": [
+    "write::predicate_dml::tests::cow_update::a_date_set_into_a_string_column_leaves_the_unselected_text_exact (v2: rows 2 and 3 read '2026-01-05' and '2026-01-06', want '2026-01-05 12:34:56' and '2026-01-06 00:00:01')",
+    "write::predicate_dml::tests::cow_update::a_boolean_set_into_a_string_column_stores_its_text_and_keeps_the_unselected_rows (v2: type_coercion, Incompatible inputs for Union: Utf8 against Boolean on column 's')"
+   ],
+   "result": "1 passed, 2 failed"
+  }
+ ],
+ "control": "a_decimal_set_whose_scale_is_cut_leaves_the_unselected_rows_of_the_file_exact passes under every mutant: on a plain DataFusion session the union widens DECIMAL(38,10) against DECIMAL(38,2) to DECIMAL(38,10); the Spark door's narrower common type is what the facade decimal families pin"
+}
