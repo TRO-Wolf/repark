@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
 NESTED = ROOT / "crates" / "repark-spark" / "tests" / "timestamp_ns_nested_shapes.rs"
-DOOR = ROOT / "crates" / "repark-spark" / "src" / "tests" / "v3_timestamp_ns_door.rs"
+DOOR = ROOT / "crates" / "repark-spark" / "tests" / "unit" / "v3_timestamp_ns_door.rs"
 SQL = ROOT / "python" / "repark" / "tests" / "test_ice_tsns_sql_1.py"
 KERNEL = ROOT / "crates" / "repark-functions" / "src" / "timestamp_ns_cast" / "tests.rs"
 
@@ -57,12 +57,12 @@ MOVERS = (
 
 HELD = (
     {
-        "file": "crates/repark-spark/src/tests/v3_timestamp_ns_door.rs",
+        "file": "crates/repark-spark/tests/unit/v3_timestamp_ns_door.rs",
         "test": "cast_ns_columns_as_timestamp_floor_to_microsecond_instants",
         "why": "written CAST(ns AS TIMESTAMP) and CAST(tzns AS TIMESTAMP), not a card spelling",
     },
     {
-        "file": "crates/repark-spark/src/tests/v3_timestamp_ns_door.rs",
+        "file": "crates/repark-spark/tests/unit/v3_timestamp_ns_door.rs",
         "test": "timestamp_typed_values_floor_to_microseconds_and_strings_keep_nine_digits",
         "why": "a written TIMESTAMP literal floors; a string keeps nine digits",
     },

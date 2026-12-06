@@ -6,7 +6,7 @@ File-backed tests for `../ref_ddl.rs` (snapshot-ref DDL and the write-to-branch 
 
 The module path is unchanged by the move out of `../ref_ddl.rs`: these tests are still
 `ref_ddl::tests::*`, so every pin keeps its name. Recognizer and sniff pins only — the
-end-to-end DDL execution pins live in [../tests/map.md](../tests/map.md).
+end-to-end DDL execution pins live in [../../tests/unit/map.md](../../tests/unit/map.md).
 
 ## Contents
 

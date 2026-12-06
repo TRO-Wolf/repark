@@ -86,7 +86,7 @@ async fn execute_passthrough_attaches_declared_refuse_valve() {
 
 #[test]
 fn spark_ast_source_attaches_declared_refuse_valve() {
-    let source = include_str!("../spark_ast.rs");
+    let source = include_str!("../../src/spark_ast.rs");
     assert!(
         source.contains("refuse_declared_function_in_statement(statement)"),
         "spark_ast execute_passthrough must call refuse_declared_function_in_statement"

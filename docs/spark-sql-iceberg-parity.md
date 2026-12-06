@@ -114,9 +114,9 @@ exists to prevent, and every refusal message names the section it is recorded in
   and text; the unknown-suffix refusal (C-011) pins its own literal text and pairs only
   `getSqlState()`, and the legacy-option refusals (C-012) are standalone literals with
   `getSqlState()` `None`.
-- **Pin** — `crates/repark-spark/src/tests/metadata_tables_asof.rs::metadata_asof_served_per_type`
+- **Pin** — `crates/repark-spark/tests/unit/metadata_tables_asof.rs::metadata_asof_served_per_type`
   and `python/repark/tests/iceberg/test_ice_mt_as_of_1.py`; the reader leg pins in
-  `crates/repark-spark/src/tests/metadata_tables_asof.rs::reader_metadata_path_matches_sql_door`
+  `crates/repark-spark/tests/unit/metadata_tables_asof.rs::reader_metadata_path_matches_sql_door`
   and `python/repark/tests/iceberg/test_ice_mt_reader_1.py`
 - **Rationale** — FIXED. The refusal it replaced would have hidden a served Spark surface behind
   a planning error; the per-type rules above are what Spark 4.1.2 was recorded answering.
@@ -136,7 +136,7 @@ differs is *which* refusal the user sees.
   point in analysis. *(oracle: documented — Spark's and Iceberg's documented read-only treatment
   of metadata tables. The refusal, not a value, is the whole claim on the Spark side; this row
   makes no claim about Spark's message text.)*
-- **Pin** — `crates/repark-spark/src/tests/metadata_tables.rs::metadata_tables_spark_dot_form_and_guards`
+- **Pin** — `crates/repark-spark/tests/unit/metadata_tables.rs::metadata_tables_spark_dot_form_and_guards`
 - **Rationale** — DECLARED and intentionally permanent. It is recorded because the guard is
   load-bearing for MT-1's sibling paths and because a *silent* fall-through — a write to
   `t.snapshots` reaching the planner and failing with something opaque, or worse, rewriting to
@@ -201,7 +201,7 @@ the CTAS/INSERT succeeds. It lives here because the refuse is the Iceberg
   green plus the `REPARK_PARITY_LIVE=1` re-derivation leg), the
   `reader_spec_builtin_pins_refuse_loud` / `reader_spec_legacy_pins_still_resolve` /
   `sql_timestamp_asof_evaluates_constants_in_session_zone` Rust batteries, and the flipped ms
-  pins (`crates/repark-spark/src/tests/time_travel.rs`,
+  pins (`crates/repark-spark/tests/unit/time_travel.rs`,
   `python/repark/tests/iceberg/test_time_travel.py::test_sql_timestamp_as_of`).
 - **Rationale** — FIXED 2026-09-19 (ICE-TT-RESOLVE-1 round 1, IPI-01 + IPI-02). TRIGGER: none, the
   fix is engine-side. IPI-18 stays open: the legacy `snapshot-id` / `as-of-timestamp` / `tag`
@@ -323,7 +323,7 @@ Supported surface, for reference:
 > (`mismatched input '3' expecting <EOF>`) and refuses on both doors. `WITH SNAPSHOT RETENTION`
 > on a `TAG` is also a Spark parse error, and both doors refuse it. This is not a divergence
 > row: it is the supported grammar, and the pins are
-> `crates/repark-spark/src/tests/refs_and_wap.rs::branch_snapshot_retention_takes_both_count_and_age_halves`
+> `crates/repark-spark/tests/unit/refs_and_wap.rs::branch_snapshot_retention_takes_both_count_and_age_halves`
 > (+ its reversed-order sibling), `crates/repark-sql/src/ref_ddl/tests.rs::parses_both_snapshot_retention_halves`,
 > and `python/repark/tests/iceberg/test_ref_branch_tag_wap.py`.
 > *(Incidental control, same measurement: Spark 4.1.2 **parse-fails** the top-level
@@ -339,7 +339,7 @@ Supported surface, for reference:
 > (`ref_ddl::try_parse_ref_ddl`) accept the same shapes, and the parser answers every shape it
 > declines with an error of its own — so a statement reaching the residual guard would mean the
 > two drifted apart. The recognizer's own boundary is pinned by
-> `crates/repark-spark/src/tests/ref_ddl.rs::branch_sniff_skips_table_name_segments` (true positives and
+> `crates/repark-spark/tests/unit/ref_ddl.rs::branch_sniff_skips_table_name_segments` (true positives and
 > the table-name false positives); REF-2's pin holds the parser's answer for the trailing-token
 > shapes. A row lands here the day the guard becomes reachable, with the pin that reaches it.
 
@@ -364,7 +364,7 @@ Supported surface, for reference:
   time travel` for `UPDATE`). A missing branch refuses at analysis for every family:
   `ValidationException: Cannot use branch (does not exist): nope`. *(oracle: live PySpark 4.1.2
   + Iceberg 1.11.0, 2026-09-01, `<pyspark-4.1.2-oracle>`.)*
-- **Pin** — `crates/repark-spark/src/tests/write_to_branch.rs` (per family on a diverged branch;
+- **Pin** — `crates/repark-spark/tests/unit/write_to_branch.rs` (per family on a diverged branch;
   tag refuse; missing-branch refuse);
   `python/repark/tests/iceberg/test_ref_branch_tag_wap.py`
 - **Rationale** — FIXED (2026-09-01, RP-5). `df.writeTo("cat.ns.t.branch_b").append()` is not
@@ -394,7 +394,7 @@ Supported surface, for reference:
   `p3.json` keys `E.create_branch_if_not_exists_missing`, `E.drop_branch_if_exists_present`,
   `E.create_branch_existing_no_if`, `E.drop_branch_missing_no_if`,
   `E.create_or_replace_branch_if_not_exists`, `E.replace_branch_if_not_exists`.)*
-- **Pin** — `crates/repark-spark/src/tests/ref_ddl.rs::ref_ddl_if_exists_spellings_run_and_unknown_trailing_clauses_still_refuse`
+- **Pin** — `crates/repark-spark/tests/unit/ref_ddl.rs::ref_ddl_if_exists_spellings_run_and_unknown_trailing_clauses_still_refuse`
   (the guarded spellings run, an unknown trailing clause still refuses),
   `crates/repark-spark/src/ref_ddl/tests.rs::{parses_if_not_exists_infix_on_create,parses_if_exists_infix_on_drop,postfix_if_not_exists_still_refuses,or_replace_with_if_not_exists_refuses_parse_class}`,
   and `python/repark/tests/iceberg/test_ice_small_parser_1.py` (the four recorded cells plus the
@@ -445,9 +445,9 @@ staged-snapshot flow behind `spark.wap.id` on 2026-09-21 (IPI-05, over fork pin
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-01. Incidental control from the same
   run: with `spark.wap.branch` set but `write.wap.enabled` **absent**, Spark silently ignored the
   conf and wrote to `main`.)*
-- **Pin** — `crates/repark-spark/src/tests/wap_id.rs` (the staged INSERT, `publish_changes` on an
+- **Pin** — `crates/repark-spark/tests/unit/wap_id.rs` (the staged INSERT, `publish_changes` on an
   unmoved and on a moved `main`, the unknown-id refusal, and the near misses that stay ordinary
-  commits); `crates/repark-spark/src/tests/refs_and_wap.rs::wap_publish_procedures_and_session_conf_refuse_loud`;
+  commits); `crates/repark-spark/tests/unit/refs_and_wap.rs::wap_publish_procedures_and_session_conf_refuse_loud`;
   facade rows in `python/repark/tests/iceberg/test_ref_branch_tag_wap.py`; WAP-staged cherry-pick
   live rows in `python/repark/tests/iceberg/test_ice_branch_ops_1.py::test_live_branch_ops_adopted_shapes`
 - **Rationale** — BACKLOG (2026-09-01, RP-5; narrowed 2026-09-17, ICE-BRANCH-OPS-1:
@@ -504,7 +504,7 @@ staged-snapshot flow behind `spark.wap.id` on 2026-09-21 (IPI-05, over fork pin
   and the 19 round-1 cells came back byte-identical in that re-recording.)*
 - **Pin** — `python/repark/tests/writes/test_ice_wap_branch_1.py` (one parametrized pin per recorded
   cell, plus the refusal, the Arrow-type rider, the SQL `SET` row and the native-door row);
-  `crates/repark-spark/src/tests/wap_branch.rs` (the resolver's decision table on the Rust
+  `crates/repark-spark/tests/unit/wap_branch.rs` (the resolver's decision table on the Rust
   door); facade rows in `python/repark/tests/iceberg/test_ref_branch_tag_wap.py`.
 - **Rationale** — FIXED 2026-09-19 (ICE-WAP-BRANCH-1). One resolver owns the decision:
   explicit selector > the session conf when the table property is on > `main`. The read half
@@ -598,7 +598,7 @@ perfectly good read.
   included; a missing ref raises
   `ValidationException: Cannot use branch (does not exist): nope`.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-01.)*
-- **Pin** — `crates/repark-spark/src/tests/refs_and_wap.rs::branch_and_tag_read_selectors_resolve_the_ref`,
+- **Pin** — `crates/repark-spark/tests/unit/refs_and_wap.rs::branch_and_tag_read_selectors_resolve_the_ref`,
   `…::ref_selector_on_the_read_side_of_dml_is_a_read`,
   `…::write_to_branch_refusal_claims_the_target_only`, and
   `…::ref_selector_does_not_claim_metadata_tables_or_real_table_names`;
@@ -630,7 +630,7 @@ perfectly good read.
   RePark-only trim refusal). No snapshot is added; the rows follow the moved ref.
 - **Apache Spark** — the same call, row, and refusals, measured cell by cell.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-17, `branch_ops_1_truth.json`.)*
-- **Pin** — `crates/repark-spark/src/tests/branch_ops.rs::fast_forward_moves_branch_and_reports_refs`,
+- **Pin** — `crates/repark-spark/tests/unit/branch_ops.rs::fast_forward_moves_branch_and_reports_refs`,
   `…::fast_forward_named_and_to_tag_and_new_branch`,
   `…::fast_forward_refusals_name_the_ref`;
   `python/repark/tests/iceberg/test_ice_branch_ops_1.py` (`ff_*` steps plus the live cross-read leg)
@@ -663,7 +663,7 @@ perfectly good read.
   `PySparkException`, like every JVM cast failure).
 - **Apache Spark** — the same call, row, and refusals, measured cell by cell.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-17, `branch_ops_1_truth.json`.)*
-- **Pin** — `crates/repark-spark/src/tests/branch_ops.rs::cherrypick_replays_branch_snapshot_onto_main`,
+- **Pin** — `crates/repark-spark/tests/unit/branch_ops.rs::cherrypick_replays_branch_snapshot_onto_main`,
   `…::cherrypick_ancestor_and_delete_refuse`;
   `python/repark/tests/iceberg/test_ice_branch_ops_1.py` (`cp_*` steps plus the live cross-read leg)
 - **Rationale** — FIXED (2026-09-17, ICE-BRANCH-OPS-1). Procedure wiring over the fork's
@@ -702,7 +702,7 @@ perfectly good read.
   operative text as Java).
 - **Apache Spark** — the same call, row, and refusals, measured cell by cell.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-17, `branch_ops_1_truth.json`.)*
-- **Pin** — `crates/repark-spark/src/tests/branch_ops.rs::set_current_snapshot_by_id_and_ref`,
+- **Pin** — `crates/repark-spark/tests/unit/branch_ops.rs::set_current_snapshot_by_id_and_ref`,
   `…::set_current_snapshot_refusals`;
   `python/repark/tests/iceberg/test_ice_branch_ops_1.py` (`sc_*` steps plus the live cross-read leg)
 - **Rationale** — FIXED (2026-09-17, ICE-BRANCH-OPS-1). Procedure wiring over the fork's
@@ -728,7 +728,7 @@ perfectly good read.
 - **Apache Spark** — the same call, row, refusal, and zone rule, measured cell by cell,
   including an `America/New_York` session (UTC wall selects; NY wall reads as UTC).
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-17, `branch_ops_1_truth.json`.)*
-- **Pin** — `crates/repark-spark/src/tests/branch_ops.rs::rollback_to_timestamp_selects_latest_older_ancestor`;
+- **Pin** — `crates/repark-spark/tests/unit/branch_ops.rs::rollback_to_timestamp_selects_latest_older_ancestor`;
   `python/repark/tests/iceberg/test_ice_branch_ops_1.py` (`rt_*` steps plus the live cross-read leg)
 - **Rationale** — FIXED (2026-09-17, ICE-BRANCH-OPS-1). Procedure wiring over the fork's
   `ManageSnapshots::rollback_to` with the pre-check's selected id (round 2; the fork
@@ -778,10 +778,10 @@ perfectly good read.
   nothing; through `insertInto(overwrite=True)` in static mode it commits a `delete` and
   empties the table.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-08-30 and 2026-09-19.)*
-- **Pin** — `crates/repark-spark/src/tests/insert_overwrite.rs::empty_insert_overwrite_partition_drops_only_named_partition`
-  and `crates/repark-spark/src/tests/insert_overwrite.rs::insert_overwrite_partition_nonempty_replaces_only_named_partition`;
-  `crates/repark-spark/src/tests/partition_overwrite.rs`;
-  `crates/repark-spark/src/tests/overwrite_mode.rs`;
+- **Pin** — `crates/repark-spark/tests/unit/insert_overwrite.rs::empty_insert_overwrite_partition_drops_only_named_partition`
+  and `crates/repark-spark/tests/unit/insert_overwrite.rs::insert_overwrite_partition_nonempty_replaces_only_named_partition`;
+  `crates/repark-spark/tests/unit/partition_overwrite.rs`;
+  `crates/repark-spark/tests/unit/overwrite_mode.rs`;
   `crates/repark-sql/src/partition_overwrite.rs`;
   `crates/repark-iceberg/src/tests/overwrite_scope.rs`;
   `crates/repark-iceberg/src/write/partition_overwrite.rs::commit_rejects_added_file_outside_overwrite_filter`;
@@ -848,7 +848,7 @@ perfectly good read.
   `ice_overwrite_mode_1_spark_oracle.json` + `_record_ice_overwrite_mode_1_oracle.py` (96
   cells offline, the live re-derivation under `REPARK_PARITY_LIVE=1`, the RTAS history as a
   strict xfail); `crates/repark-iceberg/src/tests/overwrite_scope.rs` (decision table);
-  `crates/repark-spark/src/tests/overwrite_mode.rs`; `crates/repark-sql/src/partition_overwrite.rs`;
+  `crates/repark-spark/tests/unit/overwrite_mode.rs`; `crates/repark-sql/src/partition_overwrite.rs`;
   `crates/repark-python/src/tests.rs` (`binding_*`, the intent flags at the PyO3 seam).
   pins: ice-overwrite-mode-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008, C-009,
   C-011, C-012, C-013, C-014, C-016, C-017
@@ -948,7 +948,7 @@ perfectly good read.
 - **Dated 2026-10-28, AUD-003 (independent audit, reproduced 2026-10-28; fixed by PR #1206):** On format v2 with merge-on-read, a `DELETE` on a table whose default file format is Avro or ORC commits its position-delete files in that format (the fork's writer selects the requested format, `crates/integrations/datafusion/src/physical_plan/delete_position_deletes.rs`, line 328). The next read fails with a Parquet footer error, because the fork's delete loader opens non-Puffin position deletes with the Parquet-only reader (fork `crates/iceberg/src/arrow/caching_delete_file_loader.rs`, lines 265–271). Statement: `CREATE TABLE … USING iceberg TBLPROPERTIES ('format-version'='2', 'write.format.default'='avro', 'write.delete.mode'='merge-on-read')`, then `INSERT` of 0 to 4, then `DELETE … WHERE id BETWEEN 1 AND 3`, then a `SELECT`. Reproduced by the audit (Appendix B): the Parquet control returns the survivors 0 and 4; the Avro and ORC tables read correctly before the DELETE and fail on the read after it. Expected: a supported successful DELETE leaves a readable table with ids 0 and 4, and an unsupported delete format refuses before publication. Source: [the audit report](audits/iceberg-v2-label-independent-audit-2026-10-28.md), AUD-003.
 - **repark** — **interim, dated 2026-10-28; reverted the same day by RP-61 (the closure bullet above).** On a format-version 2 merge-on-read table, a position-delete file is Parquet unless the delete format is set explicitly. RePark's own writers (the RePark route of `DELETE` and `UPDATE`, and the `MERGE` internals) write Parquet position-delete files on an Avro or ORC table whose delete format is only inherited from `write.format.default`, and the table reads back. An explicit `write.delete.format.default` of `avro` or `orc` refuses a merge-on-read `DELETE`, `UPDATE` or `MERGE` before any file is written, on every Spark-door route, with a hint to set `write.delete.format.default` to `parquet`; a plain `INSERT` on such a table succeeds. The `delete-format` write option's refusal is pinned at the resolver's unit level only (`resolve_delete_format` in `data_format.rs`), not through the Spark door. On the Spark door, a `DELETE` or `UPDATE` that would reach the fork writer on an inherited Avro or ORC table refuses before passthrough, with the same hint, and a `MERGE` on a merge-on-read Avro or ORC table refuses before any file is written. The target resolves as the planner resolves it (an unquoted name folds to lower case, a branch selector is stripped, session defaults complete a short name), so the case-varied spellings are guarded too, and a `DELETE`, `UPDATE` or `MERGE` on a branch of an inherited Avro or ORC table refuses on any route; under a session WAP branch, a refusal by the delete-format check, the BUG-001 valve or the encryption check creates no branch and writes no file; a refusal that a later check raises on the redirected statement still creates the branch and writes one or two metadata files, the same on main (carded as WAP-LATE-REFUSAL-BRANCH-1). Before this row the statements reported success and left the table unreadable (`Corrupt footer` on the next read). The native door (`repark.sql()`) has no such guard yet; its fork-route statements are carded as NATIVE-DOOR-DELETE-FORMAT-1.
 - **Apache Spark** — writes position-delete files in the table's delete format: the delete-format property when set, otherwise the data format. *(oracle: the ICE-ORC-AVRO-1 packet replay on Spark 4.1.2 with Iceberg 1.11.0, M-1 and M-2; the Avro and ORC delete-file cells were not re-recorded for this row.)*
-- **Pin** — `crates/repark-spark/tests/delete_format_guard.rs` (twenty-four tests, looped over Avro and ORC, with the case-varied, branch-target, comment-prefixed, WAP-branch MERGE and upper-case mode pins), `crates/repark-spark/src/tests/write_to_branch.rs` (the tag path under three prefixes and the unclassified-head unit test), `crates/repark-spark/src/tests/enc_1.rs` (`encrypted_table_case_variant_namespace_delete_refuses`), the `resolve_delete_format` unit tests in `crates/repark-iceberg/src/write/data_format.rs` (among them `delete_falls_back_to_data_format` and `explicit_avro_or_orc_delete_format_is_honoured_on_parquet_data`), and the facade tests `python/repark/tests/writes/test_ice_orc_avro_1.py::test_mor_delete_on_orc_writes_orc_delete_file` and `::test_mor_delete_on_avro_or_orc_reads_back`.
+- **Pin** — `crates/repark-spark/tests/delete_format_guard.rs` (twenty-four tests, looped over Avro and ORC, with the case-varied, branch-target, comment-prefixed, WAP-branch MERGE and upper-case mode pins), `crates/repark-spark/tests/unit/write_to_branch.rs` (the tag path under three prefixes and the unclassified-head unit test), `crates/repark-spark/tests/unit/enc_1.rs` (`encrypted_table_case_variant_namespace_delete_refuses`), the `resolve_delete_format` unit tests in `crates/repark-iceberg/src/write/data_format.rs` (among them `delete_falls_back_to_data_format` and `explicit_avro_or_orc_delete_format_is_honoured_on_parquet_data`), and the facade tests `python/repark/tests/writes/test_ice_orc_avro_1.py::test_mor_delete_on_orc_writes_orc_delete_file` and `::test_mor_delete_on_avro_or_orc_reads_back`.
   pins: ice-delete-format-guard-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-013, C-014, C-015, C-017, C-018, C-019, C-020, C-021, C-022, C-023, C-024, C-025, C-026, C-027, C-028
 - **Rationale** — closed 2026-10-28 by RP-61. The fork's position-delete reader at `56aa8913` (fork PR `#375`) reads Avro and ORC delete files with their own readers, so RePark writes its position-delete files in the table's delete format again, as Spark and Java do, and the interim guard of PR `#1206` is reverted. The guard's residuals are lifted: a nested-leaf `UPDATE` and an insert-only `MERGE` on an inherited Avro or ORC table are no longer refused; the insert-only MERGE under a session WAP branch is pinned green, and the plain nested-leaf `UPDATE` is not pinned (RP-61 ledger C-015). The target resolver under the encryption guard, the tokenised branch classification and the BUG-001 valve, which still runs before a WAP branch is created, stay. The native door (`repark.sql()`) is outside this row, carded as NATIVE-DOOR-DELETE-FORMAT-1.
 - **Card** — [RP-61-DELETE-FORMAT-REVERT](../task/roadmap/mid-term/rp-61-delete-format-revert-card-2026-10-28.md) (closed by RP-61, PR #1209, pending verification). The as-written name paths left out of this unit are carded as [SPARK-DOOR-TARGET-NORMALISATION-1](../task/roadmap/mid-term/spark-door-target-normalisation-1-card-2026-10-28.md) (filed, P3, not dispatched). A case-varied `DELETE` under a session WAP branch writes to main silently (the main snapshot moves and the branch is untouched or not created), carded as [WAP-BRANCH-TARGET-SILENT-1](../task/roadmap/mid-term/wap-branch-target-silent-1-card-2026-10-28.md) (filed, P2, not dispatched; pre-existing on main). The late refusal under a session WAP branch is carded as [WAP-LATE-REFUSAL-BRANCH-1](../task/roadmap/mid-term/wap-late-refusal-branch-1-card-2026-10-28.md) (filed, P3, not dispatched; pre-existing on main). The unit's own card, `ice-delete-format-guard-1-card-2026-10-28.md`, is filed by PR #1204; its status line was updated on this branch after main took PR #1204 (built as PR #1206, awaiting verification). Verified 2026-10-28 (union of PASS at `67dcaed5`) and merged 2026-10-29 as `6ec819ef` (PR #1209).
@@ -992,8 +992,8 @@ perfectly good read.
   positional cells); `python/repark/tests/writes/test_ice_dyn_overwrite_1.py` (offline repark vs
   fixture on both doors plus the live Spark replay);
   `python/repark/tests/writes/test_ice_dyn_overwrite_1_by_name.py` (every `BY NAME` cell plus the
-  `unset` restore); `crates/repark-spark/src/tests/dyn_by_name_overwrite.rs`;
-  `crates/repark-spark/src/tests/dyn_partition_overwrite.rs` (routing, empty arms,
+  `unset` restore); `crates/repark-spark/tests/unit/dyn_by_name_overwrite.rs`;
+  `crates/repark-spark/tests/unit/dyn_partition_overwrite.rs` (routing, empty arms,
   unpartitioned arms, the static-entry pin, the marker-as-payload pins);
   `crates/repark-core/src/partition_overwrite_mode.rs` (parse/carrier unit tests).
   pins: ice-dyn-overwrite-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008,
@@ -1028,7 +1028,7 @@ perfectly good read.
   `validateFromSnapshot` only with the write option, data+deletes under serializable,
   deletes under snapshot, neither by default.)*
 - **Pin** — fixture `race_default` / `race_serializable` / `race_snapshot` cells;
-  `crates/repark-spark/src/tests/dyn_partition_overwrite.rs::snapshot_race_replaces_concurrent_same_partition_append`
+  `crates/repark-spark/tests/unit/dyn_partition_overwrite.rs::snapshot_race_replaces_concurrent_same_partition_append`
   (appends into both the replaced and a surviving partition; the surviving row is
   asserted, mirroring the oracle's `fresh_neg_rows`) and
   `::serializable_race_refuses_concurrent_same_partition_append` (deterministic
@@ -1132,7 +1132,7 @@ perfectly good read.
 - **Apache Spark** — same snapshot shape (measured 2026-08-30). Error classes:
   `TABLE_OR_VIEW_NOT_FOUND`, `EXPECT_TABLE_NOT_VIEW.NO_ALTERNATIVE`,
   `INVALID_PARTITION_OPERATION.PARTITION_MANAGEMENT_IS_UNSUPPORTED`.
-- **Pin** — `crates/repark-spark/src/tests/truncate.rs::truncate_table_wipes_rows_stamps_delete_and_preserves_history`
+- **Pin** — `crates/repark-spark/tests/unit/truncate.rs::truncate_table_wipes_rows_stamps_delete_and_preserves_history`
   (Spark door); `crates/repark-sql/src/truncate_tests.rs::truncate_table_wipes_rows_stamps_delete_and_preserves_history`
   (ANSI door); `python/repark/tests/writes/test_dml_c_truncate.py` (facade).
 - **Rationale** — Iceberg has no separate truncate action; Spark's statement is delete-only
@@ -1150,8 +1150,8 @@ perfectly good read.
   `WHEN NOT MATCHED BY SOURCE` DELETE and UPDATE are in the supported surface (COW and MOR;
   `UPDATE SET *` on that arm is Spark-parse-fail and stays refused).
 - **Apache Spark** — parses the full `MERGE INTO` grammar. *(oracle: documented.)*
-- **Pin** — `crates/repark-spark/src/tests/merge.rs::merge_unparsable_form_gets_targeted_error`;
-  NMBS execute: `crates/repark-spark/src/tests/merge_nmbs.rs`
+- **Pin** — `crates/repark-spark/tests/unit/merge.rs::merge_unparsable_form_gets_targeted_error`;
+  NMBS execute: `crates/repark-spark/tests/unit/merge_nmbs.rs`
   (pins: dml-a-merge-not-matched-by-source/C-002, C-003, C-008)
 - **Rationale** — DECLARED as a *boundary*, not as a permanent gap: `MERGE` is RePark-owned and
   its supported surface grows. The row exists so the boundary is a stated, tested thing instead
@@ -1233,13 +1233,13 @@ perfectly good read.
   classification), `crates/repark-iceberg/src/write/merge/tests/commit_unknown.rs` (the
   surfaced id equals the id the transaction attempted to stamp; one `update_table` attempt;
   written files stay on disk),
-  `crates/repark-spark/src/tests/service_managed_ctas.rs` + the native-door twin in
+  `crates/repark-spark/tests/unit/service_managed_ctas.rs` + the native-door twin in
   `crates/repark-sql/src/create_table/tests.rs` (no abort-drop on unknown, stamped id on
   the service-managed path, `operation_id: None` on the staged publish path),
   `crates/repark-python/src/tests.rs` (class + `operation_id` attribute),
   `python/repark/tests/session/test_errors.py` (hierarchy + re-export identity).
 - **Pins U and X (ICE-INTEGRITY-PINS-1, 2026-10-22)** — the offline twin,
-  `crates/repark-spark/src/tests/commit_unknown_doors.rs` (with `commit_unknown_gate.rs`), drives
+  `crates/repark-spark/tests/unit/commit_unknown_doors.rs` (with `commit_unknown_gate.rs`), drives
   24 cells through a test-only catalog decorator on the memory catalog, on every pull request:
   U-1 (landed, reads open), U-2 (landed, reads cut), U-3 (absent, reads cut) and U-4 (absent,
   reads open), × the plain `INSERT … SELECT`, the session-write-key append and `MERGE`, × v2 and v3.
@@ -1489,7 +1489,7 @@ perfectly good read.
 - **Apache Spark** — Iceberg's `HadoopCatalog` has no pointer outside the file system either: a
   table is its highest-versioned metadata file (`version-hint.text` is a hint), so a metadata
   file once written is the commit. *(oracle: documented.)*
-- **Pin** — `crates/repark-spark/src/tests/kill_mid_write.rs` (18 cells as of 2026-10-22, 24 as of 2026-10-27 with the replace doors, see the dated line below: `INSERT … SELECT`,
+- **Pin** — `crates/repark-spark/tests/unit/kill_mid_write.rs` (18 cells as of 2026-10-22, 24 as of 2026-10-27 with the replace doors, see the dated line below: `INSERT … SELECT`,
   the same with a session write key, `INSERT OVERWRITE`, `MERGE` copy-on-write and
   merge-on-read, `DELETE`, CTAS, each on format v2 and v3, and the controls K-C0 and K-C1, all
   in a killed child process), with the test-only hold decorator in `kill_mid_write_hold.rs`.
@@ -1690,9 +1690,9 @@ perfectly good read.
   `[null,n]`); a NULL key in its own manifest matches. Follow-up: emulate Java Iceberg's
   manifest-level delete in the fork's overwrite-by-filter.
 - **Pin** — `python/repark/tests/writes/test_ice_write_sql_1.py`;
-  `crates/repark-spark/src/tests/replace_where.rs`;
-  `crates/repark-spark/src/tests/replace_where_oracle.rs` (reads the oracle);
-  `crates/repark-spark/src/tests/replace_where_sources.rs`;
+  `crates/repark-spark/tests/unit/replace_where.rs`;
+  `crates/repark-spark/tests/unit/replace_where_oracle.rs` (reads the oracle);
+  `crates/repark-spark/tests/unit/replace_where_sources.rs`;
   `crates/repark-iceberg/src/write/overwrite_filter/tests.rs`.
   pins: u8-write-sql/C-001, C-002, C-003, C-004, C-005, C-013, C-014, C-015, C-016, C-017, C-018, C-019, C-020, C-021, C-022, C-023, C-024
 - **Rationale** — FIXED. Spark-only syntax, like DML-6; the native door has no spelling.
@@ -1719,7 +1719,7 @@ perfectly good read.
 - **Residue** — Spark raises `NumberFormatException` for `CAST_INVALID_INPUT`; RePark raises its
   parent `IllegalArgumentException` (the facade has no narrower class).
 - **Pin** — `python/repark/tests/writes/test_ice_write_sql_1.py`;
-  `crates/repark-spark/src/tests/partition_append.rs`.
+  `crates/repark-spark/tests/unit/partition_append.rs`.
   pins: u8-write-sql/C-006, C-007, C-008, C-009, C-010, C-023
 - **Rationale** — FIXED. `Partitioned inserts not yet supported` (DataFusion's planner text)
   retires.
@@ -1794,7 +1794,7 @@ perfectly good read.
   NULL; a reordered or renamed MERGE value refused RePark's gate text) is retired by fix round 2.
   Spark appends `; line N pos M` to key refusals; RePark does not.
 - **Pin** — `python/repark/tests/writes/test_ice_write_sql_1.py`;
-  `crates/repark-spark/src/tests/nested_assign.rs`, `nested_assign_oracle.rs`.
+  `crates/repark-spark/tests/unit/nested_assign.rs`, `nested_assign_oracle.rs`.
   pins: u8-write-sql/C-025, C-026, C-027, C-028, C-029, C-030, C-031, C-032, C-033
 - **Rationale** — FIXED. `nested-field assignment is not supported` (MERGE) and
   `UNRESOLVED_COLUMN` for the field name (UPDATE) retire on the Spark door. The native ANSI
@@ -1870,7 +1870,7 @@ perfectly good read.
   `crates/repark-sql/src/create_table/rtas_ops_tests.rs` (the four cells, the
   plain-CTAS and column-def controls, and the service-managed new-table cells;
   ice-rtas-ops-2/C-015–C-017, C-020). Spark-door service-managed:
-  `crates/repark-spark/src/tests/service_managed_ctas.rs::ctas_service_managed_rtas_creating_the_table_records_overwrite`,
+  `crates/repark-spark/tests/unit/service_managed_ctas.rs::ctas_service_managed_rtas_creating_the_table_records_overwrite`,
   `…::ctas_service_managed_empty_rtas_records_delete_then_delete`,
   `…::ctas_service_managed_plain_ctas_records_append` (C-019). The suite's remaining xfail,
   `test_dataframe_writeto_appends_by_name`, belonged to fork ask
@@ -1932,7 +1932,7 @@ perfectly good read.
   first, or the `spark_catalog` build default. An unregistered current catalog still refuses
   loud (`unknown catalog`), never guessing.
 - **Pin** — `python/repark/tests/session/test_show_namespaces.py::test_show_namespaces_bare_lists_current_catalog`
-  and `crates/repark-spark/src/tests/use_ddl.rs::show_namespaces_bare_lists_current_catalog`.
+  and `crates/repark-spark/tests/unit/use_ddl.rs::show_namespaces_bare_lists_current_catalog`.
 - **Rationale** — engine `USE` / current-catalog state landed (ICE-CATALOG-SESSION-1); the
   no-guess rule now has a current catalog to resolve against.
 
@@ -1977,7 +1977,7 @@ perfectly good read.
   `python/repark/tests/iceberg/_record_ice_drop_ns_1_oracle.py`.)*
 - **Pin** — `python/repark/tests/iceberg/test_ice_drop_ns_1.py` (one pin per cell on the facade door;
   the ANSI door is pinned in Rust, where it is reachable);
-  `crates/repark-spark/src/tests/namespace_ddl.rs` (every spelling, empty, table-dropped-first,
+  `crates/repark-spark/tests/unit/namespace_ddl.rs` (every spelling, empty, table-dropped-first,
   missing); `crates/repark-sql/src/schema_ddl/tests.rs` (native non-empty refusal under every
   spelling, survival, table-dropped-first); `crates/repark-sql/src/tests.rs`
   (`drop_schema_drops_the_namespace`) and `drop_schema_missing_and_empty_cascade_answer_like_spark`;
@@ -2023,7 +2023,7 @@ perfectly good read.
   *(oracle: live PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-19/20 — inventory cells
   `D-DROP-TABLE-PURGE`, `D-DROP-TABLE-NO-PURGE`, `TP-GC-DISABLED-PURGE` and probe `p3.json`
   keys `E.drop_table_purge_missing`, `E.drop_table_if_exists_purge`.)*
-- **Pin** — `crates/repark-spark/src/tests/purge.rs` (both arms of the purge branch in one pin,
+- **Pin** — `crates/repark-spark/tests/unit/purge.rs` (both arms of the purge branch in one pin,
   the `gc.enabled` refusal, the `IF EXISTS` composition, and the delete-failure posture);
   `python/repark/tests/iceberg/test_ice_small_parser_1.py::{test_drop_table_purge_deletes_data_files,test_drop_table_without_purge_keeps_data_files,test_drop_table_purge_gc_disabled_refuses,test_drop_expander_emits_purge}`.
   pins: ipi-21-25-42-small-parser/C-008, C-009, C-010
@@ -2119,7 +2119,7 @@ perfectly good read.
 - **Apache Spark** — the same text. *(oracle: live PySpark 4.1.2 + Iceberg 1.11,
   2026-09-23, five shapes plus the escape, OPTIONS, multi-term sort-order and
   identifier-order probes.)*
-- **Pin** — `crates/repark-spark/src/tests/show_create.rs`,
+- **Pin** — `crates/repark-spark/tests/unit/show_create.rs`,
   `python/repark/tests/iceberg/test_show_create_table.py`
 - **Rationale** — FIXED 2026-09-23 (C1). Unmeasured choices: Spark's reserved keys beyond the
   measured `owner` / `comment`, void partition fields dropped from `PARTITIONED BY`, and the
@@ -2136,7 +2136,7 @@ perfectly good read.
   answers empty. Temp views are not listed (Spark lists them only under the session
   catalog; deferred — no inventory cell covers it).
 - **Pin** — `python/repark/tests/session/test_catalog_surface.py::test_show_tables_in_lists_namespace_tables`
-  and `crates/repark-spark/src/tests/use_ddl.rs::show_tables_lists_current_namespace_after_use`
+  and `crates/repark-spark/tests/unit/use_ddl.rs::show_tables_lists_current_namespace_after_use`
   (+ the `show_tables_*` siblings).
 - **Rationale** — the SQL form now lists the same live set as the facade path
   (ICE-CATALOG-SESSION-1); DataFusion cannot serve it (`SHOW TABLES LIKE` is unimplemented
@@ -2166,13 +2166,13 @@ perfectly good read.
   *(oracle: live — `../python/repark-parity/tests/live_spark/enc1_encryption_oracle.json`,
   cells E01–E23, recorded 2026-10-09.)*
 - **Pin** — the flipped
-  `crates/repark-spark/src/tests/v3_cow.rs::v3_create_with_encryption_key_id_refuses_first_write`
-  (create and scan as before, first write refuses) plus `crates/repark-spark/src/tests/enc_1.rs`
+  `crates/repark-spark/tests/unit/v3_cow.rs::v3_create_with_encryption_key_id_refuses_first_write`
+  (create and scan as before, first write refuses) plus `crates/repark-spark/tests/unit/enc_1.rs`
   (35 Spark-door pins), `crates/repark-sql/tests/enc_1.rs` (15 ANSI-door pins),
   `crates/repark-iceberg/src/write/encryption_tests.rs` (the streaming-sink stamp pin) and
   `python/repark/tests/writes/test_enc_1.py` (15 facade pins). Every refusal pin also asserts the
   snapshot list and the file listing under the table location are unchanged.
-  **Fold 1 (2026-10-09):** `crates/repark-spark/src/tests/enc_1_fold.rs` (branch targets,
+  **Fold 1 (2026-10-09):** `crates/repark-spark/tests/unit/enc_1_fold.rs` (branch targets,
   WAP sessions, the empty-table branch, `run_maintenance(dry_run => false)`, the
   non-fast-forward cherry-pick, a stale-handle commit, the stats procedures,
   `rewrite_table_path`, the public `write::append`; v2 and v3, with refs and the metadata
@@ -2269,7 +2269,7 @@ perfectly good read.
   `tblprops-spark-2026-09-26.json` (probe `tblprops-probe.py` beside it).
 - **Pin** — `python/repark/tests/iceberg/test_tblprops_1.py` (every row list above `==`, the temp
   view, the missing and wrong-case refusals, and the fall-through sweep);
-  `crates/repark-spark/src/tests/show_tblproperties.rs` (the same contract on the Rust
+  `crates/repark-spark/tests/unit/show_tblproperties.rs` (the same contract on the Rust
   door); the updated `show_tblproperties_routing.rs`, `show_create.rs` and
   `show_table_extended_near_miss.rs` table arms.
   pins: tblprops-1/C-001, C-002, C-003, C-004, C-005, C-007, C-008, C-009, C-010, C-011
@@ -2293,7 +2293,7 @@ perfectly good read.
   and `key_upper` in `tblprops-spark-2026-09-26.json` (probe `tblprops-probe.py` beside it).
 - **Pin** — `python/repark/tests/iceberg/test_tblprops_1.py::test_keyed_lookup_hits_value_and_builtins`
   and `::test_keyed_lookup_misses_loudly_and_case_sensitively`;
-  `crates/repark-spark/src/tests/show_tblproperties.rs::keyed_lookup_hits_builtins_and_misses_loudly`.
+  `crates/repark-spark/tests/unit/show_tblproperties.rs::keyed_lookup_hits_builtins_and_misses_loudly`.
   pins: tblprops-1/C-006
 - **Rationale** — FIXED 2026-09-26 (WO TBLPROPS-1). The miss text names the resolved table;
   no residue.
@@ -2478,7 +2478,7 @@ is `python/dbt-repark/tests/test_statement_surface.py`.
   }
   ~~~
 - **EQUAL** — P-SP-BARE-NAME (`USE sc.ns; SHOW TBLPROPERTIES v ('k')`) and P-SP-TWO-PART (`USE sc; SHOW TBLPROPERTIES ns.v ('k')`) each return `[["k","v"]]` in both engines: short names complete from the `USE` session defaults.
-- **Pin** — `python/repark/tests/iceberg/test_ice_views_4_showprops.py::test_no_key_lists_reserved_then_stored_sorted`, `::test_no_key_without_stored_properties_is_reserved_only`, `::test_alter_view_set_then_show_reflects_updates`, `::test_bare_and_two_part_names_follow_use`, `::test_missing_view_is_table_or_view_not_found`, and `::test_bare_missing_name_after_use_is_table_or_view_not_found`; `python/repark/tests/iceberg/test_ice_views_4_showprops.py::test_commented_view_listing_hides_comment`, `::test_commented_view_key_lookups` and `::test_comment_set_through_alter_view_stays_hidden`; `crates/repark-spark/src/tests/show_tblproperties_routing.rs::present_view_returns_reserved_and_stored_rows`, `::bare_name_completes_from_use_session_defaults` and `::commented_view_hides_comment_in_listing_and_key_lookup`.
+- **Pin** — `python/repark/tests/iceberg/test_ice_views_4_showprops.py::test_no_key_lists_reserved_then_stored_sorted`, `::test_no_key_without_stored_properties_is_reserved_only`, `::test_alter_view_set_then_show_reflects_updates`, `::test_bare_and_two_part_names_follow_use`, `::test_missing_view_is_table_or_view_not_found`, and `::test_bare_missing_name_after_use_is_table_or_view_not_found`; `python/repark/tests/iceberg/test_ice_views_4_showprops.py::test_commented_view_listing_hides_comment`, `::test_commented_view_key_lookups` and `::test_comment_set_through_alter_view_stays_hidden`; `crates/repark-spark/tests/unit/show_tblproperties_routing.rs::present_view_returns_reserved_and_stored_rows`, `::bare_name_completes_from_use_session_defaults` and `::commented_view_hides_comment_in_listing_and_key_lookup`.
 - **Rationale** — DECLARED. Spark's no-key order follows Java map iteration and is not the property-set contract (R-PR4-ORDER). The missing-name condition and SQLSTATE agree; the compact RePark diagnostic omits Spark's plan context.
 
 #### D-VIEW-SHOWCREATE-1 — SHOW CREATE TABLE on a view: unmeasured shapes
@@ -2517,7 +2517,7 @@ is `python/dbt-repark/tests/test_statement_surface.py`.
   `::test_view_as_serde_keeps_the_main_parse_error`, `::test_stored_body_is_rendered_verbatim` and
   `::test_comment_set_through_alter_view_renders` and
   `::test_properties_set_and_unset_after_creation_render_sorted`;
-  `crates/repark-spark/src/tests/show_create_view_routing.rs` (shape 5:
+  `crates/repark-spark/tests/unit/show_create_view_routing.rs` (shape 5:
   `::show_create_view_without_a_sql_representation_is_a_plan_error`).
 - **Rationale** — DECLARED. Short names follow the P-SP-BARE-NAME / P-SP-TWO-PART precedent
   from SHOW TBLPROPERTIES. The escape reuses the table renderer's measured literal rule.
@@ -2532,7 +2532,7 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
 
 - **repark** — an `INSERT` (and each other write door that reaches the ordered drain) into a table with a declared write order refuses when its input before the sort exceeds `repark.write.ordered.max-input-fraction` (default 0.10) times the live memory pool. The refusal is `ResourcesExhausted`, surfacing as `PySparkException`, and names the ordered write, the estimate, the bound and the key. It stages no file. Key 0 means no bound.
 - **Apache Spark** — measured 2026-10-26 on Spark 4.1.2 with Iceberg 1.11.0, `local[2]`, a 1 GiB driver, 4M rows, ordered: the write commits, with 304 MiB of memory spill and 151 MiB of disk spill, in 7.7 s.
-- **Pin** — `crates/repark-spark/src/tests/resource_bound.rs` (PP-01 cells, format v2 and v3) and `python/repark/tests/writes/test_ice_resource_bound_1.py`. pins: ice-resource-bound-1/C-001, C-006, C-007
+- **Pin** — `crates/repark-spark/tests/unit/resource_bound.rs` (PP-01 cells, format v2 and v3) and `python/repark/tests/writes/test_ice_resource_bound_1.py`. pins: ice-resource-bound-1/C-001, C-006, C-007
 - **Rationale** — DATED ROW 2026-10-26, owner ruling Q1 and Q2: the bound is stated and measured, and the refusal is the pool's own class. The input is not charged to the pool, so the in-pool sort still does not spill; spilling the ordered input is out of scope of this unit.
 - **Status as of 2026-10-27 on `105d4625883fa10639c938a99cf411b9e1d26647`:** on main from #1191
   (`59d104d9`). The key `repark.write.ordered.max-input-fraction` (0.10) is read at build; bound-
@@ -2542,7 +2542,7 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
 
 - **repark** — a merge-on-read MERGE refuses when its updated rows (matched and NOT MATCHED BY SOURCE together) exceed `repark.merge.mor.max-updated-fraction` (default 0.05) times the live pool. It refuses before any data or delete file is staged. Key 0 means no bound.
 - **Apache Spark** — measured 2026-10-26 on the same Spark build, 4M rows, 100 % match, a 1 GiB driver: the MERGE commits, with 736 MiB of memory spill and 109 MiB of disk spill, in 13.4 s.
-- **Pin** — `crates/repark-spark/src/tests/resource_bound.rs` (PP-02 cells) and `resource_bound_kill.rs` (KR-2); the facade cells. pins: ice-resource-bound-1/C-002, C-008
+- **Pin** — `crates/repark-spark/tests/unit/resource_bound.rs` (PP-02 cells) and `resource_bound_kill.rs` (KR-2); the facade cells. pins: ice-resource-bound-1/C-002, C-008
 - **Rationale** — DATED ROW 2026-10-26, owner ruling Q2. The delete state of the MoR path (`seen_pair`, `pair_indices`, path interning) is not charged; the ruled bound covers updated rows.
 - **Status as of 2026-10-27 on `105d4625883fa10639c938a99cf411b9e1d26647`:** on main from #1191
   (`59d104d9`). The key `repark.merge.mor.max-updated-fraction` (0.05) is read at build; bound-
@@ -2552,7 +2552,7 @@ Unit ICE-RESOURCE-BOUND-1 (U-11), dated 2026-10-26, owner rulings Q1 to Q5 of th
 
 - **repark** — `t.changes` (the changelog view) refuses when its source window exceeds `repark.changelog.max-source-fraction` (default 0.0625) times the live pool. The bound covers the window, not the result: a `LIMIT` does not lower the charge.
 - **Apache Spark** — measured 2026-10-26, 4M rows, `SELECT id FROM t_changes LIMIT 10`, the same Spark build and driver: answered in 4.7 s with no spill.
-- **Pin** — `crates/repark-spark/src/tests/resource_bound.rs` (PA-11 cells, format v2 and v3) and the facade changelog cells. pins: ice-resource-bound-1/C-003
+- **Pin** — `crates/repark-spark/tests/unit/resource_bound.rs` (PA-11 cells, format v2 and v3) and the facade changelog cells. pins: ice-resource-bound-1/C-003
 - **Rationale** — DATED ROW 2026-10-26, owner ruling Q2 and Q4. The read still holds its window in memory below the bound; the bound states the limit, it does not remove the materialization (audit PA-11).
 - **Status as of 2026-10-27 on `105d4625883fa10639c938a99cf411b9e1d26647`:** on main from #1191
   (`59d104d9`). The key `repark.changelog.max-source-fraction` (0.0625) is read at build; bound-
@@ -2912,7 +2912,7 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   later as `AMBIGUOUS_REFERENCE` only when the duplicate name is *referenced*. *(oracle:
   documented — PySpark 4.1.2 API / analysis semantics for duplicate output names.)*
 - **Pin** — `python/repark/tests/dataframe/test_filter_predicate_rewrite.py::test_exact_duplicate_column_names_are_rejected_at_frame_construction`;
-  `crates/repark-spark/src/tests/casesens_twins.rs::exact_duplicates_still_refuse`;
+  `crates/repark-spark/tests/unit/casesens_twins.rs::exact_duplicates_still_refuse`;
   `python/repark/tests/resolution/test_casesens_1.py::test_s4_case_twins`. pins: casesens-1/C-011, C-012
 - **Rationale** — DECLARED. The refusal is inherited from DataFusion's unique-output-name rule
   and is load-bearing for facade helpers that assume unique names (e.g. the filter rewriter's
@@ -2965,7 +2965,7 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
 - **Apache Spark** — the names above. *(oracle: recorded — PySpark 4.1.2 + Iceberg 1.11,
   2026-09-27, `casesens_1_spark_oracle.json` (210 steps) beside the facade pin.)*
 - **Pin** — `python/repark/tests/resolution/test_casesens_1.py`;
-  `crates/repark-spark/src/tests/casesens_scopes.rs`;
+  `crates/repark-spark/tests/unit/casesens_scopes.rs`;
   `crates/repark-core/src/column_resolution/inner_scopes.rs::tests`. pins: casesens-1/C-001, C-002, C-003, C-004
 - **Rationale** — FIXED; the cell replays EQUAL on every observation, the
   CTE-outer and catalog-view shapes included (S1b).
@@ -2997,7 +2997,7 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
 - **Pin** — `python/repark/tests/resolution/test_casesens_1.py`
   (`test_s2_sql_door_is_exact_under_case_sensitive`,
   `test_s2_default_session_unchanged`);
-  `crates/repark-spark/src/tests/casesens_true.rs`;
+  `crates/repark-spark/tests/unit/casesens_true.rs`;
   `crates/repark-common/src/names.rs::tests`. pins: casesens-1/C-005, C-006, C-007, C-008
 - **Rationale** — FIXED; every true-mode refusal is Spark's measured text or
   its head with the candidate set, and the default session is unchanged.
@@ -3109,7 +3109,7 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   `crates/repark-iceberg/src/write/alter.rs::tests::partition_spec_add_wrong_case_source_refuses_like_spark`.
   pins: u11-edge-1/C-009
   `python/repark/tests/resolution/test_casesens_1.py::test_s5_iceberg_ddl_binds_exactly`;
-  `crates/repark-spark/src/tests/casesens_ddl.rs`;
+  `crates/repark-spark/tests/unit/casesens_ddl.rs`;
   `crates/repark-iceberg/src/write/partition_spec/tests.rs`.
   pins: casesens-1/C-013, C-014, C-015, C-016
 - **Rationale** — FIXED; both engines refuse on replay.
@@ -3120,7 +3120,7 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
   format-version 1, `main` at the third snapshot, `overwrite` with zero delete files); the
   work landed with D-CREATE-V1 (WO U5 PR2b). No code change in U11-EDGE-1.
 - **Apache Spark** — the same. *(oracle: recorded — scoreboard 2026-09-25, `spark-props.json`.)*
-- **Pin** — `crates/repark-spark/src/tests/create_format_version_one.rs`. pins: u11-edge-1/C-016
+- **Pin** — `crates/repark-spark/tests/unit/create_format_version_one.rs`. pins: u11-edge-1/C-016
 - **Rationale** — EQUAL on replay (`target/probe-u11-edge-1/replay-r2-v1.json`).
 
 ### E-TZ-TIMESTAMP-AS-OF — an expression named like its ORDER BY key plans — **FIXED 2026-09-26 (TZ-ASOF-1)**
@@ -3137,7 +3137,7 @@ Unit ICE-NESTED-EVO-1, run 22b round 3 (2026-09-18), ruling Q-22b-NEST-9.
 - **Apache Spark** — the same columns and rows on every shape. *(oracle: recorded — scoreboard
   2026-09-26, `out/spark-edge.json` for the cell; `tz-order-spark-2026-09-26.json` for the
   eleven `ORDER BY` shapes.)*
-- **Pin** — `crates/repark-spark/src/tests/tz_asof_1.rs`,
+- **Pin** — `crates/repark-spark/tests/unit/tz_asof_1.rs`,
   `python/repark/tests/timestamps/test_tz_asof_1.py`. pins: tz-asof-1/C-001, C-002, C-003, C-004, C-005,
   C-006, C-007, C-008, C-009
 - **Rationale** — EQUAL on replay (`target/probe-tz-asof-1/replay.json`).
@@ -3588,7 +3588,7 @@ still open is `isModifiable`.
   there is no value oracle. *(oracle: documented — the v3 spec's type table; no live
   scenario.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/create_table.rs::v3_type_columns_geometry_geography_variant_refuse_naming_the_type`
+  `crates/repark-spark/tests/unit/create_table.rs::v3_type_columns_geometry_geography_variant_refuse_naming_the_type`
   (ANSI twin of the same name in `crates/repark-sql/src/v3/types.rs`; facade
   `python/repark/tests/iceberg/test_v3_create_opt_in.py::test_v3_geometry_geography_variant_columns_refuse_naming_the_type`);
   facade type objects:
@@ -3789,7 +3789,7 @@ still open is `isModifiable`.
   is claimed.)*
 - **Pin** — `python/repark/tests/timestamps/test_ice_tsns_sql_1.py` (42 pins plus one xfail on
   R-003, every expected value read from the fixture); the recorder's PyIceberg `check` leg over
-  the SQL-door tables; `crates/repark-spark/src/tests/v3_timestamp_ns_door.rs` (casts, INSERT
+  the SQL-door tables; `crates/repark-spark/tests/unit/v3_timestamp_ns_door.rs` (casts, INSERT
   VALUES / SELECT widening, rendering and predicates on the Rust door); the unit suites in
   `crates/repark-functions/src/timestamp_ns_cast/tests.rs` and
   `crates/repark-spark/src/keyword_lower.rs`.
@@ -4222,7 +4222,7 @@ still open is `isModifiable`.
   `crates/repark-spark/tests/ntz_nested_refuse.rs`,
   `crates/repark-spark/tests/ntz_nested_refuse_casts.rs`,
   `timestamp_ns_wall_doors.rs` `a_nested_microsecond_ntz_field_refuses_an_instant_outside_utc`
-  (the rewritten pin), `crates/repark-spark/src/tests/ntz_nested_refuse_routes.rs`,
+  (the rewritten pin), `crates/repark-spark/tests/unit/ntz_nested_refuse_routes.rs`,
   `python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py`. Ledger
   `task/ledgers/staging/ice-ntz-nested-refuse-1-ledger.md`.
 - **Status 2026-10-21: MERGED** (PR #1124, main `c91f69c5`, 18:02 UTC): four fix rounds, three
@@ -7349,7 +7349,7 @@ pattern): the claim is about the *error class hierarchy*, not a value.
 - **Apache Spark** — `df.write.jdbc(mode="overwrite")` replaces the table's rows, and
   `INSERT OVERWRITE` over a JDBC catalog replaces them too. *(oracle: documented — no
   value claim.)*
-- **Pin** — `crates/repark-spark/src/tests/pg_insert.rs::pg_overwrite_names_the_modes_row`;
+- **Pin** — `crates/repark-spark/tests/unit/pg_insert.rs::pg_overwrite_names_the_modes_row`;
   `crates/repark-sql/src/pg_insert.rs::tests::pg_overwrite_names_the_modes_row`;
   `python/repark/tests/io/test_io_declared_1.py::test_writer_jdbc_bare_uses_the_writer_mode`;
   live `python/repark-parity/tests/live_db/test_c4_write.py::test_refused_modes_name_the_row_on_every_door`
@@ -7365,7 +7365,7 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   resolution. `DELETE FROM` is untouched: DataFusion's default-hook text, no row.
 - **Apache Spark** — Spark routes `UPDATE`, `DELETE` and `MERGE` to the table catalog where
   the catalog supports row-level operations. *(oracle: documented — no value claim.)*
-- **Pin** — `crates/repark-spark/src/tests/pg_insert.rs::pg_update_names_the_upsert_row`;
+- **Pin** — `crates/repark-spark/tests/unit/pg_insert.rs::pg_update_names_the_upsert_row`;
   `crates/repark-sql/src/pg_insert.rs::tests::pg_update_names_the_upsert_row`;
   `crates/repark-sql/src/pg_insert.rs::tests::pg_replace_names_the_upsert_row`;
   live `python/repark-parity/tests/live_db/test_c4_write.py::test_row_changing_statements_refuse_on_both_doors`
@@ -7422,7 +7422,7 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   2026-10-06, live pyspark 4.1.2 with iceberg-spark-runtime-4.1 1.11.0 over an
   `InMemoryCatalog`, private local session; the re-verify's `live/` scripts re-run on both
   engines.)*
-- **Pin** — `crates/repark-spark/src/tests/property_display_redaction.rs` (the value pins and
+- **Pin** — `crates/repark-spark/tests/unit/property_display_redaction.rs` (the value pins and
   `show_tblproperties_of_a_table_redacts_secret_keys_like_spark`,
   `show_tblproperties_of_a_view_redacts_secret_keys`,
   `show_create_table_of_a_view_redacts_secret_keys_like_spark`,
@@ -7431,7 +7431,7 @@ pattern): the claim is about the *error class hierarchy*, not a value.
   `show_table_extended_redacts_secret_keys_like_spark`,
   `describe_namespace_extended_redacts_secret_keys_like_spark`,
   `a_credential_free_storage_location_is_shown_as_spark_shows_it`);
-  `crates/repark-spark/src/tests/describe_show.rs::describe_namespace_masks_comment_location_and_owner_credentials`;
+  `crates/repark-spark/tests/unit/describe_show.rs::describe_namespace_masks_comment_location_and_owner_credentials`;
   `crates/repark-common/src/redaction/tests.rs::storage_locations_without_a_password_are_shown_as_is`;
   `python/repark/tests/io/test_source_url_redaction_1.py::test_set_listings_never_carry_the_password`,
   `::test_get_database_returns_the_stored_location_and_comment`
@@ -8541,9 +8541,9 @@ the pin rather than obeying it.
   `<warehouse>/<ns>/<table>`. *(oracle: recorded, PySpark Spark leg of the U1 MEM-LAYOUT
   inventory, 2026-09-23 — cells `P-TABLE-STATS-*`, `P-PART-STATS-*`, `D-SHOW-CREATE*`.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/mem_layout.rs::mem_layout_ctas_lands_at_warehouse_namespace_table`,
-  `crates/repark-spark/src/tests/mem_layout.rs::mem_layout_column_def_create_lands_at_warehouse_namespace_table`,
-  `crates/repark-spark/src/tests/mem_layout.rs::mem_layout_unrecorded_temp_fallback_keeps_repark_ctas_path`,
+  `crates/repark-spark/tests/unit/mem_layout.rs::mem_layout_ctas_lands_at_warehouse_namespace_table`,
+  `crates/repark-spark/tests/unit/mem_layout.rs::mem_layout_column_def_create_lands_at_warehouse_namespace_table`,
+  `crates/repark-spark/tests/unit/mem_layout.rs::mem_layout_unrecorded_temp_fallback_keeps_repark_ctas_path`,
   `crates/repark-core/src/session/tests/session.rs::register_memory_catalog_fallback_root_is_the_warehouse`,
   `crates/repark-core/src/session/tests/session.rs::configured_memory_catalog_fallback_root_is_the_warehouse`
 - **Rationale** — FIXED 2026-09-23 under ruling Q-55-7; the unit ledger is
@@ -9007,7 +9007,7 @@ the pin rather than obeying it.
   `python/repark/tests/writes/test_ice_session_write_conf_1_paths.py` (the 38 path cells, driven
   from the same statement tuples the recorder uses so pin and re-recording cannot drift);
   `crates/repark-iceberg/src/tests/session_write_conf.rs` (resolver precedence
-  carrier, 11 tests), `crates/repark-spark/src/tests/session_write_conf.rs`
+  carrier, 11 tests), `crates/repark-spark/tests/unit/session_write_conf.rs`
   (Spark-door stamping, 4 tests) and `crates/repark-sql/src/session_write_conf.rs`
   (native-door stamping, collision and codec, 8 tests).
   pins: ice-session-write-conf-1/C-001, C-002, C-003, C-004, C-005, C-006, C-007, C-008
@@ -9379,7 +9379,7 @@ the pin rather than obeying it.
 - **Apache Spark** — overlong SQL lambdas report
   `INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH`, including SQL lambdas with four parameters.
   *(oracle: live PySpark 4.1.2, UTC, both ANSI settings, 2026-09-07.)*
-- **Pin** — `crates/repark-spark/src/tests/lambda_door.rs::sql_door_overlong_lambdas_divergence_df_plan_time_text`
+- **Pin** — `crates/repark-spark/tests/unit/lambda_door.rs::sql_door_overlong_lambdas_divergence_df_plan_time_text`
   and `python/repark/tests/functions/test_fnp8_oracle_matrix.py::test_fnp8_sql_text_error_dispositions`.
   `test_live_fnp8_sql_error_oracle` remeasures the shared Spark expression grammar.
   Column counts are pinned in `python/repark/tests/functions/test_fnp4c_higher_order.py`.
@@ -9702,7 +9702,7 @@ the pin rather than obeying it.
 - **Apache Spark** — sets the column comment on an Iceberg table. *(oracle: recorded live —
   Spark 4.1.2 + Iceberg 1.11.0 scoreboard cell `D-ALTER-COMMENT` and the WO U5 PR2 probes.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/column_comment_ddl.rs`,
+  `crates/repark-spark/tests/unit/column_comment_ddl.rs`,
   `python/repark/tests/iceberg/test_ice_ddl_alter_2.py`,
   `python/dbt-repark/tests/test_statement_surface.py::test_served_shapes_run[S-COLUMN-COMMENT]`
   and `[S-COLUMN-COMMENT-CHANGE]`, and
@@ -9736,7 +9736,7 @@ the pin rather than obeying it.
 - **Pin** —
   `python/repark/tests/iceberg/test_ice_ddl_clauses_1.py::test_alter_table_set_location_moves_the_metadata_location`
   and, on the Rust side,
-  `crates/repark-spark/src/tests/ice_ddl_clauses_1.rs::set_location_moves_the_metadata_location_and_the_next_commit_lands_under_it`
+  `crates/repark-spark/tests/unit/ice_ddl_clauses_1.rs::set_location_moves_the_metadata_location_and_the_next_commit_lands_under_it`
   plus `::set_location_near_misses_keep_their_own_routing` and
   `::set_location_refuses_write_options_and_missing_literal_loud`, with the fork-level move
   and next-commit pins in `crates/repark-iceberg/src/write/set_location.rs`.
@@ -9845,7 +9845,7 @@ the pin rather than obeying it.
 - **Pin** — `python/repark/tests/iceberg/test_ice_replace_columns_1.py` (one pin per measured cell:
   field ids, required flags, `last-column-id`, schema count, schema, data, time travel; the
   refusal class and message; the table-untouched twin per refusal; the native-door refusal; the
-  live re-derivation leg); `crates/repark-spark/src/tests/replace_columns.rs` (12 Rust twins);
+  live re-derivation leg); `crates/repark-spark/tests/unit/replace_columns.rs` (12 Rust twins);
   `python/repark/tests/iceberg/test_alter_table.py` (the facade row, flipped).
 - **Rationale** — FIXED, not declared: the fork's `UpdateSchema` already allows a delete and a
   same-name add in one batch, and already assigns fresh ids level-order; RePark only had to
@@ -9900,7 +9900,7 @@ the pin rather than obeying it.
   the four Spark-written tables beside it; v2 and v3 identical.)*
 - **Pin** — `python/repark/tests/iceberg/test_ice_nested_evo_1.py::test_adopted_spark_table_reads_match_spark`
   (8 `fork292` cells, both doors), `…::test_nested_ddl_rows_match_spark` (`fork292` ids),
-  `crates/repark-spark/src/tests/nested_column_ddl.rs::fork292_nested_add_reads_null_for_rows_written_before`.
+  `crates/repark-spark/tests/unit/nested_column_ddl.rs::fork292_nested_add_reads_null_for_rows_written_before`.
 - **Rationale** — FIXED. A spec-legal Spark schema evolution made the table unreadable.
 
 ### ICE-NESTED-DDL-1 — nested `CREATE TABLE` and `ALTER TABLE … ADD / RENAME / DROP COLUMN` on a nested path — **FIXED 2026-09-17**
@@ -9938,7 +9938,7 @@ the pin rather than obeying it.
 - **Pin** — `python/repark/tests/iceberg/test_ice_nested_evo_1.py::test_nested_ddl_schema_matches_spark`
   (every DDL cell, inserts skipped, both doors), `…::test_nested_ddl_rows_match_spark`,
   `…::test_required_nested_child_refuses_like_spark`,
-  `crates/repark-spark/src/tests/nested_column_ddl.rs` (CREATE / DESCRIBE, evolution by
+  `crates/repark-spark/tests/unit/nested_column_ddl.rs` (CREATE / DESCRIBE, evolution by
   field id, required refusal, malformed paths, recognizer fall-through),
   `crates/repark-sql/tests/alter_nested_column.rs::nested_add_rename_and_drop_on_the_ansi_door`,
   `crates/repark-iceberg/src/write/nested_column.rs` (2 seam pins).
@@ -9965,7 +9965,7 @@ the pin rather than obeying it.
   Pins: `python/repark/tests/iceberg/test_ice_nested_evo_1_schema.py` (every schema cell, v2 and v3:
   metadata, refusal, read shape; the DataFrame-door CREATE),
   `crates/repark-sql/tests/ansi_nested_ddl_oracle.rs` (every recorded cell on the ANSI door),
-  `crates/repark-spark/src/tests/nested_column_ddl.rs`,
+  `crates/repark-spark/tests/unit/nested_column_ddl.rs`,
   `crates/repark-iceberg/src/write/nested_column.rs`, `…/nested_type_sql.rs`.
 - **Dated 2026-10-29, AUD-008 (second independent audit; High, a library panic; OPEN, card [F-STRUCT-EMPTY-CHILD-PANIC-1](../task/roadmap/mid-term/f-struct-empty-child-panic-1-card-2026-10-29.md), a fork unit then RP-63):** `ALTER TABLE … DROP COLUMN` of a struct's only field, then `SELECT *`, panics in the fork's reader (a `StructArray` built with zero child fields); the facade catches it as a repark internal error. Spark answers `(1, Row())`. Dropping both fields of a two-field struct one at a time gives the same panic. The fork's ledger row F2-6 recorded the panic as carded on the RePark side, where no card existed until this round. Source: the second audit report, AUD-008. FIXED 2026-10-31 by fork #378 and RP-63 (per row; Spark's NULL collapse, a kept divergence).
 - **Dated 2026-10-31, ICE-NESTED-DDL-1 (AUD-008 repin, RP-63 to fork `14a93602` = fork #378; FIXED per row, Spark's NULL collapse a kept divergence; merged 2026-11-01 as `235f5740`, PR #1226):** a struct whose every child a column drop removed reads through the Spark door with no panic. The one-child and two-child shapes read `(1, Row())` in the same session and in a fresh one; a struct added after the rows reads NULL per row, emptied or not, as Spark does. Spark 4.1.2 with Iceberg 1.11.0 collapses an emptied struct's validity to NULL on every data file that one write produced when that write held a NULL row of the struct; a row written by a write with no NULL row reads a non-null empty struct. RePark keeps the per-row answer by owner ruling of 2026-10-31 (fork ledger S-13: recorded, not matched). Measured after `DROP COLUMN s.k` on `(id INT, s STRUCT<k: INT>)`, format v2: (A) one INSERT of `(1, named_struct('k', 10)), (2, NULL)`, which writes two data files on Spark: Spark `[(1, NULL), (2, NULL)]`, RePark `[(1, Row()), (2, None)]`; (B) `(1, {k: 10})` in one file, then `(2, {k: 20}), (3, NULL)` in a second file: Spark `[(1, Row()), (2, NULL), (3, NULL)]`, RePark `[(1, Row()), (2, Row()), (3, None)]`; (C) `(1, {k: 10}), (2, {k: NULL})` in one file: both engines `[(1, Row()), (2, Row())]`. The two rows of shape (A) written as two commits read `[(1, Row()), (2, NULL)]` on Spark, and forced into one file they read `[(1, NULL), (2, NULL)]`. Appending a row into the emptied struct refuses on both engines, with differing text: Spark refuses at its Parquet writer (`Cannot write a schema with an empty group`) for every spelling; RePark refuses with `AnalysisException` (`named_struct()`), `ParseException` (`struct()`) and `PySparkException` (a `NULL` value or an omitted column), and the pre-drop row reads alone. A copy-on-write `DELETE` or `UPDATE` that rewrites the emptied struct's file refuses on both engines and leaves the table unchanged (RePark `PySparkException`, `Parquet does not support writing empty structs`; Spark `InvalidSchemaException`, `Cannot write a schema with an empty group`); a merge-on-read `DELETE` succeeds on both. The id-less Parquet file shapes and the map-key drop are carded, not dispatched: F-IDLESS-STRUCT-CHILD-REMAP-1 (grade A, P1: a silent wrong value reachable through RePark's own frame writer plus `add_files`, with no other writer) and F-MAP-KEY-DROP-ALTER-1. Pin: `python/repark/tests/iceberg/test_ice_struct_empty_child_1.py`.
@@ -10003,7 +10003,7 @@ the pin rather than obeying it.
   *(oracle: `schema_cells` `rename_double_quoted`, `add_double_quoted_leaf`, `rename_dotted`,
   `add_dotted_leaf`, `add_dotted_top`, recorded 2026-09-18.)*
 - **Pin** — `test_ice_nested_evo_1_schema.py` (`*double_quoted*`, `*dotted*` cells),
-  `crates/repark-spark/src/tests/nested_column_ddl.rs::nested_ddl_refuses_double_quoted_names_and_known_paths_spark_shaped`.
+  `crates/repark-spark/tests/unit/nested_column_ddl.rs::nested_ddl_refuses_double_quoted_names_and_known_paths_spark_shaped`.
   The ANSI door reads `"x.y"` as a standard delimited identifier; its twin is Spark's backtick
   cell (`ansi_nested_ddl_oracle.rs`, ruling Q-22b-NEST-3).
 - **Rationale** — FIXED. A silent schema change where Spark refuses.
@@ -10070,7 +10070,7 @@ the pin rather than obeying it.
 - **Apache Spark** — inserts the row (`list_add` cells of the ICE-NESTED-EVO-1 recording).
 - **Pin** — `python/repark/tests/iceberg/test_ice_nested_evo_1.py::test_nested_ddl_rows_match_spark`
   (`fork292-list_element_child_add_read` ids, plain passing pins),
-  `crates/repark-spark/src/tests/nested_column_ddl.rs::forkwrite_list_insert_reads_back`,
+  `crates/repark-spark/tests/unit/nested_column_ddl.rs::forkwrite_list_insert_reads_back`,
   and the thirty ICE-ARRAY-INSERT-1 cells below.
 - **Rationale** — FIXED 2026-09-18 (RP-29) at fork #295 (F-LIST-INSERT-1).
 
@@ -10403,7 +10403,7 @@ the pin rather than obeying it.
   `python/repark/tests/timestamps/test_timestamp_cast_parity.py::…[bigint_to_timestamp_reads_seconds]`,
   `crates/repark-spark/tests/session_timezone.rs::date_trunc_truncates_on_the_session_zone_calendar`
   (now asserts `timestamp[us, tz=UTC]`, not naive),
-  `crates/repark-spark/src/tests/create_table.rs::column_def_temporary_refuse_testing_create_ref_and_types`,
+  `crates/repark-spark/tests/unit/create_table.rs::column_def_temporary_refuse_testing_create_ref_and_types`,
   `…::ctas_of_instant_producers_stores_timestamptz`.
   Residue: `crates/repark-sql/tests/session_wiring.rs::ansi_column_def_timestamp_still_rejects_ns_on_v2`
   (A11).
@@ -10488,7 +10488,7 @@ the pin rather than obeying it.
 > slice 3 (the storage surface: partitions, `.files` bounds, v3, CTAS, DDL
 > presentation, a Spark-written table).
 > **Pins:** `python/repark/tests/timestamps/test_ntz_1.py` (clauses C-001..C-008),
-> `crates/repark-spark/src/tests/ntz_door.rs`, `…/ntz_store.rs`.
+> `crates/repark-spark/tests/unit/ntz_door.rs`, `…/ntz_store.rs`.
 > **Residues** (ledger `task/ledgers/staging/ntz-1-ledger.md`, dated 2026-09-27, both
 > texts): `spark.sql.timestampType=TIMESTAMP_NTZ` leaves bare `TIMESTAMP` DDL and
 > literals tz-aware (Spark stores Iceberg `timestamp` and types `timestamp_ntz`;
@@ -10596,7 +10596,7 @@ the pin rather than obeying it.
 > `[literal_1_23_infers_decimal_in_spark_double_in_repark]` (and `0.1` / `123.456`
 > siblings) are kept so citations still resolve; the rows are now content equalities
 > (`repark is None`). Pins: those corpus cases; Rust
-> `crates/repark-spark/src/tests/decimal.rs::pin_literal_1_23_infers_decimal128_3_2_i128` +
+> `crates/repark-spark/tests/unit/decimal.rs::pin_literal_1_23_infers_decimal128_3_2_i128` +
 > `crates/repark-spark/src/extension/tests.rs::configure_makes_bare_1_23_decimal128_3_2`.
 > A fixed defect gets this dated note, never a live divergence row.
 > [TY-3](#ty-3--an-inline-sql-decimal-literal) (inline-`VALUES` union width) stays
@@ -10613,7 +10613,7 @@ the pin rather than obeying it.
 > `[div_same_precision_scale]`, `[div_repeating_money]`, `[div_integer_scales]`,
 > `[div_exact_half_type_only]` are kept so citations still resolve; the rows are now content
 > equalities (`repark is None`). Pins: those corpus cases; Rust
-> `crates/repark-spark/src/tests/decimal.rs::pin_div_same_precision_scale_repark_i128`. `%`
+> `crates/repark-spark/tests/unit/decimal.rs::pin_div_same_precision_scale_repark_i128`. `%`
 > (`resultDecimalType` for modulo) stays closed — UNPROBED, a later unit. A fixed defect gets this
 > dated note, never a live divergence row.
 
@@ -10672,7 +10672,7 @@ the pin rather than obeying it.
 > `ansi=false` yields NULL at `decimal128(38,0)`. The names
 > `[overflow_max_decimal38_plus_one_raises_in_spark]` (a shared-raise equality) and
 > `[overflow_max_decimal38_plus_one_null_when_ansi_false]` are kept. Pins: those corpus cases; Rust
-> `crates/repark-spark/src/tests/decimal.rs::pin_overflow_max_decimal38_plus_one_wrong_value_i128`
+> `crates/repark-spark/tests/unit/decimal.rs::pin_overflow_max_decimal38_plus_one_wrong_value_i128`
 > (name kept; now asserts the raise) + `…::pin_overflow_max_decimal38_plus_one_null_when_ansi_false`.
 > A fixed defect gets this dated note, never a live divergence row.
 
@@ -10683,7 +10683,7 @@ the pin rather than obeying it.
 > `[div_by_zero_decimal38_raises_in_spark_null_in_repark]`,
 > `[div_by_zero_small_decimal_raises_in_spark_null_in_repark]` (shared-raise equalities) and the two
 > `…_null_when_ansi_false` twins are kept. Pins: those corpus cases; Rust
-> `crates/repark-spark/src/tests/decimal.rs::pin_div_by_zero_decimal38_raises_under_default_ansi` +
+> `crates/repark-spark/tests/unit/decimal.rs::pin_div_by_zero_decimal38_raises_under_default_ansi` +
 > `…::pin_div_by_zero_decimal38_returns_null_at_38_4_when_ansi_false`. A fixed defect gets this
 > dated note, never a live divergence row.
 > **DECIMAL-DIVIDE-LITERAL-1 (2026-11-18):** the division UDF's operand is now Spark's: an integer literal divisor or
@@ -10697,7 +10697,7 @@ the pin rather than obeying it.
 > Spark's default-true clamp `decimal128(38,6)` `1.000000`, which now succeeds. The name
 > `[mul_38_20_plans_in_spark_refuses_in_repark]` is kept; the row is now a content equality
 > (`repark is None`). Pins: that corpus case; Rust
-> `crates/repark-spark/src/tests/decimal.rs::pin_mul_38_20_still_refuses_at_plan` (name kept; now
+> `crates/repark-spark/tests/unit/decimal.rs::pin_mul_38_20_still_refuses_at_plan` (name kept; now
 > asserts the clamp) +
 > `repark_functions::decimal_precision::tests::mul_38_20_plans_via_the_expr_planner`. Not campaign
 > DEC-8 (U3 integer-literal min-precision — that closed DEC-5 **width**). A fixed defect gets this
@@ -11108,7 +11108,7 @@ the pin rather than obeying it.
   `python/repark/tests/iceberg/test_ice_nan_pushdown_1.py` (offline: RePark-written
   tables plus the Spark warehouses vs the truth JSON, both doors; live tier
   re-derives the grid and the v2/v3 DML from live Spark) and
-  `crates/repark-spark/src/tests/nan_pushdown.rs` (answer pins plus
+  `crates/repark-spark/tests/unit/nan_pushdown.rs` (answer pins plus
   pushed-predicate plan pins over a memory-catalog scan).
 - **Rationale** — FIXED. History: the scan pushed `Eq(d, NaN-datum)`, which the
   manifest / row-group / row evaluators never match, and pushdown is Inexact,
@@ -11620,7 +11620,7 @@ the pin rather than obeying it.
   lands **2.25**. Type: Arrow `float64` nullable. *(oracle: recorded.)*
 - **Pin** —
   `python/repark/tests/functions/test_float_agg_parity.py::test_float_agg_parity_row[sum_catastrophic_cancellation_fixture]`
-  and `crates/repark-spark/src/tests/float_agg.rs::pin_sum_f64_bits_at_target_partitions_2`
+  and `crates/repark-spark/tests/unit/float_agg.rs::pin_sum_f64_bits_at_target_partitions_2`
 - `live-mirror: sum_catastrophic_cancellation_fixture`
 - **Rationale** — accumulation-order sensitivity on a catastrophic-cancellation fixture;
   value diverges, type agrees. DECLARE candidacy until a G7 fix lands.
@@ -11631,7 +11631,7 @@ the pin rather than obeying it.
 - **Apache Spark** — lands **0.28125**. *(oracle: recorded.)*
 - **Pin** —
   `python/repark/tests/functions/test_float_agg_parity.py::test_float_agg_parity_row[avg_catastrophic_cancellation_fixture]`
-  and `crates/repark-spark/src/tests/float_agg.rs::pin_avg_f64_bits_at_target_partitions_2`
+  and `crates/repark-spark/tests/unit/float_agg.rs::pin_avg_f64_bits_at_target_partitions_2`
 - `live-mirror: avg_catastrophic_cancellation_fixture`
 - **Rationale** — follows FLOAT-AGG-1 (avg = sum/8); same accumulation-order class.
 
@@ -11843,7 +11843,7 @@ the pin rather than obeying it.
 > door. A **unit-less** offset over a datetime order key (`RANGE BETWEEN 1 PRECEDING`) no
 > longer silently means one *month*: over a `TIMESTAMP` key the door refuses with Spark's
 > `DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE`, and over a `DATE` key it means days.
-> Pins: `crates/repark-spark/src/tests/window_temporal_range.rs` and the `temporal_range`
+> Pins: `crates/repark-spark/tests/unit/window_temporal_range.rs` and the `temporal_range`
 > family in `python/repark/tests/functions/test_window_parity.py`. **G5b-R2 and Spark-door G5b-R3
 > closed in Y-1 / #72** (FIXED notes below). **G5b-R1 and G5b-R5 closed in W-4 / #82**
 > (FIXED notes below). **G5b-R4 stays OPEN.** This increment does not claim R4 closed.
@@ -11853,7 +11853,7 @@ the pin rather than obeying it.
 > matches Spark 4.1.2 on value and Arrow type. The Spark door restates the qualified
 > literal as an Arrow-accepted interval string (`1 days 12 hours 0 minutes 0 seconds`) and
 > re-plans. Pins (now equalities):
-> `crates/repark-spark/src/tests/window_temporal_range.rs::temporal_range_day_to_second_literal_matches_spark`
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_day_to_second_literal_matches_spark`
 > and
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_day_to_second_literal]`.
 > A fixed defect gets this dated note, never a live divergence row.
@@ -11872,7 +11872,7 @@ the pin rather than obeying it.
 > statement that mixes a negative TIMESTAMP interval with a numeric unit-less `RANGE`
 > bound is refused (`UNSUPPORTED.NEGATIVE_RANGE_OFFSET`) so wrapping cannot ride the
 > mixed-statement hole. Pins:
-> `crates/repark-spark/src/tests/window_temporal_range.rs::temporal_range_negative_offset_is_spark_empty_frame`,
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_negative_offset_is_spark_empty_frame`,
 > `…::temporal_range_value_inverted_frames_do_not_wrap`,
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_negative_offset_count]`
 > and `…[temporal_range_negative_offset_sum]`.
@@ -11880,7 +11880,7 @@ the pin rather than obeying it.
 > **G5b-R1 — unquoted `INTERVAL n UNIT` frame bound refused — FIXED (2026-08-13, W-4 / #82).**
 > Unquoted `INTERVAL 1 DAY` is quoted to `INTERVAL '1' DAY` before first plan and matches
 > the quoted table `[10, 30, 60, 90, 90]`. Pins:
-> `crates/repark-spark/src/tests/window_temporal_range.rs::temporal_range_unquoted_interval_literal_matches_quoted`
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_unquoted_interval_literal_matches_quoted`
 > and
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_unquoted_interval_literal]`
 > (now equality). A fixed defect gets this dated note, never a live divergence row.
@@ -11902,7 +11902,7 @@ the pin rather than obeying it.
 > distinguishes magnitude (`1 DAY` → `[10, 40, 40, 61, 30]`; `10 DAY` →
 > `[10, 50, 50, 61, 91]`; `0 DAY` → peer group). Y-1's "each unique key sees only
 > itself" is the unique-`v` special case of numeric `n=1`, not a distinct class. Pins:
-> `crates/repark-spark/src/tests/window_temporal_range.rs::temporal_range_interval_bound_over_int_key_is_numeric_n`,
+> `crates/repark-spark/tests/unit/window_temporal_range.rs::temporal_range_interval_bound_over_int_key_is_numeric_n`,
 > `…::temporal_range_interval_bound_over_int_key_uses_numeric_magnitude`,
 > `python/repark/tests/functions/test_window_parity.py::test_window_row_matches_spark_or_still_diverges[temporal_range_interval_bound_over_int_key]`
 > (now equality), and facade
@@ -11934,7 +11934,7 @@ the pin rather than obeying it.
   plus the uncorrelated / none / all / empty / NULL-key / duplicate EXISTS content
   rows and the `update_in_subquery_multi_set` / `_expr` / `_empty` siblings; the one
   residual split is `…[update_not_in_subquery_with_null_key]`. Rust:
-  `crates/repark-spark/src/tests/dml.rs::g3e8_delete_in_subquery_deletes_exactly_the_matching_row`
+  `crates/repark-spark/tests/unit/dml.rs::g3e8_delete_in_subquery_deletes_exactly_the_matching_row`
   (and quoted / temp-view / FROM-less siblings);
   `…::g3e8_delete_not_in_subquery_deletes_non_matching_rows`,
   `…::g3e8_delete_not_in_subquery_with_null_key_deletes_nothing`,
@@ -12070,7 +12070,7 @@ the pin rather than obeying it.
   (orchestrator ruling under the owner's grant, 2026-10-21); the other doors give them the ruled
   text. Pins: `python/repark/tests/writes/test_explain_dml_write_1.py`,
   `crates/repark-sql/tests/ansi_explain_dml_write.rs`,
-  `crates/repark-spark/src/tests/wrapped_subquery_dml.rs`, `crates/repark-core/src/dialect/tests.rs`.
+  `crates/repark-spark/tests/unit/wrapped_subquery_dml.rs`, `crates/repark-core/src/dialect/tests.rs`.
 - **Apache Spark** — 4.1.2 with Iceberg 1.11.0 updates only the matching rows. *(measured by
   U-6's re-verifier 3, 2026-10-15.)* `DELETE` deletes only the matching rows, in all eight forms
   of the sketch. *(measured 2026-10-16, private Hadoop catalog, `local[1]`.)*
@@ -12125,7 +12125,7 @@ the pin rather than obeying it.
 - **Pin** — `python/repark/tests/writes/test_dml_subquery_parity.py::test_dml_subquery_row[delete_not_in_subquery_with_null_key]`
   (now **content**, remaining ids `{1,2,3}`) and `…[update_not_in_subquery_with_null_key]`
   (still **split**). Rust:
-  `crates/repark-spark/src/tests/dml.rs::g3e8_delete_not_in_subquery_with_null_key_deletes_nothing`.
+  `crates/repark-spark/tests/unit/dml.rs::g3e8_delete_not_in_subquery_with_null_key_deletes_nothing`.
 - **Rationale** — keep after the DELETE fix landed: the 3VL trap is surprising enough
   to be re-broken. Flip the UPDATE half to "matches Spark" when that spelling ships.
 
@@ -12154,7 +12154,7 @@ the pin rather than obeying it.
   `…::test_sql_set_collation_key_refuses`,
   `…::test_cast_collated_string_type_refuses`,
   `…::test_conf_set_collation_key_refuses`,
-  `crates/repark-spark/src/tests/collation.rs::select_collate_expression_refuses`,
+  `crates/repark-spark/tests/unit/collation.rs::select_collate_expression_refuses`,
   `…::order_by_collate_refuses`,
   `…::cast_as_string_collate_refuses`,
   `…::set_collation_session_key_refuses_via_execute`,
@@ -12241,7 +12241,7 @@ the pin rather than obeying it.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, Hadoop catalog, 2026-09-22 scoreboard;
   the `DataSourceV2Relation` note this row used to carry is retired — see
   [MOR-1](#mor-1--rewrite_position_delete_files-compacts-below-sparks-min-input-files-floor).)*
-- **Pin** — `crates/repark-spark/src/tests/call_orphan.rs::call_remove_orphan_files_bare_call_deletes_with_sparks_three_day_default`
+- **Pin** — `crates/repark-spark/tests/unit/call_orphan.rs::call_remove_orphan_files_bare_call_deletes_with_sparks_three_day_default`
   and `python/repark/tests/iceberg/test_maintenance_call.py::test_remove_orphan_files_defaults_older_than_to_three_days`
 - **Rationale** — RETIRED by owner ruling Q-55-2 on 2026-09-22: owner decision OD-2 (2026-08-21)
   is reversed, and repark now answers Spark's answer. **The 24-hour floor stays** — it is
@@ -12262,7 +12262,7 @@ the pin rather than obeying it.
   same 2026-09-22 scoreboard fixture — the bare call listed and deleted the planted
   ten-day-old orphan; `dry_run => true` listed it and kept it.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, Hadoop catalog, 2026-09-22.)*
-- **Pin** — `crates/repark-spark/src/tests/call_orphan.rs::call_remove_orphan_files_bare_call_deletes_with_sparks_three_day_default`,
+- **Pin** — `crates/repark-spark/tests/unit/call_orphan.rs::call_remove_orphan_files_bare_call_deletes_with_sparks_three_day_default`,
   `::call_remove_orphan_files_dry_run_lists_without_deleting`,
   `::call_remove_orphan_files_armed_deletes_orphans_and_nothing_else`,
   `::call_remove_orphan_files_refuses_a_quoted_dry_run`, and
@@ -12356,7 +12356,7 @@ the pin rather than obeying it.
   shared-root guard and refused FILE-LIST-VIEW with `NotImplemented`.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, Hadoop catalog, scoreboard harness
   `sb-803`, 2026-09-22.)*
-- **Pin** — `crates/repark-spark/src/tests/call_orphan_scope.rs` (`::call_remove_orphan_files_sweeps_a_fallback_tables_own_directory`,
+- **Pin** — `crates/repark-spark/tests/unit/call_orphan_scope.rs` (`::call_remove_orphan_files_sweeps_a_fallback_tables_own_directory`,
   `::call_remove_orphan_files_refuses_a_location_holding_another_table`,
   `::call_remove_orphan_files_refuses_the_warehouse_and_the_fallback_root`,
   `::call_remove_orphan_files_file_list_view_dry_run_lists_the_view_orphans_verbatim`,
@@ -12375,13 +12375,13 @@ the pin rather than obeying it.
   `::call_remove_orphan_files_refuses_a_location_holding_a_table_spelled_through_an_alias`,
   `::call_remove_orphan_files_listing_path_resolves_an_aliased_location`,
   `::call_remove_orphan_files_listing_path_refuses_a_table_location_that_holds_an_alias`),
-  `crates/repark-spark/src/tests/call_orphan_cotenancy.rs` (`::call_orphan_cotenancy_location_inside_another_table_refuses`,
+  `crates/repark-spark/tests/unit/call_orphan_cotenancy.rs` (`::call_orphan_cotenancy_location_inside_another_table_refuses`,
   `::call_orphan_cotenancy_table_located_inside_another_table_sweeps_its_data_dir`,
   `::call_orphan_cotenancy_nested_namespace_table_data_dir_passes_the_guards`,
   `::call_orphan_cotenancy_same_catalog_shared_location_data_dir_scan_refuses`),
-  `crates/repark-spark/src/tests/call_orphan_view.rs` (the `file_list_view` spelling, gc,
+  `crates/repark-spark/tests/unit/call_orphan_view.rs` (the `file_list_view` spelling, gc,
   malformed-view, NULL-timestamp, mode, `equal_schemes`, failed-delete and policy-scope pins),
-  `crates/repark-spark/src/tests/call_orphan.rs::call_orphan_shared_ctas_root_rule`,
+  `crates/repark-spark/tests/unit/call_orphan.rs::call_orphan_shared_ctas_root_rule`,
   `::call_remove_orphan_files_listing_path_table_location_normal_form_rule`,
   `::call_remove_orphan_files_qualifies_only_a_location_starting_with_slash`,
   `::call_remove_orphan_files_listing_rows_qualify_only_slash_rooted_locations`,
@@ -12445,7 +12445,7 @@ the pin rather than obeying it.
   warehouse. Iceberg's orphan action subtracts only the swept table's reachable files. It has
   no check for another table's metadata under the scan path.
   *(oracle: none — source reading of Iceberg's `DeleteOrphanFilesSparkAction`, not a run.)*
-- **Pin** — `crates/repark-spark/src/tests/call_orphan_cotenancy.rs`
+- **Pin** — `crates/repark-spark/tests/unit/call_orphan_cotenancy.rs`
   (`::call_orphan_cotenancy_two_catalogs_on_one_warehouse_refuse`,
   `::call_orphan_cotenancy_two_sessions_with_one_catalog_name_refuse`,
   `::call_orphan_cotenancy_unreadable_metadata_file_refuses`,
@@ -12457,7 +12457,7 @@ the pin rather than obeying it.
   `::call_orphan_cotenancy_lone_table_data_dir_scan_deletes_the_orphan`,
   `::call_orphan_cotenancy_host_table_data_dir_scan_ignores_a_table_nested_in_its_root`,
   `::call_orphan_cotenancy_table_located_inside_another_table_sweeps_its_data_dir`),
-  `crates/repark-spark/src/tests/call_orphan_ancestor.rs`
+  `crates/repark-spark/tests/unit/call_orphan_ancestor.rs`
   (`::call_orphan_ancestor_two_catalogs_sibling_data_dir_scan_refuses`,
   `::call_orphan_ancestor_two_sessions_sibling_data_dir_scan_refuses`,
   `::call_orphan_ancestor_enumeration_walks_to_the_storage_root_or_the_own_location`,
@@ -12529,7 +12529,7 @@ the pin rather than obeying it.
   4.0.1/1.10.0 `DataSourceV2Relation` note this registry carried on six rows applies nowhere;
   this row is its single home.
 - **Pin** —
-  `crates/repark-spark/src/tests/call.rs::call_mor1_compacts_below_sparks_min_input_files_floor`
+  `crates/repark-spark/tests/unit/call.rs::call_mor1_compacts_below_sparks_min_input_files_floor`
 - **Rationale** — retired. The owned fork closed the planner gap; this engine consumed it
   at pin `5e7b2e4`.
 
@@ -12545,7 +12545,7 @@ the pin rather than obeying it.
   produced eight delete files; `'partition'` produced one per partition.
   *(oracle: recorded — live PySpark 4.0.1 + Iceberg 1.10.0, same basis as MOR-1.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call.rs::call_mor2_merge_writes_one_position_delete_per_data_file_by_default`
+  `crates/repark-spark/tests/unit/call.rs::call_mor2_merge_writes_one_position_delete_per_data_file_by_default`
   (MERGE writer). Spark SQL `DELETE`/`UPDATE` that hit the fork `TableProvider` honour
   `write.delete.granularity` since RP-54 (fork #360; `fork_table_provider_update_honours_file_granularity`).
 - **Rationale** — FIXED (MW-9) **for RePark-owned MERGE** (`write_position_deletes`).
@@ -12638,7 +12638,7 @@ the pin rather than obeying it.
 - **Pin** —
   `python/repark/tests/perf/test_mw7_scale_smoke.py::test_delete_laden_in_band_file_is_rewritten_and_its_delete_file_survives`
   (the reflipped runbook pin), and on the Spark door
-  `crates/repark-spark/src/tests/call_rewrite_dangling.rs::call_rewrite_data_files_keeps_the_merge_delete_that_still_applies`
+  `crates/repark-spark/tests/unit/call_rewrite_dangling.rs::call_rewrite_data_files_keeps_the_merge_delete_that_still_applies`
   with its incidental control
   `…::call_rewrite_data_files_keeps_a_partition_delete_that_names_two_data_files`.
 - **Rationale** — FIXED for a position-delete file that names ONE data file, which is every
@@ -13254,14 +13254,14 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   Spark's SparkException).
 - **Apache Spark** — Spark 4.1.2 + Iceberg 1.11.0, measured 2026-09-24
   (`target/probe-u5-pr2b/spark.out` in the lane clone; scoreboard cell `D-CREATE-V1`).
-- **Pin** — `crates/repark-spark/src/tests/create_format_version_one.rs`,
+- **Pin** — `crates/repark-spark/tests/unit/create_format_version_one.rs`,
   `crates/repark-sql/src/v3/create.rs::format_version_one_creates_v1_and_deletes_copy_on_write`,
   `python/repark/tests/iceberg/test_ice_ddl_alter_2.py`; the v1 ref writes:
-  `crates/repark-iceberg/src/tests/v1_ref_writes.rs`, `crates/repark-spark/src/tests/v1_ref_writes.rs`,
+  `crates/repark-iceberg/src/tests/v1_ref_writes.rs`, `crates/repark-spark/tests/unit/v1_ref_writes.rs`,
   `ref_branch_on_empty.rs` (the v1 branch/tag cases),
   `crates/repark-sql/src/v3/create.rs::ref_ddl_on_a_v1_table_commits_like_spark`,
   `test_ice_ddl_alter_2.py::test_a_wap_branch_write_on_a_v1_table_commits_on_the_branch`;
-  the downgrade: `crates/repark-spark/src/tests/v3_upgrade.rs`, `python/repark/tests/iceberg/test_v3_upgrade.py`.
+  the downgrade: `crates/repark-spark/tests/unit/v3_upgrade.rs`, `python/repark/tests/iceberg/test_v3_upgrade.py`.
 
 ### D-REF-BRANCH-ON-EMPTY — `CREATE BRANCH` on a snapshot-less table refused — **FIXED 2026-09-24 (WO U5 PR2b)**
 
@@ -13292,8 +13292,8 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   refusal.
 - **Apache Spark** — Spark 4.1.2 + Iceberg 1.11.0, measured 2026-09-24
   (`target/probe-u5-pr2b/spark.out`, `spark2.out`; scoreboard cell `D-REF-BRANCH-ON-EMPTY`).
-- **Pin** — `crates/repark-spark/src/tests/ref_branch_on_empty.rs`,
-  `crates/repark-spark/src/tests/v1_ref_writes.rs`, `python/repark/tests/iceberg/test_ice_ddl_alter_2.py`.
+- **Pin** — `crates/repark-spark/tests/unit/ref_branch_on_empty.rs`,
+  `crates/repark-spark/tests/unit/v1_ref_writes.rs`, `python/repark/tests/iceberg/test_ice_ddl_alter_2.py`.
 
 ### D-X-PARTITIONED-COLDEF — hive-style typed `PARTITIONED BY` column refused — **FIXED 2026-09-25 (WO U5 PR3)**
 
@@ -13322,7 +13322,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
 - **Apache Spark** — Spark 4.1.2 + Iceberg 1.11.0, measured 2026-09-25
   (`target/probe-u5-pr3/spark.out`, `spark2.out` in the lane clone; scoreboard cell
   `D-X-PARTITIONED-COLDEF`, replayed EQUAL).
-- **Pin** — `crates/repark-spark/src/tests/create_typed_partition.rs`,
+- **Pin** — `crates/repark-spark/tests/unit/create_typed_partition.rs`,
   `python/repark/tests/iceberg/test_ice_ddl_alter_2.py::test_typed_partition_columns_become_identity_columns_like_spark`,
   `…::test_typed_partition_column_refusals_match_spark`,
   `python/repark/tests/iceberg/test_ice_typed_partition_refusals.py`.
@@ -13350,8 +13350,8 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
 - **Apache Spark** — Spark 4.1.2 + Iceberg 1.11.0 on `catalog-impl` InMemoryCatalog and
   `type=hadoop`, measured 2026-09-25 (`target/probe-u5-pr3/spark.out` in the lane clone;
   scoreboard cells `D-RENAME-TABLE` and `D-RENAME-TABLE-SHORT`, both replayed EQUAL).
-- **Pin** — `crates/repark-spark/src/tests/rename_target.rs`,
-  `crates/repark-spark/src/tests/hadoop_rename.rs`,
+- **Pin** — `crates/repark-spark/tests/unit/rename_target.rs`,
+  `crates/repark-spark/tests/unit/hadoop_rename.rs`,
   `python/repark/tests/iceberg/test_ice_ddl_alter_2.py::test_rename_to_reads_the_target_inside_the_source_catalog`,
   `…::test_rename_to_an_existing_table_answers_spark_text`,
   `python/repark/tests/iceberg/test_ice_catalog_session_1.py::test_rename_across_catalogs_reads_a_namespace_like_spark`.
@@ -13387,7 +13387,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   `python/repark/tests/timestamps/u9_types_1_spark_oracle.json`, group `ltz`; scoreboard cell
   `TY-TIMESTAMP-LTZ`, replayed EQUAL).
 - **Pin** — `python/repark/tests/timestamps/test_u9_types_1.py`,
-  `crates/repark-spark/src/tests/u9_timestamp_ltz.rs`,
+  `crates/repark-spark/tests/unit/u9_timestamp_ltz.rs`,
   `crates/repark-spark/src/spark_rewrites/timestamp_ltz_literal.rs` (unit pins),
   `crates/repark-sql/tests/ansi_door_u9_types.rs`.
 
@@ -13416,7 +13416,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   re-insert and the three `ALTER COLUMN … TYPE` refusal texts); scoreboard cell
   `TY-TIMESTAMP-NTZ`, replayed EQUAL.
 - **Pin** — `python/repark/tests/timestamps/test_ntz_1.py` (+ `ntz_1_spark_oracle.json`),
-  `crates/repark-spark/src/tests/ntz_door.rs`, `…/ntz_store.rs`,
+  `crates/repark-spark/tests/unit/ntz_door.rs`, `…/ntz_store.rs`,
   `python/repark/tests/timestamps/_record_ntz_1_spark_table.py` and the
   `python/repark/tests/fixtures/ntz_1_spark_table/` fixture.
 - **Rationale** — EQUAL, dated 2026-09-27, WO NTZ-1 clauses C-001..C-008 (PROVEN).
@@ -13471,7 +13471,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
 - **Apache Spark** — Spark 4.1.2 + Iceberg 1.11.0, measured 2026-09-25 (128 steps after r3 in
   `python/repark/tests/timestamps/u9_types_1_spark_oracle.json`, group `map`; scoreboard cell `TY-MAP`,
   replayed EQUAL).
-- **Pin** — `python/repark/tests/timestamps/test_u9_types_1.py`, `crates/repark-spark/src/tests/u9_map.rs`,
+- **Pin** — `python/repark/tests/timestamps/test_u9_types_1.py`, `crates/repark-spark/tests/unit/u9_map.rs`,
   `crates/repark-spark/src/keyword_lower.rs` (unit pin), `crates/repark-iceberg/src/write/update_cast.rs`
   (unit pins),
   `crates/repark-sql/tests/ansi_door_u9_types.rs`.
@@ -13498,7 +13498,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   Invalid schema for v<N>: - Invalid type for c: unknown is not supported until v3`.
 - **Pin** — `python/repark/tests/timestamps/test_u9_types_1.py` (group `void`, residues R-22, R-23, R-24
   of `task/ledgers/staging/u9-types-1-ledger.md`) and
-  `crates/repark-spark/src/tests/u9_void_uuid.rs`.
+  `crates/repark-spark/tests/unit/u9_void_uuid.rs`.
 - **Rationale** — EQUAL, dated 2026-09-26, WO U9-TYPES-1 clause C-009 (PROVEN). Remaining
   dated divergences: the v1/v2 refusal class and volatile Py4J wrapper line (R-22, R-24) and
   the planning prefix on the value refusal (R-23, also on the seven `void-write` refusals);
@@ -13538,14 +13538,14 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   `IllegalArgumentException: Invalid UUID string: …`) and DataFrame `STRING` appends.
 - **Pin** — `python/repark/tests/timestamps/test_u9_types_1.py` (group `uuid`, residues R-25, R-26,
   R-27, R-28 of `task/ledgers/staging/u9-types-1-ledger.md`) and
-  `crates/repark-spark/src/tests/u9_void_uuid.rs`.
+  `crates/repark-spark/tests/unit/u9_void_uuid.rs`.
 - **Rationale** — EQUAL, dated 2026-09-26, WO U9-TYPES-1 clause C-010 (PROVEN). Remaining
   dated divergences: the RePark-extension `UUID` spelling commit (R-25), the bucket field
   name (R-26), the volatile task wrappers on invalid literals (R-27) and on files metrics
   (R-28). Snapshot-pinned reads were added 2026-09-26 (R-29 retired, 27 steps in group
   `uuid-snap`, Rust `snapshot_pinned_reads_present_uuid_text_and_filter_on_it`). MERGE, INSERT
   OVERWRITE and the metadata-column projections were added 2026-09-26 (C-013, 22 steps in
-  groups `uuid-write` / `uuid-overwrite`, `crates/repark-spark/src/tests/u9_uuid_void_writes.rs`).
+  groups `uuid-write` / `uuid-overwrite`, `crates/repark-spark/tests/unit/u9_uuid_void_writes.rs`).
 
 ### CAT-CURRENT-CATALOG — a fresh session's current catalog was the first registered catalog — **FIXED 2026-09-26 (WO CATALOG-1)**
 
@@ -13567,7 +13567,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
 - **Pin** — `python/repark/tests/session/test_catalog_1.py::test_current_catalog_cell_is_spark_catalog`,
   `…::test_register_memory_catalog_registers_and_nothing_else`,
   `…::test_spark_catalog_is_not_an_alias_of_another_catalog`,
-  `crates/repark-spark/src/tests/session_catalog.rs::a_fresh_session_is_in_spark_catalog_beside_configured_and_registered_catalogs`,
+  `crates/repark-spark/tests/unit/session_catalog.rs::a_fresh_session_is_in_spark_catalog_beside_configured_and_registered_catalogs`,
   `crates/repark-core/src/session/tests/session_catalog.rs::the_session_catalog_is_wanted_beside_other_catalog_blocks`.
   pins: catalog-1/C-001, C-002
 - **Rationale** — owner ruling R1 / R5 (2026-09-26): no carve-out; the cell replays EQUAL.
@@ -13594,7 +13594,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   `…::test_use_pins_the_current_catalog_against_the_default_conf`,
   `…::test_the_default_catalog_conf_at_build_is_the_first_current_catalog`,
   `…::test_a_default_catalog_naming_no_catalog_answers_catalog_not_found`,
-  `crates/repark-spark/src/tests/session_catalog.rs::the_runtime_default_catalog_moves_current_until_use_pins_it`.
+  `crates/repark-spark/tests/unit/session_catalog.rs::the_runtime_default_catalog_moves_current_until_use_pins_it`.
   pins: catalog-1/C-003, C-004
 - **Rationale** — owner ruling R1 (2026-09-26); the cell replays EQUAL.
 
@@ -13612,7 +13612,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   `use_session_from_same_cur`).
 - **Pin** — `python/repark/tests/session/test_catalog_1.py::test_use_catalog_ns_cell_and_the_final_reset`,
   `…::test_use_forms_answer_as_spark`,
-  `crates/repark-spark/src/tests/session_catalog.rs::use_forms_answer_as_spark`.
+  `crates/repark-spark/tests/unit/session_catalog.rs::use_forms_answer_as_spark`.
   pins: catalog-1/C-005
 - **Rationale** — the cell replays EQUAL.
 
@@ -13633,7 +13633,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   `…::test_type_memory_on_the_builder_door_builds_and_refuses_at_first_use`,
   `…::test_both_kind_keys_refuse_at_first_use_on_both_doors`,
   `…::test_the_catalog_extensions_opt_in_restores_the_memory_type`,
-  `crates/repark-spark/src/tests/session_catalog.rs::a_bare_memory_type_refuses_every_first_use_with_sparks_text`,
+  `crates/repark-spark/tests/unit/session_catalog.rs::a_bare_memory_type_refuses_every_first_use_with_sparks_text`,
   `…::both_kind_keys_refuse_every_first_use_as_illegal_argument`,
   `…::the_catalog_impl_long_form_and_the_opt_in_stay_catalogs`,
   `crates/repark-core/src/catalog_config/refusal_tests.rs`,
@@ -13781,7 +13781,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   `ValidationException: Cannot find field '…' in struct`. Unknown strategy is
   `unsupported strategy: {name}. Only binpack or sort is supported`.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, 2026-08-31.)*
-- **Pin** — `crates/repark-spark/src/tests/call_rdf_sort.rs` (the routing table and every
+- **Pin** — `crates/repark-spark/tests/unit/call_rdf_sort.rs` (the routing table and every
   refusal) and `python/repark/tests/iceberg/test_ice_rdf_sort_parse_1.py` (the three cells against
   the recorded Spark oracle), plus the re-pinned facade rows
   `python/repark/tests/iceberg/test_rewrite_data_files_options.py::test_rewrite_sort_order_refuses_loud`
@@ -13808,7 +13808,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
 - **Pin** —
   `python/repark/tests/iceberg/test_ice_rdf_sort_parse_1.py::test_rdf_sort_order_transform_is_a_declared_refusal`
   and the `bucket(4, id)` arm of
-  `crates/repark-spark/src/tests/call_rdf_sort.rs::call_rdf_sort_order_parse_refusals_match_java`.
+  `crates/repark-spark/tests/unit/call_rdf_sort.rs::call_rdf_sort_order_parse_refusals_match_java`.
 - **Rationale** — DECLARED. The fork's sort writer takes identity orders and z-order only; a
   transform term silently dropped or mis-sorted would be worse than a refusal. Revisit when
   the fork ports transform sort terms.
@@ -13860,7 +13860,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   negative-size band answers, and the two residue sequences.
   *(oracle: recorded — the committed generator replays byte-identical on its RDF section.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_rdf_options.rs` (35 option-validation, apply, and
+  `crates/repark-spark/tests/unit/call_rdf_options.rs` (35 option-validation, apply, and
   RPD-refusal pins),
   `python/repark/tests/iceberg/test_ice_rdf_options_1.py` (offline pins over the fixture with per-cell
   dated xfail reasons plus green keep-set twins, failed/removed delete-count pins, the RPD
@@ -14072,9 +14072,9 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   the `DataSourceV2Relation` note this row used to carry is retired — see
   [MOR-1](#mor-1--rewrite_position_delete_files-compacts-below-sparks-min-input-files-floor).)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_rm_deletes.rs` (the 14 recorded Spark 4.1.2 cells
+  `crates/repark-spark/tests/unit/call_rm_deletes.rs` (the 14 recorded Spark 4.1.2 cells
   replayed),
-  `crates/repark-spark/src/tests/call_manifests.rs::call_rewrite_manifests_merges_both_legs`
+  `crates/repark-spark/tests/unit/call_manifests.rs::call_rewrite_manifests_merges_both_legs`
   and `::call_rewrite_manifests_merges_the_delete_leg_alone`, and
   `python/repark/tests/iceberg/test_ice_rm_deletes_1.py`.
   **Which of the 14 are literal (re-measured 2026-09-19, ICE-META-DELETE-1 round 2):** twelve
@@ -14119,8 +14119,8 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   type "INT"`. So a migrating job written `use_caching => 'true'` runs on Spark and refuses here.
   *(oracle: recorded — live PySpark 4.0.1 + Iceberg 1.10.0, same basis as MANIFEST-1.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_manifests.rs::call_rewrite_manifests_argument_surface_is_sparks`,
-  `crates/repark-spark/src/tests/call_rm_deletes.rs` (current, non-current and unknown `spec_id`
+  `crates/repark-spark/tests/unit/call_manifests.rs::call_rewrite_manifests_argument_surface_is_sparks`,
+  `crates/repark-spark/tests/unit/call_rm_deletes.rs` (current, non-current and unknown `spec_id`
   pins) and
   `python/repark/tests/iceberg/test_maintenance_call.py::test_rewrite_manifests_spec_id_selects_and_use_caching_is_accepted`
 - **Rationale** — `spec_id` FIXED 2026-09-20 (ICE-RM-DELETES-1): the argument flows into the
@@ -14149,7 +14149,7 @@ TYPES-1. Heading kept verbatim so existing `#v3-cov-8` anchors keep resolving.)*
   manifest.
   *(oracle: recorded — live PySpark 4.0.1 + Iceberg 1.10.0, same basis as MANIFEST-1.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_manifests.rs::call_rewrite_manifests_added_count_diverges_above_the_target_size`
+  `crates/repark-spark/tests/unit/call_manifests.rs::call_rewrite_manifests_added_count_diverges_above_the_target_size`
 - **Rationale** — BACKLOG, and narrow: **only `added_manifests_count` moves.**
   `rewritten_manifests_count` agreed with Spark on every shape measured, at both target sizes, and
   the live row set is identical either way — this is how many files the entries are spread over,
@@ -14217,7 +14217,7 @@ oracle on live Spark.
   nested projection).
 - **Pin**: `python/repark/tests/iceberg/test_ice_procs_route_1.py` (facade cells plus
   the native-door CALL refusal each) and
-  `crates/repark-spark/src/tests/call_procs_route_1.rs` (schemas, rows, and
+  `crates/repark-spark/tests/unit/call_procs_route_1.rs` (schemas, rows, and
   every refusal).
 - **Rationale**: routing, not table-format work — the fork already implements
   the three actions, and the router only shapes Spark's surface around them.
@@ -14270,9 +14270,9 @@ owned fork's maintenance actions.
   type plus that body on each door). *(oracle: recorded — `out/spark-proc.json`, live
   PySpark 4.1.2 + Iceberg 1.11.0.)*
 - **Pin** — `python/repark/tests/iceberg/test_ice_procedures_1.py` and
-  `crates/repark-spark/src/tests/call_procedures_2.rs` (schemas, rows, NULL-ness,
+  `crates/repark-spark/tests/unit/call_procedures_2.rs` (schemas, rows, NULL-ness,
   mapping, paths, by-name binding, every refusal), plus
-  `crates/repark-spark/src/tests/call_rdf_branch.rs` (branch refs, ghost text,
+  `crates/repark-spark/tests/unit/call_rdf_branch.rs` (branch refs, ghost text,
   dangling refusal, NULL-unset and explicit-main twins).
 - **Rationale** — routing, not table-format work: the fork already implements the
   actions, and the router only shapes Spark's surface around them. Residue: the
@@ -14304,7 +14304,7 @@ owned fork's maintenance actions.
   `evolved_spec_v2` and `evolved_spec_v3`, byte-identical; the snapshot summaries above are
   read from the recorded warehouse the cells were taken from.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_rm_deletes.rs::rm_deletes_evolved_spec_v2` / `_v3` and
+  `crates/repark-spark/tests/unit/call_rm_deletes.rs::rm_deletes_evolved_spec_v2` / `_v3` and
   `python/repark/tests/iceberg/test_ice_rm_deletes_1.py::test_evolved_spec_default_is_a_no_op`
   assert the merged `[(0,0,5,0), (0,1,0,0)]`, and
   `::rm_deletes_non_current_spec_rewrites_that_spec` reaches the three-manifest layout only
@@ -14361,7 +14361,7 @@ owned fork's maintenance actions.
   the `DataSourceV2Relation` note this row used to carry is retired — see
   [MOR-1](#mor-1--rewrite_position_delete_files-compacts-below-sparks-min-input-files-floor).)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_v3.rs::call_rewrite_data_files_on_v3_preserves_row_lineage`
+  `crates/repark-spark/tests/unit/call_v3.rs::call_rewrite_data_files_on_v3_preserves_row_lineage`
 - **Rationale** — FIXED. The refusal was stricter than Spark on purpose while the fork
   reassigned lineage. Fork #243 carries `_row_id` / seq through `RewriteDataFiles`; the public
   CALL is Spark-equal on values and Arrow types (RP-4, 2026-08-31). Default `CREATE` is still
@@ -14393,8 +14393,8 @@ owned fork's maintenance actions.
   the `DataSourceV2Relation` note this row used to carry is retired — see
   [MOR-1](#mor-1--rewrite_position_delete_files-compacts-below-sparks-min-input-files-floor).)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_v3_dv.rs::call_rewrite_data_files_on_v3_drops_scoped_deletion_vectors`;
-  `crates/repark-spark/src/tests/v3e3.rs::partitioned_v3_dv_rewrite_data_files_drops_both_vectors`
+  `crates/repark-spark/tests/unit/call_v3_dv.rs::call_rewrite_data_files_on_v3_drops_scoped_deletion_vectors`;
+  `crates/repark-spark/tests/unit/v3e3.rs::partitioned_v3_dv_rewrite_data_files_drops_both_vectors`
   and `partitioned_v3_dv_rewrite_where_part0_keeps_the_sibling_vector`;
   facade `python/repark/tests/iceberg/test_v3_dv_compaction.py::test_facade_rewrite_data_files_drops_scoped_v3_deletion_vectors`.
   Pins: v3-5-dv-compaction/C-001, C-002, C-004.
@@ -14424,11 +14424,11 @@ owned fork's maintenance actions.
   the `DataSourceV2Relation` note this row used to carry is retired — see
   [MOR-1](#mor-1--rewrite_position_delete_files-compacts-below-sparks-min-input-files-floor).)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_register.rs::call_rewrite_position_delete_files_on_spark_written_puffin_vectors_returns_zeros`
+  `crates/repark-spark/tests/unit/call_register.rs::call_rewrite_position_delete_files_on_spark_written_puffin_vectors_returns_zeros`
   (37 live rows, three DVs stay);
-  `crates/repark-spark/src/tests/call_v3_dv.rs::call_rewrite_position_delete_files_on_engine_written_v3_dvs_returns_zeros`
+  `crates/repark-spark/tests/unit/call_v3_dv.rs::call_rewrite_position_delete_files_on_engine_written_v3_dvs_returns_zeros`
   (six DVs stay);
-  `crates/repark-spark/src/tests/v3e3.rs::partitioned_v3_dv_rewrite_position_delete_files_returns_zeros`
+  `crates/repark-spark/tests/unit/v3e3.rs::partitioned_v3_dv_rewrite_position_delete_files_returns_zeros`
   and `partitioned_v3_dv_fork_rewrite_position_delete_files_measurement`;
   facade `python/repark/tests/iceberg/test_v3e3_fixtures.py::test_facade_partitioned_v3_dv_matches_spark_live_rows`
   and `python/repark/tests/iceberg/test_v3_dv_compaction.py`;
@@ -14453,7 +14453,7 @@ owned fork's maintenance actions.
   parquet files (`MIN_INPUT_FILES_DEFAULT = 5`). Measured 2026-09-03 cells B, C, D.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_v3_dv.rs::call_rewrite_position_delete_files_zeros_two_upgraded_parquet_deletes_below_spark_floor`,
+  `crates/repark-spark/tests/unit/call_v3_dv.rs::call_rewrite_position_delete_files_zeros_two_upgraded_parquet_deletes_below_spark_floor`,
   `call_rewrite_position_delete_files_zeros_mixed_remaining_parquet_below_spark_floor`,
   `call_rewrite_position_delete_files_zeros_partition_parquet_below_spark_floor`;
   live `python/repark/tests/parity/test_parity_live.py::test_live_rewrite_position_delete_files_below_floor_matches_spark`.
@@ -14480,7 +14480,7 @@ owned fork's maintenance actions.
   name, after which `INSERT` and `expire_snapshots` both succeeded on this engine. RP-3
   remeasured the Hadoop name itself at fork `d408da42`.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_register.rs::call_register_table_of_hadoop_named_metadata_writes_name_the_convention`
+  `crates/repark-spark/tests/unit/call_register.rs::call_register_table_of_hadoop_named_metadata_writes_name_the_convention`
   (Spark door),
   `crates/repark-sql/src/v3/cow.rs::ansi_hadoop_named_metadata_write_bumps_to_the_next_hadoop_pointer`
   (ANSI door)
@@ -14573,7 +14573,7 @@ owned fork's maintenance actions.
   *(oracle: documented — Iceberg REST register vs S3 Tables `UpdateTableMetadataLocation`;
   fork #233 dated the gap as R126.)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_register.rs::call_register_table_on_s3_tables_names_the_dated_service_gap`
+  `crates/repark-spark/tests/unit/call_register.rs::call_register_table_on_s3_tables_names_the_dated_service_gap`
 - **Rationale** — DECLARED, dated service gap, not an engine stub. The fork returns
   `FeatureUnsupported` before any AWS call so the engine can cite R126 instead of "not
   supported yet". Pins: rp-3-fork-repin/C-008.
@@ -14600,9 +14600,9 @@ owned fork's maintenance actions.
   error (previously the fork's `Invalid s3 url` path-parser error, fixed separately as
   fork F-S3ROOT-1).)*
 - **Pin** —
-  `crates/repark-spark/src/tests/call_orphan.rs::call_remove_orphan_files_on_s3_tables_refuses_before_any_io`,
+  `crates/repark-spark/tests/unit/call_orphan.rs::call_remove_orphan_files_on_s3_tables_refuses_before_any_io`,
   `::call_remove_orphan_files_on_s3_tables_dry_run_refuses_the_same_way`,
-  `crates/repark-spark/src/tests/run_maintenance.rs::run_maintenance_on_s3_tables_marks_the_orphan_step_skipped`,
+  `crates/repark-spark/tests/unit/run_maintenance.rs::run_maintenance_on_s3_tables_marks_the_orphan_step_skipped`,
   `::run_maintenance_apply_on_s3_tables_skips_orphan_and_runs_the_rest`, and
   `call/run_maintenance.rs::tests::a_service_managed_catalog_marks_step_5_skipped`
 - **Rationale** — DECLARED, the refusal is the correct end state, not a gap to close: the
@@ -14685,25 +14685,25 @@ owned fork's maintenance actions.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, Hadoop catalog, `local[1]`, `coalesce(1)`,
   2026-09-02 V3-8 transcript)*.
 - **Pin** —
-  `crates/repark-spark/src/tests/v3_subquery_dml.rs` (five shapes × created and adopted, plus
+  `crates/repark-spark/tests/unit/v3_subquery_dml.rs` (five shapes × created and adopted, plus
   `created_v3_cow_correlated_subquery_delete_keeps_row_lineage` /
   `adopted_v3_cow_correlated_subquery_delete_keeps_row_lineage`,
   `created_v3_cow_correlated_subquery_delete_matching_nothing_leaves_the_table_unmoved` and the
   merge-on-read lift control
   `created_v3_merge_on_read_subquery_dml_commits_deletion_vectors`);
   Spark-door residual control
-  `crates/repark-spark/src/tests/v3_cow.rs::adopted_v3_subquery_update_outside_the_hole_still_refuses`;
+  `crates/repark-spark/tests/unit/v3_cow.rs::adopted_v3_subquery_update_outside_the_hole_still_refuses`;
   ANSI twins `crates/repark-sql/src/v3/cow.rs::adopted_v3_cow_subquery_where_dml_keeps_row_lineage`
   and `ansi_door_still_refuses_subquery_predicate_shapes_outside_the_hole`; facade
   `python/repark/tests/iceberg/test_v3_cow_dml.py::test_facade_adopted_v3_cow_subquery_where_dml_keeps_row_lineage`
   and `test_facade_v3_subquery_update_outside_the_hole_still_refuses`; live cell
   `python/repark/tests/iceberg/test_v3_live_oracle.py::test_v3_subquery_where_dml_live_cow`.
   Earlier shapes stay pinned by
-  `crates/repark-spark/src/tests/v3_cow.rs::adopted_v3_cow_delete_carries_survivor_row_lineage`,
+  `crates/repark-spark/tests/unit/v3_cow.rs::adopted_v3_cow_delete_carries_survivor_row_lineage`,
   `adopted_v3_cow_second_delete_keeps_survivor_row_id`,
   `adopted_v3_cow_update_keeps_row_id_and_bumps_matched_seq`,
   `adopted_v3_cow_merge_matched_update_keeps_row_id` and
-  `crates/repark-spark/src/tests/v3_cow_lift.rs`.
+  `crates/repark-spark/tests/unit/v3_cow_lift.rs`.
   Pins: v3-8-subquery-where-lineage/C-002; v3-7-merge-lineage/C-002; rp-6-fork-repin/C-002, C-003.
 - **Rationale** — FIXED; the **owner ruling 2026-08-25** that held this row BACKLOG is
   discharged. One residual refusal remains and it is not about lineage: subquery spellings
@@ -14746,11 +14746,11 @@ owned fork's maintenance actions.
   `partition` produce the identical result.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, Hadoop catalog, `local[1]`, `coalesce(1)`,
   2026-09-02 V3-9 transcript; nine cells)*.
-- **Pin** — `crates/repark-spark/src/tests/v3_mor_dml.rs` (seven shapes × created and adopted,
+- **Pin** — `crates/repark-spark/tests/unit/v3_mor_dml.rs` (seven shapes × created and adopted,
   the granularity cell, the no-match cell and the v2 Parquet-position-delete control);
-  `crates/repark-spark/src/tests/v3_subquery_dml.rs::created_v3_merge_on_read_subquery_dml_commits_deletion_vectors`;
+  `crates/repark-spark/tests/unit/v3_subquery_dml.rs::created_v3_merge_on_read_subquery_dml_commits_deletion_vectors`;
   shared-Puffin sibling
-  `crates/repark-spark/src/tests/v3e4.rs::subquery_delete_on_the_shared_puffin_v3_table_keeps_the_untouched_sibling`;
+  `crates/repark-spark/tests/unit/v3e4.rs::subquery_delete_on_the_shared_puffin_v3_table_keeps_the_untouched_sibling`;
   ANSI twin
   `crates/repark-sql/src/v3/cow.rs::adopted_v3_mor_subquery_where_dml_writes_file_scoped_deletion_vectors`;
   facade
@@ -14797,7 +14797,7 @@ owned fork's maintenance actions.
   touched, so a v3 `DELETE` reads **no** data manifest whether or not the touched files already
   carry DVs. Measured on a 192-partition fresh-path `DELETE`: 2,176 → 761 ms.
 - **Pin** —
-  `crates/repark-spark/src/tests/v3e4.rs::subquery_delete_on_the_shared_puffin_v3_table_keeps_both_file_scoped_deletion_vectors`
+  `crates/repark-spark/tests/unit/v3e4.rs::subquery_delete_on_the_shared_puffin_v3_table_keeps_both_file_scoped_deletion_vectors`
   now pins Spark's layout: two containers, the sibling `(container, offset, record_count)` tuple
   unchanged, the touched blob at offset 4, and the six summary counts above.
   `v3e4.rs::a_later_single_row_delete_writes_one_blob_not_the_whole_container` holds the byte
@@ -14845,7 +14845,7 @@ owned fork's maintenance actions.
   them, which for this two-value identity-int set is exactly Spark's order. The general rule and
   the sets where the two engines disagree are
   [V3-FILEORDER-1](#v3-fileorder-1--declared-v3-11-2026-09-02-same-commit-data-file-order-is-ascending-partition-value-not-sparks-hash-bucket-order).
-- **Pin** — `crates/repark-spark/src/tests/v3_row_order.rs` (Spark door): the ten-run
+- **Pin** — `crates/repark-spark/tests/unit/v3_row_order.rs` (Spark door): the ten-run
   determinism pin `mor_merge_insert_takes_sparks_row_id_in_ten_consecutive_runs`, plus
   `mor_merge_across_three_partitions_numbers_files_ascending_by_partition_value` and
   `partitioned_ctas_numbers_files_ascending_by_partition_value`; ANSI twins
@@ -14919,7 +14919,7 @@ owned fork's maintenance actions.
   *(oracle: live — PySpark 4.1.2 + `iceberg-spark-runtime-4.1_2.13:1.11.0`,
   `JAVA_HOME=/usr/lib/jvm/zulu-17-amd64`, Hadoop catalog, 2026-09-02.)*
 - **Pin** — engine-behaviour pins, not Spark-parity pins:
-  `crates/repark-spark/src/tests/v3_row_order.rs::a_null_partition_slot_is_numbered_first_whatever_order_it_arrives_in`
+  `crates/repark-spark/tests/unit/v3_row_order.rs::a_null_partition_slot_is_numbered_first_whatever_order_it_arrives_in`
   (all three arrival orders), `::a_two_field_spec_orders_lexicographically_in_spec_field_order`,
   `::transform_partitions_order_by_the_transformed_value_ascending` (`truncate`, `bucket`,
   `days`). The two cells where the rules coincide are pinned against Spark instead —
@@ -14986,7 +14986,7 @@ owned fork's maintenance actions.
   same append / COW / MoR / rewrite / adopt values follow.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, Hadoop catalog, `local[1]`–`local[2]`,
   `coalesce(1)`, 2026-09-02 V3-10 transcript)*.
-- **Pin** — `crates/repark-spark/src/tests/v3_upgrade.rs` (twelve cells, Spark door),
+- **Pin** — `crates/repark-spark/tests/unit/v3_upgrade.rs` (twelve cells, Spark door),
   `crates/repark-sql/src/v3/create.rs::alter_set_properties_*` (ANSI door),
   `python/repark/tests/iceberg/test_v3_upgrade.py` (facade),
   `python/repark/tests/iceberg/test_v3_live_oracle.py::test_v3_upgrade_v2_to_v3_live_matches_spark`
@@ -15039,7 +15039,7 @@ owned fork's maintenance actions.
   then readable. `'1'` on a v2 table raises `Unsupported table change: Cannot downgrade v2
   table to v1`; `'x'` and `''` raise `Unsupported table change: For input string: "x"` / `""`.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-02 V3-10 transcript)*.
-- **Pin** — `crates/repark-spark/src/tests/v3_upgrade.rs::alter_downgrade_and_unsupported_versions_refuse_naming_both_versions`,
+- **Pin** — `crates/repark-spark/tests/unit/v3_upgrade.rs::alter_downgrade_and_unsupported_versions_refuse_naming_both_versions`,
   `crates/repark-sql/src/v3/create.rs::alter_set_properties_downgrade_and_unsupported_versions_refuse`,
   `python/repark/tests/iceberg/test_v3_upgrade.py::test_alter_downgrade_and_unsupported_versions_refuse`.
   Pins: v3-10-upgrade-v2-to-v3/C-002, C-005.
@@ -15078,7 +15078,7 @@ owned fork's maintenance actions.
   `added-delete-files 1`, `removed-delete-files 1`, `removed-position-delete-files 1`,
   `removed-position-deletes 1`.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-02 V3-12 transcript)*.
-- **Pin** — `crates/repark-spark/src/tests/v3_legacy_delete.rs` (twelve cells: merge, append
+- **Pin** — `crates/repark-spark/tests/unit/v3_legacy_delete.rs` (twelve cells: merge, append
   after, subquery UPDATE, subquery DELETE, plain-`WHERE` DELETE, plain-`WHERE` UPDATE, two legacy
   deletes, untouched sibling, partition-scoped merge-and-keep, copy-on-write and two
   diverged-branch cells, plus one `#[ignore]`d measurement), `crates/repark-sql/src/v3/create.rs::upgraded_v3_merge_delete_merges_a_legacy_parquet_position_delete_into_the_dv`,
@@ -15104,7 +15104,7 @@ owned fork's maintenance actions.
   `V3-UPGRADE-DV-1` records.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-02 V3-12 transcript §6 cell A2,
   re-run live at the new pin by RP-8.)*
-- **Pin** — `crates/repark-spark/src/tests/v3_legacy_delete.rs::a_plain_where_merge_on_read_delete_over_a_legacy_delete_merges_into_the_dv`
+- **Pin** — `crates/repark-spark/tests/unit/v3_legacy_delete.rs::a_plain_where_merge_on_read_delete_over_a_legacy_delete_merges_into_the_dv`
   and `::a_plain_where_merge_on_read_update_over_a_legacy_delete_merges_into_the_dv`,
   `crates/repark-sql/src/v3/create.rs::ansi_plain_where_mor_delete_over_a_legacy_parquet_delete_merges_into_the_dv`,
   `python/repark/tests/iceberg/test_v3_legacy_delete_merge.py::test_plain_where_mor_delete_over_a_legacy_parquet_delete_merges_into_the_dv`
@@ -15139,7 +15139,7 @@ owned fork's maintenance actions.
   **other** data file, likewise commits a second DV and the parquet delete is **still live** —
   Spark never removes it, even once every data file it covers carries a DV.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-02 V3-12 transcript.)*
-- **Pin** — `crates/repark-spark/src/tests/v3_legacy_delete.rs::a_partition_scoped_legacy_delete_merges_and_keeps_the_parquet_live`,
+- **Pin** — `crates/repark-spark/tests/unit/v3_legacy_delete.rs::a_partition_scoped_legacy_delete_merges_and_keeps_the_parquet_live`,
   `crates/repark-sql/src/v3/create.rs::ansi_partition_scoped_legacy_delete_merges_and_keeps_the_parquet_live`,
   `python/repark/tests/iceberg/test_v3_legacy_delete_merge.py::test_partition_scoped_legacy_delete_merges_and_keeps_the_parquet_live`
   and its live twin `::test_partition_scoped_legacy_delete_matches_spark`.
@@ -15169,7 +15169,7 @@ owned fork's maintenance actions.
   branch's superseded 1-position DV replaced by a 2-position one.
   *(oracle: live — PySpark 4.1.2 + Iceberg 1.11.0, 2026-09-02; the branch cell is recorded in the
   V3-12 ledger's dated errata note, not the original transcript.)*
-- **Pin** — `crates/repark-spark/src/tests/v3_legacy_delete.rs::a_second_merge_on_read_delete_on_a_diverged_branch_merges_the_branch_only_dv`
+- **Pin** — `crates/repark-spark/tests/unit/v3_legacy_delete.rs::a_second_merge_on_read_delete_on_a_diverged_branch_merges_the_branch_only_dv`
   and `::a_legacy_parquet_delete_that_exists_only_on_a_branch_merges_on_that_branch`.
   Pins: v3-12-legacy-delete-merge/C-006.
 - **Rationale** — FIXED. Latent since RP-7 gave the close its partition map: the close took a
@@ -15224,7 +15224,7 @@ owned fork's maintenance actions.
   SQL door plus Python-door representatives, value AND Arrow type AND nullability) and
   `python/repark/tests/sql/test_sqp_1_string_literals.py::test_numeric_to_binary_refuses`
   (the ANSI-on refusal, flipped in place); door battery
-  `crates/repark-spark/src/tests/cast_binary_ansi.rs`
+  `crates/repark-spark/tests/unit/cast_binary_ansi.rs`
 - **Rationale** — FIXED 2026-09-16. The ANSI-off encode and the ANSI-on conf refusal land together
   behind the runtime ANSI carrier (SET-ANSI-RUNTIME-1); the mode binds at frame analysis on both
   doors. `TRY_CAST(<int> AS BINARY)` keeps refusing without the suggestion in both modes — the
@@ -15896,10 +15896,10 @@ Shared roster pin for every heading:
 
 - **repark** — **FIXED 2026-09-03.** Unpartitioned CTAS from a parquet-read temp view commits. The unpartitioned stream writer conforms each batch (`Utf8View`/`BinaryView` → Iceberg `string`/`binary`) the same way the partitioned writer already did. History: shipped in 1.0.0, fixed for 1.0.1.
 - **Apache Spark** — the same CTAS from a parquet-read view succeeds; parquet strings store as Iceberg `string`. *(oracle: documented Spark Iceberg CTAS; local 1.0.0 wheel repro, 2026-09-03.)*
-- **Pin** — `crates/repark-spark/src/tests/ctas_view.rs::unpartitioned_ctas_from_view_typed_batches_round_trips`,
+- **Pin** — `crates/repark-spark/tests/unit/ctas_view.rs::unpartitioned_ctas_from_view_typed_batches_round_trips`,
   `python/repark/tests/writes/test_ctas_view_typed.py::test_unpartitioned_ctas_from_parquet_temp_view_round_trips`,
-  `crates/repark-spark/src/tests/service_managed_ctas.rs::ctas_service_managed_from_view_typed_batches_round_trips`,
-  `crates/repark-spark/src/tests/ctas_view.rs::partitioned_ctas_from_view_typed_batches_still_round_trips`.
+  `crates/repark-spark/tests/unit/service_managed_ctas.rs::ctas_service_managed_from_view_typed_batches_round_trips`,
+  `crates/repark-spark/tests/unit/ctas_view.rs::partitioned_ctas_from_view_typed_batches_still_round_trips`.
 - **Rationale** — FIXED. The 1.0.0 unpartitioned stream writer never called `conform_batch`. DataFusion's parquet reader yields `Utf8View`/`BinaryView` while the Iceberg schema derived from the plan is `string`/`binary`. Partitioned CTAS, `writeTo().append()`, and `createDataFrame` views were already fine.
 
 ### DYNFLATTEN-QUALNAME-1 — any sibling keep column plus struct depth ≥ 2 fails `dynamicFlatten`
@@ -16286,7 +16286,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `42703`; mapping Spark's class is residual). Preserve across plain-`WHERE` UPDATE /
   DELETE / MERGE and subquery-`WHERE` DELETE / UPDATE is Spark-equal (RP-6 / V3-7 / V3-8;
   `V3-COW-1` FIXED). Pins:
-  `crates/repark-spark/src/tests/v3_lineage.rs`,
+  `crates/repark-spark/tests/unit/v3_lineage.rs`,
   `crates/repark-sql/src/v3/partitioned_equality_deletes.rs` ANSI lineage tests,
   `python/repark/tests/iceberg/test_v3_lineage_columns.py`.
 
@@ -16550,7 +16550,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   resolve to the nested field id and sort on the nested value with parent-null masking,
   Spark-equal on v2 and v3 (live pin); transform orders stay refused, rowed in
   `WRITE-ORDER-TRANSFORM-1`. Pins:
-  `crates/repark-spark/src/tests/alter_write_order.rs` (the five forms plus
+  `crates/repark-spark/tests/unit/alter_write_order.rs` (the five forms plus
   the bare `DISTRIBUTED BY PARTITION ORDERED BY` spelling Spark also accepts, the `UNORDERED`
   reset, bad-column and malformed-shape refusals committing nothing, case-insensitive matching,
   identical-order id reuse, the transform-sort fork-ceiling refusal, the dotted nested-name
@@ -16651,7 +16651,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
 - **WRITE-ORDER-TRANSFORM-1** — **DDL half FIXED 2026-09-24 (WO U5 PR2b):** the ALTER lands
   transform terms through the fork's `ReplaceSortOrderAction::sort_by` (RP-46); see V3-COV-5.
   A plain `INSERT INTO` then sorts by the transformed value and stamps the order id
-  (`crates/repark-spark/src/tests/alter_write_order_transform.rs`). The RePark-owned write
+  (`crates/repark-spark/tests/unit/alter_write_order_transform.rs`). The RePark-owned write
   paths keep the loud refusal below: UPDATE, DELETE, MERGE INTO and INSERT OVERWRITE on a
   RePark-set transform order raise it where Spark runs them and stamps `sort_order_id` 1
   (residue, dated 2026-09-25; DELETE pinned). The text that follows is the 2026-09-06 record.
@@ -16927,7 +16927,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `PERF-CATALOG-AWS-CACHE-1`. Staleness pinned across two doors over one catalog
   (commit visibility, `ADD COLUMNS`, a MERGE after another door's commit, `rewrite_manifests` +
   `expire_snapshots`, DROP + re-CREATE, and a Hadoop pointer adopted by `CALL register_table`).
-  Pins: `crates/repark-spark/src/tests/catalog_cache_staleness.rs`,
+  Pins: `crates/repark-spark/tests/unit/catalog_cache_staleness.rs`,
   `python/repark/tests/perf/test_perf_ice_catalog_io_1.py`. Tables:
   `docs/perf/iceberg-catalog-io-baseline.md` §1.
 - **PERF-CATALOG-LOADS-1** — surfaced 2026-09-05, PERF-ICE-CATALOG-IO-1 (PERF-ANALYSIS-1 §2 row
@@ -17102,7 +17102,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   reads), the two-door Rust battery green with the cache on (the default), the funnel pin
   on the default session, the four upgrade-lineage tests green on default sessions, and a
   two-session concurrency leg plus a 500-table RSS leg. Pins:
-  `crates/repark-spark/src/tests/catalog_cache_staleness.rs`,
+  `crates/repark-spark/tests/unit/catalog_cache_staleness.rs`,
   `python/repark/tests/perf/test_perf_ice_catalog_io_1.py`. Tables:
   `docs/perf/iceberg-catalog-io-baseline.md` §6.
 - **PERF-CATALOG-COMMIT-CACHE-1** — surfaced 2026-09-05, PERF-ICE-CATALOG-IO-2. **BACKLOG**
@@ -17961,7 +17961,7 @@ observed behavior for each). **B-TZ-4 left this queue as a dated FIXED note (V-3
   `python/repark/tests/writes/test_ice_write_df_2_doors.py::test_nested_binding_answers_as_spark`,
   `::test_store_assignment_residues_beside_spark`;
   Rust `crates/repark-iceberg/src/tests/filter_validation.rs`,
-  `crates/repark-spark/src/tests/replace_where.rs::a_by_name_source_resolves_against_the_table_like_the_v2_writer`,
+  `crates/repark-spark/tests/unit/replace_where.rs::a_by_name_source_resolves_against_the_table_like_the_v2_writer`,
   `crates/repark-iceberg/src/write/struct_pairing/tests.rs` (the pairing seam that replaced
   the sub-field resolver of `insert_by_name/nested.rs` on 2026-10-14, ICE-TSNS-SQL-1-R-016;
   residues R-15 and R-16 retired with it).
@@ -19851,7 +19851,7 @@ field NAME.
   projection fill and required-missing refusal);
   `crates/repark-sql/tests/ansi_write_defaults.rs` (ANSI-door fill, the
   Spark-door-identical required refusal, and the `DEFAULT`-under-`WITH` refusal);
-  `crates/repark-spark/src/tests/write_defaults.rs` (Spark-door `DEFAULT` on
+  `crates/repark-spark/tests/unit/write_defaults.rs` (Spark-door `DEFAULT` on
   `INSERT OVERWRITE`, mutation-proved against the marker-pass call, and the
   `DEFAULT`-outside-the-list refusals).
 - **Rationale** — FIXED, not declared. The fill lives in one Rust home
@@ -19903,7 +19903,7 @@ field NAME.
   `crates/repark-sql/tests/ansi_write_defaults.rs`
   (`ansi_dynamic_partition_column_list_fills_write_default`,
   `ansi_static_partition_column_list_fills_write_default`);
-  `crates/repark-spark/src/tests/spark_dialect.rs` (the column-list swap).
+  `crates/repark-spark/tests/unit/spark_dialect.rs` (the column-list swap).
 - **Rationale** — FIXED, not declared. The round-4 note that the shape was
   "unreachable by SQL" described RePark's parser; Spark reaches it.
   pins: ice-v3-write-default-1/C-015, C-020
@@ -19973,7 +19973,7 @@ field NAME.
   `::test_save_as_table_overwrite_keeps_field_ids_by_name_like_spark`,
   `::test_a_type_change_on_a_kept_name_reads_the_old_branch_as_null_divergence`,
   `::test_every_replace_door_keeps_field_ids_by_name_like_spark`; Rust
-  `crates/repark-spark/src/tests/replace_table.rs`,
+  `crates/repark-spark/tests/unit/replace_table.rs`,
   `crates/repark-sql/src/create_table/rtas_ops_tests.rs` (RP50-B, 2026-09-26: the
   `repark-iceberg` `replace_schema` pins went with the deleted module — the fork owns the
   re-keying since fork #354).
@@ -20035,16 +20035,16 @@ field NAME.
   `R-MC-DELETED` with the values above).
   *(oracle: recorded — the IPI-20 inventory cells and the U10-MC-DELETED-1
   probes, live Spark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0.)*
-- **Pin** — `crates/repark-spark/src/tests/metadata_columns.rs`
+- **Pin** — `crates/repark-spark/tests/unit/metadata_columns.rs`
   (`file_and_pos_answer_spark`, `pos_is_the_file_position_after_a_merge_on_read_delete`,
   `select_star_excludes_every_served_metadata_column`,
   `served_names_fold_and_composed_shapes_refuse`, `spec_id_answers_zero_on_a_single_spec_table`,
   `spec_id_reports_each_rows_own_spec_after_evolution`, `partition_struct_answers_spark`,
   `partition_is_null_on_an_unpartitioned_table`, `spec_id_and_partition_answer_after_evolution`,
   `bucket_partitioned_table_serves_all_four_metadata_columns`),
-  `crates/repark-spark/src/tests/metadata_columns_deleted.rs` (the `_deleted`
+  `crates/repark-spark/tests/unit/metadata_columns_deleted.rs` (the `_deleted`
   cluster, from `deleted_column_marks_merge_on_read_deleted_row`),
-  `crates/repark-spark/src/tests/metadata_columns_reserved.rs` (the reserved-name
+  `crates/repark-spark/tests/unit/metadata_columns_reserved.rs` (the reserved-name
   collision and alias-position pins) plus
   `python/repark/tests/iceberg/test_ice_metadata_cols_1.py` (the verbatim cell
   replays, the star pin, the `_deleted` pins and the collision pin).
@@ -20122,7 +20122,7 @@ field NAME.
   `UNRESOLVED_ROUTINE`.
   *(oracle: recorded — probe 55l, live Spark 4.1.2 +
   iceberg-spark-runtime-4.1_2.13:1.11.0, 2026-09-22.)*
-- **Pin** — `crates/repark-spark/src/tests/input_file_name.rs` (the six served
+- **Pin** — `crates/repark-spark/tests/unit/input_file_name.rs` (the six served
   shapes and the fall-through pins — including the CTE alias-collision pins —
   plus the real-column and non-query guards) and
   `crates/repark-core/src/metadata_columns.rs` (the collector-side CTE pins).
@@ -20261,7 +20261,7 @@ oracle is involved.
 - **Pin** — `python/repark/tests/functions/test_fnp15_16_declared_refuse.py::test_facade_attribute_refuses_with_registry_reason[java_method]`,
   `…::test_spark_sql_door_refuses[java_method]`,
   `…::test_ansi_sql_door_refuses[java_method]`;
-  `crates/repark-spark/src/tests/declared_refuse.rs::java_method_refuses`.
+  `crates/repark-spark/tests/unit/declared_refuse.rs::java_method_refuses`.
 - **Rationale** — DECLARED unreachable. Register, do not build.
 
 ### FNP-15-reflect — CallMethodViaReflection is unreachable
@@ -20273,7 +20273,7 @@ oracle is involved.
 - **Pin** — `python/repark/tests/functions/test_fnp15_16_declared_refuse.py::test_facade_attribute_refuses_with_registry_reason[reflect]`,
   `…::test_spark_sql_door_refuses[reflect]`,
   `…::test_ansi_sql_door_refuses[reflect]`;
-  `crates/repark-spark/src/tests/declared_refuse.rs::reflect_refuses`.
+  `crates/repark-spark/tests/unit/declared_refuse.rs::reflect_refuses`.
 - **Rationale** — DECLARED unreachable. Register, do not build.
 
 ### FNP-15-try_reflect — exception-to-NULL reflection is unreachable
@@ -20285,7 +20285,7 @@ oracle is involved.
 - **Pin** — `python/repark/tests/functions/test_fnp15_16_declared_refuse.py::test_facade_attribute_refuses_with_registry_reason[try_reflect]`,
   `…::test_spark_sql_door_refuses[try_reflect]`,
   `…::test_ansi_sql_door_refuses[try_reflect]`;
-  `crates/repark-spark/src/tests/declared_refuse.rs::try_reflect_refuses`.
+  `crates/repark-spark/tests/unit/declared_refuse.rs::try_reflect_refuses`.
 - **Rationale** — DECLARED unreachable. Register, do not build.
 
 ### FNP-15-unwrap_udt — Spark UDT unwrap is unreachable
@@ -20297,7 +20297,7 @@ oracle is involved.
 - **Pin** — `python/repark/tests/functions/test_fnp15_16_declared_refuse.py::test_facade_attribute_refuses_with_registry_reason[unwrap_udt]`,
   `…::test_spark_sql_door_refuses[unwrap_udt]`,
   `…::test_ansi_sql_door_refuses[unwrap_udt]`;
-  `crates/repark-spark/src/tests/declared_refuse.rs::unwrap_udt_refuses`.
+  `crates/repark-spark/tests/unit/declared_refuse.rs::unwrap_udt_refuses`.
 - **Rationale** — DECLARED unreachable. Register, do not build.
 
 ### FNP-15-input_file_block_start — InputFileBlockHolder start is unreachable
@@ -20311,7 +20311,7 @@ oracle is involved.
 - **Pin** — `python/repark/tests/functions/test_fnp15_16_declared_refuse.py::test_facade_attribute_refuses_with_registry_reason[input_file_block_start]`,
   `…::test_spark_sql_door_refuses[input_file_block_start]`,
   `…::test_ansi_sql_door_refuses[input_file_block_start]`;
-  `crates/repark-spark/src/tests/declared_refuse.rs::input_file_block_start_refuses`.
+  `crates/repark-spark/tests/unit/declared_refuse.rs::input_file_block_start_refuses`.
 - **Rationale** — DECLARED unreachable until `input_file_name` is destubbed. Register, do not
   invent a different mechanism here.
 
@@ -20325,7 +20325,7 @@ oracle is involved.
 - **Pin** — `python/repark/tests/functions/test_fnp15_16_declared_refuse.py::test_facade_attribute_refuses_with_registry_reason[input_file_block_length]`,
   `…::test_spark_sql_door_refuses[input_file_block_length]`,
   `…::test_ansi_sql_door_refuses[input_file_block_length]`;
-  `crates/repark-spark/src/tests/declared_refuse.rs::input_file_block_length_refuses`.
+  `crates/repark-spark/tests/unit/declared_refuse.rs::input_file_block_length_refuses`.
 - **Rationale** — DECLARED unreachable until `input_file_name` is destubbed. Register, do not
   invent a different mechanism here.
 

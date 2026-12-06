@@ -185,7 +185,7 @@ table was run). `describe_show.rs:230–232` requires exactly three name parts a
 `DESCRIBE TABLE EXTENDED cat.ns.files` still raises the DataFusion `ParseException` the unit
 closed. The suffix rule D-1 wanted applies to `t.snapshots` (four-part), not to a three-part name
 whose table happens to be spelled that way. A fixture for exactly this collision already exists —
-`crates/repark-spark/src/tests/metadata_tables.rs:177` creates `ice.sales.files` — and no describe
+`crates/repark-spark/tests/unit/metadata_tables.rs:177` creates `ice.sales.files` — and no describe
 pin names it. Fix: apply the metadata check to the suffix position only, and pin
 `DESCRIBE EXTENDED ice.sales.files`.
 
@@ -598,7 +598,7 @@ cache view; the same through a styled `repr`.
 ### Card REVIEW-FIX-5 — DESCRIBE intercepts a table named like a metadata table (Q-14, Q-15)
 
 **Home.** `crates/repark-spark/src/describe_show.rs`,
-`crates/repark-spark/src/tests/describe_table.rs`, the crate maps.
+`crates/repark-spark/tests/unit/describe_table.rs`, the crate maps.
 
 **Decisions.** D-1 The metadata-table check applies to the suffix position of a four-or-more-part
 name, never to the table segment of a three-part name; `cat.ns.files` is a table. D-2 `Owner` is

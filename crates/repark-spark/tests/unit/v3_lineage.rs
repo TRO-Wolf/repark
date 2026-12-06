@@ -88,7 +88,7 @@ fn materialize(
         fs::remove_dir_all(&dest_path).expect("clear previous fixture");
     }
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("src/tests/fixtures")
+        .join("tests/fixtures")
         .join(src_name);
     copy_dir_all(&src, &dest_path);
     let metadata_file = dest_path.join("metadata").join(metadata);
@@ -436,11 +436,11 @@ fn cow_keep_refusal_files_are_byte_untouched() {
         .to_path_buf();
     let pinned: [(&str, u64); 4] = [
         (
-            "crates/repark-spark/src/tests/v3_subquery_dml.rs",
+            "crates/repark-spark/tests/unit/v3_subquery_dml.rs",
             0x83fa_a411_70d6_4ad3,
         ),
         (
-            "crates/repark-spark/src/tests/v3_cow.rs",
+            "crates/repark-spark/tests/unit/v3_cow.rs",
             0xdcb6_b0f3_3f62_e4a9,
         ),
         ("crates/repark-sql/src/v3/cow.rs", 0x7ebd_0d5d_c784_1b0f),

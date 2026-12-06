@@ -10,7 +10,7 @@
 
 | Rank | Map | Lines | Bytes |
 |---:|---|---:|---:|
-| 1 | `crates/repark-spark/src/tests/map.md` | 2,812 | 237,485 |
+| 1 | `crates/repark-spark/tests/unit/map.md` | 2,812 | 237,485 |
 | 2 | `crates/repark-spark/src/map.md` | 2,525 | 211,771 |
 | 3 | `crates/repark-iceberg/src/write/map.md` | 2,067 | 180,962 |
 | 4 | `task/roadmap/mid-term/map.md` | 1,119 | 157,044 |
@@ -44,7 +44,7 @@ The top 20 hold 21,419 lines and 2,046,487 bytes. The remaining 31 excepted maps
 
 **Chunks.** Three or four maps per PR, largest first, one clerk lane at a time. The top 20 take six PRs, using the ranks in the table above:
 
-1. Ranks 1, 2, 3 and 5: `crates/repark-spark/src/tests/map.md`, `crates/repark-spark/src/map.md`, `crates/repark-iceberg/src/write/map.md`, `python/repark/src/repark/spark/dataframe/map.md`.
+1. Ranks 1, 2, 3 and 5: `crates/repark-spark/tests/unit/map.md`, `crates/repark-spark/src/map.md`, `crates/repark-iceberg/src/write/map.md`, `python/repark/src/repark/spark/dataframe/map.md`.
 2. Ranks 6, 7, 8 and 9: `crates/repark-core/src/map.md`, `crates/repark-functions/src/map.md`, `python/repark-parity/tests/map.md`, `crates/repark-python/src/map.md`.
 3. Ranks 10, 11, 12 and 13: `python/repark/src/repark/spark/map.md`, `python/repark/src/repark/spark/session/map.md`, `crates/repark-core/src/session/df_guards/map.md`, `scripts/map.md`.
 4. Ranks 14, 15, 16 and 17: `crates/repark-spark/tests/map.md`, `crates/repark-core/src/session/map.md`, `crates/repark-iceberg/src/catalog/map.md`, `map.md`. The root map gets an independent verifier, because it is the entry point every reader loads first and its routes are read by `scripts/sync_map_md.py` and by the navigation pins.

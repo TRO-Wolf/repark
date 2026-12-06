@@ -62,7 +62,7 @@ fn materialize_spark_v3_fixture() -> SparkV3Fixture {
     if dest.exists() {
         fs::remove_dir_all(&dest).expect("clear previous fixture");
     }
-    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src/tests/fixtures/v3-spark-mor");
+    let src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/v3-spark-mor");
     copy_dir_all(&src, &dest);
     let metadata_file = dest.join("metadata/v8.metadata.json");
     assert!(

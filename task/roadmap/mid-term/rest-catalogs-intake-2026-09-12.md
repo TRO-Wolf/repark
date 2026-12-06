@@ -330,7 +330,7 @@ The fork's REST crate implements the whole view surface
 RePark's `CREATE VIEW`, however, is a **DataFusion/temp view** — `crates/repark-sql/src/router/tests.rs:163`,
 `crates/repark-core/src/session/temp_views.rs:235-250` — with no catalog-view path, and
 `SHOW VIEWS` is not implemented in `crates/repark-spark/src/describe_show.rs` (it appears only in
-the unsupported list at `crates/repark-spark/src/tests/describe_show.rs:806`). So a Polaris or
+the unsupported list at `crates/repark-spark/tests/unit/describe_show.rs:806`). So a Polaris or
 Lakekeeper catalog view is invisible to RePark and a RePark view never reaches the catalog. Size:
 medium. Owner: RePark. Note this is a **parity gap, not a REST gap** — it is equally true of Glue.
 

@@ -12,7 +12,7 @@ extend-exclude = [
   # is excluded rather than "fixed" (phase-3 PR-4; reduced to the facade pin by DL-1).
   "task/census/",
   # Spark-written Iceberg fixture (Avro/Parquet/Puffin). Binary; not prose.
-  "crates/repark-spark/src/tests/fixtures/",
+  "crates/repark-spark/tests/fixtures/",
   "python/repark-parity/fixtures/torture/data/",
   "python/repark/tests/fixtures/ice_page_prune_1/",
   # Recorded MW-6 Critic evidence (oracle logs + disassembly): verbatim, never hand-edited,

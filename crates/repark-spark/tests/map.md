@@ -415,7 +415,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   `distinct_on` (read whole); each refuses and adds no snapshot. Each pin fails under its
   one-line mutant (L5, L7, L8, L9, L13, L14, L18, R5, R6).
   The over-refusal classes the round lists with their counts (ledger C-035) are held by pins
-  already here: the `PREPARE` pins and, in `src/tests/`, `only_a_utc_zone_lets_an_instant_through`.
+  already here: the `PREPARE` pins and, in `tests/unit/`, `only_a_utc_zone_lets_an_instant_through`.
   `a_view_the_write_reads_is_inlined_before_the_walk` plans through `ReparkSession::sql`, which
   reaches `router::execute_calibrated`, the function the type read's `planned()` calls, on the
   same text (ledger C-040, verifier round-2 S3-3). The verifier rounds' outcomes are C-036 to
@@ -429,7 +429,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   `WHERE`, and an `EXISTS` in the value store the wall in New York and Kolkata. Each storing
   cell refuses on the round-2 walk.
   **Owner ruling 3 (2026-10-21, ledger C-042):** `only_a_utc_zone_lets_an_instant_through`
-  (`src/tests/`) now stores in `Etc/UTC`, `Etc/GMT`, `Etc/Universal`, `Etc/Zulu`, `Zulu` and
+  (`tests/unit/`) now stores in `Etc/UTC`, `Etc/GMT`, `Etc/Universal`, `Etc/Zulu`, `Zulu` and
   `GMT0` beside the spellings it held, and refuses in `Africa/Abidjan`, `Atlantic/Reykjavik`,
   `Europe/London` and the non-zero zones.
   After the rulings (ledger C-043): `a_frame_through_a_repartition_or_an_unmodelled_node_refuses`

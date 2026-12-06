@@ -25,7 +25,7 @@ Rows 1 to 6 are this card's twelve cells. Rows 7 and 8 are the from-first forms.
 
 **Fix direction (from the round-2 verdict).** In `comma_relation_refusal` (`crates/repark-core/src/idents.rs`): after a `FROM VALUES`, skip only the parenthesised row list up to its alias, then keep the comma scan; end the scan at `LATERAL` only when `VIEW` follows it, not at a `LATERAL (subquery) alias` relation. The MERGE USING source escapes the same way, so the same scan serves both. Every relation after a top-level comma in a FROM clause then reads with IDENT-DIALECT-1's grammar.
 
-**Pin plan.** Twelve facade cells: rows 1 to 6 on the memory and the hadoop catalog, each asserting Spark's refusal kind and text, or Spark's state change for the control row, with the view present. Two Rust door cases in `crates/repark-spark/src/tests/ident_dialect.rs`: one for the VALUES row-list escape (rows 1, 2 and 5) and one for the LATERAL subquery escape (row 4). Write the pins red first.
+**Pin plan.** Twelve facade cells: rows 1 to 6 on the memory and the hadoop catalog, each asserting Spark's refusal kind and text, or Spark's state change for the control row, with the view present. Two Rust door cases in `crates/repark-spark/tests/unit/ident_dialect.rs`: one for the VALUES row-list escape (rows 1, 2 and 5) and one for the LATERAL subquery escape (row 4). Write the pins red first.
 
 **Retires:** the card when rows 1 to 6 answer as Spark does on both catalogs, pinned, and the two Rust door cases pass. The round-2 verifier's edge probes (the statements of the verdict's table) are repeated as the unit's independent check.
 

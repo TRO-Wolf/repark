@@ -444,7 +444,7 @@ unchanged.
   session over a memory catalog refuses P-U1 and P-D1 and keeps the rows.
 - **Pins that must not move:** the G3-E8 tests in `crates/repark-sql/src/guards/tests.rs` (only
   the call path changes) and `crates/repark-sql/src/guards/ansi_door.rs`;
-  `crates/repark-sql/tests/ansi_update_subquery_refusal.rs`; `crates/repark-spark/src/tests/normalize.rs`;
+  `crates/repark-sql/tests/ansi_update_subquery_refusal.rs`; `crates/repark-spark/tests/unit/normalize.rs`;
   `python/repark/tests/writes/test_dml_subquery_parity.py`.
 - **Mutants for the verifier:** drop the native call (every P-* red); pass `true` on the native
   door (P-U1, P-D1, P-D3, P-D5, P-D6 and P-C1 write rows); drop the parse fallback (a parse error

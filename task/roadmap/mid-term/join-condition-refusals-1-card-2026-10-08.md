@@ -55,7 +55,7 @@ with `JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE` for every `how` on the DataFrame door
 and the SQL door, with Spark's head lines byte-equal. Pins per condition and per
 join type in `test_join_condition_refusals_1.py` (134 legs over the
 `join_condition_refusals_1_spark_oracle.json` recording) and
-`crates/repark-spark/src/tests/join_condition_refusals.rs`; the card's Step 0
+`crates/repark-spark/tests/unit/join_condition_refusals.rs`; the card's Step 0
 grid is the oracle. Residue, pinned as out of scope: SQL `CROSS JOIN ... ON`
 stays a parse refusal where Spark answers, and a nondeterministic Python UDF in
 a DF-door condition still answers.

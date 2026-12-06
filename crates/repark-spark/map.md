@@ -24,8 +24,8 @@ TABLE, and the DML passthrough. **Change-rename refusal (2026-09-21):** the Hive
 `CHANGE COLUMN` intercept refuses the two-name rename form at parse time
 (`[PARSE_SYNTAX_ERROR]`, SQLSTATE 42601) and keeps the same-name type/COMMENT
 form ([router/hive_change_column.rs](src/router/hive_change_column.rs)). The unit
-battery is under `src/tests/` (navigation
-[src/tests/map.md](src/tests/map.md)).
+battery is under `tests/unit/` (navigation
+[tests/unit/map.md](tests/unit/map.md)).
 
 ## Contents
 

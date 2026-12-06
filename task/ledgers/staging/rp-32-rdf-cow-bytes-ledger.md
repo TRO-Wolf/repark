@@ -145,7 +145,7 @@ COVERAGE_ATTESTATION:
         in-round before any pin moved; red on convergence is constructed
         into the zero, removed-count, and renamed keep pins. Both
         directions bite without touching the pins.
-      artifacts: [python/repark/tests/iceberg/test_ice_rdf_options_1.py, python/repark/tests/perf/test_mw7_scale_smoke.py, crates/repark-spark/src/tests/call_rewrite_dangling.rs]
+      artifacts: [python/repark/tests/iceberg/test_ice_rdf_options_1.py, python/repark/tests/perf/test_mw7_scale_smoke.py, crates/repark-spark/tests/unit/call_rewrite_dangling.rs]
     - id: AT-3
       status: ATTACKED
       evidence: The keep is pinned on five independent shapes (two value

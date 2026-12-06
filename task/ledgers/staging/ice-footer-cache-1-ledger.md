@@ -121,7 +121,7 @@ COVERAGE_ATTESTATION:
       status: ATTACKED
       evidence: One cache per session behind an Arc; the fork's moka cache handles concurrent
         first access (single-flight); the staleness suite passes with it on.
-      artifacts: [crates/repark-spark/src/tests/catalog_cache_staleness.rs]
+      artifacts: [crates/repark-spark/tests/unit/catalog_cache_staleness.rs]
     - id: AT-5
       status: ATTACKED
       evidence: The footer key carries the same credential scope as the metadata cache; two

@@ -238,7 +238,7 @@ Every flip below is a row of the card's table under Q2's reading, on a door the 
   (4 cells → the `PREPARE` text); `only_explain_analyze_reaches_the_statement_it_wraps` (its
   first loop of 3 → the wrapper texts, because the call sits inside the function it drives; its
   second loop, the three plain `EXPLAIN` forms, still answers `Ok`).
-- `crates/repark-spark/src/tests/wrapped_subquery_dml.rs`:
+- `crates/repark-spark/tests/unit/wrapped_subquery_dml.rs`:
   `a_prepared_subquery_delete_refuses_on_the_router_door`,
   `a_prepared_subquery_update_refuses_on_the_router_door`,
   `a_prepared_explain_analyze_subquery_delete_refuses_on_the_router_door` (G3-E8 → `PREPARE`).
@@ -255,7 +255,7 @@ Every flip below is a row of the card's table under Q2's reading, on a door the 
   (2 cells; the order names it).
 
 **Answer to refusal (ruling 136: `EXPLAIN ANALYZE` of `DELETE` or `UPDATE`).**
-- `crates/repark-spark/src/tests/nested_ns_routes.rs`:
+- `crates/repark-spark/tests/unit/nested_ns_routes.rs`:
   `a_wrapped_statement_that_does_not_supply_the_column_still_runs` (its
   `EXPLAIN ANALYZE UPDATE ice.sales.t SET k = 3 WHERE id = 1` cell; the snapshot arithmetic of
   the loop moves with it) and `a_wrapped_write_to_a_table_with_no_such_leaf_is_not_gated` (its
@@ -312,7 +312,7 @@ count are read before and after (and the warehouse files in Python).
   `the_ansi_door_refuses_a_prepared_write_and_leaves_nothing_to_execute`,
   `the_ansi_door_still_answers_a_prepared_query_and_a_plain_explain` (with `EXPLAIN SELECT` and
   `EXPLAIN ANALYZE SELECT`). `cargo test -p repark-sql --test ansi_explain_dml_write`.
-- **Router API** (`crates/repark-spark/src/tests/wrapped_subquery_dml.rs`):
+- **Router API** (`crates/repark-spark/tests/unit/wrapped_subquery_dml.rs`):
   `an_explain_analyze_of_dml_refuses_on_the_router_door`,
   `a_prepared_write_refuses_on_the_router_door` (the three G3-E8 `PREPARE` pins and the plain
   one, rewritten to the `PREPARE` text), `a_prepared_query_still_runs_on_the_router_door`,

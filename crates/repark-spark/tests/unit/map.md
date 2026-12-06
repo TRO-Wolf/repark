@@ -1,16 +1,16 @@
-# map — repark-spark/src/tests
+# map — repark-spark/tests/unit
 
 ## Layout
 
 Lib-root unit battery for the Spark SQL door: tests, shared fixtures and the module
-manifest only. Production code lives in [..](..). One row per area; every leaf links
+manifest only. Production code lives in [../../src](../../src). One row per area; every leaf links
 its files. The pre-condensation record is
 [history copy](../../../../docs/history/map-ratchet-1/crates-repark-spark-src-tests-map-2026-11-20.md).
 
 | area | files | charter |
 |---|---|---|
 | manifest | [mod.rs](mod.rs), [common.rs](common.rs) | `mod` manifest; shared re-exports (`use super::common::*`) |
-| fixtures | [fixtures/map.md](fixtures/map.md) | Spark-written fixtures behind the IO pins |
+| fixtures | [../fixtures/map.md](../fixtures/map.md) | Spark-written fixtures behind the IO pins |
 | call core | [call.rs](call.rs), [call_procedures_1.rs](call_procedures_1.rs), [call_procedures_2.rs](call_procedures_2.rs), [call_procs_route_1.rs](call_procs_route_1.rs), [call_register.rs](call_register.rs), [call_manifests.rs](call_manifests.rs) | CALL routing, procedures, registration |
 | call rewrite | [call_rewrite_dangling.rs](call_rewrite_dangling.rs), [call_rewrite_options.rs](call_rewrite_options.rs), [call_rdf_branch.rs](call_rdf_branch.rs), [call_rdf_options.rs](call_rdf_options.rs), [call_rdf_sort.rs](call_rdf_sort.rs), [call_rm_deletes.rs](call_rm_deletes.rs), [call_v3.rs](call_v3.rs), [call_v3_dv.rs](call_v3_dv.rs) | CALL rewrites, RDF sort/branch, v3 calls |
 | call orphans | [call_orphan.rs](call_orphan.rs), [call_orphan_ancestor.rs](call_orphan_ancestor.rs), [call_orphan_cotenancy.rs](call_orphan_cotenancy.rs), [call_orphan_scope.rs](call_orphan_scope.rs), [call_orphan_view.rs](call_orphan_view.rs) | orphan-file CALLs per scope |
@@ -71,9 +71,9 @@ its leaves; the per-leaf record before chunk 1 is the
 
 ## Pointers
 
-- Up: [../map.md](../map.md)
+- Up: [../map.md](../../src/map.md)
 - Registry pins: [../../../../docs/spark-sql-iceberg-parity.md](../../../../docs/spark-sql-iceberg-parity.md)
-- Surface matrix (also `#[cfg(test)]`): [../matrix.rs](../matrix.rs)
+- Surface matrix (also `#[cfg(test)]`): [../matrix.rs](../../src/matrix.rs)
 - Pre-condensation record: [history copy](../../../../docs/history/map-ratchet-1/crates-repark-spark-src-tests-map-2026-11-20.md)
 
 ## Debug
@@ -81,10 +81,10 @@ its leaves; the per-leaf record before chunk 1 is the
 | Symptom | First check |
 |---|---|
 | Test identity doubt | `cargo test -p repark-spark --lib -- --list`; production-aligned leaf names |
-| Matrix pin string red / stale | [../matrix.rs](../matrix.rs) strings are `--list` names; renames only |
-| Registry pin path stale | filesystem form `crates/repark-spark/src/tests/<file>.rs::leaf` |
+| Matrix pin string red / stale | [../matrix.rs](../../src/matrix.rs) strings are `--list` names; renames only |
+| Registry pin path stale | filesystem form `crates/repark-spark/tests/unit/<file>.rs::leaf` |
 | Missing `TempDir` / Arrow types in a leaf | `use super::common::*;` ([common.rs](common.rs)) |
 | Byte-frozen leaves red | [spark_string_literals.rs](spark_string_literals.rs) and [cast_binary.rs](cast_binary.rs) are sha256-frozen by `python/repark-parity/tests/test_pr_245_revalidation_record.py`; revert, never re-hash |
 | Cross-leaf helper not found | `pub(super)` in [common.rs](common.rs), not private in one leaf |
 
-First checks: `cargo test -p repark-spark tests::<module>::`. Escalate to: [../map.md#debug](../map.md).
+First checks: `cargo test -p repark-spark tests::<module>::`. Escalate to: [../map.md#debug](../../src/map.md).

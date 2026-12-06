@@ -89,7 +89,7 @@ deleted. Spark surfaces it as the statement's error:
 
 RePark's contract for this case is the registry row ICE-COMMIT-UNKNOWN-1 in
 [spark-sql-iceberg-parity.md](../spark-sql-iceberg-parity.md), pinned by
-`crates/repark-spark/src/tests/commit_unknown_doors.rs:381` (24 cells, insert and `MERGE` doors).
+`crates/repark-spark/tests/unit/commit_unknown_doors.rs:381` (24 cells, insert and `MERGE` doors).
 This unit did not inject an unknown outcome. Its failure points are definite failures, and none of
 them was reported as unknown.
 
@@ -99,7 +99,7 @@ the rule. RePark's `type=memory` and `type=hadoop` catalogs keep the table point
 memory. After a process dies, the table is reopened with `register_table` on the newest metadata
 file. A staged CTAS or replace writes its metadata file before the publish call. So a writer killed
 at that publish reads back as committed, and this is pinned by
-`crates/repark-spark/src/tests/kill_mid_write.rs:837`. The cells use three reads:
+`crates/repark-spark/tests/unit/kill_mid_write.rs:837`. The cells use three reads:
 
 1. **fresh session**: a new session over the same in-process catalog. This is the read the brief
    compares outcomes on.

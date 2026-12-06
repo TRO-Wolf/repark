@@ -32,10 +32,10 @@ _FROZEN_SQP_FILES = {
     "task/ledgers/archive/2026-08/2026-08-27-sqp-1-spark-string-literals-ledger.md": (
         "e36d503959d904946d444d4ecdc0ab90b2d22387458cac3256fd319e026102fc"
     ),
-    "crates/repark-spark/src/tests/spark_string_literals.rs": (
+    "crates/repark-spark/tests/unit/spark_string_literals.rs": (
         "58f2910bcde9f82d6b7450c601beb9fcd984300ac5e4be6cd10a40c6bde3b045"
     ),
-    "crates/repark-spark/src/tests/cast_binary.rs": (
+    "crates/repark-spark/tests/unit/cast_binary.rs": (
         "74909c272a090d18c3ac6d2eef4f355fa1be9c182baf4ec4e5133d9defd72da4"
     ),
     "crates/repark-sql/tests/ansi_door_string_literals.rs": (

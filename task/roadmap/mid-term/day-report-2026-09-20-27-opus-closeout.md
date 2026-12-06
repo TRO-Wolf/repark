@@ -69,7 +69,7 @@ committed-but-unpushed commits (045f1e9e, 6fd98b63, e3da96be); I read all three 
 The reported semantic conflict with main in `crates/repark-spark/src/write_to_branch.rs` was **STALE** — no
 clerk rebase was needed. Local gate all zero.
 **What was actually left:** ONE line. `Rust lint` was failing with `error: unused import: super::super::*`
-at `crates/repark-spark/src/tests/parquet_dictionary.rs:1` (`-D unused-imports` via `-D warnings`), from
+at `crates/repark-spark/tests/unit/parquet_dictionary.rs:1` (`-D unused-imports` via `-D warnings`), from
 commit 6fd98b63. Ruling: DELETE line 1, do NOT `#[allow]`; `use super::common::*` is used and stays.
 **WOs cut:** `ticks-xo-opus/003/wo-ndbuild-lintclerk.md` (Devin clerk — free tier, correct for a red lint).
 Because clippy ABORTS at the first failing crate, the order tells Devin to iterate `make rust-fmt-check` +
@@ -225,9 +225,9 @@ claim it in claims.txt before bumping and only when no other bump is open across
 ### Unit 2 (#733) — the last red CI check is CLOSED
 Devin clerk round `/tmp/devin-worker/ndbuild/20260920T143435Z/` exit=0, hand-back CONCLUDED. It made exactly
 the ruled change and nothing else: deleted the unused `use super::super::*;` glob at
-`crates/repark-spark/src/tests/parquet_dictionary.rs:1` (the file resolves everything through
+`crates/repark-spark/tests/unit/parquet_dictionary.rs:1` (the file resolves everything through
 `super::common::*` and the `super::session_write_conf` module path, so the glob bound nothing), plus a 3-line
-note in `crates/repark-spark/src/tests/map.md` that the lockstep pre-commit hook demanded in the same commit.
+note in `crates/repark-spark/tests/unit/map.md` that the lockstep pre-commit hook demanded in the same commit.
 `make rust-fmt-check` 0 and `make rust-clippy` 0 — the workspace `--all-targets` run surfaced nothing behind
 the known first error. My checks: comment gate hits=0; diff read in full (2 files, +3/-1); lane Cargo.toml `H`
 with the honest 3ed905c6 pin. Commit 604d8f74, trailer `Authored-By: Devin (SWE-2) <noreply@cognition.ai>`,
@@ -392,7 +392,7 @@ MC-UPD-01/02 oracle, mutation-pinned — restoring `rewrite_fragment_case` reds 
 error shape) and C-064 (the RePark Parquet writer takes Java's `parquet.enable.dictionary` default ON
 when unset, explicit false off, TRUE on, while the owned plain INSERT keeps the fork insert-exec rule so
 a session conf cannot change INSERT bytes; four footer pins, mutation-proven). No weakened assertion, no
-production unwrap, no comments. ONE residual P3 — `crates/repark-spark/src/tests/map.md:132` cites
+production unwrap, no comments. ONE residual P3 — `crates/repark-spark/tests/unit/map.md:132` cites
 C-064 on the C-051/C-052 paragraph. Devin clerk launched for the one-line restore; then push, one CI
 cycle, queue.
 
@@ -414,7 +414,7 @@ slots full again.
   residue 1 (ledger C-010 OPEN: both ManifestEvaluators run under `AlwaysTrue`, a real prune pin
   needs a filter parameter on `scan()`), the two honest `FeatureUnsupported` refusals, and the two
   pre-existing not-findings (C-011 YAML fence, java_schema_shape.rs FB-2 notes).
-- **Unit 2 (#733, ndbuild)** — Devin clerk hand-back verified: `crates/repark-spark/src/tests/map.md`
+- **Unit 2 (#733, ndbuild)** — Devin clerk hand-back verified: `crates/repark-spark/tests/unit/map.md`
   only, +1/-1, restores `pins: ice-session-write-conf-1/C-051, C-052`; comment gate 0. Trailer
   normalised to the main-line form `Authored-By: Devin SWE-2 (swe-2-high) <noreply@cognition.ai>`
   (Devin had written `Generated with [Devin]`). Pushed 604d8f74..950762c9. Awaiting one CI cycle,
@@ -540,7 +540,7 @@ non-required `build + import smoke (debug, host)`. `drive-merge.sh 733` still dr
   So the tick-14 expectation "the two red checks go green on the refired run" was never testable.
   Measured the conflict in a throwaway probe clone (`/tmp/probe-755`, lane untouched): merge-base
   `d89f8130`, main `82952d40`, exactly THREE conflicts, all keep-both —
-  `crates/repark-spark/src/tests/mod.rs` (mod list), `scripts/map.md` (ratchet entries),
+  `crates/repark-spark/tests/unit/mod.rs` (mod list), `scripts/map.md` (ratchet entries),
   `task/ledgers/staging/map.md` (ledger bullets). Clerk work order written and held:
   `.../015/wo-ra-rdfsort-rebase-clerk.md` — it cannot launch until Muse round 3 releases the lane.
 - **Unit 6a:** created fork lane `rd-carepro` (`fork-lane.sh`, exit 0) and LAUNCHED the free Devin
@@ -640,7 +640,7 @@ Main moved `edfa1e38 -> e26d1349` (it took #751 IPI-21/25/42 and #752 MAP-PR-GAT
 Merge-base is still `d89f8130`; main carries 147 files / +15559 since it. The conflict set grew from
 three to **FOUR**, and every one is a disjoint adjacent insert — **KEEP BOTH SIDES**, no content merge:
 
-1. `crates/repark-spark/src/tests/mod.rs` — ours `mod sort_order_parse;` vs main's
+1. `crates/repark-spark/tests/unit/mod.rs` — ours `mod sort_order_parse;` vs main's
    `mod session_write_conf;` + `mod session_write_conf_removals;`. Keep all three, alphabetical, before
    `mod spark_dialect;`.
 2. `scripts/map.md` — ours the `ICE-RDF-SORT-PARSE-1` ratchet row vs main's two `ICE-SESSION-WRITE-CONF-1`
@@ -669,7 +669,7 @@ V-005 pins sort state and `operation=replace` per cell against a re-recorded liv
 Its one non-zero gate is the brief's literal clippy form, which reds only on the repo-wide pre-existing
 `expect/unwrap` test corpus; both canonical Makefile forms exit 0 — not a finding.
 I rebased the lane onto main `e26d1349` myself. The tick-19 forecast of four-to-five conflicts was
-wrong: exactly ONE landed, the module list in `crates/repark-spark/src/tests/mod.rs`, resolved keep-both
+wrong: exactly ONE landed, the module list in `crates/repark-spark/tests/unit/mod.rs`, resolved keep-both
 alphabetically. comment_ban 0, ledger-grammar 0, `make check-map-md` green (after refreshing the lane's
 stale `refs/remotes/origin/main`, which otherwise reds on main's own untouched map.md files). Pushed
 `dd8247ac..dcbfe685` under an explicit lease. Local gate `gate-ra-rdfsort-183132` and a fresh critic
@@ -774,7 +774,7 @@ fresh critic PASS.
 ### RP-42 pin bump — the gate's T=1 root-caused and fixed (orchestrator commit)
 The 15:10 gate returned **CB=0 R=0 T=1 U=0 L=0**. The single red was
 `repark-spark tests::metadata_tables::metadata_table_projection_honor_all_types`
-(`crates/repark-spark/src/tests/metadata_tables.rs:546`), panicking on
+(`crates/repark-spark/tests/unit/metadata_tables.rs:546`), panicking on
 `position_deletes collect must refuse` with a served 5-field RecordBatch
 (file_path, pos, row{id,name}, spec_id, delete_file_path; row_count 0).
 
@@ -795,7 +795,7 @@ partial first-column projection. That is a **strictly stronger pin** than the ol
 refusal. MEASURED green:
 `cargo test -p repark-spark --lib -- --exact tests::metadata_tables::metadata_table_projection_honor_all_types`
 -> `ok. 1 passed`. Pre-commit hook additionally required a rustfmt blank-line fix and a
-`crates/repark-spark/src/tests/map.md` lockstep row (RP-42 clause added at :672).
+`crates/repark-spark/tests/unit/map.md` lockstep row (RP-42 clause added at :672).
 Gate requeued on `1b2458f5` at 15:52.
 
 ### Unit 4 re-build2 — round 2 CONCLUDED, rebased onto main by hand
@@ -1941,7 +1941,7 @@ gate, voids the very evidence the rebase is meant to preserve.
   **behind_by re-measured 0**; CI re-running (10 pending, 2 skipping).
 - **Two OWNER questions, both RECORD-ONLY** (the critic's own lean and mine agree):
   - **V-001 P2 coverage gap** — no RePark test would go red if fork#326 were absent. RePark's closest
-    tests (`crates/repark-spark/src/tests/list_null_compound.rs:150,:180`) DELETE then `SELECT id`, which
+    tests (`crates/repark-spark/tests/unit/list_null_compound.rs:150,:180`) DELETE then `SELECT id`, which
     never projects the single-leaf struct and so never runs `plan_row_filter`. The fork's own tests pin the
     payload. Smallest RePark follow-up, if ever wanted: `CREATE TABLE (id INT, xs STRUCT<a:INT>)`, insert a
     null struct + a `named_struct`, then `SELECT xs WHERE xs IS NULL`. **Numbered residue, not a blocker.**
@@ -2001,7 +2001,7 @@ The node-set half of the replay evidence is already banked (486 = 486, `diff` em
 **Unit 5 / rc-meta Muse r2** alive, out.jsonl 4.4 MB at 23:29, no hand-back. Worth recording: at
 22:59 the worktree was dirty on `crates/repark-core/src/metadata_columns.rs`, which I flagged as
 either a mutation in flight or a forbidden production edit. It is now clean there — the dirt is
-`crates/repark-spark/src/tests/map.md`, `python/repark/tests/map.md` and the staging ledger only,
+`crates/repark-spark/tests/unit/map.md`, `python/repark/tests/map.md` and the staging ledger only,
 and none of the three commits touches production. That is a MUTATION, reverted: the round is
 honouring the work order's no-production-edit rule, and the earlier reading was the instrument
 working, not a violation.
@@ -2031,7 +2031,7 @@ Muse round 2 (`/tmp/muse-worker/rc-meta/20260921T020741Z/`, exit 0) CONCLUDED wi
 carries the `mutations` key the work order demanded: **20 mutations (F1–F16 incl. F3b/F7b/F13b/F14b),
 each naming the test it reddened, each `reverted: true`**, zero `questions`, six commits. The round is
 **test- and ledger-side only** — `git diff --stat daff9448..49d401b7` touches exactly
-`crates/repark-spark/src/tests/metadata_columns.rs`, `python/repark/tests/iceberg/test_ice_metadata_cols_1.py`,
+`crates/repark-spark/tests/unit/metadata_columns.rs`, `python/repark/tests/iceberg/test_ice_metadata_cols_1.py`,
 two `map.md` files and the staging ledger. The four critic findings are closed in order: V-001 names the
 refused column (rust loop + backtick leg + pytest twin), V-002 pins the metadata-before-lineage stage
 order with the PREFERRED form (a format-v3 `SELECT _file, _row_id`, no fallback needed), V-003 adds the

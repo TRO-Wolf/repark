@@ -165,7 +165,7 @@ included, are unaffected. Queued as `V3-ADOPT-1`.
 
 ## 5. The pins, and why they do not use the Spark fixture
 
-Three pins in `crates/repark-spark/src/tests/call_v3.rs`, none of them needing an oracle. The
+Three pins in `crates/repark-spark/tests/unit/call_v3.rs`, none of them needing an oracle. The
 fixture is built by upgrading an engine-created table through the fork's own
 `Transaction::upgrade_table_version`, so CI can run them.
 

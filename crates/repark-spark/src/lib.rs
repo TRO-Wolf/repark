@@ -149,9 +149,9 @@ use iceberg::Catalog;
 use repark_core::{CatalogRegistry, LocationPolicy};
 #[cfg(test)]
 use std::{collections::HashMap, sync::Arc};
-
 // The Q13 surface matrix.
 #[cfg(test)]
 mod matrix;
 #[cfg(test)]
+#[path = "../tests/unit/mod.rs"]
 mod tests;
