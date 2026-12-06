@@ -1,0 +1,428 @@
+{
+ "unit": "DML-SUBQUERY-ALIAS-SHADOW-1",
+ "spark": "4.1.2 + Iceberg 1.11.0, hadoop catalog, session zone UTC, a fresh table per cell, every table read back on Spark",
+ "main": "47739505f",
+ "main_package": "pkg-r3-2c62242e (BUILT_FROM 2c62242e9, product equal to main)",
+ "head_package": "pkg-fix-c20f60db (release-fast, BUILT_FROM c20f60db2)",
+ "seat": [
+  "crates/repark-iceberg/src/write/predicate_dml/target_scope.rs::rewrite_rebinds",
+  "crates/repark-iceberg/src/write/predicate_dml.rs::rewrite_target_refs_in_expr"
+ ],
+ "callers": [
+  "predicate_dml.rs::try_allowed_delete_in",
+  "predicate_dml.rs::scalar_set_assignments",
+  "predicate_dml/plain.rs::allowed_from_target",
+  "predicate_dml/plain.rs::allowed_update_with",
+  "meta_delete.rs::try_meta_delete_target"
+ ],
+ "product_lines": {
+  "added": 104,
+  "removed": 9,
+  "band": 100
+ },
+ "configs": {
+  "c2": "format v2, copy-on-write, ANSI on: the full matrix (280) and 35 caller shapes, plus 4 explicit-alias cells",
+  "m2": "format v2, merge-on-read, ANSI on: the full matrix (280) and 35 caller shapes",
+  "a2": "format v2, copy-on-write, ANSI off: a 23-cell sample",
+  "v3": "format v3, merge-on-read, ANSI on: a 23-cell sample"
+ },
+ "cells": 680,
+ "classes": {
+  "main": {
+   "answers_spark_refuses_changed": 27,
+   "answers_spark_refuses_nochange": 4,
+   "both_refuse": 83,
+   "equal": 160,
+   "refused_spark_answers": 368,
+   "wrong_rows": 38
+  },
+  "head": {
+   "answers_spark_refuses_changed": 10,
+   "both_refuse": 104,
+   "equal": 144,
+   "refused_spark_answers": 416,
+   "wrong_rows": 6
+  }
+ },
+ "by_config": {
+  "a2": {
+   "main": {
+    "answers_spark_refuses_changed": 3,
+    "answers_spark_refuses_nochange": 1,
+    "equal": 10,
+    "refused_spark_answers": 3,
+    "wrong_rows": 6
+   },
+   "head": {
+    "both_refuse": 4,
+    "equal": 9,
+    "refused_spark_answers": 9,
+    "wrong_rows": 1
+   }
+  },
+  "c2": {
+   "main": {
+    "answers_spark_refuses_changed": 12,
+    "answers_spark_refuses_nochange": 1,
+    "both_refuse": 38,
+    "equal": 70,
+    "refused_spark_answers": 185,
+    "wrong_rows": 13
+   },
+   "head": {
+    "answers_spark_refuses_changed": 6,
+    "both_refuse": 45,
+    "equal": 63,
+    "refused_spark_answers": 203,
+    "wrong_rows": 2
+   }
+  },
+  "m2": {
+   "main": {
+    "answers_spark_refuses_changed": 9,
+    "answers_spark_refuses_nochange": 1,
+    "both_refuse": 44,
+    "equal": 70,
+    "refused_spark_answers": 178,
+    "wrong_rows": 13
+   },
+   "head": {
+    "answers_spark_refuses_changed": 4,
+    "both_refuse": 50,
+    "equal": 63,
+    "refused_spark_answers": 196,
+    "wrong_rows": 2
+   }
+  },
+  "v3": {
+   "main": {
+    "answers_spark_refuses_changed": 3,
+    "answers_spark_refuses_nochange": 1,
+    "both_refuse": 1,
+    "equal": 10,
+    "refused_spark_answers": 2,
+    "wrong_rows": 6
+   },
+   "head": {
+    "both_refuse": 5,
+    "equal": 9,
+    "refused_spark_answers": 8,
+    "wrong_rows": 1
+   }
+  }
+ },
+ "moves": {
+  "answers_spark_refuses_changed -> answers_spark_refuses_changed": 10,
+  "answers_spark_refuses_changed -> both_refuse": 17,
+  "answers_spark_refuses_nochange -> both_refuse": 4,
+  "both_refuse -> both_refuse": 83,
+  "equal -> equal": 144,
+  "equal -> refused_spark_answers": 16,
+  "refused_spark_answers -> refused_spark_answers": 368,
+  "wrong_rows -> refused_spark_answers": 32,
+  "wrong_rows -> wrong_rows": 6
+ },
+ "given_back": [
+  {
+   "cfg": "c2",
+   "id": "del.in.bare.full",
+   "sql": "DELETE FROM ice.ns.t_20061 WHERE k IN (SELECT t_20061.k FROM ice.ns.su AS t_20061 WHERE t_20061.k = ice.ns.t_20061.k AND t_20061.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "del.in.case.full",
+   "sql": "DELETE FROM ice.ns.t_20065 WHERE k IN (SELECT T_20065.k FROM ice.ns.su AS T_20065 WHERE T_20065.k = ice.ns.t_20065.k AND T_20065.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "del.in.ns2.full",
+   "sql": "DELETE FROM ice.ns.t_20073 WHERE k IN (SELECT t_20073.k FROM ice.ns2.t_20073 WHERE t_20073.k = ice.ns.t_20073.k AND t_20073.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.self_delin",
+   "sql": "DELETE FROM ice.ns.t_20296 WHERE b IN (SELECT ice.ns.t_20296.b FROM ice.ns.t_20296 WHERE ice.ns.t_20296.id = 1)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.self_delex",
+   "sql": "DELETE FROM ice.ns.t_20299 WHERE EXISTS (SELECT 1 FROM ice.ns.t_20299 WHERE ice.ns.t_20299.id = 1 AND ice.ns.t_20299.b = b)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.self_updin",
+   "sql": "UPDATE ice.ns.t_20300 SET v = -1 WHERE b IN (SELECT ice.ns.t_20300.b FROM ice.ns.t_20300 WHERE ice.ns.t_20300.id = 1)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.quoted_upper_alias",
+   "sql": "DELETE FROM ice.ns.t_20310 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS `T_20310` WHERE `T_20310`.k = ice.ns.t_20310.k AND `T_20310`.y > 20)"
+  },
+  {
+   "cfg": "m2",
+   "id": "del.in.bare.full",
+   "sql": "DELETE FROM ice.ns.t_20376 WHERE k IN (SELECT t_20376.k FROM ice.ns.su AS t_20376 WHERE t_20376.k = ice.ns.t_20376.k AND t_20376.y > 20)"
+  },
+  {
+   "cfg": "m2",
+   "id": "del.in.case.full",
+   "sql": "DELETE FROM ice.ns.t_20380 WHERE k IN (SELECT T_20380.k FROM ice.ns.su AS T_20380 WHERE T_20380.k = ice.ns.t_20380.k AND T_20380.y > 20)"
+  },
+  {
+   "cfg": "m2",
+   "id": "del.in.ns2.full",
+   "sql": "DELETE FROM ice.ns.t_20388 WHERE k IN (SELECT t_20388.k FROM ice.ns2.t_20388 WHERE t_20388.k = ice.ns.t_20388.k AND t_20388.y > 20)"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.self_delin",
+   "sql": "DELETE FROM ice.ns.t_20611 WHERE b IN (SELECT ice.ns.t_20611.b FROM ice.ns.t_20611 WHERE ice.ns.t_20611.id = 1)"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.self_delex",
+   "sql": "DELETE FROM ice.ns.t_20614 WHERE EXISTS (SELECT 1 FROM ice.ns.t_20614 WHERE ice.ns.t_20614.id = 1 AND ice.ns.t_20614.b = b)"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.self_updin",
+   "sql": "UPDATE ice.ns.t_20615 SET v = -1 WHERE b IN (SELECT ice.ns.t_20615.b FROM ice.ns.t_20615 WHERE ice.ns.t_20615.id = 1)"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.quoted_upper_alias",
+   "sql": "DELETE FROM ice.ns.t_20625 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS `T_20625` WHERE `T_20625`.k = ice.ns.t_20625.k AND `T_20625`.y > 20)"
+  },
+  {
+   "cfg": "a2",
+   "id": "del.in.bare.full",
+   "sql": "DELETE FROM ice.ns.t_20640 WHERE k IN (SELECT t_20640.k FROM ice.ns.su AS t_20640 WHERE t_20640.k = ice.ns.t_20640.k AND t_20640.y > 20)"
+  },
+  {
+   "cfg": "v3",
+   "id": "del.in.bare.full",
+   "sql": "DELETE FROM ice.ns.t_20663 WHERE k IN (SELECT t_20663.k FROM ice.ns.su AS t_20663 WHERE t_20663.k = ice.ns.t_20663.k AND t_20663.y > 20)"
+  }
+ ],
+ "unlike_spark_on_head": [
+  {
+   "cfg": "c2",
+   "id": "del.notin.none.full",
+   "class": "wrong_rows",
+   "sql": "DELETE FROM ice.ns.t_20085 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20085.k AND q.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "del.notin.none.short",
+   "class": "wrong_rows",
+   "sql": "DELETE FROM ice.ns.t_20087 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = t_20087.k AND q.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.al_plain_del_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_20289 AS a WHERE ice.ns.t_20289.k > 1"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.al_meta_del_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_20290 AS a WHERE ice.ns.t_20290.id >= 4"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.al_updin_top_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "UPDATE ice.ns.t_20293 AS a SET v = -1 WHERE ice.ns.t_20293.k IN (SELECT x FROM ice.ns.s1)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x.al_delin_top_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_20295 AS a WHERE ice.ns.t_20295.k IN (SELECT x FROM ice.ns.s1)"
+  },
+  {
+   "cfg": "m2",
+   "id": "del.notin.none.full",
+   "class": "wrong_rows",
+   "sql": "DELETE FROM ice.ns.t_20400 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20400.k AND q.y > 20)"
+  },
+  {
+   "cfg": "m2",
+   "id": "del.notin.none.short",
+   "class": "wrong_rows",
+   "sql": "DELETE FROM ice.ns.t_20402 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = t_20402.k AND q.y > 20)"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.al_plain_del_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_20604 AS a WHERE ice.ns.t_20604.k > 1"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.al_meta_del_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_20605 AS a WHERE ice.ns.t_20605.id >= 4"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.al_updin_top_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "UPDATE ice.ns.t_20608 AS a SET v = -1 WHERE ice.ns.t_20608.k IN (SELECT x FROM ice.ns.s1)"
+  },
+  {
+   "cfg": "m2",
+   "id": "x.al_delin_top_full",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_20610 AS a WHERE ice.ns.t_20610.k IN (SELECT x FROM ice.ns.s1)"
+  },
+  {
+   "cfg": "a2",
+   "id": "del.notin.none.full",
+   "class": "wrong_rows",
+   "sql": "DELETE FROM ice.ns.t_20642 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20642.k AND q.y > 20)"
+  },
+  {
+   "cfg": "v3",
+   "id": "del.notin.none.full",
+   "class": "wrong_rows",
+   "sql": "DELETE FROM ice.ns.t_20665 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20665.k AND q.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x2.al_same_name_noclash",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_21001 AS t_21001 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_21001.k AND q.y > 20)"
+  },
+  {
+   "cfg": "c2",
+   "id": "x2.al_same_name_top",
+   "class": "answers_spark_refuses_changed",
+   "sql": "DELETE FROM ice.ns.t_21002 AS t_21002 WHERE ice.ns.t_21002.k > 1"
+  }
+ ],
+ "declined_with_a_table_change": [],
+ "orchestrator_15": {
+  "classes": {
+   "main": {
+    "answers_spark_refuses_changed": 2,
+    "equal": 7,
+    "refused_spark_answers": 3,
+    "wrong_rows": 3
+   },
+   "head": {
+    "both_refuse": 2,
+    "equal": 5,
+    "refused_spark_answers": 8
+   }
+  },
+  "cells": [
+   {
+    "cfg": "o2c",
+    "id": "in_shadow_nofull",
+    "main": "equal",
+    "head": "equal",
+    "sql": "DELETE FROM ice.ns.t_9501 WHERE k IN (SELECT t_9501.k FROM ice.ns.su AS t_9501 WHERE t_9501.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "in_shadow_full_outer",
+    "main": "equal",
+    "head": "equal",
+    "sql": "DELETE FROM ice.ns.t_9502 WHERE ice.ns.t_9502.k IN (SELECT t_9502.k FROM ice.ns.su AS t_9502 WHERE t_9502.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "in_shadow_corr_full",
+    "main": "equal",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9503 WHERE k IN (SELECT t_9503.k FROM ice.ns.su AS t_9503 WHERE t_9503.k = ice.ns.t_9503.k AND t_9503.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "exists_alias_both",
+    "main": "answers_spark_refuses_changed",
+    "head": "both_refuse",
+    "sql": "DELETE FROM ice.ns.t_9504 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t_9504.k AND a.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "exists_alias_self",
+    "main": "equal",
+    "head": "equal",
+    "sql": "DELETE FROM ice.ns.t_9505 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = a.k AND a.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "not_exists_shadow",
+    "main": "wrong_rows",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9506 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t_9506 WHERE t_9506.k = ice.ns.t_9506.k)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "exists_shadow_partial",
+    "main": "refused_spark_answers",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9507 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_9507 WHERE t_9507.k = ns.t_9507.k AND t_9507.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "exists_shadow_outer_only",
+    "main": "refused_spark_answers",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9508 WHERE ice.ns.t_9508.k > 1 AND EXISTS (SELECT 1 FROM ice.ns.su AS t_9508 WHERE t_9508.y > 50)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "upd_in_shadow_corr",
+    "main": "refused_spark_answers",
+    "head": "refused_spark_answers",
+    "sql": "UPDATE ice.ns.t_9509 SET v = -1 WHERE k IN (SELECT t_9509.k FROM ice.ns.su AS t_9509 WHERE t_9509.k = ice.ns.t_9509.k AND t_9509.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "upd_in_shadow_nofull",
+    "main": "equal",
+    "head": "equal",
+    "sql": "UPDATE ice.ns.t_9510 SET v = -1 WHERE k IN (SELECT t_9510.k FROM ice.ns.su AS t_9510 WHERE t_9510.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "exists_shadow_upper",
+    "main": "wrong_rows",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9511 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS T_9511 WHERE T_9511.k = ice.ns.t_9511.k AND T_9511.y > 20)"
+   },
+   {
+    "cfg": "o2c",
+    "id": "ctrl_alias_q",
+    "main": "equal",
+    "head": "equal",
+    "sql": "DELETE FROM ice.ns.t_9512 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_9512.k AND q.y > 20)"
+   },
+   {
+    "cfg": "o2m",
+    "id": "not_exists_shadow",
+    "main": "wrong_rows",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9513 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t_9513 WHERE t_9513.k = ice.ns.t_9513.k)"
+   },
+   {
+    "cfg": "o2m",
+    "id": "in_shadow_corr_full",
+    "main": "equal",
+    "head": "refused_spark_answers",
+    "sql": "DELETE FROM ice.ns.t_9514 WHERE k IN (SELECT t_9514.k FROM ice.ns.su AS t_9514 WHERE t_9514.k = ice.ns.t_9514.k AND t_9514.y > 20)"
+   },
+   {
+    "cfg": "o2m",
+    "id": "exists_alias_both",
+    "main": "answers_spark_refuses_changed",
+    "head": "both_refuse",
+    "sql": "DELETE FROM ice.ns.t_9515 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t_9515.k AND a.y > 20)"
+   }
+  ]
+ }
+}
