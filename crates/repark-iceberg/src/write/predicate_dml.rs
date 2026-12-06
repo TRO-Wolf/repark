@@ -177,7 +177,9 @@ pub fn try_allowed_delete_in(statement: &Statement) -> Result<Option<AllowedDele
         return Ok(None);
     }
     let mut scratch_selection = selection.clone();
-    rewrite_target_refs_in_expr(&mut scratch_selection, &parts, &target_alias);
+    if !rewrite_target_refs_in_expr(&mut scratch_selection, &parts, &target_alias) {
+        return Ok(None);
+    }
     Ok(Some(AllowedDeleteIn {
         catalog_name,
         spec: PredicateDmlSpec {
@@ -667,7 +669,9 @@ fn scalar_set_assignments(
             return None;
         }
         let mut value = assignment.value.clone();
-        rewrite_target_refs_in_expr(&mut value, target_parts, target_alias);
+        if !rewrite_target_refs_in_expr(&mut value, target_parts, target_alias) {
+            return None;
+        }
         assignments.push((
             column,
             crate::write::sql_text::render_for_reparse(&mut value),
@@ -878,7 +882,12 @@ fn compound_refers_to_target(
 }
 
 /// Rewrite `catalog.ns.tgt.col` to `alias.col` so identity SELECT correlates against scratch.
-pub(crate) fn rewrite_target_refs_in_expr(expr: &mut Expr, target_parts: &[String], alias: &str) {
+#[must_use]
+pub(crate) fn rewrite_target_refs_in_expr(
+    expr: &mut Expr,
+    target_parts: &[String],
+    alias: &str,
+) -> bool {
     struct Rewrite<'a> {
         target_parts: &'a [String],
         alias: &'a str,
@@ -896,10 +905,14 @@ pub(crate) fn rewrite_target_refs_in_expr(expr: &mut Expr, target_parts: &[Strin
             std::ops::ControlFlow::Continue(())
         }
     }
+    if target_scope::rewrite_rebinds(expr, target_parts, alias) {
+        return false;
+    }
     let _ = expr.visit(&mut Rewrite {
         target_parts,
         alias,
     });
+    true
 }
 
 fn rewrite_target_compound(
@@ -981,6 +994,7 @@ pub mod plain;
 pub use plain::{try_allowed_plain_update, try_allowed_update_in};
 mod residual;
 pub mod subquery_where;
+mod target_scope;
 
 #[cfg(test)]
 mod tests;

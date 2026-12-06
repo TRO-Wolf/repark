@@ -21,7 +21,7 @@ Part of the FACADE-TESTS-LAYOUT-1 (2026-10-19) layout; the directory rules live 
 - [test_ctas_view_typed.py](test_ctas_view_typed.py) — Unpartitioned CTAS from a parquet-read temp view (Utf8View batches).
 - [test_dml_b_partition_overwrite.py](test_dml_b_partition_overwrite.py) — Facade SQL INSERT OVERWRITE PARTITION pins (DML-B).
 - [test_dml_c_truncate.py](test_dml_c_truncate.py) — DML-C: facade and ANSI-callable TRUNCATE TABLE.
-- [test_dml_subquery_parity.py](test_dml_subquery_parity.py) — DELETE/UPDATE subquery-predicate differential rows (defect G3-E8).
+- [test_dml_subquery_parity.py](test_dml_subquery_parity.py), `test_dml_subquery_alias_shadow_1.py` — DML subquery-predicate rows (G3-E8, DML-SUBQUERY-ALIAS-SHADOW-1).
 - [test_enc_1.py](test_enc_1.py) — ENC-1 — the DataFrame writers refuse a table carrying ``encryption.key-id``.
 - [test_ice_array_insert_1.py](test_ice_array_insert_1.py) — ICE-ARRAY-INSERT-1 — inserts into array columns answer Spark 4.1.2 on every door.
 - [test_ice_avro_name_1.py](test_ice_avro_name_1.py) — ICE-AVRO-NAME-1 — partition columns whose names are not valid Avro names write and read back.
