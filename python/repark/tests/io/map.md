@@ -26,8 +26,8 @@ pins.
 - [test_facade_3_create_dataframe_goldens.py](test_facade_3_create_dataframe_goldens.py) — FACADE-3 createDataFrame inference goldens against the committed JSON file.
 - [test_foreach_wrap_1.py](test_foreach_wrap_1.py) — The foreach doors raise a masked copy of the user's exception and keep the error credential-free.
 - [test_grouped_surface_1.py](test_grouped_surface_1.py) — grouped-surface-1 pins: apply / applyInArrow / cogroup and the state-API refusals.
-- [test_interchange_parity.py](test_interchange_parity.py) — G-INT interchange parity — ``toPandas`` / ``createDataFrame`` / ``to_polars``.
-- [test_io_declared_1.py](test_io_declared_1.py) — io-declared-1 pins: the orc / xml / jdbc declared IO refusals and ``na.replace``.
+- [test_interchange_parity.py](test_interchange_parity.py) — G-INT interchange parity — `toPandas` / `createDataFrame` / `to_polars`.
+- [test_io_declared_1.py](test_io_declared_1.py) — io-declared-1 pins: the orc / xml / jdbc declared IO refusals and `na.replace`.
 - [test_io_orc_1.py](test_io_orc_1.py) — IO-ORC-1 — the read-only ORC scan against the oracle.
 - [test_io_text_1.py](test_io_text_1.py) — IO-TEXT-1 — DataFrameReader.text and DataFrameWriter.text against the oracle.
 - [test_io_text_2.py](test_io_text_2.py) — IO-TEXT-1 round 5 — probe5 oracle pins for the X-1/X-2/X-3 follow-up — plus round 6 probe6 pins for the Y-2 overlay types, plus round 7 probe7 pins for the Z-1 session-zone wall clocks.
@@ -48,7 +48,7 @@ pins.
 - [test_pg_jdbc_oracle.py](test_pg_jdbc_oracle.py) — Named oracle deliverable for PG2 (env-gated live + DuckDB skip-loud).
 - [test_r1_read_formats.py](test_r1_read_formats.py) — R1 — CSV/JSON read + write facade pins (Arrow path: value AND type).
 - [test_r2_read_formats2.py](test_r2_read_formats2.py) — R2 — writer option matrix / path modes / partitionBy honesty pins (Arrow path).
-- [test_s3_path_write_1.py](test_s3_path_write_1.py) — Moto pins for the 38 W-PATH-S3-* oracle cells in ``u12-spark.json``.
+- [test_s3_path_write_1.py](test_s3_path_write_1.py) — Moto pins for the 38 W-PATH-S3-* oracle cells in `fixtures/u12-spark.json`.
 - [test_plain_dynamic_overwrite_guard_1.py](test_plain_dynamic_overwrite_guard_1.py) — PLAIN-DYNAMIC-OVERWRITE-GUARD-1: effective DYNAMIC partitioned path overwrites refuse with the scratch tree byte-identical (seed intact or target absent) (four formats, both spellings, S3 dispatch spy; Delta 1: inputs covering every partition, an empty directory, `partitionBy` lists and keywords, `option("path")`, builder conf, `newSession`); `unset` and the STATIC, append, ignore, error and unpartitioned branches unchanged.
 - [test_partitionby_null_write_1.py](test_partitionby_null_write_1.py) — PARTITIONBY-NULL-WRITE-1: 80 Spark 4.1.2 cells (integers, booleans, dates, NULL/empty/special strings, two levels, all-NULL; Parquet, CSV, JSON and text; `partitionBy().<format>()` and `format().partitionBy().save()`; error, overwrite and append) check which rows land in which partition directory; the NULL, empty and escaping cells are red on main, the no-NULL, text and refusal cells green on both.
 - [test_session_sources.py](test_session_sources.py) — Declared source mounts: `sources()` lists them with redacted properties and `ping` resolves through the mount.
