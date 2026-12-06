@@ -166,8 +166,8 @@ rg -n 'println!|eprintln!|dbg!' <changed-files>
 - [ ] Every branch a change adds has a nameable input where it changes the
       output — a dead branch is a defect, not a belt-and-brace
       (docs/testing.md).
-- [ ] Comments carry the non-obvious invariant, not narration (AGENTS.md
-      "Change discipline").
+- [ ] Comments carry the non-obvious invariant, not narration (the builder
+      card, "Change discipline").
 
 ### Ratchets, tests, maps
 

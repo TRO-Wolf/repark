@@ -83,7 +83,7 @@ v1 crate-root re-export lists.
 - **Known limitations:** the merge-on-read unpartitioned multi-spec edge is guarded loud (a fork
   fast-path defect); credential handling lives inside the fork. Two fork-coupled gaps are carried
   deliberately, and **both are re-verified at every fork repin**
-  ([../../AGENTS.md](../../AGENTS.md) "Version-pin contract"):
+  ([../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract"):
   - **`NamespaceScopedCatalog` (in `src/catalog/provider.rs`) both-sides trait-wrapping audit
     (G17) is CLOSED.** At fork pin `fb0cacfa` (RP-6, 2026-09-01; unchanged from RP-5's
     `00cdde0`, RP-4's `33be9a0`, RP-3's `d408da42`, RP-2's `ce92a7bf`, and RP-1's

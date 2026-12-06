@@ -3,8 +3,8 @@
 - **Status:** Accepted (2026-08-06; carries forward decisions made 2026-06-06 and 2026-07-01 in the
   private v1 repository — this ADR condenses that history for the public repo).
 - **Deciders:** project owner + Claude
-- **Related:** [../../PROJECT.md](../../PROJECT.md), [../../AGENTS.md](../../AGENTS.md)
-  "Version-pin contract", and — in the fork repo `TRO-Wolf/iceberg-rust` —
+- **Related:** [../../PROJECT.md](../../PROJECT.md), [../../AGENTS.md](../../AGENTS.md),
+  [../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract", and — in the fork repo `TRO-Wolf/iceberg-rust` —
   `docs/ENGINE_CONTRACT.md` (the engine-facing seam RePark consumes) and
   `docs/parity/GAP_MATRIX.md` (the only capability-status record).
 

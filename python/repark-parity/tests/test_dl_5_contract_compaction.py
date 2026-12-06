@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import re
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -11,6 +12,10 @@ _REPO = Path(__file__).resolve().parents[3]
 _SCRIPTS = _REPO / "scripts"
 _METHOD = _REPO / ".agents/skills/engineering-method/SKILL.md"
 _AGENTS = _REPO / "AGENTS.md"
+_DEVELOPMENT = _REPO / "DEVELOPMENT.md"
+_ROLES = _REPO / ".agents/roles"
+_CARDS = frozenset({"orchestrator.md", "builder.md", "verifier.md", "clerk.md"})
+_CLERK = _ROLES / "clerk.md"
 _STATUS = _REPO / "STATUS.md"
 
 
@@ -98,22 +103,32 @@ def test_agents_md_keeps_the_universal_invariants() -> None:
         "Tests in the same commit as code",
         "Maps are architecture-scoped",
         'unsafe_code = "forbid"',
-        "cargo test --workspace",
         "Never drop or delete a Glue table",
-        "The live `Cargo.toml` is the SSOT",
     ):
         assert needle in text, needle
+    development = _DEVELOPMENT.read_text(encoding="utf-8")
+    for needle in ("cargo test --workspace", "The live `Cargo.toml` is the SSOT"):
+        assert needle in development, needle
 
 
 def test_no_role_packet_directory() -> None:
     """pins: dl-5-contract-compaction/C-007 — no fourth copy of the rules."""
-    assert not (_REPO / ".agents/roles").exists()
+    assert {path.name for path in _ROLES.iterdir()} == _CARDS | {"map.md"}
+    gate = _load("check_docs_compaction")
+    agents = _AGENTS.read_text(encoding="utf-8")
+    hard_rules = agents[agents.index("## Hard rules") : agents.index("## Verify before")]
+    leads = re.findall(r"^- (\*\*[^*]+\*\*)", hard_rules, re.MULTILINE)
+    assert leads
+    for card in _CARDS:
+        assert gate.CEILINGS[f".agents/roles/{card}"] <= 3_000
+        text = (_ROLES / card).read_text(encoding="utf-8")
+        assert not any(lead in text for lead in leads), card
 
 
 def test_ceilings_cover_the_contract_files() -> None:
     """pins: dl-5-contract-compaction/C-008 — (d) bites every CEILINGS key."""
     gate = _load("check_docs_compaction")
-    assert "AGENTS.md" in gate.CEILINGS
+    assert gate.CEILINGS["AGENTS.md"] <= 10_000
     assert ".agents/skills/engineering-method/SKILL.md" in gate.CEILINGS
     tight = {**gate.CEILINGS, "AGENTS.md": _AGENTS.stat().st_size - 1}
     findings = gate.findings(_REPO, tight)
@@ -127,7 +142,8 @@ def test_ceilings_cover_the_contract_files() -> None:
 def test_dl_4_rule_text_still_holds() -> None:
     """pins: dl-5-contract-compaction/C-009 — this unit does not break DL-4 C-008."""
     agents = _AGENTS.read_text(encoding="utf-8")
-    assert agents.count("**A live document carries no obituary.**") == 1
+    assert _CLERK.read_text(encoding="utf-8").count("**A live document carries no obituary.**") == 1
+    assert "**A live document carries no obituary.**" not in agents
     assert "make check-docs-compaction" in agents
 
 

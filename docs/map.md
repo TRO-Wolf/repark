@@ -38,9 +38,9 @@ repo.
   **CSV-INFER-PERF-1:** [perf/csv-infer-baseline.md](perf/csv-infer-baseline.md).
   pins: perf-dynflatten-1-measure/C-004
   pins: csv-infer-perf-1/C-006
-- [testing.md](testing.md) — the mandatory testing contract (tests-with-code hard block,
-  test-per-change, divergence-class claims, calibration-per-domain, the entry-point matrix,
-  relocation discipline, the forbidden list). Read before any code change.
+- [testing.md](testing.md) — the testing contract: tests with code, divergence classes, the
+  entry-point matrix, relocation, the forbidden list. Read before any code change.
+- [writing.md](writing.md) — the eventual-reader rule for comments and prose.
 - [maps-policy.md](maps-policy.md) — the **architecture-scoped map policy** (2026-10-29): where a
   `map.md` lives, the pin sidecars the grammar gate reads, the size ratchet and the gates.
 - [production-grade.md](production-grade.md) — the **definition of "production grade"** and its

@@ -48,7 +48,7 @@ From [../docs/testing.md](../docs/testing.md), and it applies here without excep
 
 ## Disk discipline
 
-Per AGENTS.md "Resource discipline". This branch builds Rust and rebuilds the wheel repeatedly.
+Per DEVELOPMENT.md "Resource discipline". This branch builds Rust and rebuilds the wheel repeatedly.
 
 - `df -h .` **before** the first build of a session, and again at each unit boundary and before any
   broad validation (`make preflight`, the full facade suite).

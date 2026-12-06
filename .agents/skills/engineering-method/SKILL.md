@@ -48,7 +48,7 @@ These are irreversible or hard-block. Violating one means permanent loss or an a
 3. **No panics in Rust production paths** — no `.unwrap()` / `.unwrap_err()` / `.expect()` outside tests; every fallible call carries debug context. (Rust §; held by `clippy.toml` per [AGENTS.md](../../../AGENTS.md) "Mechanical structure gates")
 4. **A Spark-parity case ships with any new DataFrame op or SQL function** — byte-identical Spark semantics are the product; a divergence shipped without a parity test is a silent correctness bug. ([docs/testing.md](../../../docs/testing.md) — the entry-point matrix)
 5. **Modify only files in the current plan.** An unexpected file means STOP and check in (interactive) or report it (delegated). (§6)
-6. **Never edit dependency files** — `Cargo.toml`, `pyproject.toml`, `requirements.txt` — without explicit approval. (§7; [AGENTS.md](../../../AGENTS.md) "Delegated-agent standing rules")
+6. **Never edit dependency files** — `Cargo.toml`, `pyproject.toml`, `requirements.txt` — without explicit approval. (§7; the [orchestrator card](../../roles/orchestrator.md))
 
 </non_negotiables>
 
@@ -69,7 +69,7 @@ The plan / lessons workflow uses durable files as the source of truth, edited in
 
 ## Workflow Orchestration
 
-> **Sub-agent policy.** This repo runs **single-agent by default** — see [AGENTS.md](../../../AGENTS.md) "Delegated work". Delegated fan-out is for search, mechanical edits, and narrow well-scoped implementation, never architectural judgement. Capability-tier choices for delegated agents are tool mechanics and live in the running tool's adapter ([CLAUDE.md](../../../CLAUDE.md) / [.agents/](../../map.md)), not here.
+> **Sub-agent policy.** This repo runs **single-agent by default** — see the [orchestrator card](../../roles/orchestrator.md). Delegated fan-out is for search, mechanical edits, and narrow well-scoped implementation, never architectural judgement. Capability-tier choices for delegated agents are tool mechanics and live in the running tool's adapter ([CLAUDE.md](../../../CLAUDE.md) / [.agents/](../../map.md)), not here.
 
 ### 1. Reason Before You Act — and record the plan
 
@@ -127,7 +127,7 @@ A task is NOT done until every box is checked:
 - [ ] Null / empty / edge cases are handled AND tested.
 - [ ] No new warnings or errors in logs; no unintended changes outside the target files.
 - [ ] Imports and dependencies are correct and actually used — no orphaned imports.
-- [ ] **Verification commands clean** (canonical list in Language-Specific Rules; a delegated unit on the shared build box runs the scoped local gate and lets CI run this roster — AGENTS.md "Delegated-agent standing rules"): `make verify`, or individually Rust `cargo check`, `cargo clippy --all-targets --workspace -- -D warnings`, `cargo fmt --check`, `cargo test --workspace` (**never** `--all-features` — see [AGENTS.md](../../../AGENTS.md) "PyO3 build notes"). Python `uv run --package <pkg> ruff check .`, `... ruff format --check .`, `... pytest`.
+- [ ] **Verification commands clean** (canonical list in Language-Specific Rules; a delegated unit on the shared build box runs the scoped local gate and lets CI run this roster — the orchestrator card): `make verify`, or individually Rust `cargo check`, `cargo clippy --all-targets --workspace -- -D warnings`, `cargo fmt --check`, `cargo test --workspace` (**never** `--all-features` — see [DEVELOPMENT.md](../../../DEVELOPMENT.md) "PyO3 build notes"). Python `uv run --package <pkg> ruff check .`, `... ruff format --check .`, `... pytest`.
 
 Diff behavior between `main` and your changes when relevant. Ask: "Would a staff engineer reviewing this approve of it — including the tests?" **Never mark a task complete without proving it works.**
 
@@ -183,7 +183,7 @@ Additional rules:
 ### 9. Code Quality Gates
 
 - No magic numbers — use named constants or configuration values.
-- Every function must have a docstring (Python) or doc comment (Rust) stating what it does, its inputs, and its outputs — written per [AGENTS.md](../../../AGENTS.md) "Write for the eventual reader".
+- Every function must have a docstring (Python) or doc comment (Rust) stating what it does, its inputs, and its outputs — written per [docs/writing.md](../../../docs/writing.md).
 - Error messages must be specific and actionable — not generic "something went wrong."
 - Use type hints in Python; use explicit types in Rust at public API boundaries — do not leave types inferred where clarity matters.
 - **Make illegal states unrepresentable.** Prefer a Rust `enum` / sum type or a newtype, a Pydantic `Literal` / discriminated model, or a DB `CHECK` / `NOT NULL` / FK constraint over loose strings and parallel booleans — an illegal state the types reject is a whole bug class gone from every code path at once. Validate at the boundary (Risk-First), then trust the types inside.
@@ -208,7 +208,7 @@ Policy (hand-written maps, lockstep warns, no generator) lives in
 
 ## Pre-Flight Checklist — before you start
 
-- [ ] Read [AGENTS.md](../../../AGENTS.md) and follow your role's row in its "Read first" table.
+- [ ] Read [AGENTS.md](../../../AGENTS.md) and the role card its "Read first" names.
 - [ ] Read the Procedure section above, then the lessons entries for subsystems you touch (§2; in full only when orchestrating).
 - [ ] Read [STATUS.md](../../../STATUS.md) + the unit's ledger (or [task/todo.md](../../../task/todo.md)) to pick up mid-flight work.
 - [ ] Read the `map.md` of each touched directory that has one (Navigation section).
@@ -241,7 +241,7 @@ You were invoked by another agent or pipeline; there is no human to check in wit
 - The §1 "check in before implementing" rule becomes "document the plan, proceed, and flag deviations in the final report."
 - If a reviewer comes back later with corrections, treat them as standard user feedback and capture them in [task/lessons.md](../../../task/lessons.md) per §2.
 
-The delegated standing rules and approval boundaries live in [AGENTS.md](../../../AGENTS.md) "Delegated-agent standing rules" / "Delegated work"; this section is the method they run under. The plan + lessons files apply in both modes — keep them updated per §2 regardless.
+The delegated standing rules and approval boundaries live in the [orchestrator card](../../roles/orchestrator.md); this section is the method they run under. The plan + lessons files apply in both modes — keep them updated per §2 regardless.
 
 ---
 
@@ -323,15 +323,15 @@ Whenever you feel the pull to abbreviate, write the full name first, then ask: "
 ## Language-Specific Rules
 
 Project invariants — panic ban, `unsafe_code`, house-style banners, Python pydantic /
-nested-`def` / `dataclasses`, `cargo test --workspace` — live in [AGENTS.md](../../../AGENTS.md)
-"Hard rules" and the named gate scripts. This section is the method: commands for the done
+nested-`def` / `dataclasses` — live in [AGENTS.md](../../../AGENTS.md) "Hard rules" and the named
+gate scripts; `cargo test --workspace` in [DEVELOPMENT.md](../../../DEVELOPMENT.md). This section is the method: commands for the done
 gate, and how-to that those rules do not carry.
 
 ### Verification commands (canonical — referenced by §4 and the Pre-Flight checklist)
 
 - **Rust:** `make verify` runs the gate; the underlying commands are `cargo check` ·
   `cargo clippy --all-targets --workspace -- -D warnings` · `cargo fmt --check` ·
-  `cargo test --workspace` (**never** `--all-features` — see [AGENTS.md](../../../AGENTS.md)
+  `cargo test --workspace` (**never** `--all-features` — see [DEVELOPMENT.md](../../../DEVELOPMENT.md)
   "PyO3 build notes"). Workspace lints in [Cargo.toml](../../../Cargo.toml)
   `[workspace.lints]`; formatter in [rustfmt.toml](../../../rustfmt.toml).
 - **Python:** `uv run --package <pkg> ruff check .` · `... ruff format --check .` ·

@@ -576,7 +576,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
 ## Debug
 
 - `cargo test -p repark-spark --test session_extension` (or `--test ddl_sessions`) runs one
-  file. Never `--all-features` (AGENTS.md PyO3 note).
+  file. Never `--all-features` (DEVELOPMENT.md PyO3 note).
 - `ddl_sessions.rs` failures usually mean a DDL handler regressed (ctas / namespace_ddl /
   catalog_ops), not the session seams — reproduce via the equivalent `session.sql` statement.
 - `ta_window.rs` "missing fixture …" means the goldens moved: the path is

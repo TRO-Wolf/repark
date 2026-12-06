@@ -61,7 +61,7 @@ product bug. Up to four lanes run in parallel; never two on one family branch.
 
 ## Standing rules
 
-These narrow [AGENTS.md](../AGENTS.md) "Delegated-agent standing rules"; they never relax it.
+These narrow the [orchestrator card](../.agents/roles/orchestrator.md) "Delegated-agent standing rules"; they never relax it.
 
 - **Tiering.** Batches are mechanical work and run on the GLM tier (`oc-worker`). A name needing
   judgement — non-obvious semantics, a fixture that must be designed, a demonstration spanning two
