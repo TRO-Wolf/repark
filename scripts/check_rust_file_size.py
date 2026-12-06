@@ -174,7 +174,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Split statement families into production-aligned test modules.",
     ),
     "crates/repark-sql/tests/cross_door.rs": (
-        1253,
+        1250,
         "Cross-door parity cases share one integration battery.",
         "Split syntax-equivalence from deliberate-divergence cases.",
     ),

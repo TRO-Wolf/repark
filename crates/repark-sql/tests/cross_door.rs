@@ -600,48 +600,45 @@ async fn cross_door_decimal_mul_money_by_quantity_bit_exact() {
     );
 }
 
-/// ROW 9 — both doors render the G3-E8 residual refusal byte for byte.
-/// Mutation: change one door's message (or one door's target derivation) → this row reds while
-/// both doors' own message pins stay green.
 #[tokio::test]
 async fn cross_door_g3e8_refusals_render_identically() {
-    let ansi = native_ansi_door().await;
-    let spark = spark_extended_door().await;
-    make_namespace(&ansi, false).await;
-    make_namespace(&spark, true).await;
-
-    for door in [&ansi, &spark] {
-        door.session
-            .sql("CREATE TABLE ice.sales.orders AS SELECT 1 AS id, 'a' AS label")
-            .await
-            .expect("target CTAS");
-        door.session
-            .sql("CREATE TABLE ice.sales.keys AS SELECT 1 AS id")
-            .await
-            .expect("keys CTAS");
-    }
-
-    for sql in [
-        // ROW 9 — permanent v1 valve (IN / NOT IN / EXISTS / correlated IN / UPDATE IN execute).
+    let kept = r#"[(1, "a")]"#;
+    let read = "SELECT CAST(id AS BIGINT) AS id, label FROM ice.sales.orders";
+    for (sql, spark_answer) in [
         "DELETE FROM ice.sales.orders WHERE id IN (SELECT id FROM (SELECT id FROM ice.sales.keys) x)",
         "DELETE FROM ice.sales.orders WHERE id = (SELECT max(id) FROM ice.sales.keys)",
         "DELETE FROM ice.sales.orders WHERE id > 1 AND id IN (SELECT id FROM ice.sales.keys)",
         "DELETE FROM ice.sales.orders WHERE id = ANY (SELECT id FROM ice.sales.keys)",
         "UPDATE ice.sales.orders SET label = 'z' WHERE id NOT IN (SELECT id FROM ice.sales.keys)",
         "DELETE FROM `ice`.`sales`.`orders` WHERE id = (SELECT max(id) FROM ice.sales.keys)",
-    ] {
+    ]
+    .into_iter()
+    .zip(["[]", "[]", kept, "G3-E8", kept, "[]"])
+    {
+        let ansi = native_ansi_door().await;
+        let spark = spark_extended_door().await;
+        make_namespace(&ansi, false).await;
+        make_namespace(&spark, true).await;
+        for door in [&ansi, &spark] {
+            door.session
+                .sql("CREATE TABLE ice.sales.orders AS SELECT 1 AS id, 'a' AS label")
+                .await
+                .expect("target CTAS");
+            door.session
+                .sql("CREATE TABLE ice.sales.keys AS SELECT 1 AS id")
+                .await
+                .expect("keys CTAS");
+        }
         let ansi_refusal = match ansi.session.sql(sql).await {
             Err(error) => error.to_string(),
             Ok(_) => panic!("ANSI door must refuse: {sql}"),
         };
-        let spark_refusal = match spark.session.sql(sql).await {
+        let spark_seen = match spark.session.sql(sql).await {
+            Err(error) if error.to_string() == ansi_refusal => "G3-E8".to_string(),
             Err(error) => error.to_string(),
-            Ok(_) => panic!("Spark door must refuse: {sql}"),
+            Ok(_) => format!("{:?}", typed_rows(&spark.session, read).await.1),
         };
-        assert_eq!(
-            ansi_refusal, spark_refusal,
-            "the two doors' G3-E8 refusals must be byte-identical, sql={sql:?}"
-        );
+        assert_eq!(spark_seen, spark_answer, "Spark 4.1.2's answer: {sql}");
         assert!(
             ansi_refusal.contains("subquery predicates are silently mis-executed")
                 && ansi_refusal.contains("G3-E8"),

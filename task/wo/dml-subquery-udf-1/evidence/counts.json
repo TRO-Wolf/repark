@@ -54,7 +54,8 @@
   "rust_and_parity": 33,
   "v3_matrix": 4,
   "decimal_values": 12,
-  "empty_scalar_subquery_write_cells": 4
+  "empty_scalar_subquery_write_cells": 4,
+  "cross_door_row9_cells": 12
  },
  "cexpr_grid_1477": {
   "cells": 4856,
@@ -220,5 +221,16 @@
     "main_err": null
    }
   ]
+ },
+ "cross_door_row9": {
+  "pin": "crates/repark-sql/tests/cross_door.rs::cross_door_g3e8_refusals_render_identically",
+  "statements": 6,
+  "spark_cells": 12,
+  "spark_answers": 5,
+  "spark_refusals": 1,
+  "head_spark_door_equal_to_spark": 6,
+  "head_ansi_door_g3e8_refusals": 6,
+  "head_ansi_text_equal_to_main": 6,
+  "main_spark_door_g3e8_refusals": 6
  }
 }

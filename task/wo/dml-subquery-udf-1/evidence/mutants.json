@@ -50,5 +50,41 @@
    ],
    "compiled": true
   }
- ]
+ ],
+ "cross_door_row9": {
+  "runner": "cargo test -p repark-sql --test cross_door cross_door_g3e8_refusals_render_identically",
+  "tree_restored_after_each": true,
+  "mutants": [
+   {
+    "mutant": "ansi_door_delete_refusal_dropped",
+    "file": "crates/repark-sql/src/router.rs",
+    "killed": true,
+    "killers": [
+     "repark-sql tests/cross_door.rs::cross_door_g3e8_refusals_render_identically"
+    ],
+    "failure": "ANSI door must refuse (statement 1)",
+    "compiled": true
+   },
+   {
+    "mutant": "spark_door_declines_subquery_dml",
+    "file": "crates/repark-spark/src/spark_ast.rs",
+    "killed": true,
+    "killers": [
+     "repark-sql tests/cross_door.rs::cross_door_g3e8_refusals_render_identically"
+    ],
+    "failure": "Spark door answer G3-E8 where Spark leaves [] (statement 1)",
+    "compiled": true
+   },
+   {
+    "mutant": "spark_door_g3e8_copy_text_drift",
+    "file": "crates/repark-spark/src/normalize.rs",
+    "killed": true,
+    "killers": [
+     "repark-sql tests/cross_door.rs::cross_door_g3e8_refusals_render_identically"
+    ],
+    "failure": "Spark door refusal no longer byte-identical to the ANSI door's (statement 4, = ANY)",
+    "compiled": true
+   }
+  ]
+ }
 }

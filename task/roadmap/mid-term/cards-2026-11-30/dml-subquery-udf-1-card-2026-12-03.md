@@ -47,7 +47,14 @@ and 324 cells, both write modes): 550 onto Spark, 0 off. #1458's insert corpora 
 added lines. Pins: `crates/repark-spark/src/tests/dml_subquery_identity.rs`, the allow-list and decorrelation pins in
 `predicate_dml/tests/subquery_where.rs`, and `python/repark/tests/writes/test_dml_subquery_identity_1.py` (424 Spark
 cells, both ANSI modes, four layouts); five mutants, each killed
-([mutants.json](../../../wo/dml-subquery-udf-1/evidence/mutants.json)).
+([mutants.json](../../../wo/dml-subquery-udf-1/evidence/mutants.json)). Re-pinned after main was merged in (CI run
+47227357386 had it red): `crates/repark-sql/tests/cross_door.rs::cross_door_g3e8_refusals_render_identically`, six
+subquery `DELETE`/`UPDATE`s over fresh tables, step 0 cells S0-13 to S0-18 (Spark 4.1.2, both ANSI modes, format v2,
+copy-on-write). The ANSI door still refuses each with the G3-E8 text; the Spark door leaves Spark's rows (`orders`
+emptied by the `IN`, scalar `=` and backticked-target `DELETE`s, kept by the `id > 1 AND IN` `DELETE` and the `NOT IN`
+`UPDATE`) and refuses only `= ANY` (Spark: `PARSE_SYNTAX_ERROR`), with the ANSI door's text byte for byte. Three
+mutants turn it red: the ANSI door's `DELETE` refusal dropped, the Spark door declining subquery DML, and the Spark
+door's G3-E8 copy drifting from the ANSI door's.
 
 **The other grids and the cost** (same product, finished 2026-12-03): #1477's grid (4,856 cells) 0 off, identical
 cell by cell to #1477's head run; the struct-field (4,398 cells), signed-zero (4,584) and NTZ `DELETE` grids 0 off;
