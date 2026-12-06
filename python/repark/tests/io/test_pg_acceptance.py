@@ -62,7 +62,7 @@ def test_pg_scale_honors_env_without_silent_cap() -> None:
 
 def test_acceptance_battery_or_skip(tmp_path: Path) -> None:
     dsn = _dsn_or_skip()
-    report = Path("task/pg-integration-report.md")
+    report = tmp_path / "pg-integration-report.md"
     if dsn is None:
         report.write_text(
             "# PG integration report\n\n"

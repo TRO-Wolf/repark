@@ -204,9 +204,6 @@ A citation of `task/h1d-ledger.md` (or any row above) means the matching file un
 
 ## Debug
 
-- `pg-integration-report.md` may appear here untracked: `python/repark/tests/io/test_pg_acceptance.py`
-  writes it (CWD-relative) on every facade run. It is gitignored on purpose — a run output, not a
-  record. Do not `git add` it.
 - If work and trackers disagree, the code is truth — update the tracker.
 - A link into `task/p*-ledger.md` or `task/fd3-ledger.md` fails: see "Where the closed campaigns'
   ledgers went" above — same basename, under [../docs/history/](../docs/history/map.md).
