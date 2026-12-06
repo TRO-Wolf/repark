@@ -51,7 +51,6 @@ FAMILIES = {
         "i IN (SELECT i FROM {src}) AND k NOT IN (SELECT k FROM {src} WHERE k > 4)",
         [2, 3, 8],
     ),
-    "case_in": ("CASE WHEN k > 2 THEN i IN (SELECT i FROM {src}) ELSE false END", [3, 5, 8]),
     "case_scalar": ("i = CASE WHEN k > 2 THEN (SELECT max(i) FROM {src} WHERE k < 9) END", [5]),
     "order_limit": ("i = (SELECT i FROM {src} ORDER BY i LIMIT 1)", []),
     "notin_null": ("i NOT IN (SELECT i FROM {src})", []),
@@ -79,6 +78,19 @@ REFUSED = {
         "i = (SELECT max(x.i) FROM {src} AS x WHERE x.k < t.k)",
         "subquery predicates are silently mis-executed",
     ),
+    "a2_typed_literal": ("s IN (SELECT 'b')", "subquery predicates are silently mis-executed"),
+    "a3_rand": (
+        "i IN (SELECT i FROM {src} WHERE rand() >= 0) OR k = 1",
+        "subquery predicates are silently mis-executed",
+    ),
+    "a4_alias_full_name": (
+        "k > 0 AND EXISTS (SELECT 1 FROM {src} AS x WHERE x.k = {t}.k)",
+        "subquery predicates are silently mis-executed",
+    ),
+}
+DECLINED = {
+    "a1_notin_or": "i NOT IN (SELECT i FROM {src}) OR k = 1",
+    "case_in": "CASE WHEN k > 2 THEN i IN (SELECT i FROM {src}) ELSE false END",
 }
 STATEMENTS = {
     "delete": "DELETE FROM {t} AS t WHERE {p}",
@@ -163,4 +175,13 @@ def test_refusals_spark_shares_write_nothing(spark: Any, family: str, statement:
     name = seeded(spark, "cow-v2")
     with pytest.raises(Exception, match=needle):
         spark.sql(statement_text(statement, name, predicate)).collect()
+    assert state(spark, name) == (KEYS, [])
+
+
+@pytest.mark.parametrize("statement", sorted(STATEMENTS))
+@pytest.mark.parametrize("family", sorted(DECLINED))
+def test_declined_in_seats_keep_the_g3e8_refusal(spark: Any, family: str, statement: str) -> None:
+    name = seeded(spark, "cow-v2")
+    with pytest.raises(Exception, match="subquery predicates are silently mis-executed"):
+        spark.sql(statement_text(statement, name, DECLINED[family])).collect()
     assert state(spark, name) == (KEYS, [])
