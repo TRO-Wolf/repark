@@ -21,7 +21,7 @@ turns `IN`/`EXISTS` into a semi or anti join and a scalar subquery into a join, 
 filters. A join carries none, so `IN`/`NOT IN`/`EXISTS`/`NOT EXISTS` reach the provider with no filter (every row), a
 scalar comparison under `AND` with only the plain conjuncts, and a subquery over the target itself with the
 subquery's own filters (wrong rows). Before the stopgaps (G3-E8, #54; rulings 106/135/139) these statements emptied
-tables. The step 0 note (`SP/dmlsubq/grid/step0.md`, section 2) has the line numbers; nothing in RePark rebuilds the
+tables. The step 0 note of the build (scratch, not in the repository) had the line numbers; nothing in RePark rebuilds the
 predicate, so the refusal stays wherever the identity executor does not answer.
 
 ## Part 1, built
