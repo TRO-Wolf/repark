@@ -38,9 +38,31 @@ that carries that list; v1.5.8 and v1.5.9 are measured. The `UPDATE` twin and th
 on main (G3-E8). PR #1484 would route them and then change every row: that is its second verifier's finding F3,
 and it is why that PR is not merged.
 
+## Measured wider (2026-12-06, the orchestrator)
+
+Fifteen neighbouring statements on Spark 4.1.2 and the v1.5.9 product, same fixture, a fresh table each, every
+table read back on Spark. `t` stands for the target's bare name.
+
+| statement | Spark | v1.5.9 product |
+|---|---|---|
+| `DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su AS T WHERE T.k = ice.ns.t.k AND T.y > 20)` (alias in upper case) | keeps 1, 3, 4, 6 | **keeps none** |
+| `DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k AND a.y > 20)` (the target has an alias and the subquery reuses it), both write modes | refuses, `UNRESOLVED_COLUMN` | **keeps none** |
+| `DELETE FROM ice.ns.t WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k)`, both write modes | keeps 1, 2, 5 | keeps every row (deletes nothing) |
+| `... WHERE k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)`, both write modes | keeps 1, 3, 4, 6 | equal |
+| `... WHERE k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.y > 20)`, and the same with `ice.ns.t.k IN` | keeps 1, 3, 4, 6 | equal |
+| `... AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = a.k AND a.y > 20)` | keeps none | equal |
+| `... EXISTS (... FROM ice.ns.su AS t WHERE t.k = ns.t.k ...)` (partial name) | keeps 1, 3, 4, 6 | refuses (G3-E8), table untouched |
+| `... WHERE ice.ns.t.k > 1 AND EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.y > 50)` | keeps 1, 3, 6 | refuses (G3-E8), table untouched |
+| `UPDATE ... WHERE k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)` | sets ids 2, 5 | refuses (G3-E8), table untouched |
+| `UPDATE ... WHERE k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.y > 20)` | sets ids 2, 5 | equal |
+
+So the wrong answers are in the `DELETE` allow-list's `EXISTS` and `NOT EXISTS` forms, in both write modes, with
+or without an alias on the target, and without regard to the alias's case. `EXISTS` removes every row;
+`NOT EXISTS` removes none. The `IN` forms are equal to Spark and every `UPDATE` form is equal or refused.
+
 ## Direction
 
-RePark deletes more rows than Spark: every row of the table in the measured cells.
+With `EXISTS`, RePark deletes more rows than Spark: every row of the table in the measured cells. With `NOT EXISTS` it deletes fewer: none.
 
 ## Fix (proposed, not designed)
 
