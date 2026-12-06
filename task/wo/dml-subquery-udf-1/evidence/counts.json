@@ -232,5 +232,188 @@
   "head_ansi_door_g3e8_refusals": 6,
   "head_ansi_text_equal_to_main": 6,
   "main_spark_door_g3e8_refusals": 6
+ },
+ "delta2_positions": {
+  "head": "dcb7800e7",
+  "package": "pkg-delta2-dcb7800e",
+  "oracle": "Spark 4.1.2 + Iceberg 1.11.0, fresh v2 target per cell, hadoop catalog, same-engine readback",
+  "matrix": "{IN, NOT IN, EXISTS, NOT EXISTS, scalar >=} x {top conjunct, OR, NOT, CASE WHEN, coalesce, IS NULL, = false, <=> false, if, nvl, AND inside OR} x {no NULL, NULL in the subquery, NULL outer key, empty} x {correlated, not}; DELETE, ANSI on, both write modes; UPDATE and ANSI-off samples; 52 extra A2/A3/A4/nested cells, both modes",
+  "cells": 1076,
+  "totals": {
+   "main": {
+    "REFUSED": 1018,
+    "BOTH_REFUSED": 54,
+    "ANSWERED_SPARK_REFUSED_CHANGED": 4
+   },
+   "head": {
+    "EQUAL": 904,
+    "REFUSED": 24,
+    "WRONG": 90,
+    "ANSWERED_SPARK_REFUSED_CHANGED": 46,
+    "BOTH_REFUSED": 12
+   },
+   "delta2": {
+    "EQUAL": 652,
+    "REFUSED": 366,
+    "BOTH_REFUSED": 54,
+    "ANSWERED_SPARK_REFUSED_CHANGED": 4
+   }
+  },
+  "differs_from_main": {
+   "count": 652,
+   "moves": {
+    "REFUSED -> EQUAL": 652
+   }
+  },
+  "head_equal_now_declined": 252,
+  "head_unlike_spark_now_refused_or_equal": 132,
+  "spark_measured_pin_cells": "5 families x 2 verbs x 2 ANSI modes (a1_notin_or, case_in, a2_typed_literal, a3_rand, a4_alias_full_name)",
+  "positions_by_predicate_delete": {
+   "exists": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ]
+   },
+   "in": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "not (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ],
+    "declined_by_delta2": [
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)"
+    ],
+    "refused_by_datafusion_on_head_too": [
+     "eqfalse (cor)",
+     "not (cor)"
+    ]
+   },
+   "notexists": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ]
+   },
+   "notin": {
+    "routed": [
+     "top (unc)"
+    ],
+    "declined_by_delta2": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)"
+    ],
+    "refused_by_datafusion_on_head_too": [
+     "top (cor)"
+    ]
+   },
+   "scalar": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ]
+   }
+  },
+  "head_equal_now_declined_by_position": {
+   "in at case/coalesce/if/nvl/is null/<=> false (cor+unc), = false (unc)": 132,
+   "notin at not/is null/= false": 60,
+   "notin at or/case/coalesce/if/nvl/<=> false/and-in-or, no-NULL and empty columns": 56,
+   "extras N-in-case-then, N-notin-keynull-or-body": 4
+  },
+  "extras": "A2 15, A3 19, A4 11, nested 9 statements, both write modes: every A2/A3/A4 cell Spark refuses is refused with the table untouched except main's own routes (A3-rand-bare, A4-full-del: answered on main and here alike)"
  }
 }

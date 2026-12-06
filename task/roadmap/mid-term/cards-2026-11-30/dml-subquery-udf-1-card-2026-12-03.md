@@ -32,16 +32,21 @@ the target pinned, the `WHERE` re-planned as a `SELECT` over it. `subquery_where
 widened allow-list (scalar comparisons with one or zero rows, `[NOT] IN`, `[NOT] EXISTS`, correlated or not, under
 `AND`/`OR`/`NOT`/`CASE`, two subqueries, the target itself, another table, a temp view, `VALUES`, non-simple bodies);
 `spark_ast::try_execute_identity_dml` routes it after the Spark-door AST rewrites (`ORDER BY` takes Spark's null
-order) and after `subquery_where::spark_decorrelates`. No second executor; the ANSI router and `repark.sql()` are
-unchanged. Kept on the G3-E8 refusal: `ANY`/`ALL` (Spark refuses them, `PARSE_SYNTAX_ERROR`); a full-name target
-column inside a subquery over the target; the correlations Spark plans only with a domain join over the target, which
+order) and after `subquery_where::identity_matches_spark` (named `spark_decorrelates` before delta 2). No second executor; the ANSI router and `repark.sql()` are
+unchanged. Kept on the G3-E8 refusal: `ANY`/`ALL` (Spark refuses them, `PARSE_SYNTAX_ERROR`); on the new route only, a
+full-name target column inside a subquery over the target (main's old `DELETE` allow-list still answers that shape,
+for example `DELETE … WHERE EXISTS (SELECT 1 FROM t b WHERE b.k = ice.ns.t.k)`, equal to Spark); the four delta-2
+shapes below; the correlations Spark plans only with a domain join over the target, which
 it refuses on copy-on-write with "Unexpected row-level read relations" (measured on 37 shapes, both write modes); a
 `WHERE` over a struct, list, map or uuid column (the fork shapes). A shape the route declines meets the G3-E8 guard
 in `apply_pregate_rewrites_after_identity_dml`, never the DML planner. `SCALAR_SUBQUERY_TOO_MANY_ROWS` still refuses.
 
 **Counts** (head `8573d1db7`, release-fast, against main's package; [counts.json](../../../wo/dml-subquery-udf-1/evidence/counts.json)):
 the verifier's grid, 3,435 cells: EQUAL 1,662 → 2,490, 828 onto Spark, 0 off, 0 `SILENT`, 0 refusals turned into a
-stored value; every Spark-door `DELETE`/`UPDATE … WHERE <subquery>` cell Spark answers is `EQUAL`; the 12 `MERGE`
+stored value. Corrected by delta 2: the fresh verification of `38ce3525c` found shapes this route answered unlike
+Spark (A1 to A4 below), so "0 refusals turned into a stored value" and "every Spark-door subquery `DELETE`/`UPDATE`
+cell Spark answers is `EQUAL`" did not hold for the head; that grid and the other grids below were lost in a reboot
+and are not re-verified; the 12 `MERGE`
 cells, every UDF, `repark.sql()` and DataFrame cell unchanged. Two builder probe sets measured on Spark first (672
 and 324 cells, both write modes): 550 onto Spark, 0 off. #1458's insert corpora (2,116 cells): 0 moved. Product: 247
 added lines. Pins: `crates/repark-spark/src/tests/dml_subquery_identity.rs`, the allow-list and decorrelation pins in
@@ -74,6 +79,54 @@ shapes, which main refuses or already routes, run 1.08-1.19x their literal twins
 | C1-and | 441 / refused | 1.19x its literal twin | 224 / refused | 1.09x its literal twin |
 | C2-and | 401 / refused | 1.09x its literal twin | 253 / refused | 1.12x its literal twin |
 
+## Delta 2 (2026-12-06): the four shapes the fresh verification caught, declined
+
+A fresh verification of `38ce3525c` failed the PR on four shapes this route newly answered unlike Spark 4.1.2 (main
+refuses each with G3-E8). Each is now declined by the identity route's allow-list, so it meets the G3-E8 refusal with
+the table untouched; nothing new is taught to the engine.
+
+- **A1, data loss.** DataFusion plans an `IN` subquery that is not a whole conjunct as a mark join whose mark is
+  two-valued. Spark's nested positive `IN` is two-valued too, but its nested `NOT IN` is null-aware, so a `NOT IN`
+  under `OR`, `CASE`, `coalesce`, `if`, `nvl` or `<=>` (and `NOT (x IN …) OR …`) deleted or updated rows Spark keeps
+  when the subquery returns a `NULL` or the outer key is `NULL`. Now kept on G3-E8: a `NOT IN`, or `NOT (x IN …)`,
+  that is not a whole conjunct of its `WHERE`/`HAVING`, and a positive `IN` with anything but `AND`/`OR` above it,
+  at every level of the plan (`identity_matches_spark`, `seated`). `EXISTS`, `NOT EXISTS` and scalar comparisons
+  matched Spark at every measured position and stay routed.
+- **A2.** `x [NOT] IN (SELECT '<string>')` with nothing else in the body: Spark's parser reads a typed literal and
+  refuses (`UNSUPPORTED_TYPED_LITERAL`). Kept on G3-E8, nested bodies included; `AS c`, `FROM`, `WHERE`, `LIMIT`,
+  `UNION`, `= (SELECT 'b')`, `EXISTS (SELECT 'b')` and `IN (SELECT 2)` stay routed (Spark answers each).
+- **A3.** Any volatile expression in the re-planned `SELECT` (`rand`, `randn`, `random`, `uuid`, `shuffle`, `ORDER BY
+  rand()`, in a subquery or beside it): Spark refuses `INVALID_NON_DETERMINISTIC_EXPRESSIONS`. One test of the
+  planned expressions' volatility; `current_date()`, `current_timestamp()` and `now()` are stable and stay routed.
+  `monotonically_increasing_id`, `spark_partition_id` and `input_file_name` already refused (`UNRESOLVED_ROUTINE`).
+- **A4.** A full-name target column (`ice.ns.t.k`) once the target has an alias: Spark refuses `UNRESOLVED_COLUMN`.
+  Kept on G3-E8 on the new route; main's old `DELETE` allow-list still answers its own bare `[NOT] EXISTS`/`IN`
+  form (a card line below). `ns.t.k` and `t.k` after an alias were already refused.
+
+**Delta-2 counts** (head `dcb7800e7`, release-fast, against main's package and the failed head's;
+[counts.json](../../../wo/dml-subquery-udf-1/evidence/counts.json) `delta2_positions`). Step 0 measured the positions
+on Spark 4.1.2 first: {`IN`, `NOT IN`, `EXISTS`, `NOT EXISTS`, a scalar `>=`} x {whole conjunct, under `OR`, under
+`NOT`, a `CASE WHEN` condition, `coalesce`, `IS NULL`, `= false`, `<=> false`, `if`, `nvl`, `AND` inside `OR`} x {no
+`NULL`, a `NULL` in the subquery, a `NULL` outer key, empty} x {correlated, not}, `DELETE` in both write modes with
+`UPDATE` and ANSI-off samples, plus 52 A2/A3/A4/nested statements: 1,076 cells. This head: 652 `EQUAL`, 366 refused
+where Spark answers (table untouched), 54 refused by both, 4 answered where Spark refuses (main's own routes, as on
+main); 0 rows unlike Spark and 0 refused cells with a changed table. Against main, 652 cells move from refused to
+`EQUAL` and no other cell changes class. Against the failed head, its 132 cells unlike Spark (wrong rows or writes
+Spark refuses) are refused with the table untouched. The verifier's reproducer (8 statements, both write modes, both
+ANSI modes): 32 of 32 refused with the G3-E8 text, table untouched. Pins:
+`typed_literal_in_lists_and_aliased_full_target_names_stay_off_the_allow_list` and `a_null_seated_in_or_a_volatile_plan_declines_the_identity_route` beside the
+allow-list; the facade's A2/A3/A4 refusals and `test_declined_in_seats_keep_the_g3e8_refusal` (A1 and the re-pinned
+`case_in`), 20 cells red on the failed head's package. Four mutants, one rule removed each, each killed (patches in
+[mutants.json](../../../wo/dml-subquery-udf-1/evidence/mutants.json)). Product: 297 added lines against main (+50).
+
+**Card lines this delta gives back** (the failed head answered these as Spark; they now keep G3-E8, 252 cells): a
+positive `IN` under `CASE`, `coalesce`, `if`, `nvl`, `IS NULL`, `<=> false` or `= false` (132; Spark's nested `IN`
+is two-valued like DataFusion's mark, so these matched, but a negation above them can turn either engine's optimizer
+toward the null-aware anti join, as `NOT (x IN …) OR …` showed); a `NOT IN` under `NOT`, `IS NULL` or `= false`
+(60, equal only because both optimizers rewrite them alike); a `NOT IN` under `OR`, `CASE`, `coalesce`, `if`, `nvl`,
+`<=> false` or `AND` inside `OR` when neither the subquery nor the key holds a `NULL` (56); a positive `IN` as a `CASE`
+result and a `NOT IN` under `OR` inside a subquery body whose data hid the difference (4).
+
 ## Part 2, not built
 
 Registered Python UDFs and pandas UDFs in a `DELETE`/`UPDATE`/`MERGE` refuse before the engine (`sql_run.py` sends
@@ -104,5 +157,21 @@ all. A separate design: the step 0 note, section 3.
   is an ungrouped aggregate correlated to the target (`DELETE … WHERE EXISTS (SELECT max(s.i) FROM s WHERE s.k =
   t.k)`) takes the old `DELETE` allow-list (`try_allowed_delete_in`) and deletes only the correlated rows where Spark
   deletes every row (merge-on-read) or refuses (copy-on-write); the `SELECT` twin answers the same wrong rows. Part 1
-  does not route it (its `UPDATE` and its nested forms keep G3-E8); `spark_decorrelates` applied to the old routes
+  does not route it (its `UPDATE` and its nested forms keep G3-E8); `identity_matches_spark` applied to the old routes
   would refuse it.
+
+## Card lines found by the delta-2 verification (2026-12-06; unchanged here, present on main)
+
+- An upper-case column in a subquery source binds to the target: with `ice.ns.uc(K, X)`, `DELETE FROM t WHERE EXISTS
+  (SELECT 1 FROM ice.ns.uc WHERE K = 2)` deletes only the target's `k = 2` rows where Spark (case-insensitive) deletes
+  every row; main's old allow-list routes it. The same resolution refuses some newly routed shapes Spark answers.
+- An aliased target named by its full name on main's routes (`DELETE FROM ice.ns.t AS a WHERE ice.ns.t.k = 2`, and its
+  bare `EXISTS`/`IN` subquery twins) answers where Spark refuses `UNRESOLVED_COLUMN`; delta 2 declines it on the new
+  route only.
+- `DELETE … WHERE id IN (SELECT x FROM s WHERE rand() >= 0)`, the bare form main's old allow-list takes, answers where
+  Spark refuses `INVALID_NON_DETERMINISTIC_EXPRESSIONS`; delta 2's volatility test runs on the new route only.
+- The `SELECT` twin of A1 (`SELECT … WHERE k NOT IN (SELECT …) OR …`) returns the mark join's rows on main too.
+- Refusals where Spark answers, the safe direction, unchanged from main: `SELECT col1 FROM VALUES …`, `x DIV 2`, a
+  correlated `IN (… ORDER BY … LIMIT 1)`, a correlated top-level `NOT IN` (DataFusion's null-aware anti join takes
+  one key), an outer-only correlated scalar subquery, multi-column `IN`, `UPDATE … SET c = (SELECT …)`, a `WHERE`
+  over a list, map or struct, and an ANSI-off `' 2'` string key under `IN`.
