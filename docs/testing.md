@@ -226,6 +226,22 @@ two declared shapes — never mixed in one diff:
    declared map". A rename smuggled into a move-only diff is a slate-failing violation — a pin's
    name is part of the pin.
 
+## Where a Rust test goes
+
+Ruled by the owner on 2026-12-06, after a measured review of Polars and Sail: both keep their unit tests beside the
+module, and neither moves them out of `src/`.
+
+- **Test through the facade first.** Behaviour a user can reach is pinned in `python/repark/tests`, on the
+  entry-point matrix. A Rust test is for what the facade cannot reach or cannot isolate: a private item, one
+  planner or analyzer rule on its own, an error path, a file-format detail. That keeps the crates lean and their
+  builds short. It does not relax hard rule 1: every change still lands with its test.
+- **A module's Rust tests sit beside it:** an inline `#[cfg(test)] mod tests`, `foo/tests.rs` or `foo/tests/`
+  (the size rule of 2026-12-01). They stay under `src/`.
+- **Only a crate's top-level `src/tests/` tree leaves `src/`:** to `tests/unit/`, its checked-in tables to
+  `tests/fixtures/`, declared from `src/lib.rs` with `#[cfg(test)] #[path]`, as `repark-spark` did (#1491). The
+  layout ruling of 2026-10-01 is read this way: its "`src/` holds product code only" does not reach a module's
+  own tests.
+
 ## Where a facade test goes
 
 `python/repark/tests` is organised by the product subsystem a test pins (FACADE-TESTS-LAYOUT-1,
