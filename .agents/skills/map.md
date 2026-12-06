@@ -48,7 +48,7 @@ See [../../.claude/map.md](../../.claude/map.md).
   and stale lifecycle claims, keep `map.md` lockstep, `move` the unit's ledger to `completed/`
   and closed campaigns to `docs/history/`, validate with `make ci` — plus the scoped **pickup**
   mode that opens a unit against the just-merged delta only. Executes
-  [AGENTS.md](../../AGENTS.md) "Markdown document lifecycle".
+  [../roles/clerk.md](../roles/clerk.md) "Markdown document lifecycle".
 - [check-disk-headroom/](check-disk-headroom/map.md) — is there room to do this? Measured
   consumers (`target/debug` dominates), how to budget for the operation rather than the repo at
   rest, and a reclaim order that says what **not** to delete as clearly as what to.
@@ -107,6 +107,6 @@ former `docs/skills/map.md`; note moved here 2026-08-24 when that directory was 
 [engineering-method/](engineering-method/map.md)). The manual it would have carried — the
 silent-default gap when wrapping a trait: enumerate and forward every method, defaults included,
 audited from both sides — is a **rule in force**: the audit duty is in
-[../../AGENTS.md](../../AGENTS.md) "Version-pin contract" (re-enumerate the wrapped catalog's trait
+[../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract" (re-enumerate the wrapped catalog's trait
 surface at every fork repin), and the one open instance is a named component limitation in
 [../../crates/repark-iceberg/map.md](../../crates/repark-iceberg/map.md) "Known limitations".

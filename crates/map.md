@@ -118,7 +118,7 @@ tiers 0–1, which is what keeps each free to have its own grammar. The one cros
 |---|---|
 | `unsafe` lint error | Only `repark-python` may use `unsafe`; move FFI there |
 | `cargo test --all-features` fails to link | Never use `--all-features`: it turns on `repark-python`'s `extension-module`, which tells PyO3 not to link libpython — see [repark-python/map.md#debug](repark-python/map.md) |
-| Version-resolution conflict | Pin one DataFusion across `datafusion`/`datafusion-spark`/`iceberg*` (see AGENTS.md) |
+| Version-resolution conflict | Pin one DataFusion across `datafusion`/`datafusion-spark`/`iceberg*` (see DEVELOPMENT.md "Version-pin contract") |
 | `crate-dag: layering inversion` | A new dep points UP a tier — see [../scripts/map.md#debug](../scripts/map.md) |
 
 First checks: `cargo clippy --workspace --all-targets -- -D warnings`. Escalate to:

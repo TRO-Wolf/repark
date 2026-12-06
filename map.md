@@ -223,9 +223,9 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `.github/` — tier-1 CI + Dependabot.   `PROJECT.md` — north-star charter. `STATUS.md` — the
   single source of truth for current state (release state, delivery, active workstreams, deferred
   work). Truth-up 2026-09-03: v1.0.0 cut (release PR, four files); 2026-09-02: v0.6.0 shipped; RP-5 ledger pointer refiled to archive/2026-09/; LIVE-v3 added the wired-but-unmeasured live v3 legs to the v3 workstream and the `V3-ROWID-3` line to Known correctness issues, paying for both by compacting the V3-4/V3-6/OD-3b restatements that already live in the north star and the registry (the 25,000-byte ceiling is dual-pinned and was not raised). pins: live-v3-aws-legs/C-004 `AGENTS.md` — **the single authoritative contributor contract** (holds the precedence
-  chain, invariants, safety boundaries, the markdown document lifecycle — which class every
-  doc belongs to and what retires it — and the version-pin duties: metadata-projection shim,
-  Catalog wrap, IcebergSchemaProvider name-directory freeze; written for any human or agent,
+  chain, invariants and safety boundaries, and routes each role to its card in
+  `.agents/roles/`; the clerk card holds the doc lifecycle, `DEVELOPMENT.md` the version-pin
+  contract; written for any human or agent,
   names no tool).
   `ARCHITECTURE.md` — component boundaries, the crate DAG, and the three runtime flows.
   `DEVELOPMENT.md` — build / test / verify, the `make` targets, the CI surface, troubleshooting.
@@ -239,8 +239,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `cursor.md` stubs) and `skills/` (agent-facing runbooks: release-to-PyPI, context-doc
   truth-up, disk headroom; the portable code-quality convention reasoning; and, since
   2026-08-25, the SEPMO control plane and CCC, the Critic engine it binds);
-  each is a thin pointer into the spine, carrying no authoritative facts. See
-  [.agents/map.md](.agents/map.md).
+  each is a thin pointer into the spine, carrying no authoritative facts, except the
+  role cards in `roles/`. See [.agents/map.md](.agents/map.md).
 - `.claude/` — one entry, `skills/`, a symlink to `../.agents/skills`. Claude Code only discovers
   skills under `.claude/skills/`, so the symlink makes the `.agents/skills/` runbooks natively
   invocable without giving them a second home to drift from. See [.claude/map.md](.claude/map.md).
@@ -259,7 +259,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
 | Onboard as an agent (any tool) | [.agents/map.md](.agents/map.md) |
 | Understand the port plan / what arrives when | [docs/port/PLAN.md](docs/port/PLAN.md) |
 | Read/extend the testing contract | [docs/testing.md](docs/testing.md) |
-| Know which class a markdown doc belongs to, and what retires it | [AGENTS.md](AGENTS.md) "Markdown document lifecycle" |
+| Know which class a markdown doc belongs to, and what retires it | [.agents/roles/clerk.md](.agents/roles/clerk.md) |
 | Find how repark differs from Apache Spark, and why | [docs/spark-sql-iceberg-parity.md](docs/spark-sql-iceberg-parity.md) (the divergence registry) |
 | Understand why a load-bearing decision was made | [docs/adr/map.md](docs/adr/map.md) |
 | Operate under the SEPMO control plane | [.agents/skills/sepmo/map.md](.agents/skills/sepmo/map.md) |

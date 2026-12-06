@@ -254,6 +254,25 @@ Declined or deferred on purpose; each line is dated so it is not re-litigated by
 - **External code contributions** — issues welcome, patches gated; revisited at the second-user
   review (see "Year one").
 
+## Explicitly out of scope (do not reintroduce without a decision)
+
+Moved from `AGENTS.md` on 2026-12-06; its Sail, PySail and lakeserve line stays there.
+
+- **PyIceberg** — neither the Python lib nor the `pyiceberg_core` crate. Iceberg = `iceberg-rust` only.
+- **Distributed cluster** — the `ExecutionBackend` seam marks the boundary (see
+  [ARCHITECTURE.md](ARCHITECTURE.md) "what the seam is, honestly"). Do not build
+  Ballista-for-writes (it cannot serialize Iceberg write/commit plan nodes).
+- **External code PRs** — not accepted while the engine is pre-alpha; see
+  [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Upstream contribution policy
+
+Moved from `AGENTS.md` on 2026-12-06.
+
+Upstream-mergeability with `apache/iceberg-rust` is **not a constraint** — upstreaming a primitive
+is **optional/opportunistic**, not an obligation. We still **cherry-pick upstream improvements**
+into the fork when useful.
+
 ## Distributed posture
 
 **Fleet-parallel → server → distributed.** Fleet-parallel (many embedded engines, one Iceberg catalog
