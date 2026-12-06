@@ -50,13 +50,7 @@ from _flat_matrix_cells import (
     universe,
 )
 
-ENVELOPE_DIR = (
-    Path(__file__).resolve().parents[4]
-    / "task"
-    / "wo"
-    / "write-path-envelope-matrix-1"
-    / "evidence"
-)
+ENVELOPE_DIR = Path(__file__).resolve().parent / "data" / "write_path_envelope_matrix_1"
 ENVELOPE_SEAT_NAMES = {"merge": "merge-when"}
 
 EXPECTED_GROUP_CELLS = {
