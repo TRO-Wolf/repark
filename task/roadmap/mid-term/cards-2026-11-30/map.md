@@ -20,5 +20,6 @@ Cards filed on 2026-11-30 to 2026-12-06 under the owner's rulings of those days.
 - [COW-UPDATE-UNMATCHED-1](cow-update-unmatched-1-card-2026-12-03.md) (S1, label-blocking) — **card (2026-12-03), fixed by #1485:** a copy-on-write `UPDATE` changed the rows of a rewritten file its `WHERE` did not select when the `SET` type differed from the column's; 58 grid cells onto Spark, 12 refusals now answer as Spark, 0 off; v1.5.8 carries it.
 - [NOT-IN-SUBQUERY-DISJUNCT-1](not-in-subquery-disjunct-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** `NOT IN (subquery)` under `OR` or `CASE` selects rows Spark does not; a silent wrong read on v1.5.9.
 - [SUBQUERY-SOURCE-COLUMN-CASE-1](subquery-source-column-case-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** an upper-case column of a subquery's source binds to the `DELETE` target, so other rows are deleted than Spark's.
+- [DML-SUBQUERY-ALIAS-SHADOW-1](dml-subquery-alias-shadow-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** a subquery alias equal to the target's table name, with the target named in full, makes a `DELETE ... WHERE EXISTS` remove every row; on v1.5.8 and v1.5.9.
 
 Up: [../map.md](../map.md).
