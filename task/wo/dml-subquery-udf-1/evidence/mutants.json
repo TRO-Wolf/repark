@@ -1,0 +1,149 @@
+{
+ "unit": "DML-SUBQUERY-UDF-1 part 1",
+ "head": "8573d1db7",
+ "runner": "cargo test -p repark-iceberg -p repark-spark --lib -- dml_subquery_identity subquery_where",
+ "tree_restored_after_each": true,
+ "mutants": [
+  {
+   "mutant": "allow_list_reverted_to_main",
+   "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+   "killed": true,
+   "killers": [
+    "write::predicate_dml::tests::subquery_where::the_spark_door_allow_list_takes_every_subquery_where_and_keeps_the_rest"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "passthrough_guard_dropped",
+   "file": "crates/repark-spark/src/spark_ast.rs",
+   "killed": true,
+   "killers": [
+    "tests::dml_subquery_identity::a_correlation_spark_needs_a_domain_join_for_keeps_the_g3e8_refusal",
+    "tests::dml_subquery_identity::a_subquery_dml_the_identity_path_declines_never_reaches_the_dml_planner"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "update_routed_delete_not",
+   "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+   "killed": true,
+   "killers": [
+    "write::predicate_dml::tests::subquery_where::the_spark_door_allow_list_takes_every_subquery_where_and_keeps_the_rest"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "decorrelation_check_dropped",
+   "file": "crates/repark-spark/src/spark_ast.rs",
+   "killed": true,
+   "killers": [
+    "tests::dml_subquery_identity::a_correlation_spark_needs_a_domain_join_for_keeps_the_g3e8_refusal"
+   ],
+   "compiled": true
+  },
+  {
+   "mutant": "spark_rewrites_dropped",
+   "file": "crates/repark-spark/src/spark_ast.rs",
+   "killed": true,
+   "killers": [
+    "tests::dml_subquery_identity::the_identity_selection_orders_nulls_first_as_spark_does"
+   ],
+   "compiled": true
+  }
+ ],
+ "cross_door_row9": {
+  "runner": "cargo test -p repark-sql --test cross_door cross_door_g3e8_refusals_render_identically",
+  "tree_restored_after_each": true,
+  "mutants": [
+   {
+    "mutant": "ansi_door_delete_refusal_dropped",
+    "file": "crates/repark-sql/src/router.rs",
+    "killed": true,
+    "killers": [
+     "repark-sql tests/cross_door.rs::cross_door_g3e8_refusals_render_identically"
+    ],
+    "failure": "ANSI door must refuse (statement 1)",
+    "compiled": true
+   },
+   {
+    "mutant": "spark_door_declines_subquery_dml",
+    "file": "crates/repark-spark/src/spark_ast.rs",
+    "killed": true,
+    "killers": [
+     "repark-sql tests/cross_door.rs::cross_door_g3e8_refusals_render_identically"
+    ],
+    "failure": "Spark door answer G3-E8 where Spark leaves [] (statement 1)",
+    "compiled": true
+   },
+   {
+    "mutant": "spark_door_g3e8_copy_text_drift",
+    "file": "crates/repark-spark/src/normalize.rs",
+    "killed": true,
+    "killers": [
+     "repark-sql tests/cross_door.rs::cross_door_g3e8_refusals_render_identically"
+    ],
+    "failure": "Spark door refusal no longer byte-identical to the ANSI door's (statement 4, = ANY)",
+    "compiled": true
+   }
+  ]
+ },
+ "delta2": {
+  "head": "dcb7800e7",
+  "runner": "cargo test -p repark-iceberg --lib subquery_where (lanekit cargo-test), one mutant at a time, tree restored after each",
+  "baseline": "baseline rc=0 test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 1098 filtered out; finished in 0.03s",
+  "mutants": [
+   {
+    "mutant": "a1_null_seat_rule_dropped",
+    "rule": "A1: an IN subquery seated where DataFusion's mark join is two-valued",
+    "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+    "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\nindex be66d1a7c..9ec2899ed 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n@@ -192,7 +192,7 @@ pub async fn identity_matches_spark(\n             _ => Seat::Valued,\n         };\n         node.apply_expressions(|expr| {\n-            answers &= !expr.is_volatile() && seated(expr, seat);\n+            answers &= !expr.is_volatile();\n             expr.apply(|found| {\n                 if let Some((subquery, scalar)) = subquery_of(found) {\n                     answers &= decorrelates(&subquery.subquery, scalar, Block::Open);\n",
+    "compiled": true,
+    "killed": true,
+    "killers": [
+     "write::predicate_dml::tests::subquery_where::a_null_seated_in_or_a_volatile_plan_declines_the_identity_route"
+    ],
+    "restored": true,
+    "facade_pins_red_on_pkg_head_be4b8939": "test_declined_in_seats_keep_the_g3e8_refusal[*-a1_notin_or-*], [*-case_in-*]"
+   },
+   {
+    "mutant": "a2_typed_literal_rule_dropped",
+    "rule": "A2: IN (SELECT '<string>') with nothing else in the body",
+    "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+    "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\nindex be66d1a7c..70c44cdbe 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n@@ -131,7 +131,6 @@ fn identity_answers(selection: &Expr, target: &[String], aliased: bool) -> bool\n         {\n             ControlFlow::Break(())\n         }\n-        Expr::InSubquery { subquery, .. } if typed_literal(subquery) => ControlFlow::Break(()),\n         _ => ControlFlow::Continue(()),\n     });\n     let full_name = visit_expressions(selection, |expr| match expr {\n",
+    "compiled": true,
+    "killed": true,
+    "killers": [
+     "write::predicate_dml::tests::subquery_where::typed_literal_in_lists_and_aliased_full_target_names_stay_off_the_allow_list"
+    ],
+    "restored": true,
+    "facade_pins_red_on_pkg_head_be4b8939": "test_refusals_spark_shares_write_nothing[*-a2_typed_literal-*]"
+   },
+   {
+    "mutant": "a3_volatility_rule_dropped",
+    "rule": "A3: a volatile expression in the re-planned SELECT",
+    "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+    "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\nindex be66d1a7c..ed1a6363e 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n@@ -192,7 +192,7 @@ pub async fn identity_matches_spark(\n             _ => Seat::Valued,\n         };\n         node.apply_expressions(|expr| {\n-            answers &= !expr.is_volatile() && seated(expr, seat);\n+            answers &= seated(expr, seat);\n             expr.apply(|found| {\n                 if let Some((subquery, scalar)) = subquery_of(found) {\n                     answers &= decorrelates(&subquery.subquery, scalar, Block::Open);\n",
+    "compiled": true,
+    "killed": true,
+    "killers": [
+     "write::predicate_dml::tests::subquery_where::a_null_seated_in_or_a_volatile_plan_declines_the_identity_route"
+    ],
+    "restored": true,
+    "facade_pins_red_on_pkg_head_be4b8939": "test_refusals_spark_shares_write_nothing[*-a3_rand-*]"
+   },
+   {
+    "mutant": "a4_alias_full_name_rule_dropped",
+    "rule": "A4: a full-name target column once the target has an alias",
+    "file": "crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs",
+    "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\nindex be66d1a7c..be913f105 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/subquery_where.rs\n@@ -152,7 +152,7 @@ fn identity_answers(selection: &Expr, target: &[String], aliased: bool) -> bool\n             _ => ControlFlow::Continue(()),\n         }\n     });\n-    declined.is_continue() && !(full_name.is_break() && (aliased || reads_target.is_break()))\n+    declined.is_continue() && !(full_name.is_break() && (reads_target.is_break()))\n }\n \n fn typed_literal(query: &Query) -> bool {\n",
+    "compiled": true,
+    "killed": true,
+    "killers": [
+     "write::predicate_dml::tests::subquery_where::typed_literal_in_lists_and_aliased_full_target_names_stay_off_the_allow_list"
+    ],
+    "restored": true,
+    "facade_pins_red_on_pkg_head_be4b8939": "test_refusals_spark_shares_write_nothing[*-a4_alias_full_name-*]"
+   }
+  ]
+ }
+}

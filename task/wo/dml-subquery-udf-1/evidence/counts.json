@@ -1,0 +1,419 @@
+{
+ "unit": "DML-SUBQUERY-UDF-1 part 1",
+ "package": "pkg-head-8573d1db (release-fast)",
+ "baseline": "pkg-main-13a92649",
+ "grid": {
+  "cells": 3435,
+  "main": {
+   "EQUAL": 1662,
+   "SILENT": 0,
+   "REFUSED-WHERE-SPARK-ANSWERS": 1606,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 12,
+   "BOTH-REFUSED": 155
+  },
+  "head": {
+   "EQUAL": 2490,
+   "SILENT": 0,
+   "REFUSED-WHERE-SPARK-ANSWERS": 778,
+   "ACCEPTED-WHERE-SPARK-REFUSED": 12,
+   "BOTH-REFUSED": 155
+  },
+  "moved_onto_spark": 828,
+  "moved_off_spark": 0,
+  "refusal_became_value": 0,
+  "spark_door_subquery_delete_update_refusing_where_spark_answers": 0,
+  "spark_door_update_set_still_refusing": {
+   "set_scalar": 12,
+   "set_scalar_nowhere": 12,
+   "set_scalar_corr": 6,
+   "set_sub_where_sub": 12,
+   "set_case_exists": 6,
+   "set_case_in": 6
+  }
+ },
+ "builder_probe_extra": {
+  "cells": 672,
+  "moved_onto_spark": 414,
+  "moved_off_spark": 0,
+  "refusal_became_value": 0,
+  "silent_or_accepted_unchanged_from_main": 14
+ },
+ "builder_probe_correlation": {
+  "cells": 324,
+  "moved_onto_spark": 136,
+  "moved_off_spark": 0,
+  "refusal_became_value": 0,
+  "silent_or_accepted_unchanged_from_main": 5
+ },
+ "insert_corpora_1458": {
+  "cells": 2116,
+  "moved": 0
+ },
+ "spark_measured_pin_cells": {
+  "python_pin_file": 424,
+  "rust_and_parity": 33,
+  "v3_matrix": 4,
+  "decimal_values": 12,
+  "empty_scalar_subquery_write_cells": 4,
+  "cross_door_row9_cells": 12
+ },
+ "cexpr_grid_1477": {
+  "cells": 4856,
+  "moved_off_spark": 0,
+  "differ_from_1477_head_run": {
+   "class": 0,
+   "answer": 0,
+   "readback": 0
+  }
+ },
+ "struct_field_grid": {
+  "cells": 4398,
+  "moved_off_spark": 0
+ },
+ "signed_zero_grid": {
+  "cells": 4584,
+  "moved_off_spark": 0,
+  "moved_onto_spark": 560
+ },
+ "ntz_delete_grid": {
+  "moved_off_spark": 0,
+  "moved_onto_spark": 884
+ },
+ "spark_door_scoreboard": {
+  "cells": 16645,
+  "moved_onto_spark": 0,
+  "moved_off_spark": 0
+ },
+ "perf_unpivot_linear": {
+  "head_pass": 5,
+  "main_pass": 5,
+  "runs_per_side": 5
+ },
+ "cost": {
+  "rows": 1000000,
+  "runs_per_side": 6,
+  "bar": "1.15x head/main on C1-lit, C2-lit, C3",
+  "median_ms": [
+   {
+    "mode": "copy-on-write",
+    "shape": "C1-sub",
+    "head_med": 441.65,
+    "main_med": 432.85,
+    "ratio_vs_main": 1.02,
+    "ratio_vs_lit_head": 1.191,
+    "main_err": null
+   },
+   {
+    "mode": "copy-on-write",
+    "shape": "C1-lit",
+    "head_med": 370.79999999999995,
+    "main_med": 368.95,
+    "ratio_vs_main": 1.005,
+    "ratio_vs_lit_head": null,
+    "main_err": null
+   },
+   {
+    "mode": "copy-on-write",
+    "shape": "C1-and",
+    "head_med": 441.4,
+    "main_med": null,
+    "ratio_vs_main": null,
+    "ratio_vs_lit_head": 1.19,
+    "main_err": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`c`"
+   },
+   {
+    "mode": "copy-on-write",
+    "shape": "C2-sub",
+    "head_med": 398.35,
+    "main_med": 385.35,
+    "ratio_vs_main": 1.034,
+    "ratio_vs_lit_head": 1.084,
+    "main_err": null
+   },
+   {
+    "mode": "copy-on-write",
+    "shape": "C2-lit",
+    "head_med": 367.5,
+    "main_med": 367.04999999999995,
+    "ratio_vs_main": 1.001,
+    "ratio_vs_lit_head": null,
+    "main_err": null
+   },
+   {
+    "mode": "copy-on-write",
+    "shape": "C2-and",
+    "head_med": 401.35,
+    "main_med": null,
+    "ratio_vs_main": null,
+    "ratio_vs_lit_head": 1.092,
+    "main_err": "Error during planning: UPDATE with a subquery in its WHERE clause is refused on ``ice`.`c`"
+   },
+   {
+    "mode": "copy-on-write",
+    "shape": "C3",
+    "head_med": 262.2,
+    "main_med": 233.75,
+    "ratio_vs_main": 1.122,
+    "ratio_vs_lit_head": null,
+    "main_err": null
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C1-sub",
+    "head_med": 220.45,
+    "main_med": 204.8,
+    "ratio_vs_main": 1.076,
+    "ratio_vs_lit_head": 1.078,
+    "main_err": null
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C1-lit",
+    "head_med": 204.5,
+    "main_med": 207.7,
+    "ratio_vs_main": 0.985,
+    "ratio_vs_lit_head": null,
+    "main_err": null
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C1-and",
+    "head_med": 223.55,
+    "main_med": null,
+    "ratio_vs_main": null,
+    "ratio_vs_lit_head": 1.093,
+    "main_err": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`c`"
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C2-sub",
+    "head_med": 263.45,
+    "main_med": 262.7,
+    "ratio_vs_main": 1.003,
+    "ratio_vs_lit_head": 1.161,
+    "main_err": null
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C2-lit",
+    "head_med": 226.85,
+    "main_med": 218.25,
+    "ratio_vs_main": 1.039,
+    "ratio_vs_lit_head": null,
+    "main_err": null
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C2-and",
+    "head_med": 253.10000000000002,
+    "main_med": null,
+    "ratio_vs_main": null,
+    "ratio_vs_lit_head": 1.116,
+    "main_err": "Error during planning: UPDATE with a subquery in its WHERE clause is refused on ``ice`.`c`"
+   },
+   {
+    "mode": "merge-on-read",
+    "shape": "C3",
+    "head_med": 140.45,
+    "main_med": 137.3,
+    "ratio_vs_main": 1.023,
+    "ratio_vs_lit_head": null,
+    "main_err": null
+   }
+  ]
+ },
+ "cross_door_row9": {
+  "pin": "crates/repark-sql/tests/cross_door.rs::cross_door_g3e8_refusals_render_identically",
+  "statements": 6,
+  "spark_cells": 12,
+  "spark_answers": 5,
+  "spark_refusals": 1,
+  "head_spark_door_equal_to_spark": 6,
+  "head_ansi_door_g3e8_refusals": 6,
+  "head_ansi_text_equal_to_main": 6,
+  "main_spark_door_g3e8_refusals": 6
+ },
+ "delta2_positions": {
+  "head": "dcb7800e7",
+  "package": "pkg-delta2-dcb7800e",
+  "oracle": "Spark 4.1.2 + Iceberg 1.11.0, fresh v2 target per cell, hadoop catalog, same-engine readback",
+  "matrix": "{IN, NOT IN, EXISTS, NOT EXISTS, scalar >=} x {top conjunct, OR, NOT, CASE WHEN, coalesce, IS NULL, = false, <=> false, if, nvl, AND inside OR} x {no NULL, NULL in the subquery, NULL outer key, empty} x {correlated, not}; DELETE, ANSI on, both write modes; UPDATE and ANSI-off samples; 52 extra A2/A3/A4/nested cells, both modes",
+  "cells": 1076,
+  "totals": {
+   "main": {
+    "REFUSED": 1018,
+    "BOTH_REFUSED": 54,
+    "ANSWERED_SPARK_REFUSED_CHANGED": 4
+   },
+   "head": {
+    "EQUAL": 904,
+    "REFUSED": 24,
+    "WRONG": 90,
+    "ANSWERED_SPARK_REFUSED_CHANGED": 46,
+    "BOTH_REFUSED": 12
+   },
+   "delta2": {
+    "EQUAL": 652,
+    "REFUSED": 366,
+    "BOTH_REFUSED": 54,
+    "ANSWERED_SPARK_REFUSED_CHANGED": 4
+   }
+  },
+  "differs_from_main": {
+   "count": 652,
+   "moves": {
+    "REFUSED -> EQUAL": 652
+   }
+  },
+  "head_equal_now_declined": 252,
+  "head_unlike_spark_now_refused_or_equal": 132,
+  "spark_measured_pin_cells": "5 families x 2 verbs x 2 ANSI modes (a1_notin_or, case_in, a2_typed_literal, a3_rand, a4_alias_full_name)",
+  "positions_by_predicate_delete": {
+   "exists": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ]
+   },
+   "in": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "not (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ],
+    "declined_by_delta2": [
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)"
+    ],
+    "refused_by_datafusion_on_head_too": [
+     "eqfalse (cor)",
+     "not (cor)"
+    ]
+   },
+   "notexists": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ]
+   },
+   "notin": {
+    "routed": [
+     "top (unc)"
+    ],
+    "declined_by_delta2": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)"
+    ],
+    "refused_by_datafusion_on_head_too": [
+     "top (cor)"
+    ]
+   },
+   "scalar": {
+    "routed": [
+     "andinor (cor)",
+     "andinor (unc)",
+     "case (cor)",
+     "case (unc)",
+     "coalesce (cor)",
+     "coalesce (unc)",
+     "eqfalse (cor)",
+     "eqfalse (unc)",
+     "if (cor)",
+     "if (unc)",
+     "isnull (cor)",
+     "isnull (unc)",
+     "not (cor)",
+     "not (unc)",
+     "nsfalse (cor)",
+     "nsfalse (unc)",
+     "nvl (cor)",
+     "nvl (unc)",
+     "or (cor)",
+     "or (unc)",
+     "top (cor)",
+     "top (unc)"
+    ]
+   }
+  },
+  "head_equal_now_declined_by_position": {
+   "in at case/coalesce/if/nvl/is null/<=> false (cor+unc), = false (unc)": 132,
+   "notin at not/is null/= false": 60,
+   "notin at or/case/coalesce/if/nvl/<=> false/and-in-or, no-NULL and empty columns": 56,
+   "extras N-in-case-then, N-notin-keynull-or-body": 4
+  },
+  "extras": "A2 15, A3 19, A4 11, nested 9 statements, both write modes: every A2/A3/A4 cell Spark refuses is refused with the table untouched except main's own routes (A3-rand-bare, A4-full-del: answered on main and here alike)"
+ }
+}

@@ -139,7 +139,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Split format and property cases from query-shape cases.",
     ),
     "crates/repark-spark/src/tests/dml.rs": (
-        1072,
+        1053,
         "Spark DML door scenarios share one integration module.",
         "Split DELETE, UPDATE, and shared refusal families.",
     ),
@@ -174,7 +174,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Split statement families into production-aligned test modules.",
     ),
     "crates/repark-sql/tests/cross_door.rs": (
-        1253,
+        1250,
         "Cross-door parity cases share one integration battery.",
         "Split syntax-equivalence from deliberate-divergence cases.",
     ),

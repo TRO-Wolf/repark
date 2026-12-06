@@ -71,6 +71,7 @@ predicate is owned by `repark_iceberg::write`. End-to-end pins live in
 |---|---|
 | Statement unexpectedly passes to DataFusion | [router.rs](router.rs) arm order; `normalize::parse_single_normalized` returned `None` |
 | A DML guard on a router arm is fail-open | attach it inside `spark_ast::execute_passthrough`: the router parses with `DatabricksDialect` while the executor re-parses with the session dialect |
+| A subquery `DELETE`/`UPDATE` must answer as Spark (DML-SUBQUERY-UDF-1) | `spark_ast::try_execute_identity_dml` takes `subquery_where::try_allowed_subquery_where` after `apply_statement_rewrites` (Spark's `ORDER BY` null defaults reach the re-planned `SELECT`) and `identity_matches_spark` (Spark-only decorrelations, volatile plans and two-valued `IN` seats decline); a declined shape meets the G3-E8 guard in `apply_pregate_rewrites_after_identity_dml`, never the DML planner |
 | A `DELETE` on a `TIMESTAMP_NTZ` column matches L plus the session zone's offset | `spark_ast::try_execute_identity_dml` must see the `WHERE` with its NTZ casts lowered (`keyword_lower::delete_with_ntz_casts_lowered`, NTZ-DELETE-ZONE-SHIFT-1): the identity path re-plans that text through raw `ctx.sql`, where a native NTZ cast reads as Spark's zoned `TIMESTAMP` cast |
 | A `DELETE`/`UPDATE` with a subquery `WHERE` was refused | by design (G3-E8): `normalize::refuse_dml_subquery_predicate` over-refuses on purpose |
 | `RANGE` window wider/narrower than Spark | [window_range.rs](window_range.rs): bare numbers over datetime keys are months, refused or restated |

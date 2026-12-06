@@ -1,9 +1,35 @@
+use std::ops::ControlFlow;
+
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::error::{DataFusionError, Result};
+use datafusion::logical_expr::utils::split_conjunction;
+use datafusion::logical_expr::{BinaryExpr, Expr as PlanExpr, LogicalPlan, Operator, Subquery};
+use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{
-    Delete, FromTable, ObjectName, Statement, TableFactor, Update,
+    Delete, Expr, FromTable, ObjectName, Query, SelectItem, SetExpr, Statement, TableFactor,
+    Update, visit_expressions, visit_relations,
 };
 
-use super::{expression_contains_subquery, try_allowed_delete_in, try_allowed_update_in};
+use super::plain::{allowed_delete_with, allowed_update_with, split_branch_parts};
+use super::{
+    AllowedDeleteIn, PredicateDmlSpec, delete_target_and_alias, expression_contains_subquery,
+    object_name_parts, try_allowed_delete_in, try_allowed_update_in, update_target_and_alias,
+};
+use crate::write::merge::quote_ident;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Block {
+    Open,
+    KeysOnly,
+    Shut,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Seat {
+    Valued,
+    Monotone,
+    Conjunct,
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum DmlSubqueryVerb {
@@ -67,6 +93,211 @@ pub fn refuse_dml_subquery_predicate(
     Err(DataFusionError::Plan(dml_subquery_refusal_message(
         verb, &target,
     )))
+}
+
+#[allow(clippy::missing_errors_doc)]
+pub fn try_allowed_subquery_where(statement: &Statement) -> Result<Option<AllowedDeleteIn>> {
+    let (selection, target) = match statement {
+        Statement::Delete(delete) => (delete.selection.as_ref(), delete_target_and_alias(delete)),
+        Statement::Update(update)
+            if !update
+                .assignments
+                .iter()
+                .any(|assignment| expression_contains_subquery(&assignment.value)) =>
+        {
+            (update.selection.as_ref(), update_target_and_alias(update))
+        }
+        _ => return Ok(None),
+    };
+    let (Some(selection), Some((target, alias))) = (selection, target) else {
+        return Ok(None);
+    };
+    let (parts, _) = split_branch_parts(&object_name_parts(target));
+    if !expression_contains_subquery(selection)
+        || !identity_answers(selection, &parts, alias.is_some())
+    {
+        return Ok(None);
+    }
+    match statement {
+        Statement::Delete(_) => allowed_delete_with(statement, expression_contains_subquery),
+        _ => allowed_update_with(statement, expression_contains_subquery),
+    }
+}
+
+fn identity_answers(selection: &Expr, target: &[String], aliased: bool) -> bool {
+    let declined = visit_expressions(selection, |expr| match expr {
+        Expr::AnyOp { right, .. } | Expr::AllOp { right, .. }
+            if matches!(right.as_ref(), Expr::Subquery(_)) =>
+        {
+            ControlFlow::Break(())
+        }
+        Expr::InSubquery { subquery, .. } if typed_literal(subquery) => ControlFlow::Break(()),
+        _ => ControlFlow::Continue(()),
+    });
+    let full_name = visit_expressions(selection, |expr| match expr {
+        Expr::CompoundIdentifier(idents)
+            if idents.len() > target.len()
+                && target
+                    .iter()
+                    .zip(idents)
+                    .all(|(part, ident)| part.eq_ignore_ascii_case(&ident.value)) =>
+        {
+            ControlFlow::Break(())
+        }
+        _ => ControlFlow::Continue(()),
+    });
+    let reads_target = visit_relations(selection, |relation| {
+        match object_name_parts(relation).last().zip(target.last()) {
+            Some((read, table)) if read.eq_ignore_ascii_case(table) => ControlFlow::Break(()),
+            _ => ControlFlow::Continue(()),
+        }
+    });
+    declined.is_continue() && !(full_name.is_break() && (aliased || reads_target.is_break()))
+}
+
+fn typed_literal(query: &Query) -> bool {
+    let SetExpr::Select(select) = query.body.as_ref() else {
+        return false;
+    };
+    let [SelectItem::UnnamedExpr(item @ Expr::Value(value))] = select.projection.as_slice() else {
+        return false;
+    };
+    value.clone().into_string().is_some() && query.to_string() == format!("SELECT {item}")
+}
+
+pub async fn identity_matches_spark(
+    ctx: &SessionContext,
+    catalog_name: &str,
+    spec: &PredicateDmlSpec,
+) -> bool {
+    let target: Vec<String> = [catalog_name]
+        .into_iter()
+        .chain(spec.target.namespace().iter().map(String::as_str))
+        .chain([spec.target.name()])
+        .map(quote_ident)
+        .collect();
+    let sql = format!(
+        "SELECT 1 FROM {} AS {} WHERE {}",
+        target.join("."),
+        quote_ident(&spec.target_alias),
+        spec.selection_sql
+    );
+    let Ok(frame) = ctx.sql(&sql).await else {
+        return true;
+    };
+    let mut answers = true;
+    let _ = frame.logical_plan().apply_with_subqueries(|node| {
+        let seat = match node {
+            LogicalPlan::Filter(_) => Seat::Conjunct,
+            _ => Seat::Valued,
+        };
+        node.apply_expressions(|expr| {
+            answers &= !expr.is_volatile() && seated(expr, seat);
+            expr.apply(|found| {
+                if let Some((subquery, scalar)) = subquery_of(found) {
+                    answers &= decorrelates(&subquery.subquery, scalar, Block::Open);
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+        })
+    });
+    answers
+}
+
+fn seated(expr: &PlanExpr, seat: Seat) -> bool {
+    match expr {
+        PlanExpr::BinaryExpr(binary) if binary.op == Operator::And => {
+            seated(&binary.left, seat) && seated(&binary.right, seat)
+        }
+        PlanExpr::BinaryExpr(binary) if binary.op == Operator::Or => {
+            let below = seat.min(Seat::Monotone);
+            seated(&binary.left, below) && seated(&binary.right, below)
+        }
+        PlanExpr::InSubquery(found) if found.negated => {
+            seat == Seat::Conjunct && seated(&found.expr, Seat::Valued)
+        }
+        PlanExpr::InSubquery(found) => seat >= Seat::Monotone && seated(&found.expr, Seat::Valued),
+        PlanExpr::Not(inner)
+            if seat == Seat::Conjunct
+                && matches!(inner.as_ref(), PlanExpr::InSubquery(found) if !found.negated) =>
+        {
+            seated(inner, seat)
+        }
+        _ => !expr
+            .exists(|found| Ok(matches!(found, PlanExpr::InSubquery(_))))
+            .unwrap_or(true),
+    }
+}
+
+fn subquery_of(expr: &PlanExpr) -> Option<(&Subquery, bool)> {
+    match expr {
+        PlanExpr::Exists(exists) => Some((&exists.subquery, false)),
+        PlanExpr::InSubquery(in_subquery) => Some((&in_subquery.subquery, false)),
+        PlanExpr::ScalarSubquery(subquery) => Some((subquery, true)),
+        _ => None,
+    }
+}
+
+fn decorrelates(plan: &LogicalPlan, scalar: bool, block: Block) -> bool {
+    let mut outer = false;
+    let mut nested = false;
+    let _ = plan.apply_expressions(|expr| {
+        outer |= expr.contains_outer();
+        expr.apply(|found| {
+            nested |= subquery_of(found).is_some_and(|(sub, _)| !sub.outer_ref_columns.is_empty());
+            Ok(TreeNodeRecursion::Continue)
+        })
+    });
+    if nested || (outer && !pulls_up(plan, block)) {
+        return false;
+    }
+    let below = match plan {
+        LogicalPlan::Projection(_) | LogicalPlan::SubqueryAlias(_) | LogicalPlan::Filter(_) => {
+            block
+        }
+        LogicalPlan::Aggregate(aggregate) if aggregate.group_expr.is_empty() && !scalar => {
+            Block::Shut
+        }
+        LogicalPlan::Aggregate(_)
+        | LogicalPlan::Distinct(_)
+        | LogicalPlan::Limit(_)
+        | LogicalPlan::Sort(_) => block.max(Block::KeysOnly),
+        _ => Block::Shut,
+    };
+    plan.inputs()
+        .into_iter()
+        .all(|input| decorrelates(input, scalar, below))
+}
+
+fn pulls_up(plan: &LogicalPlan, block: Block) -> bool {
+    let LogicalPlan::Filter(filter) = plan else {
+        return false;
+    };
+    match block {
+        Block::Open => !matches!(filter.input.as_ref(), LogicalPlan::Aggregate(_)),
+        Block::KeysOnly => split_conjunction(&filter.predicate)
+            .into_iter()
+            .all(|conjunct| {
+                !conjunct.contains_outer()
+                    || conjunct.column_refs().is_empty()
+                    || key_equality(conjunct)
+            }),
+        Block::Shut => false,
+    }
+}
+
+fn key_equality(expr: &PlanExpr) -> bool {
+    let PlanExpr::BinaryExpr(BinaryExpr {
+        left,
+        op: Operator::Eq,
+        right,
+    }) = expr
+    else {
+        return false;
+    };
+    let outer_only = |side: &PlanExpr| side.contains_outer() && side.column_refs().is_empty();
+    (matches!(left.as_ref(), PlanExpr::Column(_)) && outer_only(right))
+        || (matches!(right.as_ref(), PlanExpr::Column(_)) && outer_only(left))
 }
 
 fn delete_target(delete: &Delete) -> Option<&ObjectName> {

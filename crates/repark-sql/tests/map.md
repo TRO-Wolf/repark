@@ -176,16 +176,16 @@ end-to-end battery is in `../src/tests.rs`.
   **G12 three-valued logic** (`cross_door_tvl_true_and_null_is_null`,
   `cross_door_tvl_case_when_null_predicate` — portable SQL, Boolean/Int32 type + nullability + value
   equal across doors; corpus rows `and_true_null_is_null` / `case_when_null_predicate`; no
-  Spark-only `<=>`), and `cross_door_g3e8_refusals_render_identically` (the permanent v1 valve:
-  mixed AND/OR, nested, scalar, ANY/ALL, UPDATE NOT IN; IN / NOT IN / EXISTS / correlated IN /
-  UPDATE IN execute; the quoted-target input uses backticks since FNP-4B — double quotes are strings
-  on the Spark door) plus executed columns `cross_door_g3e8_not_in_delete_executes_identically`,
+  Spark-only `<=>`), and `cross_door_g3e8_refusals_render_identically` (DML-SUBQUERY-UDF-1: six
+  subquery `DELETE`/`UPDATE`s, fresh tables each; the ANSI door refuses all six with G3-E8, the
+  Spark door leaves Spark 4.1.2's rows and refuses only `= ANY`, byte for byte the ANSI text; the
+  quoted target uses backticks since FNP-4B) plus executed columns
+  `cross_door_g3e8_not_in_delete_executes_identically`,
   `cross_door_g3e8_exists_delete_executes_identically`,
   `cross_door_g3e8_correlated_in_delete_executes_identically`,
-  `cross_door_g3e8_update_in_executes_identically`, which compares a
-  **rendered refusal string** rather than a result: the G3-E8 valve is implemented twice (no
-  door→door product edge), the only pin that can see the two copies drift, including the rendered
-  TARGET the per-door message pins cannot. **G11:** six **INTENDED** door-vs-door value divergences
+  `cross_door_g3e8_update_in_executes_identically`. The G3-E8 valve is implemented twice (no
+  door→door product edge); the `= ANY` cell is the only pin that sees the two copies drift.
+  **G11:** six **INTENDED** door-vs-door value divergences
   (correctness, not parity — Spark is not the ANSI oracle): integer `/` (truncate vs float), integer
   `/ 0` (**U5:** both raise; names kept), float `/ 0` (**U5:** IEEE +Inf vs Spark `DIVIDE_BY_ZERO`;
   names kept), decimal `/ 0` (**U5:** both raise; names kept), default `ORDER BY ASC` (NULLS LAST vs
@@ -274,7 +274,7 @@ end-to-end battery is in `../src/tests.rs`.
 | `ansi_column_def_timestamp_6_create_is_unchanged` RED | A µs-precision CREATE started failing or the Arrow type is no longer `timestamp[us]`. Do not "fix" it by remapping ns → µs (that is the Spark door, not this refuse) |
 | `introspection` RED with "not supported unless information_schema is enabled" | The repark-core builder→`SessionConfig` plumbing (`apply_datafusion_config_keys`) regressed; check `cargo test -p repark-core --lib builder_datafusion` first |
 | `cross_door` RED on ONE door only | The doors' lowerings drifted — that is the row doing its job (design §6 R3). Compare the two handlers, do not relax the assertion |
-| `cross_door_g3e8_refusals_render_identically` RED | The duplicated G3-E8 valve drifted: one door's message text or its target derivation changed without the other's. Fix the copy, never the assertion. |
+| `cross_door_g3e8_refusals_render_identically` RED | A door's answer moved (Spark door off Spark 4.1.2's rows, or ANSI door no longer refusing), or on `= ANY` one G3-E8 copy drifted: fix the copy, never the assertion. |
 | `cross_door_identifier_case_folding_*` RED because a quoted wrong-case identifier now RESOLVES | repark has CONVERGED on Apache Spark. Retire `docs/spark-sql-iceberg-parity.md` §3 row ID-1 in the same change (a new dated decision supersedes D3) — never relax the assertion |
 | a G11 `cross_door_integer_division_*` / `cross_door_order_by_*` / `cross_door_*_div_by_zero_*` row RED | An intended door split moved. Do not retarget the ANSI half at Spark. |
 | `ansi_door_cast_overflow_int_to_tinyint_raises` RED because the CAST wraps or nulls | CAST overflow stopped raising. That is a correctness regression on the ANSI door; do not absorb it into F-Y10-1 (that finding is *arithmetic* wrap, not CAST) |

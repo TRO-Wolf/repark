@@ -22,6 +22,9 @@ use crate::{local_fs_ddl, window_range};
 use repark_core::CatalogRegistry;
 use repark_iceberg::StoreOverflowCast;
 use repark_iceberg::write::insert_defaults;
+use repark_iceberg::write::predicate_dml::subquery_where::{
+    identity_matches_spark, try_allowed_subquery_where,
+};
 
 /// Plan + execute one passthrough statement with Spark's ORDER BY null-placement defaults.
 /// # Errors
@@ -144,6 +147,18 @@ pub(crate) fn apply_pregate_rewrites_after_identity_dml(
     allow_sort_rewrite: bool,
     strictness: PregateStrictness,
 ) -> Result<bool> {
+    if strictness == PregateStrictness::Strict {
+        crate::refuse_dml_subquery_predicate_in_statement(statement)?;
+    }
+    apply_statement_rewrites(statement, case_insensitive, allow_sort_rewrite, strictness)
+}
+
+fn apply_statement_rewrites(
+    statement: &mut Statement,
+    case_insensitive: bool,
+    allow_sort_rewrite: bool,
+    strictness: PregateStrictness,
+) -> Result<bool> {
     let run = |result: Result<()>| {
         if strictness == PregateStrictness::Strict {
             result
@@ -151,7 +166,6 @@ pub(crate) fn apply_pregate_rewrites_after_identity_dml(
             Ok(())
         }
     };
-    run(crate::refuse_dml_subquery_predicate_in_statement(statement))?;
     apply_spark_order_by_defaults(statement);
     run(crate::time_window::wrap_time_window_grouping(statement).map(|_| ()))?;
     let mut sort_rewrite_fired = false;
@@ -385,14 +399,14 @@ async fn try_execute_identity_dml(
     let lowered = crate::keyword_lower::delete_with_ntz_casts_lowered(inner).map(Box::new);
     let inner = lowered.as_deref().unwrap_or(inner);
     let case_insensitive = crate::spark_door_case_insensitive(ctx.state().config().options());
-    let (mut allowed, kind, object_name) = if let Some(allowed) =
+    let (mut allowed, kind, object_name, subquery) = if let Some(allowed) =
         repark_iceberg::write::predicate_dml::try_allowed_delete_in(inner)?
     {
         let object_name = match inner {
             Statement::Delete(delete) => crate::delete_target_object_name(delete),
             _ => None,
         };
-        (allowed, crate::MorDmlKind::Delete, object_name)
+        (allowed, crate::MorDmlKind::Delete, object_name, false)
     } else if let Some(allowed) =
         repark_iceberg::write::predicate_dml::try_allowed_update_in(inner)?
     {
@@ -400,9 +414,16 @@ async fn try_execute_identity_dml(
             Statement::Update(update) => crate::object_name_from_table_with_joins(&update.table),
             _ => None,
         };
-        (allowed, crate::MorDmlKind::Update, object_name)
-    } else if let Some(allowed) =
-        repark_iceberg::write::predicate_dml::plain::try_allowed_plain_identity_or_update(inner)?
+        (allowed, crate::MorDmlKind::Update, object_name, false)
+    } else if let Some((allowed, subquery)) =
+        match repark_iceberg::write::predicate_dml::plain::try_allowed_plain_identity_or_update(
+            inner,
+        )? {
+            Some(allowed) => Some((allowed, false)),
+            None => {
+                subquery_where_identity(inner, case_insensitive)?.map(|allowed| (allowed, true))
+            }
+        }
     {
         if catalogs.get(&allowed.catalog_name).is_none() {
             return Ok(None);
@@ -426,7 +447,7 @@ async fn try_execute_identity_dml(
         } else {
             crate::MorDmlKind::Delete
         };
-        (allowed, kind, object_name)
+        (allowed, kind, object_name, subquery)
     } else {
         return Ok(None);
     };
@@ -436,6 +457,9 @@ async fn try_execute_identity_dml(
     } else {
         check_identity_selection_exact(catalogs, &allowed.catalog_name, &mut allowed.spec).await?;
     }
+    if subquery && !identity_matches_spark(ctx, &allowed.catalog_name, &allowed.spec).await {
+        return Ok(None);
+    }
     crate::refuse_mor_unpartitioned_multi_spec_dml(ctx, catalogs, object_name, kind).await?;
     let handle = crate::catalog_handle(catalogs, &allowed.catalog_name)?;
     if matches!(kind, crate::MorDmlKind::Update) {
@@ -443,6 +467,23 @@ async fn try_execute_identity_dml(
     }
     repark_iceberg::write::predicate_dml::execute_predicate_dml(ctx, handle, &allowed.spec).await?;
     Ok(Some(ctx.read_empty()?))
+}
+
+fn subquery_where_identity(
+    inner: &Statement,
+    case_insensitive: bool,
+) -> Result<Option<repark_iceberg::write::predicate_dml::AllowedDeleteIn>> {
+    if try_allowed_subquery_where(inner)?.is_none() {
+        return Ok(None);
+    }
+    let mut rewritten = inner.clone();
+    apply_statement_rewrites(
+        &mut rewritten,
+        case_insensitive,
+        false,
+        PregateStrictness::Strict,
+    )?;
+    try_allowed_subquery_where(&rewritten)
 }
 
 async fn canonicalize_identity_selection(

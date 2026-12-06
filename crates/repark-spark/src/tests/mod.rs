@@ -63,6 +63,7 @@ mod describe_show;
 mod describe_table;
 mod describe_view_routing;
 mod dml;
+mod dml_subquery_identity;
 mod dyn_by_name_overwrite;
 mod dyn_partition_overwrite;
 mod enc_1;
