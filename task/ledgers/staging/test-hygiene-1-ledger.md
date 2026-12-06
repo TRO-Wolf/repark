@@ -87,18 +87,18 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Each clause walked against the tree and a run — both fixed-path fixtures run twice concurrently green (C-001, C-002), the session-zone pin green with its strict-xfail twin biting under --runxfail (C-003), the perf leg collected by default and deselected by -m "not perf" (C-004), the staging map scanned for duplicate blocks (C-005).
-      artifacts: [crates/repark-spark/src/tests/call_register.rs, python/repark-parity/tests/torture/test_torture_v3_dv.py, python/repark/tests/sql/test_spark_sql_grammar_1.py, python/repark/tests/perf/test_perf_ice_catalog_io_1.py]
+      artifacts: [crates/repark-spark/tests/unit/call_register.rs, python/repark-parity/tests/torture/test_torture_v3_dv.py, python/repark/tests/sql/test_spark_sql_grammar_1.py, python/repark/tests/perf/test_perf_ice_catalog_io_1.py]
     - id: AT-2
       status: ATTACKED
       evidence: Boundaries — a killed holder (the kernel file lock releases on exit; the round-1 lock directory did not), a midnight crossing (before/after guard), two zones always on different calendar dates.
-      artifacts: [crates/repark-spark/src/tests/call_register.rs, python/repark/tests/sql/test_spark_sql_grammar_1.py]
+      artifacts: [crates/repark-spark/tests/unit/call_register.rs, python/repark/tests/sql/test_spark_sql_grammar_1.py]
     - id: AT-3
       status: N/A
       justification: Test code only; no product path changes.
     - id: AT-4
       status: ATTACKED
       evidence: Cross-process exclusion is the unit's subject — std::fs::File::lock and fcntl.flock, each held for the fixture's lifetime.
-      artifacts: [crates/repark-spark/src/tests/call_register.rs, python/repark-parity/tests/torture/test_torture_v3_dv.py]
+      artifacts: [crates/repark-spark/tests/unit/call_register.rs, python/repark-parity/tests/torture/test_torture_v3_dv.py]
     - id: AT-5
       status: N/A
       justification: No privileged action, secret or injection surface.
@@ -123,8 +123,8 @@ COVERAGE_ATTESTATION:
 
 
 Every clause above is PROVEN with a quoted command and its output; no clause is
-OPEN. Touched files per clause: C-001 `crates/repark-spark/src/tests/call_register.rs`
-+ `crates/repark-spark/src/tests/map.md`; C-002
+OPEN. Touched files per clause: C-001 `crates/repark-spark/tests/unit/call_register.rs`
++ `crates/repark-spark/tests/unit/map.md`; C-002
 `python/repark-parity/tests/torture/test_torture_v3_dv.py` +
 `python/repark-parity/tests/torture/map.md`; C-003
 `python/repark/tests/sql/test_spark_sql_grammar_1.py` + `python/repark/tests/map.md`

@@ -9,7 +9,7 @@ class pin (`TABLE_OR_VIEW_NOT_FOUND`; DML-C), passthrough sanity, the BUG-010 or
 and the P11 read-only threading pin.
 Location translation follows byte equality across owned and borrowed buffers.
 The lib-root battery lives in `../tests/`
-(`crate::tests`; see [../tests/map.md](../tests/map.md)).
+(`crate::tests`; see [map.md](../../tests/unit/map.md)).
 **IPI-26/27 round 2 (2026-09-20):** the directory also holds pre-parse intercept
 modules, which live here because `lib.rs` is at its re-export ceiling.
 
@@ -100,7 +100,7 @@ modules, which live here because `lib.rs` is at its re-export ceiling.
   touched namespace as the schema-changing intercepts do — sibling convention, not a
   tested leg: the move changes no names, so no pin can observe it. Unit pins are
   inline; door pins are
-  [../tests/ice_ddl_clauses_1.rs](../tests/ice_ddl_clauses_1.rs) and
+  [ice_ddl_clauses_1.rs](../../tests/unit/ice_ddl_clauses_1.rs) and
   [test_ice_ddl_clauses_1.py](../../../../python/repark/tests/iceberg/test_ice_ddl_clauses_1.py)
   (first linked from the `comment_on_table.rs` row above).
 - `pg_insert.rs` — **C-4 step 2 (2026-10-09):** Postgres-target INSERT routing on this door
@@ -112,7 +112,7 @@ modules, which live here because `lib.rs` is at its re-export ceiling.
   forces the INSERT path, anything else refuses as `Configuration`/IllegalArgumentException).
   The write future is heap-boxed at the module boundary (clippy large-futures). Each write
   records its report on the session carrier. Door pins are
-  [../tests/pg_insert.rs](../tests/pg_insert.rs).
+  [pg_insert.rs](../../tests/unit/pg_insert.rs).
   **C-4 merge (2026-10-10):** the route runs before the ENC-1 guard in
   `execute_insert_routed`; the guard still sees every Iceberg target.
   **C-4 fold 3 item 3 (2026-10-11):** the route calls `alias_source_positionally`,

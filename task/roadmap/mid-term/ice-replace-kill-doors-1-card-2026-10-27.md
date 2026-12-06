@@ -10,8 +10,8 @@
 
 Ledger C-024 of [ice-integrity-pins-1](../../ledgers/staging/ice-integrity-pins-1-ledger.md) (verifier S3, 2026-10-22) states the claim. Re-read on the label's main (`59d104d9`) on 2026-10-27:
 
-- `publish_replace_table` is forwarded unheld at `crates/repark-spark/src/tests/kill_mid_write_hold.rs` lines 325 to 331.
-- The kill cells of `crates/repark-spark/src/tests/kill_mid_write.rs`: K-1 and K-2 (`INSERT`), K-3 (`INSERT OVERWRITE`), K-4 and K-5 (`MERGE`), K-6 (a `DELETE` statement), K-7 (`CREATE TABLE … AS SELECT`), and the controls K-C0 and K-C1 (`INSERT`).
+- `publish_replace_table` is forwarded unheld at `crates/repark-spark/tests/unit/kill_mid_write_hold.rs` lines 325 to 331.
+- The kill cells of `crates/repark-spark/tests/unit/kill_mid_write.rs`: K-1 and K-2 (`INSERT`), K-3 (`INSERT OVERWRITE`), K-4 and K-5 (`MERGE`), K-6 (a `DELETE` statement), K-7 (`CREATE TABLE … AS SELECT`), and the controls K-C0 and K-C1 (`INSERT`).
 - No cell names `OR REPLACE`, `REPLACE TABLE` or an RTAS. A case-insensitive search of `kill_mid_write.rs` and `kill_mid_write_hold.rs` finds none.
 
 The pinned catalogs are the ones the integrity family already covers: the memory catalog offline, and Glue and S3 Tables live.

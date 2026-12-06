@@ -102,7 +102,7 @@ COVERAGE_ATTESTATION:
     - id: AT-3
       status: ATTACKED
       evidence: Failure paths pin Spark's contract — CAST_WITH_CONF_SUGGESTION plus the conf-naming second line for integrals under ANSI on, CAST_WITHOUT_SUGGESTION otherwise and for TRY_CAST always, SQLSTATE on every refusal, the kernel failing loud on non-integral Scalar and Array input, double analysis encoding exactly once.
-      artifacts: [crates/repark-functions/src/int_to_binary.rs, crates/repark-spark/src/tests/cast_binary_ansi.rs]
+      artifacts: [crates/repark-functions/src/int_to_binary.rs, crates/repark-spark/tests/unit/cast_binary_ansi.rs]
     - id: AT-4
       status: ATTACKED
       evidence: Analysis-time binding pinned both directions on both doors — stale encode frame survives SET on, refusal binds at build, fresh frame encodes, stale native frame keeps its refusal; the rule is stateless and preserves output names.
@@ -113,7 +113,7 @@ COVERAGE_ATTESTATION:
     - id: AT-6
       status: ATTACKED
       evidence: Shared-surface edits verified behavior-preserving — frozen cast_binary.rs 5 tests green unchanged, string/BINARY-DDL/VARBINARY paths untouched, the a3 binary vocab row moved LONG to STRING with its claim intact, the full binary/ansi/cast sweep 952 passed; the removed native little-endian leak is the oracle-directed change, not drift.
-      artifacts: [crates/repark-spark/src/tests/cast_binary_ansi.rs, python/repark/tests/types/test_a3_cast_vocab.py, docs/spark-sql-iceberg-parity.md]
+      artifacts: [crates/repark-spark/tests/unit/cast_binary_ansi.rs, python/repark/tests/types/test_a3_cast_vocab.py, docs/spark-sql-iceberg-parity.md]
     - id: AT-7
       status: N/A
       justification: Per-row bounded kernel (at most 8 bytes per row, one builder pass) with no perf claim filed; no system-breaking resource shape.
@@ -128,7 +128,7 @@ COVERAGE_ATTESTATION:
     - id: AT-10
       status: ATTACKED
       evidence: Pins-first held — 27 failed, 14 passed red with only the test file in the tree; every verdict branch flips at least one pin (ANSI on versus off, integral versus never-castable source, CAST versus TRY_CAST, Binary versus other targets, legal passthrough sources); untypeable sources keep the fail-open passthrough.
-      artifacts: [python/repark/tests/types/test_bl_11_numeric_binary.py, crates/repark-functions/src/int_to_binary.rs, crates/repark-spark/src/tests/cast_binary_ansi.rs]
+      artifacts: [python/repark/tests/types/test_bl_11_numeric_binary.py, crates/repark-functions/src/int_to_binary.rs, crates/repark-spark/tests/unit/cast_binary_ansi.rs]
   complete: true
 ```
 

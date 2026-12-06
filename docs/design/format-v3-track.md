@@ -381,6 +381,6 @@ The FNP and TA performance campaigns consume none of these fork surfaces.
   no test can build a v1 fixture: the catalog creates v2 and the fork refuses a downgrade.
 - **The row-lineage guard is pinned on an upgraded table, not a Spark-written one.** The pin
   builds v3 through the fork's own `upgrade_table_version` so it runs in CI with no oracle.
-  **V3-1 (2026-08-21) landed the Spark-written fixture** (`crates/repark-spark/src/tests/fixtures/v3-spark-mor/`)
+  **V3-1 (2026-08-21) landed the Spark-written fixture** (`crates/repark-spark/tests/fixtures/v3-spark-mor/`)
   and uses it for `register_table` + `B-MOR-3`; the V3-0 lineage-refusal pin itself is still the
   upgraded-table one.

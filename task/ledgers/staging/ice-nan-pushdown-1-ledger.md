@@ -165,14 +165,14 @@ COVERAGE_ATTESTATION:
     - id: AT-8
       status: ATTACKED
       evidence: Upstream contracts honored, not presumed — fork #284 named at pin 75da2b58, the Spark GAV read from _oracle_pins, the recorder re-derives every cell from live Spark and exits non-zero on drift, the live tier replays Spark per run.
-      artifacts: [python/repark/tests/iceberg/_record_ice_nan_pushdown_1.py, python/repark/tests/_oracle_pins.py, crates/repark-spark/src/tests/nan_pushdown.rs]
+      artifacts: [python/repark/tests/iceberg/_record_ice_nan_pushdown_1.py, python/repark/tests/_oracle_pins.py, crates/repark-spark/tests/unit/nan_pushdown.rs]
     - id: AT-9
       status: N/A
       justification: No product code and no new failure surface — the one observed failure raises the engine error verbatim, and every pin asserts on values rather than messages.
     - id: AT-10
       status: ATTACKED
       evidence: Pins-first held — the legs assert the exact query shape the fork ledger measured at [] on the unfixed tree, so they fail on the old pin by construction; the grid proved sensitive during development by catching the bare-decimal-literal defect as 3 DIFFs while every pushdown leg stayed ALL-EQUAL.
-      artifacts: [python/repark/tests/iceberg/test_ice_nan_pushdown_1.py, crates/repark-spark/src/tests/nan_pushdown.rs]
+      artifacts: [python/repark/tests/iceberg/test_ice_nan_pushdown_1.py, crates/repark-spark/tests/unit/nan_pushdown.rs]
   complete: true
 ```
 

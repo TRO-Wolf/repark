@@ -28,7 +28,7 @@ links its files. The pre-condensation record is
 | time | [time_travel/map.md](time_travel/map.md), [time_travel.rs](time_travel.rs), [time_window.rs](time_window.rs), [window_range.rs](window_range.rs) | time travel, window frames; `time_travel.rs` and `wap.rs` record each static provider's table UUID and snapshot through `repark_core::time_travel::note_pin` (ICE-HELD-FRAME-SNAPSHOT-1 1b) |
 | values | [values_marker/map.md](values_marker/map.md), [values_marker.rs](values_marker.rs) | VALUES markers |
 | extension | [extension/map.md](extension/map.md), [extension.rs](extension.rs), [format_version.rs](format_version.rs), [metadata_tables.rs](metadata_tables.rs) | session extension (pre-coercion Spark analyzer rules incl. `spark_extract_date_part`; installs `with_partition_column_type_inference` and `with_partition_pruning_ansi` for PARQUET-PARTITION-DISCOVERY-1; `drops_empty_input_sets()` is `true`, GSET-EMPTY-1; seats `repark_insert_text_store` before `spark_timestamp_unit_widen`, STRING-CAST-SILENT-1), format versions, metadata tables |
-| tests | [tests/map.md](tests/map.md) | lib-root unit battery, by production module |
+| tests | [map.md](../tests/unit/map.md) | lib-root unit battery, by production module |
 
 Rules for new files: a new leaf joins the row of its area; a new area is a new row
 with its submap.
@@ -37,7 +37,7 @@ with its submap.
 
 The Spark SQL door over DataFusion and the owned Iceberg fork. The MoR valve
 predicate is owned by `repark_iceberg::write`. End-to-end pins live in
-[tests/map.md](tests/map.md); what this door ships is [matrix.rs](matrix.rs).
+[map.md](../tests/unit/map.md); what this door ships is [matrix.rs](matrix.rs).
 
 ## I want to...
 
@@ -61,7 +61,7 @@ predicate is owned by `repark_iceberg::write`. End-to-end pins live in
 ## Pointers
 
 - Up: [../map.md](../map.md)
-- Unit battery: [tests/map.md](tests/map.md)
+- Unit battery: [map.md](../tests/unit/map.md)
 - Surface matrix: [matrix.rs](matrix.rs)
 - Pre-condensation record: [history copy](../../../docs/history/map-ratchet-1/crates-repark-spark-src-map-2026-11-20.md)
 

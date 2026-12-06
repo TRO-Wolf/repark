@@ -1,4 +1,4 @@
-# map — repark-spark/src/tests/fixtures
+# map — repark-spark/tests/fixtures
 
 ## Purpose
 
@@ -16,4 +16,4 @@ some pins need a table this engine cannot write (format-v3, Puffin deletion vect
 
 ## Pointers
 
-- Up: [../map.md](../map.md)
+- Up: [../unit/map.md](../unit/map.md)

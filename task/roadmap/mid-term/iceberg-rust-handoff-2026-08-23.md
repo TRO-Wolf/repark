@@ -113,7 +113,7 @@ unblocks a chartered or proposed engine unit; **P3** = real, not urgent.
   don't copy it. Keep the builder options (`min_input_files`, target size) so the engine can
   expose Spark's `options` map later (engine R135).
 - **Acceptance.** Engine pin
-  `crates/repark-spark/src/tests/call.rs::call_mor1_compacts_below_sparks_min_input_files_floor`
+  `crates/repark-spark/tests/unit/call.rs::call_mor1_compacts_below_sparks_min_input_files_floor`
   was written to go **red** when the fork matches Spark; the engine flips it to equality and
   retires MOR-1. Fork-side: the 2/4/8-file battery above as unit tests.
 
@@ -241,12 +241,12 @@ half is unchanged.
   that split and kept the whole write leg refused. WAP is still **not** requested here; RePark's
   own WAP surface is DECLARED (registry REF-3).
 - **Acceptance.** Engine pin
-  `crates/repark-spark/src/tests/ref_ddl.rs::write_to_branch_refuses_loud_naming_fork_gap`
+  `crates/repark-spark/tests/unit/ref_ddl.rs::write_to_branch_refuses_loud_naming_fork_gap`
   is written to go red when a commit target exists on that provider; the engine then routes
   branch-targeted DML. Since REF (2026-09-01) the pin also asserts the refusal cites pin
   `33be9a0` and not the superseded `b009ac1`, so a stale reason cannot survive a repin.
 - **Consumed (RP-5, 2026-09-01, F-6b `#245` + F-6c `#249`).** Write-to-branch lands. Pins in
-  `crates/repark-spark/src/tests/write_to_branch.rs`. Registry REF-1 FIXED.
+  `crates/repark-spark/tests/unit/write_to_branch.rs`. Registry REF-1 FIXED.
   pins: rp-5-fork-repin/C-004
 
 ### F-7 (A12-owned; unblocked 2026-08-23 — see the addendum below) — format v3 compaction
@@ -325,7 +325,7 @@ engine's V3-2+ sequencing rather than "when the owner sequences it".
 
 **Acceptance:** the result exposes the four counts with DVs counted as delete files; the engine's
 B-MOR-3 refusal pin retired 2026-09-03, replaced by
-`crates/repark-spark/src/tests/call_register.rs::call_rewrite_position_delete_files_on_spark_written_puffin_vectors_returns_zeros`.
+`crates/repark-spark/tests/unit/call_register.rs::call_rewrite_position_delete_files_on_spark_written_puffin_vectors_returns_zeros`.
 **Sequenced after F-13** — the DV write path is its prerequisite. Landed. Floor residue
 `B-MOR-3-FLOOR-1` (proposed F-24).
 
@@ -358,7 +358,7 @@ also run on the `OverwriteFiles` (COW DML) path?
   an opt-in listing is fine). (c) File both as matrix rows.
 - **Acceptance.** Engine deletes `metadata_projection.rs`'s shim (its stated removal criterion)
   and the enumeration filter, and re-runs the two emptiness pins
-  (`crates/repark-sql/tests/introspection.rs`, `crates/repark-spark/src/tests.rs`).
+  (`crates/repark-sql/tests/introspection.rs`, `crates/repark-spark/tests/unit.rs`).
 - **Consumed (RP-5, 2026-09-01, F-8 `#247`).** Shim deleted. Pins
   `metadata_tables_are_hidden_from_enumeration_but_stay_queryable_through_the_spark_door` and
   `metadata_table_projection_honor_all_types` pin the fork.
@@ -465,7 +465,7 @@ succeeds" and registry `V3-ADOPT-1` moves to FIXED. Residue on fork row R167: no
   dated permanent-gap ruling in `GAP_MATRIX.md`; the engine's refusal message already names both
   conventions.
 - **Engine pin that flips:**
-  `repark-spark/src/tests/call_register.rs::call_register_table_of_hadoop_named_metadata_writes_name_the_convention`
+  `repark-spark/tests/unit/call_register.rs::call_register_table_of_hadoop_named_metadata_writes_name_the_convention`
   — retargeted from "the refusal names the convention" to "the write succeeds" if the fork takes
   the first branch.
 
@@ -570,7 +570,7 @@ RP-3 C-006 (2026-08-30, `d408da42`): the 1e7×50 MOR driver still ends at 8 dele
   the way Java does. The Acceptance bullet above is superseded — the flipped pin is
   `test_delete_laden_in_band_file_is_rewritten_and_its_delete_file_dies`, and the shape that
   still waits on the fork is
-  `crates/repark-spark/src/tests/call_rewrite_dangling.rs::call_rewrite_data_files_keeps_a_partition_delete_that_names_two_data_files`.
+  `crates/repark-spark/tests/unit/call_rewrite_dangling.rs::call_rewrite_data_files_keeps_a_partition_delete_that_names_two_data_files`.
 
 ### F-17 (north-star blocker, added 2026-08-28) — shared-Puffin DV sibling closure
 

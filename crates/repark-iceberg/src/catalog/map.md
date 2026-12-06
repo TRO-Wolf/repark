@@ -527,7 +527,7 @@ Source comments retain only API and safety contracts; implementation narration i
   `PartitionStream` and projects each batch, so `count(*)` and partial projections hold.
 - `metadata_projection.rs` — **retired at RP-5** (fork F-8 / R169 / R170). The fork honors
   metadata-table `projection` and lists catalog entries only. Pins remain in
-  `crates/repark-spark/src/tests/metadata_tables.rs`.
+  `repark-spark/tests/unit/metadata_tables.rs`.
 - `uuid_presentation.rs` — **WO U9-TYPES-1 round-1 fixer (2026-09-26):** the one place that
   turns an Iceberg schema into the presented Arrow schema. `presented_arrow_schema` is the
   fork's `schema_to_arrow_schema` with every `uuid` field (found by its field id, at any

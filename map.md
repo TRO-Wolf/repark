@@ -193,7 +193,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   (`TEMA`, `CMO`) that arrived with `crates/repark-ta`; the lines are carried from the
   port-source pin's own config, never invented to silence a real misspelling. Its
   `extend-exclude` also covers the two Spark-written Iceberg fixture trees
-  (`crates/repark-spark/src/tests/fixtures/` and, since TORTURE-1 step 4,
+  (`crates/repark-spark/tests/fixtures/` and, since TORTURE-1 step 4,
   `python/repark-parity/fixtures/torture/data/` — binary Avro/Parquet/Puffin, not prose)
   and, since ATTR-ID-1 S3d R-S3d-1, the compacted Java `Character` dump
   (`crates/repark-common/src/java_case_dump.txt` — machine-generated hex triples,

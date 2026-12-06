@@ -91,7 +91,7 @@ fn materialize(
         fs::remove_dir_all(&dest_path).expect("clear previous fixture");
     }
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("src/tests/fixtures")
+        .join("tests/fixtures")
         .join(src_name);
     copy_dir_all(&src, &dest_path);
     let metadata_file = dest_path.join("metadata").join(metadata);

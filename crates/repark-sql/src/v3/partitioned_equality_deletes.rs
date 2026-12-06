@@ -112,7 +112,7 @@ fn materialize(
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("crates/")
-        .join("repark-spark/src/tests/fixtures")
+        .join("repark-spark/tests/fixtures")
         .join(src_name);
     copy_dir_all(&src, &dest_path);
     let metadata_file = dest_path.join("metadata").join(metadata);

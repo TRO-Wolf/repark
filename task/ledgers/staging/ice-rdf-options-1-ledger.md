@@ -176,11 +176,11 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Walked C-001..C-007 against the diff and the runs. Every oracle error cell (17 rdf, 2 rpd, dup-key) asserts Spark's class and text end to end; every success cell asserts result, file, row, and snapshot state; fork-owned cells xfail strict with measured modes, and five snapshot XPASSes forced unmarking, so the suite bites in both directions.
-      artifacts: [crates/repark-spark/src/tests/call_rdf_options.rs, python/repark/tests/iceberg/test_ice_rdf_options_1.py, python/repark/tests/iceberg/ice_rdf_options_1_spark_oracle.json]
+      artifacts: [crates/repark-spark/tests/unit/call_rdf_options.rs, python/repark/tests/iceberg/test_ice_rdf_options_1.py, python/repark/tests/iceberg/ice_rdf_options_1_spark_oracle.json]
     - id: AT-2
       status: ATTACKED
       evidence: Empty map, NULL, integer literal, duplicate keys, empty/upper-case/unknown keys, zero/negative longs, leading-plus and spaced integers, silent-false booleans, case-varied job orders, non-current and unknown spec ids, non-map and odd-arity maps, and null map values all exercised against live Spark first, then pinned.
-      artifacts: [python/repark/tests/iceberg/_record_rdf_options_1_oracle.py, python/repark/tests/iceberg/ice_rdf_options_1_spark_oracle.json, crates/repark-spark/src/tests/call_rdf_options.rs, python/repark/tests/iceberg/test_ice_rdf_options_1.py]
+      artifacts: [python/repark/tests/iceberg/_record_rdf_options_1_oracle.py, python/repark/tests/iceberg/ice_rdf_options_1_spark_oracle.json, crates/repark-spark/tests/unit/call_rdf_options.rs, python/repark/tests/iceberg/test_ice_rdf_options_1.py]
     - id: AT-3
       status: ATTACKED
       evidence: All validation refuses before any catalog write (options parse after table load, plan before commit); the bad-integer class maps to IllegalArgumentException (PySpark's NumberFormat superclass, Q-19c recorded); duplicate keys surface Spark's map-construction text as a base PySparkException with the RuntimeError catch intact; no retryable commit path is added, so no idempotency surface changes.
@@ -188,7 +188,7 @@ COVERAGE_ATTESTATION:
     - id: AT-4
       status: ATTACKED
       evidence: Ordering pinned where it matters: missing table still reports before a malformed legacy flag (existing pin kept), unknowns refuse before value parsing, semantic checks run in fork order; multi-violation check order is unmeasured and recorded as a gap. No shared state, no spawn, validation is synchronous — no race surface added.
-      artifacts: [crates/repark-spark/src/tests/call_rewrite_options.rs::call_rewrite_missing_table_reports_the_table_before_a_bad_flag, crates/repark-spark/src/call/rewrite_options.rs]
+      artifacts: [crates/repark-spark/tests/unit/call_rewrite_options.rs::call_rewrite_missing_table_reports_the_table_before_a_bad_flag, crates/repark-spark/src/call/rewrite_options.rs]
     - id: AT-5
       status: N/A
       justification: No privilege, secret, or trust boundary is touched; option keys and values are SQL string literals that flow only into the validation result and the refusal text, the same sink every existing CALL argument already uses.
@@ -210,7 +210,7 @@ COVERAGE_ATTESTATION:
     - id: AT-10
       status: ATTACKED
       evidence: Red-first held both ways: 30 Python pins failed red on the refusal and the 28 Rust pins failed 28/28 with the implementation stashed; five strict-xfail snapshot pins XPASSed on measurement and were unmarked, proving XPASS strictness bites. Every new branch has a nameable input (one pin per message, per key subset, per scalar shape); the threshold `>= 0` branch was added by a probe finding, not by reading code.
-      artifacts: [crates/repark-spark/src/tests/call_rdf_options.rs, python/repark/tests/iceberg/test_ice_rdf_options_1.py]
+      artifacts: [crates/repark-spark/tests/unit/call_rdf_options.rs, python/repark/tests/iceberg/test_ice_rdf_options_1.py]
   reattested: [AT-2, AT-3, AT-10]
   complete: true
 ```

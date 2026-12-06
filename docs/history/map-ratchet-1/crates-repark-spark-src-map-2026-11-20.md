@@ -2,7 +2,7 @@
 
 WRITE-SPINE-1 step 3a round 2 (2026-10-24, orchestrator rulings on Q2 to Q5): `write_door.rs` gains `write_door_of_sql(sql, options)`, a static classifier: it validates the option pairs, applies the map-cast rewrite and the schema-evolution strip, answers D5 for `REPLACE WHERE` and D3 for `BY NAME` as the router's intercepts do, and otherwise runs `door_of` on the parsed statement. It reads the statement only (the parsed-shape reading): a positional `INSERT` the router sends to D2 or D3 at run time, and an `INSERT` into a Postgres table (no catalog is known statically), answer D1. It re-exports `router::door_tag::last_write_doors`, the runtime record, which reads the doors a statement took at their branch points ([router/map.md](../../../crates/repark-spark/src/router/map.md), [merge/map.md](../../../crates/repark-spark/src/merge/map.md)). `extension.rs` installs the record (`with_write_door_record`) in `install_spark_session_conf`; `spark_ast.rs` records D10 before `execute_predicate_dml` runs an `UPDATE`, and (round 3, ruling Q9) after planning when the statement is a `LogicalPlan::Dml` `Update`, the fork-provider delegation.
 
-WRITE-SPINE-1 step 3a (2026-10-24): `write_door.rs` holds `WriteDoor`, one variant per row of the crate-boundary evaluation's door table (`task/wo/write-spine-1/crate-boundary-eval-2026-10-22.md` §3: D1 to D10 on the Spark door, D14 to D20 on the native door, D21 the micro-batch sink), with `ALL` (eighteen), `id` (`"D1"` …) and `is_spark_door`. `door_of(statement, options)` matches every `sqlparser` `Statement` variant with no wildcard arm, so a variant a `sqlparser` bump adds fails to compile until placed: `Insert` answers D4 when `overwrite`, D2 when the statement carries write options, else D1; `CreateTable` with a query answers D6 (CTAS, RTAS, `CREATE OR REPLACE`); `Merge` answers the door of its first value-writing clause (D7 for an insert, D9 for an update whose target, after the alias or table name, names a struct field, else D8, which takes `SET *`); `Update` answers D10; any other variant (`DELETE`, `CALL`, `TRUNCATE`, reads, DDL) answers `None`. `tag` emits one `tracing` debug event (target `repark_spark::write_door`, field `door`). `router.rs`'s `execute_inner` tags D5 on the `REPLACE WHERE` intercept and D3 on the `BY NAME` intercept (both run before parsing, unseen by `door_of`), and calls `door_of` once on the parsed statement. No value changes. `door_of` reads the statement only, so routes decided later in `execute_insert_routed` (the session write conf and the owned append, D2; the schema-evolution `BY NAME` reroute, D3; a Postgres target) are tagged by parsed shape. `lib.rs` gains `pub mod write_door;` and merges its two test-only `datafusion` imports into one line (155, under its 156 ceiling). Unit tests: [tests/write_door.rs](../../../crates/repark-spark/src/tests/write_door.rs).
+WRITE-SPINE-1 step 3a (2026-10-24): `write_door.rs` holds `WriteDoor`, one variant per row of the crate-boundary evaluation's door table (`task/wo/write-spine-1/crate-boundary-eval-2026-10-22.md` §3: D1 to D10 on the Spark door, D14 to D20 on the native door, D21 the micro-batch sink), with `ALL` (eighteen), `id` (`"D1"` …) and `is_spark_door`. `door_of(statement, options)` matches every `sqlparser` `Statement` variant with no wildcard arm, so a variant a `sqlparser` bump adds fails to compile until placed: `Insert` answers D4 when `overwrite`, D2 when the statement carries write options, else D1; `CreateTable` with a query answers D6 (CTAS, RTAS, `CREATE OR REPLACE`); `Merge` answers the door of its first value-writing clause (D7 for an insert, D9 for an update whose target, after the alias or table name, names a struct field, else D8, which takes `SET *`); `Update` answers D10; any other variant (`DELETE`, `CALL`, `TRUNCATE`, reads, DDL) answers `None`. `tag` emits one `tracing` debug event (target `repark_spark::write_door`, field `door`). `router.rs`'s `execute_inner` tags D5 on the `REPLACE WHERE` intercept and D3 on the `BY NAME` intercept (both run before parsing, unseen by `door_of`), and calls `door_of` once on the parsed statement. No value changes. `door_of` reads the statement only, so routes decided later in `execute_insert_routed` (the session write conf and the owned append, D2; the schema-evolution `BY NAME` reroute, D3; a Postgres target) are tagged by parsed shape. `lib.rs` gains `pub mod write_door;` and merges its two test-only `datafusion` imports into one line (155, under its 156 ceiling). Unit tests: [tests/write_door.rs](../../../crates/repark-spark/tests/unit/write_door.rs).
 
 MAP-COLUMN-PANIC-1 (2026-10-20): `keyword_lower.rs` lowers an unqualified odd-arity `map(...)` call to the internal `__repark_create_map__` kernel (`repark_functions::collection::SQL_MAP_NAME`), and `map_door_keyword_errors` rewrites the kernel's arity error into Spark's `[WRONG_NUM_ARGS.WITHOUT_SUGGESTION] The `map` requires 2n (n > 0) parameters but the actual number is N` (SQLSTATE 42605), where DataFusion's planner says `make_map requires an even number of arguments` with no count. An even-arity call is left to the planner here: the analyzer rule `SparkMapRewrite` in `repark-functions` sends every non-constant one to the Spark per-row kernel, on every door. `spark_ast.rs` and `merge.rs` keep their calls and names; `has_empty_map_or_timestamp_ns_cast` also finds an odd-arity call, so a MERGE lowers it.
 
@@ -301,7 +301,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   dropped), static values filter by row (`overwrite_by_row_filter`), dynamic mode replaces the
   source partitions with the static values injected (mixed lists stage through
   `stage_static_partition_overwrite_files_with`). Pins:
-  [tests/overwrite_mode.rs](../../../crates/repark-spark/src/tests/overwrite_mode.rs).
+  [tests/overwrite_mode.rs](../../../crates/repark-spark/tests/unit/overwrite_mode.rs).
   **ICE-WRITE-OPTIONS-1 (2026-09-17):** `execute_append_with_options` (option-carrying
   plain INSERT stages on the owned path with the merged summary); the overwrite
   family threads `StatementWriteOptions` through staging (option-free arms keep the
@@ -428,7 +428,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   `repark-common` catalogue as `DataFusionError::Plan`, so DataFusion never sees the short
   list. Anything else — overwrite, column list, partition clause, non-VALUES source,
   mixed-length rows, equal-or-wider VALUES, a missing table — falls through untouched.
-  Pins: [tests/insert_arity.rs](../../../crates/repark-spark/src/tests/insert_arity.rs).
+  Pins: [tests/insert_arity.rs](../../../crates/repark-spark/tests/unit/insert_arity.rs).
 - `void_type/ltz_values_store.rs` — **WO LTZ-STORE-INT-1 (2026-09-28):** the VALUES-door store-assignment gate for `TIMESTAMP` (LTZ) targets, a child module of `void_type.rs` reached from
   `refuse_insert_void_values`, before planning conforms VALUES literals inside the `Values` node
   where the analyzer rule can no longer see them: each cell mapped to a microsecond `Timestamp`
@@ -464,7 +464,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   sqlparser's `Display` leaves a quote after a backslash unescaped, so the probe text failed to
   parse and refused the row. Seven in-module pins (render, both probe dialects, `nvl` operands, door
   pass/refusal). Directory map: [void_type/map.md](../../../crates/repark-spark/src/void_type/map.md).
-  Pins: [tests/ltz_store.rs](../../../crates/repark-spark/src/tests/ltz_store.rs).
+  Pins: [tests/ltz_store.rs](../../../crates/repark-spark/tests/unit/ltz_store.rs).
 - `write_options.rs` — **U7 PR1 (2026-09-24):** `output-spec-id` is a typed key
   (`StatementWriteOptions.output_spec_id`, parsed by `repark_iceberg::write::parse_output_spec_id`;
   a non-integer is a `NumberFormatMarker` since round 2) that `staging_overrides` hands to staging. `normalize.rs` `build_partition_spec` takes the
@@ -515,7 +515,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   **SOURCE-URL-REDACT-1 fold 2 (2026-10-06):** the isolation, file-format and distribution-mode refusals echo the value
   masked.
 - `truncate.rs` — whole-table `TRUNCATE TABLE` (DML-C): delete-only `commit_truncate_to`; PARTITION
-  / IF EXISTS / missing TABLE / multi-target refuse. Pins: [tests/truncate.rs](../../../crates/repark-spark/src/tests/truncate.rs).
+  / IF EXISTS / missing TABLE / multi-target refuse. Pins: [tests/truncate.rs](../../../crates/repark-spark/tests/unit/truncate.rs).
 - `update_cast.rs` — **ICE-STRUCT-PAIRING-1 build round 3 (2026-10-14), owner ruling 55(a)
   F-05, parity row R-016:** `refuse_incompatible_update_cast` reads the session's
   `spark.sql.caseSensitive` and judges a struct SET value by name under it
@@ -529,7 +529,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   value plans as `SELECT (<expr>) FROM <table>`, and the first non-ANSI-store-assignable pair stamps
   `[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]`/`KD000` as `Plan`. Missing catalog/table,
   unresolvable names, and failed probes fall through. Pins:
-  [tests/update_cast.rs](../../../crates/repark-spark/src/tests/update_cast.rs). pins: ipi-51/W-UPDATE-TYPE-ERR
+  [tests/update_cast.rs](../../../crates/repark-spark/tests/unit/update_cast.rs). pins: ipi-51/W-UPDATE-TYPE-ERR
   **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** the probe also runs `refuse_negated_null_writes` (a
   `-NULL` SET value is Spark's DOUBLE), and the final check uses `incompatible_store_message`, so a
   STRING into a DECIMAL column refuses naming `"DECIMAL(10,2)"`.
@@ -1019,7 +1019,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   quote-aware: `""` collapses in double-quoted literals (PE-10), `r"…"` answers, raw `''`/`""`
   splits head from quoted tail, and verbatim keeps doublings. `create_options.rs` option keys
   unescape with their own quote type. Rust pins in
-  [tests/string_literal_escape_1.rs](../../../crates/repark-spark/src/tests/string_literal_escape_1.rs) (own leaf; the SQP-1 leaf is
+  [tests/string_literal_escape_1.rs](../../../crates/repark-spark/tests/unit/string_literal_escape_1.rs) (own leaf; the SQP-1 leaf is
   byte-frozen), facade pins in `python/repark/tests/sql/test_string_literal_escape_1.py`.
   **DIFF-PROBE fold (2026-09-29):** verbatim keep-exact now applies only to query-expression
   literals and `OPTIONS` values; DDL property lists (`TBLPROPERTIES` / `PROPERTIES` / `DBPROPERTIES`
@@ -1283,7 +1283,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   texts before the shared resolver: `Unsupported format version: v5 (supported: v4)` above
   v4, and `For input string: "abc"` for a non-integer. Spark writes metadata v0, v-1 and v4 for
   `'0'`, `'-1'` and `'4'`; the fork cannot, so those keep the loud not-implemented refusal.
-  Pinned by [tests/create_format_version_one.rs](../../../crates/repark-spark/src/tests/create_format_version_one.rs).
+  Pinned by [tests/create_format_version_one.rs](../../../crates/repark-spark/tests/unit/create_format_version_one.rs).
   **ICE-CATALOG-SESSION-1 S6 (2026-09-20):** `execute_schema_create` merges user
   `TBLPROPERTIES` through the catalog side map (override > user > default).
   **D-CREATE-DEFAULT-PROPS (2026-09-23):** all three column-definition creation paths
@@ -1406,7 +1406,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   dotted `AFTER` references refuse with Spark's `[PARSE_SYNTAX_ERROR]`, nested paths resolve,
   every move commits through one loaded table (`apply_schema_changes_on_table`), unknown names
   refuse with Spark's `UNRESOLVED_COLUMN` framing; a map-key field's move follows
-  `map_key_move` (MAP-KEY-ALTER-1). 4 in-module tests + [`tests/column_move.rs`](../../../crates/repark-spark/src/tests/column_move.rs).
+  `map_key_move` (MAP-KEY-ALTER-1). 4 in-module tests + [`tests/column_move.rs`](../../../crates/repark-spark/tests/unit/column_move.rs).
 - `table_props_ddl.rs` — **WO-IDENTIFIERS (2026-09-21, cells `D-SET-IDENTIFIER` /
   `D-DROP-IDENTIFIER`):** the `ALTER TABLE … SET|DROP IDENTIFIER FIELDS <col>[, …]` pre-parse
   (`try_parse_set_identifier_fields_ddl` / `try_parse_drop_identifier_fields_ddl` /
@@ -1421,7 +1421,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   current-minus-dropped and leaves nullability untouched. Only the fully well-formed statement
   is captured — `SET IDENTIFIER` (no FIELDS), parenthesized, dangling-comma and trailing-token
   variants keep the stock parser fall-through. 4 in-module tests +
-  [`tests/identifier_fields.rs`](../../../crates/repark-spark/src/tests/identifier_fields.rs).
+  [`tests/identifier_fields.rs`](../../../crates/repark-spark/tests/unit/identifier_fields.rs).
   **WO CASESENS-1 slice 5 (2026-09-27, R11):** `struct_child` / `field_child` bind
   through `NameRule::Exact` under both settings, so SET and DROP refuse a wrong-case
   column with Iceberg's recorded texts.
@@ -1441,7 +1441,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   commits through `repark_iceberg::write::nested_column::apply_column_path_changes`, the fork's
   `UpdateSchema`, after `column_path_changes_map_key_refusal` (MAP-KEY-ALTER-1). A required
   child without a default refuses `Incompatible change: cannot add required column…`.
-  Pins: [`tests/nested_column_ddl.rs`](../../../crates/repark-spark/src/tests/nested_column_ddl.rs).
+  Pins: [`tests/nested_column_ddl.rs`](../../../crates/repark-spark/tests/unit/nested_column_ddl.rs).
   **RP-56 DIFF-PROBE fold (2026-09-29):** the nested-DROP `IF EXISTS` filter uses
   `column_move::nested_name_known_ci` so a stored-case path on a collided schema skips
   instead of refusing.
@@ -1540,7 +1540,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   column, and every malformed shape refuse loud before anything commits. Dotted nested names
   (`st.a`) parse to the nested field (round 2, 2026-09-06). It is a sibling
   module, not an `alter.rs` arm, because that file sits at its exact ceiling. Pins:
-  [tests/alter_write_order.rs](../../../crates/repark-spark/src/tests/alter_write_order.rs).
+  [tests/alter_write_order.rs](../../../crates/repark-spark/tests/unit/alter_write_order.rs).
   **WO CASESENS-1 slice 5 (2026-09-27, R11):** `execute_write_order_ddl` passes the
   session `NameRule` (the S2-Q1 composition over the context config) into
   `apply_write_order`, so each segment binds by `spark.sql.caseSensitive`.
@@ -1554,7 +1554,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   the `repark_core` markers so the facade raises Spark's classes. The fork binds the source
   type and answers Java's `Cannot bind: …` text. Every other segment keeps
   `parse_order_segment`, so the identity forms are unchanged. Pins:
-  [tests/alter_write_order_transform.rs](../../../crates/repark-spark/src/tests/alter_write_order_transform.rs).
+  [tests/alter_write_order_transform.rs](../../../crates/repark-spark/tests/unit/alter_write_order_transform.rs).
   **WO U5 PR2b round 2 (2026-09-25):** transform arguments render by value, as Spark's
   `describe` does, and a digit-leading word is a typed literal: `L`/`l` is a long width
   (`bucket(4L, id)` lands), `S`/`Y`/`BD` render as integers without a width, and `D`/`F` render
@@ -1728,18 +1728,18 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   **FNP-8 (2026-09-06):** `dialect_for_executing_parse` — `Databricks` when the SQL
   carries a `Token::Arrow` outside strings/comments, else the session dialect — so the
   Spark door parses `x -> y` lambdas without the session-wide FNP-4b flip. Unit pins are
-  inline in the module; door pins are [`tests/lambda_door.rs`](../../../crates/repark-spark/src/tests/lambda_door.rs).
+  inline in the module; door pins are [`tests/lambda_door.rs`](../../../crates/repark-spark/tests/unit/lambda_door.rs).
   **IPI-51 PR6 slice 3 (2026-09-21):** `build_partition_spec` stamps a missing
   partition-source column as `[UNRESOLVED_COLUMN.WITH_SUGGESTION]` / `42703` through
   `repark_common::spark_error` — the missing column backticked as `{columnName}`, the schema
   fields backticked as `{suggestions}` — on both its callers (`create_table.rs`, `ctas.rs`).
   Cell `W-INSERT-OVERWRITE-HIDDEN-PART` fails at CREATE here; Spark's
   `_LEGACY_ERROR_TEMP_3060` id is not copied. Pins: retargeted U1-P10 plus the CREATE TABLE
-  `days(ts)` pin in [`tests/partitioned_ctas.rs`](../../../crates/repark-spark/src/tests/partitioned_ctas.rs).
+  `days(ts)` pin in [`tests/partitioned_ctas.rs`](../../../crates/repark-spark/tests/unit/partitioned_ctas.rs).
   **IPI-26/27 round 1 (2026-09-20):** the dialect switch sends a `CREATE` or
   `ALTER TABLE` carrying an angle-bracket `MAP<` to `SparkSqlDialect` (cell
   `D-X-ADD-COL-MAP-KEY-STRUCT`); every other `ALTER` stays on `GenericDialect`,
-  pinned by the corpus in [`tests/ice_ddl_clauses_1.rs`](../../../crates/repark-spark/src/tests/ice_ddl_clauses_1.rs).
+  pinned by the corpus in [`tests/ice_ddl_clauses_1.rs`](../../../crates/repark-spark/tests/unit/ice_ddl_clauses_1.rs).
   **IPI-26/27 round 2 (2026-09-20):** `parse_single_normalized` also runs
   [`normalize/create_clauses.rs`](../../../crates/repark-spark/src/normalize/create_clauses.rs), which strips the
   table `COMMENT` and `LOCATION` clauses at paren depth zero before the CTAS `AS`
@@ -1753,7 +1753,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   width argument by type instead of position — exactly one argument parses as an
   integer and names the width, so `bucket(id, 4)` equals `bucket(4, id)` (same
   `id_bucket` field name), while `bucket(1, 2)` (both integers) and
-  `bucket('a', 'b')` (neither) refuse loud. [`tests/ice_ddl_clauses_1.rs`](../../../crates/repark-spark/src/tests/ice_ddl_clauses_1.rs)
+  `bucket('a', 'b')` (neither) refuse loud. [`tests/ice_ddl_clauses_1.rs`](../../../crates/repark-spark/tests/unit/ice_ddl_clauses_1.rs)
   pins all three.
   **IPI-26/27 round 3 remediation (2026-09-21):** `render_transform_arg` keeps string
   literals quoted, so a quoted argument can no longer ride the type sniff as a column:
@@ -1779,7 +1779,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   `RESET` of a collation key. `refuse_collation_in_statement` is called from
   `spark_ast.rs` (executing parse) and the router's successful parse (intercepted
   CREATE/ALTER). `refuse_collation_in_sql` is `pub` for the Python binding (`F.expr`,
-  `filter_sql`). Pins: [`tests/collation.rs`](../../../crates/repark-spark/src/tests/collation.rs). Ledger:
+  `filter_sql`). Pins: [`tests/collation.rs`](../../../crates/repark-spark/tests/unit/collation.rs). Ledger:
   [`../../../task/y7-collation-refuse-ledger.md`](../../../task/ledgers/archive/2026-08/2026-08-13-y7-collation-refuse-ledger.md).
 - `spark_type_names.rs` — the single canonical Spark DDL type spelling
   (`spark_ddl_type_name`, depth-bounded): `bigint` for 64-bit ints, the way `DESCRIBE`
@@ -1858,7 +1858,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   **ICE-LIST-NULL-2 (2026-09-19):** the plain-identity attach declines through
   `plain::plain_identity_needs_fork` after loading the target — a non-primitive
   selection returns `None` to the fork DELETE path. Door battery:
-  [tests/list_null_compound.rs](../../../crates/repark-spark/src/tests/list_null_compound.rs).
+  [tests/list_null_compound.rs](../../../crates/repark-spark/tests/unit/list_null_compound.rs).
   **TYPES-1 (2026-09-05):** after eager analysis, plain-`INSERT` DML wraps narrowed `Int32`
   sources into `BIGINT` targets (`conform_insert_narrowed_ints`); every other shape passes
   through untouched.
@@ -1884,7 +1884,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
 - `window_range.rs` — Spark temporal `RANGE` rules. Unit-less bounds over `TIMESTAMP` refuse;
   bounds over `DATE` restate as day intervals because DataFusion reads bare values as months.
   Negative and value-inverted frames retain Spark refusal/empty behavior; numeric-key interval
-  bounds restate to numeric magnitude. Pins: [`tests/window_temporal_range.rs`](../../../crates/repark-spark/src/tests/window_temporal_range.rs);
+  bounds restate to numeric magnitude. Pins: [`tests/window_temporal_range.rs`](../../../crates/repark-spark/tests/unit/window_temporal_range.rs);
   ledgers [`../../../task/g5b-temporal-range-ledger.md`](../../../task/ledgers/archive/2026-08/2026-08-12-g5b-temporal-range-ledger.md),
   [`../../../task/g5br-range-residuals-ledger.md`](../../../task/ledgers/archive/2026-08/2026-08-13-g5br-range-residuals-ledger.md),
   [`../../../task/z4-residuals-ledger.md`](../../../task/ledgers/archive/2026-08/2026-08-13-z4-residuals-ledger.md),
@@ -2022,7 +2022,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   fields, `COMMENT`, `LOCATION`, then `render_tblproperties_clause`. The two shared helpers
   the view lane calls are `render_tblproperties_clause` (empty pairs render nothing) and
   `spark_sql_string_literal` (`'` → `\'`; backslashes pass through — measured).
-  pins: [`tests/show_create.rs`](../../../crates/repark-spark/src/tests/show_create.rs)
+  pins: [`tests/show_create.rs`](../../../crates/repark-spark/tests/unit/show_create.rs)
   **WO-C5 correction (2026-09-23):** the head-only unclosed-comment handling is superseded by
   WO-C10's front-door rule, including a comment that hides `TABLE`. SHOW CREATE TABLE followed
   by another statement keeps `INVALID_STATEMENT_OR_CLAUSE` / `42601`.
@@ -2052,7 +2052,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   first key without `= value` refuses `INVALID_SQL_SYNTAX.EMPTY_PARTITION_VALUE` / `42000` with the
   key backticked as written (Spark 4.1.2). **WO-A15 (2026-09-24):** a word right after `PARTITION` refuses
   near that word with `: missing '('`, as Spark 4.1.2 does.
-  See [tests/show_table_extended.rs](../../../crates/repark-spark/src/tests/show_table_extended.rs) for parser and end-to-end pins.
+  See [tests/show_table_extended.rs](../../../crates/repark-spark/tests/unit/show_table_extended.rs) for parser and end-to-end pins.
 - `spark_tree_string.rs` — **SHOW-TABLE-EXTENDED-1 (2026-09-23):** iterative Arrow-schema port
   of the facade `StructType.treeString` layout for SHOW TABLE EXTENDED. It uses Spark type-name
   spellings and renders struct, array, and map children with a depth limit. **U7 PR1 round 2
@@ -2180,7 +2180,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
 - `lib.rs` — manifest: module declarations, public re-exports, domain-module imports, and the
   `#[cfg(test)]` root imports required by the unit battery's `use super::*`.
 - `tests/` — production-aligned unit modules with shared fixtures in `common.rs`; see
-  [tests/map.md](../../../crates/repark-spark/src/tests/map.md). Pins include
+  [tests/map.md](../../../crates/repark-spark/tests/unit/map.md). Pins include
   `tests/ref_ddl.rs::ref_ddl_if_exists_spellings_run_and_unknown_trailing_clauses_still_refuse`,
   `tests/metadata_tables.rs::metadata_tables_spark_dot_form_and_guards`, and
   `tests/metadata_tables.rs::metadata_tables_are_hidden_from_enumeration_but_stay_queryable_through_the_spark_door`.
@@ -2221,7 +2221,7 @@ part of that section's pin — changing either one changes both.
 | Column-def CREATE / type mapping | `create_table.rs` |
 | ALTER TABLE / token rewrites | `alter.rs` |
 | Namespace / DROP TABLE DDL | `namespace_ddl.rs` |
-| Pin a router behavior end to end | [`tests/`](../../../crates/repark-spark/src/tests/map.md) (lib-root battery, by production module) |
+| Pin a router behavior end to end | [`tests/`](../../../crates/repark-spark/tests/unit/map.md) (lib-root battery, by production module) |
 | Find why a statement form refuses, and whether it is declared | `../../../docs/spark-sql-iceberg-parity.md` §2 |
 | Pin a door-native gate (P11/BUG-010) | `router/tests.rs` |
 | `TRUNCATE TABLE` | `truncate.rs` (pins: `tests/truncate.rs`) |

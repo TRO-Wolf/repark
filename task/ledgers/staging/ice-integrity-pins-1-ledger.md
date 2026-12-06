@@ -103,7 +103,7 @@ green (K-7's answer is the created table either way, ruling K-1).
 
 ```
 test result: FAILED. 7 passed; 12 failed; 0 ignored; 0 measured; 2784 filtered out; finished in 1.67s
-thread 'tests::kill_mid_write::k1_insert_select_killed_at_the_commit_v3' panicked at crates/repark-spark/src/tests/kill_mid_write.rs:480:13:
+thread 'tests::kill_mid_write::k1_insert_select_killed_at_the_commit_v3' panicked at crates/repark-spark/tests/unit/kill_mid_write.rs:480:13:
   left: "<tmp>/warehouse/sales/t/metadata/00002-f78133ce-73af-4410-97bc-ea8989052474.metadata.json"
  right: "<tmp>/warehouse/sales/t/metadata/00001-933aea55-ddce-435b-b9c3-27d357c19054.metadata.json"
 ```
@@ -113,7 +113,7 @@ committed table.
 
 ## Green (step 2, 2026-10-22)
 
-`crates/repark-spark/src/tests/kill_mid_write.rs` (the cells, the child entry, the reopen and
+`crates/repark-spark/tests/unit/kill_mid_write.rs` (the cells, the child entry, the reopen and
 the checks) and `kill_mid_write_hold.rs` (`HoldCatalog`, its marker, the file sets), both
 `#[cfg(unix)]` in the repark-spark lib test binary; `common.rs` gains `setup_v3_at` (a session
 over a warehouse path). No product file, no fork file, no `Cargo.toml`, no new test binary.

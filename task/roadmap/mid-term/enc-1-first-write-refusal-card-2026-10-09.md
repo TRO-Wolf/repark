@@ -17,7 +17,7 @@ The owner ruled on 2026-10-01 (item ES-3): the first write to a table that carri
 
 Today the property is stored and never applied. `INSERT` writes ordinary Parquet with no error. The second test in the probe shows the write succeeds (see [the R-007 card](ice-tsns-merge-wall-1-card-2026-10-09.md), Evidence).
 
-The pin `v3_create_with_encryption_key_id_still_scans_without_a_kms` in [crates/repark-spark/src/tests/v3_cow.rs](../../../crates/repark-spark/src/tests/v3_cow.rs) (line 604) encodes the old behavior. It creates the table with the property, runs an `INSERT`, and asserts that the rows stay readable. The refusal makes that assertion false. Flip it on purpose, in the same change as the refusal.
+The pin `v3_create_with_encryption_key_id_still_scans_without_a_kms` in [crates/repark-spark/tests/unit/v3_cow.rs](../../../crates/repark-spark/tests/unit/v3_cow.rs) (line 604) encodes the old behavior. It creates the table with the property, runs an `INSERT`, and asserts that the rows stay readable. The refusal makes that assertion false. Flip it on purpose, in the same change as the refusal.
 
 ## Registry row
 
@@ -88,5 +88,5 @@ Maintenance doors, the `CALL` procedures named in [crates/repark-spark/src/call/
 
 - The ruling: [contracts-ahead-of-code-2026-10-01.md](../epic-term/contracts-ahead-of-code-2026-10-01.md) line 98; [release-roadmap-2026-08-29.md](../epic-term/release-roadmap-2026-08-29.md) line 365.
 - The registry row: [docs/spark-sql-iceberg-parity.md](../../../docs/spark-sql-iceberg-parity.md) line 1684.
-- The pin: [v3_cow.rs](../../../crates/repark-spark/src/tests/v3_cow.rs) line 604. Its original ledger: [2026-08-24-v3e-1-2-cow-oracle-ledger.md](../../ledgers/archive/2026-08/2026-08-24-v3e-1-2-cow-oracle-ledger.md) (C-009).
+- The pin: [v3_cow.rs](../../../crates/repark-spark/tests/unit/v3_cow.rs) line 604. Its original ledger: [2026-08-24-v3e-1-2-cow-oracle-ledger.md](../../ledgers/archive/2026-08/2026-08-24-v3e-1-2-cow-oracle-ledger.md) (C-009).
 - The sibling card for the probe that shows the write succeeds: [ice-tsns-merge-wall-1-card-2026-10-09.md](ice-tsns-merge-wall-1-card-2026-10-09.md).

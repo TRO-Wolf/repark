@@ -409,7 +409,7 @@ spark.sql(
 ```
 
 Those three numbers are the Spark-written format-v3 fixture this engine ships for CI
-(`crates/repark-spark/src/tests/fixtures/v3-spark-mor/`). Live `SELECT` after the three
+(`crates/repark-spark/tests/fixtures/v3-spark-mor/`). Live `SELECT` after the three
 Puffin vectors apply is 37 rows.
 
 That is how a table another engine already wrote — including a format-v3 table with Puffin

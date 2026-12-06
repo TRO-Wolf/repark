@@ -162,6 +162,6 @@ COVERAGE_ATTESTATION:
       evidence: The two pins that were blocked on the fork writer (the Rust
         nested_column_ddl ignore and the forkwrite strict xfail) run plainly at
         this pin; the nested-evo file stays green (54 passed, 5 xfailed).
-      artifacts: [crates/repark-spark/src/tests/nested_column_ddl.rs, python/repark/tests/iceberg/test_ice_nested_evo_1.py]
+      artifacts: [crates/repark-spark/tests/unit/nested_column_ddl.rs, python/repark/tests/iceberg/test_ice_nested_evo_1.py]
   complete: true
 ```

@@ -221,7 +221,7 @@ Current offenders for the owner's reference, from `origin/main`:
 | `docs/spark-sql-iceberg-parity.md` | 18,680 |
 | `docs/history/facade-tests/tests-map-2026-10-30.md` | 10,118 |
 | `task/wo/ice-tsns-coercion-1/evidence/twins-summary.md` | 4,876 |
-| `crates/repark-spark/src/tests/map.md` | 2,800 |
+| `crates/repark-spark/tests/unit/map.md` | 2,800 |
 | `crates/repark-spark/src/map.md` | 2,524 |
 | `crates/repark-iceberg/src/write/map.md` | 2,064 |
 | `python/repark/src/repark/spark/dataframe/core.py` | 3,461 (proposed exemption) |

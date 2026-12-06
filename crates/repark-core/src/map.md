@@ -1251,7 +1251,7 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   **mcdel-r12 (2026-09-24):** that leg asserts only the rewritten SQL. The refusal itself
   (class and full `[UNRESOLVED_ROUTINE]` text, residue `R-MC-IFN-COMMA-JOIN`) is pinned at
   the Spark door by `input_file_name_over_a_v3_comma_join_is_an_unresolved_routine`
-  (`crates/repark-spark/src/tests/input_file_name.rs`).
+  (`repark-spark/tests/unit/input_file_name.rs`).
   **ICE-VIEWS-1 (2026-09-20):** `prepare_lineage_sql` takes `&(dyn Dialect + Sync)`
   so the view read path's `Send` future can route through it; no behavior change.
 - `time_travel.rs` (+ `time_travel/tests.rs`) — `TimeTravelSpec` + `TimeTravelOpts` (moved

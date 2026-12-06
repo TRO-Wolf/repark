@@ -10,7 +10,7 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _CRATES = _REPO_ROOT / "crates"
-_FIXTURES = _REPO_ROOT / "crates" / "repark-spark" / "src" / "tests" / "fixtures"
+_FIXTURES = _REPO_ROOT / "crates" / "repark-spark" / "tests" / "fixtures"
 _SETTER_NEEDLES = (".to_branch(",)
 
 
@@ -45,7 +45,7 @@ def test_checked_in_spark_fixtures_are_byte_flat() -> None:
     if base_ok.returncode != 0:
         pytest.skip("origin/main is not in this checkout")
     listed = subprocess.run(
-        ["git", "ls-files", "-z", "crates/repark-spark/src/tests/fixtures"],
+        ["git", "ls-files", "-z", "crates/repark-spark/tests/fixtures"],
         cwd=_REPO_ROOT,
         check=True,
         capture_output=True,

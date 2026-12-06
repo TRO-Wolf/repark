@@ -143,7 +143,7 @@ grammar has no `EXTENDED`.
 
 **Home.** `crates/repark-spark/src/describe_show.rs` (parser + executor),
 `crates/repark-spark/src/router.rs` (one new intercept arm after the namespace one),
-`crates/repark-spark/src/tests/describe_table.rs` (new), `python/repark/tests/iceberg/test_describe_table.py`
+`crates/repark-spark/tests/unit/describe_table.rs` (new), `python/repark/tests/iceberg/test_describe_table.py`
 (new), `docs/spark-sql-iceberg-parity.md` (row), `crates/repark-spark/map.md` and
 `python/repark/tests/map.md` (lockstep).
 

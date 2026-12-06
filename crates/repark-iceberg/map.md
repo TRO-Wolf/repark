@@ -120,7 +120,7 @@ v1 crate-root re-export lists.
     fork's metadata-table `scan` honors `projection` (empty projection included) and
     `table_names` lists catalog entries only (`$`-twins are not enumerated). Engine
     `catalog/metadata_projection.rs` is deleted. Pins
-    `crates/repark-spark/src/tests/metadata_tables.rs::metadata_tables_are_hidden_from_enumeration_but_stay_queryable_through_the_spark_door`
+    `crates/repark-spark/tests/unit/metadata_tables.rs::metadata_tables_are_hidden_from_enumeration_but_stay_queryable_through_the_spark_door`
     and `::metadata_table_projection_honor_all_types` now pin the fork.
   - **`IcebergSchemaProvider` name-directory population is still lazy at pin `fb0cacfa`
     (RP-6 re-verified 2026-09-01; first measured at `5e7b2e4`).** `try_new`

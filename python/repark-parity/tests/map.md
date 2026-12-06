@@ -157,7 +157,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   id's ported file anywhere under `python/repark/tests` instead of skipping a file that moved,
   and the live-v3 docs, PYC-5, registry, SQP-1 and v3-cov pins name the new paths.
 - `test_cap_1_source_file_line_cap.py` — **ICE-STRUCT-PAIRING-1 exception round (2026-10-15):** the
-  mirror ratchets `crates/repark-spark/src/tests/dml.rs` 1154 → 1139 with the Rust gate.
+  mirror ratchets `crates/repark-spark/tests/unit/dml.rs` 1154 → 1139 with the Rust gate.
 - `test_cap_1_source_file_line_cap.py` — **ICE-TSNS-FLOOR-DOORS-1 guard (2026-10-14,
   provisional):** the mirror reads `crates/repark-iceberg/src/write/overwrite.rs` at 1049 with the
   script's baseline; the guard's commit shrank the file from 1053.
@@ -232,7 +232,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   `repark-iceberg/src/write/merge/mod.rs` 1622 → 1569 with the script baselines
   (three pure-move splits).
 - `test_cap_1_source_file_line_cap.py` — **WO CASESENS-1 CI fix round (2026-09-28,
-  PR #876):** the `crates/repark-spark/src/tests/alter.rs` mirror row ratchets
+  PR #876):** the `crates/repark-spark/tests/unit/alter.rs` mirror row ratchets
   1182 → 1181 with the script baseline (the final fold's shrink). No other row moves.
 - `test_cap_1_source_file_line_cap.py` — **S3-PATH-WRITE-1 round 1 (2026-09-28):**
   the `writer_readwriter.py` mirror row leaves with the script row (1093 → 996, under
@@ -258,11 +258,11 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   `repark-iceberg/src/write/merge/mod.rs` mirror row ratchets 1628 → 1622 with
   `scripts/check_rust_file_size.py`, shrink-only.
 - `test_cap_1_source_file_line_cap.py` — **ICE-RDF-SORT-PARSE-1 (2026-09-20, run 26a):**
-  mirror row ratchets `repark-spark/src/tests/call.rs` 1303 → 1287 with
+  mirror row ratchets `repark-spark/tests/unit/call.rs` 1303 → 1287 with
   `scripts/check_rust_file_size.py`, shrink-only.
 - `test_cap_1_source_file_line_cap.py` — **ICE-REPLACE-COLUMNS-1 (2026-09-19, run 25c):**
   mirror rows ratchet `repark-spark/src/alter.rs` 1813 → 1449 and
-  `repark-spark/src/tests/alter.rs` 1379 → 1184 with `scripts/check_rust_file_size.py`,
+  `repark-spark/tests/unit/alter.rs` 1379 → 1184 with `scripts/check_rust_file_size.py`,
   after the REPLACE COLUMNS planner moved into its own module.
 - `test_cap_1_source_file_line_cap.py` — **ICE-DROP-NS-1 (2026-09-19, run 24c):**
   mirror row ratchets `repark-sql/src/tests.rs` 1520 → 1513 with `scripts/check_rust_file_size.py`.
@@ -597,7 +597,7 @@ both tables with the script baselines (backtick-disclosure retire).
   `repark-iceberg/src/write/alter.rs` 1641→1630
   **CAP-1 (2026-08-26):** exact Rust and Python source-size RP-6 ratchets merge/mod.rs 1894→1892 and predicate_dml.rs 1227→1226; V3-8 ratchets predicate_dml.rs 1226→1164 after the lineage helpers move to `predicate_dml/lineage.rs`.
   (**DML-B 2026-08-30:** `insert_overwrite.rs` tests 1249→1233, `writer_readwriter.py` 1117→1113)
-  B-MOR-3 (2026-09-03): ratchets `repark-spark/src/tests/call.rs` 1307→1303 after the
+  B-MOR-3 (2026-09-03): ratchets `repark-spark/tests/unit/call.rs` 1307→1303 after the
   live-DV refusal and its counter helper are deleted
   exception sets and baselines mirrored from the live guard tables (DML-A:
   `merge/mod.rs` 2131 → 2086; `call.rs` 1404 → 1111 after
@@ -616,7 +616,7 @@ both tables with the script baselines (backtick-disclosure retire).
   with the gate table.
   ICE-OCC-SCOPED-1 (2026-09-17) ratchets `write/merge/mod.rs` 1792 → 1773 with the gate
   table.
-  The same unit ratchets `repark-spark/src/tests/alter.rs` 1436 → 1397 — the obsolete
+  The same unit ratchets `repark-spark/tests/unit/alter.rs` 1436 → 1397 — the obsolete
   WRITE-refusal blocks are deleted.
   NIGHTLY-LIVE-1 (2026-09-11) ratchets `test_ml_boost_oracle.py` 2244 → 2241 with the
   gate table — the PySpark teardown `try/finally` retires; `_live_parity.py` stays at
@@ -1052,11 +1052,11 @@ RP-42 fork pin bump (2026-09-20, run 27): `test_v3_cov_docs.py` holds its own co
   `crates/repark-spark/src/alter.rs` mirror row ratchets 1353 → 1272 to the measured file and
   `scripts/check_rust_file_size.py` (`ALTER COLUMN … TYPE` moved to `alter_column_type.rs`).
   No other row moves.
-- `test_cap_1_source_file_line_cap.py` — **U5 PR2a ALTER COLUMN COMMENT (2026-09-24):** the `crates/repark-spark/src/alter.rs` mirror row ratchets 1382 → 1354 and the `crates/repark-spark/src/tests/alter.rs` row 1184 → 1182, to the measured files and `scripts/check_rust_file_size.py` (the residual `ALTER COLUMN … COMMENT` refusal is deleted and its refusal pin flips to a landed doc). No other row moves.
+- `test_cap_1_source_file_line_cap.py` — **U5 PR2a ALTER COLUMN COMMENT (2026-09-24):** the `crates/repark-spark/src/alter.rs` mirror row ratchets 1382 → 1354 and the `crates/repark-spark/tests/unit/alter.rs` row 1184 → 1182, to the measured files and `scripts/check_rust_file_size.py` (the residual `ALTER COLUMN … COMMENT` refusal is deleted and its refusal pin flips to a landed doc). No other row moves.
 - `test_cap_1_source_file_line_cap.py` — **U7 PR1 writer surface (2026-09-24 to 2026-09-25):** the `python/repark/src/repark/spark/dataframe/writer_readwriter.py` mirror row ratchets 1077 → 1073 to the measured file and `scripts/check_lib_py.py` (PR1); round 2 (2026-09-24) 1073 → 1039 in lockstep with the gate; U7 PR2 (2026-09-24) 1039 → 1033 (the `DataFrameWriterV2.option` branch/tag refusal leaves), then 1033 → 1031 (`overwrite(condition)` delegates its SQL to `writer_schema.py`), then 1031 → 1029 (slice-2 round 2, 2026-09-25: the by-name binding moves to Rust). No other row moves.
 - `test_cap_1_source_file_line_cap.py` — **WO U5 PR2b round 2 (2026-09-25):** the mirror rows
   move with the ratchet: `repark-iceberg/src/write/merge/mod.rs` 1630 → 1628 and
-  `repark-spark/src/tests/ctas.rs` 1357 → 1356.
+  `repark-spark/tests/unit/ctas.rs` 1357 → 1356.
 - `test_cap_1_source_file_line_cap.py` — **DEEP-FILTER-CHAIN-CRASH-1 re-verify fold (2026-09-30):** the `repark-python/src/column/mod.rs` row (1005) and the `repark-python/src/session.rs` row (1122) retire with the script rows (`mod.rs` 1005 → 969: tests to `expr_tests.rs`, level constructors to `levels.rs`; `session.rs` 1122 → 802: tests to `session_tests.rs`); the rust count 36 → 34.
 - `test_cap_1_source_file_line_cap.py` — **ICE-RESOURCE-BOUND-1 (2026-10-26):** the approved Rust size table's `crates/repark-iceberg/src/write/append.rs` row follows the ratchet in `scripts/check_rust_file_size.py` from 1737 to 1736 (the builder's ratchet; the cap test requires the two tables to be equal). No other `_RUST_BASELINES` row moves.
 

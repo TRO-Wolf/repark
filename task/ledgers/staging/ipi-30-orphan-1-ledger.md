@@ -55,7 +55,7 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Walked all twelve clauses against the diff and the runs. Every clause cites a Rust pin and, where the door differs, a Python pin; the runbook clause cites the driver SQL, the guide block and both pins.
-      artifacts: [crates/repark-spark/src/tests/call_orphan.rs, python/repark/tests/iceberg/test_maintenance_call.py, python/repark-parity/bench/mw7/measure.py, python/repark/tests/iceberg/test_mw8_runbook.py, docs/spark-sql-iceberg-parity.md]
+      artifacts: [crates/repark-spark/tests/unit/call_orphan.rs, python/repark/tests/iceberg/test_maintenance_call.py, python/repark-parity/bench/mw7/measure.py, python/repark/tests/iceberg/test_mw8_runbook.py, docs/spark-sql-iceberg-parity.md]
     - id: AT-2
       status: ATTACKED
       evidence: Boundaries exercised on both doors: 10-day-old vs 1-day-old orphans against the 3-day default, 23h vs 25h against the 24h floor, the zero-row warehouse, a bogus mode, non-map schemes, quoted booleans and an unknown argument.

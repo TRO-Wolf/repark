@@ -12,7 +12,7 @@ is the hard-coded `METADATA_COLUMN_NAMES = [_file, _pos, _spec_id]`;
 `_partition`, `_deleted` stay in the hard-coded `UNSERVED_METADATA_COLUMN_NAMES`),
 `crates/repark-core/src/metadata_columns.rs` (the Spark-door rewrite plus the
 typed `[ICE-MC-1]` refusal of the two unserved names), the router hook and the
-`repark-core` re-export, `crates/repark-spark/src/tests/metadata_columns.rs`,
+`repark-core` re-export, `crates/repark-spark/tests/unit/metadata_columns.rs`,
 `python/repark/tests/iceberg/test_ice_metadata_cols_1.py`, the registry row, six
 `map.md` files, the `repark-core` lib.rs `154` EXCEPTIONS row (sanctioned out
 (2): the root sat exactly at the 150 default), and this ledger. No code comment
@@ -269,15 +269,15 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Each clause walked against a run — five recorded-value pins on the Arrow path value AND type (C-001..C-005), the star pin (C-006), the refusal plus fold plus composed-shape pins (C-007), the registry row (C-008).
-      artifacts: [python/repark/tests/iceberg/test_ice_metadata_cols_1.py, crates/repark-spark/src/tests/metadata_columns.rs]
+      artifacts: [python/repark/tests/iceberg/test_ice_metadata_cols_1.py, crates/repark-spark/tests/unit/metadata_columns.rs]
     - id: AT-2
       status: ATTACKED
       evidence: Boundaries — empty projection (bare count), quoted vs folded vs compound names, non-query and two-relation shapes, backtick unserved names, the MoR delete twin; every added branch has a nameable input that changes the output.
-      artifacts: [crates/repark-spark/src/tests/metadata_columns.rs, crates/repark-core/src/metadata_columns.rs, crates/repark-iceberg/src/catalog/metadata_columns.rs]
+      artifacts: [crates/repark-spark/tests/unit/metadata_columns.rs, crates/repark-core/src/metadata_columns.rs, crates/repark-iceberg/src/catalog/metadata_columns.rs]
     - id: AT-3
       status: ATTACKED
       evidence: Refusal texts pinned verbatim ([ICE-MC-1] naming the column, no raw-leak assertion); temp pins release on every router path including the refusal return; the empty-projection rebuild cannot over-count (Inexact filters re-apply above the scan).
-      artifacts: [crates/repark-spark/src/tests/metadata_columns.rs, crates/repark-spark/src/router.rs]
+      artifacts: [crates/repark-spark/tests/unit/metadata_columns.rs, crates/repark-spark/src/router.rs]
     - id: AT-4
       status: ATTACKED
       evidence: Temp-view minting is the draft's relaxed atomic counter, unchanged; the rewrite runs before lineage in one router pass and releases with the other pins; no lock, no shared mutation beyond registration.
@@ -288,7 +288,7 @@ COVERAGE_ATTESTATION:
     - id: AT-6
       status: ATTACKED
       evidence: Read-only provider (TableType::Base, no write arm); the narrowing only removes advertised columns; the refusal pins red on purpose when PR-2 serves the names.
-      artifacts: [crates/repark-iceberg/src/catalog/metadata_columns.rs, crates/repark-spark/src/tests/metadata_columns.rs]
+      artifacts: [crates/repark-iceberg/src/catalog/metadata_columns.rs, crates/repark-spark/tests/unit/metadata_columns.rs]
     - id: AT-7
       status: N/A
       justification: One temp-view registration per statement naming the columns, released after planning; the scan streams; no added materialization beyond the fork read.
@@ -303,14 +303,14 @@ COVERAGE_ATTESTATION:
     - id: AT-10
       status: ATTACKED
       evidence: Five recorded cells replayed verbatim on two harnesses (Rust lib + facade pytest); the r2 battery (F1..F16 incl. F3b/F7b/F13b/F14b) reds every assertion in both pin files, each mutation reverted and byte-verified; the refusal mutation (drop the unserved check) reds C-007, the empty-projection mutation reds C-003, and each added branch has a nameable input per AT-2.
-      artifacts: [python/repark/tests/iceberg/test_ice_metadata_cols_1.py, crates/repark-spark/src/tests/metadata_columns.rs]
+      artifacts: [python/repark/tests/iceberg/test_ice_metadata_cols_1.py, crates/repark-spark/tests/unit/metadata_columns.rs]
 ```
 
 Every clause above is PROVEN with a quoted command and its output; no clause is
 OPEN. Touched files per clause: C-001..C-007
 `crates/repark-core/src/metadata_columns.rs` +
 `crates/repark-iceberg/src/catalog/metadata_columns.rs` +
-`crates/repark-spark/src/tests/metadata_columns.rs` +
+`crates/repark-spark/tests/unit/metadata_columns.rs` +
 `python/repark/tests/iceberg/test_ice_metadata_cols_1.py` plus the five code-dir
 `map.md` files; C-008 `docs/spark-sql-iceberg-parity.md`; the lib.rs ceiling row
 `scripts/check_lib_rs.py` + `scripts/map.md`; plus this ledger's own entry in

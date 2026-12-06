@@ -30,5 +30,5 @@ Hadoop `.crc` sidecar files are omitted; LocalFs does not consult them.
 
 ## Pointers
 
-- Tests: [../../v3e3.rs](../../v3e3.rs)
+- Tests: [../../unit/v3e3.rs](../../unit/v3e3.rs)
 - Up: [../map.md](../map.md)

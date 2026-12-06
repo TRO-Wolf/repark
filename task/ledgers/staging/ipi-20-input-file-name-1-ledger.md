@@ -11,9 +11,9 @@
 `sole_relation_qualifier` helpers and the `InputFileNameCalls` sub-visitor that
 rewrite a zero-argument `input_file_name()` to `<alias>._file` inside a
 single-relation SELECT's projection and WHERE; the Rust battery
-`crates/repark-spark/src/tests/input_file_name.rs` plus `tests/mod.rs`; the new
+`crates/repark-spark/tests/unit/input_file_name.rs` plus `tests/mod.rs`; the new
 `ICE-MC-IFN-1` registry row; the `crates/repark-core/src/map.md` and
-`crates/repark-spark/src/tests/map.md` lockstep rows; the `staging/map.md` row;
+`crates/repark-spark/tests/unit/map.md` lockstep rows; the `staging/map.md` row;
 and this ledger. Round 3 adds the private `sole_input_file_name_relation`
 helper behind `sole_relation_qualifier`: it accepts the SELECT's single
 `TableFactor::Table` only when the written name is a rewrite's `original` — an
@@ -216,11 +216,11 @@ COVERAGE_ATTESTATION:
     - id: AT-1
       status: ATTACKED
       evidence: Each clause walked to its recorded Spark 4.1.2 probe-55l answer — value pins on the Arrow path for the six served shapes (C-001..C-006) and [UNRESOLVED_ROUTINE]-class pins naming input_file_name for the seven residues (C-007); red-first run on the base commit shows the six served tests failing UNRESOLVED_ROUTINE and the nine fall-through tests passing.
-      artifacts: [crates/repark-spark/src/tests/input_file_name.rs]
+      artifacts: [crates/repark-spark/tests/unit/input_file_name.rs]
     - id: AT-2
       status: ATTACKED
       evidence: The shared seed is the metadata-columns two-append plus one-delete fixture, so input_file_name() is asserted equal to _file per row across two data files rather than a single constant path; the upper-case, WHERE, function-argument and derived-table spellings each carry their own pin.
-      artifacts: [crates/repark-spark/src/tests/input_file_name.rs]
+      artifacts: [crates/repark-spark/tests/unit/input_file_name.rs]
     - id: AT-3
       status: ATTACKED
       evidence: The rewrite requires the SELECT's own single relation to be the Iceberg table by written name (C-010 — an alias match alone does not qualify), and collection itself is CTE-aware — a one-part name matching any CTE alias in the statement (nested With clauses included, on the planner's own fold) is never treated as the physical table (C-011) while qualified names stay collected (C-012); a zero-argument unquoted call, no FILTER and no OVER; the per-SELECT call visitor does not descend into a blocking aggregate's arguments or a query nested inside a projection/WHERE expression, and every nested SELECT is visited on its own and rewritten against its own sole relation; a real column of the same name (C-008) and a non-query statement (C-009) prove the trigger stays narrow.
@@ -235,22 +235,22 @@ COVERAGE_ATTESTATION:
     - id: AT-6
       status: ATTACKED
       evidence: The served shapes were refused on main and are now pinned to the recorded Spark answers; the fall-through pins assert the unchanged UNRESOLVED_ROUTINE-class error so no prior answer is silently altered.
-      artifacts: [docs/spark-sql-iceberg-parity.md, crates/repark-spark/src/tests/input_file_name.rs]
+      artifacts: [docs/spark-sql-iceberg-parity.md, crates/repark-spark/tests/unit/input_file_name.rs]
     - id: AT-7
       status: N/A
       justification: A token scan plus an AST rewrite of an already-parsed statement; no added materialization or hot-loop allocation.
     - id: AT-8
       status: ATTACKED
       evidence: The change reuses the existing MetadataColumnsTableProvider rewrite rather than a parallel mechanism; _file is the same column the ICE-METADATA-COLS-1 pins already prove; no dependency, pin or manifest move.
-      artifacts: [crates/repark-core/src/metadata_columns.rs, crates/repark-spark/src/tests/metadata_columns.rs]
+      artifacts: [crates/repark-core/src/metadata_columns.rs, crates/repark-spark/tests/unit/metadata_columns.rs]
     - id: AT-9
       status: ATTACKED
       evidence: Mis-scoped shapes surface the unchanged planner error naming input_file_name (UNRESOLVED_ROUTINE 42883), so a missed rewrite is diagnosable from the error rather than silent.
-      artifacts: [crates/repark-spark/src/tests/input_file_name.rs]
+      artifacts: [crates/repark-spark/tests/unit/input_file_name.rs]
     - id: AT-10
       status: ATTACKED
-      evidence: Every clause carries a pins: citation in crates/repark-spark/src/tests/map.md and crates/repark-core/src/map.md; the registry row ICE-MC-IFN-1 states the served and unresolved shapes; C-006 asserts the Arrow field name, not rendered text.
-      artifacts: [crates/repark-spark/src/tests/map.md, crates/repark-core/src/map.md, docs/spark-sql-iceberg-parity.md]
+      evidence: Every clause carries a pins: citation in crates/repark-spark/tests/unit/map.md and crates/repark-core/src/map.md; the registry row ICE-MC-IFN-1 states the served and unresolved shapes; C-006 asserts the Arrow field name, not rendered text.
+      artifacts: [crates/repark-spark/tests/unit/map.md, crates/repark-core/src/map.md, docs/spark-sql-iceberg-parity.md]
 ```
 
 Every clause above is PROVEN against the recorded Spark 4.1.2 probe-55l answers
