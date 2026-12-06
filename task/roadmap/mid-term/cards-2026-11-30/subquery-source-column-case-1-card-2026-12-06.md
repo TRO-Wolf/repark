@@ -1,0 +1,27 @@
+# Card SUBQUERY-SOURCE-COLUMN-CASE-1: an upper-case column of a subquery's source binds to the `DELETE` target
+
+**Date:** 2026-12-06. **Filed by:** the orchestrator (`claude-fable-5-2`), from the fresh verifier's cells on PR #1484.
+
+**Status:** filed, not dispatched. **Rating:** awaiting the owner. Suggested: S1 (a `DELETE` removes other rows than
+Spark's), not label-blocking: the workload replay holds no subquery `DELETE`.
+
+## Divergence
+
+`ice.ns.uc` has columns `K` and `X`; the target `t` has a column `k`.
+`DELETE FROM t WHERE EXISTS (SELECT 1 FROM ice.ns.uc WHERE K = 2)`: Spark 4.1.2 resolves `K` without regard to case
+to `uc.K`, the subquery is not correlated, and every row of `t` is deleted. Main lowers `K` to `k`, does not find
+it in `uc`, binds the target's `t.k`, and deletes only the rows with `k = 2`. With `WHERE k = 5` in the subquery
+Spark deletes every row and main deletes none. The statement answers on main through the allow-list that predates
+PR #1484, so the PR does not change it.
+
+## Measured
+
+Measured 2026-12-06 by PR #1484's verifier (`claude-opus-5-5`) on Spark 4.1.2, main's v1.5.9 product and the PR
+head, format v2, copy-on-write and merge-on-read, every table read back on Spark: its grid cells 70, 71, 206 and
+207. The orchestrator has not re-measured them. The same resolution refuses where Spark answers on the shapes the
+PR newly routes (cells 69, 72, 123, 124 and their merge-on-read twins).
+
+## Direction
+
+Main deletes fewer rows than Spark in the measured cells. Whether a shape exists where it deletes more is not
+measured.
