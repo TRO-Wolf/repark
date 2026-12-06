@@ -833,3 +833,29 @@ FNP-11B-YM-AVG-1 (ruling R-17a-16) and FNP-11B-BL14-1 in `docs/spark-sql-iceberg
   `"ARRAY<BIGINT>"` (Spark: `"ARRAY<INT>"`) and `array(array(1))` reads `"ARRAY<ARRAY<BIGINT>>"`. The check's probe
   (`plan_probe` in `crates/repark-spark/src/update_cast.rs`) plans the source without the Spark door's analyzer pass,
   so a whole-number literal keeps DataFusion's `BIGINT`.
+
+### Lines measured again for the record (2026-12-06)
+
+The third verdict and #1485's verdict named more lines than the lists above hold. The verdict files were not kept,
+so each line was measured again before it was written here: Spark 4.1.2 against the v1.5.9 product, ANSI on, Iceberg
+format v2. All are head = main. Each is a refusal where Spark answers, and the table is left as it was.
+
+- **`aes_encrypt` is unresolved** (`UNRESOLVED_ROUTINE`), in a `SELECT` and as an `UPDATE` source into `BINARY`.
+  Spark answers. The family is FNP-14 in
+  [spark-function-parity.md](../../../../docs/design/spark-function-parity.md), which is not built.
+- **`array_size` is unresolved in SQL** (`UNRESOLVED_ROUTINE`), in a `SELECT` and as an `UPDATE` source. Spark
+  answers `2` for `array_size(array(1, 2))`. The DataFrame function `F.array_size` exists; the SQL name does not.
+- **`CAST(NULL AS INTERVAL DAY)` does not parse** (`Expected: ), found: DAY`). Spark answers `NULL`, and an `UPDATE`
+  stores `NULL` into `STRING`. The same parse gap is FNP-11B-NULL-AVG-1 in `docs/spark-sql-iceberg-parity.md`.
+- **`INTERVAL '1-2' YEAR TO MONTH` is refused** ("Unsupported Interval Expression with last_field Some(Month)").
+  Spark answers, and an `UPDATE` stores the text `INTERVAL '1-2' YEAR TO MONTH` into `STRING`.
+- **A NaN or infinite `DOUBLE` into `DECIMAL(10,2)`** is refused with Arrow's overflow text, through
+  `INSERT ... VALUES`, `INSERT ... SELECT` and `UPDATE`. Spark stores `NULL`. The cast is
+  [CAST-INFINITY-TO-DECIMAL-NULL-1](../cast-infinity-to-decimal-null-1-card-2026-11-02.md), which now names the
+  write path.
+- **Not reproduced.** #1485's verdict also named a `TIMESTAMP_NTZ` string `INSERT` in a New York session (stored one
+  hour late) and the string `'9999-12-31 23:59:59.999999'`. On the v1.5.9 product,
+  `INSERT ... VALUES (2, '2024-03-10 02:30:00')` and `VALUES (2, '9999-12-31 23:59:59.999999')` into a
+  `TIMESTAMP_NTZ` column equal Spark in a UTC and in a New York session. The verdict's own statements were not
+  kept, so these two lines stay unfiled. The known gap-wall class is
+  [NTZ-CAST-DST-GAP-1](../cards-2026-11-19/ntz-cast-dst-gap-1-card-2026-11-19.md).

@@ -62,6 +62,38 @@ before any code changes. If it does not, the card drops it from the ask and says
 - Each pin fails for its reason under a mutation, as the ledger's C-014 requires.
 - An Opus verifier on the product PR.
 
+## Measured 2026-12-05 and 2026-12-06: whole days and months go the other way
+
+Spark 4.1.2 against the v1.5.8 wheel (2026-12-05) and the v1.5.9 product (2026-12-06, the same answers), session zone
+America/New_York, ANSI on. 16 of 22 cells differ.
+
+| Expression | Spark 4.1.2 | RePark 1.5.9 |
+|---|---|---|
+| `TIMESTAMP'2024-03-09 12:00:00' + INTERVAL '1' DAY` | `2024-03-10 12:00:00` | `2024-03-10 13:00:00` |
+| the same `+ INTERVAL '24' HOUR` | `12:00:00` | `13:00:00` |
+| the same `+ INTERVAL '25' HOUR` | `13:00:00` | `14:00:00` |
+| the same `+ make_dt_interval(1)` and `+ make_interval(0, 0, 0, 1)` | `12:00:00` | `13:00:00` |
+| `TIMESTAMP'2024-02-10 12:00:00' + INTERVAL '1' MONTH` | `2024-03-10 12:00:00` | `2024-03-10 13:00:00` |
+| `TIMESTAMP'2024-03-10 12:00:00' - INTERVAL '1' DAY` | `2024-03-09 12:00:00` | `2024-03-09 11:00:00` |
+| `TIMESTAMP'2024-11-02 12:00:00' + INTERVAL '1' DAY` | `2024-11-03 12:00:00` | `2024-11-03 11:00:00` |
+| timestamp minus timestamp across the March change | `INTERVAL '1 00:00:00' DAY TO SECOND` | 23 hours, in Arrow's text |
+| timestamp minus timestamp across the November change | `INTERVAL '1 00:00:00' DAY TO SECOND` | 1 day 1 hour, in Arrow's text |
+| `sequence` of timestamps by `INTERVAL 1 DAY` over three days | 3 local-time elements | 2 elements, UTC text |
+| `DATE'2024-03-09' + INTERVAL '24' HOUR` | a timestamp | a date |
+| `+ INTERVAL '23' HOUR`, `+ INTERVAL '1' HOUR` over the gap, `make_interval` of 24 hours | equal | equal |
+| `DATE + INTERVAL '1' DAY`, `sequence` of dates by `INTERVAL 1 DAY` | equal | equal |
+
+**Spark's rule.** Whole days and months are added on the wall clock, and the remainder as elapsed time. Timestamp
+subtraction compares wall clocks. RePark adds elapsed time throughout.
+
+**What this changes in this card.** "The defects" above says RePark reads the wall clock where Spark reads elapsed
+time. For whole days and months it is the reverse: RePark is the elapsed one. `months_between` and the
+`unix_timestamp` cells were not measured again here. Measure before a build starts from this card. An interval unit
+needs a zone-aware add: a day is not a fixed 86,400 seconds.
+
+**Reach.** The owner's workload holds no timestamp plus interval; its date arithmetic is on dates, which is equal.
+So this is outside the label.
+
 ## Pointers
 
 - The ZONE-HORIZON-RENDER-1 ledger: C-016, R-4, R-5 and fold 1 finding 3.

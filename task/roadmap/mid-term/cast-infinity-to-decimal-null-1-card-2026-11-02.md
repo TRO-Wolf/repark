@@ -25,4 +25,6 @@ A finite overflow (`1e10D` to DECIMAL(5,2)) is not this case: Spark raises `NUME
 
 **Relation:** [MAP-STRUCT-KEY-SUBSCRIPT-1](../../ledgers/staging/map-struct-key-subscript-1-ledger.md) clause C-051. The same engine cast family as [CAST-DOUBLE-TO-DECIMAL-ROUNDING-1](cast-double-to-decimal-rounding-1-card-2026-11-02.md) (C-044), which is a rounding divergence, not a refusal; this card is the non-finite refusal.
 
+**The write path (measured 2026-12-06, Spark 4.1.2 against the v1.5.9 product, ANSI on, Iceberg format v2).** Into a `DECIMAL(10,2)` column: `INSERT INTO t (id, dc) VALUES (2, CAST('NaN' AS DOUBLE))`, the same with `'Infinity'`, `INSERT INTO t (id, dc) SELECT 2, d FROM t` over a NaN `DOUBLE` column, and `UPDATE t SET dc = d WHERE id = 1`. Spark stores `NULL` in all four. RePark refuses all four with Arrow's overflow text ("Overflowing on NaN", "Overflowing on inf") and leaves the table as it was. This is a refusal where Spark answers. #1485's verifier found it; the cells were measured again for this line.
+
 Up: [map.md](map.md).
