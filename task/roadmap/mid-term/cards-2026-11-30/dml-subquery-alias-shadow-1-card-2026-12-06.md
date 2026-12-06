@@ -3,9 +3,11 @@
 **Date:** 2026-12-06. **Filed by:** the orchestrator (`claude-fable-5-2`), from the second fresh verifier's cells on
 PR #1484 (its class (c) line 1), measured again by the orchestrator.
 
-**Status:** filed, not dispatched. **Rating:** awaiting the owner. Suggested: S1 (a `DELETE` removes rows Spark
-keeps, silently). The table shape is inside the label (Iceberg format v2, scalar columns, Spark door, ANSI on). The
-workload replay holds no `DELETE` and no subquery in a write, so the measured workload does not reach it.
+**Status:** rated; the fix is being built on `fix/dml-subquery-alias-shadow-1` (2026-12-06). **Rating:** S0, the
+highest (the owner, 2026-12-06, verbatim: "highest rating or most important"). The orchestrator reads that as
+severity S0 on the review scale (severe wrong data on realistic input) and as first in the queue; the owner did not
+say whether it blocks the label. The table shape is inside the label (Iceberg format v2, scalar columns, Spark
+door, ANSI on). The workload replay holds no `DELETE` and no subquery in a write.
 
 ## Divergence
 
