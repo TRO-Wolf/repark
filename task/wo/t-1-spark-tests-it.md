@@ -1,5 +1,7 @@
 # T-1 — `repark-spark` tests into one integration binary · grade C · clerk band · tidy window (post-v1.5.2 queue)
 
+**Closed 2026-12-06 by #1491, in another form than this order describes.** The owner chose the form `path`: `src/tests/` moved to `tests/unit/` and stays a unit-test module of the library through `#[cfg(test)] #[path]`, which CL-6 allows. Section 1's "T-1 does not need it; do not add one" is superseded by that word. Module-local test files stayed under `src/`. The record is in [the layout ruling](../roadmap/epic-term/crate-layout-1-8-2026-10-01.md), "T-1 as built". The text below is the order as written.
+
 ## 0. Why, and what is out
 
 `crates/repark-spark/src/tests/` is 166 entries and 87k lines, 61 % of the crate, included from
