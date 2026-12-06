@@ -21,5 +21,7 @@ Cards filed on 2026-11-30 to 2026-12-06 under the owner's rulings of those days.
 - [NOT-IN-SUBQUERY-DISJUNCT-1](not-in-subquery-disjunct-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** `NOT IN (subquery)` under `OR` or `CASE` selects rows Spark does not; a silent wrong read on v1.5.9.
 - [SUBQUERY-SOURCE-COLUMN-CASE-1](subquery-source-column-case-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** an upper-case column of a subquery's source binds to the `DELETE` target, so other rows are deleted than Spark's.
 - [DML-SUBQUERY-ALIAS-SHADOW-1](dml-subquery-alias-shadow-1-card-2026-12-06.md) (S0, owner 2026-12-06) — **card (2026-12-06):** a subquery alias equal to the target's table name, with the target named in full, makes a `DELETE ... WHERE EXISTS` remove every row; on v1.5.8 and v1.5.9. **Fix built (2026-12-06):** `fix/dml-subquery-alias-shadow-1` declines the shadowed rewrite into the G3-E8 refusal; two new divergences found by its step 0 are recorded in the card.
+- [DML-CORRELATED-NOT-IN-NULL-KEY-1](dml-correlated-not-in-null-key-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** a correlated `NOT IN` in a `DELETE` keeps the row whose key is `NULL`; Spark removes it.
+- [DML-ALIASED-TARGET-FULL-NAME-1](dml-aliased-target-full-name-1-card-2026-12-06.md) (awaiting the owner's rating) — **card (2026-12-06):** an aliased target named in full at the top level of a `WHERE` writes where Spark refuses `UNRESOLVED_COLUMN`.
 
 Up: [../map.md](../map.md).
