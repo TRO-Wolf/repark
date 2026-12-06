@@ -4,7 +4,7 @@
 
 **Rating:** S2, the owner's "first unit after the label".
 
-**Status:** part 1 (subqueries, the Spark door) built on `fix/dml-subquery-where-1`, cut from main `70383dc60`. Part 2
+**Status:** NOT MERGED: a second fresh verification failed the delta-2 head on 2026-12-06 (section below); with the owner. Part 1 (subqueries, the Spark door) built on `fix/dml-subquery-where-1`, cut from main `70383dc60`. Part 2
 (registered Python UDFs and pandas UDFs) is not built: it is a separate design. The merge waits for the owner's word.
 
 The owner's words, verbatim (2026-12-03, about 19:02Z, to the orchestrator's item 3, "lift the Spark-door pause for
@@ -126,6 +126,38 @@ toward the null-aware anti join, as `NOT (x IN …) OR …` showed); a `NOT IN` 
 (60, equal only because both optimizers rewrite them alike); a `NOT IN` under `OR`, `CASE`, `coalesce`, `if`, `nvl`,
 `<=> false` or `AND` inside `OR` when neither the subquery nor the key holds a `NULL` (56); a positive `IN` as a `CASE`
 result and a `NOT IN` under `OR` inside a subquery body whose data hid the difference (4).
+
+## Second verifier FAIL (2026-12-06): three more families, F1 to F3. Not merged; with the owner
+
+A second fresh verifier (`claude-opus-5-5`, effort xhigh) checked the delta-2 head `df163326b`. A1 to A4 are closed:
+its re-run of the first verifier's reproducer (32 cells) and of all 456 of that verifier's cells found 0 cells off
+Spark, and all 13 mutants are killed, the facade shows the allow-listed failures only, and cost is inside the bar.
+Its own 250-cell attack found three families this PR newly routes that still change a table Spark leaves. Main
+refuses each with the G3-E8 text. The orchestrator ran the verifier's reproducer again: 14 of 14 cells reproduce.
+
+- **F1 (inside the label).** A2's rule declines one spelling of a wider parse difference. Spark reads `SELECT` inside
+  `IN ( ... )` as an expression whenever it can, and refuses: `k IN (SELECT +1)`, `k IN (SELECT -1)`,
+  `k IN (SELECT (1))`, `s IN (SELECT ('a'))`, `s IN (SELECT 'a' || 'b')` and their `NOT IN` and `UPDATE` forms. The
+  head deletes or updates the matching rows.
+- **F2 (format v3, outside the label).** `identity_matches_spark` answers "matches" when its `SELECT` twin does not
+  plan. A `WHERE` that names a row-lineage column (`_row_id`, `_last_updated_sequence_number`) fails the twin and
+  plans on the scratch table, so the A1 and A3 rules are skipped: an `UPDATE` with `NOT IN` under `OR`, or with
+  `rand()` in the subquery, changes rows where Spark refuses.
+- **F3 (inside the label, data loss).** A subquery that reads another table under an alias equal to the target's
+  bare name, with the target's column named in full:
+  `DELETE FROM ice.ns.t WHERE id > 0 AND EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k)` deletes every
+  row where Spark deletes three. The full name is rewritten to the alias `t`, which the subquery's own relation
+  then captures. The `UPDATE` and scalar-subquery forms change rows likewise.
+
+The bare `EXISTS` form of F3 empties the table on main as well, through the allow-list that predates this PR. That
+is carded apart as DML-SUBQUERY-ALIAS-SHADOW-1 (on main's cards, awaiting the owner's rating).
+
+Under the review cap (build, verify, one delta, re-verify) a second FAIL goes to the owner. No further delta is
+built until the owner rules. Other lines the second verdict adds, all unchanged from main: a v3
+`UPDATE ... WHERE _row_id >= 0` with no subquery answers where Spark refuses; `DELETE FROM t WHERE rand() >= 0 AND
+id = 1` answers where Spark refuses; an upper-case target alias, `first`/`last`/`any_value`/`min_by`/`max_by`/
+`mode`/`listagg` in a subquery, a correlated scalar subquery without an aggregate, and `~(-2)` are refused where
+Spark answers.
 
 ## Part 2, not built
 
