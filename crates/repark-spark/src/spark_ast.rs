@@ -23,7 +23,7 @@ use repark_core::CatalogRegistry;
 use repark_iceberg::StoreOverflowCast;
 use repark_iceberg::write::insert_defaults;
 use repark_iceberg::write::predicate_dml::subquery_where::{
-    spark_decorrelates, try_allowed_subquery_where,
+    identity_matches_spark, try_allowed_subquery_where,
 };
 
 /// Plan + execute one passthrough statement with Spark's ORDER BY null-placement defaults.
@@ -457,7 +457,7 @@ async fn try_execute_identity_dml(
     } else {
         check_identity_selection_exact(catalogs, &allowed.catalog_name, &mut allowed.spec).await?;
     }
-    if subquery && !spark_decorrelates(ctx, &allowed.catalog_name, &allowed.spec).await {
+    if subquery && !identity_matches_spark(ctx, &allowed.catalog_name, &allowed.spec).await {
         return Ok(None);
     }
     crate::refuse_mor_unpartitioned_multi_spec_dml(ctx, catalogs, object_name, kind).await?;

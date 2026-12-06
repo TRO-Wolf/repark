@@ -12,7 +12,7 @@ use iceberg::{NamespaceIdent, TableIdent};
 
 use super::super::PredicateDmlSpec;
 use super::super::subquery_where::{
-    refuse_dml_subquery_predicate, spark_decorrelates, try_allowed_subquery_where,
+    identity_matches_spark, refuse_dml_subquery_predicate, try_allowed_subquery_where,
 };
 
 const ROUTED: [&str; 10] = [
@@ -248,7 +248,92 @@ async fn only_correlations_spark_decorrelates_without_a_domain_join_route() {
             let spec =
                 PredicateDmlSpec::identity(target.clone(), "t".into(), selection.to_string());
             assert_eq!(
-                spark_decorrelates(&ctx, "ice", &spec).await,
+                identity_matches_spark(&ctx, "ice", &spec).await,
+                expected,
+                "{selection}"
+            );
+        }
+    }
+}
+
+const SPARK_REFUSES_AT_PARSE_OR_RESOLUTION: [&str; 5] = [
+    "DELETE FROM ice.sales.t WHERE s IN (SELECT 'b')",
+    "UPDATE ice.sales.t SET v = 5 WHERE s NOT IN (SELECT 'a') OR v > 1",
+    "DELETE FROM ice.sales.t WHERE id > 0 AND EXISTS (SELECT 1 FROM ice.sales.s \
+     WHERE 'b' IN (SELECT 'b'))",
+    "UPDATE ice.sales.t AS a SET v = 5 WHERE EXISTS (SELECT 1 FROM ice.sales.s \
+     WHERE s.x = ice.sales.t.k)",
+    "DELETE FROM ice.sales.t AS a WHERE v > 0 AND EXISTS (SELECT 1 FROM ice.sales.s \
+     WHERE s.x = ice.sales.t.k)",
+];
+
+const SPARK_ANSWERS_BESIDE_THEM: [&str; 6] = [
+    "DELETE FROM ice.sales.t WHERE s IN (SELECT 'b' AS c)",
+    "DELETE FROM ice.sales.t WHERE s IN (SELECT 'b' FROM ice.sales.s)",
+    "DELETE FROM ice.sales.t WHERE s IN (SELECT 'b' WHERE true)",
+    "DELETE FROM ice.sales.t WHERE s = (SELECT 'b')",
+    "DELETE FROM ice.sales.t WHERE id IN (SELECT 2) OR v > 1",
+    "UPDATE ice.sales.t SET v = 5 WHERE EXISTS (SELECT 1 FROM ice.sales.s \
+     WHERE s.x = ice.sales.t.k)",
+];
+
+const PLANS_AS_SPARK: [&str; 8] = [
+    "k > 0 AND i NOT IN (SELECT i FROM ice.sales.s)",
+    "k > 0 AND NOT (i IN (SELECT i FROM ice.sales.s))",
+    "(i IN (SELECT i FROM ice.sales.s) AND k > 0) OR k > 100",
+    "coalesce(EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k = t.k), true)",
+    "NOT EXISTS (SELECT 1 FROM ice.sales.s AS s WHERE s.k = t.k) OR k > 100",
+    "CASE WHEN i > (SELECT max(i) FROM ice.sales.s) THEN true END",
+    "i IN (SELECT o.i FROM ice.sales.s AS o WHERE o.i NOT IN (SELECT i FROM ice.sales.t))",
+    "EXISTS (SELECT 1 FROM ice.sales.s WHERE current_date() IS NOT NULL)",
+];
+
+const NULL_SEATED_IN: [&str; 6] = [
+    "i NOT IN (SELECT i FROM ice.sales.s) OR k > 100",
+    "CASE WHEN i NOT IN (SELECT i FROM ice.sales.s) THEN true ELSE false END",
+    "coalesce(i NOT IN (SELECT i FROM ice.sales.s), true)",
+    "NOT (i IN (SELECT i FROM ice.sales.s)) OR k > 100",
+    "(i IN (SELECT i FROM ice.sales.s)) IS NULL",
+    "i IN (SELECT o.i FROM ice.sales.s AS o WHERE o.i NOT IN (SELECT i FROM ice.sales.t) \
+     OR o.k > 1)",
+];
+
+const VOLATILE: [&str; 5] = [
+    "i IN (SELECT i FROM ice.sales.s WHERE random() >= 0) OR k > 100",
+    "i > (SELECT max(i) FROM ice.sales.s WHERE random() < 2)",
+    "i IN (SELECT i FROM ice.sales.s ORDER BY random() LIMIT 10)",
+    "EXISTS (SELECT 1 FROM ice.sales.s WHERE uuid() IS NOT NULL)",
+    "i IN (SELECT i FROM ice.sales.s) AND random() < 2",
+];
+
+#[test]
+fn typed_literal_in_lists_and_aliased_full_target_names_stay_off_the_allow_list() {
+    for (sqls, routed) in [
+        (&SPARK_REFUSES_AT_PARSE_OR_RESOLUTION[..], false),
+        (&SPARK_ANSWERS_BESIDE_THEM[..], true),
+    ] {
+        for sql in sqls {
+            let allowed = try_allowed_subquery_where(&parsed(sql))
+                .unwrap_or_else(|error| panic!("{sql}: {error}"));
+            assert_eq!(allowed.is_some(), routed, "{sql}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_null_seated_in_or_a_volatile_plan_declines_the_identity_route() {
+    let ctx = decorrelation_ctx();
+    let target = TableIdent::new(NamespaceIdent::new("sales".into()), "t".into());
+    for (selections, expected) in [
+        (&PLANS_AS_SPARK[..], true),
+        (&NULL_SEATED_IN[..], false),
+        (&VOLATILE[..], false),
+    ] {
+        for selection in selections {
+            let spec =
+                PredicateDmlSpec::identity(target.clone(), "t".into(), selection.to_string());
+            assert_eq!(
+                identity_matches_spark(&ctx, "ice", &spec).await,
                 expected,
                 "{selection}"
             );

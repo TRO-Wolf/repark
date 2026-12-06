@@ -98,10 +98,18 @@ works, so the attribute is gone rather than documented.
   `UPDATE` whose `SET` holds no subquery, with any subquery in its `WHERE` (scalar, `[NOT] IN`,
   `[NOT] EXISTS`, under `AND`/`OR`/`NOT`/`CASE`, two subqueries, the target itself, `VALUES`,
   non-simple bodies) through `plain.rs`'s `allowed_delete_with`/`allowed_update_with`. It keeps
-  out `ANY`/`ALL` (Spark 4.1.2 refuses them as a parse error) and a full-name target column
-  read inside a subquery over the target (the rename to the alias would rebind it).
-  `spark_decorrelates` plans `SELECT 1 FROM <target> AS <alias> WHERE <selection>` and answers
-  false for a correlation Spark can only plan with a domain join over the target, which Spark
+  out `ANY`/`ALL` (Spark 4.1.2 refuses them as a parse error), a full-name target column
+  read inside a subquery over the target or anywhere once the target has an alias (the rename
+  to the alias would rebind it; Spark refuses `UNRESOLVED_COLUMN`), and an `IN` list written
+  `IN (SELECT '<string>')` with nothing else in the body (Spark parses it as a typed literal
+  and refuses `UNSUPPORTED_TYPED_LITERAL`; `AS c`, `FROM`, `WHERE`, `LIMIT` and `= (SELECT 'b')`
+  answer). `identity_matches_spark` plans `SELECT 1 FROM <target> AS <alias> WHERE <selection>`
+  and answers false for any volatile expression in that plan, subqueries included (Spark refuses
+  `INVALID_NON_DETERMINISTIC_EXPRESSIONS`; `current_date()`/`now()` are stable and answer), for
+  an `IN` subquery seated where DataFusion's two-valued mark join differs from Spark's null-aware
+  `NOT IN`: a `NOT IN` or `NOT (x IN …)` that is not a whole conjunct of its `WHERE`/`HAVING`,
+  or a positive `IN` with anything but `AND`/`OR` above it (delta 2, 2026-12-06, measured in
+  the evidence's `counts.json` `delta2_positions`), and for a correlation Spark can only plan with a domain join over the target, which Spark
   refuses on copy-on-write ("Unexpected row-level read relations"): an outer reference outside
   a `WHERE`, a non-equality correlation under an aggregate, `DISTINCT`, `LIMIT` or `ORDER BY`,
   any correlation under a set operation, join or window, `[NOT] EXISTS`/`IN` over an ungrouped
