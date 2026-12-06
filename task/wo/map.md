@@ -84,11 +84,12 @@ Full rows as of 2026-11-20, 2026-11-27 and 2026-12-02 are in [docs/history/task-
 - [partitionby-null-write-1/](partitionby-null-write-1/) — **PARTITIONBY-NULL-WRITE-1 (S1, 2026-11-25):** 230-cell step 0 ([evidence/](partitionby-null-write-1/evidence/)).
 - [lit-naive-datetime-1/](lit-naive-datetime-1/) — **LIT-NAIVE-DATETIME-1 (S1, 2026-11-30):** merged (#1456) ([evidence/](lit-naive-datetime-1/evidence/)).
 - [datetime-pattern-parse-1/](datetime-pattern-parse-1/) — **DATETIME-PATTERN-PARSE-1 (S1, 2026-11-28):** merged ([evidence/](datetime-pattern-parse-1/evidence/)).
-- [store-string-assign-1/](store-string-assign-1/) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** step 1 and delta 1-2 counts (four grids, NTZ sessions, guards, given-back cells, F6, run-time NTZ class, facade, corpora, scoreboard, cost), G1's residue by cell and mutants ([evidence/](store-string-assign-1/evidence/)).
+- [store-string-assign-1/](store-string-assign-1/) — **STORE-STRING-ASSIGN-1 + VALUES-POSITION-CAST-1 (S1, 2026-11-30):** step 1 and delta 1-2 counts (four grids, NTZ sessions, guards, given-back cells, F6, run-time NTZ class, facade, corpora, scoreboard, cost), G1's residue by cell and mutants ([evidence/](store-string-assign-1/evidence/)); the `UPDATE` part (G9-003, 2026-12-04; round 3, 2026-12-05): pins, answers, mutants (M1–M8) and full bar counts including Fable's 351 cells (DML grids, facade, scoreboard, cost) ([evidence/update/](store-string-assign-1/evidence/update/)).
 - [pre-epoch-day-partition-1/](pre-epoch-day-partition-1/) — **PRE-EPOCH-DAY-PARTITION-1 and ICE-DECIMAL-WRITE-PRECISION-1 (S1, 2026-12-01):** merged ([evidence/](pre-epoch-day-partition-1/evidence/)).
 - [ntz-delete-zone-shift-1/](ntz-delete-zone-shift-1/) — **NTZ-DELETE-ZONE-SHIFT-1 (S1, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](ntz-delete-zone-shift-1/evidence/)).
 - [dml-common-expr-1/](dml-common-expr-1/) — **DML-COMMON-EXPR-1 (S2, 2026-12-02):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-common-expr-1/evidence/)).
 - [dml-struct-field-1/](dml-struct-field-1/) — **DML-STRUCT-FIELD-1 (S2, 2026-12-03):** grid, facade, scoreboard, cost counts and mutants ([evidence/](dml-struct-field-1/evidence/)).
 - [dml-subquery-udf-1/](dml-subquery-udf-1/) — **DML-SUBQUERY-UDF-1 part 1 (S2, 2026-12-03):** grid counts, cost and mutants ([evidence/](dml-subquery-udf-1/evidence/)).
+- [cow-update-unmatched-1/](cow-update-unmatched-1/) — **COW-UPDATE-UNMATCHED-1 (S1, 2026-12-03):** grid, pins, mutants and counts ([evidence/](cow-update-unmatched-1/evidence/)).
 
 Up: [../map.md](../map.md).

@@ -1,0 +1,6152 @@
+[
+ {
+  "id": "dec16/dec/literal/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/2/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "dec16/dec/literal/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/2/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/3/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/case/3/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CASE WHEN id = 1 THEN '1.555' ELSE 2.50 END WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/2/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/3/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/coalesce/3/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = coalesce(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/2/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/3/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/if/3/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = if(id = 1, '1.555', 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/2/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/3/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mixed/dec/nvl/3/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = nvl(s, 2.50) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/cast_string/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/cast_string/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/column/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/column/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/expression/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/expression/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/literal/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bigint/literal/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/cast_string/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/cast_string/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/column/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/column/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/expression/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/expression/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/literal/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/bool/literal/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/cast_string/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/cast_string/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/column/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/column/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/expression/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/expression/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/literal/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/date/literal/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/cast_string/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/cast_string/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/column/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/column/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/expression/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/expression/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/literal/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/dec/literal/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/cast_string/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/cast_string/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/column/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/column/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/expression/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/expression/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/literal/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/double/literal/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/cast_string/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/cast_string/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/column/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/column/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/expression/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/expression/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/literal/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/float/literal/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/cast_string/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/cast_string/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/column/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/column/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/expression/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/expression/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/literal/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/int/literal/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/cast_string/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/cast_string/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/column/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/column/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/expression/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/expression/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/literal/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ntz/literal/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/cast_string/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/cast_string/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(NULL AS STRING) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/column/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/column/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/expression/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/expression/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = upper(s) WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/literal/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "text/ts/literal/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = '{text}' WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_target/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_target_col/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_target_col/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_value/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bigint/alias_value/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_target/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_target/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_target_col/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_target_col/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_value/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/bool/alias_value/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_target/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_target/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_target_col/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/date/alias_value/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_target/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_target/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_target_col/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_target_col/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_value/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/dec/alias_value/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_target/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_target/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_target_col/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_target_col/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_value/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/double/alias_value/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_target/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_target_col/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_value/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/float/alias_value/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0.0"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_target/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_target/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_target_col/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_target_col/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_value/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/int/alias_value/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_target/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_target/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_target_col/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_target_col/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ntz/alias_value/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_target/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = '{text}' WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_target_col/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_target_col/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_target_col/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_value/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "alias/ts/alias_value/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bigint/alias_cast/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "9000000000"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bigint/alias_cast/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "9000000000"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bigint/cast/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "9000000000"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bigint/cast/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "9000000000"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bigint/untyped_null/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bigint/untyped_null/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bool/alias_cast/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "true"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bool/alias_cast/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "true"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bool/cast/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "true"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bool/cast/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "true"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bool/untyped_null/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/bool/untyped_null/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/date/alias_cast/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/date/alias_cast/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/date/cast/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/date/cast/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/date/untyped_null/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/date/untyped_null/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/dec/alias_cast/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/dec/alias_cast/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/dec/cast/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/dec/cast/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/dec/untyped_null/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/dec/untyped_null/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/double/alias_cast/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/double/alias_cast/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/double/cast/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/double/cast/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/double/untyped_null/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/double/untyped_null/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/float/alias_cast/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/float/alias_cast/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/float/cast/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/float/cast/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.5"
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/float/untyped_null/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/float/untyped_null/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0.0"
+    ],
+    [
+     3,
+     "0.0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/int/alias_cast/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "42"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/int/alias_cast/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "42"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/int/cast/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "42"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/int/cast/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "42"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/int/untyped_null/3/file/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/int/untyped_null/2/part/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ntz/alias_cast/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ntz/alias_cast/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ntz/cast/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ntz/cast/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ntz/untyped_null/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ntz/untyped_null/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ts/alias_cast/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ts/alias_cast/3/part/merge-on-read/false",
+  "sql": "UPDATE {t} AS x SET x.v = CAST(x.s AS {type}) WHERE x.id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ts/cast/2/file/merge-on-read/false",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ts/cast/3/part/copy-on-write/true",
+  "sql": "UPDATE {t} SET v = CAST(s AS {type}) WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "2024-06-15 10:00:00"
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ts/untyped_null/2/part/copy-on-write/false",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "stored/ts/untyped_null/3/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET v = NULL WHERE id = 1",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     null
+    ],
+    [
+     2,
+     "2020-01-01 00:00:00"
+    ],
+    [
+     3,
+     "2020-01-01 00:00:00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/bool/cast/2/file/copy-on-write/true",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = CAST(s AS {type})",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "true"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/bool/cast/3/part/merge-on-read/false",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = CAST(s AS {type})",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "true"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/bool/text/2/file/merge-on-read/false",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = '{text}'",
+  "answer": [
+   "refused",
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/bool/text/3/part/copy-on-write/true",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = '{text}'",
+  "answer": [
+   "refused",
+   [
+    [
+     1,
+     "false"
+    ],
+    [
+     2,
+     "false"
+    ],
+    [
+     3,
+     "false"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/dec/cast/2/part/copy-on-write/false",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = CAST(s AS {type})",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/dec/cast/3/file/merge-on-read/true",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = CAST(s AS {type})",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "1.56"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/dec/text/2/part/merge-on-read/true",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = '{text}'",
+  "answer": [
+   "refused",
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/dec/text/3/file/copy-on-write/false",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = '{text}'",
+  "answer": [
+   "refused",
+   [
+    [
+     1,
+     "0.00"
+    ],
+    [
+     2,
+     "0.00"
+    ],
+    [
+     3,
+     "0.00"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/int/cast/3/file/copy-on-write/false",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = CAST(s AS {type})",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "42"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/int/cast/2/part/merge-on-read/true",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = CAST(s AS {type})",
+  "answer": [
+   "stored",
+   [
+    [
+     1,
+     "42"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/int/text/3/file/merge-on-read/true",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = '{text}'",
+  "answer": [
+   "refused",
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "merge/int/text/2/part/copy-on-write/false",
+  "sql": "MERGE INTO {t} AS t USING (SELECT 1 AS k) AS src ON t.id = src.k WHEN MATCHED THEN UPDATE SET v = '{text}'",
+  "answer": [
+   "refused",
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/date_int/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/date_int/alias_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/date_int/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/date_int/alias_value/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/date_int/table_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/date_int/table_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/int_date/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/int_date/alias_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/int_date/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/int_date/alias_value/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/int_date/table_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/int_date/table_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "2020-01-01"
+    ],
+    [
+     2,
+     "2020-01-01"
+    ],
+    [
+     3,
+     "2020-01-01"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/text_binary/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "A"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     3,
+     "A"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/text_binary/alias_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "A"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     3,
+     "A"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/text_binary/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "A"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     3,
+     "A"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/text_binary/alias_value/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "A"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     3,
+     "A"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/text_binary/table_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "A"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     3,
+     "A"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/text_binary/table_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "A"
+    ],
+    [
+     2,
+     "A"
+    ],
+    [
+     3,
+     "A"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/ts_bigint/alias_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/ts_bigint/alias_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET x.v = s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/ts_bigint/alias_value/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/ts_bigint/alias_value/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} AS x SET v = x.s WHERE x.id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/ts_bigint/table_target/2/file/copy-on-write/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nontext/ts_bigint/table_target/2/file/merge-on-read/true",
+  "sql": "UPDATE {t} SET {short}.v = s WHERE id = 1",
+  "answer": [
+   "refused",
+   true,
+   [
+    [
+     1,
+     "0"
+    ],
+    [
+     2,
+     "0"
+    ],
+    [
+     3,
+     "0"
+    ]
+   ]
+  ]
+ }
+]
