@@ -4,8 +4,9 @@
 DML-SUBQUERY-ALIAS-SHADOW-1 fix (its builder, `claude-opus-5-5`, measured the cells) and from PR #1484's first
 verifier, which saw the same on main's routes.
 
-**Status:** filed, not dispatched. **Rating:** awaiting the owner. Suggested: S2 (RePark accepts a name Spark
-rejects and then changes the rows the statement plainly means), not label-blocking.
+**Status:** filed, not dispatched. **Rating:** S2, not label-blocking (the owner, 2026-12-06, "Agree" to the
+orchestrator's table of six ratings): RePark accepts a name Spark rejects and then changes the rows the statement
+plainly means.
 
 ## Divergence
 

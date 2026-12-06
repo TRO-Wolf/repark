@@ -6,8 +6,8 @@ PR #1484 (its class (c) line 1), measured again by the orchestrator.
 **Status:** rated; the fix is built on `fix/dml-subquery-alias-shadow-1` and waits for a fresh verifier (2026-12-06;
 the section "Fix (built 2026-12-06)" below). **Rating:** S0, the
 highest (the owner, 2026-12-06, verbatim: "highest rating or most important"). The orchestrator reads that as
-severity S0 on the review scale (severe wrong data on realistic input) and as first in the queue; the owner did not
-say whether it blocks the label. The table shape is inside the label (Iceberg format v2, scalar columns, Spark
+severity S0 on the review scale (severe wrong data on realistic input) and as first in the queue. Label-blocking
+(the owner, 2026-12-06, "Agree" to the orchestrator's table of six ratings). The table shape is inside the label (Iceberg format v2, scalar columns, Spark
 door, ANSI on). The workload replay holds no `DELETE` and no subquery in a write.
 
 ## Divergence
