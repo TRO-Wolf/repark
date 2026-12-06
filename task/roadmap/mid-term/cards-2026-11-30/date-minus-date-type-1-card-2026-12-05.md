@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-05. **Filed by:** the orchestrator (`claude-opus-5-5`), on the owner's word.
 
-**Status:** filed, not dispatched. **Rating:** awaiting the owner. The owner's words, item 7 of the 2026-12-05 ruling,
-verbatim:
+**Status:** filed, not dispatched. **Rating:** S1, not label-blocking (owner, 2026-12-06). The owner's words, item 7
+of the 2026-12-05 ruling, verbatim:
 
 > 7. File cards for my rating: DATE minus DATE typed BIGINT; INSERT of an array
 >    into a STRING column.
