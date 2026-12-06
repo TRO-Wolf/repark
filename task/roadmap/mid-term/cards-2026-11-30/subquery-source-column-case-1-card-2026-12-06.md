@@ -2,8 +2,9 @@
 
 **Date:** 2026-12-06. **Filed by:** the orchestrator (`claude-fable-5-2`), from the fresh verifier's cells on PR #1484.
 
-**Status:** filed, not dispatched. **Rating:** awaiting the owner. Suggested: S1 (a `DELETE` removes other rows than
-Spark's), not label-blocking: the workload replay holds no subquery `DELETE`.
+**Status:** filed, not dispatched. **Rating:** S1, not label-blocking (the owner, 2026-12-06, "Agree" to the
+orchestrator's table of six ratings): a `DELETE` removes other rows than Spark's; the workload replay holds no
+subquery `DELETE`.
 
 ## Divergence
 

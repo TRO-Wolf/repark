@@ -71,11 +71,14 @@ pub fn try_meta_delete_target(statement: &Statement) -> Result<Option<MetaDelete
         ))
     })?;
     let target_alias = alias.unwrap_or_else(|| table_name.clone());
-    let selection_sql = delete.selection.as_ref().map(|selection| {
+    let mut selection_sql = None;
+    if let Some(selection) = delete.selection.as_ref() {
         let mut scoped = selection.clone();
-        rewrite_target_refs_in_expr(&mut scoped, &parts, &target_alias);
-        crate::write::sql_text::render_for_reparse(&mut scoped)
-    });
+        if !rewrite_target_refs_in_expr(&mut scoped, &parts, &target_alias) {
+            return Ok(None);
+        }
+        selection_sql = Some(crate::write::sql_text::render_for_reparse(&mut scoped));
+    }
     Ok(Some(MetaDeleteTarget {
         catalog_name,
         target: TableIdent::new(namespace, table_name),

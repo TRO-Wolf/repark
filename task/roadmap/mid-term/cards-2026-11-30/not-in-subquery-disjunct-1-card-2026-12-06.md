@@ -2,8 +2,9 @@
 
 **Date:** 2026-12-06. **Filed by:** the orchestrator (`claude-fable-5-2`), from the fresh verifier's note on PR #1484.
 
-**Status:** filed, not dispatched. **Rating:** awaiting the owner. Suggested: S1 (a silent wrong answer on a read),
-not label-blocking: the workload replay holds no `IN` or `NOT IN` subquery.
+**Status:** filed, not dispatched. **Rating:** S1, not label-blocking (the owner, 2026-12-06, "Agree" to the
+orchestrator's table of six ratings): a silent wrong answer on a read; the workload replay holds no `IN` or
+`NOT IN` subquery.
 
 ## Divergence
 

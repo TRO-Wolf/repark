@@ -96,6 +96,7 @@ pub(super) async fn analyzed_identity_update(
     };
     let analyze = crate::write::store_overflow::analyzed_store_source;
     let raw = analyze(ctx, &identity_sql(&[])).await?;
+    super::target_scope::refuse_inner_alias_column(&raw, spec)?;
     let instant = instant_store_columns(raw.schema(), values_schema);
     if instant.is_empty() {
         return Ok(raw);

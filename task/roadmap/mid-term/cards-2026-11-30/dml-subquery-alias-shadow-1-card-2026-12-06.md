@@ -3,9 +3,12 @@
 **Date:** 2026-12-06. **Filed by:** the orchestrator (`claude-fable-5-2`), from the second fresh verifier's cells on
 PR #1484 (its class (c) line 1), measured again by the orchestrator.
 
-**Status:** filed, not dispatched. **Rating:** awaiting the owner. Suggested: S1 (a `DELETE` removes rows Spark
-keeps, silently). The table shape is inside the label (Iceberg format v2, scalar columns, Spark door, ANSI on). The
-workload replay holds no `DELETE` and no subquery in a write, so the measured workload does not reach it.
+**Status:** rated; the fix is built on `fix/dml-subquery-alias-shadow-1` and waits for a fresh verifier (2026-12-06;
+the section "Fix (built 2026-12-06)" below). **Rating:** S0, the
+highest (the owner, 2026-12-06, verbatim: "highest rating or most important"). The orchestrator reads that as
+severity S0 on the review scale (severe wrong data on realistic input) and as first in the queue. Label-blocking
+(the owner, 2026-12-06, "Agree" to the orchestrator's table of six ratings). The table shape is inside the label (Iceberg format v2, scalar columns, Spark
+door, ANSI on). The workload replay holds no `DELETE` and no subquery in a write.
 
 ## Divergence
 
@@ -72,6 +75,118 @@ relation or alias inside a subquery equals the target's bare name or its alias a
 by its full name. `predicate_dml/residual.rs` already refuses the neighbouring case, a target alias that shadows
 the subquery's relation, for scan pruning only. Step 0 measures every caller of the rewrite (`DELETE`, `UPDATE`,
 metadata delete) before any edit.
+
+## Fix (built 2026-12-06)
+
+On `fix/dml-subquery-alias-shadow-1`. Evidence: [task/wo/dml-subquery-alias-shadow-1/](../../../wo/dml-subquery-alias-shadow-1/).
+
+**The rule.** `crates/repark-iceberg/src/write/predicate_dml/target_scope.rs::rewrite_rebinds`. The target-name
+rewrite `rewrite_target_refs_in_expr` asks it before it writes anything. It declines when a reference the rewrite
+changes (`catalog.ns.table.col`) sits inside a subquery and one of these is true:
+
+- the target has an alias: Spark 4.1.2 then refuses the full name (`UNRESOLVED_COLUMN`);
+- a relation of that subquery, or of a subquery that holds it, shows the name the rewrite writes (an alias, or an
+  unaliased table's last name part), compared without regard to case. A subquery whose `FROM` holds a join counts
+  as such a relation.
+
+When it declines, the rewrite returns false and each of its five callers makes no claim: `try_allowed_delete_in`,
+`scalar_set_assignments`, `plain.rs::allowed_from_target`, `plain.rs::allowed_update_with` and
+`meta_delete.rs::try_meta_delete_target`. A declined `DELETE` or `UPDATE` with a subquery in its `WHERE` then meets
+the G3-E8 refusal before any write. A reference outside every subquery still rewrites. The rule has one seat: every
+caller reaches it through the rewrite it already calls, and `#[must_use]` makes a new caller handle the decline.
+
+**Delta 1 (2026-12-06, after the verifier's FAIL).** Three changes:
+
+- **A1, a column captures the name.** Inside a subquery DataFusion reads the rewritten `t.k` as field `k` of a
+  column `t` of the subquery's own relation before it looks outward, so a struct or map column named like the
+  target (a temporary view is enough) still emptied the table on `EXISTS`; main did the same. A syntax rule cannot
+  see columns, so the check sits where the identity statement is planned:
+  `target_scope::refuse_inner_alias_column` walks every subquery of the planned `SELECT` and refuses with the G3-E8
+  text when one reads a column named like the target alias, without regard to case. `DELETE` reaches it through
+  `target_scope::identity_stream` (`collect_identity_pairs`), `UPDATE` through `lineage::analyzed_identity_update`.
+  The `AS q` control reads no such column and still answers.
+- **A2, a declined `SET` value.** Before, `scalar_set_assignments` declined it but G3-E8 reads only the `WHERE`, so
+  the statement fell through to DataFusion's own `UPDATE` planner. Now `plain.rs::allowed_update_with` raises the
+  refusal main already raises for a subquery `SET` value ("UPDATE with SET column = (SELECT ...) is not supported
+  on this statement ..."), before any planner, the table untouched.
+- **c1, a table named like its catalog.** A full name whose first part equals the alias (`ice.ns.ice.k` under
+  `... FROM ice.ns.sv AS ice`) was never rewritten, so the rule did not look at it, and DataFusion bound it to the
+  inner `ice`. The shadow rule now reads every full target name, rewritten or not, so it declines.
+
+**Step 0.** 680 cells on Spark 4.1.2 + Iceberg 1.11.0, main's package and the fix's package, a fresh
+table each, every table read back on Spark. The matrix is {`DELETE`, `UPDATE`} x {`EXISTS`, `NOT EXISTS`, `IN`,
+`NOT IN`, a scalar comparison} x {no clash; a subquery alias equal to the target's name; the same in upper case; the
+target's own alias reused; an unaliased table of the same name in `ice.ns2`; the clash one subquery above the
+reference; the clash in a sibling subquery} x {the target named in full; `ns.t.k`; `t.k` or `a.k`; unqualified},
+format v2 and ANSI on in both write modes, with 35 more shapes for the five callers (plain and metadata `DELETE`,
+plain `UPDATE`, `SET` values, top-level names, the target in its own subquery, an aliased target, lambdas, quoted
+aliases). ANSI off and format v3 hold a 23-cell sample each; 4 more cells test an explicit alias equal to the table
+name.
+
+| class | main | fix |
+|---|---|---|
+| equal to Spark | 160 | 144 |
+| wrong rows | 38 | 6 |
+| answers where Spark refuses, table changed | 27 | 10 |
+| answers where Spark refuses, table unchanged | 4 | 0 |
+| refused where Spark answers | 368 | 416 |
+| both refuse | 83 | 104 |
+
+Moves: 32 wrong-row cells and 21 answers where Spark refuses are now refused; 16 equal cells are given back (below);
+no other cell moves. No refused cell changed its table's metadata. The 16 cells still unlike Spark on the fix are
+the two new divergences below. The orchestrator's 15 statements: the 5 wrong on main (3 wrong rows, 2 answers where
+Spark refuses) are refused with the table untouched, the 3 refused on main stay refused, 5 stay equal, and
+`in_shadow_corr_full` in both write modes is given back.
+
+**Cells given back** (equal to Spark on main; the G3-E8 refusal now, table untouched), in both write modes where
+measured:
+
+- `DELETE FROM ice.ns.t WHERE k IN (SELECT t.k FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)`, also with
+  `AS T` and with an unaliased `ice.ns2.t` (the `IN` forms are equal by coincidence of the key);
+- the target itself in the subquery: `DELETE FROM ice.ns.t WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE
+  ice.ns.t.id = 1)`, `DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.t WHERE ice.ns.t.id = 1 AND
+  ice.ns.t.b = b)` and `UPDATE ice.ns.t SET v = -1 WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE
+  ice.ns.t.id = 1)`;
+- a back-quoted alias in another letter case: the card's `EXISTS` statement with ``ice.ns.su AS `T` `` (equal on
+  main because the quoted name keeps its case).
+
+The first verifier measured more families given back by the same rule, missing from the list above: the `NOT
+EXISTS`, `IN` and `NOT IN` twins of the back-quoted alias; `NOT EXISTS` over the target itself (both write modes); a
+subquery `FROM ice.ns.sv AS t` compared with a target column named `t`; and a `SET` value whose subquery reads the
+target itself (scalar, `coalesce`, `+ 0`, `EXISTS`, `CASE WHEN EXISTS` on copy-on-write; scalar, `coalesce`, `+ 0`
+on merge-on-read). Since delta 1 those `SET` statements meet the `SET column = (SELECT ...)` refusal, not
+DataFusion's `UPDATE` planner. Delta 1 gives back one more family, in both write modes: a subquery over a relation with a struct
+column named like the target where the user writes the short name, `DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM
+ice.ns.ss AS q WHERE q.k = t.k AND q.y > 20)`. Spark binds that `t.k` to the struct field too, so main was equal;
+the plan check cannot tell it from a rewritten name and refuses it.
+
+**Delta 1 measured** (Spark 4.1.2, main's package, round one's and delta 1's; 114 cells: the verifier's five forms x
+{struct column, map column, temporary-view column, scalar column} x {target unaliased, aliased}, 11 `SET`-value
+shapes and 6 controls, both write modes). Round one -> delta 1: wrong rows 29 -> 0, answers where Spark refuses 3 ->
+0, refused with a table change 0 -> 0. Each declined statement raises the G3-E8 text (84 cells) or the `SET` refusal
+(20); none reaches DataFusion's `UPDATE` or `DELETE` planner. The `AS q` controls and the catalog-named control stay
+equal. Step 0's 680 cells on delta 1: every cell keeps its class.
+
+**What stays unlike Spark** (measured alike on main and on the fix's package; outside this card's rule):
+
+- **New: a correlated `NOT IN` keeps a row whose key is `NULL`.** `DELETE FROM ice.ns.t WHERE k NOT IN (SELECT q.k
+  FROM ice.ns.su AS q WHERE q.k = ice.ns.t.k AND q.y > 20)`: Spark keeps ids 2 and 5; RePark keeps 2, 3 and 5. Row 3
+  has `k` NULL, its correlated set is empty, and Spark's `NOT IN` over an empty set is true. The `q.k = t.k`
+  spelling, which the rewrite never changes, is wrong the same way, so the cause is the correlated `NOT IN` plan,
+  not the rewrite. Both write modes, ANSI on and off, format v2 and v3. RePark deletes fewer rows than Spark. It
+  needs its own card.
+- **New: an aliased target named in full outside a subquery.** `DELETE FROM ice.ns.t AS a WHERE ice.ns.t.k > 1`
+  (the plain identity path), `... WHERE ice.ns.t.id >= 4` (the metadata delete), `... WHERE ice.ns.t.k IN (SELECT x
+  FROM ice.ns.s1)` and `UPDATE ice.ns.t AS a SET v = -1 WHERE ice.ns.t.k IN (SELECT x FROM ice.ns.s1)`: Spark refuses
+  (`UNRESOLVED_COLUMN`), RePark writes the rows the alias selects. An explicit alias equal to the table name
+  (`ice.ns.t AS t`) does the same, also inside a subquery without a clash, because the rewrite cannot tell it from no
+  alias. The fix keeps every reference outside a subquery working, as the brief rules, so it leaves these; they
+  need their own card.
+- The refusals where Spark answers stay: the declined shapes (the G3-E8 text; answering them as Spark does is a
+  separate card line), a partial name (`ns.t.k`), a scalar subquery, a nested or a sibling subquery, every `UPDATE`
+  form but the uncorrelated `IN`, and a subquery in a `SET` value (DataFusion: "Physical plan does not support
+  logical expression InSubquery"; on merge-on-read Spark refuses that one too).
+- Measured and equal on both: a lambda parameter named as the alias (`exists(array(1, 2), t -> t = ice.ns.t.k)`).
 
 ## Related
 

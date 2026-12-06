@@ -86,6 +86,15 @@ fn update_target(update: &Update) -> Option<&ObjectName> {
     }
 }
 
+pub(super) const SET_SUBQUERY_REFUSAL: &str = "UPDATE with SET column = (SELECT ...) is not \
+     supported on this statement: RePark cannot write the subquery value here, so it refuses \
+     before any write.";
+
+pub(super) fn g3e8_refusal(update: bool, table: &str) -> DataFusionError {
+    let verb = [DmlSubqueryVerb::Delete, DmlSubqueryVerb::Update][usize::from(update)];
+    DataFusionError::Plan(dml_subquery_refusal_message(verb, table))
+}
+
 fn dml_subquery_refusal_message(verb: DmlSubqueryVerb, table: &str) -> String {
     format!(
         "{verb_name} with a subquery in its WHERE clause is refused on `{table}`: subquery \

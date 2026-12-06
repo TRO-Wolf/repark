@@ -167,7 +167,9 @@ fn allowed_from_target(
     })?;
     let target_alias = alias.unwrap_or_else(|| table_name.clone());
     let mut scratch_selection = selection.clone();
-    rewrite_target_refs_in_expr(&mut scratch_selection, &parts, &target_alias);
+    if !rewrite_target_refs_in_expr(&mut scratch_selection, &parts, &target_alias) {
+        return Ok(None);
+    }
     Ok(Some(AllowedDeleteIn {
         catalog_name,
         spec: PredicateDmlSpec {
@@ -241,10 +243,19 @@ fn allowed_update_with(
     })?;
     let target_alias = alias.unwrap_or_else(|| table_name.clone());
     let Some(assignments) = super::scalar_set_assignments(update, &parts, &target_alias) else {
+        if update.assignments.iter().any(|assignment| {
+            super::target_scope::rewrite_rebinds(&assignment.value, &parts, &target_alias)
+        }) {
+            return Err(DataFusionError::Plan(
+                super::subquery_where::SET_SUBQUERY_REFUSAL.into(),
+            ));
+        }
         return Ok(None);
     };
     let mut scratch_selection = selection.clone();
-    rewrite_target_refs_in_expr(&mut scratch_selection, &parts, &target_alias);
+    if !rewrite_target_refs_in_expr(&mut scratch_selection, &parts, &target_alias) {
+        return Ok(None);
+    }
     Ok(Some(AllowedDeleteIn {
         catalog_name,
         spec: PredicateDmlSpec {
