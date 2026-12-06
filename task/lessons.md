@@ -689,3 +689,23 @@ one rule its promotion check (§8) had to rescue before the campaign's slate was
 - *Why (2026-11-25):* 18 of 20 PRs failed their first verification. Four builders stopped on the turn budget with
   their gates queued behind the shared build lock. Hand-copied gate text was wrong twice (`--lib`, and clippy without
   `-A clippy::disallowed_methods`).
+
+## 2026-12-06 — a one-lane night: two failed verifications, a move, and the small contract
+
+- **DO read the tier policy on the orchestrator card and the ceiling in the gate.** The 2026-09-23 entry's
+  "tier policy in AGENTS.md Delegated work" and the 2026-11-19 entry's 30,000-byte ceiling are superseded: #1492
+  moved the delegated-work rules to `.agents/roles/orchestrator.md` and lowered the `AGENTS.md` ceiling to 10,000.
+- **DON'T route a statement by a list of shapes to decline.** #1484 re-plans a Spark `DELETE` or `UPDATE` predicate
+  through DataFusion and declined the shapes found wrong. Two fresh verifiers each found new families (seven in
+  all): a parse difference, a name-resolution difference, a mark join that is two-valued. A route over another
+  engine's parser admits by a positive list of measured shapes, and its safety check fails closed when it cannot
+  plan. *Why:* `identity_matches_spark` returned "matches" when its twin failed to plan.
+- **DO measure a claim about scope before you write it.** The T-1 brief, PR body and squash message said `src/`
+  holds product code only; `git ls-files crates/repark-spark/src | grep tests` shows 22 module-local test files.
+  The squash message on main cannot be corrected.
+- **DON'T write a banned attribution string anywhere in a branch, even to forbid it.** The pre-push hook scans
+  `git log -p` of every commit being pushed, removed lines included. A line that names the strings blocks the
+  push after a later commit removes it; the fix was one new commit with the same tree.
+- **DO run a verifier's side findings on the released wheel.** #1484's second verifier filed a line "unlike
+  Spark on main too". Measured on v1.5.8 and v1.5.9 it is a `DELETE` that empties a table
+  (DML-SUBQUERY-ALIAS-SHADOW-1).
