@@ -3,8 +3,10 @@
 **Date:** 2026-12-06. **Filed by:** the orchestrator (`claude-fable-5-2`), from the second fresh verifier's cells on
 PR #1484 (its class (c) line 1), measured again by the orchestrator.
 
-**Status:** rated; the fix is built on `fix/dml-subquery-alias-shadow-1` and waits for a fresh verifier (2026-12-06;
-the section "Fix (built 2026-12-06)" below). **Rating:** S0, the
+**Status:** rated; fixed on main by refusal (#1498, merged 2026-12-06 on the owner's word after a second
+verifier's two findings; the section "Fix (built 2026-12-06)" below). Not in a release: v1.5.8 and v1.5.9 carry
+the defect. The forms still open are on
+[DML-NESTED-TARGET-PATH-CAPTURE-1](dml-nested-target-path-capture-1-card-2026-12-06.md). **Rating:** S0, the
 highest (the owner, 2026-12-06, verbatim: "highest rating or most important"). The orchestrator reads that as
 severity S0 on the review scale (severe wrong data on realistic input) and as first in the queue. Label-blocking
 (the owner, 2026-12-06, "Agree" to the orchestrator's table of six ratings). The table shape is inside the label (Iceberg format v2, scalar columns, Spark
