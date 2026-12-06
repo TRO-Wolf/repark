@@ -1,6 +1,6 @@
 # map — task/roadmap/mid-term/cards-2026-11-30/
 
-Cards filed on 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
+Cards filed on 2026-11-30 to 2026-12-05 under the owner's rulings of those days.
 
 ## Cards
 
@@ -16,6 +16,8 @@ Cards filed on 2026-11-30 to 2026-12-03 under the owner's rulings of those days.
 - [DML-STRUCT-FIELD-1](dml-struct-field-1-card-2026-12-03.md) (S2, not label-blocking) — **card (2026-12-03), built:** `DELETE`/`UPDATE` over a struct field, nested field or map value refused with "No field named `__datafusion_extracted_<n>`"; 504 grid cells onto Spark, 0 off; absorbs STRUCT-MAP-SUBSCRIPT-DML-1; five card lines.
 - [HELD-FRAME-TEST-ADDR-REUSE-1](held-frame-test-addr-reuse-1-card-2026-12-03.md) (test-only, not rated) — **card (2026-12-03), built:** a held-frame cache test compared the address of a fill it had already dropped and failed once when the refill reused it; the test now keeps its fills alive, no product change.
 - [DML-SUBQUERY-UDF-1](dml-subquery-udf-1-card-2026-12-03.md) (S2, first after the label) — **card (2026-12-03), part 1 built:** a subquery `DELETE`/`UPDATE` on the Spark door runs on the identity executor; 828 grid cells onto Spark, 0 off; cost inside 1.15x; `cross_door.rs` row 9 re-pinned to Spark's answers; part 2 (UDFs) not built.
+- [DATE-MINUS-DATE-TYPE-1](date-minus-date-type-1-card-2026-12-05.md) (S1, not label-blocking) — **card (2026-12-05):** `DATE` minus `DATE` is typed `BIGINT` (a day count) where Spark types `INTERVAL DAY`; an `UPDATE` into a numeric column stores the count where Spark refuses.
+- [INSERT-ARRAY-INTO-STRING-1](insert-array-into-string-1-card-2026-12-05.md) (S1, not label-blocking) — **card (2026-12-05):** an `INSERT` of an array into a `STRING` column stores its text where Spark refuses `CANNOT_SAFELY_CAST`; first seen 2026-09-30 (VO4-PRE-3).
 - [COW-UPDATE-UNMATCHED-1](cow-update-unmatched-1-card-2026-12-03.md) (S1, label-blocking) — **card (2026-12-03), fixed by #1485:** a copy-on-write `UPDATE` changed the rows of a rewritten file its `WHERE` did not select when the `SET` type differed from the column's; 58 grid cells onto Spark, 12 refusals now answer as Spark, 0 off; v1.5.8 carries it.
 
 Up: [../map.md](../map.md).
