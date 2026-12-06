@@ -3,7 +3,7 @@
 **Date:** 2026-12-03. **Filed and built by:** `claude-opus-5-5`, on the owner's proxy's Q1 answer of 2026-12-03.
 G9-001 and G9-002 of the G9 audit.
 
-**Status:** built on `fix/cow-update-unmatched-1`; the PR merges on a fresh verifier's PASS and green CI.
+**Status:** fixed by PR #1485 (fresh verifier PASS, 2026-12-04), merged immediately before the `UPDATE` part of STORE-STRING-ASSIGN-1 on the owner's word of 2026-12-04; ships in v1.5.9.
 
 **Rating:** S1, label-blocking, as the owner's proxy gave it. The owner, 2026-12-03 about 20:44Z, verbatim: "At present
 moment I can't wrap my head around very much, can you spin up a Fable session to ask all of these questions". The
@@ -61,5 +61,6 @@ The DML grids, the facade and the cost runs are in
 
 `python/repark/tests/writes/test_cow_update_unmatched_1.py` (108 Spark-measured cells, both ANSI modes, v2 and v3,
 unpartitioned and partitioned, merge-on-read and `MERGE` controls) and
-`crates/repark-iceberg/src/write/predicate_dml/tests/cow_update.rs` (red without the cast, with it on `DECIMAL` only,
-and with it after the union).
+`crates/repark-iceberg/src/write/predicate_dml/tests/cow_update.rs` (three tests: the `DATE` and `BOOLEAN` into
+`STRING` tests are red without the cast, with it on `DECIMAL` only and with it after the union; the `DECIMAL` test is a
+control, so a `DECIMAL` scale cut with the cast removed is caught by the facade file).
