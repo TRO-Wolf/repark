@@ -183,6 +183,9 @@ names its evidence; a differentiator without a pointer is aspirational and says 
   **Reading Sail's design and source as a reference is allowed and encouraged** for the Spark Connect
   server, the plan and execution split, and the compatibility-surface crate shape, each borrowed idea
   cited in the unit's `map.md`.
+  From 2026-12-05 that reading is a required first step of any Spark-semantics unit, lakeserve (a
+  Sail-derived project) falls under the same rule, both may be run as outside comparison engines in
+  scratch, and porting code needs the owner's word per piece and a NOTICE entry.
 - **`unsafe_code = "forbid"`** workspace-wide EXCEPT `crates/repark-python` (landed phase-3 PR-3;
   the crate sets a local `unsafe_code = "allow"` because PyO3 macros expand to `unsafe`).
 - **Tests land with the code** (same commit); `cargo test --workspace` is the test command.
@@ -247,7 +250,7 @@ Declined or deferred on purpose; each line is dated so it is not re-litigated by
   owner-held (2026-10-11).
 - **A Trino connector** — **1.10**, not 1.6; the 2026-10-01 strike applied to the 1.6 charter only.
 - **PyIceberg** — own-the-stack (standing).
-- **Sail** — **no dependency**; reference allowed (2026-11-08).
+- **Sail, lakeserve** — **no dependency**; reading required for Spark-semantics units (2026-11-08, 2026-12-05).
 - **External code contributions** — issues welcome, patches gated; revisited at the second-user
   review (see "Year one").
 

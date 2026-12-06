@@ -324,7 +324,7 @@ defects that motivate them) live on the crate that owns the code:
 ## Explicitly out of scope (do not reintroduce without a decision)
 
 - **PyIceberg** — neither the Python lib nor the `pyiceberg_core` crate. Iceberg = `iceberg-rust` only.
-- **Sail / PySail** — no dependency, in code or build, ever; design and source may be read as a reference and cited (owner, 2026-11-08).
+- **Sail / PySail / lakeserve** — no dependency, in code or build, ever: no manifest, lockfile, vendored copy, CI job or test. A unit that touches Spark semantics first reads how Sail handles it and cites the files. Both may be run as outside comparison engines in scratch. Porting their code needs the owner's word per piece and a NOTICE entry (owner, 2026-11-08 and 2026-12-05).
 - **Distributed cluster** — the `ExecutionBackend` seam marks the boundary (see
   [ARCHITECTURE.md](ARCHITECTURE.md) "what the seam is, honestly"). Do not build
   Ballista-for-writes (it cannot serialize Iceberg write/commit plan nodes).
