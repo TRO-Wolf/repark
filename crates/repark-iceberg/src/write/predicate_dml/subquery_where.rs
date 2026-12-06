@@ -2,13 +2,12 @@ use std::ops::ControlFlow;
 
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::error::{DataFusionError, Result};
-use datafusion::logical_expr::expr::InSubquery;
 use datafusion::logical_expr::utils::split_conjunction;
 use datafusion::logical_expr::{BinaryExpr, Expr as PlanExpr, LogicalPlan, Operator, Subquery};
 use datafusion::prelude::SessionContext;
 use datafusion::sql::sqlparser::ast::{
     Delete, Expr, FromTable, ObjectName, Query, SelectItem, SetExpr, Statement, TableFactor,
-    Update, Value, visit_expressions, visit_relations,
+    Update, visit_expressions, visit_relations,
 };
 
 use super::plain::{allowed_delete_with, allowed_update_with, split_branch_parts};
@@ -163,10 +162,7 @@ fn typed_literal(query: &Query) -> bool {
     let [SelectItem::UnnamedExpr(item @ Expr::Value(value))] = select.projection.as_slice() else {
         return false;
     };
-    matches!(
-        value.value,
-        Value::SingleQuotedString(_) | Value::DoubleQuotedString(_)
-    ) && query.to_string() == format!("SELECT {item}")
+    value.clone().into_string().is_some() && query.to_string() == format!("SELECT {item}")
 }
 
 pub async fn identity_matches_spark(
@@ -191,10 +187,9 @@ pub async fn identity_matches_spark(
     };
     let mut answers = true;
     let _ = frame.logical_plan().apply_with_subqueries(|node| {
-        let seat = if matches!(node, LogicalPlan::Filter(_)) {
-            Seat::Conjunct
-        } else {
-            Seat::Valued
+        let seat = match node {
+            LogicalPlan::Filter(_) => Seat::Conjunct,
+            _ => Seat::Valued,
         };
         node.apply_expressions(|expr| {
             answers &= !expr.is_volatile() && seated(expr, seat);
@@ -211,25 +206,17 @@ pub async fn identity_matches_spark(
 
 fn seated(expr: &PlanExpr, seat: Seat) -> bool {
     match expr {
-        PlanExpr::BinaryExpr(BinaryExpr {
-            left,
-            op: op @ (Operator::And | Operator::Or),
-            right,
-        }) => {
-            let below = if *op == Operator::And {
-                seat
-            } else {
-                seat.min(Seat::Monotone)
-            };
-            seated(left, below) && seated(right, below)
+        PlanExpr::BinaryExpr(binary) if binary.op == Operator::And => {
+            seated(&binary.left, seat) && seated(&binary.right, seat)
         }
-        PlanExpr::InSubquery(InSubquery { expr, negated, .. }) => {
-            seat >= if *negated {
-                Seat::Conjunct
-            } else {
-                Seat::Monotone
-            } && seated(expr, Seat::Valued)
+        PlanExpr::BinaryExpr(binary) if binary.op == Operator::Or => {
+            let below = seat.min(Seat::Monotone);
+            seated(&binary.left, below) && seated(&binary.right, below)
         }
+        PlanExpr::InSubquery(found) if found.negated => {
+            seat == Seat::Conjunct && seated(&found.expr, Seat::Valued)
+        }
+        PlanExpr::InSubquery(found) => seat >= Seat::Monotone && seated(&found.expr, Seat::Valued),
         PlanExpr::Not(inner)
             if seat == Seat::Conjunct
                 && matches!(inner.as_ref(), PlanExpr::InSubquery(found) if !found.negated) =>
