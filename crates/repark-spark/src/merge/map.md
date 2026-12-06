@@ -47,7 +47,7 @@ and the star-sentinel rewrite live here instead of in it.
 - `nested_assign.rs` + [nested_assign/](nested_assign/map.md) — **U8 WRITE-SQL PR2
   (2026-09-25):** nested struct-field assignment for the Spark door's UPDATE and MERGE. It
   lives here because `lib.rs` is at its manifest ceiling and `merge.rs` is near the file-size
-  ceiling. `fold_nested_assignments` resolves each SET key as Spark's field extraction does:
+  ceiling. `fold_nested_assignments` (and, through `unqualified`, the `UPDATE` store gate) resolves each SET key as Spark's field extraction does:
   a qualifier, case-insensitive names, a map value or an array-of-struct field as extraction
   steps. It refuses `FIELD_NOT_FOUND`, `INVALID_EXTRACT_BASE_FIELD_TYPE` and
   `UNEXPECTED_INPUT_TYPE` at that step. Then it aligns the statement's assignments per
@@ -79,9 +79,9 @@ and the star-sentinel rewrite live here instead of in it.
   there. A repeated key in an INSERT column list joins the nested-INSERT-key refusal as
   `Multiple assignments for '<col>': …` (`repeated_insert_keys`).
   Fix round 5 (2026-09-25): under `case_sensitive` the key lookups (`unqualified`, `resolve_key`)
-  match exactly; a key whose column matches only in another case refuses
+  match qualifiers and columns exactly; a key whose column matches only in another case refuses
   `UNRESOLVED_COLUMN.WITH_SUGGESTION` (`resolve_target`), so `INSERT (id, ID)` no longer groups
-  as a repeat.
+  as a repeat. Delta 1 (2026-12-04): exports `source_field` and `unresolved_key` for `update_cast`, and routes `probe_type` through `update_cast::plan_probe`.
   The design did not reuse repark-iceberg's `resolve_nested_path`. Its path grammar is the
   ALTER one (`key` / `value` / `element` name map and list children, and its refusals are the
   ALTER texts). Spark reads the same spellings in a SET key as value extraction with other

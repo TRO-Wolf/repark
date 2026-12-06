@@ -9,11 +9,11 @@ _Last updated: 2026-12-03._
 
 ## Now
 
-As of 2026-12-03. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-05. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
-| Open label blockers | 6: the gates G5, G6, G8, G9 and G10, and G9-003 (STORE-STRING-ASSIGN-1's `UPDATE` part), found by the G9 audit (2026-12-03) with COW-UPDATE-UNMATCHED-1 (#1485, merged) |
+| Open label blockers | 5: the gates G5, G6, G8, G9 and G10; G9-003 (#1486) merged with COW-UPDATE-UNMATCHED-1 (#1485) |
 | Gates met | 5 of 10 (G1, G2, G3, G4, G7). G4 is v1.5.8 released (2026-12-03); G5 and G6 passed on its commit and run again on v1.5.9, where G8 and the label PR (G10) bind (owner, 2026-12-03) |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
@@ -21,8 +21,8 @@ As of 2026-12-03. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 - **Shipped:** v1.5.8 ([Release state](#release-state)).
 - **Fixed in v1.5.8:** 26 data-safety fixes since 1.5.7, every label-blocking card then rated among them ([v1.5.8 notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
-- **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471); COW-UPDATE-UNMATCHED-1 (#1485). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Next:** v1.5.9 with G9-003, then G5, G6 and G8 on its commit and the label PR (G10) ([Release blockers](#release-blockers)).
+- **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471); COW-UPDATE-UNMATCHED-1 (#1485); STORE-STRING-ASSIGN-1's `UPDATE` part (#1486). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **Next:** v1.5.9, then G5, G6 and G8 on its commit and the label PR (G10) ([Release blockers](#release-blockers)).
 
 ## Release state
 
@@ -128,6 +128,7 @@ disposition yet**. A **divergence** (DECLARED or BACKLOG) moves its semantics to
 its fix scheduled** stays here until the fixing unit deletes the entry. Nothing is described twice.
 
 - **Copy-on-write `UPDATE` changes rows its `WHERE` does not select (S1; fixed on main for v1.5.9; in v1.5.8 and earlier)** — COW-UPDATE-UNMATCHED-1: in the rewritten file a `DECIMAL` whose scale the `SET` cuts is rounded and a STRING set from a `DATE` becomes a date; merge-on-read and `MERGE` avoid it; [card](task/roadmap/mid-term/cards-2026-11-30/cow-update-unmatched-1-card-2026-12-03.md).
+- **Some `UPDATE`s store values Spark refuses (S1; fixed on main for v1.5.9; in v1.5.8 and earlier)** — G9-003: the store check skips `alias.col`, `table.col` and values naming mixed-case columns for every type and never judges text into `DECIMAL`; [card](task/roadmap/mid-term/cards-2026-11-29/store-string-assign-1-card-2026-11-29.md).
 - **Spark-written INT96 timestamps read as zone-less (S1; fixed in v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
 - **Sorted DataFrame written in source order (S2; card, not dispatched)** — WRITE-ORDER-DROPPED-1, [card](task/roadmap/mid-term/write-order-dropped-1-card-2026-11-22.md).
 - **FNP-8 residuals** — **BACKLOG (2026-09-07)**: [FNP8-NULLABILITY and following rows](docs/spark-sql-iceberg-parity.md#fnp8-nullability--higher-order-result-metadata-retains-inherited-nullable-fields).
@@ -162,7 +163,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.9:** G9-003 merged or parked as a named input condition, cut no later than 48 h after COW-UPDATE-UNMATCHED-1 merged (owner, 2026-12-03). **For the format-v2 label:**
+**For v1.5.9:** none; it carries COW-UPDATE-UNMATCHED-1 (#1485) and G9-003 (#1486) together or is not cut (owner, 2026-12-04). **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
