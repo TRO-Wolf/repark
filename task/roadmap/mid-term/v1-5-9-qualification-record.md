@@ -59,7 +59,7 @@ each. The release PR's own run is in its checks.
 3. **Orchestrator:** tree equality: `git rev-parse release/v1.5.9^{tree}` must equal
    `gh api repos/TRO-Wolf/repark/commits/<squash-sha> --jq .commit.tree.sha`.
 4. **Orchestrator:** `git tag -a v1.5.9 -m "RePark v1.5.9" <squash-sha>`, then push the tag.
-5. **Owner:** approve the `release` deployment when `release.yml` pauses.
-6. Registry check: `https://pypi.org/pypi/repark/json` reports 1.5.9 and a `repark-1.5.9-cp312-abi3-manylinux...` wheel.
+5. **Owner:** approve the `release` deployment when `release.yml` pauses. Done by the owner on 2026-12-06.
+6. Registry check: `https://pypi.org/pypi/repark/json` reports 1.5.9 and a `repark-1.5.9-cp312-abi3-manylinux...` wheel. Checked 2026-12-06 at 20:48Z: 1.5.9 with five wheels; tag `v1.5.9` at `6379d8b97fef1a25103f0d64985d8581dfdaa7fa`.
 7. Close-out: `STATUS.md` shows the shipped tag; G5 and G6 on the release commit, one run at a time; the workload
    replay and the scoreboard on a package built from the release commit.

@@ -18,15 +18,15 @@ As of 2026-12-06. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
 
-- **Shipped:** v1.5.8 ([Release state](#release-state)).
-- **Fixed in v1.5.8:** 26 data-safety fixes since 1.5.7, every label-blocking card then rated among them ([v1.5.8 notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md)).
+- **Shipped:** v1.5.9 ([Release state](#release-state)).
+- **Fixed in v1.5.9:** the two `UPDATE` fixes #1485 and #1486 ([notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md)).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471); COW-UPDATE-UNMATCHED-1 (#1485); STORE-STRING-ASSIGN-1's `UPDATE` part (#1486). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Being cut (owner, 2026-12-06):** v1.5.9; then G5, G6 and G8 on its commit and the label PR (G10).
+- **Next (owner):** read G5, G6 and G8 from the AWS runs on `6379d8b97`; then the label PR (G10).
 
 ## Release state
 
-**v1.5.9 (prepared 2026-12-06, not tagged):** [notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md), [qualification record](task/roadmap/mid-term/v1-5-9-qualification-record.md).
+**v1.5.9 (2026-12-06):** [notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged `v1.5.9` at `6379d8b9`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-9-qualification-record.md).
 
 **v1.5.8 (2026-12-03):** 26 data-safety fixes since 1.5.7, every label-blocking card then rated among them, listed in the [notes](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md). Tagged `v1.5.8` at `602eb6f7`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-8-qualification-record.md).
 
@@ -129,8 +129,9 @@ disposition yet**. A **divergence** (DECLARED or BACKLOG) moves its semantics to
 [registry](docs/spark-sql-iceberg-parity.md), keeping one line of state here. A known **defect with
 its fix scheduled** stays here until the fixing unit deletes the entry. Nothing is described twice.
 
-- **Copy-on-write `UPDATE` changes rows its `WHERE` does not select (S1; fixed in v1.5.9)** — COW-UPDATE-UNMATCHED-1: in the rewritten file a `DECIMAL` whose scale the `SET` cuts is rounded and a STRING set from a `DATE` becomes a date; merge-on-read and `MERGE` avoid it; [card](task/roadmap/mid-term/cards-2026-11-30/cow-update-unmatched-1-card-2026-12-03.md).
-- **Some `UPDATE`s store values Spark refuses (S1; fixed in v1.5.9)** — G9-003: the store check skips `alias.col`, `table.col` and values naming mixed-case columns for every type and never judges text into `DECIMAL`; [card](task/roadmap/mid-term/cards-2026-11-29/store-string-assign-1-card-2026-11-29.md).
+- **A `DELETE` or `UPDATE` subquery that reuses the target's name changes the wrong rows (S0; in v1.5.8 and v1.5.9; refused on main, #1498)** — DML-SUBQUERY-ALIAS-SHADOW-1: [card](task/roadmap/mid-term/cards-2026-11-30/dml-subquery-alias-shadow-1-card-2026-12-06.md).
+- **Copy-on-write `UPDATE` changes rows its `WHERE` does not select (S1; fixed in v1.5.9)** — COW-UPDATE-UNMATCHED-1: [card](task/roadmap/mid-term/cards-2026-11-30/cow-update-unmatched-1-card-2026-12-03.md).
+- **Some `UPDATE`s store values Spark refuses (S1; fixed in v1.5.9)** — G9-003: [card](task/roadmap/mid-term/cards-2026-11-29/store-string-assign-1-card-2026-11-29.md).
 - **Spark-written INT96 timestamps read as zone-less (S1; fixed in v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
 - **Sorted DataFrame written in source order (S2; card, not dispatched)** — WRITE-ORDER-DROPPED-1, [card](task/roadmap/mid-term/write-order-dropped-1-card-2026-11-22.md).
 - **FNP-8 residuals** — **BACKLOG (2026-09-07)**: [FNP8-NULLABILITY and following rows](docs/spark-sql-iceberg-parity.md#fnp8-nullability--higher-order-result-metadata-retains-inherited-nullable-fields).
@@ -165,7 +166,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.9:** none; both fixes merged 2026-12-06. **For the format-v2 label:**
+**For v1.5.10:** none set; v1.5.9 shipped 2026-12-06. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
