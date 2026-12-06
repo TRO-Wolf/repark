@@ -2,8 +2,12 @@ use datafusion::sql::sqlparser::ast::{Expr, Statement};
 use datafusion::sql::sqlparser::dialect::GenericDialect;
 use datafusion::sql::sqlparser::parser::Parser;
 
+use datafusion::prelude::SessionContext;
+use iceberg::TableIdent;
+
 use super::super::plain::{try_allowed_plain_identity_or_update, try_allowed_update_in};
-use super::super::{rewrite_target_refs_in_expr, try_allowed_delete_in};
+use super::super::target_scope::refuse_inner_alias_column;
+use super::super::{PredicateDmlSpec, rewrite_target_refs_in_expr, try_allowed_delete_in};
 use crate::write::meta_delete::try_meta_delete_target;
 
 fn parse_statement(sql: &str) -> Statement {
@@ -53,6 +57,7 @@ fn a_full_target_name_under_a_relation_of_the_alias_name_is_declined() {
         "DELETE FROM ice.ns.t WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE ice.ns.t.id = 1)",
         "DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k)",
         "DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t.k)",
+        "DELETE FROM ice.ns.ice WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ice.ns.ice.k)",
     ] {
         assert!(!delete_allowed(sql), "must decline {sql:?}");
         assert!(!meta_target(sql), "metadata delete must decline {sql:?}");
@@ -64,10 +69,71 @@ fn an_update_whose_subquery_names_an_aliased_target_in_full_is_declined() {
     for sql in [
         "UPDATE ice.ns.t AS a SET v = -1 WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE ice.ns.t.id = 1)",
         "UPDATE ice.ns.t SET v = -1 WHERE b IN (SELECT ice.ns.t.b FROM ice.ns.t WHERE ice.ns.t.id = 1)",
-        "UPDATE ice.ns.t AS a SET b = k IN (SELECT ice.ns.t.k FROM ice.ns.t) WHERE id > 0",
     ] {
         assert!(!update_allowed(sql), "must decline {sql:?}");
     }
+}
+
+#[test]
+fn a_declined_set_value_meets_the_set_subquery_refusal() {
+    for sql in [
+        "UPDATE ice.ns.t AS a SET b = k IN (SELECT ice.ns.t.k FROM ice.ns.t) WHERE id > 0",
+        "UPDATE ice.ns.t SET b = EXISTS (SELECT ice.ns.t.k FROM ice.ns.t WHERE ice.ns.t.id = 1) WHERE id = 2",
+    ] {
+        let error = try_allowed_plain_identity_or_update(&parse_statement(sql))
+            .err()
+            .unwrap_or_else(|| panic!("{sql:?} must refuse"));
+        assert!(
+            error
+                .to_string()
+                .contains("UPDATE with SET column = (SELECT ...) is not supported"),
+            "{sql:?}: {error}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn a_subquery_column_named_like_the_alias_refuses_the_plan() {
+    let ctx = SessionContext::new();
+    for sql in [
+        "CREATE TABLE tv AS SELECT 1 AS k, 25 AS y, named_struct('k', 1) AS t",
+        "CREATE TABLE su AS SELECT 1 AS k, 25 AS y",
+        "CREATE TABLE scratch AS SELECT 1 AS k, 10 AS v",
+    ] {
+        ctx.sql(sql)
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"))
+            .collect()
+            .await
+            .unwrap_or_else(|error| panic!("{sql}: {error}"));
+    }
+    let spec = PredicateDmlSpec::identity(
+        TableIdent::from_strs(["ns", "t"]).unwrap_or_else(|error| panic!("{error}")),
+        "t".to_string(),
+        String::new(),
+    );
+    let plan = |relation: &str| {
+        format!(
+            "SELECT k FROM scratch AS t WHERE EXISTS (SELECT 1 FROM {relation} AS q WHERE q.k = t.k)"
+        )
+    };
+    let captured = ctx
+        .sql(&plan("tv"))
+        .await
+        .unwrap_or_else(|error| panic!("{error}"));
+    let error = refuse_inner_alias_column(captured.logical_plan(), &spec)
+        .err()
+        .unwrap_or_else(|| panic!("a struct column `t` of the subquery must refuse"));
+    assert!(
+        error
+            .to_string()
+            .contains("DELETE with a subquery in its WHERE clause is refused")
+    );
+    let control = ctx
+        .sql(&plan("su"))
+        .await
+        .unwrap_or_else(|error| panic!("{error}"));
+    assert!(refuse_inner_alias_column(control.logical_plan(), &spec).is_ok());
 }
 
 #[test]

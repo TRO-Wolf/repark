@@ -1,8 +1,13 @@
 use std::ops::ControlFlow;
 
-use datafusion::sql::sqlparser::ast::{Expr, Query, SetExpr, TableFactor, Visit, Visitor};
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
+use datafusion::error::Result;
+use datafusion::logical_expr::{Expr as PlanExpr, LogicalPlan};
+use datafusion::physical_plan::SendableRecordBatchStream;
+use datafusion::prelude::SessionContext;
+use datafusion::sql::sqlparser::ast::{Expr, Ident, Query, SetExpr, TableFactor, Visit, Visitor};
 
-use super::{object_name_parts, rewrite_target_compound};
+use super::{PredicateDmlSpec, object_name_parts};
 
 pub(super) fn rewrite_rebinds(expr: &Expr, target_parts: &[String], alias: &str) -> bool {
     let mut scopes = Scopes {
@@ -12,6 +17,41 @@ pub(super) fn rewrite_rebinds(expr: &Expr, target_parts: &[String], alias: &str)
         shadowed: Vec::new(),
     };
     expr.visit(&mut scopes).is_break()
+}
+
+pub(super) async fn identity_stream(
+    ctx: &SessionContext,
+    sql: &str,
+    spec: &PredicateDmlSpec,
+) -> Result<SendableRecordBatchStream> {
+    let frame = ctx.sql(sql).await?;
+    refuse_inner_alias_column(frame.logical_plan(), spec)?;
+    frame.execute_stream().await
+}
+
+pub(super) fn refuse_inner_alias_column(plan: &LogicalPlan, spec: &PredicateDmlSpec) -> Result<()> {
+    let mut found = false;
+    plan.apply(|node| {
+        node.apply_subqueries(|subquery| {
+            subquery.apply_with_subqueries(|inner| {
+                inner.apply_expressions(|expr| {
+                    expr.apply(|part| {
+                        found |= matches!(part, PlanExpr::Column(column)
+                            if column.name.eq_ignore_ascii_case(&spec.target_alias));
+                        Ok(TreeNodeRecursion::Continue)
+                    })
+                })
+            })
+        })
+    })?;
+    if found {
+        let update = spec.assignments.is_some();
+        return Err(super::subquery_where::g3e8_refusal(
+            update,
+            spec.target.name(),
+        ));
+    }
+    Ok(())
 }
 
 struct Scopes<'a> {
@@ -48,6 +88,14 @@ fn query_shadows(query: &Query, alias: &str) -> bool {
         .any(|from| !from.joins.is_empty() || names_alias(&from.relation, alias))
 }
 
+fn names_target(idents: &[Ident], target_parts: &[String]) -> bool {
+    idents.len() > target_parts.len()
+        && target_parts
+            .iter()
+            .zip(idents)
+            .all(|(part, ident)| part.eq_ignore_ascii_case(&ident.value))
+}
+
 impl Visitor for Scopes<'_> {
     type Break = ();
 
@@ -65,7 +113,7 @@ impl Visitor for Scopes<'_> {
     fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<Self::Break> {
         if let Expr::CompoundIdentifier(idents) = expr
             && self.shadowed.contains(&true)
-            && rewrite_target_compound(idents, self.target_parts, self.alias).is_some()
+            && names_target(idents, self.target_parts)
         {
             return ControlFlow::Break(());
         }

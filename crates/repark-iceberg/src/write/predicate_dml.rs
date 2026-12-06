@@ -375,7 +375,7 @@ async fn collect_identity_pairs(
         alias = quote_ident(&spec.target_alias),
         selection = spec.selection_sql,
     );
-    let mut stream = ctx.sql(&sql).await?.execute_stream().await?;
+    let mut stream = target_scope::identity_stream(ctx, &sql, spec).await?;
     let mut pairs = Vec::new();
     while let Some(batch) = stream.next().await {
         let batch = batch?;

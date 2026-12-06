@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -48,6 +49,21 @@ CONTROLS = {
     ),
 }
 MODES = ["copy-on-write", "merge-on-read"]
+STRUCT_VIEW = "CREATE TEMPORARY VIEW tv AS SELECT k, y, named_struct('k', k) AS t FROM ice.ns.su"
+STRUCT_SHADOWED = {
+    "exists_struct_column": (
+        "DELETE FROM ice.ns.t WHERE EXISTS "
+        "(SELECT 1 FROM tv AS q WHERE q.k = ice.ns.t.k AND q.y > 20)"
+    ),
+    "not_exists_struct_column": (
+        "DELETE FROM ice.ns.t WHERE NOT EXISTS (SELECT 1 FROM tv AS q WHERE q.k = ice.ns.t.k)"
+    ),
+}
+SET_DECLINED = (
+    "UPDATE ice.ns.t SET b = EXISTS "
+    "(SELECT ice.ns.t.k FROM ice.ns.t WHERE ice.ns.t.id = 1) WHERE id = 2"
+)
+SET_REFUSAL = re.escape("UPDATE with SET column = (SELECT ...) is not supported on this statement")
 
 
 @pytest.fixture
@@ -112,3 +128,27 @@ def test_an_unshadowed_target_name_keeps_sparks_rows(session: Any, key: str, mod
     seed_target(session, mode)
     session.sql(sql).collect()
     assert read_kept_ids(session) == spark_keeps
+
+
+@pytest.mark.parametrize("mode", MODES)
+@pytest.mark.parametrize("key", sorted(STRUCT_SHADOWED))
+def test_a_struct_column_named_like_the_target_refuses_and_keeps_the_table(
+    session: Any, key: str, mode: str
+) -> None:
+    seed_target(session, mode)
+    session.sql(STRUCT_VIEW).collect()
+    before = count_snapshots(session)
+    with pytest.raises(Exception, match=REFUSAL):
+        session.sql(STRUCT_SHADOWED[key]).collect()
+    assert read_kept_ids(session) == SEEDED_IDS
+    assert count_snapshots(session) == before
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_a_declined_set_value_meets_the_set_subquery_refusal(session: Any, mode: str) -> None:
+    seed_target(session, mode)
+    before = count_snapshots(session)
+    with pytest.raises(Exception, match=SET_REFUSAL):
+        session.sql(SET_DECLINED).collect()
+    assert read_kept_ids(session) == SEEDED_IDS
+    assert count_snapshots(session) == before
