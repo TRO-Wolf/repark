@@ -26,9 +26,6 @@ _PART_DV_DEST = Path("/tmp/repark-v3e3-partdv/ns/v3part")
 _EQ_DV_DEST = Path("/tmp/repark-v3e3-eqdel/ns/v3eq")
 _LIVE = os.environ.get("REPARK_PARITY_LIVE") == "1"
 _LIVE_SKIP = "REPARK_PARITY_LIVE != 1 — live v3 oracle skipped (routine CI is JVM-free)"
-_V37_LEDGER_NAME = "v3-7-merge-lineage-ledger.md"
-_V38_LEDGER_NAME = "v3-8-subquery-where-lineage-ledger.md"
-_V39_LEDGER_NAME = "v3-9-mor-predicate-dml-dv-ledger.md"
 _ALLOW_CREATE_V3_KEY = "repark.sql.allowCreateFormatVersion3"
 _COW_V3 = (
     "'format-version' = '3', "
@@ -455,11 +452,6 @@ def test_v3_merge_matched_update_live_cow_and_mor(tmp_path: Path) -> None:
     """
     from repark import ReparkSession
 
-    ledger = _ledger_path(_V37_LEDGER_NAME).read_text(encoding="utf-8")
-    assert "/tmp/v3-7-oracle" not in ledger
-    assert "| COW matched-UPDATE |" in ledger
-    assert "| MoR matched-UPDATE |" in ledger
-    assert "(1,a,0,1),(2,m,1,2),(3,c,2,1)" in ledger
     session = (
         ReparkSession.builder.appName("v3-7-merge-live")
         .config(_ALLOW_CREATE_V3_KEY, "true")
@@ -594,12 +586,6 @@ def test_v3_subquery_where_dml_live_cow(tmp_path: Path) -> None:
     """
     from repark import ReparkSession
 
-    ledger = _ledger_path(_V38_LEDGER_NAME).read_text(encoding="utf-8")
-    assert "/tmp/v3-8-oracle" not in ledger
-    assert "| COW DELETE … IN |" in ledger
-    assert "| COW UPDATE … IN |" in ledger
-    assert "(1,a,0,1),(3,c,2,1)" in ledger
-    assert "(1,a,0,1),(2,m,1,2),(3,c,2,1)" in ledger
     session = (
         ReparkSession.builder.appName("v3-8-subquery-live")
         .config(_ALLOW_CREATE_V3_KEY, "true")
@@ -738,12 +724,6 @@ def test_v3_mor_subquery_where_dml_live(tmp_path: Path) -> None:
     """
     from repark import ReparkSession
 
-    ledger = _ledger_path(_V39_LEDGER_NAME).read_text(encoding="utf-8")
-    assert "/tmp/opus-v39-oracle" not in ledger
-    assert "| MoR DELETE … IN |" in ledger
-    assert "| MoR UPDATE … IN |" in ledger
-    assert "(1,a,0,1),(3,c,2,1)" in ledger
-    assert "(1,a,0,1),(2,m,1,2),(3,c,2,1)" in ledger
     session = (
         ReparkSession.builder.appName("v3-9-mor-subquery-live")
         .config(_ALLOW_CREATE_V3_KEY, "true")
@@ -910,17 +890,6 @@ def test_v3_live_oracle_pins_cover_all_clauses() -> None:
     """
     import subprocess
 
-    text = _ledger_path("v3e-5-nightly-v3-oracle-ledger.md").read_text(encoding="utf-8")
-    assert "VERDICT: PASS" in text
-    assert "Nightly oracle: v3 leg" in (
-        _REPO_ROOT / "task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md"
-    ).read_text(encoding="utf-8")
-    assert (
-        _REPO_ROOT / "task/ledgers/archive/2026-08/2026-08-27-production-file-size-ledger.md"
-    ).is_file()
-    assert (
-        _REPO_ROOT / "task/ledgers/archive/2026-08/2026-08-27-rust-catalog-registration-ledger.md"
-    ).is_file()
     dual = subprocess.run(
         ["python3", "scripts/check_parity_live_dual_wire.py"],
         capture_output=True,

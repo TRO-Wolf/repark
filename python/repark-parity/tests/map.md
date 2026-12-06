@@ -7,10 +7,8 @@ Dated CAP-1 mirror history is being moved out of this map: the size gates' exact
 Unit tests for the parity comparison core **and the dataset generators** (no Spark, no
 JVM, no repark required). See [../map.md](../map.md).
 
-
 Docstrings here are one line each: `check_docstring_presence` (D101/D102/D103/D105/D107)
 requires one, and nothing may say more. Reasons live in this map, not in the source.
-
 
 **PERF-DYNFLATTEN-1 round 4:** `test_dynflatten_bed.py` pins the isolation shapes
 (`*_nonull`, `cartesian_legs_only`, `cartesian_tags_only`) as flagged and separate from the
@@ -395,6 +393,9 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   **FNP-BITMAP-FACADE-1 (2026-09-15):** 1018 → 1021 as `bitmap_construct_agg`, `bitmap_or_agg` and `bitmap_and_agg` join the functions family (walked through `functions_bitwise.py`'s `INSTALL_NAMES`, covered by `docs/examples/functions/bitmap_aggregates.py`, so the backlog baseline is unchanged).
   **FNP-WIN-1 (2026-09-15):** 1052 → 1055 as `window`, `window_time` and `session_window` installed by `functions_window.py` join the walked functions family (covered by `docs/examples/functions/time_windows.py`, so the backlog baseline is unchanged).
   **DF-RUST-3 (2026-09-15, rebased onto main after FNP-WIN-1):** 1062 → 1064 as `DataFrame.freqItems` and `DataFrame.transpose` join the dataframe family (both covered by `docs/examples/dataframe/freq_items_transpose.py`; `DataFrameStatFunctions.freqItems` leaves the backlog, so the backlog baseline ratchets 112 → 111).
+- `test_records_from_product_tests.py` — **Records pins (2026-12-06):** the record-text halves of
+  seven product tests: census extract = 2026-10-27 recount, V3-6 C-001 matrix, V3-7/8/9
+  transcripts, V3E-5 verdict, U9 residue rows. They move with the records.
 - `test_plan_1_northstar_fnp_sequence.py` — **PLAN-1 (2026-08-28; tree pins):** the guarded
   North Star sequence, F-17's measured shared-Puffin closure request, the live slate, the
   per-unit FNP remaining order (FNP-7a/7b delivered 2026-08-31; remaining FNP-9/10 → FNP-8
@@ -1003,9 +1004,7 @@ both tables with the script baselines (backtick-disclosure retire).
 
 First checks: `PYTHONPATH=python/repark-parity/src pytest python/repark-parity/tests -q`.
 Escalate to: [../map.md#debug](../map.md).
-- **FNP-11A (2026-09-15, on 440b2773):** the CAP-1 table mirrors the `functions_expr.py` ratchet to 2235 lines.
 - `test_cap_1_source_file_line_cap.py` — **DOOR-CONVERGE-2 (#622, 2026-09-15):** the `crates/repark-python/src/column/mod.rs` mirror row 1052 → 1036 matches the script baseline (ratchet down). The `analyzer.rs` row 1142 → 1150 is the one-time grant R-1 (Q-15c-4).
-- **FNP-4B remediation (2026-09-15):** CAP-1 mirror ratcheted with the scripts: `column/mod.rs` 1038, `cross_door.rs` 1258, `_live_parity.py` 1753.
 - `test_cap_1_source_file_line_cap.py` — **FNP-4B (#611, 2026-09-15, orchestrator):** the `crates/repark-python/src/column/mod.rs` mirror row 1022 → 1014 matches the script baseline after the rebase onto #613 (ratchet down).
 - `test_cap_1_source_file_line_cap.py` — **UNRESOLVED-ROUTINE-1 (2026-09-16):** the `crates/repark-python/src/column/mod.rs` mirror row 1014 → 1013 matches the script baseline (the `SELECT` wrapper move, ratchet down).
 - `test_ex_0_example_coverage.py` — **FNP-WIN-1 rebase onto 230468c5 (2026-09-15, run 16a):** #613 and #618 each moved the count 1054 → 1057 on the same line, which a merge keeps at 1057; the true combined count is main's 1057 plus this unit's three names, 1060.

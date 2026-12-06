@@ -1,0 +1,22 @@
+{
+  "cells": 12720,
+  "base_status_counts": {
+    "EQUAL": 7843,
+    "DIFFERENT": 1479,
+    "REFUSED": 2452,
+    "ERROR": 946,
+    "UNRECORDED": 0
+  },
+  "base_total": 12720,
+  "red": 2649,
+  "families": {
+    "F1": 240,
+    "F2": 228,
+    "F3": 596,
+    "F4": 428,
+    "F5": 52,
+    "F6": 351,
+    "F7": 318,
+    "F8": 436
+  }
+}
