@@ -95,6 +95,24 @@ When it declines, the rewrite returns false and each of its five callers makes n
 the G3-E8 refusal before any write. A reference outside every subquery still rewrites. The rule has one seat: every
 caller reaches it through the rewrite it already calls, and `#[must_use]` makes a new caller handle the decline.
 
+**Delta 1 (2026-12-06, after the verifier's FAIL).** Three changes:
+
+- **A1, a column captures the name.** Inside a subquery DataFusion reads the rewritten `t.k` as field `k` of a
+  column `t` of the subquery's own relation before it looks outward, so a struct or map column named like the
+  target (a temporary view is enough) still emptied the table on `EXISTS`; main did the same. A syntax rule cannot
+  see columns, so the check sits where the identity statement is planned:
+  `target_scope::refuse_inner_alias_column` walks every subquery of the planned `SELECT` and refuses with the G3-E8
+  text when one reads a column named like the target alias, without regard to case. `DELETE` reaches it through
+  `target_scope::identity_stream` (`collect_identity_pairs`), `UPDATE` through `lineage::analyzed_identity_update`.
+  The `AS q` control reads no such column and still answers.
+- **A2, a declined `SET` value.** Before, `scalar_set_assignments` declined it but G3-E8 reads only the `WHERE`, so
+  the statement fell through to DataFusion's own `UPDATE` planner. Now `plain.rs::allowed_update_with` raises the
+  refusal main already raises for a subquery `SET` value ("UPDATE with SET column = (SELECT ...) is not supported
+  on this statement ..."), before any planner, the table untouched.
+- **c1, a table named like its catalog.** A full name whose first part equals the alias (`ice.ns.ice.k` under
+  `... FROM ice.ns.sv AS ice`) was never rewritten, so the rule did not look at it, and DataFusion bound it to the
+  inner `ice`. The shadow rule now reads every full target name, rewritten or not, so it declines.
+
 **Step 0.** 680 cells on Spark 4.1.2 + Iceberg 1.11.0, main's package and the fix's package, a fresh
 table each, every table read back on Spark. The matrix is {`DELETE`, `UPDATE`} x {`EXISTS`, `NOT EXISTS`, `IN`,
 `NOT IN`, a scalar comparison} x {no clash; a subquery alias equal to the target's name; the same in upper case; the
@@ -131,6 +149,23 @@ measured:
   ice.ns.t.id = 1)`;
 - a back-quoted alias in another letter case: the card's `EXISTS` statement with ``ice.ns.su AS `T` `` (equal on
   main because the quoted name keeps its case).
+
+The first verifier measured more families given back by the same rule, missing from the list above: the `NOT
+EXISTS`, `IN` and `NOT IN` twins of the back-quoted alias; `NOT EXISTS` over the target itself (both write modes); a
+subquery `FROM ice.ns.sv AS t` compared with a target column named `t`; and a `SET` value whose subquery reads the
+target itself (scalar, `coalesce`, `+ 0`, `EXISTS`, `CASE WHEN EXISTS` on copy-on-write; scalar, `coalesce`, `+ 0`
+on merge-on-read). Since delta 1 those `SET` statements meet the `SET column = (SELECT ...)` refusal, not
+DataFusion's `UPDATE` planner. Delta 1 gives back one more family, in both write modes: a subquery over a relation with a struct
+column named like the target where the user writes the short name, `DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM
+ice.ns.ss AS q WHERE q.k = t.k AND q.y > 20)`. Spark binds that `t.k` to the struct field too, so main was equal;
+the plan check cannot tell it from a rewritten name and refuses it.
+
+**Delta 1 measured** (Spark 4.1.2, main's package, round one's and delta 1's; 114 cells: the verifier's five forms x
+{struct column, map column, temporary-view column, scalar column} x {target unaliased, aliased}, 11 `SET`-value
+shapes and 6 controls, both write modes). Round one -> delta 1: wrong rows 29 -> 0, answers where Spark refuses 3 ->
+0, refused with a table change 0 -> 0. Each declined statement raises the G3-E8 text (84 cells) or the `SET` refusal
+(20); none reaches DataFusion's `UPDATE` or `DELETE` planner. The `AS q` controls and the catalog-named control stay
+equal. Step 0's 680 cells on delta 1: every cell keeps its class.
 
 **What stays unlike Spark** (measured alike on main and on the fix's package; outside this card's rule):
 

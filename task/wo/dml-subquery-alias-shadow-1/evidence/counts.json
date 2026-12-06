@@ -424,5 +424,1114 @@
     "sql": "DELETE FROM ice.ns.t_9515 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t_9515.k AND a.y > 20)"
    }
   ]
+ },
+ "delta1": {
+  "head_package": "pkg-delta1-f8dbf3e8 (release-fast, BUILT_FROM f8dbf3e84)",
+  "round_one_package": "pkg-fix-c20f60db (product of e92412eb5)",
+  "product_lines": {
+   "added": 170,
+   "removed": 10,
+   "band": 100,
+   "halt_at": 180
+  },
+  "a1_a2": {
+   "cells": 114,
+   "classes": {
+    "main": {
+     "answers_spark_refuses_changed": 22,
+     "answers_spark_refuses_nochange": 12,
+     "both_refuse": 14,
+     "equal": 9,
+     "refused_spark_answers": 28,
+     "wrong_rows": 29
+    },
+    "head": {
+     "answers_spark_refuses_changed": 3,
+     "both_refuse": 45,
+     "equal": 8,
+     "refused_spark_answers": 29,
+     "wrong_rows": 29
+    },
+    "delta1": {
+     "both_refuse": 48,
+     "equal": 6,
+     "refused_spark_answers": 60
+    }
+   },
+   "moves_head_to_delta1": {
+    "answers_spark_refuses_changed -> both_refuse": 3,
+    "both_refuse -> both_refuse": 45,
+    "equal -> equal": 6,
+    "equal -> refused_spark_answers": 2,
+    "refused_spark_answers -> refused_spark_answers": 29,
+    "wrong_rows -> refused_spark_answers": 29
+   },
+   "given_back": [
+    {
+     "cfg": "c2",
+     "id": "x.short_struct_exists",
+     "from": "equal",
+     "to": "refused_spark_answers",
+     "sql": "DELETE FROM ice.ns.t_30054 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30054 AS q WHERE q.k = t_30054.k AND q.y > 20)"
+    },
+    {
+     "cfg": "m2",
+     "id": "x.short_struct_exists",
+     "from": "equal",
+     "to": "refused_spark_answers",
+     "sql": "DELETE FROM ice.ns.t_30111 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30111 AS q WHERE q.k = t_30111.k AND q.y > 20)"
+    }
+   ],
+   "refusal_texts": {
+    "G3-E8 (DELETE with a subquery in its WHERE clause is refused)": 84,
+    "UPDATE with SET column = (SELECT ...) is not supported": 20,
+    "identity SELECT planning error, not a decline (Cannot access field: v IN over a scalar column t)": 2,
+    "DataFusion physical plan, not a decline (SET b = k IN (SELECT x FROM s1), as on main)": 2
+   },
+   "declined_with_a_table_change": [],
+   "cells_detail": [
+    {
+     "cfg": "c2",
+     "id": "a1.exists.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30001 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30001 AS q WHERE q.k = ice.ns.t_30001.k AND q.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30001`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30002 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30002 AS q WHERE q.k = ice.ns.t_30002.k AND q.y > 20)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30002``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.map.un",
+     "sql": "DELETE FROM ice.ns.t_30003 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_30003 AS q WHERE q.k = ice.ns.t_30003.k AND q.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30003`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.map.al",
+     "sql": "DELETE FROM ice.ns.t_30004 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sm_30004 AS q WHERE q.k = ice.ns.t_30004.k AND q.y > 20)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30004``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.view.un",
+     "sql": "DELETE FROM ice.ns.t_30005 WHERE EXISTS (SELECT 1 FROM tv_30005 AS q WHERE q.k = ice.ns.t_30005.k AND q.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30005`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.view.al",
+     "sql": "DELETE FROM ice.ns.t_30006 AS a WHERE EXISTS (SELECT 1 FROM tv_30006 AS q WHERE q.k = ice.ns.t_30006.k AND q.y > 20)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30006``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30007 WHERE EXISTS (SELECT 1 FROM ice.ns.sc_30007 AS q WHERE q.k = ice.ns.t_30007.k AND q.y > 20)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30007`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.exists.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30008 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sc_30008 AS q WHERE q.k = ice.ns.t_30008.k AND q.y > 20)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30008``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30009 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_30009 AS q WHERE q.k = ice.ns.t_30009.k)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30009`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30010 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_30010 AS q WHERE q.k = ice.ns.t_30010.k)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30010``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.map.un",
+     "sql": "DELETE FROM ice.ns.t_30011 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_30011 AS q WHERE q.k = ice.ns.t_30011.k)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30011`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.map.al",
+     "sql": "DELETE FROM ice.ns.t_30012 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_30012 AS q WHERE q.k = ice.ns.t_30012.k)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30012``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.view.un",
+     "sql": "DELETE FROM ice.ns.t_30013 WHERE NOT EXISTS (SELECT 1 FROM tv_30013 AS q WHERE q.k = ice.ns.t_30013.k)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30013`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.view.al",
+     "sql": "DELETE FROM ice.ns.t_30014 AS a WHERE NOT EXISTS (SELECT 1 FROM tv_30014 AS q WHERE q.k = ice.ns.t_30014.k)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30014``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30015 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_30015 AS q WHERE q.k = ice.ns.t_30015.k)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30015`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notexists.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30016 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_30016 AS q WHERE q.k = ice.ns.t_30016.k)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30016``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30017 WHERE k IN (SELECT q.k FROM ice.ns.ss_30017 AS q WHERE q.y > ice.ns.t_30017.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30017`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30018 AS a WHERE k IN (SELECT q.k FROM ice.ns.ss_30018 AS q WHERE q.y > ice.ns.t_30018.v)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30018``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.map.un",
+     "sql": "DELETE FROM ice.ns.t_30019 WHERE k IN (SELECT q.k FROM ice.ns.sm_30019 AS q WHERE q.y > ice.ns.t_30019.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30019`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.map.al",
+     "sql": "DELETE FROM ice.ns.t_30020 AS a WHERE k IN (SELECT q.k FROM ice.ns.sm_30020 AS q WHERE q.y > ice.ns.t_30020.v)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30020``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.view.un",
+     "sql": "DELETE FROM ice.ns.t_30021 WHERE k IN (SELECT q.k FROM tv_30021 AS q WHERE q.y > ice.ns.t_30021.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30021`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.view.al",
+     "sql": "DELETE FROM ice.ns.t_30022 AS a WHERE k IN (SELECT q.k FROM tv_30022 AS q WHERE q.y > ice.ns.t_30022.v)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30022``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30023 WHERE k IN (SELECT q.k FROM ice.ns.sc_30023 AS q WHERE q.y > ice.ns.t_30023.v)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30023`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.in.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30024 AS a WHERE k IN (SELECT q.k FROM ice.ns.sc_30024 AS q WHERE q.y > ice.ns.t_30024.v)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30024``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30025 WHERE k NOT IN (SELECT q.k FROM ice.ns.ss_30025 AS q WHERE q.y > ice.ns.t_30025.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30025`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30026 AS a WHERE k NOT IN (SELECT q.k FROM ice.ns.ss_30026 AS q WHERE q.y > ice.ns.t_30026.v)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30026``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.map.un",
+     "sql": "DELETE FROM ice.ns.t_30027 WHERE k NOT IN (SELECT q.k FROM ice.ns.sm_30027 AS q WHERE q.y > ice.ns.t_30027.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30027`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.map.al",
+     "sql": "DELETE FROM ice.ns.t_30028 AS a WHERE k NOT IN (SELECT q.k FROM ice.ns.sm_30028 AS q WHERE q.y > ice.ns.t_30028.v)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30028``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.view.un",
+     "sql": "DELETE FROM ice.ns.t_30029 WHERE k NOT IN (SELECT q.k FROM tv_30029 AS q WHERE q.y > ice.ns.t_30029.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30029`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.view.al",
+     "sql": "DELETE FROM ice.ns.t_30030 AS a WHERE k NOT IN (SELECT q.k FROM tv_30030 AS q WHERE q.y > ice.ns.t_30030.v)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30030``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30031 WHERE k NOT IN (SELECT q.k FROM ice.ns.sc_30031 AS q WHERE q.y > ice.ns.t_30031.v)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30031`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.notin.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30032 AS a WHERE k NOT IN (SELECT q.k FROM ice.ns.sc_30032 AS q WHERE q.y > ice.ns.t_30032.v)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30032``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30033 WHERE v IN (SELECT ice.ns.t_30033.v FROM ice.ns.ss_30033 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "answers_spark_refuses_changed",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30033`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30034 AS a WHERE v IN (SELECT ice.ns.t_30034.v FROM ice.ns.ss_30034 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30034``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.map.un",
+     "sql": "DELETE FROM ice.ns.t_30035 WHERE v IN (SELECT ice.ns.t_30035.v FROM ice.ns.sm_30035 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "answers_spark_refuses_changed",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30035`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.map.al",
+     "sql": "DELETE FROM ice.ns.t_30036 AS a WHERE v IN (SELECT ice.ns.t_30036.v FROM ice.ns.sm_30036 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30036``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.view.un",
+     "sql": "DELETE FROM ice.ns.t_30037 WHERE v IN (SELECT ice.ns.t_30037.v FROM tv_30037 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "answers_spark_refuses_changed",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30037`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.view.al",
+     "sql": "DELETE FROM ice.ns.t_30038 AS a WHERE v IN (SELECT ice.ns.t_30038.v FROM tv_30038 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30038``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30039 WHERE v IN (SELECT ice.ns.t_30039.v FROM ice.ns.sc_30039 AS q)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "datafusion engine error: Execution error: Cannot access field at argument 1: type Int32 is not Struct, Map, or Null"
+    },
+    {
+     "cfg": "c2",
+     "id": "a1.vin.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30040 AS a WHERE v IN (SELECT ice.ns.t_30040.v FROM ice.ns.sc_30040 AS q)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30040``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.exists_self",
+     "sql": "UPDATE ice.ns.t_30041 SET b = EXISTS (SELECT ice.ns.t_30041.k FROM ice.ns.t_30041 WHERE ice.ns.t_30041.id = 1) WHERE id = 2",
+     "main": "equal",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.scalar_self",
+     "sql": "UPDATE ice.ns.t_30042 SET v = (SELECT max(ice.ns.t_30042.v) FROM ice.ns.t_30042) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.coalesce_self",
+     "sql": "UPDATE ice.ns.t_30043 SET v = coalesce((SELECT max(ice.ns.t_30043.v) FROM ice.ns.t_30043), 0) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.plus_self",
+     "sql": "UPDATE ice.ns.t_30044 SET v = (SELECT max(ice.ns.t_30044.v) FROM ice.ns.t_30044) + 0 WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.case_exists_self",
+     "sql": "UPDATE ice.ns.t_30045 SET b = CASE WHEN EXISTS (SELECT 1 FROM ice.ns.t_30045 WHERE ice.ns.t_30045.id = 1) THEN true ELSE false END WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.in_self",
+     "sql": "UPDATE ice.ns.t_30046 SET b = k IN (SELECT ice.ns.t_30046.k FROM ice.ns.t_30046 WHERE ice.ns.t_30046.id = 1) WHERE id > 0",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.scalar_self_al",
+     "sql": "UPDATE ice.ns.t_30047 AS a SET v = (SELECT max(ice.ns.t_30047.v) FROM ice.ns.t_30047) WHERE a.id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.scalar_self_updin",
+     "sql": "UPDATE ice.ns.t_30048 SET v = (SELECT max(ice.ns.t_30048.v) FROM ice.ns.t_30048) WHERE k IN (SELECT x FROM ice.ns.s1)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.scalar_clash_noref",
+     "sql": "UPDATE ice.ns.t_30049 SET v = (SELECT max(t_30049.y) FROM ice.ns.su AS t_30049 WHERE t_30049.k = 2) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.scalar_ctrl",
+     "sql": "UPDATE ice.ns.t_30050 SET v = (SELECT max(x) FROM ice.ns.s1) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "c2",
+     "id": "u.in_ctrl",
+     "sql": "UPDATE ice.ns.t_30051 SET b = k IN (SELECT x FROM ice.ns.s1) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "This feature is not implemented: Physical plan does not support logical expression InSubquery(InSubquery { expr: Column("
+    },
+    {
+     "cfg": "c2",
+     "id": "x.ctrl_exists_q",
+     "sql": "DELETE FROM ice.ns.t_30052 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_30052.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "equal",
+     "delta1_error": ""
+    },
+    {
+     "cfg": "c2",
+     "id": "x.ctrl_notexists_q",
+     "sql": "DELETE FROM ice.ns.t_30053 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_30053.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "equal",
+     "delta1_error": ""
+    },
+    {
+     "cfg": "c2",
+     "id": "x.short_struct_exists",
+     "sql": "DELETE FROM ice.ns.t_30054 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30054 AS q WHERE q.k = t_30054.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30054`: subquery predicates are silen"
+    },
+    {
+     "cfg": "c2",
+     "id": "x.inner_col_read",
+     "sql": "DELETE FROM ice.ns.t_30055 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30055 AS q WHERE q.t_30055.k = ice.ns.t_30055.k AND q.y > 20)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30055``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "x.c1_catalog_named",
+     "sql": "DELETE FROM ice.c30056.ice WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ice.c30056.ice.k AND ice.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`c30056`.`ice``: subquery predica"
+    },
+    {
+     "cfg": "c2",
+     "id": "x.c1_ctrl",
+     "sql": "DELETE FROM ice.c30057.ice WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.c30057.ice.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "equal",
+     "delta1_error": ""
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30058 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30058 AS q WHERE q.k = ice.ns.t_30058.k AND q.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30058`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30059 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30059 AS q WHERE q.k = ice.ns.t_30059.k AND q.y > 20)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30059``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.map.un",
+     "sql": "DELETE FROM ice.ns.t_30060 WHERE EXISTS (SELECT 1 FROM ice.ns.sm_30060 AS q WHERE q.k = ice.ns.t_30060.k AND q.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30060`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.map.al",
+     "sql": "DELETE FROM ice.ns.t_30061 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sm_30061 AS q WHERE q.k = ice.ns.t_30061.k AND q.y > 20)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30061``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.view.un",
+     "sql": "DELETE FROM ice.ns.t_30062 WHERE EXISTS (SELECT 1 FROM tv_30062 AS q WHERE q.k = ice.ns.t_30062.k AND q.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30062`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.view.al",
+     "sql": "DELETE FROM ice.ns.t_30063 AS a WHERE EXISTS (SELECT 1 FROM tv_30063 AS q WHERE q.k = ice.ns.t_30063.k AND q.y > 20)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30063``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30064 WHERE EXISTS (SELECT 1 FROM ice.ns.sc_30064 AS q WHERE q.k = ice.ns.t_30064.k AND q.y > 20)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30064`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.exists.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30065 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.sc_30065 AS q WHERE q.k = ice.ns.t_30065.k AND q.y > 20)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30065``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30066 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_30066 AS q WHERE q.k = ice.ns.t_30066.k)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30066`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30067 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.ss_30067 AS q WHERE q.k = ice.ns.t_30067.k)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30067``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.map.un",
+     "sql": "DELETE FROM ice.ns.t_30068 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_30068 AS q WHERE q.k = ice.ns.t_30068.k)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30068`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.map.al",
+     "sql": "DELETE FROM ice.ns.t_30069 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sm_30069 AS q WHERE q.k = ice.ns.t_30069.k)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30069``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.view.un",
+     "sql": "DELETE FROM ice.ns.t_30070 WHERE NOT EXISTS (SELECT 1 FROM tv_30070 AS q WHERE q.k = ice.ns.t_30070.k)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30070`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.view.al",
+     "sql": "DELETE FROM ice.ns.t_30071 AS a WHERE NOT EXISTS (SELECT 1 FROM tv_30071 AS q WHERE q.k = ice.ns.t_30071.k)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30071``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30072 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_30072 AS q WHERE q.k = ice.ns.t_30072.k)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30072`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notexists.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30073 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.sc_30073 AS q WHERE q.k = ice.ns.t_30073.k)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30073``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30074 WHERE k IN (SELECT q.k FROM ice.ns.ss_30074 AS q WHERE q.y > ice.ns.t_30074.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30074`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30075 AS a WHERE k IN (SELECT q.k FROM ice.ns.ss_30075 AS q WHERE q.y > ice.ns.t_30075.v)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30075``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.map.un",
+     "sql": "DELETE FROM ice.ns.t_30076 WHERE k IN (SELECT q.k FROM ice.ns.sm_30076 AS q WHERE q.y > ice.ns.t_30076.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30076`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.map.al",
+     "sql": "DELETE FROM ice.ns.t_30077 AS a WHERE k IN (SELECT q.k FROM ice.ns.sm_30077 AS q WHERE q.y > ice.ns.t_30077.v)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30077``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.view.un",
+     "sql": "DELETE FROM ice.ns.t_30078 WHERE k IN (SELECT q.k FROM tv_30078 AS q WHERE q.y > ice.ns.t_30078.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30078`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.view.al",
+     "sql": "DELETE FROM ice.ns.t_30079 AS a WHERE k IN (SELECT q.k FROM tv_30079 AS q WHERE q.y > ice.ns.t_30079.v)",
+     "main": "answers_spark_refuses_nochange",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30079``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30080 WHERE k IN (SELECT q.k FROM ice.ns.sc_30080 AS q WHERE q.y > ice.ns.t_30080.v)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30080`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.in.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30081 AS a WHERE k IN (SELECT q.k FROM ice.ns.sc_30081 AS q WHERE q.y > ice.ns.t_30081.v)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30081``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30082 WHERE k NOT IN (SELECT q.k FROM ice.ns.ss_30082 AS q WHERE q.y > ice.ns.t_30082.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30082`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30083 AS a WHERE k NOT IN (SELECT q.k FROM ice.ns.ss_30083 AS q WHERE q.y > ice.ns.t_30083.v)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30083``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.map.un",
+     "sql": "DELETE FROM ice.ns.t_30084 WHERE k NOT IN (SELECT q.k FROM ice.ns.sm_30084 AS q WHERE q.y > ice.ns.t_30084.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30084`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.map.al",
+     "sql": "DELETE FROM ice.ns.t_30085 AS a WHERE k NOT IN (SELECT q.k FROM ice.ns.sm_30085 AS q WHERE q.y > ice.ns.t_30085.v)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30085``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.view.un",
+     "sql": "DELETE FROM ice.ns.t_30086 WHERE k NOT IN (SELECT q.k FROM tv_30086 AS q WHERE q.y > ice.ns.t_30086.v)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30086`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.view.al",
+     "sql": "DELETE FROM ice.ns.t_30087 AS a WHERE k NOT IN (SELECT q.k FROM tv_30087 AS q WHERE q.y > ice.ns.t_30087.v)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30087``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30088 WHERE k NOT IN (SELECT q.k FROM ice.ns.sc_30088 AS q WHERE q.y > ice.ns.t_30088.v)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30088`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.notin.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30089 AS a WHERE k NOT IN (SELECT q.k FROM ice.ns.sc_30089 AS q WHERE q.y > ice.ns.t_30089.v)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30089``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.struct.un",
+     "sql": "DELETE FROM ice.ns.t_30090 WHERE v IN (SELECT ice.ns.t_30090.v FROM ice.ns.ss_30090 AS q)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30090`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.struct.al",
+     "sql": "DELETE FROM ice.ns.t_30091 AS a WHERE v IN (SELECT ice.ns.t_30091.v FROM ice.ns.ss_30091 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30091``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.map.un",
+     "sql": "DELETE FROM ice.ns.t_30092 WHERE v IN (SELECT ice.ns.t_30092.v FROM ice.ns.sm_30092 AS q)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30092`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.map.al",
+     "sql": "DELETE FROM ice.ns.t_30093 AS a WHERE v IN (SELECT ice.ns.t_30093.v FROM ice.ns.sm_30093 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30093``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.view.un",
+     "sql": "DELETE FROM ice.ns.t_30094 WHERE v IN (SELECT ice.ns.t_30094.v FROM tv_30094 AS q)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30094`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.view.al",
+     "sql": "DELETE FROM ice.ns.t_30095 AS a WHERE v IN (SELECT ice.ns.t_30095.v FROM tv_30095 AS q)",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30095``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.scalar.un",
+     "sql": "DELETE FROM ice.ns.t_30096 WHERE v IN (SELECT ice.ns.t_30096.v FROM ice.ns.sc_30096 AS q)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "datafusion engine error: Execution error: Cannot access field at argument 1: type Int32 is not Struct, Map, or Null"
+    },
+    {
+     "cfg": "m2",
+     "id": "a1.vin.scalar.al",
+     "sql": "DELETE FROM ice.ns.t_30097 AS a WHERE v IN (SELECT ice.ns.t_30097.v FROM ice.ns.sc_30097 AS q)",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30097``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.exists_self",
+     "sql": "UPDATE ice.ns.t_30098 SET b = EXISTS (SELECT ice.ns.t_30098.k FROM ice.ns.t_30098 WHERE ice.ns.t_30098.id = 1) WHERE id = 2",
+     "main": "answers_spark_refuses_changed",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.scalar_self",
+     "sql": "UPDATE ice.ns.t_30099 SET v = (SELECT max(ice.ns.t_30099.v) FROM ice.ns.t_30099) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.coalesce_self",
+     "sql": "UPDATE ice.ns.t_30100 SET v = coalesce((SELECT max(ice.ns.t_30100.v) FROM ice.ns.t_30100), 0) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.plus_self",
+     "sql": "UPDATE ice.ns.t_30101 SET v = (SELECT max(ice.ns.t_30101.v) FROM ice.ns.t_30101) + 0 WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.case_exists_self",
+     "sql": "UPDATE ice.ns.t_30102 SET b = CASE WHEN EXISTS (SELECT 1 FROM ice.ns.t_30102 WHERE ice.ns.t_30102.id = 1) THEN true ELSE false END WHERE id = 2",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.in_self",
+     "sql": "UPDATE ice.ns.t_30103 SET b = k IN (SELECT ice.ns.t_30103.k FROM ice.ns.t_30103 WHERE ice.ns.t_30103.id = 1) WHERE id > 0",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.scalar_self_al",
+     "sql": "UPDATE ice.ns.t_30104 AS a SET v = (SELECT max(ice.ns.t_30104.v) FROM ice.ns.t_30104) WHERE a.id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.scalar_self_updin",
+     "sql": "UPDATE ice.ns.t_30105 SET v = (SELECT max(ice.ns.t_30105.v) FROM ice.ns.t_30105) WHERE k IN (SELECT x FROM ice.ns.s1)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.scalar_clash_noref",
+     "sql": "UPDATE ice.ns.t_30106 SET v = (SELECT max(t_30106.y) FROM ice.ns.su AS t_30106 WHERE t_30106.k = 2) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.scalar_ctrl",
+     "sql": "UPDATE ice.ns.t_30107 SET v = (SELECT max(x) FROM ice.ns.s1) WHERE id = 2",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: UPDATE with SET column = (SELECT ...) is not supported on this statement: RePark cannot write the"
+    },
+    {
+     "cfg": "m2",
+     "id": "u.in_ctrl",
+     "sql": "UPDATE ice.ns.t_30108 SET b = k IN (SELECT x FROM ice.ns.s1) WHERE id = 2",
+     "main": "both_refuse",
+     "head": "both_refuse",
+     "delta1": "both_refuse",
+     "delta1_error": "This feature is not implemented: Physical plan does not support logical expression InSubquery(InSubquery { expr: Column("
+    },
+    {
+     "cfg": "m2",
+     "id": "x.ctrl_exists_q",
+     "sql": "DELETE FROM ice.ns.t_30109 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_30109.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "equal",
+     "delta1_error": ""
+    },
+    {
+     "cfg": "m2",
+     "id": "x.ctrl_notexists_q",
+     "sql": "DELETE FROM ice.ns.t_30110 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_30110.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "equal",
+     "delta1_error": ""
+    },
+    {
+     "cfg": "m2",
+     "id": "x.short_struct_exists",
+     "sql": "DELETE FROM ice.ns.t_30111 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30111 AS q WHERE q.k = t_30111.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on `t_30111`: subquery predicates are silen"
+    },
+    {
+     "cfg": "m2",
+     "id": "x.inner_col_read",
+     "sql": "DELETE FROM ice.ns.t_30112 WHERE EXISTS (SELECT 1 FROM ice.ns.ss_30112 AS q WHERE q.t_30112.k = ice.ns.t_30112.k AND q.y > 20)",
+     "main": "refused_spark_answers",
+     "head": "refused_spark_answers",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`ns`.`t_30112``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "x.c1_catalog_named",
+     "sql": "DELETE FROM ice.c30113.ice WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS ice WHERE ice.k = ice.c30113.ice.k AND ice.y > 20)",
+     "main": "wrong_rows",
+     "head": "wrong_rows",
+     "delta1": "refused_spark_answers",
+     "delta1_error": "Error during planning: DELETE with a subquery in its WHERE clause is refused on ``ice`.`c30113`.`ice``: subquery predica"
+    },
+    {
+     "cfg": "m2",
+     "id": "x.c1_ctrl",
+     "sql": "DELETE FROM ice.c30114.ice WHERE EXISTS (SELECT 1 FROM ice.ns.sv AS q WHERE q.k = ice.c30114.ice.k AND q.y > 20)",
+     "main": "equal",
+     "head": "equal",
+     "delta1": "equal",
+     "delta1_error": ""
+    }
+   ]
+  },
+  "step0_rerun": {
+   "cells": 680,
+   "moves_head_to_delta1": {
+    "answers_spark_refuses_changed -> answers_spark_refuses_changed": 10,
+    "both_refuse -> both_refuse": 104,
+    "equal -> equal": 144,
+    "refused_spark_answers -> refused_spark_answers": 416,
+    "wrong_rows -> wrong_rows": 6
+   },
+   "moved": []
+  },
+  "reproducer_repro_a1": {
+   "copy-on-write": "control AS q keeps 1,3,4,6 (Spark 1,3,4,6); EXISTS and NOT EXISTS over the struct-column view refuse (G3-E8), table keeps 1-6",
+   "merge-on-read": "control AS q keeps 1,3,4,6 (Spark 1,3,4,6); EXISTS and NOT EXISTS over the struct-column view refuse (G3-E8), table keeps 1-6"
+  }
  }
 }

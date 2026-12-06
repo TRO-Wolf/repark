@@ -57,7 +57,48 @@
     "write::predicate_dml::tests::alias_shadow::the_shadow_is_read_per_subquery_scope"
    ],
    "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs b/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\nindex 4e5cc2122..9a03b444a 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\n@@ -64,7 +64,7 @@ impl Visitor for Scopes<'_> {\n \n     fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<Self::Break> {\n         if let Expr::CompoundIdentifier(idents) = expr\n-            && self.shadowed.contains(&true)\n+            && self.shadowed.last() == Some(&true)\n             && rewrite_target_compound(idents, self.target_parts, self.alias).is_some()\n         {\n             return ControlFlow::Break(());\n"
+  },
+  {
+   "id": "M5",
+   "key": "the A1 plan check removed",
+   "change": "refuse_inner_alias_column finds the column but never refuses (if found && false)",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib -- predicate_dml::tests::alias_shadow",
+   "killed": true,
+   "result": "5 passed, 1 failed",
+   "red": [
+    "write::predicate_dml::tests::alias_shadow::a_subquery_column_named_like_the_alias_refuses_the_plan"
+   ],
+   "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs b/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\nindex 04c9a4b6b..969262c17 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\n@@ -44,7 +44,7 @@ pub(super) fn refuse_inner_alias_column(plan: &LogicalPlan, spec: &PredicateDmlS\n             })\n         })\n     })?;\n-    if found {\n+    if found && false {\n         let update = spec.assignments.is_some();\n         return Err(super::subquery_where::g3e8_refusal(\n             update,\n"
+  },
+  {
+   "id": "M6",
+   "key": "the A2 SET refusal removed",
+   "change": "allowed_update_with returns Ok(None) where it raised the SET column = (SELECT ...) refusal",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib -- predicate_dml::tests::alias_shadow",
+   "killed": true,
+   "result": "5 passed, 1 failed",
+   "red": [
+    "write::predicate_dml::tests::alias_shadow::a_declined_set_value_meets_the_set_subquery_refusal"
+   ],
+   "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/plain.rs b/crates/repark-iceberg/src/write/predicate_dml/plain.rs\nindex 4c6328ff0..1b02c76d1 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/plain.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/plain.rs\n@@ -243,7 +243,7 @@ fn allowed_update_with(\n     })?;\n     let target_alias = alias.unwrap_or_else(|| table_name.clone());\n     let Some(assignments) = super::scalar_set_assignments(update, &parts, &target_alias) else {\n-        if update.assignments.iter().any(|assignment| {\n+        if false && update.assignments.iter().any(|assignment| {\n             super::target_scope::rewrite_rebinds(&assignment.value, &parts, &target_alias)\n         }) {\n             return Err(DataFusionError::Plan(\n"
+  },
+  {
+   "id": "M7",
+   "key": "the c1 widening removed",
+   "change": "the shadow rule reads only names the rewrite changes (rewrite_target_compound), as in round 1",
+   "door": "Rust",
+   "command": "cargo test -p repark-iceberg --lib -- predicate_dml::tests::alias_shadow",
+   "killed": true,
+   "result": "5 passed, 1 failed",
+   "red": [
+    "write::predicate_dml::tests::alias_shadow::a_full_target_name_under_a_relation_of_the_alias_name_is_declined"
+   ],
+   "patch": "diff --git a/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs b/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\nindex 04c9a4b6b..d9c734bbe 100644\n--- a/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\n+++ b/crates/repark-iceberg/src/write/predicate_dml/target_scope.rs\n@@ -113,7 +113,7 @@ impl Visitor for Scopes<'_> {\n     fn pre_visit_expr(&mut self, expr: &Expr) -> ControlFlow<Self::Break> {\n         if let Expr::CompoundIdentifier(idents) = expr\n             && self.shadowed.contains(&true)\n-            && names_target(idents, self.target_parts)\n+            && super::rewrite_target_compound(idents, self.target_parts, self.alias).is_some()\n         {\n             return ControlFlow::Break(());\n         }\n"
   }
  ],
- "facade": "main's package (pkg-r3-2c62242e, no rule) is M1 at the facade: test_dml_subquery_alias_shadow_1.py has 10 of 16 cells red there (every shadowed cell in both write modes) and 16 of 16 green on pkg-fix-c20f60db"
+ "facade": "main's package (pkg-r3-2c62242e, no rule) is M1 at the facade: test_dml_subquery_alias_shadow_1.py has 10 of 16 cells red there (every shadowed cell in both write modes) and 16 of 16 green on pkg-fix-c20f60db",
+ "delta1_head": "f8dbf3e84",
+ "delta1_facade": "pkg-fix-c20f60db (round one, no delta) is M5 and M6 at the facade: the 4 struct-column cells and the 2 SET cells of test_dml_subquery_alias_shadow_1.py are red there and green on pkg-delta1-f8dbf3e8"
 }
