@@ -42,21 +42,18 @@ fn query_shadows(query: &Query, alias: &str) -> bool {
     let SetExpr::Select(select) = query.body.as_ref() else {
         return true;
     };
-    select.from.iter().any(|from| {
-        names_alias(&from.relation, alias)
-            || from
-                .joins
-                .iter()
-                .any(|join| names_alias(&join.relation, alias))
-    })
+    select
+        .from
+        .iter()
+        .any(|from| !from.joins.is_empty() || names_alias(&from.relation, alias))
 }
 
 impl Visitor for Scopes<'_> {
     type Break = ();
 
     fn pre_visit_query(&mut self, query: &Query) -> ControlFlow<Self::Break> {
-        let shadowed = self.aliased || query_shadows(query, self.alias);
-        self.shadowed.push(shadowed);
+        self.shadowed
+            .push(self.aliased || query_shadows(query, self.alias));
         ControlFlow::Continue(())
     }
 

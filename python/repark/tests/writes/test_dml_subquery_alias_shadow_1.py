@@ -84,11 +84,11 @@ def seed_target(spark: Any, mode: str) -> None:
     ).collect()
 
 
-def kept_ids(spark: Any) -> list[int]:
+def read_kept_ids(spark: Any) -> list[int]:
     return sorted(row[0] for row in spark.sql("SELECT id FROM ice.ns.t").collect())
 
 
-def snapshot_count(spark: Any) -> int:
+def count_snapshots(spark: Any) -> int:
     return spark.sql("SELECT count(*) FROM ice.ns.t.snapshots").collect()[0][0]
 
 
@@ -98,11 +98,11 @@ def test_a_shadowed_target_name_refuses_and_keeps_the_table(
     session: Any, key: str, mode: str
 ) -> None:
     seed_target(session, mode)
-    before = snapshot_count(session)
+    before = count_snapshots(session)
     with pytest.raises(Exception, match=REFUSAL):
         session.sql(SHADOWED[key]).collect()
-    assert kept_ids(session) == SEEDED_IDS
-    assert snapshot_count(session) == before
+    assert read_kept_ids(session) == SEEDED_IDS
+    assert count_snapshots(session) == before
 
 
 @pytest.mark.parametrize("mode", MODES)
@@ -111,4 +111,4 @@ def test_an_unshadowed_target_name_keeps_sparks_rows(session: Any, key: str, mod
     sql, spark_keeps = CONTROLS[key]
     seed_target(session, mode)
     session.sql(sql).collect()
-    assert kept_ids(session) == spark_keeps
+    assert read_kept_ids(session) == spark_keeps
