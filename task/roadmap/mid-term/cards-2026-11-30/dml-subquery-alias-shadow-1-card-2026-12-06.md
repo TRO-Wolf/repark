@@ -53,6 +53,6 @@ metadata delete) before any edit.
 
 ## Related
 
-- [DML-SUBQUERY-UDF-1](dml-subquery-udf-1-card-2026-12-03.md): PR #1484, whose verification found this.
+- DML-SUBQUERY-UDF-1, PR #1484, whose verification found this. Its card is on that PR's branch.
 - [SUBQUERY-SOURCE-COLUMN-CASE-1](subquery-source-column-case-1-card-2026-12-06.md): another name-resolution
   difference in a subquery `DELETE`, in the other direction.
