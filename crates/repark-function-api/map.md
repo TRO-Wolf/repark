@@ -93,6 +93,7 @@ flags that the planner reads; RisingWave's single signature table read by both t
 | `src/declaration.rs` | `Declaration`, `Kind` and its shapes, `Signature`, `Parameter`, `Properties`, `Failure`, `Determinism`; `bind`. |
 | `src/signature.rs` | `ResolvedSignature` and its checks. |
 | `src/lookup.rs`, `src/lookup/named.rs` | `FunctionLookup` and Spark's name, count and named-argument resolution. |
+| `src/stored.rs`, `src/stored/tests.rs` | Unit F4: the stored form of `Origin`, `FunctionId`, `Setting`, `Mode`, `Column`, `Output` and `ResolvedSignature` on `repark_error::text`, and the `Deep` leaf impls of the id, the mode and the signature. |
 | `tests/cells/`, `tests/fixtures/` | The registry (529 rows), the sample (6,540 cells), the cast nullability (146), the failures (114). |
 
 ## Notes for the next unit
@@ -123,9 +124,10 @@ Not contract text. Unit F5a, 2026-12-07; step 0 measured Spark 4.1.2 (provenance
   `Fill::Function`). A declaration carries its display name and style (`SQRT`, `(NOT x)`).
 - **Bounds:** at most `MAX_ARGUMENTS` (65,536) arguments (`REPARK_FUNCTION_ARGUMENTS_TOO_MANY`), types at most
   `repark_types::MAX_NESTING` deep, no field metadata or field id in a signature type (`REPARK_FUNCTION_INVALID`).
-- **Deliberately outside this unit:** the stored form of the id, the mode and the resolved signature, added on
-  the shared machinery after unit T1. All three are plain data with exact equality, public accessors and
-  checking constructors.
+- **Stored form (unit F4):** `(function builtin "abs")`, `(function (session 7) "f")`; `(mode [(ansi true)
+  (time_zone "UTC") ...])`; `(signature :id ID :arguments [T ...] :output (value T N)|(columns [(column "n" T N)])
+  :mode MODE :can_fail B)`. The reader goes through the checking constructors, so a damaged or invalid text is
+  refused with the constructor's error as the cause.
 
 **Public items.**
 

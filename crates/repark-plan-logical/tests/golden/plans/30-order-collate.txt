@@ -1,0 +1,30 @@
+SELECT name FROM t ORDER BY name COLLATE UNICODE_CI
+
+Query [name#1 AS "name"]
+  Sort [collate(name#1, 'UNICODE_CI') asc nulls first]
+    Scan session.t [name#1 (string, not null)]
+
+(Query
+  :input (Sort
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["t"]
+        :schema [(field "id" int false)
+          (field "v" double false)
+          (field "a" int false)
+          (field "b" int false)
+          (field "c0" int false)
+          (field "c" int false)
+          (field "name" string false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "name" string false) (field 6))])
+    :keys [(key (call (signature
+      :id (function builtin "collate")
+      :arguments [string string]
+      :output (value (string "UNICODE_CI") false)
+      :mode (mode [])
+      :can_fail false) [(col #1 string false) (lit "UNICODE_CI")]) true true)])
+  :output [(output #1 "name")])

@@ -1,0 +1,45 @@
+SELECT id FROM t WHERE a IN (SELECT b FROM t)
+
+Query [id#1 AS "id"]
+  Project [id#1]
+    Filter in((a#2), subquery 1)
+      subquery 1 (in), correlation []
+        Scan session.t [b#3 (int, not null)]
+      Scan session.t [id#1 (int, not null), a#2 (int, not null)]
+
+(Query
+  :input (Project
+    :input (Filter
+      :input (Scan
+        :table (table
+          :catalog session
+          :name ["t"]
+          :schema [(field "id" int false)
+            (field "v" double false)
+            (field "a" int false)
+            (field "b" int false)
+            (field "c0" int false)
+            (field "c" int false)
+            (field "name" string false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "id" int false) (field 0))
+          (read (column #2 "a" int false) (field 2))])
+      :condition (subquery (in [(col #2 int false)]) (Scan
+        :table (table
+          :catalog session
+          :name ["t"]
+          :schema [(field "id" int false)
+            (field "v" double false)
+            (field "a" int false)
+            (field "b" int false)
+            (field "c0" int false)
+            (field "c" int false)
+            (field "name" string false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #3 "b" int false) (field 3))]) [] boolean false))
+    :items [(keep #1 int false)])
+  :output [(output #1 "id")])

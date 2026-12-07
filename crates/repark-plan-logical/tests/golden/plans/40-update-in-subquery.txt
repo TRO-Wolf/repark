@@ -1,0 +1,29 @@
+UPDATE ice.ns.t93 SET flag = 'upd' WHERE id IN (SELECT id FROM ice.ns.src)
+
+Update set [flag = 'upd'] where in((id#1), subquery 1)
+  target: Scan ice.ns.t93 [id#1 (int, nullable), flag#2 (string, nullable), row id _row_id#3 (struct<_file:string,_pos:bigint>, not null)]
+  subquery 1 (in), correlation []
+    Scan ice.ns.src [id#4 (int, nullable)]
+
+(Update
+  :target (Scan
+    :table (table
+      :catalog (named "ice")
+      :name ["ns" "t93"]
+      :schema [(field "id" int true :id 1) (field "flag" string true :id 2)]
+      :metadata []
+      :snapshot -
+      :selector current)
+    :columns [(read (column #1 "id" int true) (field 0))
+      (read (column #2 "flag" string true) (field 1))
+      (read (column #3 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
+  :condition (subquery (in [(col #1 int true)]) (Scan
+    :table (table
+      :catalog (named "ice")
+      :name ["ns" "src"]
+      :schema [(field "id" int true :id 1)]
+      :metadata []
+      :snapshot -
+      :selector current)
+    :columns [(read (column #4 "id" int true) (field 0))]) [] boolean true)
+  :assignments [(assign 1 [] (lit "upd"))])

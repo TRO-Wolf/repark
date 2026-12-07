@@ -1,0 +1,21 @@
+SELECT * FROM mem.ns.conf_partial LIMIT 0
+
+Query [id#1 AS "id", v#2 AS "v"]
+  Limit offset 0 fetch 0
+    Scan mem.ns.conf_partial [id#1 (int, nullable), v#2 (string, nullable)]
+
+(Query
+  :input (Limit
+    :input (Scan
+      :table (table
+        :catalog (named "mem")
+        :name ["ns" "conf_partial"]
+        :schema [(field "id" int true :id 1) (field "v" string true :id 2)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "id" int true) (field 0))
+        (read (column #2 "v" string true) (field 1))])
+    :offset 0
+    :fetch 0)
+  :output [(output #1 "id") (output #2 "v")])

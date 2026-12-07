@@ -159,6 +159,7 @@ conditions! {
     MultipleQueryResultClausesWithPipeOperators => parsing::MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS,
     UnsupportedFeatureClauseWithPipeOperators => parsing::UNSUPPORTED_FEATURE_CLAUSE_WITH_PIPE_OPERATORS,
     UnsupportedFeaturePipeOperatorAggregateUnsupportedCase => parsing::UNSUPPORTED_FEATURE_PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE,
+    ReparkPlanInvalid => REPARK_PLAN_INVALID,
 }
 
 struct Entry {
@@ -646,6 +647,15 @@ const REPARK_COLLATION_EQUALITY_UNDECIDED: Entry = Entry {
     sub_message: None,
     unprinted: &[],
     family: Family::IllegalArgument,
+};
+
+const REPARK_PLAN_INVALID: Entry = Entry {
+    name: "REPARK_PLAN_INVALID",
+    sql_state: Some("XX000"),
+    message: &["The bound plan breaks its invariant <invariant> at <operator>: <detail>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Internal,
 };
 
 impl Condition {

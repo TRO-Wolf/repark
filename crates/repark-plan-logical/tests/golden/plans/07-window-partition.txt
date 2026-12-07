@@ -1,0 +1,29 @@
+SELECT id, sum(v) OVER (PARTITION BY g) AS s FROM base
+
+Query [id#1 AS "id", s#4 AS "s"]
+  Project [id#1, s#4]
+    Window [s#4 (double, nullable) := sum(v#3) over (partition [g#2] order [] rows between unbounded preceding and unbounded following)]
+      Scan session.base [id#1 (int, not null), g#2 (string, not null), v#3 (double, not null)]
+
+(Query
+  :input (Project
+    :input (Window
+      :input (Scan
+        :table (table
+          :catalog session
+          :name ["base"]
+          :schema [(field "id" int false) (field "g" string false) (field "v" double false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "id" int false) (field 0))
+          (read (column #2 "g" string false) (field 1))
+          (read (column #3 "v" double false) (field 2))])
+      :functions [(window (column #4 "s" double true) (window_call (aggregate_call (signature
+        :id (function builtin "sum")
+        :arguments [double]
+        :output (value double true)
+        :mode (mode [(ansi true)])
+        :can_fail false) [(col #3 double false)] false - []) [(col #2 string false)] [] (frame rows unbounded_preceding unbounded_following)))])
+    :items [(keep #1 int false) (keep #4 double true)])
+  :output [(output #1 "id") (output #4 "s")])

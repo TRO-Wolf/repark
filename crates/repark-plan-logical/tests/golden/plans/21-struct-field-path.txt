@@ -1,0 +1,36 @@
+SELECT t.s.a FROM (SELECT named_struct('a', id, 'b', id + 1) AS s FROM nums) t
+
+Query [a#3 AS "a"]
+  Project [a#3 (bigint, not null) := get_field(s#2, 0)]
+    Project [s#2 (struct<a:bigint,b:bigint>, not null) := named_struct('a', id#1, 'b', `+`(id#1, implicit_cast(1 AS bigint)))]
+      Scan session.nums [id#1 (bigint, not null)]
+
+(Query
+  :input (Project
+    :input (Project
+      :input (Scan
+        :table (table
+          :catalog session
+          :name ["nums"]
+          :schema [(field "id" long false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "id" long false) (field 0))])
+      :items [(define (column #2 "s" (struct (field "a" long false) (field "b" long false)) false) (call (signature
+        :id (function builtin "named_struct")
+        :arguments [string long string long]
+        :output (value (struct (field "a" long false) (field "b" long false)) false)
+        :mode (mode [])
+        :can_fail false) [(lit "a")
+          (col #1 long false)
+          (lit "b")
+          (call (signature
+            :id (function builtin "+")
+            :arguments [long long]
+            :output (value long false)
+            :mode (mode [(ansi true)])
+            :can_fail true) [(col #1 long false)
+              (cast (lit (int 1)) long false implicit (mode [(ansi true)]))])]))])
+    :items [(define (column #3 "a" long false) (get_field (col #2 (struct (field "a" long false) (field "b" long false)) false) 0 long false))])
+  :output [(output #3 "a")])
