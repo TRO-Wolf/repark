@@ -1,0 +1,127 @@
+from __future__ import annotations
+
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+_REPO = Path(__file__).resolve().parents[3]
+_GUARD = _REPO / "scripts" / "check_parity_live_dual_wire.py"
+_SEEDED = "python/repark/tests/writes/test_seeded_uncovered_live_1.py"
+
+
+def _load_guard() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("check_parity_live_dual_wire", _GUARD)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _texts(guard: ModuleType) -> tuple[str, str, str]:
+    return (
+        guard.MAKEFILE.read_text(encoding="utf-8"),
+        guard.WORKFLOW.read_text(encoding="utf-8"),
+        guard.SHARD_TABLE.read_text(encoding="utf-8"),
+    )
+
+
+def _run_guard(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, str(_GUARD), *args],
+        capture_output=True,
+        text=True,
+        cwd=str(_REPO),
+        check=False,
+    )
+
+
+def test_guard_passes_on_the_tree() -> None:
+    result = _run_guard()
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.startswith("parity-live dual-wire: OK")
+
+
+def test_seeded_uncovered_live_module_fails_the_guard(tmp_path: Path) -> None:
+    guard = _load_guard()
+    seeded = tmp_path / _SEEDED
+    seeded.parent.mkdir(parents=True)
+    seeded.write_text(
+        'import pytest\n\npyspark = pytest.importorskip("pyspark")\n', encoding="utf-8"
+    )
+    (seeded.parent / "test_seeded_jvm_free_1.py").write_text(
+        "def test_one() -> None:\n    assert 1 == 1\n", encoding="utf-8"
+    )
+    assert guard._live_modules(tmp_path) == {_SEEDED}
+    makefile, workflow, table = _texts(guard)
+    live = guard._live_modules(_REPO)
+    assert guard._errors(makefile, workflow, table, live) == []
+    errors = guard._errors(makefile, workflow, table, live | {_SEEDED})
+    assert errors == [
+        f"parity-live coverage: live test module {_SEEDED} is in no shard of parity_live_shards.tsv"
+    ]
+
+
+def test_every_live_module_is_in_exactly_one_shard() -> None:
+    guard = _load_guard()
+    _makefile, workflow, table = _texts(guard)
+    shards = guard.parse_workflow(workflow).shards
+    selected: list[str] = []
+    for shard in shards:
+        result = _run_guard("--shard", shard)
+        assert result.returncode == 0, result.stderr
+        selected.extend(result.stdout.split())
+    assert len(selected) == len(set(selected))
+    assert set(selected) == guard._live_modules(_REPO)
+    rows = guard._read_shard_table(table)
+    duplicated = table + "\t".join((shards[0], rows[0][1], "1")) + "\n"
+    assert f"parity-live coverage: {rows[0][1]} is in 2 shard rows" in guard._coverage_errors(
+        guard._read_shard_table(duplicated), guard._live_modules(_REPO), shards
+    )
+
+
+def test_unknown_shard_is_refused() -> None:
+    result = _run_guard("--shard", "99")
+    assert result.returncode == 1
+    assert result.stdout == ""
+
+
+def test_seeded_drift_between_workflow_and_makefile_fails() -> None:
+    guard = _load_guard()
+    makefile, workflow, table = _texts(guard)
+    live = guard._live_modules(_REPO)
+    drifted = makefile.replace("SPARK_LOCAL_IP=127.0.0.1", "SPARK_LOCAL_IP=0.0.0.0", 1)
+    assert drifted != makefile
+    errors = guard._errors(drifted, workflow, table, live)
+    assert any("drift on env:SPARK_LOCAL_IP" in error for error in errors)
+    unprofiled = makefile.replace("develop --profile ci", "develop", 1)
+    assert unprofiled != makefile
+    errors = guard._errors(unprofiled, workflow, table, live)
+    assert any("drift on maturin-profile" in error for error in errors)
+    resharded = workflow.replace("shard: [0, 1, 2, 3]", "shard: [0, 1, 2]", 1)
+    assert resharded != workflow
+    errors = guard._errors(makefile, resharded, table, live)
+    assert any("drift on shards" in error for error in errors)
+    on_pull_request = workflow.replace("  workflow_dispatch:\n", "  pull_request:\n", 1)
+    assert on_pull_request != workflow
+    with pytest.raises(guard.ParseError, match="pull_request"):
+        guard.parse_workflow(on_pull_request)
+
+
+def test_pytest_flags_are_read_after_pytest_only() -> None:
+    guard = _load_guard()
+    makefile, workflow, table = _texts(guard)
+    flagged = workflow.replace("pytest $FILES -q", "pytest $FILES -q --durations=25", 1)
+    assert flagged != workflow
+    surface = guard.parse_workflow(flagged)
+    assert surface.uv_run_flags == frozenset({"--locked", "--no-sync"})
+    assert surface.pytest_flags == ("--durations=25", "-q")
+    errors = guard._errors(makefile, flagged, table, guard._live_modules(_REPO))
+    assert any("drift on pytest-flags" in error for error in errors)
+    parallel = workflow.replace("pytest $FILES -q", "pytest $FILES -q -n2", 1)
+    errors = guard.compare(guard.parse_makefile(makefile), guard.parse_workflow(parallel))
+    assert any("narrow or parallelize" in error for error in errors)

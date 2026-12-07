@@ -92,9 +92,10 @@ job runs it yet**, and the wiring it wants is recorded in
 into thirteen subsystem directories (`iceberg/`, `writes/`, `timestamps/`, `types/`,
 `functions/`, `dataframe/`, `resolution/`, `sql/`, `session/`, `io/`, `perf/`, `parity/`, `ml/`),
 each with its own `map.md`; the charters and placement rules live in
-[python/repark/tests/map.md](python/repark/tests/map.md) "Layout". Every runner collects the tree
-recursively (`make py-test-facade`, `parity-live.yml`, and the `smoke` shards, which list files
-with `find python/repark/tests -name 'test_*.py'`), and one directory runs alone as
+[python/repark/tests/map.md](python/repark/tests/map.md) "Layout". Every per-merge runner collects
+the tree recursively (`make py-test-facade` and the `smoke` shards, which list files with
+`find python/repark/tests -name 'test_*.py'`; `parity-live.yml` runs only the live modules of
+`scripts/parity_live_shards.tsv`), and one directory runs alone as
 `pytest python/repark/tests/<dir>`. A new test goes in the directory of the subsystem it pins; a
 new subsystem is a new directory with its own `map.md`.
 
@@ -143,7 +144,8 @@ rules" names each in one line; the detail moved here on 2026-12-06:
 - *Structural truth* (`repo-manifest.toml` + `scripts/check_manifest.py`) — a MIRROR of the
   crate-DAG SSOT; it checks hand-written maps and never writes one.
 - *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
-  workflow compared on load-bearing tokens; fail-closed on a parse miss.
+  workflow compared on load-bearing tokens, and every live facade test module in exactly one
+  shard; fail-closed on a parse miss.
 
 ## PyO3 build notes
 

@@ -40,6 +40,7 @@ UV_VERSION := 0.9.5
 # Defaults to the caller's JAVA_HOME so no machine-specific path is committed; set it to a Java 17
 # home if your default JAVA_HOME is a different major: `make parity-live PARITY_LIVE_JAVA_HOME=...`.
 PARITY_LIVE_JAVA_HOME ?= $(JAVA_HOME)
+PARITY_LIVE_SHARDS ?= 0 1 2 3
 
 .PHONY: help
 help: ## List available targets
@@ -295,10 +296,6 @@ py-test-dbt: ## dbt-adapter suite (python/dbt-repark) — needs the native modul
 
 .PHONY: parity-live
 parity-live: ## Live PySpark oracle tier: re-derive every pinned golden from real Spark 4.1.2 (needs a JVM; JVM-free `ci`/`verify` are unaffected)
-	@# Mirrors .github/workflows/parity-live.yml step for step. Provisions pyspark 4.1.2 (the
-	@# `record` extra, pinned in uv.lock), builds the native module, then runs the full facade
-	@# suite AND the live tier (REPARK_PARITY_LIVE=1) so it asserts repark == pinned golden ==
-	@# live Spark. Flag unset (ci/verify) → the live tests SKIP; this target arms them.
 	@# Every sync flag below is load-bearing, because `uv sync` is EXACT — it uninstalls whatever
 	@# the requested extras do not name:
 	@#   --locked : uv.lock is an INPUT here, never an output. A bare `uv sync` may rewrite the
@@ -320,9 +317,13 @@ parity-live: ## Live PySpark oracle tier: re-derive every pinned golden from rea
 	VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" uv sync --locked --extra record \
 		--extra numpy --extra pandas --extra polars --extra ml-ext \
 		--no-install-package repark
-	cd python/repark && VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" $(MATURIN) develop
-	JAVA_HOME=$(PARITY_LIVE_JAVA_HOME) SPARK_LOCAL_IP=127.0.0.1 REPARK_PARITY_LIVE=1 \
-		VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" uv run --locked --no-sync pytest python/repark/tests -q
+	cd python/repark && VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" $(MATURIN) develop --profile ci
+	status=0; for shard in $(PARITY_LIVE_SHARDS); do \
+		FILES=$$(python3 scripts/check_parity_live_dual_wire.py --shard $$shard) || exit 1; \
+		JAVA_HOME=$(PARITY_LIVE_JAVA_HOME) SPARK_LOCAL_IP=127.0.0.1 REPARK_PARITY_LIVE=1 \
+			VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" uv run --locked --no-sync pytest $$FILES -q \
+			|| status=1; \
+	done; exit $$status
 
 .PHONY: py-audit
 py-audit: ## Python dependency CVE scan (mirrors pip-audit.yml)
