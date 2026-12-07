@@ -71,13 +71,13 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 30 entries) and `Family`. |
+| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 31 entries) and `Family`. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
-| `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext`; Spark's context summary and the parser's `== SQL ==` block. |
+| `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
 | `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 36 measured cells of the 30 conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 37 measured cells of the 31 conditions. |
 
 ## Notes for the next unit
 
@@ -110,13 +110,16 @@ Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the cells hold the pro
 - A RePark defect is `INTERNAL_ERROR`: a refused parameter (`From<ParameterError>`) and malformed error text
   both become one. A loaded chain holds at most 64 errors. A position past its text prints at most one `-` per
   character of the text, so no input makes the renderer panic.
-- Not reproduced, no cell measured: Spark's `$` escape before a placeholder, the `_LEGACY_ERROR_` rule that
-  drops the bracketed prefix, and the parse block for an error with a command but no position.
+- Not reproduced, no cell measured: Spark's `$` escape before a placeholder and the `_LEGACY_ERROR_` rule that
+  drops the bracketed prefix.
+- A parse error with a command and no position (`QueryContext::Command`, unit P1) prints a newline, the
+  message, a newline, `== SQL ==`, a newline and the text, with no caret: Spark's `UNCLOSED_BRACKETED_COMMENT`,
+  whose origin holds no line and position (cell `unclosed_bracketed_comment`).
 
 **The error's text form.** Line one is `repark-error 1`; then, for the error and each cause in turn,
 `condition<TAB>NAME`, one `parameter<TAB>name<TAB>value` per parameter, and for a context either
 `fragment<TAB>start<TAB>stop<TAB>line<TAB>column`, an optional `object<TAB>type<TAB>name` and `text<TAB>…`,
-or `position<TAB>line<TAB>column` and `text<TAB>…`. Every field is escaped by `text::escape`: `\`, `	`,
+or `position<TAB>line<TAB>column` and `text<TAB>…`, or `text<TAB>…` alone for a command. Every field is escaped by `text::escape`: `\`, `	`,
 `
 ` and `
 `, nothing else.
@@ -126,7 +129,7 @@ separated by a tab and escaped as above. A cell starts with `cell<TAB>id` and en
 `spark` (version), `recorded` (UTC, `…Z`), `settings` (one `key=value` field per setting), `door` (`sql` or
 `conf.get`), `setup` (repeated) and `statement`. The answer: `python`, `java`, `condition`, `sqlstate`,
 `template`, `parameter<TAB>name<TAB>value` (repeated), the context as in the error's text form but under the
-key `context` (`context<TAB>fragment<TAB>…` or `context<TAB>position<TAB>…`) with `object` and `text`,
+key `context` (`context<TAB>fragment<TAB>…`, `context<TAB>position<TAB>…` or `context<TAB>command`) with `object` and `text`,
 then `fragment`, `summary`, `message` (PySpark's `getMessage()`), `printed` (`str()` of the exception, the
 plan cut off) and `plan` (`yes` when Spark appended one). The reader in `tests/cells.rs` uses only the
 standard library and `text::unescape`.

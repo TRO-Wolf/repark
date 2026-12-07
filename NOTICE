@@ -1,0 +1,12 @@
+RePark
+
+The Spark SQL lexer and parser of this product (crates/repark-parser-spark) are
+written by hand, rule for rule, from the grammar of Apache Spark 4.1.2
+(SqlBaseLexer.g4 and SqlBaseParser.g4), which is read as the specification.
+The structure and the names are RePark's own, and no file of Apache Spark is
+included in this repository.
+
+Apache Spark
+Copyright 2014 and onwards The Apache Software Foundation.
+Apache Spark is licensed under the Apache License, Version 2.0.
+https://spark.apache.org/

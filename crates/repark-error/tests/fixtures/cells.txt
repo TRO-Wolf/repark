@@ -301,6 +301,23 @@ message	[PARSE_EMPTY_STATEMENT] Syntax error, unexpected empty statement. SQLSTA
 printed	\n[PARSE_EMPTY_STATEMENT] Syntax error, unexpected empty statement. SQLSTATE: 42617 (line 1, pos 3)\n\n== SQL ==\n   \n---^^^\n
 plan	no
 end
+cell	unclosed_bracketed_comment
+spark	4.1.2
+recorded	2026-12-07T12:50:47Z
+settings	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 /* abc
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNCLOSED_BRACKETED_COMMENT
+sqlstate	42601
+template	Found an unclosed bracketed comment. Please, append */ at the end of the comment.
+context	command
+text	SELECT 1 /* abc
+message	[UNCLOSED_BRACKETED_COMMENT] Found an unclosed bracketed comment. Please, append */ at the end of the comment. SQLSTATE: 42601
+printed	\n[UNCLOSED_BRACKETED_COMMENT] Found an unclosed bracketed comment. Please, append */ at the end of the comment. SQLSTATE: 42601\n== SQL ==\nSELECT 1 /* abc
+plan	no
+end
 cell	unsupported_datatype
 spark	4.1.2
 recorded	2026-12-07T11:37:44Z

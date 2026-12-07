@@ -50,6 +50,16 @@ pub const ESCAPED_STRING_LITERALS: Flag = Flag {
     default: false,
     difference: None,
 };
+pub const ANSI_ENFORCE_RESERVED_KEYWORDS: Flag = Flag {
+    key: "spark.sql.ansi.enforceReservedKeywords",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_CONSECUTIVE_STRING_LITERALS: Flag = Flag {
+    key: "spark.sql.legacy.consecutiveStringLiterals.enabled",
+    default: false,
+    difference: None,
+};
 pub const INFER_NESTED_DICT_AS_STRUCT: Flag = Flag {
     key: "spark.sql.pyspark.inferNestedDictAsStruct.enabled",
     default: true,
@@ -205,6 +215,8 @@ pub const DECLARED: &[&dyn Declared] = &[
     &LITERAL_PICK_MINIMUM_PRECISION,
     &PARTITION_COLUMN_TYPE_INFERENCE,
     &ESCAPED_STRING_LITERALS,
+    &ANSI_ENFORCE_RESERVED_KEYWORDS,
+    &LEGACY_CONSECUTIVE_STRING_LITERALS,
     &INFER_NESTED_DICT_AS_STRUCT,
     &INFER_ARRAY_TYPE_FROM_FIRST_ELEMENT,
     &CROSS_JOIN_ENABLED,

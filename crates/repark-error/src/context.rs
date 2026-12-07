@@ -35,6 +35,7 @@ pub struct Position {
 pub enum QueryContext {
     Fragment(Fragment),
     Position(Position),
+    Command(Arc<str>),
 }
 
 impl Fragment {

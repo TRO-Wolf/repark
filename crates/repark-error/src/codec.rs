@@ -48,6 +48,9 @@ impl Error {
                     lines.push(format!("position\t{}\t{}", position.line, position.column));
                     lines.push(format!("text\t{}", escape(&position.text)));
                 }
+                Some(QueryContext::Command(text)) => {
+                    lines.push(format!("text\t{}", escape(text)));
+                }
                 None => {}
             }
             next = error.cause();
@@ -148,6 +151,7 @@ fn build(frame: Frame) -> Result<Error, Error> {
             line,
             column,
         })),
+        (None, None, None, Some(text)) => Some(QueryContext::Command(Arc::from(text))),
         (None, None, None, None) => None,
         _ => {
             return Err(Error::internal(

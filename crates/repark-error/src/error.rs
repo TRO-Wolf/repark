@@ -127,7 +127,7 @@ impl Error {
     pub fn summary(&self) -> Option<String> {
         match self.context() {
             Some(QueryContext::Fragment(fragment)) => Some(fragment.summary()),
-            Some(QueryContext::Position(_)) | None => None,
+            Some(QueryContext::Position(_) | QueryContext::Command(_)) | None => None,
         }
     }
 
@@ -139,6 +139,9 @@ impl Error {
             }
             (Family::Parse, Some(QueryContext::Position(position))) => {
                 format!("\n{message}{}", position.block())
+            }
+            (Family::Parse, Some(QueryContext::Command(text))) => {
+                format!("\n{message}\n== SQL ==\n{text}")
             }
             (Family::Parse, None) => format!("\n{message}"),
             (Family::Analysis, Some(QueryContext::Fragment(fragment))) => {
@@ -163,7 +166,7 @@ impl Error {
                 summary if summary.is_empty() => message,
                 summary => format!("{message}\n{summary}"),
             },
-            (Family::Analysis, None)
+            (Family::Analysis, Some(QueryContext::Command(_)) | None)
             | (
                 Family::Arithmetic
                 | Family::NumberFormat
@@ -172,7 +175,7 @@ impl Error {
                 | Family::IllegalArgument
                 | Family::NoSuchElement
                 | Family::Internal,
-                Some(QueryContext::Position(_)) | None,
+                Some(QueryContext::Position(_) | QueryContext::Command(_)) | None,
             ) => message,
         }
     }

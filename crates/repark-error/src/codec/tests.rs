@@ -68,6 +68,15 @@ fn a_position_and_a_chain_of_causes_load_back_equal() {
 }
 
 #[test]
+fn a_command_without_a_position_loads_back_equal() {
+    let error = with_every_parameter(Condition::UnclosedBracketedComment)
+        .with_context(QueryContext::Command(Arc::from("SELECT 1 /* a\tb")));
+    let text = error.to_text();
+    assert!(text.ends_with("text\tSELECT 1 /* a\\tb\n"));
+    assert_eq!(Error::from_text(&text), Ok(error));
+}
+
+#[test]
 fn malformed_text_is_refused_as_an_internal_error() {
     let refused = |text: &str| {
         let refusal = Error::from_text(text).expect_err("malformed text");
