@@ -1,0 +1,45 @@
+index	type
+T00	"INT"
+T01	"BIGINT"
+T02	"STRING"
+T03	"STRING COLLATE UNICODE_CI"
+T04	"STRING COLLATE UTF8_LCASE"
+T05	"CHAR(3)"
+T06	"CHAR(4)"
+T07	"VARCHAR(3)"
+T08	"DECIMAL(10,2)"
+T09	"DECIMAL(10,3)"
+T10	"DECIMAL(11,2)"
+T11	"TIMESTAMP"
+T12	"TIMESTAMP_NTZ"
+T13	"INTERVAL DAY"
+T14	"INTERVAL DAY TO HOUR"
+T15	"INTERVAL DAY TO SECOND"
+T16	"INTERVAL YEAR"
+T17	"INTERVAL YEAR TO MONTH"
+T18	"INTERVAL MONTH"
+T19	"TIME(3)"
+T20	"TIME(6)"
+T21	"VOID"
+T22	{"a":"INT","n":true}
+T23	{"a":"INT","n":false}
+T24	{"a":"STRING","n":true}
+T25	{"a":"STRING COLLATE UNICODE_CI","n":true}
+T26	{"k":"STRING","v":"INT","n":true}
+T27	{"k":"STRING","v":"INT","n":false}
+T28	{"k":"INT","v":"STRING","n":true}
+T29	{"s":[{"name":"a","t":"INT","null":true,"meta":{}}]}
+T30	{"s":[{"name":"a","t":"INT","null":false,"meta":{}}]}
+T31	{"s":[{"name":"A","t":"INT","null":true,"meta":{}}]}
+T32	{"s":[{"name":"b","t":"INT","null":true,"meta":{}}]}
+T33	{"s":[{"name":"a","t":"INT","null":true,"meta":{"comment":"c"}}]}
+T34	{"s":[{"name":"a","t":"INT","null":true,"meta":{"parquet.field.id":1}}]}
+T35	{"s":[{"name":"a","t":"INT","null":true,"meta":{"parquet.field.id":2}}]}
+T36	{"s":[{"name":"a","t":"BIGINT","null":true,"meta":{}}]}
+T37	{"s":[{"name":"a","t":"INT","null":true,"meta":{}},{"name":"b","t":"STRING","null":true,"meta":{}}]}
+T38	{"s":[{"name":"a","t":{"a":"INT","n":false},"null":true,"meta":{}}]}
+T39	{"s":[{"name":"a","t":{"a":"INT","n":true},"null":true,"meta":{}}]}
+T40	{"s":[{"name":"A","t":{"a":"INT","n":false},"null":false,"meta":{}}]}
+T41	{"s":[{"name":"a","t":"CHAR(3)","null":true,"meta":{}}]}
+T42	{"s":[{"name":"a","t":"STRING","null":true,"meta":{}}]}
+T43	{"s":[]}

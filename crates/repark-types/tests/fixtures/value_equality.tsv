@@ -1,0 +1,20 @@
+id	spark	settings	recorded_utc	kind	sql	status	result
+V00	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST('NaN' AS DOUBLE) = CAST('NaN' AS DOUBLE)	ok	true
+V01	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	-0.0D = 0.0D	ok	true
+V02	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST('NaN' AS FLOAT) = CAST('NaN' AS FLOAT)	ok	true
+V03	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST(-0.0 AS FLOAT) = CAST(0.0 AS FLOAT)	ok	true
+V04	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST('NaN' AS DOUBLE) = CAST('Infinity' AS DOUBLE)	ok	false
+V05	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST(NULL AS INT) = CAST(NULL AS INT)	ok	NULL
+V06	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	null_safe	CAST(NULL AS INT) <=> CAST(NULL AS INT)	ok	true
+V07	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	null_safe	CAST('NaN' AS DOUBLE) <=> CAST('NaN' AS DOUBLE)	ok	true
+V08	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	1.0BD = 1.00BD	ok	true
+V09	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	INTERVAL '1' DAY = INTERVAL '24' HOUR	ok	true
+V10	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	'a' = 'a '	ok	false
+V11	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	X'00' = X'0000'	ok	false
+V12	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	array(CAST('NaN' AS DOUBLE)) = array(CAST('NaN' AS DOUBLE))	ok	true
+V13	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	array(-0.0D) = array(0.0D)	ok	true
+V14	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	named_struct('a', -0.0D) = named_struct('a', 0.0D)	ok	true
+V15	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	distinct_count	SELECT count(DISTINCT v) FROM VALUES (-0.0D), (0.0D) AS t(v)	ok	1
+V16	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	distinct_count	SELECT count(DISTINCT v) FROM VALUES (CAST('NaN' AS DOUBLE)), (CAST('NaN' AS DOUBLE)) AS t(v)	ok	1
+V17	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	distinct_count	SELECT count(DISTINCT v) FROM VALUES (CAST(NULL AS INT)), (CAST(NULL AS INT)) AS t(v)	ok	0
+V18	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	distinct_count	SELECT count(*) FROM (SELECT v FROM VALUES (-0.0D), (0.0D), (CAST('NaN' AS DOUBLE)), (CAST('NaN' AS DOUBLE)), (NULL), (NULL) AS t(v) GROUP BY v)	ok	3
