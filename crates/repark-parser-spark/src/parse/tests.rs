@@ -7,6 +7,8 @@ use repark_types::{DayTimeField, Scalar, YearMonthField};
 use crate::options::ParseOptions;
 use crate::parse::{DEPTH_LIMIT, parse_data_type, parse_expression};
 
+mod plans;
+
 fn parse(text: &str) -> Expr {
     match parse_expression(text, &ParseOptions::default()) {
         Ok(expr) => expr,

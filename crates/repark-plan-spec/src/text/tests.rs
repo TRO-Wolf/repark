@@ -1,4 +1,5 @@
 mod generate;
+mod limit;
 
 use super::{Text, print_value, read_value};
 use crate::expr::{Expr, ExprKind};
@@ -354,14 +355,17 @@ fn chains(levels: usize) -> (Expr, Relation, Statement) {
     (expr, relation, statement)
 }
 
-fn at_and_past<T: Text + PartialEq + Send + 'static>(make: fn(usize) -> T) {
+fn at_and_past<T: Text + PartialEq + 'static>(make: fn(usize) -> T) {
     let base = depth(&print_value(&make(0)));
     let levels = super::MAX_PLAN_DEPTH - base;
     let tree = make(levels);
     let text = print_value(&tree);
     assert_eq!(depth(&text), super::MAX_PLAN_DEPTH);
     let back: T = read_value(&text).expect("a tree at the bound reads");
-    assert!(back == tree, "a tree at the bound reads back unequal");
+    repark_error::stack::with_depth(super::MAX_PLAN_DEPTH, || {
+        assert!(back == tree, "a tree at the bound reads back unequal");
+    })
+    .expect("a stack for the comparison");
     drop(back);
     drop(tree);
     let past = print_value(&make(levels + 1));

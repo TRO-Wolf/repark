@@ -5,7 +5,7 @@ pub(crate) use repark_error::text::{Reader, Text, Token, Writer, print_value, re
 
 pub(crate) type ReadFn<T> = fn(&mut Reader) -> Result<T, Error>;
 
-pub(crate) const MAX_PLAN_DEPTH: usize = 128;
+pub(crate) const MAX_PLAN_DEPTH: usize = repark_error::stack::PLAN_NESTING_LIMIT;
 
 impl Text for Origin {
     fn write(&self, w: &mut Writer) {
