@@ -28,6 +28,10 @@ value in one place.
   message, the SQLSTATE, and the context summary.
 - **Internal errors.** A defect in RePark (a broken invariant, an impossible state) is one condition of its own,
   kept apart from errors a user can cause.
+- **The stored text form's machinery.** The escaping, the writer, the reader and the trait from which every
+  engine crate builds the text form of its own values: a plan, a type, a signature. It lives at the bottom of
+  the graph so that the plan spec, the logical plan and the function declarations share one format and one
+  place where a hostile text is refused, and so that each crate can give the form to its own types.
 
 ## What must always hold
 

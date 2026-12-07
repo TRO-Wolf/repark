@@ -23,7 +23,10 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
   schema is an ordered list of fields.
 - **Scalar values.** A typed literal for every type, valid for its type by construction.
 - **The printed forms.** The three texts Spark gives a type: the simple string, the catalog string and the SQL
-  form. One printer each, and one reader for the forms that are read back (a type written in DDL or a cast).
+  form. One printer each. Reading a type a user wrote, in DDL or in a cast, is the parser's job: there is one
+  grammar, in `repark-parser-spark`, and the reader this crate was first built with leaves it in unit P2b.
+- **The stored form** of a type, a field, a schema, metadata and a scalar value: lossless, read back equal, and
+  built on the stored-text machinery of `repark-error`. Every crate that stores a plan or a signature uses it.
 - **The Arrow mapping.** For each logical type, the Arrow type that carries it, in both directions, and a second
   table of what Arrow cannot hold on its own (an interval's field range, a `char` length, and the rest), with the
   field metadata that carries each of those facts.
@@ -70,6 +73,11 @@ conversion needs; arrow-rs stays by the owner's ruling of 2026-12-06. Nothing el
   forms equal Spark 4.1.2's. Every interval field range parses and prints without loss. An invalid scalar value
   is refused. A type text nested as deep as Spark reads is read, and one past the bound is refused, both on an
   ordinary stack.
+- **T1:** the stored form of every type and value variant, nested, reads back equal over generated values and
+  prints the same twice; a damaged or over-deep text is refused with an error and never a panic; the plan
+  spec's printed form does not change by a byte.
+- **P2b:** the reader of user-written type texts leaves this crate, and its measured cells become tests of the
+  parser's reader.
 - **F2b (merge class: verifier), after the owner's word on the Arrow schema crate:** the Arrow round trip
   passes for every type, with field ids, and every interval field range maps without loss.
 
