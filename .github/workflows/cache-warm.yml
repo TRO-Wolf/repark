@@ -55,8 +55,6 @@ jobs:
         run: make rust-clippy
       - name: panic-ban
         run: make rust-panic-ban
-      - name: check
-        run: make rust-check
 
   warm-test:
     name: Warm test cache

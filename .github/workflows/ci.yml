@@ -53,13 +53,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          df -h /
       # Provides a Python 3.12 with libpython so the PyO3 cdylib links (from phase 3 on).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -86,8 +79,6 @@ jobs:
         run: make rust-clippy
       - name: panic-ban
         run: make rust-panic-ban
-      - name: check
-        run: make rust-check
       - name: disk after
         if: always()
         run: df -h /
@@ -108,11 +99,8 @@ jobs:
           persist-credentials: false
       - name: free runner disk
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
           df -h /
+          sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
       # Provides a Python 3.12 with libpython so the PyO3 cdylib links during `cargo test`.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -156,16 +144,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          df -h /
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-07-11
         with:
           toolchain: "1.96.0"
@@ -302,6 +280,9 @@ jobs:
 
       - name: CI path-filter boundary guard (check_ci_path_filter)
         run: python3 scripts/check_ci_path_filter.py
+
+      - name: facade shard table guard (facade_shards)
+        run: python3 scripts/facade_shards.py check
       # Parse first because zizmor exits successfully when broken YAML yields no auditable input.
       - name: workflow parse guard
         run: uv run --no-project --with pyyaml==6.0.3 python scripts/check_workflows_parse.py
