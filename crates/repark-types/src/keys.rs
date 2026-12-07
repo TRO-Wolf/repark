@@ -1,0 +1,10 @@
+pub const FIELD_ID_KEY: &str = "PARQUET:field_id";
+pub const INTERVAL_KEY: &str = "repark.interval";
+pub const CHAR_VARCHAR_KEY: &str = "repark.char_varchar";
+pub const COLLATION_KEY: &str = "repark.collation";
+pub const TIME_PRECISION_KEY: &str = "repark.time_precision";
+pub const SPARK_METADATA_KEY: &str = "repark.spark_metadata";
+pub const VARIANT_TAG_KEY: &str = "variant";
+pub const GEOMETRY_TAG_KEY: &str = "geometry";
+pub const GEOGRAPHY_TAG_KEY: &str = "geography";
+pub const SRID_KEY: &str = "srid";
