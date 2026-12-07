@@ -32,6 +32,11 @@ value in one place.
   engine crate builds the text form of its own values: a plan, a type, a signature. It lives at the bottom of
   the graph so that the plan spec, the logical plan and the function declarations share one format and one
   place where a hostile text is refused, and so that each crate can give the form to its own types.
+- **Enough stack for deep work** (unit T2). The engine's one limit on how deep a plan may nest, and a helper that
+  runs a closure on a stack sized for a stated depth. Code that recurses over a plan with a large frame (a
+  reader, a printer, a validator, an analyzer pass) runs through it. Nothing in the engine sizes a stack or
+  bounds a plan's depth any other way, so the parser, the stored form and every later pass agree on what "too
+  deep" means.
 
 ## What must always hold
 
