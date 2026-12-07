@@ -183,33 +183,23 @@ repark-parity slice.
   its guard is `check_ci_path_filter.py`. Tests: `test_ci_path_filter.py`.
 - `run_doctests.py` runs `cargo test --doc` only when a doctest exists under `crates/`, naming
   the file; `facade_shards.py` checks and lists the facade shard table.
-- `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard. The `.sh`
-  pipes `crate_metadata.py`'s output to the `.py`, which
-  holds three tables and is the **SSOT** for all three: the **tier map** (`TIERS`), the crate
-  **roles** (`ROLES` — foundation / table service / engine / capability / door / bindings /
-  runtime, the last added for `repark-distributed`), and
-  the explicit **allowed-edge table** (`ALLOWED_EDGES`: every internal edge, the dependency
-  KINDS it may take, and why it exists).
-  Prose points here and never restates them. Four rules,
-  in order: (1) the declared policy must itself obey the structural rules — a forbidden edge
-  cannot be legalized by writing it down; (2) every observed `repark-*` edge must be DECLARED,
-  with its kind (`normal` / `optional` / `dev` / `build`) permitted for that pair — a new
-  same-tier edge reds until it is declared with a reason, and a stale row whose edge is gone
-  reds too; (3) the structural rules over roles — no door → door edge outside `dev`, nothing may
-  depend on the bindings adapter, the foundation crate depends on nothing internal, a capability
-  crate never depends on a door; (4) layering — no PRODUCT edge (`normal`/`optional`) may point
-  at a strictly higher tier, same-tier edges ALLOWED. Kinds are what let the cross-door
-  `repark-sql → repark-spark` test edge be permitted as `dev` while the same edge as `normal`
-  is the forbidden door→door product edge. Third-party crates are out of scope (internal = any
-  Cargo workspace member — membership, not the `repark-` name, is the test); a new workspace
-  member missing from `TIERS`/`ROLES` fails the guard; mapped crates that have not landed yet are
-  simply not inspected; since 2026-10-01 (CL-8) the table pre-declares the layout of record
-  (`task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md`), and a pre-declared row is still
-  audited. NOTE the binding's deliberate **non-edges** (no `repark-sql`, no
-  `repark-iceberg`) are still enforced by review, not here — this guard bans edges and never
-  asks for an undeclared one. A declared row is a different matter once BOTH of its crates are
-  workspace members: the drift rule then reports it as a stale policy row if no dependency
-  backs it, because the table describes the workspace.
+- `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
+  pipes `crate_metadata.py`'s output to the `.py`, the **SSOT** for crate structure: `TIERS`,
+  `ROLES`, the engine ring map `ENGINE_RINGS` and `ALLOWED_EDGES` (every internal edge, its kinds,
+  why). Prose never restates them. A forbidden edge cannot be legalized by writing it down; every
+  observed edge is declared with a permitted kind and a stale row reds; no door → door product
+  edge, nothing depends on the bindings, the foundation depends on nothing, a capability never
+  depends on a door; no product edge points at a strictly higher tier. **Engine rings (unit F0):**
+  a product edge goes to a lower ring, or to the same ring when declared; only rings 2 and 3 and
+  `repark-testkit` may depend on `repark-plan-spec` (rule 1); the test kit is a `dev` dependency
+  only; an edge between an engine crate and a shipping crate fails unless declared (none is);
+  rule 12: the longest non-`dev` engine chain is at most ten crates and no part of an engine
+  crate's name is `common`, `core`, `utils`, `util`, `shared`, `misc` or `helpers`. A ring row
+  with no workspace member fails, so `--engine-packages [crate …]` (`-p` arguments) and
+  `--engine-excludes` are the one list the Makefile, CI and the other gates read. Rows for crates
+  not yet in the workspace are audited, not inspected; `repark-iceberg`'s catalog half speaks
+  `datafusion::error::Result` by choice. The binding's non-edges stay review's. Tests:
+  `test_engine_gates.py`.
 - `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
   the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
   tables, in cargo's order); equal to cargo's on main and 11 seeds, so no toolchain is needed (CI speed packet 2).
@@ -227,13 +217,13 @@ repark-parity slice.
   documents and the crate-root `map.md` files. Nine rules — inventory both ways (every Cargo
   member is declared; every `delivered` component is a member at that exact path), delivered
   components exist (`<path>/Cargo.toml`), `planned` paths must NOT exist (planned ≠ delivered),
-  layers are recognized **and equal the tier name `check_crate_dag.py` assigns** (imported, not
+  layers are recognized **and equal the tier or ring name `check_crate_dag.py` assigns** (imported, not
   copied — the manifest mirrors the dependency-policy SSOT and can never override it), every
   delivered crate is covered by `TIERS` + `ROLES`, the `[project.gates]` commands name live
   `make` targets, every `[documentation]` path exists, `STATUS.md` states the manifest's
   phase/release words (`## Current milestone` / `## Release state`), and each delivered
   component's crate-root `map.md` exists at the declared path, names the component in its
-  heading and names its layer as `tier N`. That last rule is the **only** `map.md` automation in
+  heading and names its layer as `tier N` (an engine crate: `ring N` or `beside the rings`). That last rule is the **only** `map.md` automation in
   the repository and it **checks** a hand-written file — it never generates, scaffolds or
   rewrites one. Wired into `make check-manifest` (in the `make ci` chain),
   `.pre-commit-config.yaml`, and the hook installed by `make install-hooks`. **Dual-wired:** the
@@ -467,7 +457,7 @@ Not re-homed (the port is complete — each returns only with a concrete driver)
 | `ERROR: dependency kind not permitted …` | The edge exists in the policy but not in this kind (the classic case: a `dev`-only cross-door edge promoted to `normal`) |
 | `ERROR: forbidden edge …` / `the policy DECLARES a forbidden edge` | A structural rule fired (door→door, anything→bindings, foundation→internal, capability→door). The second form means the *table* was edited to legalize it — the rule fires on the declaration too |
 | `ERROR: stale policy row …` | An `ALLOWED_EDGES` row survives an edge that was removed; delete the row |
-| `… is not in the tier map` | A new `repark-*` crate was added; classify it in `check_crate_dag.py` `TIERS` (and `ROLES`) |
+| `… is not in the tier map or the ring map` | A new `repark-*` crate was added; classify it in `check_crate_dag.py` `TIERS` (and `ROLES`), or `ENGINE_RINGS` for an engine crate |
 | `manifest: … is not declared in repo-manifest.toml` | A new Cargo member landed; add its `[components.<name>]` entry (path, layer, status) |
 | `manifest: … declared delivered, but …` / `declared planned, but … exists` | The manifest and the tree disagree about what exists; fix whichever is stale — a component is delivered exactly when its code is there |
 | `manifest: … layer … disagrees with the dependency-policy SSOT` | `repo-manifest.toml` mirrors `check_crate_dag.py`; change the tier map there, then the mirror |

@@ -237,6 +237,9 @@ door-to-door edge, bindings reaching inward only, two Python surfaces (`python/r
 `python/repark/spark` facade) over one engine, `dbt-repark` as a separate package embedding the
 engine in the dbt process, v1 crates re-homed rather than rewritten, and DataFusion as the engine
 under everything.
+Direction (owner, 2026-12-06): RePark builds its own query engine side by side with what ships, with the
+goal of no DataFusion dependency at the end, so DataFusion stays under each door only until that door moves;
+the layout of record is [docs/engine/architecture.md](docs/engine/architecture.md).
 
 ## Not now, and why
 

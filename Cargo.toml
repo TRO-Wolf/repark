@@ -25,6 +25,18 @@ members = [
   "crates/repark-ml",
   "crates/repark-python",
   "crates/repark-distributed",
+  "crates/repark-error",
+  "crates/repark-types",
+  "crates/repark-conf",
+  "crates/repark-plan-spec",
+  "crates/repark-plan-logical",
+  "crates/repark-function-api",
+  "crates/repark-connector-api",
+  "crates/repark-parser-spark",
+  "crates/repark-analyzer",
+  "crates/repark-semantics-spark",
+  "crates/repark-testkit",
+  "crates/repark-bridge-datafusion",
 ]
 
 [workspace.package]
@@ -155,6 +167,18 @@ repark-spark = { path = "crates/repark-spark", default-features = false }
 repark-sql = { path = "crates/repark-sql", default-features = false }
 repark-ml = { path = "crates/repark-ml", default-features = false }
 repark-distributed = { path = "crates/repark-distributed", default-features = false }
+repark-error = { path = "crates/repark-error", default-features = false }
+repark-types = { path = "crates/repark-types", default-features = false }
+repark-conf = { path = "crates/repark-conf", default-features = false }
+repark-plan-spec = { path = "crates/repark-plan-spec", default-features = false }
+repark-plan-logical = { path = "crates/repark-plan-logical", default-features = false }
+repark-function-api = { path = "crates/repark-function-api", default-features = false }
+repark-connector-api = { path = "crates/repark-connector-api", default-features = false }
+repark-parser-spark = { path = "crates/repark-parser-spark", default-features = false }
+repark-analyzer = { path = "crates/repark-analyzer", default-features = false }
+repark-semantics-spark = { path = "crates/repark-semantics-spark", default-features = false }
+repark-testkit = { path = "crates/repark-testkit", default-features = false }
+repark-bridge-datafusion = { path = "crates/repark-bridge-datafusion", default-features = false }
 
 # -------------------------------------------------------------------------------------------
 # The owned iceberg-rust fork: the whole iceberg* family is sourced from the owned fork, whose

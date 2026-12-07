@@ -11,12 +11,12 @@ front-door navigation map. See [README.md](README.md) for the overview,
 (release state, delivery, active workstreams — the single source of truth; do not restate it here).
 F-Y10-1 closed 2026-08-30.
 
-The workspace carries eleven delivered crates: `crates/repark-common` (error seed + the
+The workspace carries eleven shipping crates and the twelve skeleton crates of RePark's own engine
+([docs/engine/](docs/engine/map.md)): `crates/repark-common` (error seed + the
 surface-matrix registry), `crates/repark-iceberg` (catalog + write over the owned iceberg-rust
 fork, `[patch.crates-io]`-pinned), `crates/repark-connect` (database connectivity, tier 1:
-connection settings and the Postgres type map since C-1; providers arrive with C-2), `crates/repark-core` (the `ReparkSession` engine API + the
-frozen `SqlDialect` / `SessionExtension` seams, and since 2026-09-09 the `repark.toml` loader
-family `src/config_file/` seeded by CFG-1), `crates/repark-functions` (Spark-semantics
+connection settings and the Postgres type map since C-1), `crates/repark-core` (the `ReparkSession` engine API + the
+frozen `SqlDialect` / `SessionExtension` seams + the `repark.toml` loader), `crates/repark-functions` (Spark-semantics
 scalar/aggregate function shims, tier 3), `crates/repark-spark` (the Spark-SQL door: router +
 `SparkDialect` + `SparkExtension`), `crates/repark-ta` (bit-exact TA-Lib kernels + the optional
 window-UDF layer, tier 3), `crates/repark-sql` (the ANSI/Trino-flavoured door: `AnsiDialect` +

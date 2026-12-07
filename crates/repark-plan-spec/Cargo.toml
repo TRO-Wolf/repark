@@ -1,0 +1,16 @@
+[package]
+name = "repark-plan-spec"
+description = "The unresolved plan every front end produces, the only plan that holds column names."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-error.workspace = true
+repark-types.workspace = true
