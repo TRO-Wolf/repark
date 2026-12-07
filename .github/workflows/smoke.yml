@@ -19,29 +19,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      rust: ${{ steps.diff.outputs.rust }}
+      python_wheel: ${{ steps.diff.outputs.python_wheel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: scripts
       - id: diff
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-        run: |
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          CODE=$(git diff --name-only "$BASE" "$GITHUB_SHA" \
-            | grep -vE '\.md$' \
-            | grep -vE '^(docs|task)/.*\.(json|html|txt|csv|svg|png)$' \
-            || true)
-          if [ -n "$CODE" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; else echo "code=false" >> "$GITHUB_OUTPUT"; fi
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 scripts/ci_path_filter.py --base "$BASE" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
   build:
     name: build debug wheel (profile ci)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.python_wheel == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
@@ -181,16 +177,24 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
-          CODE: ${{ needs.changes.outputs.code }}
+          PYTHON_WHEEL: ${{ needs.changes.outputs.python_wheel }}
           CHANGES: ${{ needs.changes.result }}
           BUILD: ${{ needs.build.result }}
           FACADE: ${{ needs.facade.result }}
           DBT: ${{ needs.dbt.result }}
           EXAMPLES: ${{ needs.examples.result }}
         run: |
-          if [ "$CHANGES" = "success" ] && [ "$CODE" = "false" ]; then
-            echo "docs-only change, the wheel is unchanged"
+          if [ "$CHANGES" != "success" ]; then
+            echo "changes=$CHANGES"
+            exit 1
+          fi
+          if [ "$PYTHON_WHEEL" = "false" ]; then
+            echo "no path the wheel jobs read changed"
             exit 0
+          fi
+          if [ "$PYTHON_WHEEL" != "true" ]; then
+            echo "python_wheel=$PYTHON_WHEEL"
+            exit 1
           fi
           for result in "$BUILD" "$FACADE" "$DBT" "$EXAMPLES"; do
             if [ "$result" != "success" ]; then
