@@ -36,20 +36,28 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
    moment it is parsed until a value is stored. This is the root of the G9-003 failures of 2026-12-05, where
    `INTERVAL '1' DAY` became a month-day-nanosecond value and its field range was lost.
 3. **The mapping loses nothing.** A schema mapped to Arrow and back is equal to the original, field ids and the
-   facts Arrow cannot hold included.
+   facts Arrow cannot hold included. The conversion is unit F2b; until it lands this crate names the metadata
+   keys and holds no conversion.
 4. **The printed forms are Spark's.** For every type, the three forms equal what Spark 4.1.2 prints.
 5. **A scalar value is valid.** A decimal fits its precision; a `char` value has its length; an interval value
    is inside its fields. An invalid one cannot be constructed.
 6. **Equality is stated.** Whether two types, fields or scalar values are equal is defined here once (float
    `NaN` and signed zero as Spark treats them; field ids and metadata in or out of a comparison by name of the
-   comparison), not left to derived equality by accident.
+   comparison), not left to derived equality by accident. A comparison this crate cannot decide, such as two
+   strings under a collation it does not implement, says so. It never answers as if the collation were binary.
 7. **Assignability is not here.** Which type may be stored into or cast to which is a dialect's rule table in
    `repark-semantics-spark`. This crate only says what a type is.
+8. **No input can crash it.** A type text, a schema and a value of any size end in a result or an error, never
+   in a panic or a stack overflow. Nesting has a stated bound, at least as deep as Spark 4.1.2 reads; inside the
+   bound every operation of this crate, dropping a value included, works on a thread's ordinary stack, and past
+   it the answer is an error.
+9. **Errors are the engine's.** What this crate refuses is a `repark-error` value with Spark's condition. It
+   defines no error type of its own.
 
 ## What it may depend on
 
-`repark-error`. Outside the workspace, unit F2 asks the owner by name for the Arrow schema crate, which the
-mapping needs; arrow-rs stays by the owner's ruling of 2026-12-06. Nothing else is expected.
+`repark-error`. Outside the workspace, unit F2b asks the owner by name for the Arrow schema crate, which the
+conversion needs; arrow-rs stays by the owner's ruling of 2026-12-06. Nothing else is expected.
 
 ## What it must not contain
 
@@ -59,8 +67,11 @@ mapping needs; arrow-rs stays by the owner's ruling of 2026-12-06. Nothing else 
 ## Exit tests
 
 - **F2 (merge class: verifier):** for a generated set of type texts, nested ones included, the three printed
-  forms equal Spark 4.1.2's. The Arrow round trip passes for every type, with field ids. Every interval field
-  range parses, prints and maps without loss. An invalid scalar value is refused.
+  forms equal Spark 4.1.2's. Every interval field range parses and prints without loss. An invalid scalar value
+  is refused. A type text nested as deep as Spark reads is read, and one past the bound is refused, both on an
+  ordinary stack.
+- **F2b (merge class: verifier), after the owner's word on the Arrow schema crate:** the Arrow round trip
+  passes for every type, with field ids, and every interval field range maps without loss.
 
 ## Ideas this follows
 
