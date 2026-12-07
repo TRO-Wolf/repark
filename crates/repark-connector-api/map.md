@@ -1,6 +1,7 @@
 # repark-connector-api: what a catalog and a table offer the engine
 
-**Ring 1 (contracts) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F5.
+**Ring 1 (contracts) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F5b
+(the second half of the build plan's unit F5, after the logical plan it depends on).
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -14,7 +15,7 @@ The seam between the engine and where data lives. A catalog says which tables ex
 halves say how a table is scanned and written. The engine knows a table only through what this crate lets a
 connector say about it.
 
-The crate grows in halves. The describing half is built in unit F5: it is what the analyzer needs. Scans with
+The crate grows in halves. The describing half is built in unit F5b: it is what the analyzer needs. Scans with
 pushdown, splits, statistics, reported partitioning, writers that return commit messages, and row-level changes
 come with planning and execution in stages S3 to S5 and are not part of this contract yet.
 
@@ -51,7 +52,7 @@ come with planning and execution in stages S3 to S5 and are not part of this con
 
 `repark-plan-logical` (a declared same-ring edge: a view may hold a bound plan, and the later halves pass bound
 filter expressions to a source), `repark-types` and `repark-error`. No outside crate today. The loading trait
-is asynchronous; if that needs a helper crate, it is asked of the owner by name in unit F5.
+is asynchronous; if that needs a helper crate, it is asked of the owner by name in unit F5b.
 
 ## What it must not contain
 
@@ -61,7 +62,7 @@ is asynchronous; if that needs a helper crate, it is asked of the owner by name 
 
 ## Exit tests
 
-- **F5:** every trait is under the method limit. An in-memory catalog passes the test kit's suite for the
+- **F5b:** every trait is under the method limit. An in-memory catalog passes the test kit's suite for the
   describing half: a table found by one, two and three name parts; a table that does not exist; a description
   that stays what it was after the table changes; field ids kept; capabilities reported.
 

@@ -60,9 +60,11 @@ of the owner by name in the unit that needs it.
 
 ## Exit tests
 
+- **F5a and F5b, one module each, built with the lookups they test:** the function lookup's suite and the
+  in-memory function lookup (F5a); the catalog lookup's suite and the in-memory catalog (F5b). Each in-memory
+  implementation passes its suite.
 - **F6:** the recorder reproduces 20 cells of the 337-cell binding grid from Spark exactly. A hand-edited
-  answer is caught. The matcher finds a seeded difference and names its place. The in-memory catalog and
-  function lookup pass the suites of `repark-connector-api` and `repark-function-api`.
+  answer is caught. The matcher finds a seeded difference and names its place.
 
 ## Ideas this follows
 
