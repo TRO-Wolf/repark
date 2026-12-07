@@ -25,6 +25,9 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
 - **The printed forms.** The three texts Spark gives a type: the simple string, the catalog string and the SQL
   form. One printer each. Reading a type a user wrote, in DDL or in a cast, is the parser's job: there is one
   grammar, in `repark-parser-spark`, and the reader this crate was first built with leaves it in unit P2b.
+- **Zone rules as an interface** (unit P2b). The trait through which a caller supplies a region time zone's
+  offsets. This crate ships no time zone data: the session hands the rules in, the parser folds timestamp
+  literals with them, and the printers print a timestamp in a region zone with them.
 - **The stored form** of a type, a field, a schema, metadata and a scalar value: lossless, read back equal, and
   built on the stored-text machinery of `repark-error`. Every crate that stores a plan or a signature uses it.
 - **The Arrow mapping.** For each logical type, the Arrow type that carries it, in both directions, and a second

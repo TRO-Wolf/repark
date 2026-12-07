@@ -75,13 +75,13 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 47 entries) and `Family`. |
+| `src/condition.rs`, `src/condition/parsing.rs` | The condition table: one constant per condition, `Condition` (closed, 73 entries) and `Family`; the 26 that only the Spark SQL parser raises sit in `parsing.rs`. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
 | `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 48 measured cells of the 42 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 83 measured cells of the 68 Spark conditions. |
 
 ## Notes for the next unit
 
@@ -127,6 +127,14 @@ Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the cells hold the pro
 named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
 `REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
 `REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
+- A `_LEGACY_ERROR_TEMP_*` message is the rendered text alone, with no `[NAME]` prefix and no SQLSTATE, as
+  Spark prints it (unit P2, cells `interval_*`, `like_any_empty`, `decimal_scale`).
+- Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in `PARSING` in
+  `condition/parsing.rs`; nine it shares with the types fix round have one entry in `condition.rs` and a cell
+  from each unit (the parser's is named `*_parser` where the two names met). The family is the class Spark
+  raised: an interval string error raised in the parser is `IllegalArgument`, the same condition raised by a
+  `FROM ... TO` literal is a `ParseException`; `COLLATION_INVALID_NAME` and `UNSUPPORTED_TIME_PRECISION` reach
+  Python unconverted and are `Family::Spark`.
 - A parse error with a command and no position (`QueryContext::Command`, unit P1) prints a newline, the
   message, a newline, `== SQL ==`, a newline and the text, with no caret: Spark's `UNCLOSED_BRACKETED_COMMENT`,
   whose origin holds no line and position (cell `unclosed_bracketed_comment`).

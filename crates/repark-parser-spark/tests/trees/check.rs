@@ -1,0 +1,321 @@
+use std::fmt::Write as _;
+
+use repark_error::Condition;
+use repark_parser_spark::{
+    ParseOptions, QUERY_HOOK, StringLiterals, parse_data_type, parse_expression,
+    parse_function_identifier, parse_multipart_identifier, parse_table_identifier,
+    parse_table_schema,
+};
+
+use super::shape::{self, quote};
+
+pub struct Row {
+    pub id: String,
+    pub setting: String,
+    pub entry: String,
+    pub text: String,
+    pub spark: Result<(String, String), (String, String, String, String)>,
+}
+
+#[derive(Debug)]
+pub enum Outcome {
+    Same {
+        nodes: usize,
+        spans_equal: usize,
+        spans_total: usize,
+        first_span_difference: Option<String>,
+    },
+    BothRefuse {
+        parameters: bool,
+        position: bool,
+        difference: String,
+    },
+    ShapeDiffers {
+        spark: String,
+        ours: String,
+    },
+    ConditionDiffers {
+        spark: String,
+        ours: String,
+    },
+    OursAccepts {
+        spark: String,
+        ours: String,
+    },
+    OursRefuses {
+        ours: String,
+    },
+    Extension,
+    QueryHook,
+    Clock,
+}
+
+impl Outcome {
+    pub fn detail(&self) -> String {
+        match self {
+            Outcome::ShapeDiffers { spark, ours }
+            | Outcome::ConditionDiffers { spark, ours }
+            | Outcome::OursAccepts { spark, ours } => format!("spark {spark} | ours {ours}"),
+            Outcome::OursRefuses { ours } => format!("ours {ours}"),
+            Outcome::BothRefuse { difference, .. } => difference.replace('\u{1}', ";"),
+            Outcome::Same { .. } | Outcome::Extension | Outcome::QueryHook | Outcome::Clock => {
+                String::new()
+            }
+        }
+    }
+
+    pub fn label(&self) -> &'static str {
+        match self {
+            Outcome::Same { .. } => "same",
+            Outcome::BothRefuse {
+                parameters: true,
+                position: true,
+                ..
+            } => "both-refuse-exact",
+            Outcome::BothRefuse { .. } => "both-refuse-condition",
+            Outcome::ShapeDiffers { .. } => "shape-differs",
+            Outcome::ConditionDiffers { .. } => "condition-differs",
+            Outcome::OursAccepts { .. } => "ours-accepts",
+            Outcome::OursRefuses { .. } => "ours-refuses",
+            Outcome::Extension => "extension-type",
+            Outcome::QueryHook => "query-hook",
+            Outcome::Clock => "clock-or-zone",
+        }
+    }
+}
+
+impl Row {
+    pub fn from_fields(fields: &[String]) -> Row {
+        let get = |index: usize| fields.get(index).cloned().unwrap_or_default();
+        let spark = if get(4) == "ok" {
+            Ok((get(5), get(6)))
+        } else {
+            Err((get(5), get(6), get(7), get(8)))
+        };
+        Row {
+            id: get(0),
+            setting: get(1),
+            entry: get(2),
+            text: get(3),
+            spark,
+        }
+    }
+}
+
+pub fn options_for(setting: &str) -> Option<ParseOptions> {
+    let mut options = ParseOptions::default();
+    match setting {
+        "ansi" | "noansi" | "paramconst" => {}
+        "reserved" => options.words.reserved_keywords = true,
+        "dq" => options.words.double_quoted_identifiers = true,
+        "escaped" => options.words.string_literals = StringLiterals::AsWritten,
+        "consecutive" => options.words.string_literals = StringLiterals::LegacyConsecutive,
+        "expdec" => options.exponent_as_decimal = true,
+        "bang" => options.bang_as_not = true,
+        "between" => options.between_as_comparisons = true,
+        "interval" => options.calendar_intervals = true,
+        "regex" => options.quoted_regex_columns = true,
+        "ntz" => options.timestamp_ntz = true,
+        "identclause" => options.identifier_clause_only = true,
+        "charvarchar" => options.preserve_char_varchar = true,
+        "charasstring" => options.char_varchar_as_string = true,
+        "trimcoll" => options.trim_collations = false,
+        "namedargs" => options.named_arguments = false,
+        "zone" => options.zone_offset_seconds = None,
+        "daytime" => options.legacy_day_time = true,
+        _ => return None,
+    }
+    Some(options)
+}
+
+fn ordinals(shape: &str) -> String {
+    let mut positions: Vec<usize> = Vec::new();
+    let pieces: Vec<&str> = shape.split("(param ?").collect();
+    for piece in pieces.iter().skip(1) {
+        let digits: String = piece.chars().take_while(char::is_ascii_digit).collect();
+        positions.push(digits.parse().unwrap_or(0));
+    }
+    let mut sorted = positions.clone();
+    sorted.sort_unstable();
+    let mut out = pieces
+        .first()
+        .map(|first| (*first).to_string())
+        .unwrap_or_default();
+    for (piece, position) in pieces.iter().skip(1).zip(positions) {
+        let ordinal = sorted
+            .iter()
+            .position(|seen| *seen == position)
+            .unwrap_or(0);
+        let digits = piece.chars().take_while(char::is_ascii_digit).count();
+        let _ = write!(
+            out,
+            "(param ?{ordinal}{}",
+            piece.get(digits..).unwrap_or_default()
+        );
+    }
+    out
+}
+
+fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repark_error::Error> {
+    let text = row.text.as_str();
+    match row.entry.as_str() {
+        "expr" => parse_expression(text, options).map(|expr| {
+            let shape = shape::of_expr(&expr);
+            let back = repark_plan_spec::Expr::from_text(&expr.to_text());
+            if back.as_ref() != Ok(&expr) {
+                return (format!("ROUND-TRIP {}", shape.text), shape.spans);
+            }
+            (shape.text, shape.spans)
+        }),
+        "type" => {
+            parse_data_type(text, options).map(|written| (shape::written(&written), Vec::new()))
+        }
+        "schema" => {
+            parse_table_schema(text, options).map(|fields| (shape::schema(&fields), Vec::new()))
+        }
+        "multipart" => parse_multipart_identifier(text, options)
+            .map(|parts| (shape::multipart(&parts), Vec::new())),
+        "table" | "function" => {
+            let parsed = if row.entry == "table" {
+                parse_table_identifier(text, options)
+            } else {
+                parse_function_identifier(text, options)
+            };
+            parsed.map(|parts| {
+                let kind = if row.entry == "table" {
+                    "tableid"
+                } else {
+                    "funcid"
+                };
+                let shown = match parts.as_slice() {
+                    [db, name] => format!("({kind} {} {})", quote(db), quote(name)),
+                    [name] => format!("({kind} - {})", quote(name)),
+                    _ => String::new(),
+                };
+                (shown, Vec::new())
+            })
+        }
+        _ => Err(repark_error::Error::internal("unknown entry")),
+    }
+}
+
+pub fn types_reader_agrees(row: &Row, options: &ParseOptions) -> Option<bool> {
+    if row.entry != "type" {
+        return None;
+    }
+    let reader = repark_types::ParseOptions {
+        default_timestamp: if options.timestamp_ntz {
+            repark_types::DefaultTimestamp::Ntz
+        } else {
+            repark_types::DefaultTimestamp::Ltz
+        },
+    };
+    let theirs = repark_types::parse_data_type(&row.text, reader)
+        .map(|data_type| shape::data_type(&data_type));
+    let ours = parse_data_type(&row.text, options).map(|written| shape::written(&written));
+    Some(match (theirs, ours) {
+        (Ok(theirs), Ok(ours)) => theirs == ours,
+        (Err(theirs), Err(ours)) => theirs.condition() == ours.condition(),
+        (Ok(_) | Err(_), Ok(_) | Err(_)) => false,
+    })
+}
+
+pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
+    let result = ours(row, options);
+    if let Err(error) = &result
+        && error.condition() == Condition::InternalError
+        && error.message().contains(QUERY_HOOK)
+    {
+        return Outcome::QueryHook;
+    }
+    match (&row.spark, result) {
+        (Ok((spark, spans)), Ok((shape, our_spans))) => {
+            let spark = ordinals(spark);
+            if spark != shape {
+                return Outcome::ShapeDiffers { spark, ours: shape };
+            }
+            let theirs: Vec<&str> = spans.split(' ').filter(|span| !span.is_empty()).collect();
+            let equal = theirs
+                .iter()
+                .zip(&our_spans)
+                .filter(|(spark, ours)| *spark == ours || *ours == "*")
+                .count();
+            let first_span_difference = theirs
+                .iter()
+                .zip(&our_spans)
+                .position(|(spark, ours)| spark != ours && *ours != "*")
+                .map(|index| {
+                    format!(
+                        "node {index}: spark {} ours {}",
+                        theirs[index], our_spans[index]
+                    )
+                });
+            Outcome::Same {
+                nodes: our_spans.len().max(1),
+                spans_equal: equal,
+                spans_total: theirs.len(),
+                first_span_difference,
+            }
+        }
+        (Err((condition, parameters, position, fragment)), Err(error)) => {
+            let (ours, our_parameters, our_position, our_fragment) = shape::failure(&error);
+            let java_number = condition == "JAVA:java.lang.NumberFormatException"
+                && error.message().contains("REPARK_TYPE_INTEGER_OUT_OF_RANGE");
+            if java_number {
+                return Outcome::BothRefuse {
+                    parameters: true,
+                    position: true,
+                    difference: String::new(),
+                };
+            }
+            let java_assertion = condition == "JAVA:java.lang.AssertionError"
+                && ours == "INTERNAL_ERROR"
+                && error.message().contains("assertion failed");
+            if java_assertion {
+                return Outcome::BothRefuse {
+                    parameters: false,
+                    position: false,
+                    difference: "an assertion Spark lets escape".to_string(),
+                };
+            }
+            if *condition != ours {
+                return Outcome::ConditionDiffers {
+                    spark: condition.clone(),
+                    ours: format!("{ours} {}", error.message()),
+                };
+            }
+            Outcome::BothRefuse {
+                parameters: *parameters == our_parameters,
+                position: *position == our_position
+                    && (*fragment == "-:-" || *fragment == our_fragment),
+                difference: format!(
+                    "{condition} spark [{parameters}] {position} {fragment} ours [{our_parameters}] {our_position} {our_fragment}"
+                ),
+            }
+        }
+        (Err((condition, ..)), Ok((shape, _))) => {
+            if condition == "UNSUPPORTED_DATATYPE"
+                && shape.contains("timestamp_")
+                && shape.contains("_ns")
+            {
+                return Outcome::Extension;
+            }
+            Outcome::OursAccepts {
+                spark: condition.clone(),
+                ours: shape,
+            }
+        }
+        (Ok(_), Err(error)) => {
+            let message = error.message();
+            if error.condition() == Condition::InternalError && message.contains(QUERY_HOOK) {
+                return Outcome::QueryHook;
+            }
+            if error.condition() == Condition::InternalError
+                && (message.contains("clock") || message.contains("zone rules"))
+            {
+                return Outcome::Clock;
+            }
+            Outcome::OursRefuses { ours: message }
+        }
+    }
+}
