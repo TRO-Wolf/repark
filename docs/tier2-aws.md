@@ -117,10 +117,13 @@ table's files:
 **The teardown property after 2026-10-24.** The role can delete Glue tables named `testing_*` in
 the scratch database, S3 Tables tables in the scratch namespace, and objects under the warehouse
 scratch prefix, and nothing else: not the database, not the namespace, not the table bucket, not
-bronze. The test harness has no DROP TABLE path; the cleanup script wired into `aws-acceptance.yml` by
+bronze. The deletes are the cleanup script wired into `aws-acceptance.yml` by
 AWS-EPHEMERAL-RUNS-1 (each leg job deletes only its own `testing_r<run_id>a<attempt>_<leg>_…` prefix, and an
-age-bounded backstop deletes older run prefixes) is the only delete. A compromised job could drop scratch tables under the prefix and could not touch anything
-production reads.
+age-bounded backstop deletes older run prefixes) and, since the CI speed program's packet 1 (2026-12-07), the
+flat-matrix harness's drop of each cell's catalog entries after the cell is graded, through the same script's
+`drop_run_tables`, which takes only names of the job's own run prefix. That drop leaves a Glue table's objects in
+place; the leg's cleanup lists every object under the run prefix and removes them, with or without an entry. A
+compromised job could drop scratch tables under the prefix and could not touch anything production reads.
 
 ## 3. Scratch expiry
 
@@ -141,8 +144,8 @@ entry outlives its files. The ICE-READ-PERF bench table is excluded from every s
 Each job owns one run, attempt and leg, `REPARK_ACCEPT_RUN_ID` (the run id), `REPARK_ACCEPT_RUN_ATTEMPT` (a re-run's attempt number) and `REPARK_ACCEPT_LEG` (`acc` for
 `acceptance-dbt`, `u`, `x`), and names its tables `testing_r<run_id>a<attempt>_<leg>_…`; the job's cross-read lists only that
 prefix. `scripts/aws_acceptance_cleanup.py` is the cleanup step: each leg job runs it last, with `if: always()`, as
-`--run-prefix testing_r<run_id>a<attempt>_<leg>_ --execute` (its tables, plus its `u12s3path_r<run_id>a<attempt>_<leg>_` S3 path-write
-objects), and the `backstop` job runs `--older-than-hours 24 --execute` after all three. It takes only names of that
+`--run-prefix testing_r<run_id>a<attempt>_<leg>_ --execute` (its tables, every object one listing finds under the prefix, plus its `u12s3path_r<run_id>a<attempt>_<leg>_` S3 path-write
+objects), and the `backstop` job runs `--older-than-hours 24 --execute` after all three (old tables, and the objects no entry claims of run prefixes wholly older than 24 h). It takes only names of that
 shape (the ICE-READ-PERF bench table and legacy `testing_*` tables are excluded by shape), removes objects only strictly below the
 warehouse scratch prefix, and relies on the scoped delete grant of §2, which the owner has applied. Each
 job installs `boto3` at one exact version before it mints credentials; no lock file carries it.

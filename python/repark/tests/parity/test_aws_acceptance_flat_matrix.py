@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import functools
+import importlib.util
 import os
 import re
-from collections.abc import Iterator
+import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -37,14 +41,19 @@ from _flat_matrix_cells import (
     canonical_rows,
     cells_for_group,
     classify,
+    commits_graded,
     committed_observation,
     expected_for,
     grade_cell,
+    harness_roles,
     http_status,
     is_stage_create_cell,
+    live_oracle,
     load_expected,
+    owned_roles,
     passes,
     record_line,
+    shares_seed,
     sorted_rows,
     target_for,
     typed_predicate,
@@ -56,6 +65,7 @@ from repark import ReparkSession, functions
 GROUP = os.environ.get("REPARK_FLAT_GROUP", "pilot")
 CATALOG = os.environ.get("REPARK_FLAT_CATALOG", "glue")
 EXPECTED = load_expected()
+CLEANUP_SCRIPT = Path(__file__).resolve().parents[4] / "scripts" / "aws_acceptance_cleanup.py"
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("REPARK_AWS_ACCEPTANCE") != "1",
@@ -437,16 +447,31 @@ def _float_cell(cell: Cell, catalog: str, repark: Any, spark: Any, names: dict[s
     return label, mine, oracle, mine_fq["t"], oracle_fq["t"], fields
 
 
+def _seed_tables(session: Any, fq: dict[str, str], roles: tuple[str, ...], layout: str) -> None:
+    first, second = roles
+    if first in fq:
+        _create_matrix_table(session, fq[first], layout)
+    if second in fq:
+        _create_matrix_table(session, fq[second], layout)
+    if first in fq:
+        session.sql(f"INSERT INTO {fq[first]} VALUES " + ", ".join(SEED_ROWS))
+
+
 def _matrix_cell(
-    cell: Cell, catalog_kind: str, catalog: str, repark: Any, spark: Any, names: dict[str, str]
+    cell: Cell,
+    catalog_kind: str,
+    catalog: str,
+    repark: Any,
+    spark: Any,
+    names: dict[str, str],
+    roles: tuple[str, ...],
 ) -> Any:
     combo = cell.combo
     assert combo is not None and cell.pid is not None
     predicate = PREDICATE_TEXT[cell.pid]
     fq = {key: _fq(catalog, value) for key, value in names.items()}
-    _create_matrix_table(repark, fq["t"], combo.layout)
-    _create_matrix_table(repark, fq["t2"], combo.layout)
-    repark.sql(f"INSERT INTO {fq['t']} VALUES " + ", ".join(SEED_ROWS))
+    made = {role: fq[role] for role in roles}
+    _seed_tables(repark, made, ("t", "t2"), combo.layout)
     mine = _observe_matrix(repark, functions, spark, cell, fq, predicate)
     entry = expected_for(cell, EXPECTED)
     oracle_final = None
@@ -457,9 +482,7 @@ def _matrix_cell(
         from pyspark.sql import functions as spark_functions
 
         oracle_map = {"t": fq["o"], "t2": fq["o2"], "t3": fq["o3"]}
-        _create_matrix_table(spark, oracle_map["t"], combo.layout)
-        _create_matrix_table(spark, oracle_map["t2"], combo.layout)
-        spark.sql(f"INSERT INTO {oracle_map['t']} VALUES " + ", ".join(SEED_ROWS))
+        _seed_tables(spark, made, ("o", "o2"), combo.layout)
         oracle = _observe_matrix(spark, spark_functions, spark, cell, oracle_map, predicate)
         oracle_final = oracle_map[target_for(combo)]
         if is_stage_create_cell(cell) and catalog_kind == STAGE_CREATE_CATALOG:
@@ -484,6 +507,50 @@ def _matrix_cell(
     return grade.label, mine, oracle, fq[target_for(combo)], oracle_final, fields
 
 
+class ShardTables:
+    def __init__(
+        self, prefix: str, group: str, drop: Callable[[list[str]], list[str]] | None = None
+    ) -> None:
+        self.prefix = prefix
+        self.group = group
+        self.drop = drop
+        self.seeds: dict[tuple[str, str], str] = {}
+        self.seeded_snapshots: dict[tuple[str, str], int | None] = {}
+        self.left: list[str] = []
+
+    def seed(self, side: str, session: Any, catalog: str, layout: str) -> str:
+        key = (side, layout)
+        if key not in self.seeds:
+            name = f"{self.prefix}shared_{_slug(self.group)}_{_slug(layout)}_{side}"
+            _seed_tables(session, {side: _fq(catalog, name)}, (side, f"{side}2"), layout)
+            self.seeds[key] = name
+            self.seeded_snapshots[key] = _probe(session, _fq(catalog, name))[0]
+        return self.seeds[key]
+
+    def release(self, names: list[str]) -> None:
+        if self.drop is None or not names:
+            return
+        left = self.drop(names)
+        if left:
+            print(f"flat-matrix: the drop left {left}", flush=True)
+            self.left.extend(left)
+
+    def drop_seeds(self) -> None:
+        self.release(sorted(self.seeds.values()))
+
+
+def seed_commits(
+    shard: ShardTables, catalog: str, repark: Any, spark: Any
+) -> dict[str, int | None]:
+    found: dict[str, int | None] = {}
+    for (side, layout), name in sorted(shard.seeds.items()):
+        session = repark if side == "t" else spark
+        after = _probe(session, _fq(catalog, name))[0]
+        before = shard.seeded_snapshots[(side, layout)]
+        found[name] = None if after is None or before is None else after - before
+    return found
+
+
 def run_cell(
     cell: Cell,
     catalog_kind: str,
@@ -492,12 +559,19 @@ def run_cell(
     spark: Any,
     records_path: Path,
     group: str,
+    shard: ShardTables | None = None,
 ) -> str:
     names = _names(cell, run_table_prefix())
+    shared = shard is not None and shares_seed(cell)
+    if shard is not None and cell.combo is not None and shared:
+        names["t"] = shard.seed("t", repark, catalog, cell.combo.layout)
+        if live_oracle(cell):
+            names["o"] = shard.seed("o", spark, catalog, cell.combo.layout)
     if cell.is_float:
         result = _float_cell(cell, catalog, repark, spark, names)
     else:
-        result = _matrix_cell(cell, catalog_kind, catalog, repark, spark, names)
+        roles = harness_roles(cell, shared)
+        result = _matrix_cell(cell, catalog_kind, catalog, repark, spark, names, roles)
     label, mine, oracle, repark_final, oracle_final, fields = result
     _record(
         records_path,
@@ -511,12 +585,56 @@ def run_cell(
         **_files("repark", spark, repark_final),
         **_files("oracle", spark, oracle_final),
     )
+    if shard is not None:
+        shard.release([names[role] for role in owned_roles(cell, shared)])
     return label
+
+
+def _cleanup_script() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("aws_acceptance_cleanup", CLEANUP_SCRIPT)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def _catalog_drop() -> Callable[[list[str]], list[str]]:
+    cleanup = _cleanup_script()
+    client = cleanup.boto3_client("glue" if CATALOG == "glue" else "s3tables")
+    return functools.partial(
+        cleanup.drop_run_tables,
+        CATALOG,
+        run_table_prefix(),
+        client=client,
+        table_bucket_arn=os.environ.get("TABLE_BUCKET_ARN", ""),
+    )
+
+
+@pytest.fixture(scope="module")
+def shard(sessions: Any) -> Iterator[ShardTables]:
+    tables = ShardTables(run_table_prefix(), GROUP, _catalog_drop())
+    yield tables
+    tables.drop_seeds()
 
 
 @pytest.mark.timeout(3600)
 @pytest.mark.parametrize("cell", _params())
-def test_flat_matrix_cell(cell: Cell, sessions: Any, records_path: Path) -> None:
+def test_flat_matrix_cell(
+    cell: Cell, sessions: Any, records_path: Path, shard: ShardTables
+) -> None:
     catalog, repark, spark = sessions
-    label = run_cell(cell, CATALOG, catalog, repark, spark, records_path, GROUP)
+    label = run_cell(cell, CATALOG, catalog, repark, spark, records_path, GROUP, shard)
     assert passes(label), f"{cell.cell_id}: label {label}"
+
+
+def test_the_shared_seeds_took_no_commit(sessions: Any, shard: ShardTables) -> None:
+    catalog, repark, spark = sessions
+    commits = seed_commits(shard, catalog, repark, spark)
+    print(f"flat-matrix shared seeds, commits after their cells: {commits}", flush=True)
+    if commits_graded(CATALOG):
+        assert all(value == 0 for value in commits.values()), commits
+
+
+def test_every_cell_table_was_dropped(shard: ShardTables) -> None:
+    assert shard.left == [], shard.left
