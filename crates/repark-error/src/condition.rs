@@ -1,5 +1,6 @@
 use crate::template;
 
+mod catalog;
 mod function;
 mod parsing;
 
@@ -160,6 +161,9 @@ conditions! {
     UnsupportedFeatureClauseWithPipeOperators => parsing::UNSUPPORTED_FEATURE_CLAUSE_WITH_PIPE_OPERATORS,
     UnsupportedFeaturePipeOperatorAggregateUnsupportedCase => parsing::UNSUPPORTED_FEATURE_PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE,
     ReparkPlanInvalid => REPARK_PLAN_INVALID,
+    RequiresSinglePartNamespace => catalog::REQUIRES_SINGLE_PART_NAMESPACE,
+    UnsupportedFeatureTimeTravel => catalog::UNSUPPORTED_FEATURE_TIME_TRAVEL,
+    ReparkTableVersionNotFound => catalog::REPARK_TABLE_VERSION_NOT_FOUND,
 }
 
 struct Entry {
