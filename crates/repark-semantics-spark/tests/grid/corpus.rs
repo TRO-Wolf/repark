@@ -1,0 +1,156 @@
+use std::collections::BTreeMap;
+
+use repark_analyzer::{Inputs, ViewBodies, analyze};
+use repark_connector_api::Context;
+use repark_error::Condition;
+use repark_error::text::unescape;
+use repark_plan_spec::{Expr, ExprKind, Relation, RelationKind, Statement, StatementKind};
+use repark_semantics_spark::Spark;
+use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
+use repark_testkit::function_lookup::{MemoryFunctions, suite_declarations};
+use repark_types::Scalar;
+
+use crate::support::{parse, snapshot};
+
+fn single_relation(query: &Relation) -> Option<&[Expr]> {
+    let RelationKind::Project { input, items } = &query.kind else {
+        return None;
+    };
+    let mut current = input.as_ref();
+    while let RelationKind::Filter { input, .. } = &current.kind {
+        current = input;
+    }
+    if let RelationKind::Alias { input, .. } = &current.kind {
+        current = input;
+    }
+    matches!(
+        current.kind,
+        RelationKind::Table { .. } | RelationKind::OneRow {}
+    )
+    .then_some(items)
+}
+
+fn class(item: &Expr) -> &'static str {
+    if matches!(item.kind, ExprKind::Alias { .. }) {
+        return "A alias";
+    }
+    if matches!(item.kind, ExprKind::Column { .. }) {
+        return "A column or path";
+    }
+    if matches!(item.kind, ExprKind::Star { .. }) {
+        return "A star";
+    }
+    if matches!(item.kind, ExprKind::Extract { .. }) {
+        return "A element or field by key";
+    }
+    if let ExprKind::Literal { value } = &item.kind {
+        if matches!(
+            value,
+            Scalar::Float(_) | Scalar::Double(_) | Scalar::Timestamp(_) | Scalar::TimestampNtz(_)
+        ) {
+            return "B a literal's own printing";
+        }
+        return "A literal";
+    }
+    "B or C: a function's printing rule"
+}
+
+fn outcome(statement: &Statement, catalog: &MemoryCatalog, lookup: &MemoryFunctions) -> String {
+    let views = ViewBodies::new();
+    let settings = snapshot(false);
+    let context = Context::spark(&["ice"]);
+    let inputs = Inputs {
+        relations: catalog,
+        context: &context,
+        views: &views,
+        functions: lookup,
+        dialect: &Spark,
+        settings: &settings,
+        variables: &[],
+        text: None,
+    };
+    match analyze(statement, &inputs) {
+        Ok(_) => "bound in full".to_string(),
+        Err(error) if error.condition() == Condition::ReparkNotSupportedYet => {
+            let construct = error.parameter("construct").unwrap_or("?");
+            let construct = construct.split(", which").next().unwrap_or(construct);
+            let construct = if construct.starts_with("the function ") {
+                "a function the sample lookup does not hold"
+            } else {
+                construct
+            };
+            format!("not yet: {construct}")
+        }
+        Err(error)
+            if matches!(
+                error.condition(),
+                Condition::TableOrViewNotFound
+                    | Condition::RequiresSinglePartNamespace
+                    | Condition::SchemaNotFound
+            ) =>
+        {
+            "in reach: its table is not described in the corpus".to_string()
+        }
+        Err(error) => format!("refused: {}", error.condition().name()),
+    }
+}
+
+#[test]
+#[ignore = "reads the query statements of the corpus named by REPARK_ANALYZER_CORPUS"]
+fn the_corpus_queries_counted_by_what_stops_them() {
+    let Ok(path) = std::env::var("REPARK_ANALYZER_CORPUS") else {
+        return;
+    };
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut catalog = MemoryCatalog::new();
+    catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
+    catalog.catalog("ice", Style::Iceberg, &[&["ns"]]);
+    let lookup = MemoryFunctions::new(suite_declarations().unwrap()).unwrap();
+    let mut outcomes: BTreeMap<String, usize> = BTreeMap::new();
+    let mut names: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut total = 0;
+    let mut timed = 0;
+    let mut spent = std::time::Duration::ZERO;
+    let started = std::time::Instant::now();
+    for line in text.lines() {
+        total += 1;
+        let query = unescape(line).unwrap();
+        let key = match parse(&query) {
+            Err(_) => "the parser refuses it".to_string(),
+            Ok(statement) => {
+                let single = if let StatementKind::Query { query } = &statement.kind
+                    && let Some(items) = single_relation(query)
+                {
+                    for item in items {
+                        *names.entry(class(item)).or_default() += 1;
+                    }
+                    true
+                } else {
+                    false
+                };
+                let begun = std::time::Instant::now();
+                let found = outcome(&statement, &catalog, &lookup);
+                if single {
+                    spent += begun.elapsed();
+                    timed += 1;
+                }
+                found
+            }
+        };
+        let seen = outcomes.entry(key.clone()).or_default();
+        *seen += 1;
+        if *seen <= 2 {
+            eprintln!("example\t{key}\t{query}");
+        }
+    }
+    let mut sorted: Vec<(String, usize)> = outcomes.into_iter().collect();
+    sorted.sort_by(|left, right| right.1.cmp(&left.1).then(left.0.cmp(&right.0)));
+    eprintln!("corpus queries: {total} in {:?}", started.elapsed());
+    eprintln!("single-relation statements analyzed: {timed} in {spent:?}");
+    for (key, count) in sorted {
+        eprintln!("{count}\t{key}");
+    }
+    for (class, count) in names {
+        eprintln!("output names\t{count}\t{class}");
+    }
+}

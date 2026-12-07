@@ -19,3 +19,7 @@ repark-function-api.workspace = true
 repark-plan-logical.workspace = true
 repark-plan-spec.workspace = true
 repark-types.workspace = true
+
+[dev-dependencies]
+repark-parser-spark.workspace = true
+repark-testkit.workspace = true

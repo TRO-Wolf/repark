@@ -80,12 +80,12 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs`, `src/condition/parsing.rs`, `src/condition/function.rs`, `src/condition/catalog.rs` | The condition table: one constant per condition, `Condition` (closed, 131 entries) and `Family`; the 50 that only the Spark SQL parser raises sit in `parsing.rs`, the 18 function conditions of unit F5a in `function.rs`, the 3 catalog conditions of unit F5b in `catalog.rs`. |
+| `src/condition.rs`, `src/condition/parsing.rs`, `src/condition/function.rs`, `src/condition/catalog.rs` | The condition table: one constant per condition, `Condition` (closed, 135 entries) and `Family`; the 50 that only the Spark SQL parser raises sit in `parsing.rs`, the 18 function conditions of unit F5a in `function.rs`, the 3 catalog conditions of unit F5b in `catalog.rs`. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 137 measured cells of the 122 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 140 measured cells of the 125 Spark conditions. |
 | `src/text.rs` | The stored text form: `Text`, `print_value`, `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
 | `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs` and `src/text/tests/`. |
 | `src/stack.rs` | `PLAN_NESTING_LIMIT` and `with_depth`, the stack for deep work (unit T2); notes in [src/stack/map.md](src/stack/map.md), tests in `src/stack/tests.rs`. |

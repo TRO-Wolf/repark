@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 from typing import TypedDict
 
-KINDS = ("verdict", "columns", "rows", "table", "printed", "facts")
+KINDS = ("verdict", "columns", "rows", "table", "printed", "facts", "binding")
 ENTRIES = {"verdict": ("statement", "expression"), "printed": ("type", "literal")}
 CATALOGS = ("iceberg",)
 ESCAPES = {"\\": "\\", "t": "\t", "n": "\n", "r": "\r"}
