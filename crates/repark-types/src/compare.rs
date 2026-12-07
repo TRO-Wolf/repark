@@ -77,50 +77,74 @@ fn nulls_match(rules: Rules, from: bool, to: bool) -> bool {
 fn names_match(rules: Rules, a: &str, b: &str) -> bool {
     match rules.names {
         Names::Exact => a == b,
-        Names::IgnoreCase => a.to_lowercase() == b.to_lowercase(),
+        Names::IgnoreCase => crate::fold::equals_ignore_case(a, b),
         Names::Ignore => true,
     }
 }
 
-fn fields_match(rules: Rules, a: &Field, b: &Field) -> bool {
+fn field_facts_match(rules: Rules, a: &Field, b: &Field) -> bool {
     names_match(rules, a.name(), b.name())
         && nulls_match(rules, a.nullable(), b.nullable())
         && (!rules.metadata || a.metadata() == b.metadata())
         && (!rules.ids || a.id() == b.id())
-        && types_match(rules, a.data_type(), b.data_type())
+}
+
+fn fields_match(rules: Rules, a: &Field, b: &Field) -> bool {
+    field_facts_match(rules, a, b) && types_match(rules, a.data_type(), b.data_type())
 }
 
 fn types_match(rules: Rules, a: &DataType, b: &DataType) -> bool {
-    match (a, b) {
-        (
-            DataType::Array {
-                element: ea,
-                contains_null: na,
-            },
-            DataType::Array {
-                element: eb,
-                contains_null: nb,
-            },
-        ) => nulls_match(rules, *na, *nb) && types_match(rules, ea, eb),
-        (
-            DataType::Map {
-                key: ka,
-                value: va,
-                value_contains_null: na,
-            },
-            DataType::Map {
-                key: kb,
-                value: vb,
-                value_contains_null: nb,
-            },
-        ) => {
-            nulls_match(rules, *na, *nb) && types_match(rules, ka, kb) && types_match(rules, va, vb)
+    let mut pending = vec![(a, b)];
+    while let Some(pair) = pending.pop() {
+        let equal = match pair {
+            (
+                DataType::Array {
+                    element: ea,
+                    contains_null: na,
+                },
+                DataType::Array {
+                    element: eb,
+                    contains_null: nb,
+                },
+            ) => {
+                pending.push((ea, eb));
+                nulls_match(rules, *na, *nb)
+            }
+            (
+                DataType::Map {
+                    key: ka,
+                    value: va,
+                    value_contains_null: na,
+                },
+                DataType::Map {
+                    key: kb,
+                    value: vb,
+                    value_contains_null: nb,
+                },
+            ) => {
+                pending.push((ka, kb));
+                pending.push((va, vb));
+                nulls_match(rules, *na, *nb)
+            }
+            (DataType::Struct(fa), DataType::Struct(fb)) => {
+                pending.extend(
+                    fa.iter()
+                        .zip(fb)
+                        .map(|(x, y)| (x.data_type(), y.data_type())),
+                );
+                fa.len() == fb.len()
+                    && fa
+                        .iter()
+                        .zip(fb)
+                        .all(|(x, y)| field_facts_match(rules, x, y))
+            }
+            (left, right) => leaf_equal(left, right),
+        };
+        if !equal {
+            return false;
         }
-        (DataType::Struct(fa), DataType::Struct(fb)) => {
-            fa.len() == fb.len() && fa.iter().zip(fb).all(|(x, y)| fields_match(rules, x, y))
-        }
-        (left, right) => leaf_equal(left, right),
     }
+    true
 }
 
 fn leaf_equal(a: &DataType, b: &DataType) -> bool {

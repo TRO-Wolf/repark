@@ -755,3 +755,206 @@ message	[CANNOT_MODIFY_STATIC_CONFIG] Cannot modify the value of the static Spar
 printed	[CANNOT_MODIFY_STATIC_CONFIG] Cannot modify the value of the static Spark config: "spark.sql.warehouse.dir". SQLSTATE: 46110
 plan	no
 end
+cell	incomplete_array
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(NULL AS ARRAY)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INCOMPLETE_TYPE_DEFINITION.ARRAY
+sqlstate	42K01
+template	Incomplete complex type: The definition of "ARRAY" type is incomplete. You must provide an element type. For example: "ARRAY<elementType>".
+parameter	elementType	<INT>
+context	fragment	20	24	1	20
+text	SELECT CAST(NULL AS ARRAY)
+fragment	ARRAY
+summary	== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS ARRAY)\n                    ^^^^^\n
+message	[INCOMPLETE_TYPE_DEFINITION.ARRAY] Incomplete complex type: The definition of "ARRAY" type is incomplete. You must provide an element type. For example: "ARRAY<INT>". SQLSTATE: 42K01
+printed	\n[INCOMPLETE_TYPE_DEFINITION.ARRAY] Incomplete complex type: The definition of "ARRAY" type is incomplete. You must provide an element type. For example: "ARRAY<INT>". SQLSTATE: 42K01\n== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS ARRAY)\n                    ^^^^^\n
+plan	no
+end
+cell	incomplete_map
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(NULL AS MAP)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INCOMPLETE_TYPE_DEFINITION.MAP
+sqlstate	42K01
+template	Incomplete complex type: The definition of "MAP" type is incomplete. You must provide a key type and a value type. For example: "MAP<TIMESTAMP, INT>".
+context	fragment	20	22	1	20
+text	SELECT CAST(NULL AS MAP)
+fragment	MAP
+summary	== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS MAP)\n                    ^^^\n
+message	[INCOMPLETE_TYPE_DEFINITION.MAP] Incomplete complex type: The definition of "MAP" type is incomplete. You must provide a key type and a value type. For example: "MAP<TIMESTAMP, INT>". SQLSTATE: 42K01
+printed	\n[INCOMPLETE_TYPE_DEFINITION.MAP] Incomplete complex type: The definition of "MAP" type is incomplete. You must provide a key type and a value type. For example: "MAP<TIMESTAMP, INT>". SQLSTATE: 42K01\n== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS MAP)\n                    ^^^\n
+plan	no
+end
+cell	incomplete_struct
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(NULL AS STRUCT)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INCOMPLETE_TYPE_DEFINITION.STRUCT
+sqlstate	42K01
+template	Incomplete complex type: The definition of "STRUCT" type is incomplete. You must provide at least one field type. For example: "STRUCT<name STRING, phone DECIMAL(10, 0)>".
+context	fragment	20	25	1	20
+text	SELECT CAST(NULL AS STRUCT)
+fragment	STRUCT
+summary	== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS STRUCT)\n                    ^^^^^^\n
+message	[INCOMPLETE_TYPE_DEFINITION.STRUCT] Incomplete complex type: The definition of "STRUCT" type is incomplete. You must provide at least one field type. For example: "STRUCT<name STRING, phone DECIMAL(10, 0)>". SQLSTATE: 42K01
+printed	\n[INCOMPLETE_TYPE_DEFINITION.STRUCT] Incomplete complex type: The definition of "STRUCT" type is incomplete. You must provide at least one field type. For example: "STRUCT<name STRING, phone DECIMAL(10, 0)>". SQLSTATE: 42K01\n== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS STRUCT)\n                    ^^^^^^\n
+plan	no
+end
+cell	decimal_precision_exceeds_max
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(1 AS DECIMAL(39, 0))
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION
+sqlstate	22003
+template	Decimal precision <precision> exceeds max precision <maxPrecision>.
+parameter	maxPrecision	38
+parameter	precision	39
+message	[DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION] Decimal precision 39 exceeds max precision 38. SQLSTATE: 22003
+printed	[DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION] Decimal precision 39 exceeds max precision 38. SQLSTATE: 22003
+plan	no
+end
+cell	decimal_scale_exceeds_precision
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(1 AS DECIMAL(5, 6))
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_1228
+sqlstate	
+template	Decimal scale (<scale>) cannot be greater than precision (<precision>).
+parameter	precision	5
+parameter	scale	6
+context	command
+text	SELECT CAST(1 AS DECIMAL(5, 6))
+message	Decimal scale (6) cannot be greater than precision (5).
+printed	\nDecimal scale (6) cannot be greater than precision (5).\n== SQL ==\nSELECT CAST(1 AS DECIMAL(5, 6))
+plan	no
+end
+cell	interval_hour_to_hour
+spark	4.1.2
+recorded	2026-12-07T13:48:26Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(NULL AS INTERVAL HOUR TO HOUR)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION
+sqlstate	22006
+template	Error parsing '<input>' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. Cannot support (interval '<input>' <from> to <to>) expression.
+parameter	from	hour
+parameter	input	
+parameter	to	hour
+context	fragment	20	40	1	20
+text	SELECT CAST(NULL AS INTERVAL HOUR TO HOUR)
+fragment	INTERVAL HOUR TO HOUR
+summary	== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS INTERVAL HOUR TO HOUR)\n                    ^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION] Error parsing '' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. Cannot support (interval '' hour to hour) expression. SQLSTATE: 22006
+printed	\n[INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION] Error parsing '' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. Cannot support (interval '' hour to hour) expression. SQLSTATE: 22006\n== SQL (line 1, position 21) ==\nSELECT CAST(NULL AS INTERVAL HOUR TO HOUR)\n                    ^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	time_precision
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(NULL AS TIME(7))
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+condition	UNSUPPORTED_TIME_PRECISION
+sqlstate	0A001
+template	The seconds precision <precision> of the TIME data type is out of the supported range [0, 6].
+parameter	precision	7
+message	[UNSUPPORTED_TIME_PRECISION] The seconds precision 7 of the TIME data type is out of the supported range [0, 6]. SQLSTATE: 0A001
+printed	[UNSUPPORTED_TIME_PRECISION] The seconds precision 7 of the TIME data type is out of the supported range [0, 6]. SQLSTATE: 0A001
+plan	no
+end
+cell	collation_invalid_name
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST('a' AS STRING COLLATE xx)
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+condition	COLLATION_INVALID_NAME
+sqlstate	42704
+template	The value <collationName> does not represent a correct collation name. Suggested valid collation names: [<proposals>].
+parameter	collationName	xx
+parameter	proposals	xh, af, am
+message	[COLLATION_INVALID_NAME] The value xx does not represent a correct collation name. Suggested valid collation names: [xh, af, am]. SQLSTATE: 42704
+printed	[COLLATION_INVALID_NAME] The value xx does not represent a correct collation name. Suggested valid collation names: [xh, af, am]. SQLSTATE: 42704
+plan	no
+end
+cell	srid_invalid
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(NULL AS GEOMETRY(4269))
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	ST_INVALID_SRID_VALUE
+sqlstate	22023
+template	Invalid or unsupported SRID (spatial reference identifier) value: <srid>.
+parameter	srid	4269
+message	[ST_INVALID_SRID_VALUE] Invalid or unsupported SRID (spatial reference identifier) value: 4269. SQLSTATE: 22023
+printed	[ST_INVALID_SRID_VALUE] Invalid or unsupported SRID (spatial reference identifier) value: 4269. SQLSTATE: 22023
+plan	no
+end
+cell	invalid_schema_from_json2
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT from_json('{}', 'DECIMAL(2147483648)')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_SCHEMA.PARSE_ERROR
+sqlstate	42K07
+template	The input schema <inputSchema> is not a valid schema string. Cannot parse the schema:\n<reason>
+parameter	inputSchema	"DECIMAL(2147483648)"
+parameter	reason	For input string: "2147483648"
+context	fragment	7	44	1	7
+text	SELECT from_json('{}', 'DECIMAL(2147483648)')
+fragment	from_json('{}', 'DECIMAL(2147483648)')
+summary	== SQL (line 1, position 8) ==\nSELECT from_json('{}', 'DECIMAL(2147483648)')\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SCHEMA.PARSE_ERROR] The input schema "DECIMAL(2147483648)" is not a valid schema string. Cannot parse the schema:\nFor input string: "2147483648" SQLSTATE: 42K07
+printed	[INVALID_SCHEMA.PARSE_ERROR] The input schema "DECIMAL(2147483648)" is not a valid schema string. Cannot parse the schema:\nFor input string: "2147483648" SQLSTATE: 42K07; line 1 pos 7
+plan	no
+end
+cell	exceed_limit_cast_varchar
+spark	4.1.2
+recorded	2026-12-07T13:44:27Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	SET spark.sql.preserveCharVarcharTypeInfo=true
+statement	SELECT CAST('abcd' AS VARCHAR(2))
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	EXCEED_LIMIT_LENGTH
+sqlstate	54006
+template	Exceeds char/varchar type length limitation: <limit>.
+parameter	limit	2
+message	[EXCEED_LIMIT_LENGTH] Exceeds char/varchar type length limitation: 2. SQLSTATE: 54006
+printed	[EXCEED_LIMIT_LENGTH] Exceeds char/varchar type length limitation: 2. SQLSTATE: 54006
+plan	no
+end

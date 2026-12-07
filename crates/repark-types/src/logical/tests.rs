@@ -36,7 +36,7 @@ fn decimal_type_refuses_precision_above_38_and_scale_above_precision() {
         Condition::DecimalPrecisionExceedsMaxPrecision
     );
     let scale = DecimalType::new(5, 6).expect_err("scale");
-    assert_eq!(scale.condition(), Condition::DecimalScaleExceedsPrecision);
+    assert_eq!(scale.condition(), Condition::LegacyErrorTemp1228);
 }
 
 #[test]
@@ -50,7 +50,7 @@ fn char_length_accepts_zero_to_int_max_only() {
         CharLength::new(2_147_483_648)
             .expect_err("over")
             .condition(),
-        Condition::IntegerOutOfRange
+        Condition::ReparkTypeIntegerOutOfRange
     );
 }
 
@@ -101,7 +101,7 @@ fn spatial_srids_follow_the_measured_sets() {
     assert!(GeometrySrid::code(3857).is_ok());
     assert_eq!(
         GeometrySrid::code(4269).expect_err("srid").condition(),
-        Condition::InvalidSridValue
+        Condition::StInvalidSridValue
     );
     assert!(GeographySrid::code(4326).is_ok());
     assert!(GeographySrid::code(3857).is_err());

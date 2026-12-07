@@ -83,72 +83,71 @@ whose type signatures are data.
 | Path | What it holds |
 |---|---|
 | `src/lib.rs` | The module list and the public re-exports. |
-| `src/logical.rs` | `DataType` and its checked parameters: `DecimalType`, `CharLength`, `TimePrecision`, the interval ranges, the SRIDs. |
-| `src/collate.rs` | `Collation`: the 145 base names Spark's `collations()` lists, the specifiers, the canonical name. |
-| `src/columns.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`. |
-| `src/print.rs` | The printers: `type_name`, `simple_string`, `catalog_string`, `sql`. |
-| `src/read.rs`, `src/read/lex.rs` | The reader: `parse_data_type`, `parse_table_schema`, `parse_ddl` (Spark's `fromDDL`). |
-| `src/compare.rs` | The named comparisons of invariant 6. |
-| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` value equality. |
-| `src/failure.rs`, `src/keys.rs` | `TypeError` with its `Condition`; the field metadata keys. |
-| `tests/cells/`, `tests/fixtures/` | Tests driven by the Spark 4.1.2 cells of unit F2's step 0. Unit tests sit beside each module. |
+| `src/logical.rs`, `src/logical/tree.rs` | `DataType` and its checked parameters; its `Clone`, `Drop`, `Debug` and `nesting`, all without recursion. |
+| `src/collate.rs` | `Collation`: the 145 base names of `collations()`, the specifiers, the canonical name, decided equality. |
+| `src/columns.rs`, `src/columns/tree.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`; metadata values without recursion. |
+| `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. |
+| `src/read.rs`, `src/read/` | The reader (`parse_data_type`, `parse_table_schema`, `parse_ddl`); `lex.rs` tokens, `letters.rs` the measured letter table, `order.rs` which of two errors Spark reports. |
+| `src/compare.rs`, `src/fold.rs` | The named comparisons of invariant 6; Java's and `UTF8_LCASE`'s case rules. |
+| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` value equality, `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
+| `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
+| `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
 
 ## Notes for the next unit
 
 **The cells.** One cell per line, tab separated, a header row first; every row carries `id`, `spark`
-(4.1.2), `settings` and `recorded_utc`. `\t`, `\n` and `\\` are escaped and `\N` is null; the reader is
-`tests/cells/support.rs`, standard library only. A type is written as generator JSON: a string is a DDL atom,
-`{"a": t, "n": containsNull}` an array, `{"k", "v", "n"}` a map, `{"s": [{"name", "t", "null", "meta"}]}` a
-struct. `printed.tsv` holds 3,221 types (a `catalog_string` of `=` equals the `simple_string`; 900 of the 1,500
-seeded three-deep types measured were left out for size). `readback.tsv` holds 1,907 texts (5,721 cells) read by
-Spark's `parseDataType`, `parseTableSchema` and `fromDDL`; a result is a type or a condition, and
-`PY:NumberFormatException` is Spark's raw Java exception, which this crate names
-`REPARK_TYPE_INTEGER_OUT_OF_RANGE`. `scalars.tsv` gives `Literal.sql` for 270 values, `value_text.tsv` Java's text for
-4,633 doubles, floats, decimals, dates, timestamps and times (a fixed subsample of 18,954 measured, all of which
-agreed), `equality.tsv` Spark's six comparisons over the 44 types of `equality_types.tsv`. Re-recording is the recorder's job (unit F6).
+(4.1.2), `settings` and `recorded_utc`; `\t`, `\n`, `\\` escaped, `\N` null, read by `tests/cells/support.rs`.
+A type is generator JSON (`{"a": t, "n"}` array, `{"k", "v", "n"}` map, `{"s": [...]}` struct). F2's files:
+`printed.tsv`, `readback.tsv`, `scalars.tsv`, `value_text.tsv`, `equality.tsv`. The fix round of 2026-12-07 added
+`reader_grid.tsv` (8,856 reader cells), `identifier_letters.tsv`, `letters.tsv`, `java_fold.tsv`, `lcase_keys.tsv`,
+`case_pairs.tsv`, `collated.tsv`, `named_struct.tsv`, `string_equality.tsv`, `interval_parts.tsv`; code points are decimal
+(the spell checker reads hex as words). Re-recording is F6's.
 
-**Errors.** Unit F1 has not landed, so `TypeError` holds Spark's condition and its parameters here and moves
-to `repark-error` with F1. Conditions RePark adds are named `REPARK_*` (`Condition::repark_name`). Tests compare
-the condition only; parameters are filled where they are cheap and are not yet checked against Spark.
-`clippy::missing_errors_doc` and `missing_panics_doc` are allowed in `lib.rs`, the engine-crate convention,
-because doc comments are banned. The reader refuses with
-the conditions of `failure.rs`; a value constructor refuses with `NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION`
-(decimal), `EXCEED_LIMIT_LENGTH` (`CHAR`, `VARCHAR`), `REPARK_SCALAR_OUT_OF_RANGE` (any other value outside its
-type) or `REPARK_SCALAR_TYPE_MISMATCH` (an element of the wrong type).
+**Errors** are `repark_error::Error` (invariant 9). RePark's own: `REPARK_TYPE_INTEGER_OUT_OF_RANGE` (Spark raises a raw
+`NumberFormatException`), `REPARK_TYPE_NESTING_TOO_DEEP` (Spark: a `StackOverflowError` from the type readers;
+`FAILED_TO_PARSE_TOO_COMPLEX` from a SQL statement), `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
+`REPARK_COLLATION_EQUALITY_UNDECIDED`. Parameters are filled but not yet checked against Spark (`proposals` of
+`COLLATION_INVALID_NAME` is empty). `missing_errors_doc` and `missing_panics_doc` are allowed in `lib.rs`.
 
-**Comparisons.** `PartialEq` on `DataType`, `Field`, `Schema` and `Scalar` is `equals_exact`, the strictest
-comparison: names, nullability, metadata and field ids. `equals_ignore_field_ids` is Spark's `==`;
-`equals_ignore_nullability`, `equals_ignore_case_and_nullability`, `same_type(case_sensitive)` (Spark reads
-`spark.sql.caseSensitive`), `equals_structurally(ignore_nullability)` and
-`equals_ignore_compatible_nullability` are Spark's functions of the same names. Metadata counts only in the
-first two. For values, `equals_exact` compares bits (`-0.0` differs from `0.0`), `equals_null_safe` is Spark's
-`<=>` and `equals_sql` Spark's `=` for two values of one type (`NaN` equals `NaN`, `-0.0` equals `0.0`). Two
-values of different types (`1.0BD = 1.00BD`) meet only after coercion, which is `repark-semantics-spark`'s.
+**Nesting bound.** `MAX_NESTING` is 16,384 array, map and struct levels. Spark 4.1.2 has no bound of its own: it
+reads until the JVM stack overflows, and the edge moves with JIT warm-up (measured 2026-12-07, fresh JVMs:
+`parseDataType` arrays 750 cold to 8,000 warm, every depth from 9,000 to 16,000 failing, maps 3,000, structs 250 to 750, `parseTableSchema`
+arrays 6,000, `fromDDL` arrays 3,000). The bound is about twice the deepest text Spark was seen to read. A value
+carries its type at every level, so a value chain `n` deep holds about `n²/2` type nodes.
+The reader and the value constructors refuse past it; every operation (printers, comparisons, `Clone`, `Drop`,
+`Debug`, `Literal.sql`, value equality) uses an explicit stack, so a deeper type built in code is still safe.
 
-**The reader** reads every type whatever the settings that refuse a type at analysis (`TIME` without
-`spark.sql.timeType.enabled`, the spatial types without `spark.sql.geospatial.enabled`, `CHAR` replaced by
-`STRING`): those refusals belong to the analyzer's tables. Only `spark.sql.timestampType` changes what it reads
-(`ParseOptions`). A syntax error is raised as found; a semantic refusal waits until the whole text parsed,
-because Spark's visitor runs after its parser; an unclosed comment wins over both.
+**Taking a type or a value apart.** `DataType`, `Scalar` and `MetadataValue` implement `Drop`, so Rust refuses to
+move a field out of one by pattern. A caller matches on a reference and clones the child it keeps. The plan spec's
+reader was changed this way when the fix round joined it.
 
-**Literal text.** `Scalar::sql` is Spark's `Literal.sql`. A `TIMESTAMP` prints in UTC (the cells were recorded
-with session zone UTC); another zone needs zone rules, which are the kernels'. Float and double text follow
-JDK 17's `FloatingDecimal`, which Spark prints and which is not always the shortest form (`2e23` prints
-`1.9999999999999998E23`, `Float.MIN_NORMAL` prints `1.17549435E-38`). `VARIANT`, `GEOMETRY` and `GEOGRAPHY`
-have only a typed `NULL` scalar; Spark has no literal for them.
+**Comparisons.** `PartialEq` is `equals_exact`. Case-insensitive names follow Java's `String.equalsIgnoreCase`:
+equal UTF-16 length, then per code point `toLowerCase(toUpperCase(c))`, from the standard library with a measured
+table of the code points Java 17 does not case (Unicode 14 to 17) and `İ` → `i`. Value equality: `equals_exact` is
+bits; `equals_null_safe` (`<=>`) and `equals_sql` (`=`) return `Err(REPARK_COLLATION_EQUALITY_UNDECIDED)` for a
+collation this crate does not decide, never `false`. Decided: binary-identical strings under any collation (after
+trimming spaces for `RTRIM`), `UTF8_BINARY`, and `UTF8_LCASE` by Spark's lowercase key (`İ` → `i̇`, `ς` → `σ`,
+else the simple lowercase), measured on every code point. `MapValue`'s duplicate-key check uses the same rule.
 
-**Field metadata keys** (`keys.rs`) for the facts Arrow cannot hold. A key is written on the Arrow field that
-holds the value, only when the bare Arrow type would read back as a different Spark type.
+**The reader** reads every type whatever the settings that refuse it at analysis; only `spark.sql.timestampType`
+changes what it reads. Its tokens equal the engine's Spark lexer on 7,221 type texts (kind, value, unclosed
+comment), `>>` and `>>>` after the last complex keyword included. Its own rules: no channels or spans, and strings
+unescaped as Spark's default. Which error wins follows Spark's parser as measured (`order.rs`, the reader grid): a
+dashed name's `INVALID_IDENTIFIER` where Spark raises it before the parse fails, then a syntax error, an unclosed
+comment only where Spark's lookahead reached it (end of input; a last extra token after a complete type, by the
+kind of that type and token), then the visitor's refusals; `PARSE_EMPTY_STATEMENT` when Java's `trim` leaves
+nothing. Measured but not followed: a later field named `struct -void` (2 cells).
 
-| Key | Fact | Shipped crates today |
-|---|---|---|
-| `PARQUET:field_id` | Iceberg field id | The same key; no translation. |
-| `repark.interval` | An interval range other than `YEAR TO MONTH` or `DAY TO SECOND` (`day to hour`) | Not carried: every interval literal is `MonthDayNano` (G9-003). |
-| `repark.char_varchar` | `char(n)` or `varchar(n)` | Not carried in Arrow. |
-| `repark.collation` | A collation other than `UTF8_BINARY` | Not carried in Arrow. |
-| `repark.time_precision` | `TIME(p)` with `p` below 6 | Not carried. |
-| `repark.spark_metadata` | A struct field's metadata as one JSON object | Not carried. |
-| `variant`, `geometry`, `geography`, `srid` | Spark's own child tags on the `VARIANT` and spatial structs | Spatial types refused. |
+**Literal text.** `Scalar::sql` is `Literal.sql`: a collated string prints `'x' collate NAME`; `NAMED_STRUCT`
+prints field names raw. `TIMESTAMP` prints in UTC. Float text follows JDK 17. `VARIANT`, `GEOMETRY` and
+`GEOGRAPHY` have only a typed `NULL`. An interval from parts refuses a part outside its fields, as Spark does.
+A `CHAR(n)` value is padded to `n` characters when built, so a huge `n` allocates that much.
 
-The shipped keys `repark.attr`, `repark.display`, `repark.tighten_nulls` and `repark.origin` are plan facts and
-do not collide. The measured mapping tables for the conversion unit are in its brief.
+**Arrow.** No conversion lives here (invariant 3: unit F2b). `keys.rs` names the field metadata keys only.
+
+| Key | Fact |
+|---|---|
+| `PARQUET:field_id` | Iceberg field id |
+| `repark.interval`, `repark.char_varchar`, `repark.collation`, `repark.time_precision` | The type facts Arrow cannot hold |
+| `repark.spark_metadata` | A struct field's metadata as one JSON object |
+| `variant`, `geometry`, `geography`, `srid` | Spark's own child tags on the `VARIANT` and spatial structs |

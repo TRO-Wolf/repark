@@ -71,7 +71,7 @@ fn the_sql_state_of_a_sub_condition_is_its_parents() {
         (Condition::UnresolvedColumnWithSuggestion, "42703"),
         (Condition::InternalError, "XX000"),
     ] {
-        assert_eq!(condition.sql_state(), state);
+        assert_eq!(condition.sql_state(), Some(state));
     }
 }
 
@@ -95,5 +95,37 @@ fn a_parameter_spark_holds_but_does_not_print_is_named_by_its_entry() {
         !Condition::CastInvalidInput
             .template()
             .contains("ansiConfig")
+    );
+}
+
+#[test]
+fn a_legacy_condition_has_no_sql_state() {
+    assert_eq!(Condition::LegacyErrorTemp1228.sql_state(), None);
+    assert_eq!(
+        Condition::LegacyErrorTemp1228.name(),
+        "_LEGACY_ERROR_TEMP_1228"
+    );
+}
+
+#[test]
+fn repark_conditions_are_named_as_repark_own() {
+    let own: Vec<&str> = Condition::ALL
+        .into_iter()
+        .filter(|condition| condition.is_repark())
+        .map(Condition::name)
+        .collect();
+    assert_eq!(
+        own,
+        vec![
+            "REPARK_TYPE_INTEGER_OUT_OF_RANGE",
+            "REPARK_TYPE_NESTING_TOO_DEEP",
+            "REPARK_SCALAR_OUT_OF_RANGE",
+            "REPARK_SCALAR_TYPE_MISMATCH",
+            "REPARK_COLLATION_EQUALITY_UNDECIDED"
+        ]
+    );
+    assert_eq!(
+        Condition::ReparkTypeNestingTooDeep.parameters(),
+        vec!["limit"]
     );
 }

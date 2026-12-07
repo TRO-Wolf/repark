@@ -1,7 +1,7 @@
 use super::*;
 use crate::logical::YearMonthField;
 
-fn decimal(unscaled: i128, precision: u32, scale: u32) -> Result<Scalar, TypeError> {
+fn decimal(unscaled: i128, precision: u32, scale: u32) -> Result<Scalar, Error> {
     let data_type = DecimalType::new(precision, scale).expect("type");
     DecimalValue::new(unscaled, data_type).map(Scalar::Decimal)
 }
@@ -28,7 +28,10 @@ fn decimal_edges_print_as_java_big_decimal() {
 #[test]
 fn decimal_values_outside_precision_are_refused() {
     let error = decimal(10i128.pow(38), 38, 0).expect_err("39 digits");
-    assert_eq!(error.condition(), Condition::NumericValueOutOfRange);
+    assert_eq!(
+        error.condition(),
+        Condition::NumericValueOutOfRangeWithSuggestion
+    );
     assert!(decimal(12_345, 4, 2).is_err());
     assert!(decimal(9_999, 4, 2).is_ok());
     assert!(decimal(1, 0, 0).is_err());
@@ -140,7 +143,7 @@ fn composite_values_check_their_slots() {
     let mixed = ArrayValue::new(DataType::Integer, true, vec![Scalar::Long(1)]);
     assert_eq!(
         mixed.expect_err("type").condition(),
-        Condition::ScalarTypeMismatch
+        Condition::ReparkScalarTypeMismatch
     );
     let ok = ArrayValue::new(
         DataType::Integer,

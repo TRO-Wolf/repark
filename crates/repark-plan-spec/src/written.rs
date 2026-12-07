@@ -265,9 +265,13 @@ fn read_struct(r: &mut Reader) -> Result<WrittenType, Error> {
     r.close()?;
     let read = WrittenType::structure(fields);
     match read {
-        WrittenType::Spark(DataType::Struct(fields)) => {
+        WrittenType::Spark(spark) => {
+            let DataType::Struct(fields) = &spark else {
+                return Err(r.error("a struct type read as another type"));
+            };
             let fields = fields
-                .into_iter()
+                .iter()
+                .cloned()
                 .zip(ids)
                 .map(|(field, id)| match id {
                     Some(id) => field.with_id(repark_types::FieldId::new(id)),
@@ -276,9 +280,7 @@ fn read_struct(r: &mut Reader) -> Result<WrittenType, Error> {
                 .collect();
             Ok(WrittenType::Spark(DataType::Struct(fields)))
         }
-        WrittenType::Spark(_) | WrittenType::Extension(_) => {
-            Err(r.error("a struct type read as another type"))
-        }
+        WrittenType::Extension(_) => Err(r.error("a struct type read as another type")),
         WrittenType::Nested(nested) => {
             if ids.iter().any(Option::is_some) {
                 return Err(r.error("a field id on a struct that holds an extension type"));

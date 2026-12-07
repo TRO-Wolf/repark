@@ -615,7 +615,7 @@ fn read_tagged(r: &mut Reader, tag: &str) -> Result<Scalar, Error> {
 
 fn read_nested(r: &mut Reader, tag: &str) -> Result<Scalar, Error> {
     let data_type = DataType::read(r)?;
-    match (tag, data_type) {
+    match (tag, &data_type) {
         (
             "array",
             DataType::Array {
@@ -624,7 +624,7 @@ fn read_nested(r: &mut Reader, tag: &str) -> Result<Scalar, Error> {
             },
         ) => {
             let elements = Vec::<Scalar>::read(r)?;
-            ArrayValue::new(*element, contains_null, elements)
+            ArrayValue::new(element.as_ref().clone(), *contains_null, elements)
                 .map(Scalar::Array)
                 .map_err(|e| invalid(r, "array", &e))
         }
@@ -645,13 +645,18 @@ fn read_nested(r: &mut Reader, tag: &str) -> Result<Scalar, Error> {
                 r.close()?;
                 entries.push((entry_key, entry_value));
             }
-            MapValue::new(*key, *value, value_contains_null, entries)
-                .map(Scalar::Map)
-                .map_err(|e| invalid(r, "map", &e))
+            MapValue::new(
+                key.as_ref().clone(),
+                value.as_ref().clone(),
+                *value_contains_null,
+                entries,
+            )
+            .map(Scalar::Map)
+            .map_err(|e| invalid(r, "map", &e))
         }
         ("struct", DataType::Struct(fields)) => {
             let values = Vec::<Scalar>::read(r)?;
-            StructValue::new(fields, values)
+            StructValue::new(fields.clone(), values)
                 .map(Scalar::Struct)
                 .map_err(|e| invalid(r, "struct", &e))
         }

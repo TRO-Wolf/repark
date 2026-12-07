@@ -2,7 +2,7 @@ id	spark	settings	recorded_utc	kind	sql	status	result
 V00	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST('NaN' AS DOUBLE) = CAST('NaN' AS DOUBLE)	ok	true
 V01	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	-0.0D = 0.0D	ok	true
 V02	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST('NaN' AS FLOAT) = CAST('NaN' AS FLOAT)	ok	true
-V03	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST(-0.0 AS FLOAT) = CAST(0.0 AS FLOAT)	ok	true
+V03	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T13:50:03Z	equals	CAST('-0.0' AS FLOAT) = CAST('0.0' AS FLOAT)	ok	true
 V04	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST('NaN' AS DOUBLE) = CAST('Infinity' AS DOUBLE)	ok	false
 V05	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	equals	CAST(NULL AS INT) = CAST(NULL AS INT)	ok	NULL
 V06	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:08:04Z	null_safe	CAST(NULL AS INT) <=> CAST(NULL AS INT)	ok	true

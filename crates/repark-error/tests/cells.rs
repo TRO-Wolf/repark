@@ -123,19 +123,19 @@ fn python_class(family: Family) -> &'static str {
         Family::Runtime => "pyspark.errors.exceptions.captured.SparkRuntimeException",
         Family::IllegalArgument => "pyspark.errors.exceptions.captured.IllegalArgumentException",
         Family::NoSuchElement => "pyspark.errors.exceptions.captured.SparkNoSuchElementException",
-        Family::Internal => "py4j.protocol.Py4JJavaError",
+        Family::Spark | Family::Internal => "py4j.protocol.Py4JJavaError",
     }
 }
 
 #[test]
 fn every_cell_renders_the_text_spark_printed() {
     let cells = read_cells();
-    assert_eq!(cells.len(), 37);
+    assert_eq!(cells.len(), 48);
     for cell in &cells {
         let error = build(cell);
         let condition = error.condition();
         assert_eq!(
-            condition.sql_state(),
+            condition.sql_state().unwrap_or_default(),
             cell.one("sqlstate"),
             "cell {}",
             cell.id
@@ -170,7 +170,7 @@ fn every_cell_renders_the_text_spark_printed() {
 #[test]
 fn every_condition_has_a_measured_cell() {
     let cells = read_cells();
-    for condition in Condition::ALL {
+    for condition in Condition::ALL.into_iter().filter(|c| !c.is_repark()) {
         assert!(
             cells
                 .iter()

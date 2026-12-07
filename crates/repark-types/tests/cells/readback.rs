@@ -1,14 +1,13 @@
-use repark_types::{
-    Condition, DataType, TypeError, parse_data_type, parse_ddl, parse_table_schema,
-};
+use repark_error::{Condition, Error};
+use repark_types::{DataType, parse_data_type, parse_ddl, parse_table_schema};
 
 use crate::support::{Table, data_type, options_for, parse_json, report};
 
 const CELLS: &str = include_str!("../fixtures/readback.tsv");
 
-fn condition_text(error: &TypeError) -> String {
+fn condition_text(error: &Error) -> String {
     match error.condition() {
-        Condition::IntegerOutOfRange => "PY:NumberFormatException".to_string(),
+        Condition::ReparkTypeIntegerOutOfRange => "PY:NumberFormatException".to_string(),
         other => other.name().to_string(),
     }
 }
@@ -21,7 +20,7 @@ fn read_back_equals_spark_on_every_cell() {
         let id = table.cell(row, "id");
         let text = table.cell(row, "input");
         let options = options_for(table.cell(row, "settings"));
-        let ours: Result<DataType, TypeError> = match table.cell(row, "form") {
+        let ours: Result<DataType, Error> = match table.cell(row, "form") {
             "data_type" => parse_data_type(text, options),
             "table_schema" => parse_table_schema(text, options).map(|s| s.to_struct()),
             "from_ddl" => parse_ddl(text, options),

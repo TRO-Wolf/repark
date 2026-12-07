@@ -1,4 +1,8 @@
 mod equality;
+mod findings;
+mod fuzz;
+mod grids;
+mod nesting;
 mod printed;
 mod readback;
 mod scalars;
