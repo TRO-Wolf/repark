@@ -6,8 +6,10 @@ import argparse
 import os
 import re
 import sys
+import time
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from typing import Any, NamedTuple
 from urllib.parse import urlparse
@@ -16,15 +18,37 @@ SCRATCH_NAMESPACE = "testing_repark_acceptance"
 RUN_PREFIX = re.compile(r"testing_r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf)_")
 RUN_GROUP = re.compile(r"testing_r[0-9]+a[0-9]+_(?:(?:acc|u|x|fm|cf)_)?")
 STEM_OF_PREFIX = re.compile(r"testing_(r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf)_)")
+RUN_SHAPE_START = "testing_r"
 PLACEHOLDER_WAREHOUSE = "s3://example-warehouse/"
 GLUE_DELETE_BATCH = 100
 S3_DELETE_BATCH = 1000
+S3TABLES_WORKERS = 16
+RETRY_ATTEMPTS = 5
+RETRY_BASE_SECONDS = 0.5
+BOTO_MAX_ATTEMPTS = 10
+LEFT_SHOWN = 50
+THROTTLE_CODES = frozenset(
+    {
+        "InternalError",
+        "RequestLimitExceeded",
+        "RequestThrottled",
+        "RequestThrottledException",
+        "ServiceUnavailable",
+        "ServiceUnavailableException",
+        "SlowDown",
+        "Throttling",
+        "ThrottlingException",
+        "TooManyRequestsException",
+    }
+)
+MISSING_CODES = frozenset({"EntityNotFoundException", "NotFoundException"})
 ClientFactory = Callable[[str], Any]
 DESCRIPTION = (
-    "Delete the tables and S3 path-write objects of one run-and-leg prefix"
-    " (testing_r<digits>a<digits>_<acc|u|x|fm|cf>_), or the tables of every run prefix whose newest"
-    " table is older than N hours, from the Glue scratch database and the S3 Tables scratch"
-    " namespace."
+    "Delete the tables, every object under the prefix and the S3 path-write objects of one"
+    " run-and-leg prefix (testing_r<digits>a<digits>_<acc|u|x|fm|cf>_), or the tables of every run"
+    " prefix whose newest table is older than N hours and the unclaimed objects of every run prefix"
+    " that is wholly older, from the Glue scratch database, the warehouse scratch prefix and the"
+    " S3 Tables scratch namespace."
     " Dry run unless --execute."
 )
 
@@ -88,6 +112,48 @@ def chunked[Item](items: Sequence[Item], size: int) -> Iterator[Sequence[Item]]:
         yield items[start : start + size]
 
 
+def error_code(error: BaseException) -> str:
+    """The AWS error code an exception carries, else its class name."""
+    response = getattr(error, "response", None)
+    if isinstance(response, dict):
+        code = (response.get("Error") or {}).get("Code")
+        if code:
+            return str(code)
+    return type(error).__name__
+
+
+def pause(seconds: float) -> None:
+    """Sleep between two attempts of a throttled call."""
+    time.sleep(seconds)
+
+
+def backoff(attempt: int) -> None:
+    """Wait before attempt ``attempt + 1``, doubling from the base delay."""
+    pause(RETRY_BASE_SECONDS * 2 ** (attempt - 1))
+
+
+def call_with_retries[Result](operation: Callable[[], Result]) -> Result:
+    """Run ``operation``; a throttling error is retried up to RETRY_ATTEMPTS times."""
+    attempt = 1
+    while True:
+        try:
+            return operation()
+        except Exception as error:
+            if attempt >= RETRY_ATTEMPTS or error_code(error) not in THROTTLE_CODES:
+                raise
+        backoff(attempt)
+        attempt += 1
+
+
+def name_left(service: str, names: Sequence[str]) -> None:
+    """Print what a failed cleanup leaves behind, at most LEFT_SHOWN names."""
+    if not names:
+        return
+    shown = ", ".join(names[:LEFT_SHOWN])
+    more = f" and {len(names) - LEFT_SHOWN} more" if len(names) > LEFT_SHOWN else ""
+    print(f"{service}: left {len(names)}: {shown}{more}", file=sys.stderr)
+
+
 def scratch_prefix(warehouse: str) -> str:
     """The warehouse scratch prefix ``<warehouse>/<namespace>/`` with one trailing slash."""
     return f"{warehouse.rstrip('/')}/{SCRATCH_NAMESPACE}/"
@@ -106,8 +172,11 @@ def location_under_scratch(location: str | None, warehouse: str) -> bool:
 
 def list_glue_tables(glue: Any, database: str) -> list[ScratchTable]:
     """Every table of the Glue database as a ScratchTable."""
+    pages = call_with_retries(
+        lambda: list(glue.get_paginator("get_tables").paginate(DatabaseName=database))
+    )
     tables = []
-    for page in glue.get_paginator("get_tables").paginate(DatabaseName=database):
+    for page in pages:
         for entry in page.get("TableList", []):
             location = (entry.get("StorageDescriptor") or {}).get("Location")
             tables.append(ScratchTable(entry["Name"], entry["CreateTime"], location))
@@ -116,12 +185,41 @@ def list_glue_tables(glue: Any, database: str) -> list[ScratchTable]:
 
 def list_s3tables(client: Any, table_bucket_arn: str, namespace: str) -> list[ScratchTable]:
     """Every table of the S3 Tables namespace as a ScratchTable."""
-    tables = []
     paginator = client.get_paginator("list_tables")
-    for page in paginator.paginate(tableBucketARN=table_bucket_arn, namespace=namespace):
+    pages = call_with_retries(
+        lambda: list(paginator.paginate(tableBucketARN=table_bucket_arn, namespace=namespace))
+    )
+    tables = []
+    for page in pages:
         for entry in page.get("tables", []):
             tables.append(ScratchTable(entry["name"], entry["createdAt"], None))
     return tables
+
+
+def delete_glue_batch(glue: Any, database: str, batch: Sequence[str]) -> list[str]:
+    """Delete one batch of names, retrying throttled entries; return the names not deleted."""
+    pending, left, attempt = list(batch), [], 1
+    while pending:
+        try:
+            response = call_with_retries(
+                lambda names=pending: glue.batch_delete_table(
+                    DatabaseName=database, TablesToDelete=names
+                )
+            )
+        except Exception as error:
+            print(f"glue: a batch of {len(pending)} failed: {error_code(error)}", file=sys.stderr)
+            return left + pending
+        throttled = []
+        for entry in response.get("Errors", []):
+            code = (entry.get("ErrorDetail") or {}).get("ErrorCode")
+            if code in THROTTLE_CODES and attempt < RETRY_ATTEMPTS:
+                throttled.append(entry["TableName"])
+            elif code not in MISSING_CODES:
+                left.append(entry["TableName"])
+        if throttled:
+            backoff(attempt)
+        pending, attempt = throttled, attempt + 1
+    return left
 
 
 def delete_glue_tables(glue: Any, database: str, tables: Sequence[ScratchTable]) -> list[str]:
@@ -131,32 +229,47 @@ def delete_glue_tables(glue: Any, database: str, tables: Sequence[ScratchTable])
     names = [table.name for table in tables]
     failed: list[str] = []
     for batch in chunked(names, GLUE_DELETE_BATCH):
-        try:
-            response = glue.batch_delete_table(DatabaseName=database, TablesToDelete=list(batch))
-        except Exception as error:
-            print(f"glue: a batch of {len(batch)} failed: {type(error).__name__}", file=sys.stderr)
-            failed.extend(batch)
-            continue
-        failed.extend(error["TableName"] for error in response.get("Errors", []))
+        failed.extend(delete_glue_batch(glue, database, batch))
     return failed
+
+
+def delete_s3table(client: Any, table_bucket_arn: str, namespace: str, name: str) -> bool:
+    """Delete one S3 Tables table, retrying throttling; True once the table is gone."""
+    try:
+        call_with_retries(
+            lambda: client.delete_table(
+                tableBucketARN=table_bucket_arn, namespace=namespace, name=name
+            )
+        )
+    except Exception as error:
+        if error_code(error) in MISSING_CODES:
+            return True
+        print(f"s3tables: {name} failed: {error_code(error)}", file=sys.stderr)
+        return False
+    return True
 
 
 def delete_s3tables(
-    client: Any, table_bucket_arn: str, namespace: str, tables: Sequence[ScratchTable]
+    client: Any,
+    table_bucket_arn: str,
+    namespace: str,
+    tables: Sequence[ScratchTable],
+    workers: int = 1,
 ) -> list[str]:
-    """Delete the tables from the S3 Tables namespace one by one; return the names that failed."""
+    """Delete the tables, ``workers`` at a time; return the names that failed, in input order."""
     for table in tables:
         assert_deletable(table.name)
-    failed = []
-    for table in tables:
-        try:
-            client.delete_table(
-                tableBucketARN=table_bucket_arn, namespace=namespace, name=table.name
+    names = [table.name for table in tables]
+    if workers <= 1:
+        gone = [delete_s3table(client, table_bucket_arn, namespace, name) for name in names]
+    else:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            gone = list(
+                pool.map(
+                    lambda name: delete_s3table(client, table_bucket_arn, namespace, name), names
+                )
             )
-        except Exception as error:
-            print(f"s3tables: {table.name} failed: {type(error).__name__}", file=sys.stderr)
-            failed.append(table.name)
-    return failed
+    return [name for name, done in zip(names, gone, strict=True) if not done]
 
 
 def scratch_object_keys(s3: Any, location: str, warehouse: str) -> list[tuple[str, str]]:
@@ -173,27 +286,47 @@ def scratch_object_keys(s3: Any, location: str, warehouse: str) -> list[tuple[st
     return keys
 
 
-def delete_scratch_objects(s3: Any, objects: Sequence[tuple[str, str]]) -> int:
-    """Delete the (bucket, key) pairs in batches; return how many objects were not deleted."""
+def delete_object_batch(s3: Any, bucket: str, batch: Sequence[str]) -> list[str]:
+    """Delete one batch of keys, retrying throttled keys; return the keys not deleted."""
+    pending, left, attempt = list(batch), [], 1
+    while pending:
+        try:
+            response = call_with_retries(
+                lambda keys=pending: s3.delete_objects(
+                    Bucket=bucket,
+                    Delete={"Objects": [{"Key": key} for key in keys], "Quiet": True},
+                )
+            )
+        except Exception as error:
+            print(f"s3: a batch of {len(pending)} failed: {error_code(error)}", file=sys.stderr)
+            return left + pending
+        throttled = []
+        for entry in response.get("Errors", []):
+            if entry.get("Code") in THROTTLE_CODES and attempt < RETRY_ATTEMPTS:
+                throttled.append(entry["Key"])
+            else:
+                left.append(str(entry.get("Key", "")))
+        if throttled:
+            backoff(attempt)
+        pending, attempt = throttled, attempt + 1
+    return left
+
+
+def refused_scratch_objects(s3: Any, objects: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Delete the (bucket, key) pairs in batches; return the pairs not deleted."""
     by_bucket: dict[str, list[str]] = defaultdict(list)
     for bucket, key in objects:
         by_bucket[bucket].append(key)
-    refused = 0
+    refused: list[tuple[str, str]] = []
     for bucket, keys in by_bucket.items():
         for batch in chunked(keys, S3_DELETE_BATCH):
-            try:
-                response = s3.delete_objects(
-                    Bucket=bucket,
-                    Delete={"Objects": [{"Key": key} for key in batch], "Quiet": True},
-                )
-            except Exception as error:
-                print(
-                    f"s3: a batch of {len(batch)} failed: {type(error).__name__}", file=sys.stderr
-                )
-                refused += len(batch)
-                continue
-            refused += len(response.get("Errors", []))
+            refused.extend((bucket, key) for key in delete_object_batch(s3, bucket, batch))
     return refused
+
+
+def delete_scratch_objects(s3: Any, objects: Sequence[tuple[str, str]]) -> int:
+    """Delete the (bucket, key) pairs in batches; return how many objects were not deleted."""
+    return len(refused_scratch_objects(s3, objects))
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -234,15 +367,10 @@ def location_leaf(table: ScratchTable) -> str | None:
     return table.location.rstrip("/").rsplit("/", 1)[-1]
 
 
-def clean_glue(
-    glue: Any, s3: Any, warehouse: str, chosen: Sequence[ScratchTable], execute: bool
-) -> int:
-    """Report or perform the Glue deletes, then the objects of each deleted table; failures.
-
-    A twin entry points at the directory of another selected table: its entry goes, its objects
-    do not. A table whose location is neither its own directory nor a selected sibling's, or lies
-    outside the scratch prefix, is kept with its objects and counted as a failure.
-    """
+def classify_locations(
+    chosen: Sequence[ScratchTable], warehouse: str
+) -> tuple[list[ScratchTable], list[ScratchTable], list[ScratchTable]]:
+    """Split the chosen Glue tables into own-directory, twin and anomalous locations."""
     names = {t.name for t in chosen}
     sound, twins, anomalies = [], [], []
     for table in chosen:
@@ -257,6 +385,19 @@ def clean_glue(
             anomalies.append(table)
     for table in anomalies:
         print(f"glue: kept {table.name}: unexpected location {table.location!r}", file=sys.stderr)
+    return sound, twins, anomalies
+
+
+def clean_glue(
+    glue: Any, s3: Any, warehouse: str, chosen: Sequence[ScratchTable], execute: bool
+) -> int:
+    """Report or perform the Glue deletes, then the objects of each deleted table; failures.
+
+    A twin entry points at the directory of another selected table: its entry goes, its objects
+    do not. A table whose location is neither its own directory nor a selected sibling's, or lies
+    outside the scratch prefix, is kept with its objects and counted as a failure.
+    """
+    sound, twins, anomalies = classify_locations(chosen, warehouse)
     objects = {t.name: scratch_object_keys(s3, t.location or "", warehouse) for t in sound}
     selected = sum(len(keys) for keys in objects.values())
     deletable = sound + twins
@@ -283,21 +424,145 @@ def path_object_stem(prefix: str) -> str:
 def path_object_keys(s3: Any, warehouse: str, prefix: str) -> list[tuple[str, str]]:
     """The (bucket, key) pairs of the leg's path-write objects below the scratch prefix."""
     stem = path_object_stem(prefix)
-    root = scratch_prefix(warehouse)
-    parsed = urlparse(root)
+    return [(item.bucket, item.key) for item in list_scratch_objects(s3, warehouse, stem)]
+
+
+class ScratchObject(NamedTuple):
+    """One object below the scratch prefix: bucket, key, top directory, modification time."""
+
+    bucket: str
+    key: str
+    top: str
+    modified: datetime | None
+
+
+def list_scratch_objects(s3: Any, warehouse: str, start: str) -> list[ScratchObject]:
+    """Every object whose key starts with the scratch prefix plus ``start``, in one listing."""
+    parsed = urlparse(scratch_prefix(warehouse))
     if parsed.scheme != "s3":
         return []
-    key_prefix = f"{parsed.path.lstrip('/')}{stem}"
-    keys = []
-    for page in s3.get_paginator("list_objects_v2").paginate(
-        Bucket=parsed.netloc, Prefix=key_prefix
-    ):
-        keys.extend(
-            (parsed.netloc, entry["Key"])
-            for entry in page.get("Contents", [])
-            if entry["Key"].startswith(key_prefix)
-        )
-    return keys
+    base = parsed.path.lstrip("/")
+    key_prefix = f"{base}{start}"
+    paginator = s3.get_paginator("list_objects_v2")
+    pages = call_with_retries(
+        lambda: list(paginator.paginate(Bucket=parsed.netloc, Prefix=key_prefix))
+    )
+    found = []
+    for page in pages:
+        for entry in page.get("Contents", []):
+            key = entry["Key"]
+            if key.startswith(key_prefix):
+                top = key[len(base) :].split("/", 1)[0]
+                found.append(ScratchObject(parsed.netloc, key, top, entry.get("LastModified")))
+    return found
+
+
+def location_top(location: str | None, warehouse: str) -> str | None:
+    """The first directory below the scratch prefix that ``location`` lies in, else None."""
+    if not location or not location_under_scratch(location, warehouse):
+        return None
+    normalized = location.rstrip("/") + "/"
+    return normalized[len(scratch_prefix(warehouse)) :].split("/", 1)[0]
+
+
+def protected_tops(tables: Iterable[ScratchTable], warehouse: str) -> set[str]:
+    """The top directories a table's name or location claims; their objects stay."""
+    tops = set()
+    for table in tables:
+        tops.add(table.name)
+        top = location_top(table.location, warehouse)
+        if top is not None:
+            tops.add(top)
+    return tops
+
+
+def clean_glue_run(
+    glue: Any,
+    s3: Any,
+    warehouse: str,
+    prefix: str,
+    chosen: Sequence[ScratchTable],
+    execute: bool,
+) -> int:
+    """Delete one prefix's Glue entries, then every object the prefix listing finds; failures."""
+    sound, twins, anomalies = classify_locations(chosen, warehouse)
+    listed = [
+        item
+        for item in list_scratch_objects(s3, warehouse, validate_run_prefix(prefix))
+        if run_prefix_of(item.top) == prefix
+    ]
+    deletable = sound + twins
+    print(f"glue: {len(deletable)} tables, {len(listed)} objects selected", flush=True)
+    if not execute:
+        return len(anomalies)
+    failed = delete_glue_tables(glue, SCRATCH_NAMESPACE, deletable)
+    remaining = [*anomalies, *(table for table in deletable if table.name in failed)]
+    kept = protected_tops(remaining, warehouse)
+    removable = [(item.bucket, item.key) for item in listed if item.top not in kept]
+    refused = refused_scratch_objects(s3, removable)
+    print(
+        f"glue: deleted {len(deletable) - len(failed)} tables,"
+        f" {len(removable) - len(refused)} objects",
+        flush=True,
+    )
+    name_left("glue", [table.name for table in remaining])
+    name_left("s3", [key for _, key in refused])
+    return len(anomalies) + len(failed) + len(refused)
+
+
+def clean_orphan_objects(
+    s3: Any,
+    warehouse: str,
+    tables: Sequence[ScratchTable],
+    hours: float,
+    now: datetime,
+    execute: bool,
+) -> int:
+    """Delete run-shaped objects no Glue table claims once their whole prefix is old; failures."""
+    claimed = protected_tops(tables, warehouse)
+    newest: dict[str, datetime] = {}
+    for table in tables:
+        group = run_prefix_of(table.name)
+        if group is not None:
+            newest[group] = max(newest.get(group, table.created_at), table.created_at)
+    orphans: dict[str, list[ScratchObject]] = defaultdict(list)
+    for item in list_scratch_objects(s3, warehouse, RUN_SHAPE_START):
+        group = run_prefix_of(item.top)
+        if group is None or item.top in claimed:
+            continue
+        orphans[group].append(item)
+        stamp = item.modified or now
+        newest[group] = max(newest.get(group, stamp), stamp)
+    cutoff = now - timedelta(hours=hours)
+    chosen = [
+        (item.bucket, item.key)
+        for group, items in orphans.items()
+        if newest[group] < cutoff
+        for item in items
+    ]
+    print(f"s3 orphan objects: {len(chosen)} selected", flush=True)
+    if not execute:
+        return 0
+    refused = refused_scratch_objects(s3, chosen)
+    print(f"s3 orphan objects: deleted {len(chosen) - len(refused)}", flush=True)
+    name_left("s3", [key for _, key in refused])
+    return len(refused)
+
+
+def drop_run_tables(
+    catalog: str, prefix: str, names: Sequence[str], client: Any, table_bucket_arn: str = ""
+) -> list[str]:
+    """Delete catalog entries of one run-and-leg prefix by name; return the names not deleted."""
+    validate_run_prefix(prefix)
+    for name in names:
+        if run_prefix_of(name) != prefix:
+            raise ValueError(f"refusing {name!r}: not a table of {prefix!r}")
+    tables = [ScratchTable(name, datetime.now(UTC), None) for name in names]
+    if catalog == "glue":
+        return delete_glue_tables(client, SCRATCH_NAMESPACE, tables)
+    if catalog == "s3tables":
+        return delete_s3tables(client, table_bucket_arn, SCRATCH_NAMESPACE, tables)
+    raise ValueError(f"catalog must be glue or s3tables, got {catalog!r}")
 
 
 def clean_path_objects(s3: Any, warehouse: str, prefix: str, execute: bool) -> int:
@@ -312,22 +577,32 @@ def clean_path_objects(s3: Any, warehouse: str, prefix: str, execute: bool) -> i
 
 
 def clean_s3tables(
-    client: Any, table_bucket_arn: str, chosen: Sequence[ScratchTable], execute: bool
+    client: Any,
+    table_bucket_arn: str,
+    chosen: Sequence[ScratchTable],
+    execute: bool,
+    workers: int = S3TABLES_WORKERS,
 ) -> int:
-    """Report or perform the S3 Tables deletes; return how many failed."""
+    """Report or perform the S3 Tables deletes, ``workers`` at a time; return how many failed."""
     print(f"s3tables: {len(chosen)} tables selected", flush=True)
     if not execute:
         return 0
-    failed = delete_s3tables(client, table_bucket_arn, SCRATCH_NAMESPACE, chosen)
+    failed = delete_s3tables(client, table_bucket_arn, SCRATCH_NAMESPACE, chosen, workers)
     print(f"s3tables: deleted {len(chosen) - len(failed)} tables", flush=True)
+    name_left("s3tables", failed)
     return len(failed)
 
 
 def boto3_client(service: str) -> Any:
-    """Build a boto3 client for ``service``; boto3 is imported here and nowhere earlier."""
+    """Build a boto3 client with adaptive retries; boto3 is imported here and nowhere earlier."""
     import boto3
+    from botocore.config import Config
 
-    return boto3.client(service)
+    config = Config(
+        retries={"mode": "adaptive", "max_attempts": BOTO_MAX_ATTEMPTS},
+        max_pool_connections=S3TABLES_WORKERS,
+    )
+    return boto3.client(service, config=config)
 
 
 def main(argv: Sequence[str] | None = None, clients: ClientFactory | None = None) -> int:
@@ -350,9 +625,16 @@ def main(argv: Sequence[str] | None = None, clients: ClientFactory | None = None
     s3 = factory("s3")
     glue_tables = list_glue_tables(glue, SCRATCH_NAMESPACE)
     chosen = select_tables(glue_tables, arguments.run_prefix, arguments.older_than_hours, now)
-    failures = clean_glue(glue, s3, warehouse, chosen, arguments.execute)
     if arguments.run_prefix is not None:
+        failures = clean_glue_run(
+            glue, s3, warehouse, arguments.run_prefix, chosen, arguments.execute
+        )
         failures += clean_path_objects(s3, warehouse, arguments.run_prefix, arguments.execute)
+    else:
+        failures = clean_glue(glue, s3, warehouse, chosen, arguments.execute)
+        failures += clean_orphan_objects(
+            s3, warehouse, glue_tables, arguments.older_than_hours, now, arguments.execute
+        )
     table_bucket_arn = os.environ.get("TABLE_BUCKET_ARN", "")
     if table_bucket_arn:
         client = factory("s3tables")

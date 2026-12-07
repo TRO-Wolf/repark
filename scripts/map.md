@@ -26,16 +26,17 @@ repark-parity slice.
   for one bounded tick at a time, one lane per systemd unit; engines for Grok, Muse, GLM and Codex;
   `gate.sh`, `review.sh`, `pr.sh`, `verdict.sh` helpers; the handbook every tick starts with; the lessons ledger.
   Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
-- `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 step 2 (2026-10-24):** removes the scratch tables of
-  finished `aws-acceptance` runs. `--run-prefix testing_r<digits>a<digits>_<acc|u|x>_` takes one run's one leg (tables and the leg's
-  `u12s3path_r<digits>a<digits>_<leg>_` S3 path-write objects), `--older-than-hours N` takes every run-and-leg prefix whose
-  newest table is older than N hours (tables only); any other prefix, the bench table `ice_read_perf_bench`
-  (it has no run shape) and every name without the `testing_r<digits>a<digits>_` shape are refused; a placeholder or unset
-  warehouse is refused before a client exists. Glue tables go in batches of 100, then the
-  objects below each table's location, only when the location is strictly under
-  `<warehouse>/testing_repark_acceptance/`; S3 Tables tables go one by one in the scratch namespace. Dry run
-  unless `--execute`. `boto3` is imported inside `boto3_client` only, because `uv.lock` carries no `boto3`; each job
-  installs it at an exact version (ledger C-014), and `main(argv, clients)` takes a client factory for tests. Wired into `aws-acceptance.yml`: each leg job runs it last with `--run-prefix`, and the `backstop` job runs it with `--older-than-hours 24`. Tests: `python/repark-parity/tests/test_aws_acceptance_cleanup.py`.
+- `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 (2026-10-24), CI speed packet 1 (2026-12-07):** removes
+  the scratch tables and objects of finished `aws-acceptance` runs; dry run unless `--execute`. `--run-prefix
+  testing_r<digits>a<digits>_<acc|u|x|fm|cf>_` takes one leg: its entries, then every object one paginated listing
+  finds under `<warehouse>/testing_repark_acceptance/<prefix>` (the source of truth, since the flat matrix drops
+  entries during the run; a kept or undeleted entry keeps its own and its location's directory), then its
+  `u12s3path_` objects. `--older-than-hours N` takes every prefix whose newest table is older, and the unclaimed
+  objects of wholly older prefixes. Only the run shape is deletable (never the bench or legacy names); a placeholder
+  warehouse is refused. S3 Tables go 16 at a time; throttling is retried (5 attempts, 0.5 s doubling); each service
+  names what it leaves; any failure exits 1. `drop_run_tables` is the harness's in-run catalog drop. `boto3` is
+  imported in `boto3_client` only (C-014). Wired: each leg's last step (`--run-prefix`) and `backstop`
+  (`--older-than-hours 24`). Tests: `python/repark-parity/tests/test_aws_acceptance_cleanup*.py`.
 - `sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker packet
   assembler. `build --unit --role --base --brief` writes Markdown (stable prefix
   first) and a JSON sidecar; `check` validates the schema, every stable-prefix
