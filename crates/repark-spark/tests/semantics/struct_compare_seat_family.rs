@@ -219,6 +219,10 @@ fn case_list() -> (Value, Vec<Value>) {
     (header, cells)
 }
 
+fn runs(cell: &Value) -> bool {
+    cell["kind"] == "dml" || cell["door"] == "sql"
+}
+
 fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
     (0..len)
         .filter(|index| index % parts.len() == part)
@@ -240,7 +244,7 @@ fn every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_does() {
     let (_, cells) = case_list();
     let owners = owners(cells.len(), PARTS);
     let seen: usize = (0..cells.len())
-        .filter(|index| cells[*index]["kind"] == "dml" || cells[*index]["door"] == "sql")
+        .filter(|index| runs(&cells[*index]))
         .map(|index| owners[index])
         .sum();
     let stray: Vec<&Value> = (0..cells.len())
@@ -257,6 +261,7 @@ async fn run_part(part: usize) {
         .into_iter()
         .map(|index| &cells[index])
         .collect();
+    let want = cells.iter().filter(|cell| runs(cell)).count();
     let mut failures = Vec::new();
     let mut seen = 0;
     for case_sensitive in [false, true] {
@@ -323,6 +328,7 @@ async fn run_part(part: usize) {
         }
     }
     println!("part {part}: {seen} cells run");
+    assert_eq!(seen, want, "part {part}: cells run");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 

@@ -170,6 +170,10 @@ async fn replay(key: &str, case: &Json) {
     }
 }
 
+fn replays(key: &str) -> bool {
+    REPLAYED.iter().any(|prefix| key.starts_with(prefix))
+}
+
 fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
     (0..len)
         .filter(|index| index % parts.len() == part)
@@ -192,11 +196,7 @@ fn every_replayed_spark_measurement_answers_as_spark_did() {
     let cases: Vec<(&String, &Json)> = oracle["cases"].as_object().unwrap().iter().collect();
     let owners = owners(cases.len(), PARTS);
     let replayed: usize = (0..cases.len())
-        .filter(|index| {
-            REPLAYED
-                .iter()
-                .any(|prefix| cases[*index].0.starts_with(prefix))
-        })
+        .filter(|index| replays(cases[*index].0))
         .map(|index| owners[index])
         .sum();
     let stray: Vec<&String> = (0..cases.len())
@@ -210,11 +210,13 @@ fn every_replayed_spark_measurement_answers_as_spark_did() {
 async fn run_part(part: usize) {
     let oracle: Json = serde_json::from_str(ORACLE).unwrap();
     let cases: Vec<(&String, &Json)> = oracle["cases"].as_object().unwrap().iter().collect();
-    let mut replayed = 0;
-    for (key, case) in part_of(cases.len(), part, PARTS)
+    let cases: Vec<(&String, &Json)> = part_of(cases.len(), part, PARTS)
         .into_iter()
         .map(|index| cases[index])
-    {
+        .collect();
+    let want = cases.iter().filter(|(key, _)| replays(key)).count();
+    let mut replayed = 0;
+    for (key, case) in cases {
         if !REPLAYED.iter().any(|prefix| key.starts_with(prefix)) {
             continue;
         }
@@ -222,6 +224,7 @@ async fn run_part(part: usize) {
         replayed += 1;
     }
     println!("part {part}: {replayed} cases replayed");
+    assert_eq!(replayed, want, "part {part}: cases replayed");
 }
 
 macro_rules! parts {
