@@ -48,6 +48,10 @@ DataFrame call build the same tree for the same request.
 7. **Few may depend on it.** Only front ends (ring 2), the analysis ring (ring 3) and the test kit depend on
    this crate (rule 1). Nothing after the analyzer can see a name.
 8. **It holds no behaviour** (rule 4): types, builders, the printer, the reader, and structural checks only.
+9. **Depth is bounded once, for every stage** (unit T2). A tree nests at most as deep as the engine's plan
+   nesting limit (`repark-error`). Up to that limit a tree is built, printed, read back, compared, cloned and
+   dropped from a thread with an ordinary 2 MiB stack. Every tree the parser accepts is inside the limit, so
+   the engine never prints a plan it then refuses to read.
 
 ## What it may depend on
 
