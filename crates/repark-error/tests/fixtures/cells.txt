@@ -1,0 +1,740 @@
+cell	name_capture_delete_exists_alias
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE TABLE ice.ns.t (id INT, k INT, v INT, b STRING) USING iceberg
+setup	INSERT INTO ice.ns.t VALUES (1, 1, 10, 'a'), (2, 2, 20, 'b'), (3, NULL, 30, 'c'), (4, 4, 40, 'd'), (5, 5, 50, 'e'), (6, -1, 60, 'f')
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (2)
+statement	DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k AND a.y > 20)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`ice`.`ns`.`t`.`k`
+parameter	proposal	`a`.`k`, `a`.`y`
+context	fragment	81	90	1	81
+text	DELETE FROM ice.ns.t AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k AND a.y > 20)
+fragment	ice.ns.t.k
+summary	== SQL (line 1, position 82) ==\n...FROM ice.ns.su AS a WHERE a.k = ice.ns.t.k AND a.y > 20)\n                                   ^^^^^^^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`k` cannot be resolved. Did you mean one of the following? [`a`.`k`, `a`.`y`]. SQLSTATE: 42703
+printed	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`k` cannot be resolved. Did you mean one of the following? [`a`.`k`, `a`.`y`]. SQLSTATE: 42703; line 1 pos 81
+plan	yes
+end
+cell	name_capture_delete_top
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE TABLE ice.ns.t (id INT, k INT, v INT, b STRING) USING iceberg
+setup	INSERT INTO ice.ns.t VALUES (1, 1, 10, 'a'), (2, 2, 20, 'b'), (3, NULL, 30, 'c'), (4, 4, 40, 'd'), (5, 5, 50, 'e'), (6, -1, 60, 'f')
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (2)
+statement	DELETE FROM ice.ns.t AS a WHERE ice.ns.t.k > 1
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`ice`.`ns`.`t`.`k`
+parameter	proposal	`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`
+context	fragment	32	41	1	32
+text	DELETE FROM ice.ns.t AS a WHERE ice.ns.t.k > 1
+fragment	ice.ns.t.k
+summary	== SQL (line 1, position 33) ==\n...DELETE FROM ice.ns.t AS a WHERE ice.ns.t.k > 1\n                                   ^^^^^^^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`k` cannot be resolved. Did you mean one of the following? [`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`]. SQLSTATE: 42703
+printed	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`k` cannot be resolved. Did you mean one of the following? [`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`]. SQLSTATE: 42703; line 1 pos 32
+plan	yes
+end
+cell	name_capture_update_in
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE TABLE ice.ns.t (id INT, k INT, v INT, b STRING) USING iceberg
+setup	INSERT INTO ice.ns.t VALUES (1, 1, 10, 'a'), (2, 2, 20, 'b'), (3, NULL, 30, 'c'), (4, 4, 40, 'd'), (5, 5, 50, 'e'), (6, -1, 60, 'f')
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (2)
+statement	UPDATE ice.ns.t AS a SET v = -1 WHERE ice.ns.t.k IN (SELECT x FROM ice.ns.s1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`ice`.`ns`.`t`.`k`
+parameter	proposal	`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`
+context	fragment	38	47	1	38
+text	UPDATE ice.ns.t AS a SET v = -1 WHERE ice.ns.t.k IN (SELECT x FROM ice.ns.s1)
+fragment	ice.ns.t.k
+summary	== SQL (line 1, position 39) ==\n... ice.ns.t AS a SET v = -1 WHERE ice.ns.t.k IN (SELECT x FROM ice.ns.s1)\n                                   ^^^^^^^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`k` cannot be resolved. Did you mean one of the following? [`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`]. SQLSTATE: 42703
+printed	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`k` cannot be resolved. Did you mean one of the following? [`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`]. SQLSTATE: 42703; line 1 pos 38
+plan	yes
+end
+cell	name_capture_nested_path_alias
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE TABLE ice.ns.t (id INT, k INT, v INT, b STRING) USING iceberg
+setup	INSERT INTO ice.ns.t VALUES (1, 1, 10, 'a'), (2, 2, 20, 'b'), (3, NULL, 30, 'c'), (4, 4, 40, 'd'), (5, 5, 50, 'e'), (6, -1, 60, 'f')
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (2)
+statement	DELETE FROM ice.ns.t AS a WHERE ice.ns.t.b.x = 1
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`ice`.`ns`.`t`.`b`.`x`
+parameter	proposal	`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`
+context	fragment	32	43	1	32
+text	DELETE FROM ice.ns.t AS a WHERE ice.ns.t.b.x = 1
+fragment	ice.ns.t.b.x
+summary	== SQL (line 1, position 33) ==\n...DELETE FROM ice.ns.t AS a WHERE ice.ns.t.b.x = 1\n                                   ^^^^^^^^^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`b`.`x` cannot be resolved. Did you mean one of the following? [`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`]. SQLSTATE: 42703
+printed	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t`.`b`.`x` cannot be resolved. Did you mean one of the following? [`a`.`b`, `a`.`id`, `a`.`k`, `a`.`v`]. SQLSTATE: 42703; line 1 pos 32
+plan	yes
+end
+cell	ambiguous_reference_join
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT id FROM range(2) AS l JOIN range(2) AS r ON l.id = r.id
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	AMBIGUOUS_REFERENCE
+sqlstate	42704
+template	Reference <name> is ambiguous, could be: <referenceNames>.
+parameter	name	`id`
+parameter	referenceNames	[`l`.`id`, `r`.`id`]
+context	fragment	7	8	1	7
+text	SELECT id FROM range(2) AS l JOIN range(2) AS r ON l.id = r.id
+fragment	id
+summary	== SQL (line 1, position 8) ==\nSELECT id FROM range(2) AS l JOIN range(2...\n       ^^\n
+message	[AMBIGUOUS_REFERENCE] Reference `id` is ambiguous, could be: [`l`.`id`, `r`.`id`]. SQLSTATE: 42704
+printed	[AMBIGUOUS_REFERENCE] Reference `id` is ambiguous, could be: [`l`.`id`, `r`.`id`]. SQLSTATE: 42704; line 1 pos 7
+plan	no
+end
+cell	unresolved_column_suggest_second_line
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT id,\n       nope\nFROM range(3)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`nope`
+parameter	proposal	`id`
+context	fragment	18	21	2	7
+text	SELECT id,\n       nope\nFROM range(3)
+fragment	nope
+summary	== SQL (line 2, position 8) ==\n       nope\n       ^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `nope` cannot be resolved. Did you mean one of the following? [`id`]. SQLSTATE: 42703
+printed	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `nope` cannot be resolved. Did you mean one of the following? [`id`]. SQLSTATE: 42703; line 2 pos 7
+plan	yes
+end
+cell	unresolved_column_weird_name
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT `we"ird'\nname`
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. 
+parameter	objectName	`we"ird'\nname`
+context	fragment	7	20	1	7
+text	SELECT `we"ird'\nname`
+fragment	`we"ird'\nname`
+summary	== SQL (line 1, position 8) ==\nSELECT `we"ird'\n       ^^^^^^^^\nname`\n^^^^^\n
+message	[UNRESOLVED_COLUMN.WITHOUT_SUGGESTION] A column, variable, or function parameter with name `we"ird'\nname` cannot be resolved.  SQLSTATE: 42703
+printed	[UNRESOLVED_COLUMN.WITHOUT_SUGGESTION] A column, variable, or function parameter with name `we"ird'\nname` cannot be resolved.  SQLSTATE: 42703; line 1 pos 7
+plan	yes
+end
+cell	unresolved_field
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT s.zz FROM (SELECT named_struct('a', 1, 'b', 2) AS s)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	FIELD_NOT_FOUND
+sqlstate	42704
+template	No such struct field <fieldName> in <fields>.
+parameter	fieldName	`zz`
+parameter	fields	`a`, `b`
+context	fragment	7	10	1	7
+text	SELECT s.zz FROM (SELECT named_struct('a', 1, 'b', 2) AS s)
+fragment	s.zz
+summary	== SQL (line 1, position 8) ==\nSELECT s.zz FROM (SELECT named_struct('a', ...\n       ^^^^\n
+message	[FIELD_NOT_FOUND] No such struct field `zz` in `a`, `b`. SQLSTATE: 42704
+printed	[FIELD_NOT_FOUND] No such struct field `zz` in `a`, `b`. SQLSTATE: 42704; line 1 pos 7
+plan	no
+end
+cell	table_not_found
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM nope_db.nope_table
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	TABLE_OR_VIEW_NOT_FOUND
+sqlstate	42P01
+template	The table or view <relationName> cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.
+parameter	relationName	`nope_db`.`nope_table`
+context	fragment	14	31	1	14
+text	SELECT * FROM nope_db.nope_table
+fragment	nope_db.nope_table
+summary	== SQL (line 1, position 15) ==\nSELECT * FROM nope_db.nope_table\n              ^^^^^^^^^^^^^^^^^^\n
+message	[TABLE_OR_VIEW_NOT_FOUND] The table or view `nope_db`.`nope_table` cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS. SQLSTATE: 42P01
+printed	[TABLE_OR_VIEW_NOT_FOUND] The table or view `nope_db`.`nope_table` cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS. SQLSTATE: 42P01; line 1 pos 14
+plan	yes
+end
+cell	unresolved_routine
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT nope_fn(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNRESOLVED_ROUTINE
+sqlstate	42883
+template	Cannot resolve routine <routineName> on search path <searchPath>.
+parameter	routineName	`nope_fn`
+parameter	searchPath	[`system`.`builtin`, `system`.`session`, `spark_catalog`.`default`]
+context	fragment	7	16	1	7
+text	SELECT nope_fn(1)
+fragment	nope_fn(1)
+summary	== SQL (line 1, position 8) ==\nSELECT nope_fn(1)\n       ^^^^^^^^^^\n
+message	[UNRESOLVED_ROUTINE] Cannot resolve routine `nope_fn` on search path [`system`.`builtin`, `system`.`session`, `spark_catalog`.`default`]. SQLSTATE: 42883
+printed	[UNRESOLVED_ROUTINE] Cannot resolve routine `nope_fn` on search path [`system`.`builtin`, `system`.`session`, `spark_catalog`.`default`]. SQLSTATE: 42883; line 1 pos 7
+plan	no
+end
+cell	schema_not_found_use
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	USE nope_db
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.analysis.NoSuchNamespaceException
+condition	SCHEMA_NOT_FOUND
+sqlstate	42704
+template	The schema <schemaName> cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a catalog, verify the current_schema() output, or qualify the name with the correct catalog.\nTo tolerate the error on drop use DROP SCHEMA IF EXISTS.
+parameter	schemaName	`spark_catalog`.`nope_db`
+message	[SCHEMA_NOT_FOUND] The schema `spark_catalog`.`nope_db` cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a catalog, verify the current_schema() output, or qualify the name with the correct catalog.\nTo tolerate the error on drop use DROP SCHEMA IF EXISTS. SQLSTATE: 42704
+printed	[SCHEMA_NOT_FOUND] The schema `spark_catalog`.`nope_db` cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a catalog, verify the current_schema() output, or qualify the name with the correct catalog.\nTo tolerate the error on drop use DROP SCHEMA IF EXISTS. SQLSTATE: 42704
+plan	no
+end
+cell	parse_syntax_line2_eq
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT id\nFROM range(3) WHERE id = = 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	'='
+parameter	hint	
+context	position	2	25
+text	SELECT id\nFROM range(3) WHERE id = = 1
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near '='. SQLSTATE: 42601
+printed	\n[PARSE_SYNTAX_ERROR] Syntax error at or near '='. SQLSTATE: 42601 (line 2, pos 25)\n\n== SQL ==\nSELECT id\nFROM range(3) WHERE id = = 1\n-------------------------^^^\n
+plan	no
+end
+cell	parse_syntax_line2_paren
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT id\nFROM range(3) LIMIT )
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_SYNTAX_ERROR
+sqlstate	42601
+template	Syntax error at or near <error><hint>.
+parameter	error	')'
+parameter	hint	: extra input ')'
+context	position	2	20
+text	SELECT id\nFROM range(3) LIMIT )
+message	[PARSE_SYNTAX_ERROR] Syntax error at or near ')': extra input ')'. SQLSTATE: 42601
+printed	\n[PARSE_SYNTAX_ERROR] Syntax error at or near ')': extra input ')'. SQLSTATE: 42601 (line 2, pos 20)\n\n== SQL ==\nSELECT id\nFROM range(3) LIMIT )\n--------------------^^^\n
+plan	no
+end
+cell	parse_empty
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	   
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	PARSE_EMPTY_STATEMENT
+sqlstate	42617
+template	Syntax error, unexpected empty statement.
+context	position	1	3
+text	   
+message	[PARSE_EMPTY_STATEMENT] Syntax error, unexpected empty statement. SQLSTATE: 42617
+printed	\n[PARSE_EMPTY_STATEMENT] Syntax error, unexpected empty statement. SQLSTATE: 42617 (line 1, pos 3)\n\n== SQL ==\n   \n---^^^\n
+plan	no
+end
+cell	unsupported_datatype
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(1 AS timestamptz_ns)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_DATATYPE
+sqlstate	0A000
+template	Unsupported data type <typeName>.
+parameter	typeName	"TIMESTAMPTZ_NS"
+context	fragment	17	30	1	17
+text	SELECT CAST(1 AS timestamptz_ns)
+fragment	timestamptz_ns
+summary	== SQL (line 1, position 18) ==\nSELECT CAST(1 AS timestamptz_ns)\n                 ^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_DATATYPE] Unsupported data type "TIMESTAMPTZ_NS". SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_DATATYPE] Unsupported data type "TIMESTAMPTZ_NS". SQLSTATE: 0A000\n== SQL (line 1, position 18) ==\nSELECT CAST(1 AS timestamptz_ns)\n                 ^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	datatype_missing_size
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST('a' AS VARCHAR)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	DATATYPE_MISSING_SIZE
+sqlstate	42K01
+template	DataType <type> requires a length parameter, for example <type>(10). Please specify the length.
+parameter	type	"VARCHAR"
+context	fragment	19	25	1	19
+text	SELECT CAST('a' AS VARCHAR)
+fragment	VARCHAR
+summary	== SQL (line 1, position 20) ==\nSELECT CAST('a' AS VARCHAR)\n                   ^^^^^^^\n
+message	[DATATYPE_MISSING_SIZE] DataType "VARCHAR" requires a length parameter, for example "VARCHAR"(10). Please specify the length. SQLSTATE: 42K01
+printed	\n[DATATYPE_MISSING_SIZE] DataType "VARCHAR" requires a length parameter, for example "VARCHAR"(10). Please specify the length. SQLSTATE: 42K01\n== SQL (line 1, position 20) ==\nSELECT CAST('a' AS VARCHAR)\n                   ^^^^^^^\n
+plan	no
+end
+cell	invalid_typed_literal
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT DATE '2024-13-45'
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'2024-13-45'
+parameter	valueType	"DATE"
+context	fragment	7	23	1	7
+text	SELECT DATE '2024-13-45'
+fragment	DATE '2024-13-45'
+summary	== SQL (line 1, position 8) ==\nSELECT DATE '2024-13-45'\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "DATE" is invalid: '2024-13-45'. SQLSTATE: 42604
+printed	\n[INVALID_TYPED_LITERAL] The value of the typed literal "DATE" is invalid: '2024-13-45'. SQLSTATE: 42604\n== SQL (line 1, position 8) ==\nSELECT DATE '2024-13-45'\n       ^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	invalid_identifier
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 AS ü1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_IDENTIFIER
+sqlstate	42602
+template	The unquoted identifier <ident> is invalid and must be back quoted as: `<ident>`.\nUnquoted identifiers can only contain ASCII letters ('a' - 'z', 'A' - 'Z'), digits ('0' - '9'), and underbar ('_').\nUnquoted identifiers must also not start with a digit.\nDifferent data sources and meta stores may impose additional restrictions on valid identifiers.
+parameter	ident	ü1
+context	position	1	12
+text	SELECT 1 AS ü1
+message	[INVALID_IDENTIFIER] The unquoted identifier ü1 is invalid and must be back quoted as: `ü1`.\nUnquoted identifiers can only contain ASCII letters ('a' - 'z', 'A' - 'Z'), digits ('0' - '9'), and underbar ('_').\nUnquoted identifiers must also not start with a digit.\nDifferent data sources and meta stores may impose additional restrictions on valid identifiers. SQLSTATE: 42602
+printed	\n[INVALID_IDENTIFIER] The unquoted identifier ü1 is invalid and must be back quoted as: `ü1`.\nUnquoted identifiers can only contain ASCII letters ('a' - 'z', 'A' - 'Z'), digits ('0' - '9'), and underbar ('_').\nUnquoted identifiers must also not start with a digit.\nDifferent data sources and meta stores may impose additional restrictions on valid identifiers. SQLSTATE: 42602 (line 1, pos 12)\n\n== SQL ==\nSELECT 1 AS ü1\n------------^^^\n
+plan	no
+end
+cell	datatype_mismatch_binary_op
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 = array(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the left and right operands of the binary operator have incompatible types (<left> and <right>).
+parameter	left	"INT"
+parameter	right	"ARRAY<INT>"
+parameter	sqlExpr	"(1 = array(1))"
+context	fragment	7	18	1	7
+text	SELECT 1 = array(1)
+fragment	1 = array(1)
+summary	== SQL (line 1, position 8) ==\nSELECT 1 = array(1)\n       ^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES] Cannot resolve "(1 = array(1))" due to data type mismatch: the left and right operands of the binary operator have incompatible types ("INT" and "ARRAY<INT>"). SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES] Cannot resolve "(1 = array(1))" due to data type mismatch: the left and right operands of the binary operator have incompatible types ("INT" and "ARRAY<INT>"). SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	datatype_mismatch_unexpected_input
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT array_contains(1, 1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The <paramIndex> parameter requires the <requiredType> type, however <inputSql> has the type <inputType>.
+parameter	inputSql	"1"
+parameter	inputType	"INT"
+parameter	paramIndex	first
+parameter	requiredType	"ARRAY"
+parameter	sqlExpr	"array_contains(1, 1)"
+context	fragment	7	26	1	7
+text	SELECT array_contains(1, 1)
+fragment	array_contains(1, 1)
+summary	== SQL (line 1, position 8) ==\nSELECT array_contains(1, 1)\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] Cannot resolve "array_contains(1, 1)" due to data type mismatch: The first parameter requires the "ARRAY" type, however "1" has the type "INT". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] Cannot resolve "array_contains(1, 1)" due to data type mismatch: The first parameter requires the "ARRAY" type, however "1" has the type "INT". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	datatype_mismatch_cast
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(array(1) AS INT)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType>.
+parameter	sqlExpr	"CAST(array(1) AS INT)"
+parameter	srcType	"ARRAY<INT>"
+parameter	targetType	"INT"
+context	fragment	7	27	1	7
+text	SELECT CAST(array(1) AS INT)
+fragment	CAST(array(1) AS INT)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(array(1) AS INT)\n       ^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve "CAST(array(1) AS INT)" due to data type mismatch: cannot cast "ARRAY<INT>" to "INT". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve "CAST(array(1) AS INT)" due to data type mismatch: cannot cast "ARRAY<INT>" to "INT". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	divide_by_zero
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 / 0
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	DIVIDE_BY_ZERO
+sqlstate	22012
+template	Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead. If necessary set <config> to "false" to bypass this error.
+parameter	config	"spark.sql.ansi.enabled"
+context	fragment	7	11	1	7
+text	SELECT 1 / 0
+fragment	1 / 0
+summary	== SQL (line 1, position 8) ==\nSELECT 1 / 0\n       ^^^^^\n
+message	[DIVIDE_BY_ZERO] Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22012
+printed	[DIVIDE_BY_ZERO] Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22012\n== SQL (line 1, position 8) ==\nSELECT 1 / 0\n       ^^^^^\n
+plan	no
+end
+cell	view_divide_by_zero
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE OR REPLACE VIEW default.v_dz AS SELECT 1 / 0 AS x
+statement	SELECT x FROM default.v_dz
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	DIVIDE_BY_ZERO
+sqlstate	22012
+template	Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead. If necessary set <config> to "false" to bypass this error.
+parameter	config	"spark.sql.ansi.enabled"
+context	fragment	7	11	1	7
+object	VIEW	spark_catalog.default.v_dz
+text	SELECT 1 / 0 AS x
+fragment	1 / 0
+summary	== SQL of VIEW spark_catalog.default.v_dz (line 1, position 8) ==\nSELECT 1 / 0 AS x\n       ^^^^^\n
+message	[DIVIDE_BY_ZERO] Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22012
+printed	[DIVIDE_BY_ZERO] Division by zero. Use `try_divide` to tolerate divisor being 0 and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22012\n== SQL of VIEW spark_catalog.default.v_dz (line 1, position 8) ==\nSELECT 1 / 0 AS x\n       ^^^^^\n
+plan	no
+end
+cell	cast_invalid_input
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST('abc' AS INT)
+python	pyspark.errors.exceptions.captured.NumberFormatException
+java	org.apache.spark.SparkNumberFormatException
+condition	CAST_INVALID_INPUT
+sqlstate	22018
+template	The value <expression> of the type <sourceType> cannot be cast to <targetType> because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead.
+parameter	ansiConfig	"spark.sql.ansi.enabled"
+parameter	expression	'abc'
+parameter	sourceType	"STRING"
+parameter	targetType	"INT"
+context	fragment	7	24	1	7
+text	SELECT CAST('abc' AS INT)
+fragment	CAST('abc' AS INT)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST('abc' AS INT)\n       ^^^^^^^^^^^^^^^^^^\n
+message	[CAST_INVALID_INPUT] The value 'abc' of the type "STRING" cannot be cast to "INT" because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead. SQLSTATE: 22018
+printed	[CAST_INVALID_INPUT] The value 'abc' of the type "STRING" cannot be cast to "INT" because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead. SQLSTATE: 22018\n== SQL (line 1, position 8) ==\nSELECT CAST('abc' AS INT)\n       ^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	arithmetic_overflow
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 2147483647 + 1
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	ARITHMETIC_OVERFLOW
+sqlstate	22003
+template	<message>.<alternative> If necessary set <config> to "false" to bypass this error.
+parameter	alternative	 Use 'try_add' to tolerate overflow and return NULL instead.
+parameter	config	"spark.sql.ansi.enabled"
+parameter	message	integer overflow
+context	fragment	7	20	1	7
+text	SELECT 2147483647 + 1
+fragment	2147483647 + 1
+summary	== SQL (line 1, position 8) ==\nSELECT 2147483647 + 1\n       ^^^^^^^^^^^^^^\n
+message	[ARITHMETIC_OVERFLOW] integer overflow. Use 'try_add' to tolerate overflow and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22003
+printed	[ARITHMETIC_OVERFLOW] integer overflow. Use 'try_add' to tolerate overflow and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22003\n== SQL (line 1, position 8) ==\nSELECT 2147483647 + 1\n       ^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	numeric_out_of_range
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT CAST(12345.678 AS DECIMAL(4, 1))
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION
+sqlstate	22003
+template	 <value> cannot be represented as Decimal(<precision>, <scale>). If necessary set <config> to "false" to bypass this error, and return NULL instead.
+parameter	config	"spark.sql.ansi.enabled"
+parameter	precision	4
+parameter	scale	1
+parameter	value	12345.678
+context	fragment	7	38	1	7
+text	SELECT CAST(12345.678 AS DECIMAL(4, 1))
+fragment	CAST(12345.678 AS DECIMAL(4, 1))
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(12345.678 AS DECIMAL(4, 1))\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION]  12345.678 cannot be represented as Decimal(4, 1). If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error, and return NULL instead. SQLSTATE: 22003
+printed	[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION]  12345.678 cannot be represented as Decimal(4, 1). If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error, and return NULL instead. SQLSTATE: 22003\n== SQL (line 1, position 8) ==\nSELECT CAST(12345.678 AS DECIMAL(4, 1))\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	invalid_array_index
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT array(1, 2)[5]
+python	pyspark.errors.exceptions.captured.ArrayIndexOutOfBoundsException
+java	org.apache.spark.SparkArrayIndexOutOfBoundsException
+condition	INVALID_ARRAY_INDEX
+sqlstate	22003
+template	The index <indexValue> is out of bounds. The array has <arraySize> elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead.
+parameter	arraySize	2
+parameter	indexValue	5
+context	fragment	7	20	1	7
+text	SELECT array(1, 2)[5]
+fragment	array(1, 2)[5]
+summary	== SQL (line 1, position 8) ==\nSELECT array(1, 2)[5]\n       ^^^^^^^^^^^^^^\n
+message	[INVALID_ARRAY_INDEX] The index 5 is out of bounds. The array has 2 elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead. SQLSTATE: 22003
+printed	[INVALID_ARRAY_INDEX] The index 5 is out of bounds. The array has 2 elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead. SQLSTATE: 22003\n== SQL (line 1, position 8) ==\nSELECT array(1, 2)[5]\n       ^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	user_raised_quotes_newline
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT raise_error('it''s "broken"\nsecond line')
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	it's "broken"\nsecond line
+message	[USER_RAISED_EXCEPTION] it's "broken"\nsecond line SQLSTATE: P0001
+printed	[USER_RAISED_EXCEPTION] it's "broken"\nsecond line SQLSTATE: P0001
+plan	no
+end
+cell	internal_error_variant
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT NULL:a AS b
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+condition	INTERNAL_ERROR
+sqlstate	XX000
+template	<message>
+parameter	message	Cannot find main error class 'COLUMN_IS_NOT_VARIANT_TYPE'
+message	[INTERNAL_ERROR] Cannot find main error class 'COLUMN_IS_NOT_VARIANT_TYPE' SQLSTATE: XX000
+printed	[INTERNAL_ERROR] Cannot find main error class 'COLUMN_IS_NOT_VARIANT_TYPE' SQLSTATE: XX000
+plan	no
+end
+cell	insert_arity
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE TABLE ice.ns.t (id INT, k INT, v INT, b STRING) USING iceberg
+setup	INSERT INTO ice.ns.t VALUES (1, 1, 10, 'a'), (2, 2, 20, 'b'), (3, NULL, 30, 'c'), (4, 4, 40, 'd'), (5, 5, 50, 'e'), (6, -1, 60, 'f')
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (2)
+statement	INSERT INTO ice.ns.t VALUES (1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INSERT_COLUMN_ARITY_MISMATCH.NOT_ENOUGH_DATA_COLUMNS
+sqlstate	21S01
+template	Cannot write to <tableName>, the reason is not enough data columns:\nTable columns: <tableColumns>.\nData columns: <dataColumns>.
+parameter	dataColumns	`col1`
+parameter	tableColumns	`id`, `k`, `v`, `b`
+parameter	tableName	`ice`.`ns`.`t`
+message	[INSERT_COLUMN_ARITY_MISMATCH.NOT_ENOUGH_DATA_COLUMNS] Cannot write to `ice`.`ns`.`t`, the reason is not enough data columns:\nTable columns: `id`, `k`, `v`, `b`.\nData columns: `col1`. SQLSTATE: 21S01
+printed	[INSERT_COLUMN_ARITY_MISMATCH.NOT_ENOUGH_DATA_COLUMNS] Cannot write to `ice`.`ns`.`t`, the reason is not enough data columns:\nTable columns: `id`, `k`, `v`, `b`.\nData columns: `col1`. SQLSTATE: 21S01
+plan	no
+end
+cell	conf_get_unknown
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	conf.get
+statement	spark.conf.get("spark.sql.nope.key")
+python	pyspark.errors.exceptions.captured.SparkNoSuchElementException
+java	org.apache.spark.SparkNoSuchElementException
+condition	SQL_CONF_NOT_FOUND
+sqlstate	42K0I
+template	The SQL config <sqlConf> cannot be found. Please verify that the config exists.
+parameter	sqlConf	"spark.sql.nope.key"
+message	[SQL_CONF_NOT_FOUND] The SQL config "spark.sql.nope.key" cannot be found. Please verify that the config exists. SQLSTATE: 42K0I
+printed	[SQL_CONF_NOT_FOUND] The SQL config "spark.sql.nope.key" cannot be found. Please verify that the config exists. SQLSTATE: 42K0I
+plan	no
+end
+cell	conf_set_invalid_bool
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET spark.sql.ansi.enabled = maybe
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_CONF_VALUE.TYPE_MISMATCH
+sqlstate	22022
+template	The value '<confValue>' in the config "<confName>" is invalid. It should be a/an '<confType>' value.
+parameter	confName	spark.sql.ansi.enabled
+parameter	confType	boolean
+parameter	confValue	maybe
+message	[INVALID_CONF_VALUE.TYPE_MISMATCH] The value 'maybe' in the config "spark.sql.ansi.enabled" is invalid. It should be a/an 'boolean' value. SQLSTATE: 22022
+printed	[INVALID_CONF_VALUE.TYPE_MISMATCH] The value 'maybe' in the config "spark.sql.ansi.enabled" is invalid. It should be a/an 'boolean' value. SQLSTATE: 22022
+plan	no
+end
+cell	conf_set_invalid_int
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET spark.sql.shuffle.partitions = -1
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_CONF_VALUE.REQUIREMENT
+sqlstate	22022
+template	The value '<confValue>' in the config "<confName>" is invalid. <confRequirement>
+parameter	confName	spark.sql.shuffle.partitions
+parameter	confRequirement	The value of spark.sql.shuffle.partitions must be positive
+parameter	confValue	-1
+message	[INVALID_CONF_VALUE.REQUIREMENT] The value '-1' in the config "spark.sql.shuffle.partitions" is invalid. The value of spark.sql.shuffle.partitions must be positive SQLSTATE: 22022
+printed	[INVALID_CONF_VALUE.REQUIREMENT] The value '-1' in the config "spark.sql.shuffle.partitions" is invalid. The value of spark.sql.shuffle.partitions must be positive SQLSTATE: 22022
+plan	no
+end
+cell	conf_set_invalid_enum
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET spark.sql.legacy.timeParserPolicy = sometimes
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS
+sqlstate	22022
+template	The value '<confValue>' in the config "<confName>" is invalid. It should be one of '<confOptions>'.
+parameter	confName	spark.sql.legacy.timeParserPolicy
+parameter	confOptions	EXCEPTION, LEGACY, CORRECTED
+parameter	confValue	sometimes
+message	[INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS] The value 'sometimes' in the config "spark.sql.legacy.timeParserPolicy" is invalid. It should be one of 'EXCEPTION, LEGACY, CORRECTED'. SQLSTATE: 22022
+printed	[INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS] The value 'sometimes' in the config "spark.sql.legacy.timeParserPolicy" is invalid. It should be one of 'EXCEPTION, LEGACY, CORRECTED'. SQLSTATE: 22022
+plan	no
+end
+cell	conf_set_invalid_tz
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET spark.sql.session.timeZone = Nowhere/Never
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_CONF_VALUE.TIME_ZONE
+sqlstate	22022
+template	The value '<confValue>' in the config "<confName>" is invalid. Cannot resolve the given timezone.
+parameter	confName	spark.sql.session.timeZone
+parameter	confValue	Nowhere/Never
+message	[INVALID_CONF_VALUE.TIME_ZONE] The value 'Nowhere/Never' in the config "spark.sql.session.timeZone" is invalid. Cannot resolve the given timezone. SQLSTATE: 22022
+printed	[INVALID_CONF_VALUE.TIME_ZONE] The value 'Nowhere/Never' in the config "spark.sql.session.timeZone" is invalid. Cannot resolve the given timezone. SQLSTATE: 22022
+plan	no
+end
+cell	conf_set_static
+spark	4.1.2
+recorded	2026-12-07T11:37:44Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET spark.sql.warehouse.dir = /nowhere
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	CANNOT_MODIFY_STATIC_CONFIG
+sqlstate	46110
+template	Cannot modify the value of the static Spark config: <key>.
+parameter	key	"spark.sql.warehouse.dir"
+message	[CANNOT_MODIFY_STATIC_CONFIG] Cannot modify the value of the static Spark config: "spark.sql.warehouse.dir". SQLSTATE: 46110
+printed	[CANNOT_MODIFY_STATIC_CONFIG] Cannot modify the value of the static Spark config: "spark.sql.warehouse.dir". SQLSTATE: 46110
+plan	no
+end

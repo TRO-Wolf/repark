@@ -1,0 +1,99 @@
+use super::{Condition, Family};
+
+#[test]
+fn every_name_is_unique_and_finds_its_condition() {
+    for condition in Condition::ALL {
+        assert_eq!(Condition::from_name(condition.name()), Some(condition));
+        let same = Condition::ALL
+            .iter()
+            .filter(|other| other.name() == condition.name())
+            .count();
+        assert_eq!(same, 1, "{}", condition.name());
+    }
+    assert_eq!(Condition::from_name("UNRESOLVED_COLUMN"), None);
+    assert_eq!(
+        Condition::from_name("unresolved_column.with_suggestion"),
+        None
+    );
+}
+
+#[test]
+fn a_sub_condition_joins_its_parent_with_one_space() {
+    assert_eq!(
+        Condition::UnresolvedColumnWithoutSuggestion.template(),
+        "A column, variable, or function parameter with name <objectName> cannot be resolved. "
+    );
+    assert!(
+        Condition::NumericValueOutOfRangeWithSuggestion
+            .template()
+            .starts_with(" <value> ")
+    );
+    assert_eq!(
+        Condition::InsertColumnArityMismatchNotEnoughDataColumns.template(),
+        "Cannot write to <tableName>, the reason is not enough data columns:\n\
+         Table columns: <tableColumns>.\nData columns: <dataColumns>."
+    );
+}
+
+#[test]
+fn a_parent_joins_its_lines_with_a_newline() {
+    let template = Condition::TableOrViewNotFound.template();
+    assert_eq!(template.lines().count(), 3);
+    assert!(template.starts_with("The table or view <relationName> cannot be found."));
+}
+
+#[test]
+fn parameters_are_distinct_and_in_order_of_first_use() {
+    assert_eq!(Condition::InvalidIdentifier.parameters(), vec!["ident"]);
+    assert_eq!(Condition::DatatypeMissingSize.parameters(), vec!["type"]);
+    assert_eq!(
+        Condition::DatatypeMismatchUnexpectedInputType.parameters(),
+        vec![
+            "sqlExpr",
+            "paramIndex",
+            "requiredType",
+            "inputSql",
+            "inputType"
+        ]
+    );
+    assert_eq!(
+        Condition::ParseSyntaxError.parameters(),
+        vec!["error", "hint"]
+    );
+    assert!(Condition::ParseEmptyStatement.parameters().is_empty());
+}
+
+#[test]
+fn the_sql_state_of_a_sub_condition_is_its_parents() {
+    for (condition, state) in [
+        (Condition::DatatypeMismatchBinaryOpDiffTypes, "42K09"),
+        (Condition::InvalidConfValueTimeZone, "22022"),
+        (Condition::UnresolvedColumnWithSuggestion, "42703"),
+        (Condition::InternalError, "XX000"),
+    ] {
+        assert_eq!(condition.sql_state(), state);
+    }
+}
+
+#[test]
+fn internal_errors_are_their_own_family() {
+    let internal: Vec<Condition> = Condition::ALL
+        .into_iter()
+        .filter(|c| c.family() == Family::Internal)
+        .collect();
+    assert_eq!(internal, vec![Condition::InternalError]);
+    assert_eq!(Condition::InternalError.parameters(), vec!["message"]);
+}
+
+#[test]
+fn a_parameter_spark_holds_but_does_not_print_is_named_by_its_entry() {
+    assert_eq!(
+        Condition::CastInvalidInput.parameters(),
+        vec!["expression", "sourceType", "targetType", "ansiConfig"]
+    );
+    assert!(
+        !Condition::CastInvalidInput
+            .template()
+            .contains("ansiConfig")
+    );
+}
