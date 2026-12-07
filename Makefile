@@ -401,6 +401,12 @@ check-owner-ruling: ## Preserve the owner ruling and its enforcement boundary by
 check-model-ban: ## Owner ruling 2026-10-17: no tracked file names an Opus 5.0 model id; Opus means claude-opus-5-5
 	python3 scripts/check_model_ban.py
 
+.PHONY: check-ci-path-filter
+check-ci-path-filter:
+	python3 scripts/check_ci_path_filter.py
+
+ci: check-ci-path-filter
+
 .PHONY: check-docs-compaction
 check-docs-compaction: ## Live-document guard: no closed campaign in STATUS, no merged unit on the slate, every workstream marked, byte ceilings (DL-4)
 	@# SSOT: scripts/check_docs_compaction.py over STATUS.md + briefs/next-sequence.md; the block

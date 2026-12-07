@@ -85,16 +85,14 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
 - [fixtures/](fixtures/map.md) — sanitized collector run dirs (no home paths).
 - `test_platform_1_wheel_matrix.py` — **PLATFORM-1 (2026-09-12):** the abi3 wheel-matrix
   pins over the two workflows and the release doc — `release.yml` `build-wheel` names
-  exactly the five legs (`manylinux-x86_64`/`ubuntu-latest`, `manylinux-aarch64`/
-  `ubuntu-24.04-arm`, `macos-arm64`/`macos-latest`, `macos-x86_64`/`macos-13`,
-  `windows-x86_64`/`windows-latest`) and `publish-pypi` merges `release-wheel-*`;
+  exactly the five legs of `EXPECTED_RELEASE_LEGS` and `publish-pypi` merges `release-wheel-*`;
   `wheels.yml` `platform-matrix` names the four legs PRs never see behind the
   schedule-or-dispatch `if:` plus the cron/`workflow_dispatch` triggers; the PR `smoke`
   job keeps its gate and host; `docs/release.md` names all five legs. Doctored leg
   lists (dropped, renamed, appended, re-hosted, unmerged, cron removed, `pull_request`
   reachability) each fail. YAML read by indentation-aware regex, no PyYAML.
   **CI-1 (2026-10-03, owner ruling):** the C-002 pin admits exactly two `smoke` `if:` forms, the bare PR-or-main gate and `always() && (` that gate `)`, so the aggregate can report on a skipped or failed upstream job; `test_doctored_smoke_gate_fails` proves `always()` alone, a PR-only gate, an `||` widening, a `!cancelled()` gate, a dropped `if:` and a re-hosted job each fail.
-  **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step (`pypa/gh-action-pypi-publish`, `maturin publish`/`upload`, a maturin-action `command: publish`/`upload`, `twine`, `softprops/action-gh-release`, `ncipollo/release-action`, `actions/create-release`, `gh release create`/`upload`); `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
+  **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step of `PUBLISHING_PATTERNS`; `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
   dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The three leg jobs keep the nightly
   and run only on the schedule or `leg == acceptance`, once a wheel job succeeded. The dispatch offers `leg` (choice,
@@ -449,6 +447,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
   exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
   exact-baseline Rust and Python source gates remain wired.
+- `test_ci_path_filter.py` — **CI speed packet 3:** the table of `scripts/ci_path_filter.py` (a case per Rust-read path the guard derives, held equal to that set), fail-closed diffs over scratch repos, the guard on the tree, a seeded read and a dropped row, and each gate's table run against the real `ci.yml` / `smoke.yml` job graph.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
   pass, the gate is wired in `make ci` and ci.yml, and every map names it.

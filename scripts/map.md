@@ -178,10 +178,10 @@ repark-parity slice.
   `check_lib_py.py`. The parent loads it by path, as it loads `sync_map_md` and `doc_blocks`, so the script
   runs from any directory. Every masked line keeps its length; span blanking jumps between backticks (CI speed packet 2). A code span may cross a newline within one paragraph; an open run ends as literal text at a blank line, at a block opener (a fence, an ATX heading, a top-level list item at column 0 to 3, a column-0 comment opener) and at the end of the file. Proofs:
   `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`.
-- `check_workflows_parse.py` — every GitHub Actions workflow must be parseable YAML. zizmor
-  SKIPS files it cannot parse (exits 0 with "no auditable inputs"), so a broken workflow would
-  pass the blocking lint gate while GitHub silently never runs it. Wired as a prerequisite of
-  `make workflows-lint`.
+- `check_workflows_parse.py` — every workflow must parse as YAML, since zizmor skips an
+  unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
+- `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
+  its guard is `check_ci_path_filter.py`. Tests: `test_ci_path_filter.py`.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard. The `.sh`
   pipes `crate_metadata.py`'s output to the `.py`, which
   holds three tables and is the **SSOT** for all three: the **tier map** (`TIERS`), the crate
