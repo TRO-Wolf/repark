@@ -404,7 +404,7 @@ repark-parity slice.
   pins, the Ivy warm step, the native module in the source tree); fail-closed on a parse miss.
   [parity_live_shards.tsv](parity_live_shards.tsv): each `LIVE_MARKERS` module is in one shard,
   split by seconds; a `group` (`io-udf-oracles`) stays together. `--shard <id>` feeds both runners,
-  `--rebalance` re-splits, `--warm-ivy` gets the pinned jar (mirrors as `central`, SHA-256 checked).
+  `--rebalance` re-splits, `--warm-ivy` gets the pinned jar (mirrors as `central`; SHA-256, offline re-check).
   Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
   **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 

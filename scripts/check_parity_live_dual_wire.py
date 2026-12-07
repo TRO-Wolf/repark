@@ -17,6 +17,7 @@ import http.client
 import importlib.util
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -41,6 +42,12 @@ ARTIFACT_ROOTS = (
     "https://repo1.maven.org/maven2/",
     "https://maven-central.storage-download.googleapis.com/maven2/",
     "https://repository.apache.org/content/repositories/releases/",
+)
+UNREACHABLE_ROOT = "https://127.0.0.1:1/"
+RESOLVE = (
+    "import sys; from pyspark.sql import SparkSession; "
+    "SparkSession.builder.master('local[1]').config('spark.jars.packages', sys.argv[1])"
+    ".config('spark.ui.enabled', 'false').getOrCreate().stop()"
 )
 
 # Floor: both sides must carry these known-critical tokens (fail-closed against coordinated
@@ -611,58 +618,55 @@ def _answer(root: str, gav: str) -> str:
         connection.close()
 
 
-def _resolve_with_spark(gav: str) -> None:
-    from pyspark.sql import SparkSession
-
-    session = (
-        SparkSession.builder.master("local[1]")
-        .config("spark.jars.packages", gav)
-        .config("spark.ui.enabled", "false")
-        .getOrCreate()
+def _resolve_with_spark(gav: str, root: str) -> None:
+    subprocess.run(
+        [sys.executable, "-c", RESOLVE, gav],
+        check=True,
+        env={**os.environ, CENTRAL_ROOT_ENV: root},
     )
-    session.stop()
 
 
-def _warm_ivy(resolve: Callable[[str], None] = _resolve_with_spark) -> int:
+def _warm_ivy(resolve: Callable[[str, str], None] = _resolve_with_spark) -> int:
     gav = _oracle_gav()
     pinned = _oracle_pin("ICEBERG_SPARK_RUNTIME_JAR_SHA256")
     jar = _ivy_jar(gav)
-    before = os.environ.get(CENTRAL_ROOT_ENV)
-    try:
-        for attempt in range(1, WARM_ATTEMPTS + 1):
-            for root in ARTIFACT_ROOTS:
-                os.environ[CENTRAL_ROOT_ENV] = root
-                try:
-                    resolve(gav)
-                except Exception as error:
-                    print(
-                        f"warm-ivy: attempt {attempt} via {root} failed "
-                        f"({_answer(root, gav)} for the pom): {error}",
-                        file=sys.stderr,
-                    )
-                    continue
-                if not jar.is_file():
-                    print(f"warm-ivy: attempt {attempt} via {root} left no {jar}", file=sys.stderr)
-                    continue
-                digest = hashlib.sha256(jar.read_bytes()).hexdigest()
-                if digest != pinned:
-                    print(
-                        f"warm-ivy: FAIL, {jar} has SHA-256 {digest}, the pin is {pinned}",
-                        file=sys.stderr,
-                    )
-                    return 1
+    for attempt in range(1, WARM_ATTEMPTS + 1):
+        for root in ARTIFACT_ROOTS:
+            try:
+                resolve(gav, root)
+            except Exception as error:
                 print(
-                    f"warm-ivy: {gav} resolved into {jar} via {root} "
-                    f"(attempt {attempt}), SHA-256 as pinned"
+                    f"warm-ivy: attempt {attempt} via {root} failed "
+                    f"({_answer(root, gav)} for the pom): {error}",
+                    file=sys.stderr,
                 )
-                return 0
-            if attempt < WARM_ATTEMPTS:
-                time.sleep(20 * attempt)
-    finally:
-        if before is None:
-            os.environ.pop(CENTRAL_ROOT_ENV, None)
-        else:
-            os.environ[CENTRAL_ROOT_ENV] = before
+                continue
+            if not jar.is_file():
+                print(f"warm-ivy: attempt {attempt} via {root} left no {jar}", file=sys.stderr)
+                continue
+            digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+            if digest != pinned:
+                print(
+                    f"warm-ivy: FAIL, {jar} has SHA-256 {digest}, the pin is {pinned}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(
+                f"warm-ivy: {gav} resolved into {jar} via {root} "
+                f"(attempt {attempt}), SHA-256 as pinned"
+            )
+            try:
+                resolve(gav, UNREACHABLE_ROOT)
+            except Exception as error:
+                print(
+                    f"warm-ivy: FAIL, the cache alone does not resolve {gav}: {error}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(f"warm-ivy: the cache alone resolves {gav}")
+            return 0
+        if attempt < WARM_ATTEMPTS:
+            time.sleep(20 * attempt)
     print(
         f"warm-ivy: FAIL, {gav} unresolved after {WARM_ATTEMPTS} attempts "
         f"over {len(ARTIFACT_ROOTS)} repositories",
