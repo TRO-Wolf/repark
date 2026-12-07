@@ -460,3 +460,38 @@ def test_the_rule_gates_are_dual_wired() -> None:
         assert f" {target} " in ci_line
         assert f"{target}:\n\tpython3 scripts/check_engine_{name}.py\n" in makefile
         assert workflow.count(f"run: python3 scripts/check_engine_{name}.py\n") == 1
+
+
+def test_a_module_declared_inside_an_inline_test_module_is_not_a_product_file(
+    engine_root: Path,
+) -> None:
+    lib = DENY + "mod helper;\n#[cfg(test)]\nmod tests {\n    mod helper;\n}\n"
+    _seed(engine_root, "repark-conf", "src/lib.rs", lib)
+    _seed(engine_root, "repark-conf", "src/helper.rs", "static CACHE: Mutex<u8> = Mutex::new(0);\n")
+    errors, _ = state_gate.findings(engine_root, "")
+    assert errors == [
+        "crates/repark-conf/src/helper.rs:1: static-interior: static CACHE holds Mutex"
+    ]
+
+
+def test_only_a_file_level_cfg_test_takes_the_whole_file(engine_root: Path) -> None:
+    nested = "mod inner {\n    #![cfg(test)]\n}\nstatic CACHE: Mutex<u8> = Mutex::new(0);\n"
+    _seed(engine_root, "repark-conf", "src/state.rs", nested)
+    errors, _ = state_gate.findings(engine_root, "")
+    assert errors == [
+        "crates/repark-conf/src/state.rs:4: static-interior: static CACHE holds Mutex"
+    ]
+    whole = "#![cfg(test)]\nstatic CACHE: Mutex<u8> = Mutex::new(0);\n"
+    _seed(engine_root, "repark-conf", "src/state.rs", whole)
+    assert state_gate.findings(engine_root, "") == ([], 12)
+
+
+def test_a_function_pointer_type_is_not_a_method(engine_root: Path) -> None:
+    text = _trait(10).replace(
+        "pub trait Wide {\n", "pub trait Wide {\n    type Call = fn(u8) -> u8;\n"
+    )
+    _seed(engine_root, "repark-function-api", "src/wide.rs", text)
+    sizes, errors = size_gate.measure(engine_root)
+    assert errors == []
+    api = next(size for size in sizes if size.crate == "repark-function-api")
+    assert (api.largest_trait, api.methods) == ("Wide", 10)

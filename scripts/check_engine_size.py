@@ -13,7 +13,7 @@ CRATE_LINE_LIMIT = 40_000
 RING_LINE_LIMITS: dict[int | str, int] = {1: 12_000}
 TRAIT_METHOD_LIMITS: dict[int | str, int] = {1: 10}
 TRAIT = re.compile(r"\btrait\s+([A-Za-z_][A-Za-z0-9_]*)")
-METHOD = re.compile(r"\bfn\b")
+METHOD = re.compile(r"\bfn\s+[A-Za-z_]")
 
 
 class CrateSize(NamedTuple):

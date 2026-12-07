@@ -16,7 +16,10 @@ CHAR_LITERAL = re.compile(
 CFG_TEST = re.compile(r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
 INNER_CFG_TEST = re.compile(r"#\s*!\s*\[\s*cfg\s*\(\s*test\s*\)\s*\]")
 ATTRIBUTE_START = re.compile(r"#\s*!?\s*\[")
-MOD_DECLARATION = re.compile(r"\bmod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;")
+TEST_MOD_DECLARATION = re.compile(
+    r"#\s*\[\s*cfg\s*\(\s*test\s*\)\s*\](?:\s*#\s*\[[^\]]*\])*\s*"
+    r"(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;"
+)
 PATH_ATTRIBUTE = re.compile(r'#\s*\[\s*path\s*=\s*"([^"]+)"\s*\]')
 OPENERS = "([{"
 CLOSERS = ")]}"
@@ -134,9 +137,19 @@ def item_end(code: str, start: int) -> int:
     return len(code)
 
 
+def _at_file_level(code: str, offset: int) -> bool:
+    depth = 0
+    for character in code[:offset]:
+        if character in OPENERS:
+            depth += 1
+        elif character in CLOSERS:
+            depth -= 1
+    return depth == 0
+
+
 def test_spans(code: str) -> list[tuple[int, int]]:
     """Return the spans of every `#[cfg(test)]` item in blanked code; `#![cfg(test)]` spans all."""
-    if INNER_CFG_TEST.search(code):
+    if any(_at_file_level(code, match.start()) for match in INNER_CFG_TEST.finditer(code)):
         return [(0, len(code))]
     return [(match.start(), item_end(code, match.end())) for match in CFG_TEST.finditer(code)]
 
@@ -150,7 +163,7 @@ def _module_directory(source: Path) -> Path:
 def _declared_test_modules(source: Path, text: str, code: str) -> list[Path]:
     found: list[Path] = []
     for start, end in test_spans(code):
-        declaration = MOD_DECLARATION.search(code, start, end)
+        declaration = TEST_MOD_DECLARATION.match(code, start, end)
         if declaration is None:
             continue
         path = PATH_ATTRIBUTE.search(text, start, end)

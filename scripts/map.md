@@ -219,10 +219,10 @@ repark-parity slice.
   writes one. `make check-manifest` (`make ci`, pre-commit); **dual-wired** with its `guards` step.
 - **Engine rule gates (unit F0, rules 4, 6, 7, 9 and 12):** each is `make check-engine-*` in
   `make ci` and a `guards` step; tests `test_engine_gates.py`. `engine_rust_scan.py` reads Rust
-  for them: it blanks comments and every literal (lifetimes kept), so a word in a literal is
-  never code; it finds each `#[cfg(test)]` item (to its `;` or closing brace;
-  `#![cfg(test)]` takes the file) and each file a `#[cfg(test)] mod x;` declares, `#[path]` read,
-  with its children; `cfg(any(test, …))` is not a test item.
+  for them: it blanks comments and every literal (lifetimes kept), so a literal is never code;
+  it finds each `#[cfg(test)]` item (to its `;` or `}`; a file-level `#![cfg(test)]` takes the
+  file) and each file a `#[cfg(test)] mod x;` item declares (`#[path]` read), with its children;
+  `cfg(any(test, …))` is not a test item.
   - `check_engine_datafusion.py` — below the bridge, no `datafusion*` package is reachable from a
     crate's declared dependencies or its `Cargo.lock` entry over the lockfile's graph (every kind
     and feature, no toolchain), and no file under `src/`, `tests/`, `benches/` names
@@ -235,8 +235,8 @@ repark-parity slice.
     or `Atomic*`, nor an `env::var` family read (`env!` passes). `engine_state_allow.tsv` holds one
     `path<TAB>rule<TAB>reason` row per exception; it is empty, and a row matching nothing fails.
   - `check_engine_size.py` — non-blank lines under `src/` outside test code (string lines count):
-    ring 1 at most 12,000, any crate 40,000; a ring 1 trait has at most ten `fn` items (none in a
-    literal or test item counts). It prints each count against its limit tables.
+    ring 1 at most 12,000, any crate 40,000; a ring 1 trait has at most ten methods (a `fn(…)`
+    type, a literal or a test item adds none). It prints each count against its limits.
 - `check_lib_rs.sh` + `check_lib_rs.py` — the lib.rs thinness guard. No inline
   `#[cfg(test)] mod {…}` (file-backed only; same-line `#[cfg(test)] mod … {` also fails);
   non-test line ceilings with an EXCEPTIONS-with-reason table in the `.py` (SSOT; ratchet down
