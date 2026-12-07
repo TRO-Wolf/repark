@@ -88,9 +88,8 @@ jobs:
             python/repark/dist/repark-*-cp312-abi3-macosx_10_12_x86_64.whl) ;;
             *) echo "wheel is not cp312-abi3-macosx_10_12_x86_64: $wheel" >&2; exit 1 ;;
           esac
-          rm -rf /tmp/wheel-x86_64
-          unzip -q "$wheel" -d /tmp/wheel-x86_64
-          native=$(find /tmp/wheel-x86_64 -name '*.so')
+          unzip -q "$wheel" -d "$RUNNER_TEMP/wheel-x86_64"
+          native=$(find "$RUNNER_TEMP/wheel-x86_64" -name '*.so')
           [ -n "$native" ] || { echo "no native module in $wheel" >&2; exit 1; }
           for so in $native; do
             file "$so"
@@ -137,8 +136,8 @@ jobs:
           PYTHON_X86_64: ${{ steps.python-x86_64.outputs.python-path }}
         run: |
           set -euo pipefail
-          arch -x86_64 "$PYTHON_X86_64" -m venv /tmp/smoke-venv-x86_64
-          PY=/tmp/smoke-venv-x86_64/bin/python
+          arch -x86_64 "$PYTHON_X86_64" -m venv "$RUNNER_TEMP/smoke-venv-x86_64"
+          PY="$RUNNER_TEMP/smoke-venv-x86_64/bin/python"
           arch -x86_64 "$PY" -m pip install --quiet python/repark/dist/repark-*.whl
           arch -x86_64 "$PY" - <<'SMOKE'
           import platform
