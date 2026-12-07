@@ -59,6 +59,9 @@ testing contract is [docs/testing.md](../../../docs/testing.md); the pre-pilot r
   rest split by a local run's per-file times. Shards were filled longest-first.
 - [_live_parity.py](_live_parity.py) — the live PySpark oracle tier scenario registry.
 - [_oracle_pins.py](_oracle_pins.py) — pinned oracle-environment coordinates for record drivers.
+  The Iceberg runtime jar's SHA-256 sits beside its version: the nightly's Ivy warm step may take
+  the jar from a mirror when the central repository refuses a runner, and accepts only that digest.
+  A version bump changes both.
 - [_acceptance.py](_acceptance.py) — helpers for the real-AWS acceptance harness.
 - [_spark_python.py](_spark_python.py) — resolves the interpreter for the live-PySpark legs.
 - [_sql_harden_cutover_golden.py](_sql_harden_cutover_golden.py) — the cutover verdict per program, joining both engine halves.
