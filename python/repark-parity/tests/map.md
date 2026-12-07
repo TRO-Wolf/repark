@@ -1057,7 +1057,6 @@ RP-42 fork pin bump (2026-09-20, run 27): `test_v3_cov_docs.py` holds its own co
   move with the ratchet: `repark-iceberg/src/write/merge/mod.rs` 1630 → 1628 and
   `repark-spark/tests/unit/ctas.rs` 1357 → 1356.
 - `test_cap_1_source_file_line_cap.py` — **DEEP-FILTER-CHAIN-CRASH-1 re-verify fold (2026-09-30):** the `repark-python/src/column/mod.rs` row (1005) and the `repark-python/src/session.rs` row (1122) retire with the script rows (`mod.rs` 1005 → 969: tests to `expr_tests.rs`, level constructors to `levels.rs`; `session.rs` 1122 → 802: tests to `session_tests.rs`); the rust count 36 → 34.
-- `test_cap_1_source_file_line_cap.py` — **ICE-RESOURCE-BOUND-1 (2026-10-26):** the approved Rust size table's `crates/repark-iceberg/src/write/append.rs` row follows the ratchet in `scripts/check_rust_file_size.py` from 1737 to 1736 (the builder's ratchet; the cap test requires the two tables to be equal). No other `_RUST_BASELINES` row moves.
 
 `test_cross_read_diagnostics.py` executes the AWS cross-read shell with harmless child processes. It pins actual target PID, repeated samples, pytest exit preservation on profiler failure, synchronous watchdog cleanup, native-frame output, active-dump failure reporting, executed timeout, and installation before credentials (2026-10-23).
 
@@ -1095,3 +1094,5 @@ are rejected, the microsecond control rejects both shapes, and EQUAL stays accep
 DIFFERENT rejected.
 
 `test_v3r_1_rulings.py` re-pins the OD-3b runbook needles on 2026-10-24: the owner's policy revision adds `s3tables:DeleteTable` under the namespace condition, so the test now asserts that sentence and the remaining `DeleteNamespace` / `DeleteTableBucket` refusal instead of the superseded "Still no `s3tables:DeleteTable`".
+
+[test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (CI packet 6A): seeded failures: an uncovered live module, a duplicate row, a split group, an unknown shard, drift, no native module in the source tree, no single Ivy warm step; pytest flags are not `uv run` flags.
