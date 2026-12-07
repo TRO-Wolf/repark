@@ -72,15 +72,5 @@ pub(crate) fn lowercase_key(text: &str) -> String {
     key
 }
 
-pub(crate) fn spark_upper(word: &str) -> String {
-    word.chars()
-        .map(|c| match c {
-            '\u{131}' => 'I',
-            '\u{17f}' => 'S',
-            other => other.to_ascii_uppercase(),
-        })
-        .collect()
-}
-
 #[cfg(test)]
 mod tests;

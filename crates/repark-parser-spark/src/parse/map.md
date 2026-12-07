@@ -37,7 +37,7 @@ and `:` steps and 3,000 casts and fields (unit T3, `step0`).
 `enforceReservedKeywords`; also turns `CURRENT_DATE` and friends into builtin calls), `double_quoted_identifiers`
 (needs ANSI), the string-literal mode (only plain string constants read it; interval, typed-literal, escape,
 comment and `IDENTIFIER('..')` strings are always unescaped, as Spark's `string()` is),
-`spark.sql.timestampType`, the session zone (a fixed offset; a region needs zone rules),
+`spark.sql.timestampType`, the session zone (any zone Spark reads; a region needs the zone rules, P2b),
 `legacy.exponentLiteralAsDecimal`, `legacy.bangEqualsNot`, `legacy.duplicateBetweenInput` (`BETWEEN` as
 `>=` and `<=`), `legacy.interval.enabled` (calendar intervals), `legacy.fromDayTimeString.enabled` (the
 pre-3.0 day-time reader for `'...' DAY TO SECOND` and the like), `parser.quotedRegexColumnNames`,
@@ -48,9 +48,21 @@ pre-3.0 day-time reader for `'...' DAY TO SECOND` and the like), `parser.quotedR
 eager `VALUES` change no plan-spec tree). `from_snapshot` reads those `repark-conf` declares, the rest keep defaults.
 
 **The type grammar** lives here: the parser parses type tokens and builds `repark-types` values through
-their constructors, which own the limits (precision, length, SRID, interval ranges). `repark-types`'
-own text reader agrees with this parser on 485 of the 503 type texts of the corpus (the 18 others are the
-extension types it cannot hold); it duplicates the grammar and should call this crate's rule or retire.
+their constructors, which own the limits (precision, length, SRID, interval ranges). `repark-types`' own text
+reader retired in unit P2b; `parse_ddl` is Spark's `DataType.fromDDL` (a data type, else a table schema; the first
+error when it is Spark's, else `INVALID_SCHEMA.PARSE_ERROR`).
+
+**Type texts read alone (unit P2b).** `parse_data_type`, `parse_table_schema` and `parse_ddl` follow Spark's error
+order as the retired types reader measured it (its 9,288 grid cells now run here). An unclosed comment wins where
+Spark's lookahead reached it: a failure at end of input (every entry), a last extra token after a complete type by
+the kind of type and token (`datatype::peeks_past`), a final `(`, `!`, `NOT` or `-` after a name. A dashed struct
+field's `INVALID_IDENTIFIER` waits: it wins when the parse or its struct completes, or by the measured rule
+(`Dashed::wins`). A comment-only text is a syntax error; `PARSE_EMPTY_STATEMENT` only when Java's `trim` leaves
+nothing (every entry). A type keyword with a parameter list that is not its own is `UNSUPPORTED_DATATYPE` with the
+list; a parameter past Java's `int` is Spark's `NumberFormatException` (`REPARK_TYPE_INTEGER_OUT_OF_RANGE` inside an
+internal error) before any range check. A keyword spelled with a non-ASCII letter (`aſ`, `ınt`) used as a name is
+`INVALID_IDENTIFIER`. A nested `MAP` level costs 4 units and a `STRUCT` level 5: one unit each overflowed a 2 MiB
+stack before the limit.
 
 **What surprised in Spark's builders.** `IS [NOT] TRUE` is `<=>` with a literal under `NOT`; `!=` is `NOT(=)`; a
 predicate's nodes span only the predicate (`IN (1, 2)`, not `a IN (1, 2)`); simple `CASE` builds `=` nodes
@@ -59,8 +71,8 @@ spanning the whole `CASE`; `-1` is one literal (the number rule takes the sign) 
 `LIKE`s; every column in a lambda body becomes a lambda variable, bound or not; `IDENTIFIER('a')` is a function
 call whose single argument names a column, and `IDENTIFIER('t').c` extracts field `c` from it rather than naming
 `t.c`; a typed literal or an identifier followed by a double-quoted string is a syntax error with double-quoted
-identifiers on; `DATE 'today'`, `TIMESTAMP 'now'`, a time-only `TIMESTAMP '18:00'` and a region zone in a
-literal are folded at parse with the clock and zone rules (refused here, see the hand-back); `FIRST(x) OVER w`
+identifiers on; `DATE 'today'`, `TIMESTAMP 'now'`, a time-only `TIMESTAMP '18:00:00'` and a region zone in a
+literal are folded at parse with the clock and zone rules (`zoned.rs`, unit P2b); `FIRST(x) OVER w`
 is a plain call, not the `FIRST` special form.
 
 **The query grammar (P3)**, recursive descent: `parse/query.rs` (entries, `WITH`, set operations, result

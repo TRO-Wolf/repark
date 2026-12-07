@@ -1,8 +1,11 @@
-use super::*;
-use crate::literal::{DayTimeValue, Scalar};
+use repark_error::{Condition, Error};
+use repark_parser_spark::{ParseOptions, Token, TokenKind, tokenize};
+use repark_types::{DataType, DayTimeField, DayTimeValue, Field, Scalar};
+
+use super::support::{read_ddl, read_type};
 
 fn parsed(text: &str) -> Result<DataType, Error> {
-    parse_data_type(text, ParseOptions::default())
+    read_type(text, &ParseOptions::default())
 }
 
 fn condition(text: &str) -> Condition {
@@ -78,10 +81,11 @@ fn spellings_normalize_as_spark_does() {
         assert_eq!(parsed(text).expect(text).sql(), sql, "{text}");
     }
     let ntz = ParseOptions {
-        default_timestamp: DefaultTimestamp::Ntz,
+        timestamp_ntz: true,
+        ..ParseOptions::default()
     };
     assert_eq!(
-        parse_data_type("TIMESTAMP", ntz).expect("ntz").sql(),
+        read_type("TIMESTAMP", &ntz).expect("ntz").sql(),
         "TIMESTAMP_NTZ"
     );
 }
@@ -117,9 +121,12 @@ fn refusals_carry_spark_conditions() {
     assert_eq!(condition("GEOMETRY(4269)"), Condition::StInvalidSridValue);
     assert_eq!(condition("foo(1,2)"), Condition::UnsupportedDatatype);
     assert_eq!(condition("STRUCT<a-b INT>"), Condition::InvalidIdentifier);
-    assert_eq!(
-        condition("CHAR(2147483648)"),
-        Condition::ReparkTypeIntegerOutOfRange
+    let out_of_range = parsed("CHAR(2147483648)").expect_err("out of range");
+    assert_eq!(out_of_range.condition(), Condition::InternalError);
+    assert!(
+        out_of_range
+            .message()
+            .contains("REPARK_TYPE_INTEGER_OUT_OF_RANGE")
     );
     assert_eq!(condition(" "), Condition::ParseEmptyStatement);
     assert_eq!(
@@ -145,18 +152,18 @@ fn comments_follow_spark_string_rules() {
 
 #[test]
 fn ddl_falls_back_to_a_table_schema() {
-    let schema = parse_ddl(
+    let schema = read_ddl(
         "a INT NOT NULL, `b c` STRING COMMENT 'x'",
-        ParseOptions::default(),
+        &ParseOptions::default(),
     )
     .expect("schema");
     assert_eq!(
         schema.sql(),
         "STRUCT<a: INT NOT NULL, `b c`: STRING COMMENT 'x'>"
     );
-    let error = parse_ddl("DECIMAL(2147483648)", ParseOptions::default()).expect_err("bad");
+    let error = read_ddl("DECIMAL(2147483648)", &ParseOptions::default()).expect_err("bad");
     assert_eq!(error.condition(), Condition::InvalidSchemaParseError);
-    let first = parse_ddl("foo", ParseOptions::default()).expect_err("bad");
+    let first = read_ddl("foo", &ParseOptions::default()).expect_err("bad");
     assert_eq!(first.condition(), Condition::UnsupportedDatatype);
 }
 
@@ -187,7 +194,7 @@ fn a_hint_opener_is_not_a_comment() {
 
 #[test]
 fn identifier_letters_are_the_lexer_letters_measured_on_spark() {
-    let measured: Vec<(u32, u32)> = include_str!("../../tests/fixtures/letters.tsv")
+    let measured: Vec<(u32, u32)> = include_str!("../fixtures/letters.tsv")
         .lines()
         .skip(1)
         .filter_map(|line| {
@@ -206,6 +213,15 @@ fn identifier_letters_are_the_lexer_letters_measured_on_spark() {
             .checked_sub(1)
             .and_then(|i| measured.get(i))
             .is_some_and(|(_, high)| code <= *high);
-        assert_eq!(letters::is_letter(c), expected, "{code:x}");
+        let text = format!("a{c}");
+        let lexed = tokenize(&text);
+        let words: Vec<&Token> = lexed
+            .visible()
+            .filter(|t| t.kind != TokenKind::End)
+            .collect();
+        let letter = words.len() == 1
+            && matches!(words[0].kind, TokenKind::Identifier | TokenKind::Keyword(_))
+            && words[0].span.stop == 1;
+        assert_eq!(letter, expected, "{code:x}");
     }
 }

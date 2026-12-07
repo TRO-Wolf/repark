@@ -1,7 +1,9 @@
 mod trees {
     pub mod check;
+    pub mod datetimes;
     pub mod plan;
     pub mod shape;
+    pub mod zones;
 }
 
 use std::collections::BTreeMap;
@@ -169,6 +171,20 @@ fn read_inputs(directory: &Path) -> BTreeMap<(String, String), String> {
     texts
 }
 
+fn clock_windows(path: &Path) -> BTreeMap<String, (i64, i64)> {
+    fs::read_to_string(path.with_extension("clock"))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|line| {
+            let fields: Vec<&str> = line.split('\t').collect();
+            Some((
+                fields.first()?.to_string(),
+                (fields.get(2)?.parse().ok()?, fields.get(3)?.parse().ok()?),
+            ))
+        })
+        .collect()
+}
+
 fn whole_corpus() {
     let Ok(directory) = std::env::var("REPARK_PARSER_CORPUS") else {
         return;
@@ -194,10 +210,10 @@ fn whole_corpus() {
             continue;
         };
         let content = fs::read_to_string(&path).expect("a spark file");
+        let windows = clock_windows(&path);
         let mut counts = BTreeMap::<String, usize>::new();
         let mut nodes = 0;
         let mut spans = (0, 0);
-        let mut reader = (0, 0);
         for line in content.lines().filter(|line| !line.is_empty()) {
             let fields: Vec<&str> = line.split('\t').collect();
             let key = (fields[0].to_string(), fields[1].to_string());
@@ -211,11 +227,8 @@ fn whole_corpus() {
                 text.clone(),
             ];
             all.extend(fields[2..].iter().map(|field| unescape(field)));
-            let row = Row::from_fields(&all);
-            if let Some(agrees) = trees::check::types_reader_agrees(&row, &options) {
-                reader.1 += 1;
-                reader.0 += usize::from(agrees);
-            }
+            let mut row = Row::from_fields(&all);
+            row.window = windows.get(&row.id).copied();
             let outcome = compare(&row, &options);
             let label = outcome.label();
             match &outcome {
@@ -258,8 +271,8 @@ fn whole_corpus() {
         }
         let _ = writeln!(
             report,
-            "# {setting} {counts:?} nodes={nodes} spans={}/{} types-reader={}/{}",
-            spans.0, spans.1, reader.0, reader.1
+            "# {setting} {counts:?} nodes={nodes} spans={}/{}",
+            spans.0, spans.1
         );
     }
     let _ = writeln!(report, "# total {totals:?}");

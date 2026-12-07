@@ -665,7 +665,15 @@ def test_an_old_crate_that_depends_on_an_engine_crate_fails_until_the_old_rows_r
     seeded = _depends(crate_metadata._metadata(_REPO), "repark-core", "repark-plan-logical")
     problems = guard.engine_boundary(_REPO, seeded)
     reached = sorted(problem.split("/")[1] for problem in problems)
-    assert reached == ["repark-error", "repark-function-api", "repark-plan-logical", "repark-types"]
+    assert reached == [
+        "repark-conf",
+        "repark-error",
+        "repark-function-api",
+        "repark-parser-spark",
+        "repark-plan-logical",
+        "repark-plan-spec",
+        "repark-types",
+    ]
     assert all("repark-core depends on" in problem for problem in problems)
     assert all("BUILT_BY_SHIPPING_CRATES" in problem for problem in problems)
     assert ci_path_filter.classify(["crates/repark-plan-logical/src/lib.rs"]) == ENGINE_ONLY

@@ -748,7 +748,13 @@ impl Parser<'_> {
             return Ok(false);
         }
         let close = self.at + self.matching(0);
-        let saved = (self.at, self.positional, self.deferred.clone(), self.pipes);
+        let saved = (
+            self.at,
+            self.positional,
+            self.deferred.clone(),
+            self.pipes,
+            self.clock_reads,
+        );
         let reserved = self.options.words.reserved_keywords;
         self.options.words.reserved_keywords = false;
         self.speculating = true;
@@ -760,7 +766,13 @@ impl Parser<'_> {
         fits = fits && self.kind() == TokenKind::RightParen && self.at == close;
         self.speculating = false;
         self.options.words.reserved_keywords = reserved;
-        (self.at, self.positional, self.deferred, self.pipes) = saved;
+        (
+            self.at,
+            self.positional,
+            self.deferred,
+            self.pipes,
+            self.clock_reads,
+        ) = saved;
         if fits && reserved {
             return Err(self.syntax_error_at(self.token_at(self.at + 1)));
         }

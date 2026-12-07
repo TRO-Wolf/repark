@@ -28,6 +28,7 @@ struct InsertHead {
 struct Checkpoint {
     at: usize,
     positional: u32,
+    clock_reads: i64,
     deferred: Option<Error>,
     pipes: usize,
 }
@@ -75,6 +76,7 @@ impl Parser<'_> {
         Checkpoint {
             at: self.at,
             positional: self.positional,
+            clock_reads: self.clock_reads,
             deferred: self.deferred.clone(),
             pipes: self.pipes,
         }
@@ -83,6 +85,7 @@ impl Parser<'_> {
     fn restore(&mut self, saved: Checkpoint) {
         self.at = saved.at;
         self.positional = saved.positional;
+        self.clock_reads = saved.clock_reads;
         self.deferred = saved.deferred;
         self.pipes = saved.pipes;
     }

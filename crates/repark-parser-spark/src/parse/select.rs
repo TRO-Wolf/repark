@@ -694,6 +694,7 @@ impl Parser<'_> {
     fn grouping_set(&mut self) -> Result<Vec<Expr>, Error> {
         if self.kind() == TokenKind::LeftParen {
             let saved = self.at;
+            let reads = self.clock_reads;
             self.bump();
             if self.eat(TokenKind::RightParen) {
                 return Ok(Vec::new());
@@ -708,6 +709,7 @@ impl Parser<'_> {
                 return Ok(set);
             }
             self.at = saved;
+            self.clock_reads = reads;
         }
         Ok(vec![*self.expression()?])
     }

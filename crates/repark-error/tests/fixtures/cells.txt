@@ -2778,3 +2778,19 @@ message	Can only star expand struct data types. Attribute: `List(arr)`.
 printed	Can only star expand struct data types. Attribute: `List(arr)`.; line 1 pos 7
 plan	no
 end
+cell	invalid_timezone
+spark	4.1.2
+recorded	2026-12-07T21:12:07Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.timestampType=TIMESTAMP_NTZ
+door	sql
+statement	SELECT TIMESTAMP '2024-07-01 12:00:00 Mars/Base'
+python	pyspark.errors.exceptions.captured.DateTimeException
+java	org.apache.spark.SparkDateTimeException
+condition	INVALID_TIMEZONE
+sqlstate	22009
+template	The timezone: <timeZone> is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'.
+parameter	timeZone	Mars/Base
+message	[INVALID_TIMEZONE] The timezone: Mars/Base is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'. SQLSTATE: 22009
+printed	[INVALID_TIMEZONE] The timezone: Mars/Base is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'. SQLSTATE: 22009
+plan	no
+end

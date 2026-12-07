@@ -15,6 +15,7 @@ pub enum Family {
     Runtime,
     IllegalArgument,
     NoSuchElement,
+    DateTime,
     Spark,
     Internal,
 }
@@ -181,6 +182,8 @@ conditions! {
     CannotResolveStarExpand => analysis::CANNOT_RESOLVE_STAR_EXPAND,
     LegacyErrorTemp1050 => analysis::LEGACY_ERROR_TEMP_1050,
     ReparkNotSupportedYet => analysis::REPARK_NOT_SUPPORTED_YET,
+    InvalidTimezone => parsing::INVALID_TIMEZONE,
+    ReparkDatetimeInputMissing => parsing::REPARK_DATETIME_INPUT_MISSING,
 }
 
 struct Entry {
