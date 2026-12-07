@@ -1,5 +1,9 @@
 use crate::template;
 
+mod parsing;
+
+use parsing::PARSING;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Family {
     Analysis,
@@ -47,6 +51,32 @@ pub enum Condition {
     InvalidConfValueOutOfRangeOfOptions,
     InvalidConfValueTimeZone,
     CannotModifyStaticConfig,
+    IdentifierTooManyNameParts,
+    LegacyMoreThanOneFromTo,
+    LegacyInvalidIntervalForm,
+    LegacyFromToValue,
+    LegacyMixedIntervalUnits,
+    LegacyFromToParse,
+    LegacyExpectedSomething,
+    InvalidIntervalFormatArithmeticException,
+    InvalidIntervalFormatUnrecognizedNumber,
+    InvalidIntervalFormatInvalidPrecision,
+    InvalidIntervalFormatInvalidValue,
+    InvalidIntervalFormatInvalidFraction,
+    InvalidIntervalFormatInvalidUnit,
+    InvalidIntervalFormatUnmatchedFormatString,
+    InvalidIntervalFormatUnmatchedFormatStringWithNotice,
+    InvalidIntervalFormatIntervalParsing,
+    InvalidIntervalFormatDayTimeParsing,
+    IntervalArithmeticOverflowWithoutSuggestion,
+    UnsupportedTypedLiteral,
+    InvalidNumericLiteralRange,
+    InvalidEsc,
+    SyntaxDiscontinuedBangEqualsNot,
+    InvalidParameterValueDatetimeUnit,
+    FailedToParseTooComplex,
+    NamedParameterSupportDisabled,
+    UnsupportedFeatureTrimCollation,
     IncompleteTypeDefinitionArray,
     IncompleteTypeDefinitionMap,
     IncompleteTypeDefinitionStruct,
@@ -553,7 +583,7 @@ const REPARK_COLLATION_EQUALITY_UNDECIDED: Entry = Entry {
 };
 
 impl Condition {
-    pub const ALL: [Condition; 47] = [
+    pub const ALL: [Condition; 73] = [
         Condition::UnresolvedColumnWithSuggestion,
         Condition::UnresolvedColumnWithoutSuggestion,
         Condition::AmbiguousReference,
@@ -585,6 +615,32 @@ impl Condition {
         Condition::InvalidConfValueOutOfRangeOfOptions,
         Condition::InvalidConfValueTimeZone,
         Condition::CannotModifyStaticConfig,
+        Condition::IdentifierTooManyNameParts,
+        Condition::LegacyMoreThanOneFromTo,
+        Condition::LegacyInvalidIntervalForm,
+        Condition::LegacyFromToValue,
+        Condition::LegacyMixedIntervalUnits,
+        Condition::LegacyFromToParse,
+        Condition::LegacyExpectedSomething,
+        Condition::InvalidIntervalFormatArithmeticException,
+        Condition::InvalidIntervalFormatUnrecognizedNumber,
+        Condition::InvalidIntervalFormatInvalidPrecision,
+        Condition::InvalidIntervalFormatInvalidValue,
+        Condition::InvalidIntervalFormatInvalidFraction,
+        Condition::InvalidIntervalFormatInvalidUnit,
+        Condition::InvalidIntervalFormatUnmatchedFormatString,
+        Condition::InvalidIntervalFormatUnmatchedFormatStringWithNotice,
+        Condition::InvalidIntervalFormatIntervalParsing,
+        Condition::InvalidIntervalFormatDayTimeParsing,
+        Condition::IntervalArithmeticOverflowWithoutSuggestion,
+        Condition::UnsupportedTypedLiteral,
+        Condition::InvalidNumericLiteralRange,
+        Condition::InvalidEsc,
+        Condition::SyntaxDiscontinuedBangEqualsNot,
+        Condition::InvalidParameterValueDatetimeUnit,
+        Condition::FailedToParseTooComplex,
+        Condition::NamedParameterSupportDisabled,
+        Condition::UnsupportedFeatureTrimCollation,
         Condition::IncompleteTypeDefinitionArray,
         Condition::IncompleteTypeDefinitionMap,
         Condition::IncompleteTypeDefinitionStruct,
@@ -710,6 +766,35 @@ impl Condition {
             }
             Condition::InvalidConfValueTimeZone => &INVALID_CONF_VALUE_TIME_ZONE,
             Condition::CannotModifyStaticConfig => &CANNOT_MODIFY_STATIC_CONFIG,
+            Condition::IdentifierTooManyNameParts
+            | Condition::LegacyMoreThanOneFromTo
+            | Condition::LegacyInvalidIntervalForm
+            | Condition::LegacyFromToValue
+            | Condition::LegacyMixedIntervalUnits
+            | Condition::LegacyFromToParse
+            | Condition::LegacyExpectedSomething
+            | Condition::InvalidIntervalFormatArithmeticException
+            | Condition::InvalidIntervalFormatUnrecognizedNumber
+            | Condition::InvalidIntervalFormatInvalidPrecision
+            | Condition::InvalidIntervalFormatInvalidValue
+            | Condition::InvalidIntervalFormatInvalidFraction
+            | Condition::InvalidIntervalFormatInvalidUnit
+            | Condition::InvalidIntervalFormatUnmatchedFormatString
+            | Condition::InvalidIntervalFormatUnmatchedFormatStringWithNotice
+            | Condition::InvalidIntervalFormatIntervalParsing
+            | Condition::InvalidIntervalFormatDayTimeParsing
+            | Condition::IntervalArithmeticOverflowWithoutSuggestion
+            | Condition::UnsupportedTypedLiteral
+            | Condition::InvalidNumericLiteralRange
+            | Condition::InvalidEsc
+            | Condition::SyntaxDiscontinuedBangEqualsNot
+            | Condition::InvalidParameterValueDatetimeUnit
+            | Condition::FailedToParseTooComplex
+            | Condition::NamedParameterSupportDisabled
+            | Condition::UnsupportedFeatureTrimCollation => PARSING
+                .iter()
+                .find(|(condition, _)| *condition == self)
+                .map_or(&INTERNAL_ERROR, |(_, entry)| *entry),
             Condition::IncompleteTypeDefinitionArray => &INCOMPLETE_TYPE_DEFINITION_ARRAY,
             Condition::IncompleteTypeDefinitionMap => &INCOMPLETE_TYPE_DEFINITION_MAP,
             Condition::IncompleteTypeDefinitionStruct => &INCOMPLETE_TYPE_DEFINITION_STRUCT,
