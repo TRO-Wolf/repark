@@ -163,8 +163,6 @@ check-parity-live-dual-wire: ## Fail if make parity-live and parity-live.yml dri
 check-matrix-test-liveness: ## Fail if a matrix.rs Tested cite is missing from cargo test -- --list
 	@# SSOT: scripts/check_matrix_test_liveness.py — cargo test -- --list vs both door
 	@# matrices' Tested names. Fail-closed on a parse miss or a dead cite.
-	@# DUAL-WIRED: the `matrix test-name liveness` step in ci.yml's rust-test job mirrors
-	@# this target. Change one, change the other.
 	@./scripts/check_matrix_test_liveness.sh
 
 .PHONY: rust-check
