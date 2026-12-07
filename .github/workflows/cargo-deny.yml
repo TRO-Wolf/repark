@@ -8,6 +8,8 @@ on:
   pull_request:
     # Required PR checks cannot use path filters; non-matching PRs would wait forever. The filtered
     # push trigger is only a main-branch record.
+  schedule:
+    - cron: "0 6 * * 1"
 
 permissions:
   contents: read
@@ -21,6 +23,7 @@ concurrency:
 jobs:
   cargo-deny:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

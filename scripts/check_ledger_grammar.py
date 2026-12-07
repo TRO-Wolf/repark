@@ -110,6 +110,7 @@ RUST_TEST_FUNCTION = re.compile(
 )
 _CARRIES: dict[tuple[str, int], bool] = {}
 _STRIPPED: dict[int, str] = {}
+_PYTHON_NAMES: dict[str, frozenset[str]] = {}
 UNBINDABLE = re.compile(
     r"^(?:map\.md|.+-ledger\.md|.+-pins\.md|LICEN[CS]E.*|README.*|_record.*)$", re.IGNORECASE
 )
@@ -235,12 +236,9 @@ def citations(repo: Path, tracked: list[str]) -> dict[tuple[str, str], list[str]
     CITATION_ROOTS (see `bindable`); a map or a production source never counts."""
     found: dict[tuple[str, str], list[str]] = {}
     for path in tracked:
-        if not path.startswith(CITATION_ROOTS):
+        if not path.startswith(CITATION_ROOTS) or not _is_code_path(path):
             continue
-        try:
-            text = (repo / path).read_text(encoding="utf-8")
-        except (UnicodeDecodeError, OSError):
-            continue
+        text = read_tracked(repo, path)
         if CITATION.search(text) is None or not bindable(path, text):
             continue
         for match in CITATION.finditer(text):
@@ -415,10 +413,12 @@ def strip_shell(text: str) -> str:
 
 def _python_definitions(text: str) -> set[str]:
     """Module-level and class-level functions, classes and assigned names of a Python file."""
-    try:
-        tree = ast.parse(text)
-    except (SyntaxError, ValueError):
-        return set()
+    if text not in _PYTHON_NAMES:
+        _parse_python(text)
+    return set(_PYTHON_NAMES[text])
+
+
+def _tree_definitions(tree: ast.Module) -> set[str]:
     names: set[str] = set()
     bodies = [tree.body]
     bodies.extend(node.body for node in tree.body if isinstance(node, ast.ClassDef))
@@ -432,6 +432,19 @@ def _python_definitions(text: str) -> set[str]:
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
                 names.add(node.target.id)
     return names
+
+
+def _parse_python(text: str) -> ast.Module | None:
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        tree = None
+    _PYTHON_NAMES[text] = frozenset() if tree is None else frozenset(_tree_definitions(tree))
+    return tree
+
+
+def _is_code_path(path: str) -> bool:
+    return UNBINDABLE.match(Path(path).name) is None and Path(path).suffix in CODE_SUFFIXES
 
 
 def definitions(path: str, text: str) -> frozenset[str]:
@@ -480,9 +493,8 @@ def _carries_tests(path: str, text: str) -> bool:
         return RUST_TEST_ATTRIBUTE.search(strip_rust(text)) is not None
     if not path.endswith(".py"):
         return True
-    try:
-        tree = ast.parse(text)
-    except (SyntaxError, ValueError):
+    tree = _parse_python(text)
+    if tree is None:
         return False
     bodies = [tree.body]
     bodies.extend(node.body for node in tree.body if isinstance(node, ast.ClassDef))
@@ -502,11 +514,11 @@ def _carries_tests(path: str, text: str) -> bool:
 def bindable(path: str, text: str) -> bool:
     """Whether a sidecar entry may name `path`: a `.rs`, `.py` or `.sh` script under `scripts/`,
     or a test file (by place or name) that carries a test (`carries_tests`)."""
-    name = Path(path).name
-    if UNBINDABLE.match(name) or Path(path).suffix not in CODE_SUFFIXES:
+    if not _is_code_path(path):
         return False
     if path.startswith("scripts/"):
         return True
+    name = Path(path).name
     located = "tests" in Path(path).parts[:-1] or TEST_NAMES.match(name) is not None
     return located and carries_tests(path, text)
 

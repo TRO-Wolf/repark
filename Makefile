@@ -213,7 +213,8 @@ py-format-check: ## ruff format --check
 py-test: ## Parity-harness tests (isolated env; no native build) — mirrors ci.yml python step
 	PYTHONPATH=python/repark-parity/src \
 		uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3' \
-		pytest python/repark-parity/tests -q
+		--with 'pytest-xdist>=3.6,<4' \
+		pytest python/repark-parity/tests -q -n 4
 
 .PHONY: parity
 parity: py-test ## Run the Spark-parity differential harness (alias)
@@ -500,11 +501,6 @@ bump-fork-pin: ## Bump the iceberg-rust fork pin: make bump-fork-pin REV=<sha|br
 
 .PHONY: install-hooks
 install-hooks: ## Wire .git/hooks/pre-commit to map.md lockstep + map.md links + crate-DAG + lib.rs + rust file-size + Python thinness + docstring presence + manifest guards + cargo fmt + taplo + typos
-	@# check_crate_dag.sh and check_lib_rs.sh are hook-eligible because they are measured fast
-	@# (sub-second: a `cargo metadata` read and a pure text scan). Hook budget stays < 1 s
-	@# beyond cargo fmt; check_lib_py.sh rejoined at phase-3 PR-5 (same sub-second class),
-	@# check_manifest.sh joined at FD-3 (pure text: no cargo, no network), and
-	@# check_rust_file_size.sh joined at G-8 (same pure-text class as check_lib_rs).
 	@# check_python_conventions.sh left the hook at PYC-5: n=5 median 0.996 s (max
 	@# 1.011 s) over 164 files, at the sub-second budget line. It stays in `make ci` + ci.yml.
 	@# sync_map_md.py --check joined at the markdown-lifecycle unit: n=5 median 0.08 s over
