@@ -401,10 +401,10 @@ repark-parity slice.
 - `check_parity_live_dual_wire.sh` + `check_parity_live_dual_wire.py` — the **parity-live dual-wire**
   guard (G-6): `make parity-live` against `parity-live.yml` (`uv sync` flags/extras, maturin pin,
   `--profile ci`, `uv run` flags before `pytest` only, pytest flags (no `-n`/`-k`/`-x`), shards, env
-  pins, the Ivy warm step, the native module in the source tree); fail-closed on a parse miss. It
-  holds [parity_live_shards.tsv](parity_live_shards.tsv): each module `LIVE_MARKERS` matches is in
-  one shard, split by seconds; a `group` (`io-udf-oracles`) stays together. `--shard <id>` feeds
-  both runners, `--rebalance` re-splits, `--warm-ivy` resolves the `_oracle_pins.py` GAV.
+  pins, the Ivy warm step, the native module in the source tree); fail-closed on a parse miss.
+  [parity_live_shards.tsv](parity_live_shards.tsv): each `LIVE_MARKERS` module is in one shard,
+  split by seconds; a `group` (`io-udf-oracles`) stays together. `--shard <id>` feeds both runners,
+  `--rebalance` re-splits, `--warm-ivy` gets the pinned jar (mirrors as `central`, SHA-256 checked).
   Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
   **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 
