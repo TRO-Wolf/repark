@@ -1,144 +1,3 @@
-macro_rules! deep_entry {
-    ($name:ident) => {
-        impl Clone for $name {
-            fn clone(&self) -> Self {
-                $crate::deep::Deep::clone_at(self, repark_error::stack::Depth::START)
-            }
-        }
-
-        impl PartialEq for $name {
-            fn eq(&self, other: &Self) -> bool {
-                $crate::deep::Deep::eq_at(self, other, repark_error::stack::Depth::START)
-            }
-        }
-
-        impl std::fmt::Debug for $name {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                $crate::deep::Deep::debug_at(self, f, repark_error::stack::Depth::START)
-            }
-        }
-    };
-}
-
-macro_rules! deep_struct {
-    ($name:ident { $($field:ident),* }) => {
-        impl $crate::deep::Deep for $name {
-            fn clone_at(&self, depth: repark_error::stack::Depth) -> Self {
-                let Some(depth) = depth.next() else {
-                    return repark_error::stack::moved(|depth| $crate::deep::Deep::clone_at(self, depth));
-                };
-                Self { $( $field: $crate::deep::Deep::clone_at(&self.$field, depth) ),* }
-            }
-
-            fn eq_at(&self, other: &Self, depth: repark_error::stack::Depth) -> bool {
-                let Some(depth) = depth.next() else {
-                    return repark_error::stack::moved(|depth| $crate::deep::Deep::eq_at(self, other, depth));
-                };
-                $( $crate::deep::Deep::eq_at(&self.$field, &other.$field, depth) )&&*
-            }
-
-            fn debug_at(
-                &self,
-                f: &mut std::fmt::Formatter<'_>,
-                depth: repark_error::stack::Depth,
-            ) -> std::fmt::Result {
-                let Some(depth) = depth.next() else {
-                    return repark_error::stack::moved_fmt(f, &|f, depth| $crate::deep::Deep::debug_at(self, f, depth));
-                };
-                f.debug_struct(stringify!($name))
-                    $( .field(stringify!($field), &$crate::deep::At(&self.$field, depth)) )*
-                    .finish()
-            }
-        }
-
-        deep_entry!($name);
-    };
-}
-
-macro_rules! deep_enum {
-    (@clone $depth:ident, $variant:ident) => { Self::$variant };
-    (@clone $depth:ident, $variant:ident { $($field:ident),* }) => {
-        Self::$variant { $( $field: $crate::deep::Deep::clone_at($field, $depth) ),* }
-    };
-    (@clone $depth:ident, $variant:ident ( $($part:ident),* )) => {
-        Self::$variant ( $( $crate::deep::Deep::clone_at($part, $depth) ),* )
-    };
-    (@eq $depth:ident, $other:ident, $variant:ident) => { matches!($other, Self::$variant) };
-    (@eq $depth:ident, $other:ident, $variant:ident { }) => { matches!($other, Self::$variant {}) };
-    (@eq $depth:ident, $other:ident, $variant:ident { $($field:ident),* }) => {{
-        let left = ($($field,)*);
-        if let Self::$variant { $($field),* } = $other {
-            $crate::deep::Fields::eq_fields(&left, &($($field,)*), $depth)
-        } else {
-            false
-        }
-    }};
-    (@eq $depth:ident, $other:ident, $variant:ident ( $($part:ident),* )) => {{
-        let left = ($($part,)*);
-        if let Self::$variant ( $($part),* ) = $other {
-            $crate::deep::Fields::eq_fields(&left, &($($part,)*), $depth)
-        } else {
-            false
-        }
-    }};
-    (@debug $f:ident, $depth:ident, $variant:ident) => { $f.write_str(stringify!($variant)) };
-    (@debug $f:ident, $depth:ident, $variant:ident { $($field:ident),* }) => {
-        $f.debug_struct(stringify!($variant))
-            $( .field(stringify!($field), &$crate::deep::At($field, $depth)) )*
-            .finish()
-    };
-    (@debug $f:ident, $depth:ident, $variant:ident ( $($part:ident),* )) => {
-        $f.debug_tuple(stringify!($variant))
-            $( .field(&$crate::deep::At($part, $depth)) )*
-            .finish()
-    };
-    ($name:ident { $( $variant:ident $({ $($field:ident),* })? $(( $($part:ident),* ))? ),* $(,)? }) => {
-        impl $crate::deep::Deep for $name {
-            fn clone_at(&self, depth: repark_error::stack::Depth) -> Self {
-                let Some(depth) = depth.next() else {
-                    return repark_error::stack::moved(|depth| $crate::deep::Deep::clone_at(self, depth));
-                };
-                let _ = &depth;
-                match self {
-                    $( Self::$variant $({ $($field),* })? $(( $($part),* ))? => {
-                        deep_enum!(@clone depth, $variant $({ $($field),* })? $(( $($part),* ))?)
-                    } )*
-                }
-            }
-
-            fn eq_at(&self, other: &Self, depth: repark_error::stack::Depth) -> bool {
-                let Some(depth) = depth.next() else {
-                    return repark_error::stack::moved(|depth| $crate::deep::Deep::eq_at(self, other, depth));
-                };
-                let _ = &depth;
-                match self {
-                    $( Self::$variant $({ $($field),* })? $(( $($part),* ))? => {
-                        deep_enum!(@eq depth, other, $variant $({ $($field),* })? $(( $($part),* ))?)
-                    } )*
-                }
-            }
-
-            fn debug_at(
-                &self,
-                f: &mut std::fmt::Formatter<'_>,
-                depth: repark_error::stack::Depth,
-            ) -> std::fmt::Result {
-                let Some(depth) = depth.next() else {
-                    return repark_error::stack::moved_fmt(f, &|f, depth| $crate::deep::Deep::debug_at(self, f, depth));
-                };
-                let _ = &depth;
-                match self {
-                    $( Self::$variant $({ $($field),* })? $(( $($part),* ))? => {
-                        deep_enum!(@debug f, depth, $variant $({ $($field),* })? $(( $($part),* ))?)
-                    } )*
-                }
-            }
-        }
-
-        deep_entry!($name);
-    };
-}
-
 macro_rules! value_enum {
     (@write $w:ident, $variant:ident) => {
         $w.atom(stringify!($variant))
@@ -181,7 +40,7 @@ macro_rules! value_enum {
             $( $variant $({ $($field: $ty),* })? ),*
         }
 
-        deep_enum!($name { $( $variant $({ $($field),* })? ),* });
+        repark_error::deep_enum!($name { $( $variant $({ $($field),* })? ),* });
 
         impl $name {
             #[cfg(test)]
@@ -242,7 +101,7 @@ macro_rules! value_struct {
             $( pub $field: $ty ),*
         }
 
-        deep_struct!($name { $($field),* });
+        repark_error::deep_struct!($name { $($field),* });
 
         impl $crate::text::Text for $name {
             const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
@@ -287,7 +146,7 @@ macro_rules! node_struct {
             $( pub $field: $ty ),*
         }
 
-        deep_struct!($name { origin $(, $field)* });
+        repark_error::deep_struct!($name { origin $(, $field)* });
 
         impl $crate::text::Text for $name {
             const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
@@ -335,7 +194,7 @@ macro_rules! node_kinds {
             $( $variant { $($field: $ty),* } ),*
         }
 
-        deep_enum!($name { $( $variant { $($field),* } ),* });
+        repark_error::deep_enum!($name { $( $variant { $($field),* } ),* });
 
         impl $name {
             #[cfg(test)]

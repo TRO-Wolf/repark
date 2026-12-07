@@ -38,5 +38,15 @@ impl Text for Schema {
     }
 }
 
+repark_error::deep_leaf!(
+    crate::logical::DataType,
+    crate::literal::Scalar,
+    crate::columns::Metadata,
+    crate::columns::MetadataValue,
+    Field,
+    Schema,
+    Collation,
+);
+
 #[cfg(test)]
 mod tests;

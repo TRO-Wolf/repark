@@ -6,6 +6,9 @@ use super::{
 };
 use crate::Condition;
 
+#[rustfmt::skip]
+mod example;
+
 const SMALL_STACK: usize = 2 << 20;
 
 fn on_small_stack<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {

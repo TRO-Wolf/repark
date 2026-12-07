@@ -8,7 +8,7 @@ pub enum Name {
     Computed(Box<Expr>),
 }
 
-deep_enum!(Name { Parts(parts), Computed(expr) });
+repark_error::deep_enum!(Name { Parts(parts), Computed(expr) });
 
 impl Name {
     #[must_use]

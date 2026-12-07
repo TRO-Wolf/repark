@@ -65,24 +65,47 @@ up to the limit is cloned, compared, printed, walked and dropped from a 2 MiB th
 | `Depth::next` | One level less, or `None` when the current stack is spent |
 | `moved(work)`, `moved_fmt(f, &work)` | Runs `work` on a fresh stack with `HOP_LEVELS`; for `Debug` it formats to a `String` with the same `#` flag, byte for byte the same |
 | `descend`, `descend_fmt` | `next`, then `moved` when spent, in one call (the closure costs a call per level, so the macros use `next`) |
+| `Deep`, `At`, `Fields`; `deep_leaf!`, `deep_entry!`, `deep_struct!`, `deep_enum!` | The node machinery (T3b), below |
 | `exhausted(size)`, `hop_stack()` | A failed thread start, handled as a failed allocation; the stack a move gets |
 
-How the plan spec defines a node (`crates/repark-plan-spec/src/macros.rs`, `src/deep.rs`). The logical plan
-copies `deep.rs` (its own `Deep` trait, with `At` for `Debug` and the `Fields` tuples for `PartialEq`) and
-the three `deep_*` macros, then writes:
+**Shared since T3b.** The machinery is here, once (`node.rs`), and both plan crates use it. The public items:
+
+- the trait `Deep` (`clone_at`, `eq_at`, `debug_at`), with `At`, the `Debug` wrapper, and `Fields`, the
+  tuple comparison behind `PartialEq`;
+- impls for `bool`, `i32`, `i64`, `u32`, `u64`, `f64`, `char`, `String`, `Box`, `Option` and `Vec`;
+- the exported macros `deep_leaf!`, `deep_entry!`, `deep_struct!` and `deep_enum!`.
+
+`repark-types` gives `DataType`, `Scalar`, `Metadata`, `MetadataValue`, `Field`, `Schema` and `Collation`
+their leaf impls (they are safe at any depth by their own explicit stacks). A crate that depends only on
+`repark-error` and `repark-types` writes this, compiled as `tests/example.rs` here (`rustfmt::skip` keeps it
+as written):
 
 ```rust
-pub struct Project { pub origin: Origin, pub input: Box<Plan>, pub items: Vec<Expr> }
-deep_struct!(Project { origin, input, items });
-pub enum Plan { Project(Project), Filter { input: Box<Plan>, condition: Expr }, OneRow }
-deep_enum!(Plan { Project(project), Filter { input, condition }, OneRow });
-impl Text for Plan { const MAX_DEPTH: usize = PLAN_NESTING_LIMIT; /* write, read, as the plan spec does */ }
-impl Walk for Plan { fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) { … } }
+pub struct Leaf { pub value: i64 }
+deep_struct!(Leaf { value });
+pub enum Node { Leaf(Leaf), Not(Box<Node>) }
+deep_enum!(Node { Leaf(leaf), Not(inner) });
+impl Text for Node {
+    const MAX_DEPTH: usize = PLAN_NESTING_LIMIT;
+    fn write(&self, w: &mut Writer) {
+        if w.is_cut() { return; }
+        match self { Node::Leaf(leaf) => leaf.value.write(w), Node::Not(inner) => { w.open("Not"); inner.write(w); w.close(); } }
+    }
+    fn read(r: &mut Reader) -> Result<Self, Error> {
+        if r.peek_tag().is_none() { return Ok(Node::Leaf(Leaf { value: i64::read(r)? })); }
+        r.open("Not")?; let inner = Node::read(r)?; r.close()?; Ok(Node::Not(Box::new(inner)))
+    }
+}
 ```
 
-- Field types: every field type implements `Deep`. A leaf (std, `repark-types`, a plain value) goes in
-  `leaf_deep!`, and `Box`, `Option` and `Vec` forward the depth. The trait is per crate because of the
-  orphan rule; the reason is in the T3 hand-back.
+- The `use` lines are `repark_error::{Error, deep_enum, deep_struct}`, `repark_error::stack::PLAN_NESTING_LIMIT`
+  and `repark_error::text::{Reader, Text, Writer}`.
+- Every field type implements `Deep`. A crate's own plain value type goes in `repark_error::deep_leaf!`.
+- A recursive `write` returns at once when the writer is cut.
+- A walker is the crate's own, an explicit stack like the plan spec's `Walk::step`.
+- `a_node_type_from_the_exported_macros_is_safe_at_the_limit` takes `Node` to 4,096 groups on a 2 MiB
+  thread: it prints, reads back, clones, compares (equal, then unequal), `Debug`-prints and drops it, and
+  refuses one level past.
 - **A failed thread start.** `Clone`, `PartialEq` and `Debug` cannot return an error. A failed start is a
   failed allocation of the stack, and like `Box::new` it aborts through `handle_alloc_error` with the size. A
   tree within the limit moves at most once, so this can only happen at that first move. `print_value` does

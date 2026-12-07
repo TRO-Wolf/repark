@@ -1,7 +1,7 @@
-use crate::deep::{At, Deep};
 use crate::text::{Reader, Text, Token, Writer};
 use crate::walk::{Visit, Walk};
 use repark_error::Error;
+use repark_error::stack::{At, Deep};
 use repark_error::stack::{Depth, moved, moved_fmt};
 use repark_types::{DataType, Field, Metadata};
 use std::fmt;
@@ -11,6 +11,8 @@ pub enum ExtensionType {
     TimestampNs,
     TimestampTzNs,
 }
+
+repark_error::deep_leaf!(ExtensionType);
 
 impl ExtensionType {
     #[must_use]
@@ -29,7 +31,7 @@ pub struct WrittenField {
     pub metadata: Metadata,
 }
 
-deep_struct!(WrittenField {
+repark_error::deep_struct!(WrittenField {
     name,
     data_type,
     nullable,
@@ -49,7 +51,7 @@ enum Nested {
     Struct(Vec<WrittenField>),
 }
 
-deep_enum!(Nested {
+repark_error::deep_enum!(Nested {
     Array { element, contains_null },
     Map { key, value, value_contains_null },
     Struct(fields),
@@ -82,7 +84,7 @@ impl Deep for NestedType {
     }
 }
 
-deep_entry!(NestedType);
+repark_error::deep_entry!(NestedType);
 
 #[derive(Debug, Clone, Copy)]
 pub enum NestedView<'a> {
@@ -129,7 +131,7 @@ pub enum WrittenType {
     Nested(NestedType),
 }
 
-deep_enum!(WrittenType {
+repark_error::deep_enum!(WrittenType {
     Spark(data_type),
     Extension(extension),
     Nested(nested),
