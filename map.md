@@ -143,13 +143,11 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14,
   2026-08-12; `py-test-dbt` joined with DBT-1, 2026-09-04; `py-test-parity-cap` with
   PREFLIGHT-PARITY-1, 2026-09-09). `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
-  beside `check-docs-compaction`: every tracked `*.md`'s relative links resolve to tracked
-  files, `#anchors` match GitHub-style heading slugs, and `docs:` ledger evidence cells follow
-  the same rule; the measured baseline lives in `scripts/docs_links_allowlist.txt` (one
-  `path:link` entry per line — the line is not part of the key, so a line shift never reds
-  the gate — ratchet down only: a stale entry that matched no finding fails the gate).
-  Tool pins match the
-  workflow pins. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
+  beside `check-docs-compaction`; its rules and allowlist ratchet are in
+  [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
+  (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
+  `Python` job; the `install-hooks` comment that called the crate-DAG guard a `cargo metadata`
+  read went with the change to `scripts/crate_metadata.py` (stdlib, about 50 ms). **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
   `cargo test --locked --workspace --doc`; `NEXTEST_VERSION` is the one pin, installed on demand
   like `cargo-audit` / `cargo-deny`. `rust-test-cluster` stays on `cargo test`.

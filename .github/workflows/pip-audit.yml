@@ -22,6 +22,7 @@ concurrency:
 jobs:
   pip-audit:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -30,6 +31,7 @@ jobs:
         with:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
+          enable-cache: true
       - name: Export resolved requirements
         # --no-emit-workspace drops our local workspace packages (repark, repark-parity);
         # pip-audit can only scan published, versioned third-party deps.

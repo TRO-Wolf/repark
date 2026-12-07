@@ -4,6 +4,7 @@ name: Cache warm
 on:
   push:
     branches: [main]
+    paths: ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml"]
   schedule:
     - cron: "17 5 * * 1"  # Mondays 05:17 UTC — safety net if main is quiet
   workflow_dispatch:
@@ -13,12 +14,13 @@ permissions:
 
 concurrency:
   group: cache-warm-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   warm-lint:
     name: Warm lint cache
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -45,8 +47,10 @@ jobs:
       # Both keys must match ci.yml; rust-cache otherwise adds the job ID and misses this cache.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54"
+          prefix-key: "v4-df54-r196-lint"
           shared-key: "lint"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
       - name: clippy
         run: make rust-clippy
       - name: panic-ban
@@ -57,6 +61,7 @@ jobs:
   warm-test:
     name: Warm test cache
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -81,14 +86,17 @@ jobs:
       # prefix-key AND shared-key MUST match ci.yml's rust-test restore (see warm-lint note).
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-test"
+          prefix-key: "v4-df54-r196-test"
           shared-key: "test"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
       - name: build test artifacts (no run)
         run: cargo test --locked --workspace --no-run
 
   warm-wheel:
     name: Warm wheel cache
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -105,8 +113,10 @@ jobs:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v2-df54-wheel"
+          prefix-key: "v3-df54-r196-wheel"
           shared-key: "wheel"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1
         with:
           maturin-version: "v1.14.1"
