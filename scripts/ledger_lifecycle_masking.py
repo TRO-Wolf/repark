@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 FENCE_PATTERN = re.compile(r"^ {0,3}(?:```|~~~)")
+NOT_BREAK = re.compile(r"[^\r\n]")
 
 
 def _fence_mark(line: str) -> tuple[str, int, bool] | None:
@@ -30,10 +31,10 @@ def _find_run(line: str, size: int, start: int) -> int:
 def _blank_span_runs(text: str) -> str:
     chars = list(text)
     index = 0
-    while index < len(chars):
-        if chars[index] != "`":
-            index += 1
-            continue
+    while True:
+        index = text.find("`", index)
+        if index == -1:
+            break
         size = 1
         while index + size < len(chars) and chars[index + size] == "`":
             size += 1
@@ -41,9 +42,7 @@ def _blank_span_runs(text: str) -> str:
         if closer == -1:
             index += size
             continue
-        for blank in range(index, closer + size):
-            if chars[blank] not in "\r\n":
-                chars[blank] = " "
+        chars[index : closer + size] = NOT_BREAK.sub(" ", text[index : closer + size])
         index = closer + size
     return "".join(chars)
 

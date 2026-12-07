@@ -13,7 +13,7 @@ concurrency:
 jobs:
   scale:
     name: ICE-RESOURCE-BOUND-1 4x and 16x cells
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 240
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -26,14 +26,20 @@ jobs:
         with:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v3-df54-r196-wheel"
+          shared-key: "wheel"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: false
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
         with:
           version: "0.9.5"
           python-version: "3.12"
           enable-cache: true
-      - name: sync record extras and build the native module
+      - name: sync and build the native module
         run: |
-          uv sync --locked --extra record --no-install-package repark
+          uv sync --locked --no-install-package repark
           (cd python/repark && uvx maturin@1.14.1 develop --profile ci)
       - name: the 4x and 16x resource-bound cells
         env:

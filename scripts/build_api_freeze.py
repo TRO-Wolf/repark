@@ -308,6 +308,18 @@ def import_from_map(tree: ast.Module) -> dict[str, str]:
     return mapping
 
 
+_TREES: dict[str, ast.Module] = {}
+
+
+def _parse_module(source: Path) -> ast.Module:
+    text = source.read_text(encoding="utf-8")
+    tree = _TREES.get(text)
+    if tree is None:
+        tree = ast.parse(text)
+        _TREES[text] = tree
+    return tree
+
+
 def resolve_module_file(root: Path, importing_relative: str, dotted: str) -> Path | None:
     """Return the file for a dotted module, resolved against the importer."""
     parts = dotted.split(".")
@@ -336,7 +348,7 @@ def bound_attribute_signatures(
         if source is None:
             continue
         try:
-            module_tree = ast.parse(source.read_text(encoding="utf-8"))
+            module_tree = _parse_module(source)
         except OSError:
             continue
         for candidate in module_tree.body:
@@ -383,7 +395,7 @@ def aliased_function_signatures(
         if source is None:
             continue
         try:
-            module_tree = ast.parse(source.read_text(encoding="utf-8"))
+            module_tree = _parse_module(source)
         except OSError:
             continue
         for candidate in module_tree.body:

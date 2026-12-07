@@ -77,6 +77,7 @@ MAIN_REFS: tuple[str, ...] = ("origin/main", "main")
 ARCHIVE_NAME = re.compile(r"^(\d{4}-\d{2})-\d{2}-.+\.md$")
 ARCHIVE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}-")
 MONTH_DIR = re.compile(r"^\d{4}-\d{2}$")
+EXOTIC_BREAK = re.compile("[\x0b\x0c\x1c-\x1e\x85\u2028\u2029]")
 # `](target)` — the part of a link the lifecycle is allowed to change. A target with
 # whitespace in it is visible prose, not a path, and stays in the comparison.
 LINK_TARGET = re.compile(r"\]\([^)\s]*\)")
@@ -886,6 +887,12 @@ def run_check(repo: Path, base: str | None) -> int:
             continue
         base_dir = posixpath.dirname(path)
         text = (repo / path).read_text(encoding="utf-8")
+        if (
+            LEDGER_SUFFIX not in text
+            and LEDGER_SUFFIX not in base_dir
+            and EXOTIC_BREAK.search(text) is None
+        ):
+            continue
         for _line, masked in _masked_lines(text):
             for match in MAPS.LINK_PATTERN.finditer(masked):
                 resolved = resolve(base_dir, match.group(1))

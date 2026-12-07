@@ -5,11 +5,11 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-12-06._
+_Last updated: 2026-12-07._
 
 ## Now
 
-As of 2026-12-06. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-07. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
@@ -19,12 +19,14 @@ As of 2026-12-06. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
 
 - **Shipped:** v1.5.9 ([Release state](#release-state)).
-- **Fixed in v1.5.9:** the two `UPDATE` fixes #1485 and #1486 ([notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md)).
+- **Being cut:** v1.5.10 (#1498).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
 - **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471); COW-UPDATE-UNMATCHED-1 (#1485); STORE-STRING-ASSIGN-1's `UPDATE` part (#1486). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
 - **Next (owner):** read G5, G6 and G8 from the AWS runs on `6379d8b97`; then the label PR (G10).
 
 ## Release state
+
+**v1.5.10 (prepared 2026-12-07, not tagged):** [notes](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md), [record](task/roadmap/mid-term/v1-5-10-qualification-record.md).
 
 **v1.5.9 (2026-12-06):** [notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged `v1.5.9` at `6379d8b9`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-9-qualification-record.md).
 
@@ -129,7 +131,7 @@ disposition yet**. A **divergence** (DECLARED or BACKLOG) moves its semantics to
 [registry](docs/spark-sql-iceberg-parity.md), keeping one line of state here. A known **defect with
 its fix scheduled** stays here until the fixing unit deletes the entry. Nothing is described twice.
 
-- **A `DELETE` or `UPDATE` subquery that reuses the target's name changes the wrong rows (S0; in v1.5.8 and v1.5.9; refused on main, #1498)** — DML-SUBQUERY-ALIAS-SHADOW-1: [card](task/roadmap/mid-term/cards-2026-11-30/dml-subquery-alias-shadow-1-card-2026-12-06.md).
+- **A `DELETE` or `UPDATE` subquery that reuses the target's name changes the wrong rows (S0; in v1.5.8 and v1.5.9; refused from v1.5.10, #1498)** — DML-SUBQUERY-ALIAS-SHADOW-1: [card](task/roadmap/mid-term/cards-2026-11-30/dml-subquery-alias-shadow-1-card-2026-12-06.md).
 - **Copy-on-write `UPDATE` changes rows its `WHERE` does not select (S1; fixed in v1.5.9)** — COW-UPDATE-UNMATCHED-1: [card](task/roadmap/mid-term/cards-2026-11-30/cow-update-unmatched-1-card-2026-12-03.md).
 - **Some `UPDATE`s store values Spark refuses (S1; fixed in v1.5.9)** — G9-003: [card](task/roadmap/mid-term/cards-2026-11-29/store-string-assign-1-card-2026-11-29.md).
 - **Spark-written INT96 timestamps read as zone-less (S1; fixed in v1.5.8)** — PARQUET-INT96-AS-NTZ-1: values shifted outside a UTC session and wrapped past 2262; [registry](docs/spark-sql-iceberg-parity.md) row (with card).
@@ -166,7 +168,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.10:** none set; v1.5.9 shipped 2026-12-06. **For the format-v2 label:**
+**For v1.5.10:** none. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).
