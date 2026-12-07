@@ -209,10 +209,37 @@ async fn stored(session: &ReparkSession) -> Vec<Option<i64>> {
         .collect()
 }
 
-#[tokio::test]
-async fn every_door_stores_the_instant_insert_stores_in_a_zoned_column() {
+fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
+    (0..len)
+        .filter(|index| index % parts.len() == part)
+        .collect()
+}
+
+fn owners(len: usize, parts: &[usize]) -> Vec<usize> {
+    let mut owners = vec![0; len];
+    for &part in parts {
+        for index in part_of(len, part, parts) {
+            owners[index] += 1;
+        }
+    }
+    owners
+}
+
+#[test]
+fn every_door_stores_the_instant_insert_stores_in_a_zoned_column() {
+    assert_eq!(
+        owners(ZONES.len(), ZONE_PARTS),
+        [1; ZONES.len()],
+        "zones in no part or in two"
+    );
+}
+
+async fn every_door_part(part: usize) {
     let mut wrong = Vec::new();
-    for zone in ZONES {
+    for zone in part_of(ZONES.len(), part, ZONE_PARTS)
+        .into_iter()
+        .map(|index| ZONES[index])
+    {
         let session = session(zone, true);
         let _warehouse = catalog(&session).await;
         source(&session).await;
@@ -255,6 +282,28 @@ async fn every_door_stores_the_instant_insert_stores_in_a_zoned_column() {
     assert_eq!(wrong, Vec::<String>::new());
 }
 
+macro_rules! parts {
+    ($list:ident, $run:ident, $($name:ident = $part:literal),+ $(,)?) => {
+        const $list: &[usize] = &[$($part),+];
+        $(
+            #[tokio::test]
+            async fn $name() {
+                $run($part).await;
+            }
+        )+
+    };
+}
+
+parts!(
+    ZONE_PARTS,
+    every_door_part,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_0 = 0,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_1 = 1,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_2 = 2,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_3 = 3,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_4 = 4,
+);
+
 const PAST_THE_RANGE: [(&str, &str); 3] = [
     ("DATE", "DATE '3000-01-01'"),
     (
@@ -264,10 +313,23 @@ const PAST_THE_RANGE: [(&str, &str); 3] = [
     ("TIMESTAMP", "TIMESTAMP '3000-01-01 00:00:00.000001+00:00'"),
 ];
 
-#[tokio::test]
-async fn a_value_past_the_range_answers_as_insert_does_on_every_door() {
+const ANSI: [bool; 2] = [true, false];
+
+#[test]
+fn a_value_past_the_range_answers_as_insert_does_on_every_door() {
+    assert_eq!(
+        owners(ANSI.len(), RANGE_PARTS),
+        [1; ANSI.len()],
+        "ANSI settings in no part or in two"
+    );
+}
+
+async fn past_the_range_part(part: usize) {
     let mut wrong = Vec::new();
-    for ansi in [true, false] {
+    for ansi in part_of(ANSI.len(), part, RANGE_PARTS)
+        .into_iter()
+        .map(|index| ANSI[index])
+    {
         let session = session("America/New_York", ansi);
         let _warehouse = catalog(&session).await;
         for (column, far) in PAST_THE_RANGE {
@@ -335,6 +397,13 @@ async fn a_value_past_the_range_answers_as_insert_does_on_every_door() {
     }
     assert_eq!(wrong, Vec::<String>::new());
 }
+
+parts!(
+    RANGE_PARTS,
+    past_the_range_part,
+    a_value_past_the_range_answers_as_insert_does_on_every_door_part_0 = 0,
+    a_value_past_the_range_answers_as_insert_does_on_every_door_part_1 = 1,
+);
 
 const LEAF_DOORS: [(&str, &[&str]); 4] = [
     (

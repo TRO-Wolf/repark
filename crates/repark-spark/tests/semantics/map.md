@@ -13,7 +13,7 @@ and the TA window route. One module per former `tests/*.rs` file; a test's name 
 
 - [session_extension.rs](session_extension.rs) — temp view + `session.sql` reaches the Spark date shim (`year`, `weekofyear`) through the installed extension + dialect.
 
-- `struct_compare_by_position.rs`, `struct_compare_seat_family.rs` — STRUCT-COMPARE-BY-POSITION-1 and -SEAT-FAMILY-1: every `sql` cell in its table on the Spark door, by case (#1292: and ANSI flag): Spark's rows, read-back or class (a carded class gap: a refusal); no panic. DML-STRUCT-FIELD-1: 20 map DML cells left the `KNOWN` list.
+- `struct_compare_by_position.rs`, `struct_compare_seat_family.rs` — STRUCT-COMPARE-BY-POSITION-1 and -SEAT-FAMILY-1: every `sql` cell in its table on the Spark door, by case (#1292: and ANSI flag): Spark's rows, read-back or class (a carded class gap: a refusal); no panic. DML-STRUCT-FIELD-1: 20 map DML cells left the `KNOWN` list. CI speed program packet 4: each table runs in `<old name>_part_K` tests, so nextest spreads it over the cores; part K takes the cells whose index (by-position: in its case and ANSI group) leaves remainder K by the part count. The old name runs no query: it fails when a cell is in no part or in two, or the count moves.
 
 - [struct_pairing_doors.rs](struct_pairing_doors.rs) —
   **ICE-STRUCT-PAIRING-1 step 1 (2026-10-14), parity row R-016:** the sixteen write doors at

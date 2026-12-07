@@ -653,18 +653,18 @@ seam is, honestly"). Catalogs come in two ways: direct builder registration or t
   the partition columns and appends key by key with one open writer onto each
   key's existing part file. **Round 6 (2026-09-15, Y-1):** the remaining
   stream feeds the sort through a single-partition `TailSourceExec` under the
-  session task context (session pool and disk manager, so the sort spills),
-  and the single-writer walk consumes the sort output batch by batch —
-  nothing is collected. The function returns the sort spill count. Rust tests
-  pin one part per leaf past the cap, the unchanged below-cap layout, and a
-  spill under a 16 MiB pool over a 54 MiB tail (spill count above zero, every
-  row written, one part per key).
+  session task context (pool and disk manager: the sort spills); the
+  single-writer walk takes the sort output batch by batch. It returns the
+  spill count. Rust tests pin one part per leaf past the cap, the below-cap
+  layout, and a spill under a 16 MiB pool over a 54 MiB tail (spill above
+  zero, every row, one part per key).
   **Round 7 (2026-09-15, Z-2):** the tail re-chunks from the session pool
   (one batch plus the sort reservation fits, capped reservation on a derived
   task context; oversized batches split by rows into deep copies with
   measure-verify) before the same sort and walk. Rust tests pin the 500k x
-  4 KiB tail at 128/512 MiB pools, the pool-busting single batch (red
-  without the split), and the rechunk contract.
+  4 KiB tail at 128/512 MiB pools (one per `_part_K` test; the old name
+  fails when a pool is in no part or in two), the pool-busting single batch
+  (red without the split), and the rechunk contract.
   pins: io-text-1/X-4, Y-1, Z-2
 - `text_schema.rs` — **IO-TEXT-1 round 4 (2026-09-15, W-1):** the user-schema
   overlay beside the scan (split from `text_scan.rs` at the 1000-line ceiling):
