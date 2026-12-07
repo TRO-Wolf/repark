@@ -20,6 +20,7 @@ jobs:
   changes:
     name: code changed (ci)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
@@ -58,7 +59,8 @@ jobs:
     name: Rust lint run (fmt + clippy + check)
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -88,8 +90,11 @@ jobs:
       # warm cache.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54"
+          prefix-key: "v4-df54-r196-lint"
           shared-key: "lint"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       # Use the Makefile targets so local and CI keep the same clippy split and panic ban.
       - name: rustfmt
         run: make rust-fmt-check
@@ -108,6 +113,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -134,8 +140,11 @@ jobs:
       # prefix-key AND shared-key MUST match cache-warm.yml's warm-test job (see rust-lint note).
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-test"
+          prefix-key: "v4-df54-r196-test"
           shared-key: "test"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91  # v2
         with:
           tool: cargo-nextest@0.9.143
@@ -153,7 +162,8 @@ jobs:
     name: Rust test (cluster feature)
     needs: changes
     if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -177,8 +187,11 @@ jobs:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v2-df54-test-cluster"
+          prefix-key: "v3-df54-r196-cluster"
           shared-key: "test-cluster"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: test
         run: make rust-test-cluster
       - name: disk after
@@ -190,6 +203,7 @@ jobs:
     needs: [changes, rust-lint]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - env:
           CODE: ${{ needs.changes.outputs.code }}
@@ -209,6 +223,7 @@ jobs:
     needs: [changes, rust-test]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - env:
           CODE: ${{ needs.changes.outputs.code }}
@@ -228,6 +243,7 @@ jobs:
     # string. Add steps below freely; renaming the job leaves the PR "waiting for status".
     name: Repo guards (map.md + workflow parse + crate-DAG + lib.rs)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -235,11 +251,6 @@ jobs:
           # check-ledgers diffs the frozen ledger bins against the merge-base with origin/main;
           # a shallow checkout has no origin/main and the guard refuses to pass closed (exit 2).
           fetch-depth: 0
-      # Needed by the crate-DAG guard: its wrapper runs `cargo metadata --locked` (a manifest
-      # read, no build). SHA-pinned — see the rust job note.
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-07-11
-        with:
-          toolchain: "1.96.0"
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.0.1 (node24)
         with:
           version: "0.9.5"  # Makefile UV_VERSION
@@ -307,6 +318,7 @@ jobs:
     # the parity harness) — the required-status context updates in the same change.
     name: Python
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -342,4 +354,5 @@ jobs:
         run: >
           PYTHONPATH=python/repark-parity/src
           uv run --no-project --with pyarrow --with pytest --with 'pydantic>=2.10,<3'
-          pytest python/repark-parity/tests -q
+          --with 'pytest-xdist>=3.6,<4'
+          pytest python/repark-parity/tests -q -n 4

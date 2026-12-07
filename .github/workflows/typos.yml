@@ -19,6 +19,7 @@ concurrency:
 jobs:
   typos:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -26,5 +27,6 @@ jobs:
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.0.1 (node24)
         with:
           version: "0.9.5"  # Makefile UV_VERSION
+          enable-cache: true
       - name: typos
         run: uvx typos@1.47.2

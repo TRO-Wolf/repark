@@ -5,7 +5,7 @@ C-002: crates/repark-spark/tests/unit/spark_string_literals.rs::escaped_quotes_l
 C-003: crates/repark-spark/tests/unit/spark_string_literals.rs::adjacent_literals_concatenate
 C-004: crates/repark-spark/tests/unit/spark_string_literals.rs::raw_strings_are_verbatim
 C-005: crates/repark-spark/tests/unit/spark_string_literals.rs::datafusion_native_statements_keep_generic_literals, crates/repark-spark/tests/unit/spark_string_literals.rs::unescape_is_exactly_once_on_every_path
-C-006: crates/repark-sql/tests/ansi_door_string_literals.rs::ansi_door_keeps_generic_literals
+C-006: crates/repark-sql/tests/ansi/ansi_door_string_literals.rs::ansi_door_keeps_generic_literals
 C-007: python/repark/tests/sql/test_sqp_1_string_literals.py
 C-008: crates/repark-spark/tests/unit/spark_string_literals.rs::like_rlike_and_identifier_controls
 C-009: crates/repark-spark/tests/unit/cast_binary.rs

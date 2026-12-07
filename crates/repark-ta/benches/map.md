@@ -29,7 +29,7 @@ subject/`sma` ratios as `TA_KERNEL` / `TA_KERNEL_RATIO` lines; wall time has no 
 
 - Up: [../map.md](../map.md)
 - Criterion pin: crate-level `Cargo.toml` dev-dep (never `[workspace.dependencies]`)
-- p1c convention (test, not this bench): [../tests/p1c_microbench.rs](../tests/p1c_microbench.rs)
+- p1c convention (test, not this bench): [../tests/p1c_microbench.rs](../tests/it/p1c_microbench.rs)
 - Numbers stay planning-side; they are not committed here
 
 ## Debug

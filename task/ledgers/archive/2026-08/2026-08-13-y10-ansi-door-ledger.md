@@ -25,8 +25,8 @@ Spark/JVM probes (the `/tmp/grok-jvm-record.lock` was **never taken**); registry
 
 | Artifact | Path | Role |
 |---|---|---|
-| Cross-door INTENDED rows (6) | [`crates/repark-sql/tests/cross_door.rs`](../../../../crates/repark-sql/tests/cross_door.rs) | both doors' actual Arrow outputs, one-sentence reason in the row doc comment |
-| ANSI-door value pins (6) | [`crates/repark-sql/tests/ansi_door_values.rs`](../../../../crates/repark-sql/tests/ansi_door_values.rs) | native door, standard-SQL oracle |
+| Cross-door INTENDED rows (6) | [`crates/repark-sql/tests/cross_door.rs`](../../../../crates/repark-sql/tests/cross_door/cross_door.rs) | both doors' actual Arrow outputs, one-sentence reason in the row doc comment |
+| ANSI-door value pins (6) | [`crates/repark-sql/tests/ansi_door_values.rs`](../../../../crates/repark-sql/tests/ansi/ansi_door_values.rs) | native door, standard-SQL oracle |
 | Maps | `crates/repark-sql/tests/map.md`, `crates/repark-sql/map.md`, `task/map.md` | lockstep |
 | This ledger | `task/y10-ansi-door-ledger.md` | inventory transcript + §6 handoff |
 
