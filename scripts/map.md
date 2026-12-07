@@ -403,7 +403,7 @@ repark-parity slice.
   on a parse miss. It holds [parity_live_shards.tsv](parity_live_shards.tsv): each test module
   `LIVE_MARKERS` matches in exactly one
   shard, split by seconds (`--rebalance`; `--shard <id>` feeds both runners). A `group` is
-  one shard: `io-udf-oracles`, as only `test_udf_oracle.py` puts `io/` on the workers' path.
+  one shard: `io-udf-oracles`.
   Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
   **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 
