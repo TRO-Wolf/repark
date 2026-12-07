@@ -9,7 +9,11 @@ from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
+import check_crate_dag
 import ci_path_filter
+import crate_metadata
+
+OLD_ROWS: tuple[str, ...] = ("rust", "python_wheel")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -103,8 +107,13 @@ def _required_paths(read: RustRead, files: Sequence[str]) -> list[str]:
     return [path for path in files if path.startswith(f"{read.target}/")]
 
 
+def _job_for(source: str) -> str:
+    engine = {f"crates/{name}" for name in check_crate_dag.engine_packages()}
+    return "engine" if "/".join(source.split("/")[:2]) in engine else "rust"
+
+
 def findings(root: Path) -> tuple[list[str], int]:
-    """Return one finding per Rust-read path the classifier would let the Rust jobs skip."""
+    """Return one finding per Rust-read path the classifier would let its crate's job skip."""
     files = _tracked_files(root)
     reads, opaque = rust_reads(root, files)
     problems = [
@@ -116,26 +125,68 @@ def findings(root: Path) -> tuple[list[str], int]:
         required = _required_paths(read, files)
         if not required:
             problems.append(f"{read.source}:{read.line}: {read.token!r} narrows to no file")
+        job = _job_for(read.source)
         for path in required:
-            if "rust" in ci_path_filter.outputs_for_path(path):
+            if job in ci_path_filter.outputs_for_path(path):
                 covered.add(path)
                 continue
             problems.append(
                 f"{read.source}:{read.line}: names {read.token!r}; a change to {path} "
-                "would skip the Rust jobs (scripts/ci_path_filter.py JOBS)"
+                f"would skip the {job} job (scripts/ci_path_filter.py JOBS)"
             )
     return problems, len(covered)
+
+
+def _built_by_shipping_crates(metadata: dict) -> dict[str, str]:
+    engine = set(check_crate_dag.engine_packages())
+    edges: dict[str, set[str]] = {}
+    for package in metadata.get("packages", []):
+        targets = {dependency["name"] for dependency in package.get("dependencies", [])}
+        edges[package["name"]] = targets
+    reached: dict[str, str] = {}
+    queue = [(name, name) for name in sorted(edges) if name not in engine]
+    while queue:
+        name, origin = queue.pop()
+        for target in sorted(edges.get(name, set()) & engine):
+            if target not in reached:
+                reached[target] = origin
+                queue.append((target, origin))
+    return reached
+
+
+def engine_boundary(root: Path, metadata: dict) -> list[str]:
+    """Return a finding when an engine change could skip a job that builds the engine crate."""
+    problems: list[str] = []
+    built = _built_by_shipping_crates(metadata)
+    for name in check_crate_dag.engine_packages():
+        if not (root / "crates" / name / "Cargo.toml").is_file():
+            problems.append(f"crates/{name}/Cargo.toml: no engine crate where the filter looks")
+            continue
+        outputs = ci_path_filter.outputs_for_path(f"crates/{name}/src/lib.rs")
+        if "engine" not in outputs:
+            problems.append(f"crates/{name}/: a change would skip the engine job")
+        if name in built and not set(OLD_ROWS) <= outputs:
+            problems.append(
+                f"crates/{name}/: {built[name]} depends on {name}, so the old Rust and wheel jobs "
+                f"build it; add {name} to BUILT_BY_SHIPPING_CRATES in scripts/ci_path_filter.py"
+            )
+    return problems
 
 
 def main() -> int:
     """Fail when the classifier would skip the Rust jobs for a path a Rust test reads."""
     problems, covered = findings(REPO_ROOT)
+    problems += engine_boundary(REPO_ROOT, crate_metadata._metadata(REPO_ROOT))
     for problem in problems:
         print(f"ERROR: {problem}", file=sys.stderr)
     if problems:
         print(f"ci-path-filter guard: {len(problems)} finding(s)", file=sys.stderr)
         return 1
-    print(f"ci-path-filter guard: {covered} out-of-crate paths Rust names all run the Rust jobs")
+    print(
+        f"ci-path-filter guard: {covered} out-of-crate paths Rust names all run their crate's "
+        f"job; {len(check_crate_dag.engine_packages())} engine crates run the engine job and no "
+        f"shipping crate builds one the old jobs skip"
+    )
     return 0
 
 

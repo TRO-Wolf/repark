@@ -1,0 +1,456 @@
+setting	spark.sql.ansi.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.ansi.enabled	confType=boolean	confValue=maybe
+unset	value	true
+set	TRUE	value	TRUE
+unset	value	true
+set	1	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.ansi.enabled	confType=boolean	confValue=1
+unset	value	true
+end
+setting	spark.sql.ansi.doubleQuotedIdentifiers
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.ansi.doubleQuotedIdentifiers	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.caseSensitive
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.caseSensitive	confType=boolean	confValue=maybe
+unset	value	false
+set	False	value	False
+unset	value	false
+end
+setting	spark.sql.analyzer.failAmbiguousSelfJoin
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.analyzer.failAmbiguousSelfJoin	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.selfJoinAutoResolveAmbiguity
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.selfJoinAutoResolveAmbiguity	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.legacy.decimal.retainFractionDigitsOnTruncate
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.decimal.retainFractionDigitsOnTruncate	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.literal.pickMinimumPrecision
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.literal.pickMinimumPrecision	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.sources.partitionColumnTypeInference.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.sources.partitionColumnTypeInference.enabled	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.parser.escapedStringLiterals
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.parser.escapedStringLiterals	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.ansi.enforceReservedKeywords
+spark	4.1.2
+recorded	2026-12-07T12:54:26Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.ansi.enforceReservedKeywords	confType=boolean	confValue=maybe
+unset	value	false
+set	TRUE	value	TRUE
+unset	value	false
+end
+setting	spark.sql.legacy.consecutiveStringLiterals.enabled
+spark	4.1.2
+recorded	2026-12-07T12:54:26Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.consecutiveStringLiterals.enabled	confType=boolean	confValue=maybe
+unset	value	false
+set	TRUE	value	TRUE
+unset	value	false
+end
+setting	spark.sql.pyspark.inferNestedDictAsStruct.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.pyspark.inferNestedDictAsStruct.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.pyspark.legacy.inferArrayTypeFromFirstElement.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.pyspark.legacy.inferArrayTypeFromFirstElement.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.crossJoin.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.crossJoin.enabled	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.repl.eagerEval.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.repl.eagerEval.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.shuffle.partitions
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	200
+set	abc	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.shuffle.partitions	confType=int	confValue=abc
+unset	value	200
+set	-1	error	INVALID_CONF_VALUE.REQUIREMENT	confName=spark.sql.shuffle.partitions	confRequirement=The value of spark.sql.shuffle.partitions must be positive	confValue=-1
+unset	value	200
+set	0	error	INVALID_CONF_VALUE.REQUIREMENT	confName=spark.sql.shuffle.partitions	confRequirement=The value of spark.sql.shuffle.partitions must be positive	confValue=0
+unset	value	200
+set	1.5	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.shuffle.partitions	confType=int	confValue=1.5
+unset	value	200
+set	 7 	value	 7 
+unset	value	200
+set	2147483648	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.shuffle.partitions	confType=int	confValue=2147483648
+unset	value	200
+end
+setting	spark.sql.execution.arrow.maxRecordsPerBatch
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	10000
+set	abc	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.execution.arrow.maxRecordsPerBatch	confType=int	confValue=abc
+unset	value	10000
+set	-1	value	-1
+unset	value	10000
+set	0	value	0
+unset	value	10000
+end
+setting	spark.sql.pivotMaxValues
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	10000
+set	abc	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.pivotMaxValues	confType=int	confValue=abc
+unset	value	10000
+set	-1	value	-1
+unset	value	10000
+end
+setting	spark.sql.transposeMaxValues
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	500
+set	abc	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.transposeMaxValues	confType=int	confValue=abc
+unset	value	500
+set	-1	value	-1
+unset	value	500
+end
+setting	spark.sql.repl.eagerEval.maxNumRows
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	20
+set	abc	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.repl.eagerEval.maxNumRows	confType=int	confValue=abc
+unset	value	20
+set	-1	value	-1
+unset	value	20
+end
+setting	spark.sql.repl.eagerEval.truncate
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	20
+set	abc	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.repl.eagerEval.truncate	confType=int	confValue=abc
+unset	value	20
+set	-1	value	-1
+unset	value	20
+end
+setting	spark.sql.sources.partitionOverwriteMode
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	STATIC
+set	sometimes	error	INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS	confName=spark.sql.sources.partitionOverwriteMode	confOptions=STATIC, DYNAMIC	confValue=sometimes
+unset	value	STATIC
+set	dynamic	value	dynamic
+unset	value	STATIC
+end
+setting	spark.sql.legacy.timeParserPolicy
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	CORRECTED
+set	sometimes	error	INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS	confName=spark.sql.legacy.timeParserPolicy	confOptions=EXCEPTION, LEGACY, CORRECTED	confValue=sometimes
+unset	value	CORRECTED
+set	legacy	value	legacy
+unset	value	CORRECTED
+end
+setting	spark.sql.timestampType
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	TIMESTAMP_LTZ
+set	sometimes	error	INVALID_CONF_VALUE.OUT_OF_RANGE_OF_OPTIONS	confName=spark.sql.timestampType	confOptions=TIMESTAMP_NTZ, TIMESTAMP_LTZ	confValue=sometimes
+unset	value	TIMESTAMP_LTZ
+set	timestamp_ntz	value	timestamp_ntz
+unset	value	TIMESTAMP_LTZ
+end
+setting	spark.sql.session.timeZone
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	machine
+set	Nowhere/Never	error	INVALID_CONF_VALUE.TIME_ZONE	confName=spark.sql.session.timeZone	confValue=Nowhere/Never
+unset	machine
+set	+05:00	value	+05:00
+unset	machine
+set	utc	error	INVALID_CONF_VALUE.TIME_ZONE	confName=spark.sql.session.timeZone	confValue=utc
+unset	machine
+set	Z	value	Z
+unset	machine
+end
+setting	spark.sql.defaultCatalog
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	spark_catalog
+set	anything	value	anything
+unset	value	spark_catalog
+end
+setting	spark.sql.columnNameOfCorruptRecord
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	value	_corrupt_record
+set	anything	value	anything
+unset	value	_corrupt_record
+end
+setting	spark.sql.warehouse.dir
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	machine
+set	/nowhere	error	CANNOT_MODIFY_STATIC_CONFIG	key="spark.sql.warehouse.dir"
+unset	machine
+end
+setting	spark.sql.iceberg.merge-schema
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.merge-schema"
+set	maybe	value	maybe
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.merge-schema"
+end
+setting	spark.sql.iceberg.compression-codec
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.compression-codec"
+set	bogus	value	bogus
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.compression-codec"
+end
+setting	spark.sql.iceberg.compression-level
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.compression-level"
+set	abc	value	abc
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.compression-level"
+end
+setting	spark.wap.branch
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.wap.branch"
+set	b1	value	b1
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.wap.branch"
+end
+setting	spark.wap.id
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.wap.id"
+set	w1	value	w1
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.wap.id"
+end
+setting	spark.hadoop.fs.s3a.endpoint
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.endpoint"
+set	http://localhost:9000	value	http://localhost:9000
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.endpoint"
+end
+setting	spark.hadoop.fs.s3a.endpoint.region
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.endpoint.region"
+set	us-east-1	value	us-east-1
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.endpoint.region"
+end
+setting	spark.hadoop.fs.s3a.path.style.access
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.path.style.access"
+set	maybe	value	maybe
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.path.style.access"
+end
+setting	spark.hadoop.fs.s3a.connection.ssl.enabled
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.connection.ssl.enabled"
+set	maybe	value	maybe
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.hadoop.fs.s3a.connection.ssl.enabled"
+end
+setting	spark.repark.memory.limit.gb
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.repark.memory.limit.gb"
+set	abc	value	abc
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.repark.memory.limit.gb"
+end
+setting	spark.sql.defaultNamespace
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.defaultNamespace"
+set	ns	value	ns
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.defaultNamespace"
+end
+setting	spark.app.name
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	builder	pyspark-shell
+set	other	value	other
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.app.name"
+end
+setting	spark.master
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	builder	local[1]
+set	local[3]	value	local[3]
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.master"
+end
+setting	spark.sql.catalog.c
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.catalog.c"
+set	org.apache.iceberg.spark.SparkCatalog	value	org.apache.iceberg.spark.SparkCatalog
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.catalog.c"
+end
+setting	spark.sql.catalog.c.type
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.catalog.c.type"
+set	hadoop	value	hadoop
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.catalog.c.type"
+end
+setting	spark.sql.iceberg.snapshot-property.team
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.snapshot-property.team"
+set	a	value	a
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.iceberg.snapshot-property.team"
+end
+setting	spark.nope.key
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.nope.key"
+set	x y "z"\n2	value	x y "z"\n2
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.nope.key"
+end
+setting	SPARK.SQL.ANSI.ENABLED
+spark	4.1.2
+recorded	2026-12-07T11:38:14Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="SPARK.SQL.ANSI.ENABLED"
+end
+setting	spark.sql.session.timeZone
+spark	4.1.2
+recorded	2026-12-07T11:40:07Z
+door	spark.conf
+get	machine
+set	+5:00	value	+5:00
+set	+05	value	+05
+set	-13:33:33	value	-13:33:33
+set	+05:3	value	+05:3
+set	UTC+3	value	UTC+3
+set	UTC+03:00	value	UTC+03:00
+set	GMT	value	GMT
+set	UT	value	UT
+set	UTC	value	UTC
+set	EST	value	EST
+set	PST	value	PST
+set	CTT	value	CTT
+set	+25:00	error	INVALID_CONF_VALUE.TIME_ZONE
+set	-18:00	value	-18:00
+set	+18:01	error	INVALID_CONF_VALUE.TIME_ZONE
+set	Europe/Paris	value	Europe/Paris
+set	europe/paris	error	INVALID_CONF_VALUE.TIME_ZONE
+set	Asia/Tokyo	value	Asia/Tokyo
+set	Etc/GMT+5	value	Etc/GMT+5
+set	Japan	value	Japan
+set	Zulu	value	Zulu
+set	Z	value	Z
+set	z	error	INVALID_CONF_VALUE.TIME_ZONE
+set	+0530	value	+0530
+set	+053000	value	+053000
+set		error	INVALID_CONF_VALUE.TIME_ZONE
+set	 UTC	error	INVALID_CONF_VALUE.TIME_ZONE
+set	UTC 	error	INVALID_CONF_VALUE.TIME_ZONE
+set	GMT0	value	GMT0
+set	Etc/UTC	value	Etc/UTC
+set	SystemV/EST5	value	SystemV/EST5
+set	+5	value	+5
+set	+5:3	value	+5:3
+set	-5:30	value	-5:30
+set	UTC+5	value	UTC+5
+set	UT-3:30	value	UT-3:30
+set	GMT+5:3	value	GMT+5:3
+set	EST5EDT	value	EST5EDT
+set	Nowhere/Never	error	INVALID_CONF_VALUE.TIME_ZONE
+set	utc	error	INVALID_CONF_VALUE.TIME_ZONE
+end

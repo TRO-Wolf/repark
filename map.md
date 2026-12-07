@@ -11,12 +11,12 @@ front-door navigation map. See [README.md](README.md) for the overview,
 (release state, delivery, active workstreams — the single source of truth; do not restate it here).
 F-Y10-1 closed 2026-08-30.
 
-The workspace carries eleven delivered crates: `crates/repark-common` (error seed + the
+The workspace carries eleven shipping crates and the twelve skeleton crates of RePark's own engine
+([docs/engine/](docs/engine/map.md)): `crates/repark-common` (error seed + the
 surface-matrix registry), `crates/repark-iceberg` (catalog + write over the owned iceberg-rust
 fork, `[patch.crates-io]`-pinned), `crates/repark-connect` (database connectivity, tier 1:
-connection settings and the Postgres type map since C-1; providers arrive with C-2), `crates/repark-core` (the `ReparkSession` engine API + the
-frozen `SqlDialect` / `SessionExtension` seams, and since 2026-09-09 the `repark.toml` loader
-family `src/config_file/` seeded by CFG-1), `crates/repark-functions` (Spark-semantics
+connection settings and the Postgres type map since C-1), `crates/repark-core` (the `ReparkSession` engine API + the
+frozen `SqlDialect` / `SessionExtension` seams + the `repark.toml` loader), `crates/repark-functions` (Spark-semantics
 scalar/aggregate function shims, tier 3), `crates/repark-spark` (the Spark-SQL door: router +
 `SparkDialect` + `SparkExtension`), `crates/repark-ta` (bit-exact TA-Lib kernels + the optional
 window-UDF layer, tier 3), `crates/repark-sql` (the ANSI/Trino-flavoured door: `AnsiDialect` +
@@ -142,12 +142,11 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `make verify` = ci + rust-test + liveness (JVM-free, native-build-free); `make preflight` = verify +
   `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,
   PREFLIGHT-PARITY-1). **CI speed packets 3-4:** `ci` adds `check-ci-path-filter`, `check-facade-shards`; one panic-ban clippy run.
-  `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
-  beside `check-docs-compaction`; its rules and allowlist ratchet are in
-  [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
+  **Engine F0:** `ci` adds four `check-engine-*` gates. `check-docs-links` (DOCS-LINKS-1)
+  joins `ci` by `check-docs-compaction`; rules: [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
   (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
-  `Python` job; the `install-hooks` comment that called the crate-DAG guard a `cargo metadata`
-  read went with the change to `scripts/crate_metadata.py` (stdlib, about 50 ms). **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
+  `Python` job. **Engine F0:** `engine-check` = fmt, clippy, nextest over the engine crates
+  (`CRATE=` for one); the old Rust targets exclude them. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
   `scripts/run_doctests.py`; `NEXTEST_VERSION` is the one pin,
   installed on demand. `rust-test-cluster` stays on `cargo test`.
@@ -201,7 +200,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   picked it up twice during H3-SPILL-1, and it is never repository content. So is `.ivy2/`,
   a lane-local Ivy cache (the accidental tracked copy left at CI speed packet 2).
   pins: h3-spill-1/C-001
-- `CODEOWNERS` — maintainer ownership. `LICENSE`, `README.md` — repo front matter.
+- `CODEOWNERS` — maintainer ownership. `LICENSE`, `NOTICE`, `README.md` — repo front matter.
 - `python/` — the uv workspace members: the facade wheel (`repark`) and the parity harness
   (`repark-parity`). See [python/map.md](python/map.md).
 - `examples/` — runnable notebooks for humans (currently one notebook touring the torture-dataset
