@@ -63,8 +63,11 @@ of the owner by name in the unit that needs it.
 - **F5a and F5b, one module each, built with the lookups they test:** the function lookup's suite and the
   in-memory function lookup (F5a); the catalog lookup's suite and the in-memory catalog (F5b). Each in-memory
   implementation passes its suite.
-- **F6:** the recorder reproduces 20 cells of the 337-cell binding grid from Spark exactly. A hand-edited
-  answer is caught. The matcher finds a seeded difference and names its place.
+- **F6a:** the recorder reproduces 20 cells of the 337-cell binding grid from Spark exactly. A hand-edited
+  answer is caught. The plan-spec matcher finds a seeded difference and names its place.
+- **F6b,** after the logical plan (F4): builders and matchers for the logical plan, with column ids compared up
+  to renaming, and the verification modes.
+- **B1:** the differential runner, built with the bridge it calls today's path through.
 
 ## Ideas this follows
 
