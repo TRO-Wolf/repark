@@ -1,6 +1,6 @@
 # repark-testkit: how the engine crates are tested against Spark and against today's path
 
-**Beside the rings (support) of RePark's own engine.** Status: the function lookup's module (engine unit F5a) on F0's skeleton; the rest is unit F6.
+**Beside the rings (support) of RePark's own engine.** Status: the function lookup's module (engine unit F5a) and the stored answers, the golden-file runner and the plan-spec matchers (engine unit F6a) on F0's skeleton; F6b and B1 are to come.
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -81,3 +81,45 @@ Not contract text.
 | Module | Unit | Holds |
 |---|---|---|
 | `src/function_lookup.rs` (tests in `src/function_lookup/tests.rs`) | F5a | `MemoryFunctions`, the in-memory `FunctionLookup` (built-ins before session functions, one id once); `run_suite(&dyn FunctionLookup)`, the lookup's suite of 16 cases with Spark's condition and rendered message, measured on Spark 4.1.2 on 2026-12-07 (the cells are in `repark-error`'s `tests/fixtures/cells.txt`); `suite_declarations()`, the `upper`, `round`, `mask` and session `upper` the suite resolves. Every later lookup runs `run_suite` over a lookup that holds `suite_declarations()`. |
+| `src/stored.rs`, `src/stored/` (`lines.rs`, `answer.rs`, `refusal.rs`; tests in `src/stored/tests.rs` and `tests/`) | F6a | `AnswerSet::load(requests, answers)`: the stored form's reader; `Answer` with `provenance()`, `request()`, `error()`, `tree()`, `columns()`, `rows()`, `printed_type()`, `printed_literal()`, `facts()`; `SparkError` (`condition()` as `repark_error::Condition`, `parameters()`, `context()`, `engine_error()`); `Rows::matches(&[Vec<Scalar>])`, in order only when Spark kept one. |
+| `src/digest.rs` | F6a | `sha256`, `sha256_hex`, tested against FIPS 180-4's vectors. |
+| `src/golden.rs`, `src/golden/diff.rs` | F6a | `golden::run(dir, &bless, render)`: cases `NAME.txt` (input, blank line, expected) in name order; `Report` prints a line diff (`- golden`, `+ now`). |
+| `src/plan_match.rs` | F6a | `same_plan` (everything) and `same_plan_ignoring_positions` (only `@START-STOP/LINE:COLUMN` spans) over any `Text` value; `same_printed*` over printed text. `PlanDifference::path()` names the first difference, as `Query.query/Filter.condition/Binary.right`, or a `[i]` list element. |
+| `src/source.rs` | F6a | `Source::new(text).at("x")`, `nth`, `after`, `all`: a plan-spec `Origin` from a fragment of the statement, in characters. |
+| `src/failure.rs` | F6a | `KitError`: every reader, runner and helper failure, a message that names the cell or the case. |
+| `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8). |
+
+**The stored form.** UTF-8, one fact per line: a key, a tab, fields escaped by `repark_error::text::escape`. A cell is
+`cell ID` .. `end`. A type, field or value is one field in `repark-types`' stored text form. A request: `kind K`,
+`entry E` (verdict: `statement`, `expression`; printed: `type`, `literal`), `setting KEY VALUE`*, `catalog iceberg`?,
+`setup SQL`*, `question TEXT`, `read TABLE` (table only). An answer: `request SHA256`, `spark`, `iceberg`?, `recorder`,
+`recorded` (UTC), `setting KEY VALUE`* (only those unlike Spark's default, the session zone always, places as
+`<warehouse>`), `catalog ice iceberg hadoop`?, the request's `kind`, `entry`, `setup`, `question`, `read`, then
+`outcome answered|refused|unrecorded`, the body, `digest SHA256`, `end`. The order is fixed; the reader refuses another.
+
+**The kinds.** `verdict`: Spark's parser alone, `tree` lines (`treeString`, `#N` as `#x`). `columns`: the analyzer
+alone, `column FIELD` + `printed SIMPLE CATALOG SQL`. `rows`: the query run, columns, `order kept|sorted` (Spark's own
+golden rule on the analyzed plan), `row V...` + `literal` (Spark's `Literal.sql` of the row). `table`: the change run,
+then the table read, rows sorted, after a refusal too. `printed`: `type T` or `value V` + `literal`, with
+`printed SIMPLE CATALOG SQL NAME`. `facts`: `fact NAME VALUE` (`setting KEY` today). A refusal: `python`, `java`,
+`condition`, `sqlstate`, `template`, `parameter`*, `context fragment|position`, `object`, `fragment`, `summary`,
+`message`, `shown`. `unrecorded` with a `reason` is a failure the recorder kept; a test that reads it gets an error.
+
+**A unit adds a cell in three steps.** 1. A block in its `<set>.requests.txt`. 2. Through the kit's Spark wrapper:
+`PYTHONPATH=python/repark-parity/src python -m repark_parity.recorder record <set>.requests.txt <set>.answers.txt`.
+3. In a test: `AnswerSet::load(&requests, &answers)?.get("id")?.rows()?`.
+
+**What the digest protects against.** `digest` is SHA-256 over the answer's lines before it; `request` is SHA-256 over
+the request block. The reader checks both every time, so an answer, its provenance or its copy of the request edited by
+hand, a deleted digest, a stale answer after its request changed, a missing answer and an orphan answer are each an
+error that names the cell. A deliberate forger can recompute a checksum: the second line is `verify`, which asks Spark
+again and compares, run by the nightly over a sample.
+
+**Commands.** `record` (writes only a new file; an unchanged cell keeps its bytes; a changed answer prints both and goes
+to `.new`, exit 1, unless `--replace`), `check` (digests and binding, no Spark), `verify` (asks again, writes nothing);
+each takes `--only ID,ID`. Golden files: a test passes `golden::bless_list(std::env::var("REPARK_GOLDEN_BLESS").ok()
+.as_deref())`; only the named cases are rewritten, and a name that is no case is an error.
+
+**Measured, not followed (cards).** `Scalar::sql` differs from Spark's `Literal.sql` in three cells, kept by name in
+`PRINTED_UNLIKE_SPARK`: Spark appends `typeName.substring(6)` to a CHAR or VARCHAR value (`'ab  ')`, `'ab'r(5)`), and
+prints a TIMESTAMP in the session zone where `repark-types` prints UTC (`rows.session_zone`).

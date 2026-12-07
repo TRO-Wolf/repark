@@ -1,0 +1,107 @@
+cell	table.merge_update_insert_cow
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v, s) VALUES (s.id, s.v, NULL)
+read	ice.ns.t
+end
+cell	table.merge_update_insert_mor
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v, s) VALUES (s.id, s.v, NULL)
+read	ice.ns.t
+end
+cell	table.merge_not_matched_by_source_cow
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN NOT MATCHED BY SOURCE THEN DELETE
+read	ice.ns.t
+end
+cell	table.merge_delete_mor
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN DELETE
+read	ice.ns.t
+end
+cell	table.merge_cardinality_refused
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+setup	INSERT INTO ice.ns.src VALUES (2, 'B2')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v, s) VALUES (s.id, s.v, NULL)
+read	ice.ns.t
+end
+cell	table.insert_overwrite
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	INSERT OVERWRITE ice.ns.t SELECT id, v, NULL FROM ice.ns.src
+read	ice.ns.t
+end
+cell	table.update_struct_field_mor
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	UPDATE ice.ns.t SET s.b = 'y' WHERE id = 1
+read	ice.ns.t
+end
+cell	table.delete_all_cow
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	DELETE FROM ice.ns.t WHERE true
+read	ice.ns.t
+end
+cell	table.delete_v3_mor
+kind	table
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	DELETE FROM ice.ns.t WHERE id = 3
+read	ice.ns.t
+end
+cell	table.parquet_insert
+kind	table
+setup	CREATE TABLE pq (id INT, v STRING) USING parquet
+setup	INSERT INTO pq VALUES (1, 'a')
+question	INSERT INTO pq VALUES (2, 'b')
+read	pq
+end

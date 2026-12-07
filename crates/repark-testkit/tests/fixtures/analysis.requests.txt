@@ -1,0 +1,160 @@
+cell	analysis.facade.00091027a7117f5eb9ae
+kind	columns
+question	SELECT date_part('''year''', NULL)
+end
+cell	analysis.facade.085aee89456b465c57b6
+kind	columns
+question	SELECT timestamp_micros(CAST('Infinity' AS DOUBLE)) AS v
+end
+cell	analysis.facade.25f252340b2323c2c20b
+kind	columns
+question	SELECT TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE) AS v
+end
+cell	analysis.facade.611fb382d0c43be0504c
+kind	columns
+question	SELECT 1e2Y AS v
+end
+cell	analysis.facade.669e74d56f8ece97accf
+kind	columns
+question	SELECT zz_nosuch_fn_omicron(1)
+end
+cell	analysis.facade.74b3cadb153bd14d6dd3
+kind	columns
+question	SELECT CAST(true AS BINARY) AS value
+end
+cell	analysis.facade.769c1711e3ed2dbf73be
+kind	columns
+question	SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a MINUS ALL SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a
+end
+cell	analysis.facade.c061d32e4032c6738d49
+kind	columns
+question	SELECT transform_keys(map('a', 1), k -> k) AS r
+end
+cell	analysis.facade.d615b59ebb823c750a4d
+kind	columns
+question	SELECT named_struct('a', 1, 'b', 'x') AS s INTERSECT ALL SELECT named_struct('b', 'x', 'a', 1) AS s
+end
+cell	analysis.scoreboard.0f33612f83213d5ba8ae
+kind	columns
+question	SELECT t.*
+end
+cell	analysis.scoreboard.4f6f3519fd88c5afd7f5
+kind	columns
+question	SELECT 7.0D DIV 2.0D AS r
+end
+cell	analysis.scoreboard.06fc7ebe712a64cec481
+kind	columns
+question	SELECT map(1, 'a', 2, 'b') as map1, map(3, 'c') as map2
+end
+cell	analysis.scoreboard.0cad9b53672edd6e1206
+kind	columns
+question	SELECT 1.50BD / 3.00BD AS r
+end
+cell	analysis.scoreboard.15a15701d1e60df9bb1d
+kind	columns
+question	SELECT floor(CAST('-150.001' AS DECIMAL(8,3)),-2) AS v
+end
+cell	analysis.scoreboard.1a6f22a441489675a86a
+kind	columns
+question	SELECT map_entries(map('a',1,'b',cast(NULL as int))) AS v
+end
+cell	analysis.scoreboard.1c5f4904945ae353dd05
+kind	columns
+question	SELECT session_window(timestamp_micros(-1L),'15 minutes') AS v
+end
+cell	analysis.scoreboard.210270bde6a3c3d979d6
+kind	columns
+question	SELECT *
+end
+cell	analysis.scoreboard.21e67b1eaa0f1e3a4f1f
+kind	columns
+question	SELECT to_binary('abc', 'utf-8') AS v
+end
+cell	analysis.scoreboard.25d9ca83ccbf8ba76c96
+kind	columns
+question	SELECT 1.250BD AS v
+end
+cell	analysis.scoreboard.2e275c57dbb481aafcf2
+kind	columns
+question	SELECT map_keys(map('a',1,'b',cast(NULL as int))) AS v
+end
+cell	analysis.scoreboard.36bd65d45648875bb345
+kind	columns
+question	SELECT explode_outer(map('a',1,'b',cast(NULL as int))) AS (key, val)
+end
+cell	analysis.scoreboard.4b8e2ff9bff1bafde7b6
+kind	columns
+question	SELECT try_multiply(CAST('1.20' AS DECIMAL(6,2)),CAST('2.30' AS DECIMAL(6,2))) AS v
+end
+cell	analysis.scoreboard.6134d751c042e209bae4
+kind	columns
+question	SELECT CAST(1.25 AS DECIMAL(7,2)) AS v
+end
+cell	analysis.scoreboard.62aaf4afb89efd88e814
+kind	columns
+question	SELECT named_struct('a',1) AS v
+end
+cell	analysis.scoreboard.671f4c0fd3e0b68b5e86
+kind	columns
+question	SELECT make_ym_interval(1, 2) AS v
+end
+cell	analysis.facade.011d1ffca9582c6f4848
+kind	columns
+question	SELECT CAST(32767 AS BIGINT) AS x
+end
+cell	analysis.facade.026ab677d08e81c62e67
+kind	columns
+question	SELECT CAST(0.000001 AS DECIMAL(10, 6)) AS v
+end
+cell	analysis.facade.0351e3cc2d99fed96e8f
+kind	columns
+question	SELECT 1 AS id, 'SENTINEL_PII_CELL' AS name
+end
+cell	analysis.facade.047db08c0c2b56dc7b11
+kind	columns
+question	SELECT length("\\\\n''") AS n
+end
+cell	analysis.facade.066a127fc860c9c6df52
+kind	columns
+question	SELECT timestamp_seconds(CAST(123456789012345678901234567890.5 AS DECIMAL(38, 1))) AS v
+end
+cell	analysis.facade.09738f2b16d644da30ee
+kind	columns
+question	SELECT CAST(1 AS BIGINT) AS id, DATE'2024-01-02' AS v
+end
+cell	analysis.facade.0ab3a38e6f43d18c67fc
+kind	columns
+question	SELECT CAST(' 32768 ' AS smallint) AS r
+end
+cell	analysis.facade.0b8a794188c5b37836dd
+kind	columns
+question	SELECT parse_url('http://h/p?a=1&b=2&aa=3&xx=4', 'QUERY', '*') AS v
+end
+cell	analysis.facade.0d7896ca5e7d1013f31d
+kind	columns
+question	SELECT 1 AS id, TIMESTAMP_NTZ '2024-06-15 12:34:56.789456' AS n
+end
+cell	analysis.facade.0e85f0e65494c53f3973
+kind	columns
+question	SELECT typeof(unix_timestamp('2024031012', 'yyyyMMddSSS')), CAST(unix_timestamp('2024031012', 'yyyyMMddSSS') AS STRING)
+end
+cell	analysis.facade.0fa3a972ea839c282400
+kind	columns
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION DISTINCT SELECT named_struct('a', 3, 'b', 4) AS s
+end
+cell	analysis.facade.10b4c04ad1bf15d35cd6
+kind	columns
+question	SELECT log(CAST(NULL AS DOUBLE)) AS r
+end
+cell	analysis.facade.11986cf7ed393435a50d
+kind	columns
+question	SELECT localtimestamp() IS NOT NULL
+end
+cell	analysis.facade.173e6a371862c80965ce
+kind	columns
+question	SELECT TRY_CAST('2026-01-02 03:04:05.123456' AS DATE) AS v
+end
+cell	analysis.facade.1947bedd95622fc63046
+kind	columns
+question	SELECT CAST(map('a', concat(char(127), '1')) AS MAP<STRING, INT>) AS m
+end
