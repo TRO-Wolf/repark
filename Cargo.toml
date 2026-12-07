@@ -195,10 +195,11 @@ debug = "line-tables-only"
 inherits = "dev"
 incremental = false
 debug = false
-opt-level = 2
+opt-level = 1
 
 [profile.ci.package."*"]
 debug = false
+opt-level = 2
 
 [profile.release]
 lto = "thin"

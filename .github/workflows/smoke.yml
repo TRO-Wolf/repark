@@ -56,11 +56,11 @@ jobs:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-r196-wheel"
+          prefix-key: "m1-opt1-wheel"
           shared-key: "wheel"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: "true"
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1
         with:
           maturin-version: "v1.14.1"
