@@ -105,16 +105,19 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 
 | Unit | Adds |
 |---|---|
-| A2 | `Dialect::coercion` (repark-function-api's `Coercion`) in place of `call.rs`'s probe; casts and `CASE`; a lambda pushes a scope of its variables; the literal functions; float and timestamp literal names |
+| A2 | Done: `Dialect::coercion` and `Dialect::types` in place of the probe; casts, `CASE`, `LIKE`, `BETWEEN`, `COLLATE`, element keys, the literal functions, float and timestamp literal names. Left: a lambda's scope |
 | A3 | joins as two entries in one scope; `USING` as a merged entry and `sees` flags on the sides; CTEs and derived tables as entries named by their alias; `ORDER BY`, `LIMIT`, aggregates, windows, generators, lateral column aliases |
 | A4 | a subquery pushes a scope; a column found at depth d is an outer reference of depth d (`lookup.rs` already walks every scope and reports the depth) |
 | A5 | `Dialect::precedence` and the suggestion list (today the scope's columns in order) |
 | A6 | row changes: the target entry with its `Unreachable` row identifier, per-clause `sees` for `MERGE`, metadata columns read when named |
 
-**Rule interfaces.** `Dialect` (4 methods: `names`, `identifiers`, `output`, `operators`); `NameRules` (8:
-`order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`, `literal_functions`,
-`lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (1: `name` over a `Shape`); `Operators` (3:
-`unary`, `binary`, `in_list`, the function each operator calls). The analyzer holds no Spark constant; a test runs it
+**Rule interfaces.** `Dialect` (6 methods: `names`, `identifiers`, `output`, `operators`, `coercion`,
+`types`); `NameRules` (8: `order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`,
+`literal_functions`, `lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (2: `name`, and `sql`, the
+text an error quotes); `Operators` (5: `unary`, `binary`, `in_list`, `like`, the function each calls, and
+`between`, the parts of `BETWEEN`); `TypeRules` (10, unit A2: `written`, `cast`, `case`, `element`,
+`may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`); the
+coercion is function-api's `Coercion` (3). The analyzer holds no Spark constant; a test runs it
 under a dialect that tries a field path before a qualifier and lets an alias keep the table's name.
 
 **Ids.** One `Ids` from 1: relations in `FROM` order, depth first (a view's body before the view); a table's
@@ -131,6 +134,26 @@ loads, adds; for each view found it parses the view's text into `ViewBodies` and
 **Inputs.** The relation lookup, its `Context`, the parsed `ViewBodies`, the function lookup, the dialect, the
 settings snapshot, the session's variable names and the statement text (for positions); all borrowed, all data.
 
+**Types (unit A2).** A call's arguments are bound, the dialect may name a first cast for each (`chained`, a
+value Spark casts twice), the declaration's rule resolves with the dialect's `Coercion`, and every
+`Conversion::Cast` becomes a `Cast` node (`CastKind::Implicit`, the session's ANSI facet as its mode,
+nullable when its input is or the dialect says the conversion may give null); a NULL a rule replaces becomes
+a typed NULL literal. A refusal's `Fill::Call` is the call's text as the dialect prints it, a replaced NULL
+as `NULL`; a `\u{1}N\u{1}` in a refusal's text is argument N's text. `CAST`/`::` is `Explicit`, `TRY_CAST`
+`Try`, the type as the dialect writes it (`CHAR(n)` is `STRING`), nullability from `TypeRules::cast`.
+`CASE` asks `TypeRules::case` for the common type and casts each value that is not the same type ignoring
+case and nullability. `LIKE`, `ILIKE`, `RLIKE` and `IN` are calls through the lookup; an element key is cast
+when `TypeRules::element` names a type. A call's shape carries the dialect's spelling when Spark names it by
+another expression (`date_add(c20, c2)` for `c20 + c2`) and a replaced NULL as `NULL`. `BETWEEN` (a call the
+dialect names in `Operators::between`) binds as `lower(v, a) AND upper(v, b)`, `v` bound twice and cast for
+each comparison on its own; a value with a per-row function in it is not yet (`between.rs`); the shared value
+is named as the dialect says in errors (a call with no arguments). A literal function written as a bare name
+is a call with no arguments. `x COLLATE c` is an `Explicit` cast to the type `TypeRules::collate` names
+(shape `Collate`). Before a call's rule and before `CASE`'s common type, `TypeRules::collated` may cast
+arguments to one collation, given each argument's `Strength`, SQL's collation derivation over the written shape
+(`Shape::strength`: `COLLATE` explicit; a column, field or alias implicit; a literal or a cast default; a call
+or `CASE` its strongest argument, a call with none default).
+
 **Errors.** The vocabulary is `repark-error`'s (Spark's condition names); A5 moves the choice per failure and
 each parameter's text behind `Dialect::precedence`. Unresolved: `UNRESOLVED_COLUMN.WITH_SUGGESTION` (or `WITHOUT` when the scope is empty); two
 candidates in one step: `AMBIGUOUS_REFERENCE`; a field step: `FIELD_NOT_FOUND` or
@@ -140,6 +163,6 @@ carries the reference's position when the caller passes the text.
 **Fallback.** `unsupported.rs`: `REPARK_NOT_SUPPORTED_YET` with the construct and the unit that removes it.
 `reach.rs` reports the first construct in walk order before any name is bound; the binder reports what only
 binding can see (a call the lookup does not hold or that needs a conversion, an output name that needs a
-printing rule, a metadata column, a lateral alias, a literal function, a session variable, a view whose
+printing rule, a metadata column, a lateral alias, a session variable, a view whose
 columns need a cast, a qualifier longer than the order's longest qualifier step). A
 later unit deletes a variant and the compiler lists every place that named it.

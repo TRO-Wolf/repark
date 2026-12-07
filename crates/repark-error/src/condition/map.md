@@ -9,6 +9,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | `function.rs` | The 18 function entries of unit F5a. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `analysis.rs` | The 4 entries of unit A1. |
+| `typing.rs` | The 7 entries of unit A2. |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -69,6 +70,12 @@ Spark's `SparkDateTimeException`, which PySpark raises as `pyspark.errors.except
 cell `invalid_timezone`, a `TIMESTAMP` literal with an unreadable zone under `timestampType=TIMESTAMP_NTZ`). RePark's
 own: `REPARK_DATETIME_INPUT_MISSING` (`literal`, `input`; family `Parse`, SQLSTATE `0A000`), for a datetime literal the
 parser cannot fold because the session did not hand it the statement's start instant or the zone rules it needs.
+
+**Added by unit A2 (2026-12-07).** Spark's, one cell each, recorded through the Spark wrapper with the
+statement in the cell: `DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION` (`cast_with_conf_suggestion`),
+`.CAST_WITH_FUNC_SUGGESTION` (`cast_with_func_suggestion`), `INDETERMINATE_COLLATION_IN_EXPRESSION`,
+`COLLATION_MISMATCH.EXPLICIT`, `UNSUPPORTED_TIME_TYPE`, `UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED`
+(`geospatial_disabled`), `DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES` (`create_map_value_diff_types`).
 
 ## Adding a condition
 

@@ -1,4 +1,8 @@
-use repark_analyzer::{Dialect, Identifiers, NameRules, Operators, OutputNames};
+use repark_analyzer::{Dialect, Identifiers, NameRules, Operators, OutputNames, TypeRules};
+use repark_function_api::Coercion;
+
+use crate::coercion::SparkCoercion;
+use crate::types::SparkTypes;
 
 use crate::identifiers::SparkIdentifiers;
 use crate::names::SPARK_NAMES;
@@ -22,5 +26,13 @@ impl Dialect for Spark {
 
     fn operators(&self) -> &dyn Operators {
         &SparkOperators
+    }
+
+    fn coercion(&self) -> &dyn Coercion {
+        &SparkCoercion
+    }
+
+    fn types(&self) -> &dyn TypeRules {
+        &SparkTypes
     }
 }

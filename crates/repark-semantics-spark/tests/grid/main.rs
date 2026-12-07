@@ -2,6 +2,7 @@ mod corpus;
 mod dml;
 mod rules;
 mod support;
+mod typing;
 
 use std::collections::BTreeMap;
 

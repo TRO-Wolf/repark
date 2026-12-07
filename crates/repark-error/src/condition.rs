@@ -4,6 +4,7 @@ mod analysis;
 mod catalog;
 mod function;
 mod parsing;
+mod typing;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Family {
@@ -184,6 +185,13 @@ conditions! {
     ReparkNotSupportedYet => analysis::REPARK_NOT_SUPPORTED_YET,
     InvalidTimezone => parsing::INVALID_TIMEZONE,
     ReparkDatetimeInputMissing => parsing::REPARK_DATETIME_INPUT_MISSING,
+    DatatypeMismatchCastWithConfSuggestion => typing::DATATYPE_MISMATCH_CAST_WITH_CONF_SUGGESTION,
+    DatatypeMismatchCastWithFuncSuggestion => typing::DATATYPE_MISMATCH_CAST_WITH_FUNC_SUGGESTION,
+    IndeterminateCollationInExpression => typing::INDETERMINATE_COLLATION_IN_EXPRESSION,
+    CollationMismatchExplicit => typing::COLLATION_MISMATCH_EXPLICIT,
+    UnsupportedTimeType => typing::UNSUPPORTED_TIME_TYPE,
+    UnsupportedFeatureGeospatialDisabled => typing::UNSUPPORTED_FEATURE_GEOSPATIAL_DISABLED,
+    DatatypeMismatchCreateMapValueDiffTypes => typing::DATATYPE_MISMATCH_CREATE_MAP_VALUE_DIFF_TYPES,
 }
 
 struct Entry {

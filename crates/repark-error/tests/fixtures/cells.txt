@@ -2794,3 +2794,139 @@ message	[INVALID_TIMEZONE] The timezone: Mars/Base is invalid. The timezone must
 printed	[INVALID_TIMEZONE] The timezone: Mars/Base is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'. SQLSTATE: 22009
 plan	no
 end
+cell	cast_with_conf_suggestion
+spark	4.1.2
+recorded	2026-12-07T22:26:42Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST(DATE'2020-01-01' AS BOOLEAN)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType> with ANSI mode on.\nIf you have to cast <srcType> to <targetType>, you can set <config> as <configVal>.
+parameter	config	"spark.sql.ansi.enabled"
+parameter	configVal	'false'
+parameter	sqlExpr	"CAST(DATE '2020-01-01' AS BOOLEAN)"
+parameter	srcType	"DATE"
+parameter	targetType	"BOOLEAN"
+context	fragment	7	39	1	7
+text	SELECT CAST(DATE'2020-01-01' AS BOOLEAN)
+fragment	CAST(DATE'2020-01-01' AS BOOLEAN)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(DATE'2020-01-01' AS BOOLEAN)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS BOOLEAN)" due to data type mismatch: cannot cast "DATE" to "BOOLEAN" with ANSI mode on.\nIf you have to cast "DATE" to "BOOLEAN", you can set "spark.sql.ansi.enabled" as 'false'. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS BOOLEAN)" due to data type mismatch: cannot cast "DATE" to "BOOLEAN" with ANSI mode on.\nIf you have to cast "DATE" to "BOOLEAN", you can set "spark.sql.ansi.enabled" as 'false'. SQLSTATE: 42K09; line 1 pos 7
+plan	no
+end
+cell	cast_with_func_suggestion
+spark	4.1.2
+recorded	2026-12-07T22:26:42Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST(DATE'2020-01-01' AS INT)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType>.\nTo convert values from <srcType> to <targetType>, you can use the functions <functionNames> instead.
+parameter	functionNames	`UNIX_DATE`
+parameter	sqlExpr	"CAST(DATE '2020-01-01' AS INT)"
+parameter	srcType	"DATE"
+parameter	targetType	"INT"
+context	fragment	7	35	1	7
+text	SELECT CAST(DATE'2020-01-01' AS INT)
+fragment	CAST(DATE'2020-01-01' AS INT)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(DATE'2020-01-01' AS INT)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS INT)" due to data type mismatch: cannot cast "DATE" to "INT".\nTo convert values from "DATE" to "INT", you can use the functions `UNIX_DATE` instead. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS INT)" due to data type mismatch: cannot cast "DATE" to "INT".\nTo convert values from "DATE" to "INT", you can use the functions `UNIX_DATE` instead. SQLSTATE: 42K09; line 1 pos 7
+plan	no
+end
+cell	indeterminate_collation_in_expression
+spark	4.1.2
+recorded	2026-12-07T22:26:42Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW v AS SELECT 'a' COLLATE UTF8_LCASE AS x, 'b' AS y
+statement	SELECT x = y FROM v
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INDETERMINATE_COLLATION_IN_EXPRESSION
+sqlstate	42P22
+template	Data type of <expr> has indeterminate collation. Use COLLATE clause to set the collation explicitly.
+parameter	expr	"(x = y)"
+context	fragment	7	11	1	7
+text	SELECT x = y FROM v
+fragment	x = y
+summary	== SQL (line 1, position 8) ==\nSELECT x = y FROM v\n       ^^^^^\n
+message	[INDETERMINATE_COLLATION_IN_EXPRESSION] Data type of "(x = y)" has indeterminate collation. Use COLLATE clause to set the collation explicitly. SQLSTATE: 42P22
+printed	[INDETERMINATE_COLLATION_IN_EXPRESSION] Data type of "(x = y)" has indeterminate collation. Use COLLATE clause to set the collation explicitly. SQLSTATE: 42P22; line 1 pos 7
+plan	no
+end
+cell	collation_mismatch_explicit
+spark	4.1.2
+recorded	2026-12-07T22:26:43Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT ('a' COLLATE UTF8_LCASE) = ('b' COLLATE UNICODE)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	COLLATION_MISMATCH.EXPLICIT
+sqlstate	42P21
+template	Could not determine which collation to use for string functions and operators. Error occurred due to the mismatch between explicit collations: [<explicitTypes>]. Decide on a single explicit collation and remove others.
+parameter	explicitTypes	"STRING COLLATE UTF8_LCASE", "STRING COLLATE UNICODE"
+message	[COLLATION_MISMATCH.EXPLICIT] Could not determine which collation to use for string functions and operators. Error occurred due to the mismatch between explicit collations: ["STRING COLLATE UTF8_LCASE", "STRING COLLATE UNICODE"]. Decide on a single explicit collation and remove others. SQLSTATE: 42P21
+printed	[COLLATION_MISMATCH.EXPLICIT] Could not determine which collation to use for string functions and operators. Error occurred due to the mismatch between explicit collations: ["STRING COLLATE UTF8_LCASE", "STRING COLLATE UNICODE"]. Decide on a single explicit collation and remove others. SQLSTATE: 42P21
+plan	no
+end
+cell	unsupported_time_type
+spark	4.1.2
+recorded	2026-12-07T22:26:43Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST('00:00:00' AS TIME)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_TIME_TYPE
+sqlstate	0A000
+template	The data type TIME is not supported.
+message	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+printed	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+plan	no
+end
+cell	geospatial_disabled
+spark	4.1.2
+recorded	2026-12-07T22:26:43Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST(NULL AS GEOMETRY(4326))
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED
+sqlstate	0A000
+template	The feature is not supported: Geospatial feature is disabled.
+message	[UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED] The feature is not supported: Geospatial feature is disabled. SQLSTATE: 0A000
+printed	[UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED] The feature is not supported: Geospatial feature is disabled. SQLSTATE: 0A000
+plan	no
+end
+cell	create_map_value_diff_types
+spark	4.1.2
+recorded	2026-12-07T22:32:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT map(0, true, 1, 1Y)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The given values of function <functionName> should all be the same type, but they are <dataType>.
+parameter	dataType	["BOOLEAN", "TINYINT"]
+parameter	functionName	`map`
+parameter	sqlExpr	"map(0, true, 1, 1)"
+context	fragment	7	25	1	7
+text	SELECT map(0, true, 1, 1Y)
+fragment	map(0, true, 1, 1Y)
+summary	== SQL (line 1, position 8) ==\nSELECT map(0, true, 1, 1Y)\n       ^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES] Cannot resolve "map(0, true, 1, 1)" due to data type mismatch: The given values of function `map` should all be the same type, but they are ["BOOLEAN", "TINYINT"]. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES] Cannot resolve "map(0, true, 1, 1)" due to data type mismatch: The given values of function `map` should all be the same type, but they are ["BOOLEAN", "TINYINT"]. SQLSTATE: 42K09; line 1 pos 7
+plan	no
+end

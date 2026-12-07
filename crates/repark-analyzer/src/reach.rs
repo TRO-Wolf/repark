@@ -92,7 +92,11 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         | ExprKind::Call { .. }
         | ExprKind::Alias { .. }
         | ExprKind::Extract { .. }
-        | ExprKind::InList { .. } => None,
+        | ExprKind::InList { .. }
+        | ExprKind::Cast { .. }
+        | ExprKind::Case { .. }
+        | ExprKind::Collate { .. }
+        | ExprKind::Like { .. } => None,
         ExprKind::InSubquery { .. } | ExprKind::Exists { .. } | ExprKind::ScalarSubquery { .. } => {
             Some(Unsupported::Subquery)
         }
@@ -103,12 +107,8 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         ExprKind::TableArgument { .. } => Some(Unsupported::Relation("TableArgument")),
         ExprKind::Regex { .. }
         | ExprKind::Parameter { .. }
-        | ExprKind::Like { .. }
         | ExprKind::LikeMulti { .. }
-        | ExprKind::Cast { .. }
-        | ExprKind::Case { .. }
         | ExprKind::UpdateField { .. }
-        | ExprKind::Collate { .. }
         | ExprKind::SemiStructured { .. }
         | ExprKind::InlineFunction { .. }
         | ExprKind::PipeExpression { .. }

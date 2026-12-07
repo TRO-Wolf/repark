@@ -104,7 +104,10 @@ then the table read, rows sorted, after a refusal too. `printed`: `type T` or `v
 `printed SIMPLE CATALOG SQL NAME`. `facts`: `fact NAME VALUE` (`setting KEY` today). `binding` (unit A1): the
 analyzer alone, `columns`' lines, then `bound E` per projected item and `where E` per filter, each column as
 `(col N)`, its ordinal in the one relation read, each extraction a step (`field`, `fields`, `item`, `value`);
-read by `Answer::binding()` (`Binding`: `columns`, `bound`, `filters`). A refusal: `python`, `java`,
+read by `Answer::binding()` (`Binding`: `columns`, `bound`, `filters`). `typing` (unit A2, `src/stored/typing.rs`):
+entry `unary`, `binary` or `ternary`; `column FIELD` per population column, then `tuple I,J MODES` with
+`typed TREE TYPE NULLABLE NAME`, `refused CONDITION k=v...` or `unheld REASON`, `MODES` being `both`, `ansi` or
+`legacy`; read by `Answer::typing()` (`Typing`: `columns`, `tuples`, `find(tuple, ansi)`). A refusal: `python`, `java`,
 `condition`, `sqlstate`, `template`, `parameter`*, `context fragment|position`, `object`, `fragment`, `summary`,
 `message`, `shown`. `unrecorded` with a `reason` is a failure the recorder kept; a test that reads it gets an error.
 

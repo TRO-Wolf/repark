@@ -3,8 +3,12 @@ from __future__ import annotations
 import hashlib
 from typing import TypedDict
 
-KINDS = ("verdict", "columns", "rows", "table", "printed", "facts", "binding")
-ENTRIES = {"verdict": ("statement", "expression"), "printed": ("type", "literal")}
+KINDS = ("verdict", "columns", "rows", "table", "printed", "facts", "binding", "typing")
+ENTRIES = {
+    "verdict": ("statement", "expression"),
+    "printed": ("type", "literal"),
+    "typing": ("unary", "binary", "ternary"),
+}
 CATALOGS = ("iceberg",)
 ESCAPES = {"\\": "\\", "t": "\t", "n": "\n", "r": "\r"}
 REQUEST_ORDER = ("cell", "kind", "entry", "setting", "catalog", "setup", "question", "read", "end")

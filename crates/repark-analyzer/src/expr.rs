@@ -1,12 +1,12 @@
 use repark_error::{Condition, Error};
-use repark_plan_logical::{ElementAccess, Expr as Bound, Reference};
-use repark_plan_spec::{Expr, ExprKind, Name, Origin};
+use repark_plan_logical::{Case, CastKind, ElementAccess, Expr as Bound, Reference, When};
+use repark_plan_spec::{CastMode, Expr, ExprKind, Name, Origin, WhenThen, WrittenType};
 use repark_types::{DataType, Scalar};
 
 use crate::analyze::Binder;
 use crate::lookup::{Candidate, Found};
 use crate::output::Shape;
-use crate::rules::{Container, KeyKind, Step};
+use crate::rules::{Branches, CastForm, Collating, Container, KeyKind, Operand, Step};
 use crate::scope::{Access, ScopeStack};
 use crate::unsupported::Unsupported;
 
@@ -43,13 +43,6 @@ fn container(data_type: &DataType) -> Container {
         return Container::Map;
     }
     Container::Other
-}
-
-fn integral(data_type: &DataType) -> bool {
-    matches!(
-        data_type,
-        DataType::Byte | DataType::Short | DataType::Integer | DataType::Long
-    )
 }
 
 impl Binder<'_> {
@@ -112,7 +105,232 @@ impl Binder<'_> {
         if let ExprKind::Call { .. } = &expr.kind {
             return self.written_call(expr, stack);
         }
+        if let ExprKind::Cast { value, to, mode } = &expr.kind {
+            return self.cast(&expr.origin, value, to, mode, stack);
+        }
+        if let ExprKind::Collate { value, collation } = &expr.kind {
+            return self.collate(&expr.origin, value, collation, stack);
+        }
+        if let ExprKind::Case {
+            branches,
+            otherwise,
+        } = &expr.kind
+        {
+            return self.case(&expr.origin, branches, otherwise.as_deref(), stack);
+        }
+        if let ExprKind::Like {
+            kind,
+            value,
+            pattern,
+            escape,
+        } = &expr.kind
+        {
+            let Some(name) = self.inputs.dialect.operators().like(kind) else {
+                return Err(self.refuse(&Unsupported::Expression("LIKE"), &expr.origin));
+            };
+            if escape.is_some() {
+                return Err(self.refuse(&Unsupported::Expression("LIKE with ESCAPE"), &expr.origin));
+            }
+            return self.call(
+                &expr.origin,
+                name,
+                &[value.as_ref(), pattern.as_ref()],
+                stack,
+            );
+        }
         Err(self.refuse(&Unsupported::Expression(expr.kind.tag()), &expr.origin))
+    }
+
+    fn cast(
+        &mut self,
+        origin: &Origin,
+        value: &Expr,
+        to: &WrittenType,
+        mode: &CastMode,
+        stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
+        let WrittenType::Spark(written) = to else {
+            return Err(self.refuse(
+                &Unsupported::Expression("a cast to an extension type"),
+                origin,
+            ));
+        };
+        let (form, kind) = match mode {
+            CastMode::Default => (CastForm::Cast, CastKind::Explicit),
+            CastMode::Try => (CastForm::Try, CastKind::Try),
+            CastMode::Ansi | CastMode::Legacy => {
+                return Err(
+                    self.refuse(&Unsupported::Expression("a cast with its own mode"), origin)
+                );
+            }
+        };
+        let input = self.expr(value, stack)?;
+        let types = self.inputs.dialect.types();
+        let target = types.written(written);
+        let shape = Shape::Cast {
+            input: Box::new(input.shape),
+            target: target.clone(),
+            form,
+        };
+        let sql = self.sql_of(&shape);
+        let operand = Operand {
+            data_type: &input.expr.data_type(),
+            nullable: input.expr.nullable(),
+            sql: &sql,
+        };
+        let mode = self.cast_mode();
+        let nullable = types
+            .cast(&operand, &target, form, &mode)
+            .map_err(|error| self.place(error, origin))?;
+        Ok(Typed {
+            expr: Bound::Cast(repark_plan_logical::Cast {
+                input: Box::new(input.expr),
+                data_type: target,
+                nullable,
+                kind,
+                mode,
+            }),
+            shape,
+        })
+    }
+
+    fn collate(
+        &mut self,
+        origin: &Origin,
+        value: &Expr,
+        collation: &[String],
+        stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
+        let [name] = collation else {
+            return Err(self.refuse(
+                &Unsupported::Expression("a qualified collation name"),
+                origin,
+            ));
+        };
+        let input = self.expr(value, stack)?;
+        let sql = self.sql_of(&input.shape);
+        let data_type = input.expr.data_type();
+        let nullable = input.expr.nullable();
+        let target = self
+            .inputs
+            .dialect
+            .types()
+            .collate(
+                &Operand {
+                    data_type: &data_type,
+                    nullable,
+                    sql: &sql,
+                },
+                name,
+            )
+            .map_err(|error| self.place(error, origin))?;
+        let collation = if let DataType::String(found) = &target {
+            found.name()
+        } else {
+            name.clone()
+        };
+        Ok(Typed {
+            expr: Bound::Cast(repark_plan_logical::Cast {
+                input: Box::new(input.expr),
+                data_type: target,
+                nullable,
+                kind: CastKind::Explicit,
+                mode: self.cast_mode(),
+            }),
+            shape: Shape::Collate {
+                input: Box::new(input.shape),
+                collation,
+            },
+        })
+    }
+
+    fn case(
+        &mut self,
+        origin: &Origin,
+        branches: &[WhenThen],
+        otherwise: Option<&Expr>,
+        stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
+        let mut conditions = Vec::with_capacity(branches.len());
+        let mut values = Vec::with_capacity(branches.len() + 1);
+        let mut shapes = Vec::with_capacity(branches.len());
+        for branch in branches {
+            let condition = self.expr(&branch.condition, stack)?;
+            let value = self.expr(&branch.result, stack)?;
+            shapes.push((condition.shape, value.shape));
+            conditions.push(condition.expr);
+            values.push(value.expr);
+        }
+        let otherwise = match otherwise {
+            Some(found) => Some(self.expr(found, stack)?),
+            None => None,
+        };
+        let (mut otherwise_expr, otherwise_shape) = match otherwise {
+            Some(found) => (Some(found.expr), Some(Box::new(found.shape))),
+            None => (None, None),
+        };
+        let mut written: Vec<Shape> = shapes.iter().map(|(_, value)| value.clone()).collect();
+        let mut all = values;
+        if let Some(found) = otherwise_expr.take() {
+            all.push(found);
+            written.extend(otherwise_shape.as_deref().cloned());
+        }
+        let mut all = self.collated(origin, Collating::Case, &written, all)?;
+        if otherwise_shape.is_some() {
+            otherwise_expr = all.pop();
+        }
+        let values = all;
+        let shape = Shape::Case {
+            branches: shapes,
+            otherwise: otherwise_shape,
+        };
+        let sql = self.sql_of(&shape);
+        let mut value_types: Vec<DataType> = values.iter().map(Bound::data_type).collect();
+        if let Some(found) = &otherwise_expr {
+            value_types.push(found.data_type());
+        }
+        let condition_types: Vec<DataType> = conditions.iter().map(Bound::data_type).collect();
+        let types = self.inputs.dialect.types();
+        let mode = self.cast_mode();
+        let common = types
+            .case(
+                &Branches {
+                    conditions: &condition_types,
+                    values: &value_types,
+                    sql: &sql,
+                },
+                &mode,
+            )
+            .map_err(|error| self.place(error, origin))?;
+        let fit = |binder: &Self, value: Bound| {
+            let found = value.data_type();
+            if found.equals_ignore_case_and_nullability(&common) {
+                value
+            } else {
+                let may_be_null = types.may_be_null(&found, &common, &mode);
+                binder.implicit(value, common.clone(), may_be_null)
+            }
+        };
+        let when: Vec<When> = conditions
+            .into_iter()
+            .zip(values)
+            .map(|(condition, value)| When {
+                condition,
+                value: fit(self, value),
+            })
+            .collect();
+        let otherwise = otherwise_expr.map(|value| Box::new(fit(self, value)));
+        let nullable = otherwise.as_ref().is_none_or(|value| value.nullable())
+            || when.iter().any(|branch| branch.value.nullable());
+        Ok(Typed {
+            expr: Bound::Case(Case {
+                branches: when,
+                otherwise,
+                data_type: common,
+                nullable,
+            }),
+            shape,
+        })
     }
 
     fn column(&mut self, origin: &Origin, name: &Name, stack: &ScopeStack) -> Result<Typed, Error> {
@@ -150,22 +368,31 @@ impl Binder<'_> {
                     origin,
                 ))
             }
-            Found::Missing => Err(self.missing(origin, parts, stack)),
+            Found::Missing => {
+                if let Some(function) = self.literal_function(parts) {
+                    return self.call(origin, function, &[], stack);
+                }
+                Err(self.missing(origin, parts, stack))
+            }
         }
+    }
+
+    fn literal_function(&self, parts: &[String]) -> Option<&'static str> {
+        let [single] = parts else {
+            return None;
+        };
+        let identifiers = self.inputs.dialect.identifiers();
+        self.inputs
+            .dialect
+            .names()
+            .literal_functions()
+            .iter()
+            .find(|function| identifiers.same(single, function, false))
+            .copied()
     }
 
     fn missing(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
         let rules = self.inputs.dialect.names();
-        if let [single] = parts
-            && rules.literal_functions().iter().any(|function| {
-                self.inputs
-                    .dialect
-                    .identifiers()
-                    .same(single, function, false)
-            })
-        {
-            return self.refuse(&Unsupported::LiteralFunction(single.clone()), origin);
-        }
         let lookup = self.lookup();
         if rules.lateral_aliases()
             && let Some(first) = parts.first()
@@ -305,43 +532,74 @@ impl Binder<'_> {
         match rules.step(container(&data_type), kind) {
             Step::Field => self.field(origin, input, &data_type, &key),
             Step::ArrayFields => Err(self.refuse(&Unsupported::ArrayOfStructField, origin)),
-            Step::Item => {
-                if !integral(&key.data_type()) {
-                    return Err(self.refuse(
-                        &Unsupported::Conversion("an array index".to_string()),
-                        origin,
-                    ));
-                }
-                let DataType::Array { element, .. } = &data_type else {
-                    return Err(Error::internal("an array step on a value that is no array"));
+            Step::Item | Step::MapValue => {
+                let element = match &data_type {
+                    DataType::Array { element, .. } => element.as_ref().clone(),
+                    DataType::Map { value, .. } => value.as_ref().clone(),
+                    DataType::Null
+                    | DataType::Boolean
+                    | DataType::Byte
+                    | DataType::Short
+                    | DataType::Integer
+                    | DataType::Long
+                    | DataType::Float
+                    | DataType::Double
+                    | DataType::Decimal(_)
+                    | DataType::String(_)
+                    | DataType::Char(_)
+                    | DataType::Varchar(_)
+                    | DataType::Binary
+                    | DataType::Date
+                    | DataType::Timestamp
+                    | DataType::TimestampNtz
+                    | DataType::Time(_)
+                    | DataType::CalendarInterval
+                    | DataType::YearMonthInterval(_)
+                    | DataType::DayTimeInterval(_)
+                    | DataType::Struct(_)
+                    | DataType::Variant
+                    | DataType::Geometry(_)
+                    | DataType::Geography(_) => {
+                        return Err(Error::internal(
+                            "an element step on a value that is no container",
+                        ));
+                    }
+                };
+                let key_type = key.data_type();
+                let sql = String::new();
+                let container = Operand {
+                    data_type: &data_type,
+                    nullable: input.nullable(),
+                    sql: &sql,
+                };
+                let written = Operand {
+                    data_type: &key_type,
+                    nullable: key.nullable(),
+                    sql: &sql,
+                };
+                let mode = self.cast_mode();
+                let target = self
+                    .inputs
+                    .dialect
+                    .types()
+                    .element(&container, &written, &mode)
+                    .map_err(|error| self.place(error, origin))?;
+                let key = match target {
+                    Some(target) => {
+                        let may_be_null = self
+                            .inputs
+                            .dialect
+                            .types()
+                            .may_be_null(&key_type, &target, &mode);
+                        self.implicit(key, target, may_be_null)
+                    }
+                    None => key,
                 };
                 Ok(Bound::Element(ElementAccess {
                     input: Box::new(input),
                     key: Box::new(key),
-                    mode: self.mode.clone(),
-                    data_type: element.as_ref().clone(),
-                    nullable: true,
-                }))
-            }
-            Step::MapValue => {
-                let DataType::Map {
-                    key: key_type,
-                    value,
-                    ..
-                } = &data_type
-                else {
-                    return Err(Error::internal("a map step on a value that is no map"));
-                };
-                if !key.data_type().equals_ignore_field_ids(key_type) {
-                    return Err(
-                        self.refuse(&Unsupported::Conversion("a map key".to_string()), origin)
-                    );
-                }
-                Ok(Bound::Element(ElementAccess {
-                    input: Box::new(input),
-                    key: Box::new(key),
-                    mode: repark_function_api::Mode::default(),
-                    data_type: value.as_ref().clone(),
+                    mode,
+                    data_type: element,
                     nullable: true,
                 }))
             }

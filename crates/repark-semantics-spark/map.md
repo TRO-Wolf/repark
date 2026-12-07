@@ -103,9 +103,9 @@ lateral aliases, literal functions, metadata columns, extraction refusals, filte
 **Output names** (`output.rs`, `OUTPUT_CELLS`): an alias; a column as written (`withName`); a path by its last
 written part; a star by the declared names; an element as `input[key]` and a field by key as `input.key`, a
 path inside them printed in full (`st.y.z` for `st.y['z']`); an integer, decimal, string, null, boolean,
-date, binary or interval literal as Spark's pretty form. Calls and operators, casts, float, double and
-timestamp literals need a printing rule a later unit adds (measured: `(k + 1)`, `upper(s)`, `(k IN (1, 2))`,
-`k` for `CAST(k AS STRING)`, `1.0E10`).
+date, binary or interval literal as Spark's pretty form. Unit A2 adds calls and operators (infix, prefix,
+postfix, `LIKE`, `IN`, function form, a kernel's spelling), casts (a cast of a named value keeps the name),
+`CASE`, `COLLATE`, and float, double (Java's text) and timestamp literals (`name.*`).
 
 **Measured results.** Grid (`b`, `x`): 2,914 cells, 855 bound equal, 2,051 refused with Spark's condition, 8
 reported not supported yet (a lateral alias, a literal function, a metadata column, a non-boolean filter, each
@@ -117,3 +117,40 @@ subquery reported for A4, none bound differently.
 70,201 accepted query texts, one per line, escaped): counted by what stops each, and its single-relation
 projection items by output-name class. The corpus records no catalog, so a statement that reads a table stops
 at the table's description; its count is the in-reach upper bound, not a bound count.
+
+**Unit A2, 2026-12-07: types.** Measured by the recorder's `typing` kind (analysis alone, both ANSI settings
+per tuple, one stored answer when they agree): `tests/fixtures/typing.{ops1,ops2,more,extra}`. A citation is
+`cell:tuple` (`op.add:4,5` is `c4 + c5` over the 47-column population `p`; `edge.020.ansi` a `rows` cell).
+The population and the reason for each instance, the grids and their counts: the PR body and step 0's
+design. A tuple whose Spark type RePark cannot hold (`IndeterminateStringType`) is stored `unheld`.
+
+| File | Holds |
+|---|---|
+| `src/class.rs` | `Class`, the 26 type classes a row names; `class_of`; the numeric precedence |
+| `src/casts.rs` | `CAST_ROWS` (from, to, when, legacy, ansi, cells), first match wins, nested types recurse with Spark's nullability rule; `NULL_ROWS` (the nullability a cast adds); `up_cast`; `can_fail` |
+| `src/common.rs` | tightest and wider common types (ANSI and legacy), decimal widening and bounding, nested merge |
+| `src/coercion.rs` | `SparkCoercion` (function-api's `Coercion`): the implicit conversion to an `Expect` per mode; `EXPECTS`, the site of a function that converts nothing but a NULL |
+| `src/collation.rs` | `COLLATING` (where Spark puts arguments on one collation: comparisons, `IN`, `concat`, `CASE`); over the strengths the analyzer derives, explicit wins, then a single implicit one; two explicit is `COLLATION_MISMATCH.EXPLICIT`, two implicit `INDETERMINATE_COLLATION_IN_EXPRESSION`; `COLLATE`'s type |
+| `src/types.rs` | `SparkTypes` (the analyzer's `TypeRules`): written type, cast, CASE, element key, chained casts, spelled names, `COLLATE` and the collation of arguments |
+| `src/operators.rs`, `src/operators/` | `OPERATORS` (one row per binary operator: family, accepted types, result, ordering, null safety, can fail per mode, cells); `declarations()`; `rules.rs` (Spark's steps in order: strings, decimal precision, boolean equality, division, implicit casts, ExpectsInputTypes' NULL); `datetime.rs` (date, timestamp, TIME and interval arithmetic: which kernel, which casts, its spelling); `lists.rs` (`IN`, `LIKE`, `concat`); `table.rs`, `steps.rs`; `LITERAL_FUNCTIONS` (`current_date` and kin, cited by `name.*`); `between()` |
+| `src/output.rs` | names and error text of calls, casts and `CASE`; `SPELLINGS` (a function Spark prints another way: `(IF(a, b, c))`) |
+
+Example rows and their cells. Cast: `both(STRINGS, NUMERIC)` — `cast.int:15` (`CAST(c15 AS INT)`, typed in both
+modes). Nullability: `forced(FLOATING, INTEGRAL, Yes)` — `cast.int:7` (nullable over a non-null double).
+Operator: `arith("+", .., Accepts::NumericOrInterval, Failure::WITH_ANSI)` — `op.add:4,5`, `edge.020.ansi`.
+
+**Generating rules, proved by the grid cell by cell** (`tests/grid/typing.rs` walks every tuple of every cell
+through the analyzer in both modes and fails on an answer that differs; `REPARK_NOT_SUPPORTED_YET` is counted
+apart and never as equal): a cast exists when the first row holding (from class, to class) says so for the mode
+(`TRY_CAST`: ANSI's flat rows, legacy's nested rule); a pair no row holds is refused with Spark's condition and
+suggestion. An operator applies Spark's coercion steps in order until nothing changes; a step that would cast a
+value twice is reported to the analyzer as a chain (`TypeRules::chained`), so `c2 = c9` stores both casts.
+Datetime arithmetic picks Spark's kernel from the operand classes; RePark keeps the operator and the kernel is
+the executor's choice by argument types; the name and error text are the kernel's (`TypeRules::spelled`).
+
+`BETWEEN` is Spark's `With`: the value is compared with each bound by the comparison's own coercion and, being a
+shared reference, has default collation strength, so a bound's implicit collation wins.
+
+**Measured but not used yet:** `contains` and `concat_ws` (`coll.*`, not in the lookup); store assignment (A6).
+Not measured: the strength of a cast to a collated string and of a call over strings of two strengths (the
+table says default and strongest). TIME (`time.*`, under `spark.sql.timeType.enabled`) is held.
