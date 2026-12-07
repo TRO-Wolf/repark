@@ -19,14 +19,14 @@ Query [s#3 AS "s"]
     :keys []
     :grouping plain
     :aggregates [(aggregate (column #3 "s" long true) (aggregate_call (signature
-      :id (function builtin "sum")
-      :arguments [int]
-      :output (value long true)
-      :mode (mode [(ansi true)])
-      :can_fail false) [(col #2 int false)] false (call (signature
-        :id (function builtin ">")
-        :arguments [int int]
-        :output (value boolean false)
-        :mode (mode [])
-        :can_fail false) [(col #1 int false) (lit (int 0))]) []))])
+            :id (function builtin "sum")
+            :arguments [int]
+            :output (value long true)
+            :mode (mode [(ansi true)])
+            :can_fail false) [(col #2 int false)] false (call (signature
+              :id (function builtin ">")
+              :arguments [int int]
+              :output (value boolean false)
+              :mode (mode [])
+              :can_fail false) [(col #1 int false) (lit (int 0))]) []))])
   :output [(output #3 "s")])

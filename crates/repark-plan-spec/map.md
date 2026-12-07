@@ -155,8 +155,9 @@ string in double quotes (`\\ \" \n \t \r \u{HEX}`); `-` for none; `[v ...]` for 
 `string`, `(decimal 10 2)`, `(array T NULLABLE)`, `(map K V NULLABLE)`, `(struct (field "n" T NULLABLE
 [:metadata [...]] [:id N]) ...)` and so on, or `timestamp_ns`/`timestamp_tz_ns`. A literal is `(int 1)`,
 `(decimal P S UNSCALED)`, `(date DAYS)`, a bare string or boolean, `(null T)` and so on. A group that does not fit
-in 100 characters puts each field on its own line, two spaces deeper. The reader takes any spacing, refuses a
-node with no origin, an unknown kind or field, a field out of order, and text after the tree.
+in 100 characters puts each field on its own line, two columns per level of nesting, at most 64 (unit T4:
+[the layout](../repark-error/src/text/map.md)). The reader takes any spacing, refuses a node with no origin, an
+unknown kind or field, a field out of order, text after the tree, and a spelling the writer does not write.
 
 **The reader's bound (unit T1).** Before T1 the reader was private, recursive and unbounded, and one debug
 frame of a kind's reader held the fields of every variant: a 2 MiB debug stack read 39 nested expressions and
@@ -180,7 +181,8 @@ digest pinned), `one_changed_value_makes_an_unequal_tree`, `reader_refuses_a_nod
 `a_tree_at_the_bound_reads_back_on_a_small_stack` and `hostile_tree_texts_never_panic`; since T2 the three tests of
 `src/text/tests/limit.rs` (an expression chain, a relation chain and a statement nesting both, at the limit and one past;
 since T3 built, cloned, compared, `Debug`-printed and walked there with no wrapper), `debug_prints_as_the_derive_did`
-and `generated_trees_clone_and_compare`. A golden span is the text of the
+and `generated_trees_clone_and_compare`; since T4 `a_wide_projection_prints_in_linear_size` and a token digest
+(spacing outside strings squeezed) beside the print digest, unchanged when T4 re-pinned it. A golden span is the text of the
 construct; the parser units may move spans to their grammar rules and re-bless. Spark 4.1.2 parsed the 70 texts
 in step 0 and its trees have the same operator shapes (Iceberg statements and the extension type aside, which its
 plain parser refuses).

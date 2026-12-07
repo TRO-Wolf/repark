@@ -19,9 +19,9 @@ Update set [c = src#3] where `=`(id#1, 1)
       (read (column #3 "src" string true) (field 2))
       (read (column #4 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
   :condition (call (signature
-    :id (function builtin "=")
-    :arguments [int int]
-    :output (value boolean true)
-    :mode (mode [])
-    :can_fail false) [(col #1 int true) (lit (int 1))])
+      :id (function builtin "=")
+      :arguments [int int]
+      :output (value boolean true)
+      :mode (mode [])
+      :can_fail false) [(col #1 int true) (lit (int 1))])
   :assignments [(assign 1 [] (col #3 string true))])

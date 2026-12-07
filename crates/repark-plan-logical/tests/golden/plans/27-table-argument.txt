@@ -24,24 +24,24 @@ Query [n#5 AS "n"]
             (read (column #2 "sal" int false) (field 1))
             (read (column #3 "dept_id" int false) (field 2))])
         :items [(define (column #4 "c" (struct (field "id" int false) (field "sal" int false) (field "dept_id" int false)) false) (call (signature
-          :id (function builtin "named_struct")
-          :arguments [string int string int string int]
-          :output (value (struct (field "id" int false) (field "sal" int false) (field "dept_id" int false)) false)
-          :mode (mode [])
-          :can_fail false) [(lit "id")
-            (col #1 int false)
-            (lit "sal")
-            (col #2 int false)
-            (lit "dept_id")
-            (col #3 int false)]))])
+                :id (function builtin "named_struct")
+                :arguments [string int string int string int]
+                :output (value (struct (field "id" int false) (field "sal" int false) (field "dept_id" int false)) false)
+                :mode (mode [])
+                :can_fail false) [(lit "id")
+                (col #1 int false)
+                (lit "sal")
+                (col #2 int false)
+                (lit "dept_id")
+                (col #3 int false)]))])
       :inner (Generate
         :input (Values :columns [] :rows [[]])
         :call (call (signature
-          :id (function (session 1) "count_udtf")
-          :arguments [(struct (field "id" int false) (field "sal" int false) (field "dept_id" int false))]
-          :output (columns [(column "n" int true)])
-          :mode (mode [])
-          :can_fail false) [(outer #4 1 (struct (field "id" int false) (field "sal" int false) (field "dept_id" int false)) false)])
+            :id (function (session 1) "count_udtf")
+            :arguments [(struct (field "id" int false) (field "sal" int false) (field "dept_id" int false))]
+            :output (columns [(column "n" int true)])
+            :mode (mode [])
+            :can_fail false) [(outer #4 1 (struct (field "id" int false) (field "sal" int false) (field "dept_id" int false)) false)])
         :outer false
         :columns [(column #5 "n" int true)])
       :kind inner

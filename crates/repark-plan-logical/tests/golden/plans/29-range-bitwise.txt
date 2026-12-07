@@ -10,24 +10,24 @@ Query [id#1 AS "id", v#2 AS "v"]
     :input (Generate
       :input (Values :columns [] :rows [[]])
       :call (call (signature
-        :id (function builtin "range")
-        :arguments [int int]
-        :output (columns [(column "id" long false)])
-        :mode (mode [])
-        :can_fail false) [(lit (int 1)) (lit (int 4))])
+          :id (function builtin "range")
+          :arguments [int int]
+          :output (columns [(column "id" long false)])
+          :mode (mode [])
+          :can_fail false) [(lit (int 1)) (lit (int 4))])
       :outer false
       :columns [(column #1 "id" long false)])
     :items [(keep #1 long false)
       (define (column #2 "v" long false) (call (signature
-        :id (function builtin "&")
-        :arguments [long long]
-        :output (value long false)
-        :mode (mode [(ansi true)])
-        :can_fail false) [(call (signature
-          :id (function builtin "negative")
-          :arguments [long]
-          :output (value long false)
-          :mode (mode [(ansi true)])
-          :can_fail false) [(col #1 long false)])
-          (col #1 long false)]))])
+            :id (function builtin "&")
+            :arguments [long long]
+            :output (value long false)
+            :mode (mode [(ansi true)])
+            :can_fail false) [(call (signature
+                :id (function builtin "negative")
+                :arguments [long]
+                :output (value long false)
+                :mode (mode [(ansi true)])
+                :can_fail false) [(col #1 long false)])
+            (col #1 long false)]))])
   :output [(output #1 "id") (output #2 "v")])

@@ -23,19 +23,19 @@ Merge on `=`(id#1, id#4)
     :input (Values :columns [] :rows [[]])
     :items [(define (column #4 "id" int false) (lit (int 0)))])
   :on (call (signature
-    :id (function builtin "=")
-    :arguments [int int]
-    :output (value boolean true)
-    :mode (mode [])
-    :can_fail false) [(col #1 int true) (col #4 int false)])
-  :clauses [(clause not_matched_by_source (call (signature
-    :id (function builtin "=")
-    :arguments [int int]
-    :output (value boolean true)
-    :mode (mode [])
-    :can_fail false) [(col #1 int true) (lit (int 2))]) (update [(assign 1 [] (cast (call (signature
-      :id (function builtin "map")
-      :arguments []
-      :output (value (map null null false) false)
+      :id (function builtin "=")
+      :arguments [int int]
+      :output (value boolean true)
       :mode (mode [])
-      :can_fail false) []) (map string int true) false store (mode [(ansi true)])))]))])
+      :can_fail false) [(col #1 int true) (col #4 int false)])
+  :clauses [(clause not_matched_by_source (call (signature
+          :id (function builtin "=")
+          :arguments [int int]
+          :output (value boolean true)
+          :mode (mode [])
+          :can_fail false) [(col #1 int true) (lit (int 2))]) (update [(assign 1 [] (cast (call (signature
+                  :id (function builtin "map")
+                  :arguments []
+                  :output (value (map null null false) false)
+                  :mode (mode [])
+                  :can_fail false) []) (map string int true) false store (mode [(ansi true)])))]))])

@@ -26,7 +26,9 @@ macro_rules! integer_text {
             fn read(r: &mut Reader) -> Result<Self, Error> {
                 let atom = r.atom()?;
                 atom.parse::<$t>()
-                    .map_err(|_| r.error(&format!("expected an integer, found {atom}")))
+                    .ok()
+                    .filter(|value| value.to_string() == atom)
+                    .ok_or_else(|| r.error(&format!("expected an integer, found {atom}")))
             }
         })*
     };
@@ -47,11 +49,15 @@ impl Text for f64 {
         let atom = r.atom()?;
         if let Some(bits) = atom.strip_prefix("nan:") {
             return u64::from_str_radix(bits, 16)
+                .ok()
                 .map(f64::from_bits)
-                .map_err(|_| r.error(&format!("bad NaN bits {atom}")));
+                .filter(|value| value.is_nan() && format!("{:016x}", value.to_bits()) == bits)
+                .ok_or_else(|| r.error(&format!("bad NaN bits {atom}")));
         }
         atom.parse::<f64>()
-            .map_err(|_| r.error(&format!("expected a number, found {atom}")))
+            .ok()
+            .filter(|value| !value.is_nan() && format!("{value:?}") == atom)
+            .ok_or_else(|| r.error(&format!("expected a number, found {atom}")))
     }
 }
 
@@ -132,24 +138,29 @@ impl<T: Text> Text for Box<T> {
     }
 }
 
+fn span_text(span: &Span) -> String {
+    format!(
+        "@{}-{}/{}:{}",
+        span.start, span.stop, span.line, span.column
+    )
+}
+
 fn parse_span(text: &str) -> Option<Span> {
     let (range, place) = text.strip_prefix('@')?.split_once('/')?;
     let (start, stop) = range.split_once('-')?;
     let (line, column) = place.split_once(':')?;
-    Some(Span {
+    let span = Span {
         start: start.parse().ok()?,
         stop: stop.parse().ok()?,
         line: line.parse().ok()?,
         column: column.parse().ok()?,
-    })
+    };
+    (span_text(&span) == text).then_some(span)
 }
 
 impl Text for Span {
     fn write(&self, w: &mut Writer) {
-        w.atom(format!(
-            "@{}-{}/{}:{}",
-            self.start, self.stop, self.line, self.column
-        ));
+        w.atom(span_text(self));
     }
 
     fn read(r: &mut Reader) -> Result<Self, Error> {
