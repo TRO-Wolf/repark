@@ -1,6 +1,7 @@
 # repark-function-api: what a function declares
 
-**Ring 1 (contracts) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F5.
+**Ring 1 (contracts) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F5a
+(unit F5 of the build plan is built as two: F5a here, F5b in `repark-connector-api`).
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -14,7 +15,7 @@ The declaration of a function: its identity, the types it takes and returns, how
 deterministic, whether it can fail, and whether it may be folded. The analyzer reads these to bind a call; the
 executor of a later stage reads the same declarations to run it. There is one table, not two.
 
-The crate has two halves. The declaring half is built in unit F5. The calling half (how a function is run on
+The crate has two halves. The declaring half is built in unit F5a. The calling half (how a function is run on
 vectors, and an aggregate's create, add, merge, serialize and finish) comes with execution in stage S4 and is
 not part of this contract yet.
 
@@ -27,8 +28,11 @@ not part of this contract yet.
   rule is regular; a pure function over types where it is not.
 - **The evaluation mode.** The settings a function's meaning depends on (ANSI above all), captured as a small
   value when a call is bound, so the bound call no longer reads settings.
-- **The properties:** null handling, determinism, whether evaluation can raise and under which mode, whether a
-  call with constant arguments may be folded.
+- **The properties:** null handling; determinism in three classes (the same answer for the same arguments; one
+  answer for the whole query, as `current_timestamp` gives; free to vary by row); whether evaluation can raise
+  and under which mode; whether a call with constant arguments may be folded.
+- **The resolved signature.** What a bound call stores in a plan: the function id, the argument types after
+  conversion, the result type with its nullability, and the mode.
 - **Named and optional arguments** as part of the declaration.
 - **The lookup.** A trait by which the analyzer finds the candidates for a name, built-in or registered in the
   session.
@@ -46,6 +50,9 @@ not part of this contract yet.
 5. **A bound call carries its mode.** After analysis, how a call behaves does not depend on a setting read later.
 6. **Small traits** (rule 4): no trait here has more than ten methods; a trait that grows is split by role.
 7. **No evaluation and no batches** in the declaring half, and never a DataFusion type (rule 6).
+8. **No input can crash it, and errors are the engine's.** A type rule, the lookup and the reader of the text
+   form refuse a hostile input (a deep type, a long argument list, a damaged text) with a `repark_error::Error`
+   and never panic. Where Spark has a condition for the refusal, it is Spark's.
 
 ## What it may depend on
 
@@ -62,9 +69,13 @@ it exists; that edge is declared then.
 
 ## Exit tests
 
-- **F5:** every trait is under the method limit. An in-memory implementation of the lookup passes the test kit's
-  suite for it: a built-in, an overloaded name, a named argument, an unknown name, a wrong argument count, each
-  with the error condition Spark gives. A declaration serializes and loads back equal.
+- **F5a:** every trait is under the method limit. The lookup's suite lives in the test kit, so that every later
+  implementation is run through the same cases, and the test kit's in-memory implementation passes it: a
+  built-in, an overloaded name, a named argument, an unknown name, a wrong argument count, each with the error
+  condition Spark gives. A function id, a mode and a resolved signature serialize and load back equal; a type
+  rule written as a function is named by its function's id and is not serialized by value. The shape holds
+  every built-in of Spark 4.1.2's registry, and a measured sample of declarations gives Spark's result type,
+  nullability and conversions.
 
 ## Ideas this follows
 
