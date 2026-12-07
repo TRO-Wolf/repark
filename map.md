@@ -140,9 +140,9 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   with `execnet` 2.1.2) so `make py-test-facade` can run the facade suite under workers.
 - `Makefile` — developer command surface (`make help`). `make ci` is the canonical gate;
   `make verify` = ci + rust-test (JVM-free, native-build-free); `make preflight` = verify +
-  `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14,
-  2026-08-12; `py-test-dbt` joined with DBT-1, 2026-09-04; `py-test-parity-cap` with
-  PREFLIGHT-PARITY-1, 2026-09-09). `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
+  `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,
+  PREFLIGHT-PARITY-1). **CI speed packet 3:** a second `ci:` rule adds `check-ci-path-filter`.
+  `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
   beside `check-docs-compaction`; its rules and allowlist ratchet are in
   [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
   (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
