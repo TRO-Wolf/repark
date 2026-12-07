@@ -12,8 +12,9 @@ pub use keyword::{Keyword, Reservation};
 pub use lexer::{Lexed, tokenize};
 pub use options::{LexOptions, ParseOptions, StringLiterals};
 pub use parse::{
-    DEPTH_LIMIT, QUERY_HOOK, parse_data_type, parse_expression, parse_function_identifier,
-    parse_multipart_identifier, parse_table_identifier, parse_table_schema,
+    DEPTH_LIMIT, STATEMENT_HOOK, parse_data_type, parse_expression, parse_function_identifier,
+    parse_multipart_identifier, parse_query, parse_statement, parse_table_identifier,
+    parse_table_schema,
 };
 pub use token::{Channel, Token, TokenKind};
 pub use value::{identifier_value, string_value};

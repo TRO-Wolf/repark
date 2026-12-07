@@ -200,7 +200,11 @@ impl Parser<'_> {
             raw.get(..raw.len() - suffix).unwrap_or_default()
         );
         let value = self.number_value(start, token, &stripped)?;
-        Ok(self.literal(start, value))
+        let built = self.literal(start, value);
+        if token.kind == TokenKind::BigDecimalNumber {
+            self.inherits_value(&built.origin);
+        }
+        Ok(built)
     }
 
     fn number_value(&self, start: usize, token: Token, text: &str) -> Result<Scalar, Error> {

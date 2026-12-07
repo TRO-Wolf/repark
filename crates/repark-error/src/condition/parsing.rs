@@ -280,3 +280,230 @@ pub(super) const UNSUPPORTED_FEATURE_TRIM_COLLATION: Entry = Entry {
     unprinted: &[],
     family: Family::Parse,
 };
+
+pub(super) const UNSUPPORTED_FEATURE_COMBINATION_QUERY_RESULT_CLAUSES: Entry = Entry {
+    name: "UNSUPPORTED_FEATURE.COMBINATION_QUERY_RESULT_CLAUSES",
+    sql_state: Some("0A000"),
+    message: &["The feature is not supported:"],
+    sub_message: Some(&["Combination of ORDER BY/SORT BY/DISTRIBUTE BY/CLUSTER BY."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const UNSUPPORTED_FEATURE_LATERAL_JOIN_USING: Entry = Entry {
+    name: "UNSUPPORTED_FEATURE.LATERAL_JOIN_USING",
+    sql_state: Some("0A000"),
+    message: &["The feature is not supported:"],
+    sub_message: Some(&["JOIN USING with LATERAL correlation."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_SQL_SYNTAX_LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC: Entry = Entry {
+    name: "INVALID_SQL_SYNTAX.LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC",
+    sql_state: Some("42000"),
+    message: &["Invalid SQL syntax:"],
+    sub_message: Some(&["LATERAL can only be used with subquery and table-valued functions."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_SQL_SYNTAX_REPETITIVE_WINDOW_DEFINITION: Entry = Entry {
+    name: "INVALID_SQL_SYNTAX.REPETITIVE_WINDOW_DEFINITION",
+    sql_state: Some("42000"),
+    message: &["Invalid SQL syntax:"],
+    sub_message: Some(&["The definition of window <windowName> is repetitive."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_SQL_SYNTAX_INVALID_WINDOW_REFERENCE: Entry = Entry {
+    name: "INVALID_SQL_SYNTAX.INVALID_WINDOW_REFERENCE",
+    sql_state: Some("42000"),
+    message: &["Invalid SQL syntax:"],
+    sub_message: Some(&["Window reference <windowName> is not a window specification."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_SQL_SYNTAX_UNRESOLVED_WINDOW_REFERENCE: Entry = Entry {
+    name: "INVALID_SQL_SYNTAX.UNRESOLVED_WINDOW_REFERENCE",
+    sql_state: Some("42000"),
+    message: &["Invalid SQL syntax:"],
+    sub_message: Some(&["Cannot resolve window reference <windowName>."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_SQL_SYNTAX_INVALID_TABLE_VALUED_FUNC_NAME: Entry = Entry {
+    name: "INVALID_SQL_SYNTAX.INVALID_TABLE_VALUED_FUNC_NAME",
+    sql_state: Some("42000"),
+    message: &["Invalid SQL syntax:"],
+    sub_message: Some(&["Table valued function cannot specify database name: <funcName>."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NOT_ALLOWED_IN_FROM_UNPIVOT_WITH_PIVOT: Entry = Entry {
+    name: "NOT_ALLOWED_IN_FROM.UNPIVOT_WITH_PIVOT",
+    sql_state: Some("42601"),
+    message: &["Not allowed in the FROM clause:"],
+    sub_message: Some(&["UNPIVOT together with PIVOT."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NOT_ALLOWED_IN_FROM_LATERAL_WITH_PIVOT: Entry = Entry {
+    name: "NOT_ALLOWED_IN_FROM.LATERAL_WITH_PIVOT",
+    sql_state: Some("42601"),
+    message: &["Not allowed in the FROM clause:"],
+    sub_message: Some(&["LATERAL together with PIVOT."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NOT_ALLOWED_IN_FROM_LATERAL_WITH_UNPIVOT: Entry = Entry {
+    name: "NOT_ALLOWED_IN_FROM.LATERAL_WITH_UNPIVOT",
+    sql_state: Some("42601"),
+    message: &["Not allowed in the FROM clause:"],
+    sub_message: Some(&["LATERAL together with UNPIVOT."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INCOMPATIBLE_JOIN_TYPES: Entry = Entry {
+    name: "INCOMPATIBLE_JOIN_TYPES",
+    sql_state: Some("42613"),
+    message: &["The join types <joinType1> and <joinType2> are incompatible."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_LATERAL_JOIN_TYPE: Entry = Entry {
+    name: "INVALID_LATERAL_JOIN_TYPE",
+    sql_state: Some("42613"),
+    message: &[
+        "The <joinType> JOIN with LATERAL correlation is not allowed because an OUTER subquery cannot correlate to its join partner. Remove the LATERAL correlation or use an INNER JOIN, or LEFT OUTER JOIN instead.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const DUPLICATED_CTE_NAMES: Entry = Entry {
+    name: "DUPLICATED_CTE_NAMES",
+    sql_state: Some("42602"),
+    message: &["CTE definition can't have duplicate names: <duplicateNames>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_0014: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0014",
+    sql_state: None,
+    message: &["TABLESAMPLE does not accept empty inputs."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_0015: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0015",
+    sql_state: None,
+    message: &["TABLESAMPLE(<msg>) is not supported."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_0016: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0016",
+    sql_state: None,
+    message: &[
+        "<bytesStr> is not a valid byte length literal, expected syntax: DIGIT+ ('B' | 'K' | 'M' | 'G').",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_0035: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0035",
+    sql_state: None,
+    message: &["Operation not allowed: <message>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_0051: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0051",
+    sql_state: None,
+    message: &["Empty set in <element> grouping sets is not supported."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_0056: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0056",
+    sql_state: None,
+    message: &["Invalid time travel spec: <reason>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE_WINDOW_CLAUSE: Entry = Entry {
+    name: "NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE",
+    sql_state: Some("42601"),
+    message: &["Not allowed in the pipe WHERE clause:"],
+    sub_message: Some(&["WINDOW clause."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS: Entry = Entry {
+    name: "MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS",
+    sql_state: Some("42000"),
+    message: &[
+        "<clause1> and <clause2> cannot coexist in the same SQL pipe operator using '|>'. Please separate the multiple result clauses into separate pipe operators and then retry the query again.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const UNSUPPORTED_FEATURE_CLAUSE_WITH_PIPE_OPERATORS: Entry = Entry {
+    name: "UNSUPPORTED_FEATURE.CLAUSE_WITH_PIPE_OPERATORS",
+    sql_state: Some("0A000"),
+    message: &["The feature is not supported:"],
+    sub_message: Some(&["The SQL pipe operator syntax using |> does not support <clauses>."]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const UNSUPPORTED_FEATURE_PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE: Entry = Entry {
+    name: "UNSUPPORTED_FEATURE.PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE",
+    sql_state: Some("0A000"),
+    message: &["The feature is not supported:"],
+    sub_message: Some(&[
+        "The SQL pipe operator syntax with aggregation (using |> AGGREGATE) does not support <case>.",
+    ]),
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_SQL_SYNTAX_INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_MISSING_PARENTHESES: Entry =
+    Entry {
+        name: "INVALID_SQL_SYNTAX.INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_MISSING_PARENTHESES",
+        sql_state: Some("42000"),
+        message: &["Invalid SQL syntax:"],
+        sub_message: Some(&[
+            "Syntax error: call to table-valued function is invalid because parentheses are missing around the provided TABLE argument <argumentName>; please surround this with parentheses and try again.",
+        ]),
+        unprinted: &[],
+        family: Family::Parse,
+    };

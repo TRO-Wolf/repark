@@ -57,6 +57,10 @@ fn name(name: Name) -> Name {
     }
 }
 
+#[expect(
+    clippy::too_many_lines,
+    reason = "one arm per expression kind, so a new kind fails to compile"
+)]
 pub(crate) fn variables(expr: Expr) -> Expr {
     let Expr { origin, kind } = expr;
     let kind = match kind {
@@ -154,7 +158,9 @@ pub(crate) fn variables(expr: Expr) -> Expr {
         | ExprKind::ScalarSubquery { .. }
         | ExprKind::LambdaVariable { .. }
         | ExprKind::TableArgument { .. }
-        | ExprKind::InlineFunction { .. }) => other,
+        | ExprKind::InlineFunction { .. }
+        | ExprKind::PipeExpression { .. }
+        | ExprKind::PipeOrdinal { .. }) => other,
     };
     Expr::new(origin, kind)
 }
@@ -208,9 +214,10 @@ fn later(kind: ExprKind) -> ExprKind {
             field,
             new_value: new_value.map(|inner| boxed(*inner)),
         },
-        ExprKind::GroupingSet { kind, sets } => ExprKind::GroupingSet {
+        ExprKind::GroupingSet { kind, sets, given } => ExprKind::GroupingSet {
             kind,
             sets: sets.into_iter().map(all).collect(),
+            given: all(given),
         },
         ExprKind::Collate { value, collation } => ExprKind::Collate {
             value: boxed(*value),
@@ -237,6 +244,8 @@ fn later(kind: ExprKind) -> ExprKind {
         | ExprKind::Call { .. }
         | ExprKind::LambdaVariable { .. }
         | ExprKind::TableArgument { .. }
-        | ExprKind::InlineFunction { .. }) => other,
+        | ExprKind::InlineFunction { .. }
+        | ExprKind::PipeExpression { .. }
+        | ExprKind::PipeOrdinal { .. }) => other,
     }
 }

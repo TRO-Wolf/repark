@@ -9,4 +9,4 @@ SELECT * FROM count_udtf(TABLE(emp))
         :partition_by []
         :order_by []
         :single_partition false)])
-    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [] :replace [])]))

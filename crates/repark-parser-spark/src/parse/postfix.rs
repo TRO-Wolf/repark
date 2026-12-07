@@ -16,7 +16,7 @@ const POSTFIX_WEIGHT: usize = 1;
 impl Parser<'_> {
     pub(crate) fn postfix_follows(&self) -> bool {
         let kind = self.kind();
-        self.is(Keyword::Collate)
+        (self.is(Keyword::Collate) && self.word_operator_at(0))
             || kind == TokenKind::DoubleColon
             || kind == TokenKind::Colon
             || kind == TokenKind::LeftBracket
@@ -27,7 +27,7 @@ impl Parser<'_> {
         let mut expr = head;
         let mut charged = 0;
         let result = loop {
-            let here = self.is(Keyword::Collate)
+            let here = (self.is(Keyword::Collate) && self.word_operator_at(0))
                 || self.kind() == TokenKind::DoubleColon
                 || (self.kind() == TokenKind::Colon && self.path_starts_at(1))
                 || self.kind() == TokenKind::LeftBracket
@@ -54,7 +54,7 @@ impl Parser<'_> {
     }
 
     fn postfix_step(&mut self, start: usize, expr: Node) -> Result<Node, Error> {
-        if self.is(Keyword::Collate) {
+        if self.is(Keyword::Collate) && self.word_operator_at(0) {
             self.collate(start, expr)
         } else if self.kind() == TokenKind::DoubleColon {
             self.colon_cast(start, expr)
@@ -85,12 +85,10 @@ impl Parser<'_> {
     pub(crate) fn colon_cast(&mut self, start: usize, value: Node) -> Result<Node, Error> {
         self.bump();
         let to = self.cast_type()?;
-        Ok(cast_node(
-            self.origin_from(start),
-            value,
-            to,
-            CastMode::Default,
-        ))
+        let origin = self.origin_from(start);
+        let mut value = value;
+        self.adopt_value(&origin, &mut value);
+        Ok(cast_node(origin, value, to, CastMode::Default))
     }
 
     pub(crate) fn subscript(&mut self, start: usize, value: Node) -> Result<Node, Error> {
@@ -157,7 +155,7 @@ impl Parser<'_> {
     }
 
     pub(crate) fn regex_column(&self, raw: &str) -> Option<String> {
-        if !self.options().quoted_regex_columns {
+        if !self.options().quoted_regex_columns || self.named_depth == 0 {
             return None;
         }
         let inner = raw.strip_prefix('`')?.strip_suffix('`')?;

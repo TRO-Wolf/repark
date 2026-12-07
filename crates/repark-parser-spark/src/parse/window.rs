@@ -1,12 +1,13 @@
 use repark_error::Error;
 use repark_plan_spec::{
-    Expr, FrameBound, FrameKind, NullOrder, SortDirection, SortItem, UnaryOp, WindowFrame,
-    WindowSpec,
+    Expr, ExprKind, FrameBound, FrameKind, NullOrder, SortDirection, SortItem, UnaryOp,
+    WindowFrame, WindowSpec,
 };
 
 use crate::keyword::Keyword;
 use crate::parse::Parser;
 use crate::parse::expression::unary;
+use crate::parse::refuse;
 use crate::token::TokenKind;
 
 impl Parser<'_> {
@@ -47,6 +48,13 @@ impl Parser<'_> {
         })
     }
 
+    pub(crate) fn over_clause(&mut self) -> Result<Option<WindowSpec>, Error> {
+        if self.eat_keyword(Keyword::Over) {
+            return Ok(Some(self.window_spec()?));
+        }
+        Ok(None)
+    }
+
     pub(crate) fn window_spec(&mut self) -> Result<WindowSpec, Error> {
         if self.kind() != TokenKind::LeftParen {
             let name = self.single_name()?;
@@ -58,6 +66,7 @@ impl Parser<'_> {
             self.bump();
             return Ok(WindowSpec::Named { name });
         }
+        let open = self.at;
         self.bump();
         let mut partition_by = Vec::new();
         let mut order_by = Vec::new();
@@ -83,6 +92,10 @@ impl Parser<'_> {
             None
         };
         self.expect(TokenKind::RightParen)?;
+        let origin = self.origin_from(open);
+        for value in &mut partition_by {
+            self.adopt(&origin, value);
+        }
         Ok(WindowSpec::Inline {
             partition_by,
             order_by,
@@ -134,6 +147,10 @@ impl Parser<'_> {
         }
         let start = self.at;
         let value = self.expression()?;
+        if !foldable(&value) {
+            let error = refuse::frame_bound(self, start);
+            self.defer(error);
+        }
         if self.eat_keyword(Keyword::Preceding) {
             let origin = self.origin_from(start);
             return Ok(FrameBound::Value {
@@ -143,4 +160,17 @@ impl Parser<'_> {
         self.expect_keyword(Keyword::Following)?;
         Ok(FrameBound::Value { offset: value })
     }
+}
+
+fn foldable(expr: &Expr) -> bool {
+    if let ExprKind::Literal { .. } = &expr.kind {
+        return true;
+    }
+    if let ExprKind::Unary { operand, .. } | ExprKind::Cast { value: operand, .. } = &expr.kind {
+        return foldable(operand);
+    }
+    if let ExprKind::Binary { left, right, .. } = &expr.kind {
+        return foldable(left) && foldable(right);
+    }
+    false
 }

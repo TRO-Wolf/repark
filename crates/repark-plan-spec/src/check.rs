@@ -70,7 +70,9 @@ fn expr_defect(kind: &ExprKind) -> Option<&'static str> {
         | ExprKind::TableArgument { .. }
         | ExprKind::Collate { .. }
         | ExprKind::SemiStructured { .. }
-        | ExprKind::InlineFunction { .. } => None,
+        | ExprKind::InlineFunction { .. }
+        | ExprKind::PipeExpression { .. }
+        | ExprKind::PipeOrdinal { .. } => None,
     }
 }
 
@@ -172,7 +174,8 @@ fn relation_defect(kind: &RelationKind) -> Option<&'static str> {
         | RelationKind::ApplyWithState { .. }
         | RelationKind::InlineTableFunction { .. }
         | RelationKind::InlineDataSource { .. }
-        | RelationKind::WithWatermark { .. } => None,
+        | RelationKind::WithWatermark { .. }
+        | RelationKind::PipeOperator { .. } => None,
     }
 }
 

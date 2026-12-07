@@ -7,4 +7,4 @@ SELECT * FROM bs.ns.t_version VERSION AS OF 'b0'
       :options []
       :time_travel (Version :version "b0")
       :streaming false)
-    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [] :replace [])]))

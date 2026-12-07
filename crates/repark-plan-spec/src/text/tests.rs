@@ -9,7 +9,7 @@ use generate::{Gen, MAX_DEPTH, families, first_atom};
 use std::collections::BTreeSet;
 
 const TREES_PER_FAMILY: usize = 7_000;
-const PRINT_DIGEST: u64 = 0x87a1_5e2c_c3d7_1068;
+const PRINT_DIGEST: u64 = 0xa048_4c4a_d63a_45d5;
 
 fn fnv(digest: &mut u64, text: &str) {
     for byte in text.bytes() {
@@ -451,8 +451,8 @@ fn hostile_tree_texts_never_panic() {
     );
 }
 
-const DEBUG_PLAIN: u64 = 0xd996_89f6_c824_2ac4;
-const DEBUG_PRETTY: u64 = 0xf3d0_f755_f885_a698;
+const DEBUG_PLAIN: u64 = 0xb86a_51f7_9768_9c7c;
+const DEBUG_PRETTY: u64 = 0x4965_43f4_5502_6098;
 
 fn shown(tree: &Tree) -> (String, String) {
     match tree {

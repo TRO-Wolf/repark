@@ -24,4 +24,4 @@ CREATE TABLE sc.u7.t USING iceberg PARTITIONED BY (bucket(4, ID)) AS SELECT * FR
   :like -
   :query (Project @69-83/1:69
     :input (Table @83-83/1:83 :name ["v"] :options [] :time_travel - :streaming false)
-    :items [(Star @76-76/1:76 :qualifier [] :plan_id - :except [])]))
+    :items [(Star @76-76/1:76 :qualifier [] :plan_id - :except [] :replace [])]))

@@ -44,7 +44,7 @@ impl Gen {
 
     pub(crate) fn relation(&mut self, depth: usize, forced: Option<usize>) -> Relation {
         let leaf = depth >= MAX_DEPTH;
-        let choice = forced.unwrap_or_else(|| if leaf { self.below(5) } else { self.below(48) });
+        let choice = forced.unwrap_or_else(|| if leaf { self.below(5) } else { self.below(49) });
         let kind = self.relation_kind(depth, choice);
         self.mark("RelationKind", kind.tag());
         let mut relation = Relation::new(self.origin(), kind);
@@ -286,6 +286,7 @@ impl Gen {
                         name: self.word(),
                         columns: self.words(),
                         query: self.brel(depth),
+                        max_level: self.flip().then(|| self.small()),
                     })
                     .collect(),
                 recursive: self.flip(),
@@ -468,6 +469,9 @@ impl Gen {
                 input: self.brel(depth),
                 event_time: self.word(),
                 delay: self.word(),
+            },
+            47 => RelationKind::PipeOperator {
+                input: self.brel(depth),
             },
             _ => RelationKind::Table {
                 name: self.name(depth),
