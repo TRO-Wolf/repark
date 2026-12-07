@@ -24,6 +24,7 @@ pub enum Condition {
     SchemaNotFound,
     ParseSyntaxError,
     ParseEmptyStatement,
+    UnclosedBracketedComment,
     UnsupportedDatatype,
     DatatypeMissingSize,
     InvalidTypedLiteral,
@@ -146,6 +147,15 @@ const PARSE_EMPTY_STATEMENT: Entry = Entry {
     name: "PARSE_EMPTY_STATEMENT",
     sql_state: "42617",
     message: &["Syntax error, unexpected empty statement."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+const UNCLOSED_BRACKETED_COMMENT: Entry = Entry {
+    name: "UNCLOSED_BRACKETED_COMMENT",
+    sql_state: "42601",
+    message: &["Found an unclosed bracketed comment. Please, append */ at the end of the comment."],
     sub_message: None,
     unprinted: &[],
     family: Family::Parse,
@@ -366,7 +376,7 @@ const CANNOT_MODIFY_STATIC_CONFIG: Entry = Entry {
 };
 
 impl Condition {
-    pub const ALL: [Condition; 30] = [
+    pub const ALL: [Condition; 31] = [
         Condition::UnresolvedColumnWithSuggestion,
         Condition::UnresolvedColumnWithoutSuggestion,
         Condition::AmbiguousReference,
@@ -376,6 +386,7 @@ impl Condition {
         Condition::SchemaNotFound,
         Condition::ParseSyntaxError,
         Condition::ParseEmptyStatement,
+        Condition::UnclosedBracketedComment,
         Condition::UnsupportedDatatype,
         Condition::DatatypeMissingSize,
         Condition::InvalidTypedLiteral,
@@ -469,6 +480,7 @@ impl Condition {
             Condition::SchemaNotFound => &SCHEMA_NOT_FOUND,
             Condition::ParseSyntaxError => &PARSE_SYNTAX_ERROR,
             Condition::ParseEmptyStatement => &PARSE_EMPTY_STATEMENT,
+            Condition::UnclosedBracketedComment => &UNCLOSED_BRACKETED_COMMENT,
             Condition::UnsupportedDatatype => &UNSUPPORTED_DATATYPE,
             Condition::DatatypeMissingSize => &DATATYPE_MISSING_SIZE,
             Condition::InvalidTypedLiteral => &INVALID_TYPED_LITERAL,

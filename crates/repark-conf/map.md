@@ -92,8 +92,10 @@ a text that cannot parse cannot reach it (`set`, `from_builder` and the reader a
 falls back to the declared default. The text form is `repark-conf 1`, then one `key<TAB>value` line per key
 in key order, escaped by `repark_error::text::escape`. The reader checks each declared key's value.
 
-**The inventory (2026-12-07).** 39 keys and 2 prefixes (`spark.sql.catalog.`,
-`spark.sql.iceberg.snapshot-property.`) read by `crates/` and `python/repark/src/`. Spark-declared keys
+**The inventory (2026-12-07).** 41 keys and 2 prefixes (`spark.sql.catalog.`,
+`spark.sql.iceberg.snapshot-property.`) read by `crates/` and `python/repark/src/`. Unit P1 added
+`spark.sql.ansi.enforceReservedKeywords` and `spark.sql.legacy.consecutiveStringLiterals.enabled` (both
+`false`, measured), which the Spark parser's options read. Spark-declared keys
 carry Spark's type and default; the 13 keys Spark does not declare (Iceberg's write and branch keys, the
 Hadoop S3A keys, `spark.repark.memory.limit.gb`, `spark.sql.defaultNamespace`, `spark.app.name`,
 `spark.master`) are `Text` with no default, as `SQLConf` treats them. Stated differences: the session time

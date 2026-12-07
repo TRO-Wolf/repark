@@ -200,7 +200,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   picked it up twice during H3-SPILL-1, and it is never repository content. So is `.ivy2/`,
   a lane-local Ivy cache (the accidental tracked copy left at CI speed packet 2).
   pins: h3-spill-1/C-001
-- `CODEOWNERS` — maintainer ownership. `LICENSE`, `README.md` — repo front matter.
+- `CODEOWNERS` — maintainer ownership. `LICENSE`, `NOTICE`, `README.md` — repo front matter.
 - `python/` — the uv workspace members: the facade wheel (`repark`) and the parity harness
   (`repark-parity`). See [python/map.md](python/map.md).
 - `examples/` — runnable notebooks for humans (currently one notebook touring the torture-dataset
