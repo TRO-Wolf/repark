@@ -20,7 +20,6 @@
 #   ruff/taplo/typos/zizmor — uvx pins in ci/taplo/typos/zizmor.yml
 #   UV_VERSION              — setup-uv `version:` in every setup-uv job
 #   CARGO_DENY_VERSION      — taiki-e install-action tool: cargo-deny@… in cargo-deny.yml
-#   CARGO_AUDIT_VERSION     — cargo install pin in the rust-audit target + audit.yml
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 MATURIN := uvx maturin@1.14.1
 FACADE_PROFILE ?= ci
@@ -433,8 +432,6 @@ check-map-size: ## map.md size ceilings; exception rows are ceilings too, lowere
 
 .PHONY: rust-audit
 rust-audit: ## cargo audit — RustSec CVE scan (ignores in .cargo/audit.toml)
-	@# VERSION-enforcing, not presence-checking: `command -v` alone lets local run one version
-	@# while CI runs the pin, silently breaking local==CI.
 	@[ "$$(cargo-audit --version 2>/dev/null | awk '{print $$2}')" = "$(CARGO_AUDIT_VERSION)" ] \
 		|| cargo install cargo-audit --locked --version $(CARGO_AUDIT_VERSION) --force
 	cargo audit
