@@ -76,7 +76,7 @@ fn expect_default(key: &str, expected: &[String]) {
 #[test]
 fn every_measured_setting_behaves_as_spark_did() {
     let measured = read_measured();
-    assert_eq!(measured.len(), 45);
+    assert_eq!(measured.len(), 47);
     for setting in &measured {
         let key = setting.key.as_str();
         let mut builder_value: Option<String> = None;

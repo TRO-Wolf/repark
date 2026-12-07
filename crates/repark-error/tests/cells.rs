@@ -105,6 +105,7 @@ fn build(cell: &Cell) -> Error {
                 column: number(column),
             }))
         }
+        Some([kind]) if kind == "command" => error.with_context(QueryContext::Command(text())),
         Some(other) => panic!("cell {}: unknown context {other:?}", cell.id),
         None => error,
     }
@@ -129,7 +130,7 @@ fn python_class(family: Family) -> &'static str {
 #[test]
 fn every_cell_renders_the_text_spark_printed() {
     let cells = read_cells();
-    assert_eq!(cells.len(), 36);
+    assert_eq!(cells.len(), 37);
     for cell in &cells {
         let error = build(cell);
         let condition = error.condition();
@@ -158,7 +159,7 @@ fn every_cell_renders_the_text_spark_printed() {
                 );
                 assert_eq!(error.summary().as_ref(), Some(summary), "cell {}", cell.id);
             }
-            (Some(QueryContext::Position(_)) | None, None) => {
+            (Some(QueryContext::Position(_) | QueryContext::Command(_)) | None, None) => {
                 assert_eq!(error.summary(), None, "cell {}", cell.id);
             }
             (context, summary) => panic!("cell {}: {context:?} against {summary:?}", cell.id),

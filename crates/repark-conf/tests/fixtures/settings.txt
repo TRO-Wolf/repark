@@ -76,6 +76,26 @@ get	value	false
 set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.parser.escapedStringLiterals	confType=boolean	confValue=maybe
 unset	value	false
 end
+setting	spark.sql.ansi.enforceReservedKeywords
+spark	4.1.2
+recorded	2026-12-07T12:54:26Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.ansi.enforceReservedKeywords	confType=boolean	confValue=maybe
+unset	value	false
+set	TRUE	value	TRUE
+unset	value	false
+end
+setting	spark.sql.legacy.consecutiveStringLiterals.enabled
+spark	4.1.2
+recorded	2026-12-07T12:54:26Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.consecutiveStringLiterals.enabled	confType=boolean	confValue=maybe
+unset	value	false
+set	TRUE	value	TRUE
+unset	value	false
+end
 setting	spark.sql.pyspark.inferNestedDictAsStruct.enabled
 spark	4.1.2
 recorded	2026-12-07T11:38:14Z

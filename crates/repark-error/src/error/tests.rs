@@ -144,6 +144,23 @@ fn a_runtime_error_at_a_position_prints_only_its_message() {
 }
 
 #[test]
+fn a_command_without_a_position_prints_only_for_a_parse_error() {
+    let command = QueryContext::Command(Arc::from("SELECT 1 /* x"));
+    let unclosed = Error::new(
+        Condition::UnclosedBracketedComment,
+        Vec::<(&str, &str)>::new(),
+    )
+    .map(|error| error.with_context(command.clone()));
+    assert_eq!(
+        unclosed.map(|error| error.to_string()),
+        Ok("\n[UNCLOSED_BRACKETED_COMMENT] Found an unclosed bracketed comment. Please, append */ at the end of the comment. SQLSTATE: 42601\n== SQL ==\nSELECT 1 /* x".to_string())
+    );
+    let runtime = divide_by_zero().with_context(command);
+    assert_eq!(runtime.to_string(), runtime.message());
+    assert_eq!(runtime.summary(), None);
+}
+
+#[test]
 fn errors_are_plain_values_that_cross_threads() {
     fn plain<T: Clone + PartialEq + Send + Sync + 'static>() {}
     plain::<Error>();
