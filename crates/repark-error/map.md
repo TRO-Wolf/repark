@@ -1,6 +1,6 @@
 # repark-error: every error RePark can raise, as data
 
-**Ring 0 (foundation) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F1.
+**Ring 0 (foundation) of RePark's own engine.** Status: first code, engine unit F1, on F0's skeleton.
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -65,3 +65,74 @@ needs it; none is expected for F1.
 ## Ideas this follows
 
 Spark's error conditions with their query context; DuckDB's typed error details.
+
+## Files
+
+| Path | Holds |
+|---|---|
+| `src/lib.rs` | The modules and the public names. |
+| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 30 entries) and `Family`. |
+| `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
+| `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext`; Spark's context summary and the parser's `== SQL ==` block. |
+| `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
+| `src/codec.rs` | The error's text form and its reader. |
+| `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 36 measured cells of the 30 conditions. |
+
+## Notes for the next unit
+
+Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the cells hold the provenance.
+
+**How Spark builds the text.**
+
+1. A parameter is `<name>`. A template is its message lines joined by a newline; a sub-condition's lines,
+   joined the same way, follow the parent's after one space (an empty parent or sub-template still adds the
+   space). A value is written once and never read as a template. The SQLSTATE is the parent's.
+2. The message is `[CONDITION] text SQLSTATE: state`.
+3. Printed by family: a parse error is a newline, the message, then either a newline and the context summary or
+   ` (line L, pos P)` and the `== SQL ==` block with `-` times P and `^^^` under line L; an analysis error adds
+   `; line L pos P` (Spark then appends the plan, which this crate does not render); every other family adds a
+   newline and the summary when there is a context.
+4. The summary is `== SQL[ of TYPE NAME] (line L, position C+1) ==`, then each line of the text around the
+   fragment, at most 32 characters each side with `...` where cut, and a line of spaces and `^` under it.
+5. PySpark's exception class follows the family; an internal error is not converted and reaches Python as
+   `py4j.protocol.Py4JJavaError`.
+
+**Choices F1 made.**
+
+- Offsets count characters (Unicode scalar values), as Spark's parser counts code points. Spark's summary
+  indexes UTF-16 units, so text with characters outside the Basic Multilingual Plane can differ; not measured.
+- A `Fragment` carries the whole statement text (`Arc<str>`): the summary prints text around the fragment.
+- `Position` is a parse error with no query context (Spark's `start` and command): it prints the `== SQL ==`
+  block and has no summary.
+- `CAST_INVALID_INPUT` carries `ansiConfig`, which its template does not print (Spark's own allow-list). The
+  table names it as the entry's unprinted parameter, so the constructor requires it and refuses any other.
+- A RePark defect is `INTERNAL_ERROR`: a refused parameter (`From<ParameterError>`) and malformed error text
+  both become one. A loaded chain holds at most 64 errors. A position past its text prints at most one `-` per
+  character of the text, so no input makes the renderer panic.
+- Not reproduced, no cell measured: Spark's `$` escape before a placeholder, the `_LEGACY_ERROR_` rule that
+  drops the bracketed prefix, and the parse block for an error with a command but no position.
+
+**The error's text form.** Line one is `repark-error 1`; then, for the error and each cause in turn,
+`condition<TAB>NAME`, one `parameter<TAB>name<TAB>value` per parameter, and for a context either
+`fragment<TAB>start<TAB>stop<TAB>line<TAB>column`, an optional `object<TAB>type<TAB>name` and `text<TAB>…`,
+or `position<TAB>line<TAB>column` and `text<TAB>…`. Every field is escaped by `text::escape`: `\`, `	`,
+`
+` and `
+`, nothing else.
+
+**The cell form (unit F6 takes it over for the recorder).** UTF-8 text, one field per line, fields
+separated by a tab and escaped as above. A cell starts with `cell<TAB>id` and ends with `end`. Provenance:
+`spark` (version), `recorded` (UTC, `…Z`), `settings` (one `key=value` field per setting), `door` (`sql` or
+`conf.get`), `setup` (repeated) and `statement`. The answer: `python`, `java`, `condition`, `sqlstate`,
+`template`, `parameter<TAB>name<TAB>value` (repeated), the context as in the error's text form but under the
+key `context` (`context<TAB>fragment<TAB>…` or `context<TAB>position<TAB>…`) with `object` and `text`,
+then `fragment`, `summary`, `message` (PySpark's `getMessage()`), `printed` (`str()` of the exception, the
+plan cut off) and `plan` (`yes` when Spark appended one). The reader in `tests/cells.rs` uses only the
+standard library and `text::unescape`.
+
+**Public items and who needs them.** `Condition`, `Family`, `Error`, `ParameterError`, `QueryContext`,
+`Fragment`, `Position`, `Span`, `SqlObject`: this contract, every later engine crate. `text::escape` and
+`text::unescape`: `repark-conf`'s snapshot form and F6's recorder. `Fragment::fragment` and
+`Fragment::summary`: a door's query context (PySpark's `fragment()` and `summary()`). The text form's header
+and depth limit stay inside the crate; `to_text` and `from_text` are its whole interface.
