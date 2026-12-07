@@ -164,6 +164,18 @@ conditions! {
     RequiresSinglePartNamespace => catalog::REQUIRES_SINGLE_PART_NAMESPACE,
     UnsupportedFeatureTimeTravel => catalog::UNSUPPORTED_FEATURE_TIME_TRAVEL,
     ReparkTableVersionNotFound => catalog::REPARK_TABLE_VERSION_NOT_FOUND,
+    InvalidStatementOrClause => parsing::INVALID_STATEMENT_OR_CLAUSE,
+    ColumnAliasesNotAllowed => parsing::COLUMN_ALIASES_NOT_ALLOWED,
+    MergeWithoutWhen => parsing::MERGE_WITHOUT_WHEN,
+    NonLastMatchedClauseOmitCondition => parsing::NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION,
+    NonLastNotMatchedByTargetClauseOmitCondition => parsing::NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION,
+    NonLastNotMatchedBySourceClauseOmitCondition => parsing::NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION,
+    LegacyInsertedValueNumber => parsing::LEGACY_ERROR_TEMP_0006,
+    DuplicateKey => parsing::DUPLICATE_KEY,
+    RefDefaultValueIsNotAllowedInPartition => parsing::REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION,
+    LegacyPartitionNotLiteral => parsing::LEGACY_ERROR_TEMP_3222,
+    LegacyDirectoryPathTwice => parsing::LEGACY_ERROR_TEMP_0049,
+    LocalMustWithSchemaFile => parsing::LOCAL_MUST_WITH_SCHEMA_FILE,
 }
 
 struct Entry {

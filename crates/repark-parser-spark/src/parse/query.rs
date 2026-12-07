@@ -79,6 +79,11 @@ pub(crate) struct Organization {
 impl Parser<'_> {
     pub(crate) fn single_statement(&mut self) -> Result<Statement, Error> {
         let start = self.at;
+        if let Some(statement) = self.change_statement()? {
+            while self.eat(TokenKind::Semicolon) {}
+            self.finish()?;
+            return Ok(statement);
+        }
         if !(self.starts_query(0) || self.kind() == TokenKind::LeftParen) {
             return Err(refuse::statement_hook(self, start));
         }
@@ -156,7 +161,7 @@ impl Parser<'_> {
         Ok(built)
     }
 
-    fn ctes(&mut self) -> Result<(Vec<Cte>, bool), Error> {
+    pub(crate) fn ctes(&mut self) -> Result<(Vec<Cte>, bool), Error> {
         let start = self.at;
         self.expect_keyword(Keyword::With)?;
         let recursive = self.eat_keyword(Keyword::Recursive);

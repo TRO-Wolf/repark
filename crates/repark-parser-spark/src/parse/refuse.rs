@@ -222,6 +222,13 @@ pub(crate) fn statement_hook(parser: &Parser<'_>, start: usize) -> Error {
     ))
 }
 
+pub(crate) fn hive_storage(parser: &Parser<'_>, start: usize) -> Error {
+    let from = parser.token_at(start).span.start;
+    Error::internal(format!(
+        "the Hive storage clause of the directory write at character {from} (ROW FORMAT, STORED AS) has no plan-spec node (engine unit P5)"
+    ))
+}
+
 pub(crate) fn transform(parser: &Parser<'_>, start: usize) -> Error {
     let from = parser.token_at(start).span.start;
     Error::internal(format!(

@@ -1,6 +1,6 @@
 use super::{Gen, MAX_DEPTH};
 use crate::clause::{
-    Assignment, ColumnDef, ColumnPosition, MergeAction, MergeClause, MergeWhen, NamedValue,
+    Assignment, ColumnDef, ColumnPosition, Cte, MergeAction, MergeClause, MergeWhen, NamedValue,
 };
 use crate::ddl::{
     AddPartition, AlterColumn, AlterNamespaceAction, AlterTableAction, AlterViewAction,
@@ -376,7 +376,7 @@ impl Gen {
             if depth >= MAX_DEPTH {
                 24
             } else {
-                self.below(36)
+                self.below(37)
             }
         });
         let kind = self.statement_kind(depth, choice);
@@ -396,7 +396,7 @@ impl Gen {
             1 => {
                 let target = if self.flip() {
                     InsertTarget::Table {
-                        name: self.name(depth),
+                        table: self.brel(depth),
                     }
                 } else {
                     InsertTarget::Directory {
@@ -751,6 +751,19 @@ impl Gen {
                     cluster_by: self.words(),
                 }
             }
+            35 => StatementKind::With {
+                ctes: (0..=self.below(1))
+                    .map(|_| Cte {
+                        origin: self.origin(),
+                        name: self.word(),
+                        columns: self.words(),
+                        query: self.brel(depth),
+                        max_level: self.flip().then(|| self.small()),
+                    })
+                    .collect(),
+                recursive: self.flip(),
+                statement: Box::new(self.statement(depth + 1, Some(1))),
+            },
             _ => StatementKind::Parameterized {
                 statement: Box::new(self.statement(depth + 1, None)),
                 named: (0..self.below(2))

@@ -9,6 +9,7 @@ use crate::options::ParseOptions;
 use crate::token::{Token, TokenKind};
 
 mod call;
+mod change;
 mod datatype;
 mod datetime;
 mod expression;
@@ -50,6 +51,7 @@ pub(crate) struct Parser<'a> {
     columns_seen: usize,
     pipes: usize,
     named_depth: usize,
+    speculating: bool,
 }
 
 pub fn parse_expression(text: &str, options: &ParseOptions) -> Result<Expr, Error> {
@@ -156,6 +158,7 @@ impl<'a> Parser<'a> {
             columns_seen: 0,
             pipes: 0,
             named_depth: 0,
+            speculating: false,
         };
         parser.closes = closes(&parser.tokens);
         if parser.tokens.len() <= 1 && lexed.unclosed_comment().is_none() {

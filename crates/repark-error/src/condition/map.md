@@ -5,7 +5,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | File | Holds |
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
-| `parsing.rs` | The 50 entries only the Spark SQL parser raises (units P2 and P3). |
+| `parsing.rs` | The 62 entries only the Spark SQL parser raises (units P2, P3 and P4). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `tests.rs` | The table's unit tests. |
@@ -42,6 +42,11 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
   `INCOMPATIBLE_JOIN_TYPES`, `INVALID_LATERAL_JOIN_TYPE`, `DUPLICATED_CTE_NAMES`,
   `MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS`, `NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE`,
   `_LEGACY_ERROR_TEMP_0014`, `_0015`, `_0016`, `_0035`, `_0051`, `_0056`).
+- Unit P4 added the 12 conditions the row-change grammar raises, in `parsing.rs`, one cell each (`insert_into_if_not_exists`
+  to `local_directory_scheme`): `INVALID_STATEMENT_OR_CLAUSE`, `COLUMN_ALIASES_NOT_ALLOWED`, `MERGE_WITHOUT_WHEN`,
+  the three `NON_LAST_*_CLAUSE_OMIT_CONDITION`, `DUPLICATE_KEY`, `REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION`,
+  `LOCAL_MUST_WITH_SCHEMA_FILE`, `_LEGACY_ERROR_TEMP_0006`, `_0049` (`Family::Parse`) and `_3222`, which Spark raises
+  as an `IllegalArgumentException` with no position (`Family::IllegalArgument`).
 **Added by unit F4 (2026-12-07).** RePark's own: `REPARK_PLAN_INVALID` (`XX000`, family `Internal`), raised by
 `repark-plan-logical`'s validator with the invariant, the operator and the detail; a plan that fails it is a
 defect of the engine. It joins `INTERNAL_ERROR` in `internal_errors_are_their_own_family`.

@@ -1,6 +1,7 @@
 use repark_plan_spec::{
-    ExprKind, FilterClause, JoinCondition, JoinKind, Relation, RelationKind, SetOp, Statement,
-    StatementKind, TimeTravel,
+    Assignment, Cte, Expr, ExprKind, FilterClause, InsertMode, InsertTarget, JoinCondition,
+    JoinKind, MergeAction, MergeClause, MergeWhen, PartitionValue, Property, Relation,
+    RelationKind, SetOp, Statement, StatementKind, TimeTravel,
 };
 use repark_types::Scalar;
 
@@ -344,23 +345,7 @@ impl Shape {
                 recursive,
             } => {
                 self.open("with", origin);
-                if *recursive {
-                    self.push(" recursive");
-                }
-                for cte in ctes {
-                    self.push(" (cte");
-                    self.span(&cte.origin);
-                    self.push(&format!(" {}", quote(&cte.name)));
-                    if !cte.columns.is_empty() {
-                        self.strings("cols", &cte.columns);
-                    }
-                    if let Some(level) = cte.max_level {
-                        self.push(&format!(" (maxrec {level})"));
-                    }
-                    self.push(" ");
-                    self.relation(&cte.query);
-                    self.push(")");
-                }
+                self.ctes(ctes, *recursive);
                 self.push(" ");
                 self.relation(input);
                 self.push(")");
@@ -458,11 +443,362 @@ impl Shape {
     }
 }
 
+thread_local! {
+    static PARTITION_TEXT: std::cell::RefCell<(String, String)> =
+        const { std::cell::RefCell::new((String::new(), String::new())) };
+}
+
+pub fn partition_text(text: &str, setting: &str) {
+    PARTITION_TEXT.with(|cell| *cell.borrow_mut() = (text.to_string(), setting.to_string()));
+}
+
+fn written_text(expr: &Expr) -> Option<String> {
+    let span = expr.origin.span()?;
+    PARTITION_TEXT.with(|cell| {
+        let (text, _) = &*cell.borrow();
+        let written: String = text
+            .chars()
+            .skip(span.start)
+            .take(span.stop + 1 - span.start)
+            .collect();
+        let mut out = String::new();
+        let mut quote: Option<char> = None;
+        for character in written.chars() {
+            if let Some(open) = quote {
+                if character == open {
+                    quote = None;
+                }
+            } else if character == '\'' || character == '"' {
+                quote = Some(character);
+            } else if character.is_whitespace() {
+                continue;
+            }
+            out.push(character);
+        }
+        Some(out)
+    })
+}
+
+fn spark_string(value: &Expr) -> String {
+    let expr = value;
+    let ExprKind::Literal { value } = &value.kind else {
+        return "?".to_string();
+    };
+    let setting = PARTITION_TEXT.with(|cell| cell.borrow().1.clone());
+    if matches!(value, Scalar::Null(_)) && setting == "nullpart" {
+        return quote("null");
+    }
+    if setting == "keeppart" && !matches!(value, Scalar::Null(_) | Scalar::String(..)) {
+        return quote(&written_text(expr).unwrap_or_default());
+    }
+    let inner = |sql: String| {
+        sql.split_once('\'')
+            .and_then(|(_, rest)| rest.strip_suffix('\''))
+            .map_or(sql.clone(), str::to_string)
+    };
+    let text = match value {
+        Scalar::Null(_) => return "null".to_string(),
+        Scalar::String(text, _) => text.clone(),
+        Scalar::Boolean(truth) => truth.to_string(),
+        Scalar::Byte(number) => number.to_string(),
+        Scalar::Short(number) => number.to_string(),
+        Scalar::Integer(number) => number.to_string(),
+        Scalar::Long(number) => number.to_string(),
+        Scalar::Float(number) => java_double(f64::from(*number)),
+        Scalar::Double(number) => java_double(*number),
+        Scalar::Binary(bytes) => String::from_utf8_lossy(bytes).into_owned(),
+        Scalar::Date(_) | Scalar::Timestamp(_) | Scalar::TimestampNtz(_) | Scalar::Time(_) => {
+            inner(value.sql())
+        }
+        Scalar::Decimal(_)
+        | Scalar::Char(_)
+        | Scalar::CalendarInterval(_)
+        | Scalar::YearMonthInterval(_)
+        | Scalar::DayTimeInterval(_)
+        | Scalar::Array(_)
+        | Scalar::Map(_)
+        | Scalar::Struct(_) => value.sql().trim_end_matches("BD").to_string(),
+    };
+    quote(&text)
+}
+
+impl Shape {
+    fn ctes(&mut self, ctes: &[Cte], recursive: bool) {
+        if recursive {
+            self.push(" recursive");
+        }
+        for cte in ctes {
+            self.push(" (cte");
+            self.span(&cte.origin);
+            self.push(&format!(" {}", quote(&cte.name)));
+            if !cte.columns.is_empty() {
+                self.strings("cols", &cte.columns);
+            }
+            if let Some(level) = cte.max_level {
+                self.push(&format!(" (maxrec {level})"));
+            }
+            self.push(" ");
+            self.relation(&cte.query);
+            self.push(")");
+        }
+    }
+
+    fn partition(&mut self, partition: &[PartitionValue]) {
+        if partition.is_empty() {
+            return;
+        }
+        let mut pairs: Vec<(String, String)> = partition
+            .iter()
+            .map(|value| {
+                let shown = value.value.as_ref().map_or("-".to_string(), spark_string);
+                (value.column.clone(), shown)
+            })
+            .collect();
+        pairs.sort();
+        self.push(" (part");
+        for (column, shown) in pairs {
+            self.push(&format!(" ({} {shown})", quote(&column)));
+        }
+        self.push(")");
+    }
+
+    fn assignments(&mut self, assignments: &[Assignment]) {
+        self.push(" (set");
+        for assignment in assignments {
+            self.push(" ");
+            self.open("assign", &assignment.origin);
+            self.push(" ");
+            self.expr(&assignment.target);
+            self.push(" ");
+            self.expr(&assignment.value);
+            self.push(")");
+        }
+        self.push(")");
+    }
+
+    fn condition(&mut self, condition: Option<&Expr>) {
+        match condition {
+            Some(condition) => {
+                self.push(" ");
+                self.expr(condition);
+            }
+            None => self.push(" -"),
+        }
+    }
+
+    fn clause(&mut self, clause: &MergeClause) {
+        let (tag, assignments) = match &clause.action {
+            MergeAction::Delete => ("delete", None),
+            MergeAction::Update { assignments } => ("update", Some(assignments)),
+            MergeAction::UpdateAll => ("updatestar", None),
+            MergeAction::Insert { assignments } => ("insert", Some(assignments)),
+            MergeAction::InsertAll => ("insertstar", None),
+        };
+        self.open(tag, &clause.origin);
+        self.condition(clause.condition.as_ref());
+        if let Some(assignments) = assignments {
+            self.assignments(assignments);
+        }
+        self.push(")");
+    }
+
+    fn directory(
+        &mut self,
+        local: bool,
+        path: Option<&String>,
+        format: Option<&String>,
+        options: &[Property],
+    ) {
+        let option = |key: &str| {
+            options
+                .iter()
+                .find(|property| property.key.eq_ignore_ascii_case(key))
+                .and_then(
+                    |property| match property.value.as_ref().map(|value| &value.kind) {
+                        Some(ExprKind::Literal {
+                            value: Scalar::String(text, _),
+                        }) => Some(text.clone()),
+                        Some(_) | None => None,
+                    },
+                )
+        };
+        let location = match path {
+            Some(path) if local && !path.contains(':') => format!("file:{path}"),
+            Some(path) => path.clone(),
+            None => option("path").unwrap_or_default(),
+        };
+        self.push(&format!(" (path {})", quote(&location)));
+        self.push(&format!(
+            " (provider {})",
+            format.map_or("-".to_string(), |format| quote(format))
+        ));
+        let mut pairs: Vec<(String, String)> = options
+            .iter()
+            .filter(|property| !property.key.eq_ignore_ascii_case("path"))
+            .map(|property| {
+                (
+                    property.key.clone(),
+                    option(&property.key).unwrap_or_default(),
+                )
+            })
+            .collect();
+        pairs.sort();
+        if !pairs.is_empty() {
+            self.push(" (opts");
+            for (key, value) in pairs {
+                self.push(&format!(" ({} {})", quote(&key), quote(&value)));
+            }
+            self.push(")");
+        }
+    }
+
+    #[expect(
+        clippy::too_many_lines,
+        reason = "one arm per statement kind of the shape table"
+    )]
+    fn statement(&mut self, statement: &Statement) {
+        let origin = &statement.origin;
+        match &statement.kind {
+            StatementKind::Query { query } => self.relation(query),
+            StatementKind::Insert {
+                target,
+                columns,
+                by_name,
+                partition,
+                if_not_exists,
+                mode,
+                source,
+            } => {
+                match target {
+                    InsertTarget::Table { table } => {
+                        self.open("insert", origin);
+                        self.push(" ");
+                        self.relation(table);
+                    }
+                    InsertTarget::Directory {
+                        local,
+                        path,
+                        format,
+                        options,
+                    } => {
+                        self.open("insertdir", origin);
+                        self.directory(*local, path.as_ref(), format.as_ref(), options);
+                    }
+                }
+                if !columns.is_empty() {
+                    self.strings("cols", columns);
+                }
+                self.partition(partition);
+                match mode {
+                    InsertMode::Into => {}
+                    InsertMode::Overwrite => {
+                        if matches!(target, InsertTarget::Table { .. }) {
+                            self.push(" overwrite");
+                        }
+                    }
+                    InsertMode::ReplaceWhere { condition } => {
+                        self.push(" (replace ");
+                        self.expr(condition);
+                        self.push(")");
+                    }
+                }
+                if *if_not_exists {
+                    self.push(" ifne");
+                }
+                if *by_name {
+                    self.push(" byname");
+                }
+                self.push(" ");
+                self.relation(source);
+                self.push(")");
+            }
+            StatementKind::MultiInsert { inserts } => {
+                self.open("multiinsert", origin);
+                for insert in inserts {
+                    self.push(" ");
+                    self.statement(insert);
+                }
+                self.push(")");
+            }
+            StatementKind::Delete { target, condition } => {
+                self.open("delete", origin);
+                self.push(" ");
+                self.relation(target);
+                let always = condition.as_ref().is_some_and(|condition| {
+                    matches!(
+                        condition.kind,
+                        ExprKind::Literal {
+                            value: Scalar::Boolean(true)
+                        }
+                    )
+                });
+                self.condition(condition.as_ref().filter(|_| !always));
+                self.push(")");
+            }
+            StatementKind::Update {
+                target,
+                assignments,
+                condition,
+            } => {
+                self.open("update", origin);
+                self.push(" ");
+                self.relation(target);
+                self.assignments(assignments);
+                self.condition(condition.as_ref());
+                self.push(")");
+            }
+            StatementKind::Merge {
+                target,
+                source,
+                condition,
+                clauses,
+                schema_evolution,
+            } => {
+                self.open("merge", origin);
+                if *schema_evolution {
+                    self.push(" evolution");
+                }
+                self.push(" ");
+                self.relation(target);
+                self.push(" ");
+                self.relation(source);
+                self.push(" (on ");
+                self.expr(condition);
+                self.push(")");
+                for (tag, when) in [
+                    ("matched", MergeWhen::Matched),
+                    ("notmatched", MergeWhen::NotMatched),
+                    ("bysource", MergeWhen::NotMatchedBySource),
+                ] {
+                    self.push(&format!(" ({tag}"));
+                    for clause in clauses.iter().filter(|clause| {
+                        std::mem::discriminant(&clause.when) == std::mem::discriminant(&when)
+                    }) {
+                        self.push(" ");
+                        self.clause(clause);
+                    }
+                    self.push(")");
+                }
+                self.push(")");
+            }
+            StatementKind::With {
+                ctes,
+                recursive,
+                statement,
+            } => {
+                self.open("with", origin);
+                self.ctes(ctes, *recursive);
+                self.push(" ");
+                self.statement(statement);
+                self.push(")");
+            }
+            other => self.push(&format!("?{other:?}").chars().take(30).collect::<String>()),
+        }
+    }
+}
+
 pub fn of_statement(statement: &Statement) -> Shape {
     let mut shape = Shape::default();
-    match &statement.kind {
-        StatementKind::Query { query } => shape.relation(query),
-        other => shape.push(&format!("?{other:?}").chars().take(30).collect::<String>()),
-    }
+    shape.statement(statement);
     shape
 }

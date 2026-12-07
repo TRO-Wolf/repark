@@ -1,7 +1,5 @@
 use crate::Case;
-use crate::support::{
-    alias, aliased, call, col, filter, int, name, not, op, select, spark, table, text,
-};
+use crate::support::{alias, aliased, call, col, filter, int, not, op, select, spark, table, text};
 use repark_plan_spec::{
     Assignment, BinaryOp, Expr, InsertMode, MergeAction, MergeClause, MergeWhen, PartitionValue,
     Relation, Statement, StatementKind, UnaryOp,
@@ -79,7 +77,7 @@ pub fn cases() -> Vec<Case> {
                 );
                 Statement::insert(
                     s.all(),
-                    name(&["hd", "dq", "refused"]),
+                    table(s.at("hd.dq.refused"), &["hd", "dq", "refused"]),
                     InsertMode::Into,
                     source,
                 )
@@ -93,8 +91,12 @@ pub fn cases() -> Vec<Case> {
                     s.at("VALUES (1, 0)"),
                     vec![int(s.at("1"), 1), int(s.at("0"), 0)],
                 );
-                let mut insert =
-                    Statement::insert(s.all(), name(&["ice", "ns", "t"]), InsertMode::Into, source);
+                let mut insert = Statement::insert(
+                    s.all(),
+                    table(s.at("ice.ns.t"), &["ice", "ns", "t"]),
+                    InsertMode::Into,
+                    source,
+                );
                 if let StatementKind::Insert { columns, .. } = &mut insert.kind {
                     *columns = vec!["id".to_string(), "k".to_string()];
                 }
@@ -112,7 +114,7 @@ pub fn cases() -> Vec<Case> {
                 );
                 Statement::insert(
                     s.all(),
-                    name(&["ice", "ns", "t"]),
+                    table(s.at("ice.ns.t"), &["ice", "ns", "t"]),
                     InsertMode::Overwrite,
                     source,
                 )
@@ -135,7 +137,7 @@ pub fn cases() -> Vec<Case> {
                 );
                 Statement::insert(
                     s.all(),
-                    name(&["mem", "ns", "oracle"]),
+                    table(s.at("mem.ns.oracle"), &["mem", "ns", "oracle"]),
                     InsertMode::ReplaceWhere { condition },
                     source,
                 )
@@ -152,7 +154,7 @@ pub fn cases() -> Vec<Case> {
                 );
                 let mut insert = Statement::insert(
                     s.all(),
-                    name(&["mem", "ns", "static"]),
+                    table(s.at("mem.ns.static"), &["mem", "ns", "static"]),
                     InsertMode::Into,
                     source,
                 );
@@ -174,8 +176,12 @@ pub fn cases() -> Vec<Case> {
                         col(s.at("id"), &["id"]),
                     ],
                 );
-                let mut insert =
-                    Statement::insert(s.all(), name(&["ice", "ns", "t"]), InsertMode::Into, source);
+                let mut insert = Statement::insert(
+                    s.all(),
+                    table(s.at("ice.ns.t"), &["ice", "ns", "t"]),
+                    InsertMode::Into,
+                    source,
+                );
                 if let StatementKind::Insert { by_name, .. } = &mut insert.kind {
                     *by_name = true;
                 }
@@ -191,7 +197,12 @@ pub fn cases() -> Vec<Case> {
                     table(s.after("FROM ", "a"), &["a"]),
                     vec![col(s.at("id"), &["id"]), text(s.at("'z'"), "z")],
                 );
-                Statement::insert(s.all(), name(&["t"]), InsertMode::Overwrite, source)
+                Statement::insert(
+                    s.all(),
+                    table(s.after("TABLE ", "t"), &["t"]),
+                    InsertMode::Overwrite,
+                    source,
+                )
             },
         ),
         (
@@ -204,7 +215,7 @@ pub fn cases() -> Vec<Case> {
                 );
                 Statement::insert(
                     s.all(),
-                    name(&["ice", "g", "pin"]),
+                    table(s.at("ice.g.pin"), &["ice", "g", "pin"]),
                     InsertMode::Into,
                     source,
                 )
@@ -524,7 +535,7 @@ pub fn cases() -> Vec<Case> {
                 );
                 Statement::insert(
                     s.all(),
-                    name(&["audit_temp_cell"]),
+                    table(s.at("audit_temp_cell"), &["audit_temp_cell"]),
                     InsertMode::Into,
                     source,
                 )

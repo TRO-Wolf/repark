@@ -1,7 +1,7 @@
 use repark_conf::Snapshot;
 use repark_conf::TimestampType;
 use repark_conf::keys::{
-    ANSI_DOUBLE_QUOTED_IDENTIFIERS, ANSI_ENABLED, ANSI_ENFORCE_RESERVED_KEYWORDS,
+    ANSI_DOUBLE_QUOTED_IDENTIFIERS, ANSI_ENABLED, ANSI_ENFORCE_RESERVED_KEYWORDS, CASE_SENSITIVE,
     ESCAPED_STRING_LITERALS, LEGACY_CONSECUTIVE_STRING_LITERALS, SESSION_TIME_ZONE, TIMESTAMP_TYPE,
 };
 
@@ -46,6 +46,7 @@ pub struct ParseOptions {
     pub having_as_where: bool,
     pub pipe_syntax: bool,
     pub group_by_ordinal: bool,
+    pub case_sensitive: bool,
 }
 
 impl Default for ParseOptions {
@@ -71,6 +72,7 @@ impl Default for ParseOptions {
             having_as_where: false,
             pipe_syntax: true,
             group_by_ordinal: true,
+            case_sensitive: false,
         }
     }
 }
@@ -100,6 +102,7 @@ impl ParseOptions {
             words: LexOptions::from_snapshot(snapshot),
             timestamp_ntz: snapshot.get(&TIMESTAMP_TYPE) == TimestampType::TimestampNtz,
             zone_offset_seconds: fixed_offset(&snapshot.get(&SESSION_TIME_ZONE)),
+            case_sensitive: snapshot.get(&CASE_SENSITIVE),
             ..ParseOptions::default()
         }
     }

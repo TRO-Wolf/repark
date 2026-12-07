@@ -13,6 +13,7 @@ use trees::check::{Outcome, Row, compare, options_for};
 
 const FIXTURE: &str = include_str!("fixtures/trees.txt");
 const QUERIES: &str = include_str!("fixtures/queries.txt");
+const CHANGES: &str = include_str!("fixtures/changes.txt");
 
 fn unescape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -91,8 +92,21 @@ fn the_query_fixture_parses_as_spark_parsed_it() {
 }
 
 fn queries() {
-    let rows = rows_of(QUERIES);
-    assert!(rows.len() > 5000, "{} rows", rows.len());
+    statements(QUERIES, 5000, 50_000);
+}
+
+#[test]
+fn the_change_fixture_parses_as_spark_parsed_it() {
+    on_big_stack(changes);
+}
+
+fn changes() {
+    statements(CHANGES, 3000, 30_000);
+}
+
+fn statements(fixture: &str, least: usize, least_nodes: usize) {
+    let rows = rows_of(fixture);
+    assert!(rows.len() > least, "{} rows", rows.len());
     let mut differing = Vec::new();
     let (mut nodes, mut spans, mut same) = (0, 0, 0);
     for row in &rows {
@@ -124,7 +138,10 @@ fn queries() {
             )),
         }
     }
-    assert!(same > 5000 && nodes > 50_000, "{same} trees, {nodes} nodes");
+    assert!(
+        same > least && nodes > least_nodes,
+        "{same} trees, {nodes} nodes"
+    );
     assert!(
         differing.is_empty() && spans == 0,
         "{} differ, {spans} with other spans: {:#?}",
@@ -252,7 +269,7 @@ fn whole_corpus() {
     println!("{totals:?}");
 }
 
-const PIECES: [&str; 47] = [
+const PIECES: [&str; 59] = [
     "(",
     ")",
     "'",
@@ -300,6 +317,18 @@ const PIECES: [&str; 47] = [
     " ORDER BY ",
     " LIMIT ",
     " AS ",
+    "INSERT INTO ",
+    " OVERWRITE ",
+    " PARTITION (",
+    " WHERE ",
+    " SET ",
+    " WHEN MATCHED THEN ",
+    " WHEN NOT MATCHED ",
+    " BY SOURCE ",
+    " USING ",
+    " ON ",
+    "DEFAULT",
+    " IF NOT EXISTS ",
 ];
 
 fn mutate(seed: &str, state: &mut u64, pieces: &[&str]) -> String {
@@ -380,4 +409,26 @@ fn mutated_corpus_texts_end_in_a_tree_or_an_error() {
         started.elapsed()
     );
     assert_eq!(trees + errors, 300_000);
+}
+
+#[test]
+#[ignore = "needs REPARK_PARSER_CORPUS; run in release for a speed figure"]
+fn the_slice_parses_at_a_measured_speed() {
+    let Ok(directory) = std::env::var("REPARK_PARSER_CORPUS") else {
+        return;
+    };
+    let texts: Vec<String> = read_inputs(Path::new(&directory)).into_values().collect();
+    let bytes: usize = texts.iter().map(String::len).sum();
+    let options = trees::check::options_for("ansi").expect("ansi");
+    let started = std::time::Instant::now();
+    let parsed = texts
+        .iter()
+        .filter(|text| repark_parser_spark::parse_statement(text, &options).is_ok())
+        .count();
+    let seconds = started.elapsed().as_secs_f64();
+    println!(
+        "{} statements, {parsed} parsed, {bytes} bytes, {seconds:.3} s, {:.1} MB/s",
+        texts.len(),
+        f64::from(u32::try_from(bytes).unwrap_or(u32::MAX)) / seconds / 1e6
+    );
 }

@@ -2481,3 +2481,232 @@ message	[UNSUPPORTED_FEATURE.TIME_TRAVEL] The feature is not supported: Time tra
 printed	[UNSUPPORTED_FEATURE.TIME_TRAVEL] The feature is not supported: Time travel on the relation: `tv`. SQLSTATE: 0A000
 plan	no
 end
+cell	insert_into_if_not_exists
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	INSERT INTO t IF NOT EXISTS SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_STATEMENT_OR_CLAUSE
+sqlstate	42601
+template	The statement or clause: <operation> is not valid.
+parameter	operation	INSERT INTO ... IF NOT EXISTS
+context	fragment	0	26	1	0
+text	INSERT INTO t IF NOT EXISTS SELECT 1
+fragment	INSERT INTO t IF NOT EXISTS
+summary	== SQL (line 1, position 1) ==\nINSERT INTO t IF NOT EXISTS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_STATEMENT_OR_CLAUSE] The statement or clause: INSERT INTO ... IF NOT EXISTS is not valid. SQLSTATE: 42601
+printed	\n[INVALID_STATEMENT_OR_CLAUSE] The statement or clause: INSERT INTO ... IF NOT EXISTS is not valid. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nINSERT INTO t IF NOT EXISTS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	delete_column_aliases
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DELETE FROM t x (a) WHERE 1 = 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	COLUMN_ALIASES_NOT_ALLOWED
+sqlstate	42601
+template	Column aliases are not allowed in <op>.
+parameter	op	DELETE
+context	fragment	0	30	1	0
+text	DELETE FROM t x (a) WHERE 1 = 1
+fragment	DELETE FROM t x (a) WHERE 1 = 1
+summary	== SQL (line 1, position 1) ==\nDELETE FROM t x (a) WHERE 1 = 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in DELETE. SQLSTATE: 42601
+printed	\n[COLUMN_ALIASES_NOT_ALLOWED] Column aliases are not allowed in DELETE. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nDELETE FROM t x (a) WHERE 1 = 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	merge_without_when
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	MERGE INTO t USING s ON t.a = s.a
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	MERGE_WITHOUT_WHEN
+sqlstate	42601
+template	There must be at least one WHEN clause in a MERGE statement.
+context	fragment	0	32	1	0
+text	MERGE INTO t USING s ON t.a = s.a
+fragment	MERGE INTO t USING s ON t.a = s.a
+summary	== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[MERGE_WITHOUT_WHEN] There must be at least one WHEN clause in a MERGE statement. SQLSTATE: 42601
+printed	\n[MERGE_WITHOUT_WHEN] There must be at least one WHEN clause in a MERGE statement. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	merge_non_last_matched
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	MERGE INTO t USING s ON t.a = s.a WHEN MATCHED THEN DELETE WHEN MATCHED THEN DELETE
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION
+sqlstate	42613
+template	When there are more than one MATCHED clauses in a MERGE statement, only the last MATCHED clause can omit the condition.
+context	fragment	0	82	1	0
+text	MERGE INTO t USING s ON t.a = s.a WHEN MATCHED THEN DELETE WHEN MATCHED THEN DELETE
+fragment	MERGE INTO t USING s ON t.a = s.a WHEN MATCHED THEN DELETE WHEN MATCHED THEN DELETE
+summary	== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN MATCHED THEN DELETE WHEN MATCHED THEN DELETE\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION] When there are more than one MATCHED clauses in a MERGE statement, only the last MATCHED clause can omit the condition. SQLSTATE: 42613
+printed	\n[NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION] When there are more than one MATCHED clauses in a MERGE statement, only the last MATCHED clause can omit the condition. SQLSTATE: 42613\n== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN MATCHED THEN DELETE WHEN MATCHED THEN DELETE\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	merge_non_last_not_matched
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED THEN INSERT *
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION
+sqlstate	42613
+template	When there are more than one NOT MATCHED [BY TARGET] clauses in a MERGE statement, only the last NOT MATCHED [BY TARGET] clause can omit the condition.
+context	fragment	0	94	1	0
+text	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED THEN INSERT *
+fragment	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED THEN INSERT *
+summary	== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED THEN INSERT *\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION] When there are more than one NOT MATCHED [BY TARGET] clauses in a MERGE statement, only the last NOT MATCHED [BY TARGET] clause can omit the condition. SQLSTATE: 42613
+printed	\n[NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION] When there are more than one NOT MATCHED [BY TARGET] clauses in a MERGE statement, only the last NOT MATCHED [BY TARGET] clause can omit the condition. SQLSTATE: 42613\n== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED THEN INSERT *\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	merge_non_last_by_source
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED BY SOURCE THEN DELETE WHEN NOT MATCHED BY SOURCE THEN DELETE
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION
+sqlstate	42613
+template	When there are more than one NOT MATCHED BY SOURCE clauses in a MERGE statement, only the last NOT MATCHED BY SOURCE clause can omit the condition.
+context	fragment	0	110	1	0
+text	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED BY SOURCE THEN DELETE WHEN NOT MATCHED BY SOURCE THEN DELETE
+fragment	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED BY SOURCE THEN DELETE WHEN NOT MATCHED BY SOURCE THEN DELETE
+summary	== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED BY SOURCE THEN DELETE WHEN NOT MATCHED BY SOURCE THEN DELETE\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION] When there are more than one NOT MATCHED BY SOURCE clauses in a MERGE statement, only the last NOT MATCHED BY SOURCE clause can omit the condition. SQLSTATE: 42613
+printed	\n[NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION] When there are more than one NOT MATCHED BY SOURCE clauses in a MERGE statement, only the last NOT MATCHED BY SOURCE clause can omit the condition. SQLSTATE: 42613\n== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED BY SOURCE THEN DELETE WHEN NOT MATCHED BY SOURCE THEN DELETE\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	merge_insert_value_count
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT (a, b) VALUES (1)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0006
+sqlstate	
+template	The number of inserted values cannot match the fields.
+context	fragment	0	79	1	0
+text	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT (a, b) VALUES (1)
+fragment	MERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT (a, b) VALUES (1)
+summary	== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT (a, b) VALUES (1)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	The number of inserted values cannot match the fields.
+printed	\nThe number of inserted values cannot match the fields.\n== SQL (line 1, position 1) ==\nMERGE INTO t USING s ON t.a = s.a WHEN NOT MATCHED THEN INSERT (a, b) VALUES (1)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	partition_duplicate_key
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	INSERT INTO t PARTITION (p = 1, p = 2) SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	DUPLICATE_KEY
+sqlstate	23505
+template	Found duplicate keys <keyColumn>.
+parameter	keyColumn	`p`
+context	fragment	14	37	1	14
+text	INSERT INTO t PARTITION (p = 1, p = 2) SELECT 1
+fragment	PARTITION (p = 1, p = 2)
+summary	== SQL (line 1, position 15) ==\nINSERT INTO t PARTITION (p = 1, p = 2) SELECT 1\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DUPLICATE_KEY] Found duplicate keys `p`. SQLSTATE: 23505
+printed	\n[DUPLICATE_KEY] Found duplicate keys `p`. SQLSTATE: 23505\n== SQL (line 1, position 15) ==\nINSERT INTO t PARTITION (p = 1, p = 2) SELECT 1\n              ^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	partition_default
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	INSERT INTO t PARTITION (p = DEFAULT) SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION
+sqlstate	42601
+template	References to DEFAULT column values are not allowed within the PARTITION clause.
+context	fragment	14	36	1	14
+text	INSERT INTO t PARTITION (p = DEFAULT) SELECT 1
+fragment	PARTITION (p = DEFAULT)
+summary	== SQL (line 1, position 15) ==\nINSERT INTO t PARTITION (p = DEFAULT) SELECT 1\n              ^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION] References to DEFAULT column values are not allowed within the PARTITION clause. SQLSTATE: 42601
+printed	\n[REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION] References to DEFAULT column values are not allowed within the PARTITION clause. SQLSTATE: 42601\n== SQL (line 1, position 15) ==\nINSERT INTO t PARTITION (p = DEFAULT) SELECT 1\n              ^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	partition_parameter
+spark	4.1.2
+recorded	2026-12-07T20:03:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	INSERT INTO t PARTITION (p = ?) SELECT 1
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	_LEGACY_ERROR_TEMP_3222
+sqlstate	
+template	Only literals are allowed in the partition spec, but got <expr>
+parameter	expr	posparameter()
+message	Only literals are allowed in the partition spec, but got posparameter()
+printed	Only literals are allowed in the partition spec, but got posparameter()
+plan	no
+end
+cell	directory_path_twice
+spark	4.1.2
+recorded	2026-12-07T20:18:58Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	INSERT OVERWRITE DIRECTORY '/data/d' USING parquet OPTIONS ('path' = '/data/e') SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0049
+sqlstate	
+template	Directory path and 'path' in OPTIONS should be specified one, but not both.
+context	fragment	0	78	1	0
+text	INSERT OVERWRITE DIRECTORY '/data/d' USING parquet OPTIONS ('path' = '/data/e') SELECT 1
+fragment	INSERT OVERWRITE DIRECTORY '/data/d' USING parquet OPTIONS ('path' = '/data/e')
+summary	== SQL (line 1, position 1) ==\nINSERT OVERWRITE DIRECTORY '/data/d' USING parquet OPTIONS ('path' = '/data/e') SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	Directory path and 'path' in OPTIONS should be specified one, but not both.
+printed	\nDirectory path and 'path' in OPTIONS should be specified one, but not both.\n== SQL (line 1, position 1) ==\nINSERT OVERWRITE DIRECTORY '/data/d' USING parquet OPTIONS ('path' = '/data/e') SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	local_directory_scheme
+spark	4.1.2
+recorded	2026-12-07T20:18:58Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	INSERT OVERWRITE LOCAL DIRECTORY 'hdfs:/data/d' USING parquet SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	LOCAL_MUST_WITH_SCHEMA_FILE
+sqlstate	42601
+template	LOCAL must be used together with the schema of `file`, but got: `<actualSchema>`.
+parameter	actualSchema	hdfs
+context	fragment	0	60	1	0
+text	INSERT OVERWRITE LOCAL DIRECTORY 'hdfs:/data/d' USING parquet SELECT 1
+fragment	INSERT OVERWRITE LOCAL DIRECTORY 'hdfs:/data/d' USING parquet
+summary	== SQL (line 1, position 1) ==\nINSERT OVERWRITE LOCAL DIRECTORY 'hdfs:/data/d' USING parquet SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[LOCAL_MUST_WITH_SCHEMA_FILE] LOCAL must be used together with the schema of `file`, but got: `hdfs`. SQLSTATE: 42601
+printed	\n[LOCAL_MUST_WITH_SCHEMA_FILE] LOCAL must be used together with the schema of `file`, but got: `hdfs`. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nINSERT OVERWRITE LOCAL DIRECTORY 'hdfs:/data/d' USING parquet SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
