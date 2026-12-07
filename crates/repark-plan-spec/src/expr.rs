@@ -231,7 +231,7 @@ pub struct Expr {
     pub kind: ExprKind,
 }
 
-deep_struct!(Expr { origin, kind });
+repark_error::deep_struct!(Expr { origin, kind });
 
 impl Expr {
     #[must_use]

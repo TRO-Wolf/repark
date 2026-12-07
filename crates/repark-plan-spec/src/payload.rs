@@ -42,3 +42,5 @@ impl Text for Payload {
 impl Walk for Payload {
     fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), _pending: &mut Vec<&'a dyn Walk>) {}
 }
+
+repark_error::deep_leaf!(Payload);

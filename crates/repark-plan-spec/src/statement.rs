@@ -124,7 +124,7 @@ pub struct Statement {
     pub kind: StatementKind,
 }
 
-deep_struct!(Statement { origin, kind });
+repark_error::deep_struct!(Statement { origin, kind });
 
 impl Statement {
     #[must_use]

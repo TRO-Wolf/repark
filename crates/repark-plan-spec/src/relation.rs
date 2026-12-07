@@ -297,7 +297,7 @@ pub struct Relation {
     pub kind: RelationKind,
 }
 
-deep_struct!(Relation {
+repark_error::deep_struct!(Relation {
     origin,
     plan_id,
     kind

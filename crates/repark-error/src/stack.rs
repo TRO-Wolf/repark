@@ -3,6 +3,10 @@ use std::fmt;
 
 use crate::error::Error;
 
+mod node;
+
+pub use node::{At, Deep, Fields};
+
 pub const PLAN_NESTING_LIMIT: usize = 4_096;
 
 pub const LEVEL_BUDGET: usize = 16 * 1024;

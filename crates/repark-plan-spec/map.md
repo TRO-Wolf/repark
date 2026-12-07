@@ -87,8 +87,8 @@ every relation and expression kind is held except `ml_relation` and the plugin h
 **Files.** `src/lib.rs` (public names), `macros.rs` (the four macros that declare every node and generate its
 printer, reader and walk), `origin.rs`, `name.rs`, `written.rs` (`WrittenType`), `expr.rs`, `relation.rs`,
 `statement.rs`, `ddl.rs` (the statement families' enums), `clause.rs` (clause items, properties, partition values),
-`walk.rs` (`Walk`, `Visit`; an explicit stack since T3), `deep.rs` (the depth-carrying `Deep` trait behind
-`Clone`, `PartialEq` and `Debug`, T3), `check.rs` (structural checks), `build.rs` (builders), `text.rs` (since T1: the
+`walk.rs` (`Walk`, `Visit`; an explicit stack since T3), (no `deep.rs` since T3b: the `Deep` trait and the
+`deep_*` macros are `repark-error`'s), `check.rs` (structural checks), `build.rs` (builders), `text.rs` (since T1: the
 re-exports of `repark_error::text`, the origin's form, the plan id, `MAX_PLAN_DEPTH`). Tests: `src/text/tests.rs`
 with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
 `src/check/tests.rs`; `tests/golden/` holds 70 corpus statements (facade and scoreboard texts only) built with the
@@ -159,8 +159,8 @@ past the bound. Since T2 `MAX_PLAN_DEPTH` is `repark_error::stack::PLAN_NESTING_
 `print_value` run a deep text or tree on a stack sized for it, so every tree the parser can build (1,899 groups
 at most, `repark-parser-spark`'s `parse/tests/plans.rs`) and every tree up to the limit reads back from a 2 MiB
 thread. Each node's `write` returns at once when the writer is cut (`Writer::is_cut`), so a first print on the
-caller's stack stops after 64 groups. Since T3 no node derives `Clone`, `PartialEq` or `Debug`: `deep.rs` and the
-`deep_*` macros give each a depth-carrying form that moves to a fresh stack after 128 node levels
+caller's stack stops after 64 groups. Since T3 no node derives `Clone`, `PartialEq` or `Debug`: `repark-error`'s `Deep` and
+`deep_*` macros (shared since T3b) give each a depth-carrying form that moves to a fresh stack after 128 node levels
 ([repark-error's stack notes](../repark-error/src/stack/map.md)), and `Walk` is an explicit stack (`step`). `Debug`
 prints byte for byte as the derive did (`debug_prints_as_the_derive_did`). `Drop` fits more than 16,384 levels. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
 the origin's (`Span`'s form is `repark-error`'s), `WrittenType`'s and `Payload`'s.

@@ -155,6 +155,11 @@ prints field names raw. `TIMESTAMP` prints in UTC. Float text follows JDK 17. `V
 `GEOGRAPHY` have only a typed `NULL`. An interval from parts refuses a part outside its fields, as Spark does.
 A `CHAR(n)` value is padded to `n` characters when built, so a huge `n` allocates that much.
 
+**Depth-safe leaves (unit T3b).** `stored.rs` gives `DataType`, `Scalar`, `Metadata`, `MetadataValue`, `Field`,
+`Schema` and `Collation` `repark_error::deep_leaf!` impls. They are safe at any depth by their own explicit
+stacks, so the impl calls their own `Clone`, comparison and `Debug`. This is what lets a plan node hold them
+([repark-error's stack notes](../repark-error/src/stack/map.md)).
+
 **The stored form (unit T1).** The plan spec's text for types and values, moved here unchanged and built on
 `repark_error::text` (its map has the public items and an example). Public items added: `Text` for `DataType`,
 `Field`, `Schema`, `Metadata`, `MetadataValue`, `Collation` and `Scalar`; nothing else.
