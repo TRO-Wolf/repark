@@ -213,7 +213,7 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
 - `ci.yml` — the `make ci` chain (fmt, clippy, panic/async bans, crate dependency policy,
   thinness, structural manifest, `cargo check`, ruff, uv-lock, toml, spell) plus the workspace
   tests and the Python parity step.
-- `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`, `audit.yml`,
+- `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,
   `pip-audit.yml` — the format/lint/security panels `make preflight` also runs.
 
 Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly on `main` and manual
