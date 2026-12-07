@@ -178,7 +178,7 @@ repark-parity slice.
   runs from any directory. Every masked line keeps its length; span blanking jumps between backticks (CI speed packet 2). A code span may cross a newline within one paragraph; an open run ends as literal text at a blank line, at a block opener (a fence, an ATX heading, a top-level list item at column 0 to 3, a column-0 comment opener) and at the end of the file. Proofs:
   `python/repark-parity/tests/test_dl_1_ledger_lifecycle.py`.
 - `check_workflows_parse.py` — every workflow must parse as YAML, since zizmor skips an
-  unparseable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
+  unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
 - `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
   its guard is `check_ci_path_filter.py`. Tests: `test_ci_path_filter.py`.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard. The `.sh`
