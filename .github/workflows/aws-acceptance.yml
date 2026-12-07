@@ -70,6 +70,11 @@ on:
         type: string
         required: false
         default: ""
+      published_sha256:
+        description: "the SHA-256 of that version's manylinux x86_64 wheel; required with published_version, which is refused without it"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -156,8 +161,9 @@ jobs:
       - name: fetch the published wheel of the workspace version
         env:
           PUBLISHED_VERSION: ${{ inputs.published_version }}
+          PUBLISHED_SHA256: ${{ inputs.published_sha256 }}
         run: |
-          python3 scripts/aws_acceptance_published_wheel.py "${PUBLISHED_VERSION}" --dest wheel
+          python3 scripts/aws_acceptance_published_wheel.py "${PUBLISHED_VERSION}" --sha256 "${PUBLISHED_SHA256}" --dest wheel
           cp uv.lock wheel/uv.lock
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -745,7 +751,8 @@ jobs:
         env:
           REPARK_ACCEPT_WAREHOUSE: ${{ vars.REPARK_ACCEPT_WAREHOUSE }}
           TABLE_BUCKET_ARN: ${{ secrets.TABLE_BUCKET_ARN }}
-        run: .venv/bin/python scripts/aws_acceptance_cleanup.py --older-than-hours 24 --execute
+          ORPHAN_SWEEP: ${{ vars.AWS_ACCEPTANCE_ORPHAN_SWEEP || 'report' }}
+        run: .venv/bin/python scripts/aws_acceptance_cleanup.py --older-than-hours 24 --execute --orphans "${ORPHAN_SWEEP}"
 
   ice-read-perf-bench:
     name: ICE-READ-PERF bench (S3 Tables + Glue, dispatch-only, scratch-only)

@@ -34,6 +34,7 @@ from _flat_matrix_cells import (
     FLOAT_WRITE_SHAPES,
     KNOWN_OPEN,
     PREDICATE_TEXT,
+    SEED_CANONICAL,
     SEED_ROWS,
     STAGE_CREATE_CATALOG,
     Cell,
@@ -507,6 +508,10 @@ def _matrix_cell(
     return grade.label, mine, oracle, fq[target_for(combo)], oracle_final, fields
 
 
+class SeedUnavailableError(RuntimeError):
+    pass
+
+
 class ShardTables:
     def __init__(
         self, prefix: str, group: str, drop: Callable[[list[str]], list[str]] | None = None
@@ -516,13 +521,22 @@ class ShardTables:
         self.drop = drop
         self.seeds: dict[tuple[str, str], str] = {}
         self.seeded_snapshots: dict[tuple[str, str], int | None] = {}
+        self.failed: dict[tuple[str, str], str] = {}
+        self.seeds_dropped = False
         self.left: list[str] = []
 
     def seed(self, side: str, session: Any, catalog: str, layout: str) -> str:
         key = (side, layout)
+        if key in self.failed:
+            raise SeedUnavailableError(self.failed[key])
         if key not in self.seeds:
             name = f"{self.prefix}shared_{_slug(self.group)}_{_slug(layout)}_{side}"
-            _seed_tables(session, {side: _fq(catalog, name)}, (side, f"{side}2"), layout)
+            try:
+                _seed_tables(session, {side: _fq(catalog, name)}, (side, f"{side}2"), layout)
+            except Exception as failure:
+                self.failed[key] = f"{name}: {_error_text(failure)}"
+                self.release([name])
+                raise SeedUnavailableError(self.failed[key]) from failure
             self.seeds[key] = name
             self.seeded_snapshots[key] = _probe(session, _fq(catalog, name))[0]
         return self.seeds[key]
@@ -536,7 +550,9 @@ class ShardTables:
             self.left.extend(left)
 
     def drop_seeds(self) -> None:
-        self.release(sorted(self.seeds.values()))
+        if not self.seeds_dropped:
+            self.seeds_dropped = True
+            self.release(sorted(self.seeds.values()))
 
 
 def seed_commits(
@@ -549,6 +565,14 @@ def seed_commits(
         before = shard.seeded_snapshots[(side, layout)]
         found[name] = None if after is None or before is None else after - before
     return found
+
+
+def seed_rows_intact(shard: ShardTables, catalog: str, spark: Any) -> dict[str, bool]:
+    expected = sorted_rows(SEED_CANONICAL)
+    return {
+        name: _spark_state(spark, _fq(catalog, name))[0] == expected
+        for name in sorted(shard.seeds.values())
+    }
 
 
 def run_cell(
@@ -624,17 +648,24 @@ def test_flat_matrix_cell(
     cell: Cell, sessions: Any, records_path: Path, shard: ShardTables
 ) -> None:
     catalog, repark, spark = sessions
-    label = run_cell(cell, CATALOG, catalog, repark, spark, records_path, GROUP, shard)
+    try:
+        label = run_cell(cell, CATALOG, catalog, repark, spark, records_path, GROUP, shard)
+    except SeedUnavailableError as missing:
+        pytest.skip(f"the shard's shared seed is unavailable: {missing}")
     assert passes(label), f"{cell.cell_id}: label {label}"
 
 
 def test_the_shared_seeds_took_no_commit(sessions: Any, shard: ShardTables) -> None:
+    assert not shard.failed, f"shared seeds could not be made: {shard.failed}"
     catalog, repark, spark = sessions
     commits = seed_commits(shard, catalog, repark, spark)
+    intact = seed_rows_intact(shard, catalog, spark)
     print(f"flat-matrix shared seeds, commits after their cells: {commits}", flush=True)
+    assert all(intact.values()), intact
     if commits_graded(CATALOG):
         assert all(value == 0 for value in commits.values()), commits
 
 
 def test_every_cell_table_was_dropped(shard: ShardTables) -> None:
+    shard.drop_seeds()
     assert shard.left == [], shard.left

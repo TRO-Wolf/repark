@@ -20,6 +20,9 @@ RUN_GROUP = re.compile(r"testing_r[0-9]+a[0-9]+_(?:(?:acc|u|x|fm|cf)_)?")
 STEM_OF_PREFIX = re.compile(r"testing_(r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf)_)")
 RUN_SHAPE_START = "testing_r"
 PLACEHOLDER_WAREHOUSE = "s3://example-warehouse/"
+BUCKET_NAME = re.compile(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]")
+ORPHAN_MODES = ("report", "delete")
+ORPHAN_LIMIT = 25_000
 GLUE_DELETE_BATCH = 100
 S3_DELETE_BATCH = 1000
 S3TABLES_WORKERS = 16
@@ -99,11 +102,38 @@ def select_older_than(
         if prefix is None:
             continue
         members[prefix].append(table)
-        newest[prefix] = max(newest.get(prefix, table.created_at), table.created_at)
+        stamp = zoned_or_now(table.created_at, now)
+        newest[prefix] = max(newest.get(prefix, stamp), stamp)
     cutoff = now - timedelta(hours=hours)
     return sorted(
         table for prefix, group in members.items() if newest[prefix] < cutoff for table in group
     )
+
+
+def zoned_or_now(stamp: datetime | None, now: datetime) -> datetime:
+    """``stamp`` when it carries a zone; a missing or zoneless time counts as ``now``."""
+    if stamp is None or stamp.utcoffset() is None:
+        return now
+    return stamp
+
+
+def warehouse_problem(warehouse: str) -> str | None:
+    """Why ``warehouse`` is not a real ``s3://bucket[/prefix]`` location, or None."""
+    if not warehouse.startswith("s3://"):
+        return "it is not an s3:// location"
+    if warehouse.rstrip("/").startswith(PLACEHOLDER_WAREHOUSE.rstrip("/")):
+        return "it is the placeholder bucket"
+    if any(mark in warehouse for mark in "?#;") or not warehouse.isprintable():
+        return "it carries a query, a fragment, a parameter or an unprintable character"
+    if any(character.isspace() for character in warehouse):
+        return "it carries a blank"
+    bucket, _, prefix = warehouse.removeprefix("s3://").partition("/")
+    if BUCKET_NAME.fullmatch(bucket) is None:
+        return "its bucket is empty or not an S3 bucket name"
+    segments = prefix.rstrip("/").split("/") if prefix.rstrip("/") else []
+    if any(segment in ("", ".", "..") for segment in segments):
+        return "its prefix has an empty, '.' or '..' segment"
+    return None
 
 
 def chunked[Item](items: Sequence[Item], size: int) -> Iterator[Sequence[Item]]:
@@ -338,6 +368,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     mode.add_argument("--older-than-hours", type=float, help="remove every run prefix older")
     parser.add_argument("--execute", action="store_true", help="delete; without it, only report")
+    parser.add_argument(
+        "--orphans",
+        choices=ORPHAN_MODES,
+        default="report",
+        help="age mode: report the unclaimed objects of old run prefixes, or delete them",
+    )
+    parser.add_argument(
+        "--orphan-limit",
+        type=int,
+        default=ORPHAN_LIMIT,
+        help="age mode, delete: delete nothing when more unclaimed objects than this are found",
+    )
     return parser
 
 
@@ -406,11 +448,13 @@ def clean_glue(
         return len(anomalies)
     failed = delete_glue_tables(glue, SCRATCH_NAMESPACE, deletable)
     removable = [key for name, keys in objects.items() if name not in failed for key in keys]
-    refused = delete_scratch_objects(s3, removable)
+    refused = refused_scratch_objects(s3, removable)
     print(
         f"glue: deleted {len(deletable) - len(failed)} tables, {len(removable)} objects", flush=True
     )
-    return len(anomalies) + len(failed) + refused
+    name_left("glue", [*(table.name for table in anomalies), *failed])
+    name_left("s3", [key for _, key in refused])
+    return len(anomalies) + len(failed) + len(refused)
 
 
 def path_object_stem(prefix: str) -> str:
@@ -434,6 +478,7 @@ class ScratchObject(NamedTuple):
     key: str
     top: str
     modified: datetime | None
+    size: int = 0
 
 
 def list_scratch_objects(s3: Any, warehouse: str, start: str) -> list[ScratchObject]:
@@ -453,7 +498,8 @@ def list_scratch_objects(s3: Any, warehouse: str, start: str) -> list[ScratchObj
             key = entry["Key"]
             if key.startswith(key_prefix):
                 top = key[len(base) :].split("/", 1)[0]
-                found.append(ScratchObject(parsed.netloc, key, top, entry.get("LastModified")))
+                stamp, size = entry.get("LastModified"), int(entry.get("Size") or 0)
+                found.append(ScratchObject(parsed.netloc, key, top, stamp, size))
     return found
 
 
@@ -483,6 +529,7 @@ def clean_glue_run(
     prefix: str,
     chosen: Sequence[ScratchTable],
     execute: bool,
+    claims: Sequence[ScratchTable] = (),
 ) -> int:
     """Delete one prefix's Glue entries, then every object the prefix listing finds; failures."""
     sound, twins, anomalies = classify_locations(chosen, warehouse)
@@ -497,7 +544,9 @@ def clean_glue_run(
         return len(anomalies)
     failed = delete_glue_tables(glue, SCRATCH_NAMESPACE, deletable)
     remaining = [*anomalies, *(table for table in deletable if table.name in failed)]
-    kept = protected_tops(remaining, warehouse)
+    gone = {table.name for table in deletable} - set(failed)
+    others = [table for table in claims if table.name not in gone]
+    kept = protected_tops([*remaining, *others], warehouse)
     removable = [(item.bucket, item.key) for item in listed if item.top not in kept]
     refused = refused_scratch_objects(s3, removable)
     print(
@@ -510,6 +559,22 @@ def clean_glue_run(
     return len(anomalies) + len(failed) + len(refused)
 
 
+def report_orphans(groups: dict[str, list[ScratchObject]]) -> None:
+    """Print each old run prefix's unclaimed objects: count, bytes, oldest and newest time."""
+    for shown, group in enumerate(sorted(groups)):
+        if shown == LEFT_SHOWN:
+            print(f"s3 orphan objects: and {len(groups) - LEFT_SHOWN} more run prefixes")
+            break
+        items = groups[group]
+        stamps = sorted(item.modified for item in items if item.modified is not None)
+        size = sum(item.size for item in items)
+        print(
+            f"s3 orphan objects: {group}: {len(items)} objects, {size} bytes,"
+            f" oldest {stamps[0].isoformat()}, newest {stamps[-1].isoformat()}",
+            flush=True,
+        )
+
+
 def clean_orphan_objects(
     s3: Any,
     warehouse: str,
@@ -517,32 +582,40 @@ def clean_orphan_objects(
     hours: float,
     now: datetime,
     execute: bool,
+    mode: str = "report",
+    limit: int = ORPHAN_LIMIT,
 ) -> int:
-    """Delete run-shaped objects no Glue table claims once their whole prefix is old; failures."""
+    """Report, or with ``delete`` remove, unclaimed objects of wholly old run prefixes; failures."""
     claimed = protected_tops(tables, warehouse)
     newest: dict[str, datetime] = {}
     for table in tables:
         group = run_prefix_of(table.name)
         if group is not None:
-            newest[group] = max(newest.get(group, table.created_at), table.created_at)
+            stamp = zoned_or_now(table.created_at, now)
+            newest[group] = max(newest.get(group, stamp), stamp)
     orphans: dict[str, list[ScratchObject]] = defaultdict(list)
+    zoneless = 0
     for item in list_scratch_objects(s3, warehouse, RUN_SHAPE_START):
         group = run_prefix_of(item.top)
         if group is None or item.top in claimed:
             continue
         orphans[group].append(item)
-        stamp = item.modified or now
+        zoneless += item.modified is None or item.modified.utcoffset() is None
+        stamp = zoned_or_now(item.modified, now)
         newest[group] = max(newest.get(group, stamp), stamp)
     cutoff = now - timedelta(hours=hours)
-    chosen = [
-        (item.bucket, item.key)
-        for group, items in orphans.items()
-        if newest[group] < cutoff
-        for item in items
-    ]
-    print(f"s3 orphan objects: {len(chosen)} selected", flush=True)
-    if not execute:
+    old = {group: items for group, items in orphans.items() if newest[group] < cutoff}
+    chosen = [(item.bucket, item.key) for items in old.values() for item in items]
+    report_orphans(old)
+    print(f"s3 orphan objects: {len(chosen)} selected in {len(old)} run prefixes", flush=True)
+    if zoneless:
+        print(f"s3 orphan objects: {zoneless} without a zoned time counted as new", flush=True)
+    if not execute or mode != "delete":
         return 0
+    if len(chosen) > limit:
+        print(f"s3 orphan objects: {len(chosen)} is over the limit of {limit}", file=sys.stderr)
+        name_left("s3 orphan objects", [key for _, key in chosen])
+        return 1
     refused = refused_scratch_objects(s3, chosen)
     print(f"s3 orphan objects: deleted {len(chosen) - len(refused)}", flush=True)
     name_left("s3", [key for _, key in refused])
@@ -593,6 +666,30 @@ def clean_s3tables(
     return len(failed)
 
 
+def clean_s3tables_listed(
+    client: Any,
+    table_bucket_arn: str,
+    prefix: str | None,
+    hours: float | None,
+    now: datetime,
+    execute: bool,
+) -> int:
+    """List the S3 Tables namespace, select by the chosen mode, and clean; return failures."""
+    listed = list_s3tables(client, table_bucket_arn, SCRATCH_NAMESPACE)
+    selected = select_tables(listed, prefix, hours, now)
+    return clean_s3tables(client, table_bucket_arn, selected, execute)
+
+
+def run_step(service: str, step: Callable[[], int]) -> int:
+    """Run one cleanup step; a step that stops on an exception is one failure and says so."""
+    try:
+        return step()
+    except Exception as error:
+        reason = f"{error_code(error)}: {error}"[:300]
+        print(f"{service}: left all: the step stopped on {reason}", file=sys.stderr)
+        return 1
+
+
 def boto3_client(service: str) -> Any:
     """Build a boto3 client with adaptive retries; boto3 is imported here and nowhere earlier."""
     import boto3
@@ -614,33 +711,56 @@ def main(argv: Sequence[str] | None = None, clients: ClientFactory | None = None
         except ValueError as error:
             print(str(error), file=sys.stderr)
             return 2
+    if arguments.older_than_hours is not None and arguments.older_than_hours <= 0:
+        print("--older-than-hours must be positive", file=sys.stderr)
+        return 2
     warehouse = os.environ.get("REPARK_ACCEPT_WAREHOUSE", "")
-    placeholder = PLACEHOLDER_WAREHOUSE.rstrip("/")
-    if not warehouse.startswith("s3://") or warehouse.rstrip("/").startswith(placeholder):
-        print("REPARK_ACCEPT_WAREHOUSE must be a real s3:// location", file=sys.stderr)
+    problem = warehouse_problem(warehouse)
+    if problem is not None:
+        print(f"REPARK_ACCEPT_WAREHOUSE must be a real s3:// location: {problem}", file=sys.stderr)
         return 2
     factory = boto3_client if clients is None else clients
     now = datetime.now(UTC)
+    prefix, hours, execute = arguments.run_prefix, arguments.older_than_hours, arguments.execute
     glue = factory("glue")
     s3 = factory("s3")
-    glue_tables = list_glue_tables(glue, SCRATCH_NAMESPACE)
-    chosen = select_tables(glue_tables, arguments.run_prefix, arguments.older_than_hours, now)
-    if arguments.run_prefix is not None:
-        failures = clean_glue_run(
-            glue, s3, warehouse, arguments.run_prefix, chosen, arguments.execute
-        )
-        failures += clean_path_objects(s3, warehouse, arguments.run_prefix, arguments.execute)
-    else:
-        failures = clean_glue(glue, s3, warehouse, chosen, arguments.execute)
-        failures += clean_orphan_objects(
-            s3, warehouse, glue_tables, arguments.older_than_hours, now, arguments.execute
+    failures = 0
+    claims: list[ScratchTable] | None = None
+    try:
+        claims = list_glue_tables(glue, SCRATCH_NAMESPACE)
+    except Exception as error:
+        print(f"glue: left all: the listing stopped on {error_code(error)}", file=sys.stderr)
+        failures += 1
+    if claims is not None:
+        tables = claims
+        chosen = select_tables(tables, prefix, hours, now)
+        if prefix is not None:
+            failures += run_step(
+                "glue", lambda: clean_glue_run(glue, s3, warehouse, prefix, chosen, execute, tables)
+            )
+        else:
+            failures += run_step("glue", lambda: clean_glue(glue, s3, warehouse, chosen, execute))
+    if prefix is not None:
+        failures += run_step(
+            "s3 path objects", lambda: clean_path_objects(s3, warehouse, prefix, execute)
         )
     table_bucket_arn = os.environ.get("TABLE_BUCKET_ARN", "")
     if table_bucket_arn:
         client = factory("s3tables")
-        listed = list_s3tables(client, table_bucket_arn, SCRATCH_NAMESPACE)
-        selected = select_tables(listed, arguments.run_prefix, arguments.older_than_hours, now)
-        failures += clean_s3tables(client, table_bucket_arn, selected, arguments.execute)
+        failures += run_step(
+            "s3tables",
+            lambda: clean_s3tables_listed(client, table_bucket_arn, prefix, hours, now, execute),
+        )
+    if hours is not None and claims is None:
+        print("s3 orphan objects: left all: skipped, the Glue listing failed", file=sys.stderr)
+        failures += 1
+    elif hours is not None and claims is not None:
+        tables = claims
+        mode, limit = arguments.orphans, arguments.orphan_limit
+        failures += run_step(
+            "s3 orphan objects",
+            lambda: clean_orphan_objects(s3, warehouse, tables, hours, now, execute, mode, limit),
+        )
     if failures:
         print(f"{failures} deletes failed", file=sys.stderr)
         return 1

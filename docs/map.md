@@ -370,4 +370,4 @@ the idx-25/idx-51 dispositions (F7); FNP8-WIDTH narrows as the zip_empty/zip_nul
 cells converge to Spark Int32 (F1); FNP8-NULLABILITY names the Column-view
 nullable-element instance (F4 slice).
 
-`tier2-aws.md` §2 and §3 record the owner's 2026-10-24 policy revision (scoped table deletes, bronze read-only, a narrower S3 Tables grant), the AWS-EPHEMERAL-RUNS-1 expiry model, the flat matrix's in-run drop and §8's published-wheel dispatch (2026-12-07).
+`tier2-aws.md` §2 and §3 record the owner's 2026-10-24 policy revision (scoped table deletes, bronze read-only, a narrower S3 Tables grant), the AWS-EPHEMERAL-RUNS-1 expiry model, the in-run drop, the orphan sweep and §8's pinned wheel (2026-12-07).

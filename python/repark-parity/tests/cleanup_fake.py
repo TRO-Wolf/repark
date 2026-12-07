@@ -12,6 +12,7 @@ BASE = "wh/testing_repark_acceptance/"
 TABLE_BUCKET_ARN = "arn:aws:s3tables:r:1:bucket/tb"
 THROTTLED = "ThrottlingException"
 DENIED = "AccessDeniedException"
+OBJECT_SIZE = 100
 
 
 class AwsError(Exception):
@@ -157,7 +158,7 @@ class FakeAws:
             return {"tables": [{"name": name, "createdAt": created} for name, created in rows]}
         contents = []
         for key, modified in rows:
-            entry: dict[str, Any] = {"Key": key}
+            entry: dict[str, Any] = {"Key": key, "Size": OBJECT_SIZE}
             if modified is not None:
                 entry["LastModified"] = modified
             contents.append(entry)

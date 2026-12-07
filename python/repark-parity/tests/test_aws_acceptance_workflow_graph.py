@@ -17,6 +17,9 @@ CACHE = "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"
 CREDENTIALS = "aws-actions/configure-aws-credentials@"
 SKIP_ON_HIT = "if: steps.wheel-cache.outputs.cache-hit != 'true'"
 RELEASE = "1.5.10"
+DIGEST = "0123456789abcdef" * 4
+PINNED = {"published_version": RELEASE, "published_sha256": DIGEST}
+SWEEP = "ORPHAN_SWEEP: ${{ vars.AWS_ACCEPTANCE_ORPHAN_SWEEP || 'report' }}"
 IVY_KEY = "ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}"
 
 
@@ -60,6 +63,7 @@ def _context(event: str, inputs: dict[str, Any], results: dict[str, str]) -> dic
         "inputs": inputs,
         "needs": {name: {"result": result} for name, result in results.items()},
         "runner": {"os": "Linux", "arch": "X64"},
+        "vars": {},
     }
 
 
@@ -120,14 +124,14 @@ SCENARIOS: list[tuple[str, dict[str, Any], set[str], str, str | None]] = [
     ("workflow_dispatch", {"catalog": "s3tables"}, NIGHTLY, SHARED_GROUP, "build"),
     (
         "workflow_dispatch",
-        {"published_version": RELEASE},
+        PINNED,
         {"fetch-published", *LEGS, "backstop"},
         SHARED_GROUP,
         "fetch-published",
     ),
     (
         "workflow_dispatch",
-        {"published_version": RELEASE, "catalog": "s3tables"},
+        {**PINNED, "catalog": "s3tables"},
         {"fetch-published", *LEGS, "backstop"},
         SHARED_GROUP,
         "fetch-published",
@@ -141,7 +145,7 @@ SCENARIOS: list[tuple[str, dict[str, Any], set[str], str, str | None]] = [
     ),
     (
         "workflow_dispatch",
-        {"leg": "ice-read-perf-bench", "catalog": "s3tables", "published_version": RELEASE},
+        {"leg": "ice-read-perf-bench", "catalog": "s3tables", **PINNED},
         {"ice-read-perf-bench"},
         SHARED_GROUP,
         None,
@@ -149,7 +153,13 @@ SCENARIOS: list[tuple[str, dict[str, Any], set[str], str, str | None]] = [
     *[
         (
             "workflow_dispatch",
-            {"leg": leg, "catalog": catalog, "group": group, "published_version": version},
+            {
+                "leg": leg,
+                "catalog": catalog,
+                "group": group,
+                **PINNED,
+                "published_version": version,
+            },
             {"fetch-published" if version else "build", "flat-matrix", "flat-matrix-cleanup"},
             f"aws-acceptance-{leg}-{catalog}",
             "fetch-published" if version else "build",
@@ -254,8 +264,8 @@ def test_the_dispatch_offers_parallel_up_to_nine_and_a_published_version() -> No
     inputs = _inputs(_text())
     assert inputs["parallel"]["options"] == ["1", "2", "3", "6", "9"]
     assert inputs["parallel"]["default"] == "1"
-    assert inputs["published_version"]["type"] == "string"
-    assert inputs["published_version"]["default"] == ""
+    for name in ("published_version", "published_sha256"):
+        assert inputs[name]["type"] == "string" and inputs[name]["default"] == "", name
     assert "cancel-in-progress: false" in _text()
 
 
@@ -275,10 +285,12 @@ def test_the_published_wheel_job_checks_the_version_before_it_uploads() -> None:
     block = _job_block(_text(), "fetch-published")
     (fetch,) = [step for step in _steps(block) if "aws_acceptance_published_wheel.py" in step]
     assert "PUBLISHED_VERSION: ${{ inputs.published_version }}" in fetch
+    assert "PUBLISHED_SHA256: ${{ inputs.published_sha256 }}" in fetch
     script = _run_script(fetch) or ""
     assert "${{" not in script
     assert script.splitlines() == [
-        'python3 scripts/aws_acceptance_published_wheel.py "${PUBLISHED_VERSION}" --dest wheel',
+        'python3 scripts/aws_acceptance_published_wheel.py "${PUBLISHED_VERSION}"'
+        ' --sha256 "${PUBLISHED_SHA256}" --dest wheel',
         "cp uv.lock wheel/uv.lock",
     ]
     assert "maturin" not in block and "rust" not in block
@@ -380,3 +392,35 @@ def test_the_expression_reader_follows_the_github_rules() -> None:
     status = {"success": False, "failure": False, "cancelled": False}
     assert job_runs("inputs.leg != ''", context, status) is False
     assert job_runs("${{ always() && inputs.leg != '' }}", context, status) is True
+
+
+def test_a_version_without_its_hash_still_runs_the_fetch_job_that_refuses_it() -> None:
+    results = _simulate("workflow_dispatch", {"published_version": RELEASE})
+    assert _ran(results) == {"fetch-published", *LEGS, "backstop"}
+    failed = _simulate(
+        "workflow_dispatch", {"published_version": RELEASE}, frozenset({"fetch-published"})
+    )
+    assert _ran(failed) == {"fetch-published", "backstop"}
+
+
+@pytest.mark.parametrize(
+    ("variable", "mode"), [(None, "report"), ("", "report"), ("delete", "delete")]
+)
+def test_the_backstop_takes_the_sweep_mode_from_the_owner_variable_only(
+    variable: str | None, mode: str
+) -> None:
+    text = _text()
+    block = _job_block(text, "backstop")
+    (step,) = [s for s in _steps(block) if "aws_acceptance_cleanup.py" in s]
+    assert SWEEP in step
+    expression = SWEEP.split(": ", 1)[1]
+    context = _context("schedule", {}, {})
+    context["vars"] = {} if variable is None else {"AWS_ACCEPTANCE_ORPHAN_SWEEP": variable}
+    assert evaluate(expression, context) == mode
+    script = _run_script(step) or ""
+    assert script.endswith('--older-than-hours 24 --execute --orphans "${ORPHAN_SWEEP}"')
+    assert text.count("--orphans") == 1 and text.count('"${ORPHAN_SWEEP}"') == 1
+    assert text.count("ORPHAN_SWEEP:") == 1 and text.count("vars.AWS_ACCEPTANCE_ORPHAN_SWEEP") == 1
+    assert (
+        "--orphan-limit" not in text and "AWS_ACCEPTANCE_ORPHAN_SWEEP" not in text.split("jobs:")[0]
+    )
