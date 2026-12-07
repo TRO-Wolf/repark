@@ -8,6 +8,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | `parsing.rs` | The 62 entries only the Spark SQL parser raises (units P2, P3 and P4). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
+| `analysis.rs` | The 4 entries of unit A1. |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -57,6 +58,12 @@ defect of the engine. It joins `INTERNAL_ERROR` in `internal_errors_are_their_ow
 `REPARK_TABLE_VERSION_NOT_FOUND` (family `IllegalArgument`, no SQLSTATE), for a snapshot, branch, tag or
 timestamp a table does not have, where Spark with Iceberg raises an unconverted `IllegalArgumentException` or
 `ValidationException`.
+
+**Added by unit A1 (2026-12-07).** Spark's, one cell each, measured through the recorder's `binding` kind:
+`INVALID_EXTRACT_BASE_FIELD_TYPE` (`invalid_extract_base_field_type`), `CANNOT_RESOLVE_STAR_EXPAND`
+(`cannot_resolve_star_expand`), `_LEGACY_ERROR_TEMP_1050` (`legacy_star_expand_of_an_array`, no SQLSTATE).
+RePark's own: `REPARK_NOT_SUPPORTED_YET` (`0A000`, `Analysis`), the analyzer's one fallback report, with the
+construct and the engine unit that adds it.
 
 ## Adding a condition
 

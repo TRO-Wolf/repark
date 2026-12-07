@@ -402,6 +402,30 @@ ALLOWED_EDGES: dict[tuple[str, str], tuple[frozenset[str], str]] = {
     ("repark-semantics-spark", "repark-types"): (NORMAL, TYPED),
     ("repark-semantics-spark", "repark-conf"): (NORMAL, SETTINGS),
     ("repark-semantics-spark", "repark-error"): (NORMAL, RAISES),
+    ("repark-analyzer", "repark-testkit"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the analyzer's tests build catalogs and function lookups with the kit",
+    ),
+    ("repark-analyzer", "repark-parser-spark"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the analyzer's tests write statements as Spark SQL text",
+    ),
+    ("repark-semantics-spark", "repark-testkit"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: Spark's rule rows are checked against the answers the kit's recorder stored",
+    ),
+    ("repark-semantics-spark", "repark-parser-spark"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the grid's statements are parsed by the Spark SQL parser in the tests",
+    ),
+    ("repark-semantics-spark", "repark-plan-logical"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the tests validate and read the bound plans the analyzer returns",
+    ),
+    ("repark-semantics-spark", "repark-connector-api"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the tests describe the grid's tables and views to the analyzer",
+    ),
     ("repark-testkit", "repark-plan-spec"): (NORMAL, KIT),
     ("repark-testkit", "repark-plan-logical"): (NORMAL, KIT),
     ("repark-testkit", "repark-function-api"): (NORMAL, KIT),

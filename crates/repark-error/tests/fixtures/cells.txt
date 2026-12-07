@@ -2710,3 +2710,71 @@ message	[LOCAL_MUST_WITH_SCHEMA_FILE] LOCAL must be used together with the schem
 printed	\n[LOCAL_MUST_WITH_SCHEMA_FILE] LOCAL must be used together with the schema of `file`, but got: `hdfs`. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nINSERT OVERWRITE LOCAL DIRECTORY 'hdfs:/data/d' USING parquet SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
 plan	no
 end
+cell	invalid_extract_base_field_type
+spark	4.1.2
+recorded	2026-12-07T20:33:15Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.artifact.isolation.enabled=false	spark.sql.catalog.ice=org.apache.iceberg.spark.SparkCatalog	spark.sql.catalog.ice.type=hadoop	spark.sql.catalog.ice.warehouse=<warehouse>	spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1	spark.sql.warehouse.dir=<warehouse>
+door	sql
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+statement	SELECT k.x FROM ice.ns.t
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_EXTRACT_BASE_FIELD_TYPE
+sqlstate	42000
+template	Can't extract a value from <base>. Need a complex type [STRUCT, ARRAY, MAP] but got <other>.
+parameter	base	"k"
+parameter	other	"INT"
+context	fragment	7	9	1	7
+text	SELECT k.x FROM ice.ns.t
+fragment	k.x
+summary	== SQL (line 1, position 8) ==\nSELECT k.x FROM ice.ns.t\n       ^^^\n
+message	[INVALID_EXTRACT_BASE_FIELD_TYPE] Can't extract a value from "k". Need a complex type [STRUCT, ARRAY, MAP] but got "INT". SQLSTATE: 42000
+printed	[INVALID_EXTRACT_BASE_FIELD_TYPE] Can't extract a value from "k". Need a complex type [STRUCT, ARRAY, MAP] but got "INT". SQLSTATE: 42000; line 1 pos 7
+plan	no
+end
+cell	cannot_resolve_star_expand
+spark	4.1.2
+recorded	2026-12-07T20:13:15Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.artifact.isolation.enabled=false	spark.sql.catalog.ice=org.apache.iceberg.spark.SparkCatalog	spark.sql.catalog.ice.type=hadoop	spark.sql.catalog.ice.warehouse=<warehouse>	spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1	spark.sql.warehouse.dir=<warehouse>
+door	sql
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+statement	SELECT q.* FROM ice.ns.t
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	CANNOT_RESOLVE_STAR_EXPAND
+sqlstate	42704
+template	Cannot resolve <targetString>.* given input columns <columns>. Please check that the specified table or struct exists and is accessible in the input columns.
+parameter	columns	`a`, `arr`, `b`, `ice`, `k`, `m`, `ns`, `s`, `st`, `t`
+parameter	targetString	`q`
+context	fragment	7	9	1	7
+text	SELECT q.* FROM ice.ns.t
+fragment	q.*
+summary	== SQL (line 1, position 8) ==\nSELECT q.* FROM ice.ns.t\n       ^^^\n
+message	[CANNOT_RESOLVE_STAR_EXPAND] Cannot resolve `q`.* given input columns `a`, `arr`, `b`, `ice`, `k`, `m`, `ns`, `s`, `st`, `t`. Please check that the specified table or struct exists and is accessible in the input columns. SQLSTATE: 42704
+printed	[CANNOT_RESOLVE_STAR_EXPAND] Cannot resolve `q`.* given input columns `a`, `arr`, `b`, `ice`, `k`, `m`, `ns`, `s`, `st`, `t`. Please check that the specified table or struct exists and is accessible in the input columns. SQLSTATE: 42704; line 1 pos 7
+plan	no
+end
+cell	legacy_star_expand_of_an_array
+spark	4.1.2
+recorded	2026-12-07T20:13:17Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.artifact.isolation.enabled=false	spark.sql.catalog.ice=org.apache.iceberg.spark.SparkCatalog	spark.sql.catalog.ice.type=hadoop	spark.sql.catalog.ice.warehouse=<warehouse>	spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1	spark.sql.warehouse.dir=<warehouse>
+door	sql
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+statement	SELECT arr.* FROM ice.ns.t
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1050
+sqlstate	
+template	Can only star expand struct data types. Attribute: `<attributes>`.
+parameter	attributes	List(arr)
+context	fragment	7	11	1	7
+text	SELECT arr.* FROM ice.ns.t
+fragment	arr.*
+summary	== SQL (line 1, position 8) ==\nSELECT arr.* FROM ice.ns.t\n       ^^^^^\n
+message	Can only star expand struct data types. Attribute: `List(arr)`.
+printed	Can only star expand struct data types. Attribute: `List(arr)`.; line 1 pos 7
+plan	no
+end

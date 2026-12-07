@@ -1,5 +1,6 @@
 use crate::template;
 
+mod analysis;
 mod catalog;
 mod function;
 mod parsing;
@@ -176,6 +177,10 @@ conditions! {
     LegacyPartitionNotLiteral => parsing::LEGACY_ERROR_TEMP_3222,
     LegacyDirectoryPathTwice => parsing::LEGACY_ERROR_TEMP_0049,
     LocalMustWithSchemaFile => parsing::LOCAL_MUST_WITH_SCHEMA_FILE,
+    InvalidExtractBaseFieldType => analysis::INVALID_EXTRACT_BASE_FIELD_TYPE,
+    CannotResolveStarExpand => analysis::CANNOT_RESOLVE_STAR_EXPAND,
+    LegacyErrorTemp1050 => analysis::LEGACY_ERROR_TEMP_1050,
+    ReparkNotSupportedYet => analysis::REPARK_NOT_SUPPORTED_YET,
 }
 
 struct Entry {

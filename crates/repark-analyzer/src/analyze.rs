@@ -1,0 +1,145 @@
+use repark_conf::Snapshot;
+use repark_conf::keys::{ANSI_ENABLED, CASE_SENSITIVE};
+use repark_connector_api::{Context, RelationLookup, RelationName};
+use repark_error::Error;
+use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
+use repark_function_api::{FunctionLookup, Mode, Setting};
+use repark_plan_logical::{Ids, OutputColumn, Query, Statement as Bound};
+use repark_plan_spec::{Origin, Relation, Statement, StatementKind};
+
+use crate::lookup::Lookup;
+use crate::reach::reach;
+use crate::rules::Dialect;
+use crate::unsupported::{Unsupported, not_supported_yet};
+
+pub struct Inputs<'a> {
+    pub relations: &'a (dyn RelationLookup + Sync),
+    pub context: &'a Context,
+    pub views: &'a ViewBodies,
+    pub functions: &'a (dyn FunctionLookup + Sync),
+    pub dialect: &'a (dyn Dialect + Sync),
+    pub settings: &'a Snapshot,
+    pub variables: &'a [String],
+    pub text: Option<&'a str>,
+}
+
+#[derive(Default)]
+pub struct ViewBodies {
+    bodies: Vec<(RelationName, Relation)>,
+}
+
+impl ViewBodies {
+    #[must_use]
+    pub fn new() -> ViewBodies {
+        ViewBodies::default()
+    }
+
+    pub fn add(&mut self, name: RelationName, body: Relation) {
+        if self.body(&name).is_none() {
+            self.bodies.push((name, body));
+        }
+    }
+
+    #[must_use]
+    pub fn body(&self, name: &RelationName) -> Option<&Relation> {
+        self.bodies
+            .iter()
+            .find(|(known, _)| known == name)
+            .map(|(_, body)| body)
+    }
+}
+
+pub(crate) struct Binder<'a> {
+    pub inputs: &'a Inputs<'a>,
+    pub context: Context,
+    pub case_sensitive: bool,
+    pub ids: Ids,
+    pub mode: Mode,
+    pub depth: usize,
+    pub aliases: Vec<String>,
+}
+
+impl<'a> Binder<'a> {
+    fn new(inputs: &'a Inputs<'a>) -> Result<Binder<'a>, Error> {
+        let mode = Mode::new(vec![Setting::Ansi(inputs.settings.get(&ANSI_ENABLED))])?;
+        Ok(Binder {
+            inputs,
+            context: inputs.context.clone(),
+            case_sensitive: inputs.settings.get(&CASE_SENSITIVE),
+            ids: Ids::starting_at(1),
+            mode,
+            depth: 0,
+            aliases: Vec::new(),
+        })
+    }
+
+    pub(crate) fn lookup(&self) -> Lookup<'a> {
+        Lookup {
+            names: self.inputs.dialect.names(),
+            identifiers: self.inputs.dialect.identifiers(),
+            case_sensitive: self.case_sensitive,
+        }
+    }
+
+    pub(crate) fn refuse(&self, what: &Unsupported, origin: &Origin) -> Error {
+        not_supported_yet(what, origin, self.inputs.text)
+    }
+
+    pub(crate) fn place(&self, error: Error, origin: &Origin) -> Error {
+        crate::unsupported::placed(error, origin, self.inputs.text)
+    }
+
+    pub(crate) fn enter(&mut self, origin: &Origin) -> Result<(), Error> {
+        self.depth = self.depth.saturating_add(1);
+        if self.depth > PLAN_NESTING_LIMIT {
+            return Err(self.place(
+                Error::internal(format!(
+                    "the statement nests deeper than {PLAN_NESTING_LIMIT} levels"
+                )),
+                origin,
+            ));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn leave(&mut self) {
+        self.depth = self.depth.saturating_sub(1);
+    }
+}
+
+pub fn analyze(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Error> {
+    with_depth(PLAN_NESTING_LIMIT, || analyze_here(statement, inputs))?
+}
+
+fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Error> {
+    let StatementKind::Query { query } = &statement.kind else {
+        let changes = matches!(
+            &statement.kind,
+            StatementKind::Delete { .. }
+                | StatementKind::Update { .. }
+                | StatementKind::Merge { .. }
+                | StatementKind::Insert { .. }
+                | StatementKind::MultiInsert { .. }
+        );
+        let what = if changes {
+            Unsupported::RowChange(statement.kind.tag())
+        } else {
+            Unsupported::Statement(statement.kind.tag())
+        };
+        return Err(not_supported_yet(&what, &statement.origin, inputs.text));
+    };
+    reach(query, inputs.text)?;
+    let mut binder = Binder::new(inputs)?;
+    let output = binder.query(query)?;
+    Ok(Bound::Query(Query {
+        input: output.plan,
+        columns: output
+            .columns
+            .into_iter()
+            .map(|column| OutputColumn {
+                id: column.id,
+                name: column.name,
+            })
+            .collect(),
+    }))
+}
