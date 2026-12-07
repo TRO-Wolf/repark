@@ -1,0 +1,115 @@
+id	spark	settings	recorded_utc	function	statement	raised
+abs-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(-2147483648)	ARITHMETIC_OVERFLOW
+abs-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(CAST(-128 AS TINYINT))	ARITHMETIC_OVERFLOW
+abs-fail-03	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(-9223372036854775808L)	ARITHMETIC_OVERFLOW
+abs-fail-04	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(-1.5D)	-
+negative-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	negative	SELECT negative(-2147483648)	ARITHMETIC_OVERFLOW
+negative-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	negative	SELECT negative(CAST(-32768 AS SMALLINT))	ARITHMETIC_OVERFLOW
+sum-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	sum	SELECT sum(x) FROM VALUES (9223372036854775807L), (1L) AS v(x)	ARITHMETIC_OVERFLOW
+sum-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	sum	SELECT sum(x) FROM VALUES (CAST(9.9E37 AS DECIMAL(38,0))), (CAST(9.9E37 AS DECIMAL(38,0))) AS v(x)	NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION
+avg-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	avg	SELECT avg(x) FROM VALUES (9223372036854775807L), (9223372036854775807L) AS v(x)	-
+avg-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	avg	SELECT avg(x) FROM VALUES (CAST(9.9E37 AS DECIMAL(38,0))), (CAST(9.9E37 AS DECIMAL(38,0))) AS v(x)	NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION
+mod-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mod	SELECT mod(1, 0)	REMAINDER_BY_ZERO
+mod-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mod	SELECT mod(1.5, 0)	REMAINDER_BY_ZERO
+mod-fail-03	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mod	SELECT mod(-2147483648, -1)	-
+round-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	round	SELECT round(2147483647, -1)	ARITHMETIC_OVERFLOW
+round-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	round	SELECT round(CAST(127 AS TINYINT), -1)	ARITHMETIC_OVERFLOW
+round-fail-03	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	round	SELECT round(9.99999999999999999999999999999999999999, 2)	DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION
+date_add-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	date_add	SELECT CAST(date_add(DATE'9999-12-31', 2147483647) AS STRING)	-
+date_add-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	date_add	SELECT CAST(date_add(DATE'2020-01-01', -2147483648) AS STRING)	-
+date_add-fail-03	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	date_add	SELECT CAST(date_add(DATE'9999-12-31', 1) AS STRING)	-
+pow-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	pow	SELECT pow(10, 400)	-
+pow-fail-02	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	pow	SELECT pow(-8, 0.5)	-
+sqrt-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	sqrt	SELECT sqrt(-1)	-
+stddev-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	stddev	SELECT stddev(x) FROM VALUES (1.0D) AS v(x)	-
+signum-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	signum	SELECT signum(-2147483648)	-
+bin-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	bin	SELECT bin(-9223372036854775808L)	-
+bit_count-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	bit_count	SELECT bit_count(-1L)	-
+size-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	size	SELECT size(NULL)	-
+coalesce-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	coalesce	SELECT coalesce(NULL, 'a')	-
+greatest-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	greatest	SELECT greatest(CAST('NaN' AS DOUBLE), 1D)	-
+repeat-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	repeat	SELECT repeat('a', -1)	-
+hex-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	hex	SELECT hex(-1L)	-
+md5-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	md5	SELECT md5(X'00')	-
+base64-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	base64	SELECT base64(X'')	-
+year-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	year	SELECT year(DATE'0001-01-01')	-
+upper-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	upper	SELECT upper('ß')	-
+length-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	length	SELECT length(X'')	-
+ascii-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	ascii	SELECT ascii('')	-
+reverse-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	reverse	SELECT reverse(array())	-
+typeof-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	typeof	SELECT typeof(NULL)	-
+isnull-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	isnull	SELECT isnull(NULL)	-
+not-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	not	SELECT not NULL	-
+count-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	count	SELECT count(x) FROM VALUES (1) AS v(x)	-
+min-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	min	SELECT min(x) FROM VALUES (CAST('NaN' AS DOUBLE)) AS v(x)	-
+max-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	max	SELECT max(x) FROM VALUES (CAST('NaN' AS DOUBLE)) AS v(x)	-
+collect_list-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	collect_list	SELECT collect_list(x) FROM VALUES (NULL) AS v(x)	-
+first-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	first	SELECT first(x) FROM VALUES (NULL) AS v(x)	-
+explode-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	explode	SELECT explode(array())	-
+posexplode-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	posexplode	SELECT posexplode(map())	-
+concat-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	concat	SELECT concat(NULL, 'a')	-
+array_contains-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	array_contains	SELECT array_contains(array(1, NULL), 2)	-
+lag-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	lag	SELECT lag(x, 1, 0) OVER (ORDER BY x) FROM VALUES (1) AS v(x)	-
+row_number-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	row_number	SELECT row_number() OVER (ORDER BY x) FROM VALUES (1) AS v(x)	-
+current_date-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	current_date	SELECT current_date()	-
+current_timestamp-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	current_timestamp	SELECT current_timestamp()	-
+transform-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	transform	SELECT transform(array(1, 2), x -> x)	-
+filter-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	filter	SELECT filter(array(1, NULL), x -> x IS NOT NULL)	-
+mask-fail-01	4.1.2	spark.sql.ansi.enabled=true;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mask	SELECT mask('AbC1-')	-
+abs-fail-05	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(-2147483648)	-
+abs-fail-06	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(CAST(-128 AS TINYINT))	-
+abs-fail-07	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(-9223372036854775808L)	-
+abs-fail-08	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	abs	SELECT abs(-1.5D)	-
+negative-fail-03	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	negative	SELECT negative(-2147483648)	-
+negative-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	negative	SELECT negative(CAST(-32768 AS SMALLINT))	-
+sum-fail-03	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	sum	SELECT sum(x) FROM VALUES (9223372036854775807L), (1L) AS v(x)	-
+sum-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	sum	SELECT sum(x) FROM VALUES (CAST(9.9E37 AS DECIMAL(38,0))), (CAST(9.9E37 AS DECIMAL(38,0))) AS v(x)	-
+avg-fail-03	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	avg	SELECT avg(x) FROM VALUES (9223372036854775807L), (9223372036854775807L) AS v(x)	-
+avg-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	avg	SELECT avg(x) FROM VALUES (CAST(9.9E37 AS DECIMAL(38,0))), (CAST(9.9E37 AS DECIMAL(38,0))) AS v(x)	-
+mod-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mod	SELECT mod(1, 0)	-
+mod-fail-05	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mod	SELECT mod(1.5, 0)	-
+mod-fail-06	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mod	SELECT mod(-2147483648, -1)	-
+round-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	round	SELECT round(2147483647, -1)	-
+round-fail-05	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	round	SELECT round(CAST(127 AS TINYINT), -1)	-
+round-fail-06	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	round	SELECT round(9.99999999999999999999999999999999999999, 2)	DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION
+date_add-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	date_add	SELECT CAST(date_add(DATE'9999-12-31', 2147483647) AS STRING)	-
+date_add-fail-05	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	date_add	SELECT CAST(date_add(DATE'2020-01-01', -2147483648) AS STRING)	-
+date_add-fail-06	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	date_add	SELECT CAST(date_add(DATE'9999-12-31', 1) AS STRING)	-
+pow-fail-03	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	pow	SELECT pow(10, 400)	-
+pow-fail-04	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	pow	SELECT pow(-8, 0.5)	-
+sqrt-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	sqrt	SELECT sqrt(-1)	-
+stddev-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	stddev	SELECT stddev(x) FROM VALUES (1.0D) AS v(x)	-
+signum-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	signum	SELECT signum(-2147483648)	-
+bin-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	bin	SELECT bin(-9223372036854775808L)	-
+bit_count-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	bit_count	SELECT bit_count(-1L)	-
+size-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	size	SELECT size(NULL)	-
+coalesce-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	coalesce	SELECT coalesce(NULL, 'a')	-
+greatest-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	greatest	SELECT greatest(CAST('NaN' AS DOUBLE), 1D)	-
+repeat-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	repeat	SELECT repeat('a', -1)	-
+hex-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	hex	SELECT hex(-1L)	-
+md5-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	md5	SELECT md5(X'00')	-
+base64-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	base64	SELECT base64(X'')	-
+year-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	year	SELECT year(DATE'0001-01-01')	-
+upper-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	upper	SELECT upper('ß')	-
+length-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	length	SELECT length(X'')	-
+ascii-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	ascii	SELECT ascii('')	-
+reverse-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	reverse	SELECT reverse(array())	-
+typeof-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	typeof	SELECT typeof(NULL)	-
+isnull-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	isnull	SELECT isnull(NULL)	-
+not-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	not	SELECT not NULL	-
+count-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	count	SELECT count(x) FROM VALUES (1) AS v(x)	-
+min-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	min	SELECT min(x) FROM VALUES (CAST('NaN' AS DOUBLE)) AS v(x)	-
+max-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	max	SELECT max(x) FROM VALUES (CAST('NaN' AS DOUBLE)) AS v(x)	-
+collect_list-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	collect_list	SELECT collect_list(x) FROM VALUES (NULL) AS v(x)	-
+first-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	first	SELECT first(x) FROM VALUES (NULL) AS v(x)	-
+explode-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	explode	SELECT explode(array())	-
+posexplode-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	posexplode	SELECT posexplode(map())	-
+concat-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	concat	SELECT concat(NULL, 'a')	-
+array_contains-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	array_contains	SELECT array_contains(array(1, NULL), 2)	-
+lag-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	lag	SELECT lag(x, 1, 0) OVER (ORDER BY x) FROM VALUES (1) AS v(x)	-
+row_number-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	row_number	SELECT row_number() OVER (ORDER BY x) FROM VALUES (1) AS v(x)	-
+current_date-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	current_date	SELECT current_date()	-
+current_timestamp-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	current_timestamp	SELECT current_timestamp()	-
+transform-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	transform	SELECT transform(array(1, 2), x -> x)	-
+filter-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	filter	SELECT filter(array(1, NULL), x -> x IS NOT NULL)	-
+mask-fail-02	4.1.2	spark.sql.ansi.enabled=false;spark.sql.session.timeZone=UTC	2026-12-07T15:49:21Z	mask	SELECT mask('AbC1-')	-

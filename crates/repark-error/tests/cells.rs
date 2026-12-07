@@ -130,7 +130,7 @@ fn python_class(family: Family) -> &'static str {
 #[test]
 fn every_cell_renders_the_text_spark_printed() {
     let cells = read_cells();
-    assert_eq!(cells.len(), 83);
+    assert_eq!(cells.len(), 99);
     for cell in &cells {
         let error = build(cell);
         let condition = error.condition();

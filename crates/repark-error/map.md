@@ -75,13 +75,13 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs`, `src/condition/parsing.rs` | The condition table: one constant per condition, `Condition` (closed, 73 entries) and `Family`; the 26 that only the Spark SQL parser raises sit in `parsing.rs`. |
+| `src/condition.rs`, `src/condition/parsing.rs`, `src/condition/function.rs` | The condition table: one constant per condition, `Condition` (closed, 91 entries) and `Family`; the 26 that only the Spark SQL parser raises sit in `parsing.rs`, the 18 function conditions of unit F5a in `function.rs`. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
 | `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 83 measured cells of the 68 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 99 measured cells of the 84 Spark conditions. |
 
 ## Notes for the next unit
 
@@ -162,3 +162,15 @@ standard library and `text::unescape`.
 `text::unescape`: `repark-conf`'s snapshot form and F6's recorder. `Fragment::fragment` and
 `Fragment::summary`: a door's query context (PySpark's `fragment()` and `summary()`). The text form's header
 and depth limit stay inside the crate; `to_text` and `from_text` are its whole interface.
+
+**Added by unit F5a (2026-12-07), each with its cell.** Spark's: `WRONG_NUM_ARGS.WITHOUT_SUGGESTION`,
+`.WITH_SUGGESTION`, `NAMED_PARAMETERS_NOT_SUPPORTED`, `DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE`,
+`.BOTH_POSITIONAL_AND_NAMED`, `UNRECOGNIZED_PARAMETER_NAME`, `UNEXPECTED_POSITIONAL_ARGUMENT`,
+`REQUIRED_PARAMETER_NOT_FOUND`, `DATATYPE_MISMATCH.DATA_DIFF_TYPES`, `.INVALID_ORDERING_TYPE`, `.NULL_TYPE`,
+`.ARRAY_FUNCTION_DIFF_TYPES`, `.BINARY_OP_WRONG_TYPE`, `.NON_FOLDABLE_INPUT`, `NON_FOLDABLE_ARGUMENT`,
+`_LEGACY_ERROR_TEMP_1210`. RePark's own: `REPARK_FUNCTION_ARGUMENTS_TOO_MANY` (Spark has no bound),
+`REPARK_FUNCTION_INVALID` (a declaration or signature that breaks the function crate's invariants).
+
+**Three places per condition today** (the enum, `ALL`, and the arm in `entry`), which is what made joining three
+units' additions slow on 2026-12-07 and why `entry` carries a line-count expectation. A follow-up makes the
+table one line per condition (one macro that writes all three) before the count grows further.
