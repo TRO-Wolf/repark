@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use repark_error::{Condition, Error, Position, QueryContext, Span};
-use repark_plan_spec::{Expr, Origin, WrittenField, WrittenType};
+use repark_plan_spec::{Expr, Origin, Relation, Statement, WrittenField, WrittenType};
 
 use crate::keyword::Keyword;
 use crate::lexer::tokenize;
@@ -16,13 +16,17 @@ mod interval;
 mod lambda;
 mod literal;
 mod name;
+mod pipe;
 mod postfix;
 mod query;
 mod refuse;
+mod relation;
+mod select;
+mod settle;
 mod special;
 mod window;
 
-pub use refuse::QUERY_HOOK;
+pub use refuse::STATEMENT_HOOK;
 
 pub(crate) type Node = Box<Expr>;
 
@@ -38,6 +42,14 @@ pub(crate) struct Parser<'a> {
     deferred: Option<Error>,
     operator_words_are_columns: bool,
     call_name: (usize, usize),
+    query_depth: usize,
+    inheriting: Vec<(usize, usize)>,
+    inheriting_values: Vec<(usize, usize)>,
+    closes: Vec<usize>,
+    column_watch: usize,
+    columns_seen: usize,
+    pipes: usize,
+    named_depth: usize,
 }
 
 pub fn parse_expression(text: &str, options: &ParseOptions) -> Result<Expr, Error> {
@@ -47,6 +59,32 @@ pub fn parse_expression(text: &str, options: &ParseOptions) -> Result<Expr, Erro
             Parser::run(text, options, |parser| {
                 parser.operator_words_are_columns = true;
                 parser.single_expression()
+            })
+            .or(Err(error))
+        }
+        other => other,
+    }
+}
+
+pub fn parse_statement(text: &str, options: &ParseOptions) -> Result<Statement, Error> {
+    retrying(text, options, query::statement)
+}
+
+pub fn parse_query(text: &str, options: &ParseOptions) -> Result<Relation, Error> {
+    retrying(text, options, query::whole_query)
+}
+
+fn retrying<T>(
+    text: &str,
+    options: &ParseOptions,
+    body: impl Fn(&mut Parser<'_>) -> Result<T, Error>,
+) -> Result<T, Error> {
+    let first = Parser::run(text, options, &body);
+    match first {
+        Err(error) if error.condition() == Condition::ParseSyntaxError => {
+            Parser::run(text, options, |parser| {
+                parser.operator_words_are_columns = true;
+                body(parser)
             })
             .or(Err(error))
         }
@@ -110,7 +148,16 @@ impl<'a> Parser<'a> {
             deferred: None,
             operator_words_are_columns: false,
             call_name: (0, 0),
+            query_depth: 0,
+            inheriting: Vec::new(),
+            inheriting_values: Vec::new(),
+            closes: Vec::new(),
+            column_watch: usize::MAX,
+            columns_seen: 0,
+            pipes: 0,
+            named_depth: 0,
         };
+        parser.closes = closes(&parser.tokens);
         if parser.tokens.len() <= 1 && lexed.unclosed_comment().is_none() {
             let end = parser.token();
             return Err(parser.error_at(end, Condition::ParseEmptyStatement, &[]));
@@ -121,6 +168,13 @@ impl<'a> Parser<'a> {
             (Ok(_), None, Some(error)) => Err(error),
             (result, _, _) => result,
         }
+    }
+
+    pub(crate) fn matching(&self, ahead: usize) -> usize {
+        let index = self.at + ahead;
+        self.closes
+            .get(index)
+            .map_or(ahead, |close| close.saturating_sub(self.at))
     }
 
     pub(crate) fn defer(&mut self, error: Error) {
@@ -245,6 +299,17 @@ impl<'a> Parser<'a> {
         }
     }
 
+    pub(crate) fn origin_range(&self, first: usize, after: usize) -> Origin {
+        let start = self.token_at(first);
+        let last = self.token_at(after.saturating_sub(1).max(first));
+        Origin::Text(Span {
+            start: start.span.start,
+            stop: last.span.stop.max(start.span.start),
+            line: start.span.line,
+            column: start.span.column,
+        })
+    }
+
     pub(crate) fn origin_from(&self, start: usize) -> Origin {
         Origin::Text(self.span_from(start))
     }
@@ -315,6 +380,23 @@ impl<'a> Parser<'a> {
             &[("error", shown), ("hint", String::new())],
         )
     }
+}
+
+fn closes(tokens: &[Token]) -> Vec<usize> {
+    let last = tokens.len().saturating_sub(1);
+    let mut found = vec![last; tokens.len()];
+    let mut open = Vec::new();
+    for (index, token) in tokens.iter().enumerate() {
+        if token.kind == TokenKind::LeftParen {
+            open.push(index);
+        } else if token.kind == TokenKind::RightParen
+            && let Some(start) = open.pop()
+            && let Some(slot) = found.get_mut(start)
+        {
+            *slot = index;
+        }
+    }
+    found
 }
 
 #[cfg(test)]

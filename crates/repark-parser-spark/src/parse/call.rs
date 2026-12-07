@@ -103,12 +103,13 @@ impl Parser<'_> {
                 qualifier,
                 plan_id: None,
                 except,
+                replace: Vec::new(),
             },
         ))
     }
 
     pub(crate) fn parenthesized(&mut self, start: usize) -> Result<Node, Error> {
-        if self.starts_query(1) {
+        if self.starts_query(1) && !self.typed_row_at(0, false) {
             return self.scalar_subquery(start);
         }
         if let Some(params) = self.lambda_parameters() {
@@ -116,7 +117,9 @@ impl Parser<'_> {
             return self.lambda(start, params);
         }
         self.bump();
-        let first = self.named_expression()?;
+        let first_start = self.at;
+        let value = self.expression()?;
+        let first = self.alias_suffix(first_start, value)?;
         self.paren_rest(start, first)
     }
 
@@ -126,6 +129,9 @@ impl Parser<'_> {
             if let ExprKind::Alias { .. } = first.kind {
                 return Err(self.syntax_error_at(self.token_at(self.at - 1)));
             }
+            let mut first = first;
+            let origin = self.origin_from(start);
+            self.adopt(&origin, &mut first);
             return Ok(first);
         }
         let mut items = vec![first];
@@ -202,6 +208,9 @@ impl Parser<'_> {
     }
 
     pub(crate) fn column_or_star(&mut self, start: usize) -> Result<Node, Error> {
+        if self.column_watch == self.query_depth {
+            self.columns_seen += 1;
+        }
         if self.is_identifier_literal_at(0) {
             let parts = self.identifier_parts()?;
             return Ok(node(
@@ -389,17 +398,15 @@ impl Parser<'_> {
             };
             self.bump();
         }
-        let window = if self.eat_keyword(Keyword::Over) {
-            Some(self.window_spec()?)
-        } else {
-            None
-        };
+        let window = self.over_clause()?;
         let origin = self.origin_from(start);
+        self.adopt_option(&origin, &mut filter);
         let Arguments { quantifier, args } = arguments;
         let mut args: Vec<Expr> = args
             .into_iter()
             .map(|arg| {
                 let mut arg = *arg;
+                self.adopt(&origin, &mut arg);
                 if let ExprKind::NamedArgument { .. } = arg.kind {
                     arg.origin = origin.clone();
                 }

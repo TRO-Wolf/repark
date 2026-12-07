@@ -24,4 +24,4 @@ SELECT * FROM emp e, LATERAL (SELECT e.sal * 2 AS dbl) t
       :kind Inner
       :condition Absent
       :lateral true)
-    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [] :replace [])]))

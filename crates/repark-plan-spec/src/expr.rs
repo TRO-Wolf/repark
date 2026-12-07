@@ -172,7 +172,12 @@ node_kinds! {
     pub enum ExprKind {
         Column { name: Name, plan_id: Option<i64>, metadata: bool },
         Regex { pattern: String, table: Option<String>, plan_id: Option<i64> },
-        Star { qualifier: Vec<String>, plan_id: Option<i64>, except: Vec<Vec<String>> },
+        Star {
+            qualifier: Vec<String>,
+            plan_id: Option<i64>,
+            except: Vec<Vec<String>>,
+            replace: Vec<Expr>,
+        },
         Literal { value: Scalar },
         Parameter { marker: Parameter },
         Unary { op: UnaryOp, operand: Box<Expr> },
@@ -207,7 +212,7 @@ node_kinds! {
         Window { function: Box<Expr>, spec: WindowSpec },
         Extract { value: Box<Expr>, key: Box<Expr> },
         UpdateField { value: Box<Expr>, field: Vec<String>, new_value: Option<Box<Expr>> },
-        GroupingSet { kind: GroupingKind, sets: Vec<Vec<Expr>> },
+        GroupingSet { kind: GroupingKind, sets: Vec<Vec<Expr>>, given: Vec<Expr> },
         TableArgument {
             query: Box<Relation>,
             partition_by: Vec<Expr>,
@@ -223,6 +228,8 @@ node_kinds! {
             deterministic: bool,
             distinct: bool,
         },
+        PipeExpression { value: Box<Expr>, aggregate: bool, clause: String },
+        PipeOrdinal { ordinal: i32 },
     }
 }
 

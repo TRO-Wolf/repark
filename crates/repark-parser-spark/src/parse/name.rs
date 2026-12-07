@@ -99,7 +99,13 @@ impl Parser<'_> {
                 }
             });
         }
-        Ok(vec![self.word()?])
+        let token = self.token();
+        let word = self.word()?;
+        let plain = |c: char| c.is_ascii_alphanumeric() || c == '_';
+        if token.kind == TokenKind::Identifier && !word.chars().all(plain) {
+            return Err(self.error_at(token, Condition::InvalidIdentifier, &[("ident", word)]));
+        }
+        Ok(vec![word])
     }
 
     pub(crate) fn identifier(&mut self) -> Result<String, Error> {

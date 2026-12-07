@@ -2,9 +2,9 @@ use std::fmt::Write as _;
 
 use repark_error::{Error, QueryContext};
 use repark_plan_spec::{
-    CallScope, CastMode, Expr, ExprKind, FrameBound, FrameKind, LikeKind, Name, NestedView,
-    NullOrder, NullTreatment, Origin, Parameter, Quantifier, SortDirection, SortItem, UnaryOp,
-    WindowSpec, WrittenField, WrittenType,
+    CallScope, CastMode, Expr, ExprKind, FrameBound, FrameKind, GroupingKind, LikeKind, Name,
+    NestedView, NullOrder, NullTreatment, Origin, Parameter, Quantifier, SortDirection, SortItem,
+    UnaryOp, WindowSpec, WrittenField, WrittenType,
 };
 use repark_types::{DataType, Metadata, MetadataValue, Scalar};
 
@@ -177,37 +177,37 @@ pub fn multipart(names: &[String]) -> String {
 }
 
 impl Shape {
-    fn span(&mut self, origin: &Origin) {
+    pub(crate) fn span(&mut self, origin: &Origin) {
         match origin.span() {
             Some(span) => self.spans.push(format!("{}:{}", span.start, span.stop)),
             None => self.spans.push("?:?".to_string()),
         }
     }
 
-    fn open_loose(&mut self, kind: &str) {
+    pub(crate) fn open_loose(&mut self, kind: &str) {
         self.text.push('(');
         self.text.push_str(kind);
         self.spans.push("*".to_string());
     }
 
-    fn open(&mut self, kind: &str, origin: &Origin) {
+    pub(crate) fn open(&mut self, kind: &str, origin: &Origin) {
         self.text.push('(');
         self.text.push_str(kind);
         self.span(origin);
     }
 
-    fn push(&mut self, text: &str) {
+    pub(crate) fn push(&mut self, text: &str) {
         self.text.push_str(text);
     }
 
-    fn kids(&mut self, exprs: &[Expr]) {
+    pub(crate) fn kids(&mut self, exprs: &[Expr]) {
         for expr in exprs {
             self.push(" ");
             self.expr(expr);
         }
     }
 
-    fn sort(&mut self, item: &SortItem) {
+    pub(crate) fn sort(&mut self, item: &SortItem) {
         self.open("sort", &item.origin);
         let descending = matches!(item.direction, Some(SortDirection::Descending));
         self.push(if descending { " desc" } else { " asc" });
@@ -225,7 +225,7 @@ impl Shape {
         self.push(")");
     }
 
-    fn bound(&mut self, bound: &FrameBound) {
+    pub(crate) fn bound(&mut self, bound: &FrameBound) {
         match bound {
             FrameBound::UnboundedPreceding => self.push("unbounded_preceding"),
             FrameBound::UnboundedFollowing => self.push("unbounded_following"),
@@ -234,7 +234,7 @@ impl Shape {
         }
     }
 
-    fn window(&mut self, spec: &WindowSpec) {
+    pub(crate) fn window(&mut self, spec: &WindowSpec) {
         match spec {
             WindowSpec::Named { name } => self.push(&format!("(ref {})", quote(name))),
             WindowSpec::Inline {
@@ -266,7 +266,7 @@ impl Shape {
         }
     }
 
-    fn name(&mut self, name: &Name) {
+    pub(crate) fn name(&mut self, name: &Name) {
         match name {
             Name::Parts(names) => self.push(&parts(names)),
             Name::Computed(expr) => {
@@ -296,12 +296,15 @@ impl Shape {
                 self.push(&format!(" {} {table})", quote(pattern)));
             }
             ExprKind::Star {
-                qualifier, except, ..
+                qualifier,
+                except,
+                replace,
+                ..
             } => {
                 self.open("star", origin);
                 self.push(" ");
                 self.push(&parts(qualifier));
-                if !except.is_empty() {
+                if !except.is_empty() || !replace.is_empty() {
                     self.push(" (except");
                     for names in except {
                         self.push(" ");
@@ -309,7 +312,28 @@ impl Shape {
                     }
                     self.push(")");
                 }
+                if !replace.is_empty() {
+                    self.push(" (replace");
+                    self.kids(replace);
+                    self.push(")");
+                }
                 self.push(")");
+            }
+            ExprKind::PipeExpression {
+                value,
+                aggregate,
+                clause,
+            } => {
+                self.open("pipeexpr", origin);
+                self.push(if *aggregate { " agg " } else { " noagg " });
+                self.push(&quote(clause));
+                self.push(" ");
+                self.expr(value);
+                self.push(")");
+            }
+            ExprKind::PipeOrdinal { ordinal } => {
+                self.open("pipeordinal", origin);
+                self.push(&format!(" {ordinal})"));
             }
             ExprKind::Literal { value } => {
                 if matches!(value, Scalar::Boolean(_)) {
@@ -393,10 +417,65 @@ impl Shape {
                 self.kids(list);
                 self.push(")");
             }
-            ExprKind::InSubquery { .. }
-            | ExprKind::Exists { .. }
-            | ExprKind::ScalarSubquery { .. } => {
-                self.open("subquery", origin);
+            ExprKind::InSubquery { values, query } => {
+                self.open("insub", origin);
+                self.push(" (values");
+                self.kids(values);
+                self.push(") ");
+                self.relation(query);
+                self.push(")");
+            }
+            ExprKind::Exists { query } => {
+                self.open("exists", origin);
+                self.push(" ");
+                self.relation(query);
+                self.push(")");
+            }
+            ExprKind::ScalarSubquery { query } => {
+                self.open("scalar", origin);
+                self.push(" ");
+                self.relation(query);
+                self.push(")");
+            }
+            ExprKind::GroupingSet { kind, sets, given } => {
+                self.open("grouping", origin);
+                self.push(match kind {
+                    GroupingKind::Sets => " sets",
+                    GroupingKind::Rollup => " rollup",
+                    GroupingKind::Cube => " cube",
+                });
+                if !given.is_empty() {
+                    self.push(" (given");
+                    self.kids(given);
+                    self.push(")");
+                }
+                for set in sets {
+                    self.push(" (set");
+                    self.kids(set);
+                    self.push(")");
+                }
+                self.push(")");
+            }
+            ExprKind::TableArgument {
+                query,
+                partition_by,
+                order_by,
+                single_partition,
+            } => {
+                self.open("tablearg", origin);
+                self.push(" ");
+                self.relation(query);
+                self.push(" (partition");
+                self.kids(partition_by);
+                self.push(") (order");
+                for item in order_by {
+                    self.push(" ");
+                    self.sort(item);
+                }
+                self.push(")");
+                if *single_partition {
+                    self.push(" single");
+                }
                 self.push(")");
             }
             ExprKind::Like {

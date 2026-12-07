@@ -1,12 +1,13 @@
 use std::sync::Arc;
 
 use repark_error::{Condition, Error, Fragment, QueryContext, Span};
+use repark_plan_spec::JoinKind;
 
 use crate::parse::Parser;
 use crate::parse::name::quoted;
 use crate::token::Token;
 
-pub const QUERY_HOOK: &str = "repark_parser_spark::parse::query_hook";
+pub const STATEMENT_HOOK: &str = "repark_parser_spark::parse::statement_hook";
 
 pub(crate) fn bare(condition: Condition, given: &[(&str, String)]) -> Error {
     let names = condition.parameters();
@@ -42,14 +43,6 @@ impl Parser<'_> {
 
 pub(crate) fn sql_string(value: &str) -> String {
     format!("'{}'", value.replace('\\', "\\\\").replace('\'', "\\'"))
-}
-
-pub(crate) fn query_hook(parser: &Parser<'_>, first: usize, last: usize) -> Error {
-    let from = parser.token_at(first).span.start;
-    let to = parser.token_at(last).span.stop;
-    Error::internal(format!(
-        "the query at characters {from} to {to} inside an expression waits for the query hook {QUERY_HOOK} (engine unit P3)"
-    ))
 }
 
 pub(crate) fn too_deep() -> Error {
@@ -220,4 +213,322 @@ pub(crate) fn types(error: &Error) -> Error {
         return Error::internal(error.message());
     }
     error.clone()
+}
+
+pub(crate) fn statement_hook(parser: &Parser<'_>, start: usize) -> Error {
+    let from = parser.token_at(start).span.start;
+    Error::internal(format!(
+        "the statement at character {from} is not a query and waits for the statement hook {STATEMENT_HOOK} (engine units P4 and P5)"
+    ))
+}
+
+pub(crate) fn transform(parser: &Parser<'_>, start: usize) -> Error {
+    let from = parser.token_at(start).span.start;
+    Error::internal(format!(
+        "the script transform at character {from} (TRANSFORM, MAP, REDUCE) has no plan-spec node (engine unit P5)"
+    ))
+}
+
+pub(crate) fn pipe_disabled(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyOperationNotAllowed,
+        &[("message", "Operator pipe SQL syntax using |>".to_string())],
+    )
+}
+
+pub(crate) fn pipe_where_window(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::NotAllowedInPipeOperatorWhereWindowClause,
+        &[],
+    )
+}
+
+pub(crate) fn pipe_clauses(parser: &Parser<'_>, start: usize, clauses: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::UnsupportedFeatureClauseWithPipeOperators,
+        &[("clauses", clauses.to_string())],
+    )
+}
+
+pub(crate) fn pipe_multiple(parser: &Parser<'_>, start: usize, first: &str, second: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::MultipleQueryResultClausesWithPipeOperators,
+        &[
+            ("clause1", first.to_string()),
+            ("clause2", second.to_string()),
+        ],
+    )
+}
+
+pub(crate) fn pipe_aggregate_case(parser: &Parser<'_>, start: usize, case: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::UnsupportedFeaturePipeOperatorAggregateUnsupportedCase,
+        &[("case", case.to_string())],
+    )
+}
+
+pub(crate) fn pipe_aggregate_empty(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyOperationNotAllowed,
+        &[(
+            "message",
+            "The AGGREGATE clause requires a list of aggregate expressions or a list of grouping expressions, or both"
+                .to_string(),
+        )],
+    )
+}
+
+pub(crate) fn pipe_set_key(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyOperationNotAllowed,
+        &[(
+            "message",
+            "SQL pipe syntax |> SET operator with multi-part assignment key (only single-part keys are allowed)"
+                .to_string(),
+        )],
+    )
+}
+
+pub(crate) fn streaming(parser: &Parser<'_>, start: usize) -> Error {
+    let from = parser.token_at(start).span.start;
+    Error::internal(format!(
+        "the streaming relation at character {from} has no plan-spec node in this unit"
+    ))
+}
+
+fn legacy_message(parser: &Parser<'_>, start: usize, message: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyExpectedSomething,
+        &[("msg", message.to_string())],
+    )
+}
+
+pub(crate) fn max_recursion(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyOperationNotAllowed,
+        &[(
+            "message",
+            "Cannot specify MAX RECURSION LEVEL when the CTE is not marked as RECURSIVE"
+                .to_string(),
+        )],
+    )
+}
+
+pub(crate) fn duplicate_ctes(parser: &Parser<'_>, start: usize, names: &[String]) -> Error {
+    let shown = names
+        .iter()
+        .map(|name| quoted(std::slice::from_ref(name)))
+        .collect::<Vec<_>>()
+        .join(", ");
+    parser.built_error(
+        start,
+        Condition::DuplicatedCteNames,
+        &[("duplicateNames", shown)],
+    )
+}
+
+pub(crate) fn combined_clauses(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::UnsupportedFeatureCombinationQueryResultClauses,
+        &[],
+    )
+}
+
+pub(crate) fn grouping_alias(shown: &str) -> Error {
+    bare(
+        Condition::ParseSyntaxError,
+        &[
+            ("error", format!("'{shown}'")),
+            ("hint", format!(": extra input '{shown}'")),
+        ],
+    )
+}
+
+pub(crate) fn empty_grouping_set(parser: &Parser<'_>, start: usize, element: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyEmptyGroupingSet,
+        &[("element", element.to_string())],
+    )
+}
+
+pub(crate) fn repeated_window(parser: &Parser<'_>, start: usize, name: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::InvalidSqlSyntaxRepetitiveWindowDefinition,
+        &[("windowName", quoted(&[name.to_string()]))],
+    )
+}
+
+pub(crate) fn window_reference(
+    parser: &Parser<'_>,
+    start: usize,
+    name: &str,
+    invalid: bool,
+) -> Error {
+    let condition = if invalid {
+        Condition::InvalidSqlSyntaxInvalidWindowReference
+    } else {
+        Condition::InvalidSqlSyntaxUnresolvedWindowReference
+    };
+    parser.built_error(
+        start,
+        condition,
+        &[("windowName", quoted(&[name.to_string()]))],
+    )
+}
+
+pub(crate) fn lateral_relation(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::InvalidSqlSyntaxLateralWithoutSubqueryOrTableValuedFunc,
+        &[],
+    )
+}
+
+pub(crate) fn lateral_with_pivot(parser: &Parser<'_>, start: usize, pivot: bool) -> Error {
+    let condition = if pivot {
+        Condition::NotAllowedInFromLateralWithPivot
+    } else {
+        Condition::NotAllowedInFromLateralWithUnpivot
+    };
+    parser.built_error(start, condition, &[])
+}
+
+pub(crate) fn pivot_with_unpivot(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(start, Condition::NotAllowedInFromUnpivotWithPivot, &[])
+}
+
+pub(crate) fn lateral_using(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(start, Condition::UnsupportedFeatureLateralJoinUsing, &[])
+}
+
+pub(crate) fn incompatible_join(
+    parser: &Parser<'_>,
+    start: usize,
+    first: &str,
+    second: &str,
+) -> Error {
+    parser.built_error(
+        start,
+        Condition::IncompatibleJoinTypes,
+        &[
+            ("joinType1", first.to_uppercase()),
+            ("joinType2", second.to_uppercase()),
+        ],
+    )
+}
+
+pub(crate) fn lateral_join_kind(parser: &Parser<'_>, start: usize, kind: &JoinKind) -> Error {
+    let shown = match kind {
+        JoinKind::Inner => "INNER",
+        JoinKind::Cross => "CROSS",
+        JoinKind::LeftOuter => "LEFT OUTER",
+        JoinKind::RightOuter => "RIGHT OUTER",
+        JoinKind::FullOuter => "FULL OUTER",
+        JoinKind::LeftSemi => "LEFT SEMI",
+        JoinKind::LeftAnti => "LEFT ANTI",
+    };
+    parser.built_error(
+        start,
+        Condition::InvalidLateralJoinType,
+        &[("joinType", shown.to_string())],
+    )
+}
+
+pub(crate) fn time_travel_columns(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacyTimeTravelSpec,
+        &[(
+            "reason",
+            "timestamp expression cannot refer to any columns".to_string(),
+        )],
+    )
+}
+
+pub(crate) fn empty_sample(parser: &Parser<'_>, start: usize) -> Error {
+    parser.built_error(start, Condition::LegacySampleEmpty, &[])
+}
+
+pub(crate) fn sample_bytes(parser: &Parser<'_>, start: usize, text: &str) -> Error {
+    let digits = text.trim_end_matches(['b', 'B', 'k', 'K', 'm', 'M', 'g', 'G']);
+    let unit = text.len() == digits.len() + 1;
+    if unit && !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit()) {
+        return parser.built_error(
+            start,
+            Condition::LegacySampleUnsupported,
+            &[("msg", "byteLengthLiteral".to_string())],
+        );
+    }
+    parser.built_error(
+        start,
+        Condition::LegacySampleByteLength,
+        &[("bytesStr", text.to_string())],
+    )
+}
+
+pub(crate) fn sample_unsupported(parser: &Parser<'_>, start: usize, feature: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::LegacySampleUnsupported,
+        &[("msg", feature.to_string())],
+    )
+}
+
+pub(crate) fn sample_fraction(parser: &Parser<'_>, start: usize, fraction: f64) -> Error {
+    let shown = if fraction.is_finite() && fraction.fract() == 0.0 && fraction.abs() < 1e7 {
+        format!("{fraction:.1}")
+    } else {
+        format!("{fraction}")
+    };
+    legacy_message(
+        parser,
+        start,
+        &format!("Sampling fraction ({shown}) must be on interval [0, 1]"),
+    )
+}
+
+pub(crate) fn function_table_name(parser: &Parser<'_>, start: usize, parts: &[String]) -> Error {
+    parser.built_error(
+        start,
+        Condition::InvalidSqlSyntaxInvalidTableValuedFuncName,
+        &[("funcName", quoted(parts))],
+    )
+}
+
+pub(crate) fn table_argument_parentheses(parser: &Parser<'_>, start: usize, shown: &str) -> Error {
+    let parts: Vec<String> = shown
+        .split('.')
+        .map(|part| part.trim_matches('`').to_string())
+        .collect();
+    parser.built_error(
+        start,
+        Condition::InvalidSqlSyntaxTableArgumentMissingParentheses,
+        &[("argumentName", quoted(&parts))],
+    )
+}
+
+pub(crate) fn table_argument_list(parser: &Parser<'_>, start: usize, clause: &str) -> Error {
+    legacy_message(
+        parser,
+        start,
+        &format!(
+            "The table function call includes a table argument with an invalid partitioning/ordering specification: the {clause} clause included multiple expressions without parentheses surrounding them; please add parentheses around these expressions and then retry the query again"
+        ),
+    )
+}
+
+pub(crate) fn frame_bound(parser: &Parser<'_>, start: usize) -> Error {
+    legacy_message(parser, start, "Frame bound value must be a literal")
 }

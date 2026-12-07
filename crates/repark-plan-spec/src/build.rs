@@ -38,6 +38,7 @@ impl Expr {
                 qualifier: strings(qualifier),
                 plan_id: None,
                 except: Vec::new(),
+                replace: Vec::new(),
             },
         )
     }
@@ -307,6 +308,7 @@ impl Cte {
             name: name.to_string(),
             columns: Vec::new(),
             query: Box::new(query),
+            max_level: None,
         }
     }
 }

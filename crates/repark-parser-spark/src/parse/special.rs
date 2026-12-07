@@ -165,7 +165,8 @@ impl Parser<'_> {
         {
             return Some(Form::Aggregate(name));
         }
-        let has = |word: Keyword| inner.contains(&TokenKind::Keyword(word));
+        let inside = inner.split_last().map_or(&[][..], |(_, rest)| rest);
+        let has = |word: Keyword| inside.contains(&TokenKind::Keyword(word));
         if keyword == Keyword::Position && has(Keyword::In) {
             return Some(Form::Position);
         }
@@ -188,6 +189,9 @@ impl Parser<'_> {
 
     pub(crate) fn current_like(&mut self, start: usize, name: &str) -> Node {
         self.bump();
+        if self.column_watch == self.query_depth && !self.options().words.reserved_keywords {
+            self.columns_seen += 1;
+        }
         let origin = self.origin_from(start);
         if self.options().words.reserved_keywords {
             return call(origin, CallScope::Builtin, name, Vec::new());
@@ -392,7 +396,7 @@ impl Parser<'_> {
         } else {
             CastMode::Default
         };
-        Ok(cast_node(self.origin_from(start), value, to, mode))
+        Ok(self.adopt_inside(cast_node(self.origin_from(start), value, to, mode)))
     }
 
     pub(crate) fn cast_type(&mut self) -> Result<WrittenType, Error> {
@@ -436,12 +440,12 @@ impl Parser<'_> {
             None
         };
         self.expect_keyword(Keyword::End)?;
-        Ok(case_node(
+        Ok(self.adopt_inside(case_node(
             self.origin_from(start),
             subject.as_ref(),
             branches,
             otherwise,
-        ))
+        )))
     }
 
     pub(crate) fn substring(&mut self, start: usize) -> Result<Node, Error> {

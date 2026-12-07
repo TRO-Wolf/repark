@@ -182,7 +182,10 @@ impl Parser<'_> {
                 self.text_of(taken)
             });
             let error_start = self.at;
-            if self.is_interval_value_at(0).0 {
+            let (more, next) = self.is_interval_value_at(0);
+            if more
+                && (self.is_unit_at(next) || TO_UNITS.iter().any(|unit| self.is_at(next, *unit)))
+            {
                 let _ = self.interval_value()?;
                 if TO_UNITS.iter().any(|unit| self.is(*unit))
                     && self.is_at(1, Keyword::To)
@@ -216,7 +219,10 @@ impl Parser<'_> {
             }
             .to_string();
             pairs.push((value, unit));
-            if !self.is_interval_value_at(0).0 {
+            let (more, next) = self.is_interval_value_at(0);
+            if !(more
+                && (self.is_unit_at(next) || TO_UNITS.iter().any(|unit| self.is_at(next, *unit))))
+            {
                 break;
             }
             let mark = self.at;

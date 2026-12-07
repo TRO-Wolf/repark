@@ -5,7 +5,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | File | Holds |
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
-| `parsing.rs` | The 26 entries only the Spark SQL parser raises (unit P2). |
+| `parsing.rs` | The 50 entries only the Spark SQL parser raises (units P2 and P3). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `tests.rs` | The table's unit tests. |
 
@@ -19,7 +19,7 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
 `REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
 `REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
 
-- Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in `PARSING` in
+- Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in
   `condition/parsing.rs`; nine it shares with the types fix round have one entry in `condition.rs` and a cell
   from each unit (the parser's is named `*_parser` where the two names met). The family is the class Spark
   raised: an interval string error raised in the parser is `IllegalArgument`, the same condition raised by a
@@ -33,6 +33,14 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
 `.ARRAY_FUNCTION_DIFF_TYPES`, `.BINARY_OP_WRONG_TYPE`, `.NON_FOLDABLE_INPUT`, `NON_FOLDABLE_ARGUMENT`,
 `_LEGACY_ERROR_TEMP_1210`. RePark's own: `REPARK_FUNCTION_ARGUMENTS_TOO_MANY` (Spark has no bound),
 `REPARK_FUNCTION_INVALID` (a declaration or signature that breaks the function crate's invariants).
+
+- Unit P3 added the 24 conditions the query grammar raises, all `Family::Parse` and in `parsing.rs`, one cell
+  each (cells named after the construct, from `combined_clauses` to `pipe_aggregate_case`): the result-clause,
+  lateral, window-reference, table-function, sampling, CTE, grouping-set, time-travel and pipe-operator
+  refusals of Spark's `AstBuilder` (`UNSUPPORTED_FEATURE.*`, `INVALID_SQL_SYNTAX.*`, `NOT_ALLOWED_IN_FROM.*`,
+  `INCOMPATIBLE_JOIN_TYPES`, `INVALID_LATERAL_JOIN_TYPE`, `DUPLICATED_CTE_NAMES`,
+  `MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS`, `NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE`,
+  `_LEGACY_ERROR_TEMP_0014`, `_0015`, `_0016`, `_0035`, `_0051`, `_0056`).
 
 ## Adding a condition
 

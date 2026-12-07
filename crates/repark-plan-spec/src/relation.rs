@@ -288,6 +288,7 @@ node_kinds! {
         },
         InlineDataSource { name: String, command: Payload, version: String },
         WithWatermark { input: Box<Relation>, event_time: String, delay: String },
+        PipeOperator { input: Box<Relation> },
     }
 }
 

@@ -1,3 +1,7 @@
+mod precedence {
+    mod associations;
+}
+
 use repark_parser_spark::{ParseOptions, parse_expression};
 use repark_plan_spec::{BinaryOp, Expr, ExprKind, LikeKind, Name, UnaryOp};
 

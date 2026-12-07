@@ -2,8 +2,8 @@ use std::fmt::Write as _;
 
 use repark_error::Condition;
 use repark_parser_spark::{
-    ParseOptions, QUERY_HOOK, StringLiterals, parse_data_type, parse_expression,
-    parse_function_identifier, parse_multipart_identifier, parse_table_identifier,
+    ParseOptions, STATEMENT_HOOK, StringLiterals, parse_data_type, parse_expression,
+    parse_function_identifier, parse_multipart_identifier, parse_statement, parse_table_identifier,
     parse_table_schema,
 };
 
@@ -46,7 +46,8 @@ pub enum Outcome {
         ours: String,
     },
     Extension,
-    QueryHook,
+    StatementHook,
+    OutsideUnit(&'static str),
     Clock,
 }
 
@@ -58,9 +59,11 @@ impl Outcome {
             | Outcome::OursAccepts { spark, ours } => format!("spark {spark} | ours {ours}"),
             Outcome::OursRefuses { ours } => format!("ours {ours}"),
             Outcome::BothRefuse { difference, .. } => difference.replace('\u{1}', ";"),
-            Outcome::Same { .. } | Outcome::Extension | Outcome::QueryHook | Outcome::Clock => {
-                String::new()
-            }
+            Outcome::Same { .. }
+            | Outcome::Extension
+            | Outcome::StatementHook
+            | Outcome::OutsideUnit(_)
+            | Outcome::Clock => String::new(),
         }
     }
 
@@ -78,7 +81,8 @@ impl Outcome {
             Outcome::OursAccepts { .. } => "ours-accepts",
             Outcome::OursRefuses { .. } => "ours-refuses",
             Outcome::Extension => "extension-type",
-            Outcome::QueryHook => "query-hook",
+            Outcome::StatementHook => "statement-hook",
+            Outcome::OutsideUnit(what) => what,
             Outcome::Clock => "clock-or-zone",
         }
     }
@@ -105,7 +109,8 @@ impl Row {
 pub fn options_for(setting: &str) -> Option<ParseOptions> {
     let mut options = ParseOptions::default();
     match setting {
-        "ansi" | "noansi" | "paramconst" => {}
+        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" => {}
+        "noordinal" => options.group_by_ordinal = false,
         "reserved" => options.words.reserved_keywords = true,
         "dq" => options.words.double_quoted_identifiers = true,
         "escaped" => options.words.string_literals = StringLiterals::AsWritten,
@@ -122,6 +127,10 @@ pub fn options_for(setting: &str) -> Option<ParseOptions> {
         "trimcoll" => options.trim_collations = false,
         "namedargs" => options.named_arguments = false,
         "zone" => options.zone_offset_seconds = None,
+        "setops" => options.legacy_set_operations = true,
+        "relprec" => options.ansi_relation_precedence = true,
+        "havingwhere" => options.having_as_where = true,
+        "nopipe" => options.pipe_syntax = false,
         "daytime" => options.legacy_day_time = true,
         _ => return None,
     }
@@ -163,6 +172,14 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
             let shape = shape::of_expr(&expr);
             let back = repark_plan_spec::Expr::from_text(&expr.to_text());
             if back.as_ref() != Ok(&expr) {
+                return (format!("ROUND-TRIP {}", shape.text), shape.spans);
+            }
+            (shape.text, shape.spans)
+        }),
+        "plan" => parse_statement(text, options).map(|statement| {
+            let shape = super::plan::of_statement(&statement);
+            let back = repark_plan_spec::Statement::from_text(&statement.to_text());
+            if back.as_ref() != Ok(&statement) {
                 return (format!("ROUND-TRIP {}", shape.text), shape.spans);
             }
             (shape.text, shape.spans)
@@ -220,17 +237,63 @@ pub fn types_reader_agrees(row: &Row, options: &ParseOptions) -> Option<bool> {
     })
 }
 
+fn outside(error: &repark_error::Error) -> Option<Outcome> {
+    if error.condition() != Condition::InternalError {
+        return None;
+    }
+    let message = error.message();
+    if message.contains(STATEMENT_HOOK) {
+        return Some(Outcome::StatementHook);
+    }
+    for (needle, label) in [
+        ("script transform", "transform"),
+        ("pipe operator", "pipe"),
+        ("streaming relation", "stream"),
+    ] {
+        if message.contains(needle) {
+            return Some(Outcome::OutsideUnit(label));
+        }
+    }
+    None
+}
+
+fn wild(span: &str) -> bool {
+    span == "*" || span == "?:?"
+}
+
+fn seeds(spark: &str, ours: &str) -> String {
+    if !ours.contains("seed=*") {
+        return spark.to_string();
+    }
+    let mut out = String::new();
+    let mut rest = spark;
+    while let Some(at) = rest.find("seed=") {
+        out.push_str(&rest[..at + 5]);
+        let tail = &rest[at + 5..];
+        let digits = tail
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '-')
+            .count();
+        out.push('*');
+        rest = &tail[digits..];
+    }
+    out.push_str(rest);
+    out
+}
+
 pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
+    if row.entry == "plan" && row.text.contains("${") {
+        return Outcome::OutsideUnit("variable-substitution");
+    }
     let result = ours(row, options);
     if let Err(error) = &result
-        && error.condition() == Condition::InternalError
-        && error.message().contains(QUERY_HOOK)
+        && let Some(outcome) = outside(error)
     {
-        return Outcome::QueryHook;
+        return outcome;
     }
     match (&row.spark, result) {
         (Ok((spark, spans)), Ok((shape, our_spans))) => {
-            let spark = ordinals(spark);
+            let spark = seeds(&ordinals(spark), &shape);
             if spark != shape {
                 return Outcome::ShapeDiffers { spark, ours: shape };
             }
@@ -238,12 +301,12 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
             let equal = theirs
                 .iter()
                 .zip(&our_spans)
-                .filter(|(spark, ours)| *spark == ours || *ours == "*")
+                .filter(|(spark, ours)| *spark == ours || *ours == "*" || wild(spark))
                 .count();
             let first_span_difference = theirs
                 .iter()
                 .zip(&our_spans)
-                .position(|(spark, ours)| spark != ours && *ours != "*")
+                .position(|(spark, ours)| spark != ours && *ours != "*" && !wild(spark))
                 .map(|index| {
                     format!(
                         "node {index}: spark {} ours {}",
@@ -307,9 +370,6 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
         }
         (Ok(_), Err(error)) => {
             let message = error.message();
-            if error.condition() == Condition::InternalError && message.contains(QUERY_HOOK) {
-                return Outcome::QueryHook;
-            }
             if error.condition() == Condition::InternalError
                 && (message.contains("clock") || message.contains("zone rules"))
             {

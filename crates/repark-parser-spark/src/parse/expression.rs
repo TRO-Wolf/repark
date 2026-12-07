@@ -100,11 +100,17 @@ fn balanced(origin: &Origin, op: BinaryOp, mut items: Vec<Node>) -> Option<Node>
 impl Parser<'_> {
     pub(crate) fn named_expression(&mut self) -> Result<Node, Error> {
         let start = self.at;
-        let value = self.expression()?;
-        self.alias_suffix(start, value)
+        self.named_depth += 1;
+        let value = self.expression();
+        self.named_depth -= 1;
+        self.alias_suffix(start, value?)
     }
 
-    fn alias_suffix(&mut self, start: usize, value: Node) -> Result<Node, Error> {
+    pub(crate) fn alias_suffix(&mut self, start: usize, value: Node) -> Result<Node, Error> {
+        if self.as_is_name(false) {
+            let name = self.single_name()?;
+            return Ok(self.alias(start, value, vec![name]));
+        }
         let explicit = self.eat_keyword(Keyword::As);
         if self.kind() == TokenKind::LeftParen && (explicit || self.is_word_at(1)) {
             self.bump();
@@ -115,16 +121,18 @@ impl Parser<'_> {
             self.expect(TokenKind::RightParen)?;
             return Ok(self.alias(start, value, names));
         }
-        if explicit || self.is_word_at(0) {
+        if explicit || self.alias_follows() {
             let name = self.single_name()?;
             return Ok(self.alias(start, value, vec![name]));
         }
         Ok(value)
     }
 
-    fn alias(&self, start: usize, value: Node, names: Vec<String>) -> Node {
+    fn alias(&self, start: usize, mut value: Node, names: Vec<String>) -> Node {
+        let origin = self.origin_from(start);
+        self.adopt(&origin, &mut value);
         Box::new(Expr::new(
-            self.origin_from(start),
+            origin,
             ExprKind::Alias {
                 value,
                 names,
@@ -137,7 +145,10 @@ impl Parser<'_> {
         let start = self.at;
         let result = if self.enter(EXPRESSION_WEIGHT) {
             match self.boolean_operand() {
-                Ok(left) if self.is(Keyword::And) || self.is(Keyword::Or) => {
+                Ok(left)
+                    if (self.is(Keyword::And) || self.is(Keyword::Or))
+                        && self.word_operator_at(0) =>
+                {
                     self.logical(start, 0, left)
                 }
                 other => other,
@@ -152,7 +163,9 @@ impl Parser<'_> {
     fn boolean(&mut self, level: u8) -> Result<Node, Error> {
         let start = self.at;
         let left = self.boolean_operand()?;
-        if (level <= 2 && self.is(Keyword::And)) || (level <= 1 && self.is(Keyword::Or)) {
+        if ((level <= 2 && self.is(Keyword::And)) || (level <= 1 && self.is(Keyword::Or)))
+            && self.word_operator_at(0)
+        {
             return self.logical(start, level, left);
         }
         Ok(left)
@@ -164,14 +177,18 @@ impl Parser<'_> {
             (Keyword::And, BinaryOp::And, 2),
             (Keyword::Or, BinaryOp::Or, 1),
         ] {
-            if own < level || !self.is(keyword) {
+            if own < level || !self.is(keyword) || !self.word_operator_at(0) {
                 continue;
             }
             let mut items = vec![left];
-            while self.eat_keyword(keyword) {
+            while self.is(keyword) && self.word_operator_at(0) {
+                self.bump();
                 items.push(self.boolean(own + 1)?);
             }
             let origin = self.origin_from(start);
+            for item in &mut items {
+                self.adopt(&origin, item);
+            }
             left = balanced(&origin, op.clone(), items).ok_or_else(|| self.syntax_error())?;
         }
         Ok(left)
@@ -214,7 +231,9 @@ impl Parser<'_> {
         self.leave(weight);
         let mut built = operand?;
         while let Some(mark) = marks.pop() {
-            built = unary(self.origin_from(mark), UnaryOp::Not, built);
+            let origin = self.origin_from(mark);
+            self.adopt(&origin, &mut built);
+            built = unary(origin, UnaryOp::Not, built);
         }
         Ok(built)
     }
@@ -233,6 +252,89 @@ impl Parser<'_> {
         ]
         .iter()
         .any(|keyword| self.is_at(ahead, *keyword))
+    }
+
+    fn and_follows(&self, ahead: usize) -> bool {
+        let mut depth = 0usize;
+        let mut at = ahead;
+        loop {
+            let kind = self.kind_at(at);
+            if kind == TokenKind::End || kind == TokenKind::Semicolon {
+                return false;
+            }
+            if kind == TokenKind::LeftParen {
+                depth += 1;
+            } else if kind == TokenKind::RightParen {
+                if depth == 0 {
+                    return false;
+                }
+                depth -= 1;
+            } else if depth == 0 && kind == TokenKind::Comma {
+                return false;
+            } else if depth == 0 && kind == TokenKind::Keyword(Keyword::And) {
+                return true;
+            }
+            at += 1;
+        }
+    }
+
+    fn operand_at(&self, ahead: usize) -> bool {
+        self.starts_expression(ahead)
+    }
+
+    pub(crate) fn word_operator_at(&self, ahead: usize) -> bool {
+        if self.query_depth == 0 {
+            return true;
+        }
+        let TokenKind::Keyword(keyword) = self.kind_at(ahead) else {
+            return true;
+        };
+        let next = ahead + 1;
+        if keyword == Keyword::Between {
+            return self.operand_at(next) && self.and_follows(next);
+        }
+        if [Keyword::And, Keyword::Or, Keyword::Rlike, Keyword::Div].contains(&keyword) {
+            return self.operand_at(next);
+        }
+        if keyword == Keyword::Like || keyword == Keyword::Ilike {
+            return self.operand_at(next)
+                || [Keyword::Any, Keyword::All, Keyword::Some]
+                    .iter()
+                    .any(|word| self.is_at(next, *word));
+        }
+        if keyword == Keyword::In {
+            return self.kind_at(next) == TokenKind::LeftParen;
+        }
+        if keyword == Keyword::Is {
+            return self.kind_at(next) == TokenKind::Bang
+                || [
+                    Keyword::Not,
+                    Keyword::Null,
+                    Keyword::True,
+                    Keyword::False,
+                    Keyword::Unknown,
+                    Keyword::Distinct,
+                ]
+                .iter()
+                .any(|word| self.is_at(next, *word));
+        }
+        if keyword == Keyword::Collate {
+            return self.is_word_at(next);
+        }
+        true
+    }
+
+    pub(crate) fn as_is_name(&self, strict: bool) -> bool {
+        if !self.is(Keyword::As) || self.query_depth == 0 || !self.keyword_is_word(Keyword::As) {
+            return false;
+        }
+        if strict && Keyword::As.is_strict_non_reserved(&self.options().words) {
+            return false;
+        }
+        matches!(
+            self.kind_at(1),
+            TokenKind::End | TokenKind::Comma | TokenKind::RightParen | TokenKind::Semicolon
+        ) || (self.clause_follows(1) && !self.follower(2))
     }
 
     pub(crate) fn starts_expression(&self, ahead: usize) -> bool {
@@ -294,7 +396,9 @@ impl Parser<'_> {
         self.leave(weight);
         let mut built = operand?;
         while let Some((mark, op)) = marks.pop() {
-            built = unary(self.origin_from(mark), op, built);
+            let origin = self.origin_from(mark);
+            self.adopt_value(&origin, &mut built);
+            built = unary(origin, op, built);
         }
         self.infix(start, level, built)
     }
@@ -307,6 +411,9 @@ impl Parser<'_> {
             let Some((_, infix, own)) = INFIX.iter().find(|row| row.0 == kind).cloned() else {
                 break Ok(left);
             };
+            if !self.word_operator_at(0) {
+                break Ok(left);
+            }
             if own < level.max(1) {
                 break Ok(left);
             }
@@ -316,11 +423,13 @@ impl Parser<'_> {
             }
             links += 1;
             self.bump();
-            let right = match self.value_expression(own + 1) {
+            let mut right = match self.value_expression(own + 1) {
                 Ok(right) => right,
                 Err(error) => break Err(error),
             };
             let origin = self.origin_from(start);
+            self.adopt_value(&origin, &mut left);
+            self.adopt_value(&origin, &mut right);
             left = match infix {
                 Infix::Op(op) => binary(origin, op, left, right),
                 Infix::NotEqual => unary(
@@ -344,7 +453,8 @@ impl Parser<'_> {
             Keyword::Ilike,
         ]
         .iter()
-        .any(|keyword| self.is_at(1, *keyword));
+        .any(|keyword| self.is_at(1, *keyword))
+            && self.word_operator_at(1);
         if self.is(Keyword::Not) && negated {
             self.bump();
             return true;
@@ -371,6 +481,9 @@ impl Parser<'_> {
                 expr
             }
         };
+        if !self.word_operator_at(0) {
+            return Ok(wrap(self, value));
+        }
         if self.eat_keyword(Keyword::Between) {
             let lower = self.value_expression(0)?;
             self.expect_keyword(Keyword::And)?;
@@ -393,7 +506,7 @@ impl Parser<'_> {
             if self.kind() != TokenKind::LeftParen {
                 return Err(self.syntax_error());
             }
-            if self.starts_query(1) {
+            if self.in_list_is_query(1) && !self.typed_row_at(0, true) {
                 let built = self.in_subquery(from, *value)?;
                 return Ok(wrap(self, built));
             }
@@ -606,17 +719,94 @@ impl Parser<'_> {
     }
 
     pub(crate) fn starts_query(&self, ahead: usize) -> bool {
+        self.query_at(ahead, true)
+    }
+
+    pub(crate) fn in_list_is_query(&self, ahead: usize) -> bool {
+        self.query_at(ahead, false)
+    }
+
+    fn query_at(&self, ahead: usize, closing: bool) -> bool {
+        let mut at = ahead;
+        let mut closes = Vec::new();
+        while self.kind_at(at) == TokenKind::LeftParen {
+            closes.push(self.matching(at));
+            at += 1;
+        }
+        if !self.query_word_at(at) {
+            return false;
+        }
+        closes.iter().enumerate().all(|(index, close)| {
+            let after = close + 1;
+            (closing || index > 0) && self.kind_at(after) == TokenKind::RightParen
+                || self.query_continues_at(after)
+        })
+    }
+
+    fn query_word_at(&self, at: usize) -> bool {
         [
             Keyword::Select,
             Keyword::With,
             Keyword::Values,
             Keyword::From,
             Keyword::Table,
-            Keyword::Map,
-            Keyword::Reduce,
         ]
         .iter()
-        .any(|keyword| self.is_at(ahead, *keyword))
-            || (self.kind_at(ahead) == TokenKind::LeftParen && self.starts_query(ahead + 1))
+        .any(|keyword| self.is_at(at, *keyword))
+            || ((self.is_at(at, Keyword::Map) || self.is_at(at, Keyword::Reduce))
+                && self.transform_follows(at))
+    }
+
+    pub(crate) fn transform_follows(&self, at: usize) -> bool {
+        let mut depth = 0usize;
+        let mut ahead = at;
+        loop {
+            let kind = self.kind_at(ahead);
+            if kind == TokenKind::End || kind == TokenKind::Semicolon {
+                return false;
+            }
+            if kind == TokenKind::LeftParen {
+                depth += 1;
+            } else if kind == TokenKind::RightParen {
+                if depth == 0 {
+                    return false;
+                }
+                depth -= 1;
+            } else if depth == 0 && kind == TokenKind::Keyword(Keyword::Using) {
+                return true;
+            }
+            ahead += 1;
+        }
+    }
+
+    fn query_continues_at(&self, at: usize) -> bool {
+        let kind = self.kind_at(at);
+        if matches!(
+            kind,
+            TokenKind::PipeOperator | TokenKind::End | TokenKind::Semicolon
+        ) {
+            return true;
+        }
+        let by = self.is_at(at + 1, Keyword::By);
+        [
+            Keyword::Union,
+            Keyword::Except,
+            Keyword::Minus,
+            Keyword::Intersect,
+            Keyword::Limit,
+            Keyword::Offset,
+            Keyword::Window,
+        ]
+        .iter()
+        .any(|keyword| self.is_at(at, *keyword))
+            || (by
+                && [
+                    Keyword::Order,
+                    Keyword::Sort,
+                    Keyword::Cluster,
+                    Keyword::Distribute,
+                ]
+                .iter()
+                .any(|keyword| self.is_at(at, *keyword)))
     }
 }

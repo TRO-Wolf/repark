@@ -1974,3 +1974,477 @@ message	The second argument in first should be a boolean literal.
 printed	The second argument in first should be a boolean literal.; line 1 pos 7
 plan	no
 end
+cell	combined_clauses
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT a FROM VALUES (1) t(a) ORDER BY a SORT BY a
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.COMBINATION_QUERY_RESULT_CLAUSES
+sqlstate	0A000
+template	The feature is not supported: Combination of ORDER BY/SORT BY/DISTRIBUTE BY/CLUSTER BY.
+context	fragment	30	49	1	30
+text	SELECT a FROM VALUES (1) t(a) ORDER BY a SORT BY a
+fragment	ORDER BY a SORT BY a
+summary	== SQL (line 1, position 31) ==\nSELECT a FROM VALUES (1) t(a) ORDER BY a SORT BY a\n                              ^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.COMBINATION_QUERY_RESULT_CLAUSES] The feature is not supported: Combination of ORDER BY/SORT BY/DISTRIBUTE BY/CLUSTER BY. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.COMBINATION_QUERY_RESULT_CLAUSES] The feature is not supported: Combination of ORDER BY/SORT BY/DISTRIBUTE BY/CLUSTER BY. SQLSTATE: 0A000\n== SQL (line 1, position 31) ==\nSELECT a FROM VALUES (1) t(a) ORDER BY a SORT BY a\n                              ^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	lateral_join_using
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM VALUES (1) t1(c1) JOIN LATERAL (SELECT c1) USING (c1)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.LATERAL_JOIN_USING
+sqlstate	0A000
+template	The feature is not supported: JOIN USING with LATERAL correlation.
+context	fragment	32	66	1	32
+text	SELECT * FROM VALUES (1) t1(c1) JOIN LATERAL (SELECT c1) USING (c1)
+fragment	JOIN LATERAL (SELECT c1) USING (c1)
+summary	== SQL (line 1, position 33) ==\n...SELECT * FROM VALUES (1) t1(c1) JOIN LATERAL (SELECT c1) USING (c1)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.LATERAL_JOIN_USING] The feature is not supported: JOIN USING with LATERAL correlation. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.LATERAL_JOIN_USING] The feature is not supported: JOIN USING with LATERAL correlation. SQLSTATE: 0A000\n== SQL (line 1, position 33) ==\n...SELECT * FROM VALUES (1) t1(c1) JOIN LATERAL (SELECT c1) USING (c1)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	lateral_without_subquery
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM VALUES (1) t1(c1), LATERAL t2
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC
+sqlstate	42000
+template	Invalid SQL syntax: LATERAL can only be used with subquery and table-valued functions.
+context	fragment	9	42	1	9
+text	SELECT * FROM VALUES (1) t1(c1), LATERAL t2
+fragment	FROM VALUES (1) t1(c1), LATERAL t2
+summary	== SQL (line 1, position 10) ==\nSELECT * FROM VALUES (1) t1(c1), LATERAL t2\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC] Invalid SQL syntax: LATERAL can only be used with subquery and table-valued functions. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC] Invalid SQL syntax: LATERAL can only be used with subquery and table-valued functions. SQLSTATE: 42000\n== SQL (line 1, position 10) ==\nSELECT * FROM VALUES (1) t1(c1), LATERAL t2\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	repetitive_window
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 FROM VALUES (1) t(a) WINDOW w AS (ORDER BY a), w AS (ORDER BY a)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.REPETITIVE_WINDOW_DEFINITION
+sqlstate	42000
+template	Invalid SQL syntax: The definition of window <windowName> is repetitive.
+parameter	windowName	`w`
+context	fragment	30	72	1	30
+text	SELECT 1 FROM VALUES (1) t(a) WINDOW w AS (ORDER BY a), w AS (ORDER BY a)
+fragment	WINDOW w AS (ORDER BY a), w AS (ORDER BY a)
+summary	== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) WINDOW w AS (ORDER BY a), w AS (ORDER BY a)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.REPETITIVE_WINDOW_DEFINITION] Invalid SQL syntax: The definition of window `w` is repetitive. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.REPETITIVE_WINDOW_DEFINITION] Invalid SQL syntax: The definition of window `w` is repetitive. SQLSTATE: 42000\n== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) WINDOW w AS (ORDER BY a), w AS (ORDER BY a)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	invalid_window_reference
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 FROM VALUES (1) t(a) WINDOW w AS v, v AS u, u AS (ORDER BY a)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.INVALID_WINDOW_REFERENCE
+sqlstate	42000
+template	Invalid SQL syntax: Window reference <windowName> is not a window specification.
+parameter	windowName	`v`
+context	fragment	30	69	1	30
+text	SELECT 1 FROM VALUES (1) t(a) WINDOW w AS v, v AS u, u AS (ORDER BY a)
+fragment	WINDOW w AS v, v AS u, u AS (ORDER BY a)
+summary	== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) WINDOW w AS v, v AS u, u AS (ORDER BY a)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.INVALID_WINDOW_REFERENCE] Invalid SQL syntax: Window reference `v` is not a window specification. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.INVALID_WINDOW_REFERENCE] Invalid SQL syntax: Window reference `v` is not a window specification. SQLSTATE: 42000\n== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) WINDOW w AS v, v AS u, u AS (ORDER BY a)\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	unresolved_window_reference
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 FROM VALUES (1) t(a) WINDOW w AS v
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.UNRESOLVED_WINDOW_REFERENCE
+sqlstate	42000
+template	Invalid SQL syntax: Cannot resolve window reference <windowName>.
+parameter	windowName	`v`
+context	fragment	30	42	1	30
+text	SELECT 1 FROM VALUES (1) t(a) WINDOW w AS v
+fragment	WINDOW w AS v
+summary	== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) WINDOW w AS v\n                              ^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.UNRESOLVED_WINDOW_REFERENCE] Invalid SQL syntax: Cannot resolve window reference `v`. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.UNRESOLVED_WINDOW_REFERENCE] Invalid SQL syntax: Cannot resolve window reference `v`. SQLSTATE: 42000\n== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) WINDOW w AS v\n                              ^^^^^^^^^^^^^\n
+plan	no
+end
+cell	invalid_tvf_name
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM db.range(3)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.INVALID_TABLE_VALUED_FUNC_NAME
+sqlstate	42000
+template	Invalid SQL syntax: Table valued function cannot specify database name: <funcName>.
+parameter	funcName	`db`.`range`
+context	fragment	14	24	1	14
+text	SELECT * FROM db.range(3)
+fragment	db.range(3)
+summary	== SQL (line 1, position 15) ==\nSELECT * FROM db.range(3)\n              ^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.INVALID_TABLE_VALUED_FUNC_NAME] Invalid SQL syntax: Table valued function cannot specify database name: `db`.`range`. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.INVALID_TABLE_VALUED_FUNC_NAME] Invalid SQL syntax: Table valued function cannot specify database name: `db`.`range`. SQLSTATE: 42000\n== SQL (line 1, position 15) ==\nSELECT * FROM db.range(3)\n              ^^^^^^^^^^^\n
+plan	no
+end
+cell	table_argument_parentheses
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM f(TABLE t)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_MISSING_PARENTHESES
+sqlstate	42000
+template	Invalid SQL syntax: Syntax error: call to table-valued function is invalid because parentheses are missing around the provided TABLE argument <argumentName>; please surround this with parentheses and try again.
+parameter	argumentName	`t`
+context	fragment	16	22	1	16
+text	SELECT * FROM f(TABLE t)
+fragment	TABLE t
+summary	== SQL (line 1, position 17) ==\nSELECT * FROM f(TABLE t)\n                ^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_MISSING_PARENTHESES] Invalid SQL syntax: Syntax error: call to table-valued function is invalid because parentheses are missing around the provided TABLE argument `t`; please surround this with parentheses and try again. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_MISSING_PARENTHESES] Invalid SQL syntax: Syntax error: call to table-valued function is invalid because parentheses are missing around the provided TABLE argument `t`; please surround this with parentheses and try again. SQLSTATE: 42000\n== SQL (line 1, position 17) ==\nSELECT * FROM f(TABLE t)\n                ^^^^^^^\n
+plan	no
+end
+cell	unpivot_with_pivot
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	TABLE t |> UNPIVOT (v FOR k IN (a)) PIVOT (sum(v) FOR k IN ('a'))
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NOT_ALLOWED_IN_FROM.UNPIVOT_WITH_PIVOT
+sqlstate	42601
+template	Not allowed in the FROM clause: UNPIVOT together with PIVOT.
+context	fragment	0	64	1	0
+text	TABLE t |> UNPIVOT (v FOR k IN (a)) PIVOT (sum(v) FOR k IN ('a'))
+fragment	TABLE t |> UNPIVOT (v FOR k IN (a)) PIVOT (sum(v) FOR k IN ('a'))
+summary	== SQL (line 1, position 1) ==\nTABLE t |> UNPIVOT (v FOR k IN (a)) PIVOT (sum(v) FOR k IN ('a'))\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NOT_ALLOWED_IN_FROM.UNPIVOT_WITH_PIVOT] Not allowed in the FROM clause: UNPIVOT together with PIVOT. SQLSTATE: 42601
+printed	\n[NOT_ALLOWED_IN_FROM.UNPIVOT_WITH_PIVOT] Not allowed in the FROM clause: UNPIVOT together with PIVOT. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nTABLE t |> UNPIVOT (v FOR k IN (a)) PIVOT (sum(v) FOR k IN ('a'))\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	lateral_with_pivot
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x PIVOT (sum(a) FOR x IN (1))
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NOT_ALLOWED_IN_FROM.LATERAL_WITH_PIVOT
+sqlstate	42601
+template	Not allowed in the FROM clause: LATERAL together with PIVOT.
+context	fragment	9	94	1	9
+text	SELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x PIVOT (sum(a) FOR x IN (1))
+fragment	FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x PIVOT (sum(a) FOR x IN (1))
+summary	== SQL (line 1, position 10) ==\nSELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x PIVOT (sum(a) FOR x IN (1))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NOT_ALLOWED_IN_FROM.LATERAL_WITH_PIVOT] Not allowed in the FROM clause: LATERAL together with PIVOT. SQLSTATE: 42601
+printed	\n[NOT_ALLOWED_IN_FROM.LATERAL_WITH_PIVOT] Not allowed in the FROM clause: LATERAL together with PIVOT. SQLSTATE: 42601\n== SQL (line 1, position 10) ==\nSELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x PIVOT (sum(a) FOR x IN (1))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	lateral_with_unpivot
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x UNPIVOT (y FOR k IN (a))
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NOT_ALLOWED_IN_FROM.LATERAL_WITH_UNPIVOT
+sqlstate	42601
+template	Not allowed in the FROM clause: LATERAL together with UNPIVOT.
+context	fragment	9	91	1	9
+text	SELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x UNPIVOT (y FOR k IN (a))
+fragment	FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x UNPIVOT (y FOR k IN (a))
+summary	== SQL (line 1, position 10) ==\nSELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x UNPIVOT (y FOR k IN (a))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NOT_ALLOWED_IN_FROM.LATERAL_WITH_UNPIVOT] Not allowed in the FROM clause: LATERAL together with UNPIVOT. SQLSTATE: 42601
+printed	\n[NOT_ALLOWED_IN_FROM.LATERAL_WITH_UNPIVOT] Not allowed in the FROM clause: LATERAL together with UNPIVOT. SQLSTATE: 42601\n== SQL (line 1, position 10) ==\nSELECT * FROM VALUES (1) t(a) LATERAL VIEW explode(array(1)) v AS x UNPIVOT (y FOR k IN (a))\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	incompatible_join_types
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM VALUES (1) t1(c1) NATURAL JOIN LATERAL (SELECT c1)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INCOMPATIBLE_JOIN_TYPES
+sqlstate	42613
+template	The join types <joinType1> and <joinType2> are incompatible.
+parameter	joinType1	LATERAL
+parameter	joinType2	NATURAL
+context	fragment	32	63	1	32
+text	SELECT * FROM VALUES (1) t1(c1) NATURAL JOIN LATERAL (SELECT c1)
+fragment	NATURAL JOIN LATERAL (SELECT c1)
+summary	== SQL (line 1, position 33) ==\n...SELECT * FROM VALUES (1) t1(c1) NATURAL JOIN LATERAL (SELECT c1)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INCOMPATIBLE_JOIN_TYPES] The join types LATERAL and NATURAL are incompatible. SQLSTATE: 42613
+printed	\n[INCOMPATIBLE_JOIN_TYPES] The join types LATERAL and NATURAL are incompatible. SQLSTATE: 42613\n== SQL (line 1, position 33) ==\n...SELECT * FROM VALUES (1) t1(c1) NATURAL JOIN LATERAL (SELECT c1)\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	invalid_lateral_join_type
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM VALUES (1) t1(c1) RIGHT JOIN LATERAL (SELECT c1) ON true
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_LATERAL_JOIN_TYPE
+sqlstate	42613
+template	The <joinType> JOIN with LATERAL correlation is not allowed because an OUTER subquery cannot correlate to its join partner. Remove the LATERAL correlation or use an INNER JOIN, or LEFT OUTER JOIN instead.
+parameter	joinType	RIGHT OUTER
+context	fragment	32	69	1	32
+text	SELECT * FROM VALUES (1) t1(c1) RIGHT JOIN LATERAL (SELECT c1) ON true
+fragment	RIGHT JOIN LATERAL (SELECT c1) ON true
+summary	== SQL (line 1, position 33) ==\n...SELECT * FROM VALUES (1) t1(c1) RIGHT JOIN LATERAL (SELECT c1) ON true\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_LATERAL_JOIN_TYPE] The RIGHT OUTER JOIN with LATERAL correlation is not allowed because an OUTER subquery cannot correlate to its join partner. Remove the LATERAL correlation or use an INNER JOIN, or LEFT OUTER JOIN instead. SQLSTATE: 42613
+printed	\n[INVALID_LATERAL_JOIN_TYPE] The RIGHT OUTER JOIN with LATERAL correlation is not allowed because an OUTER subquery cannot correlate to its join partner. Remove the LATERAL correlation or use an INNER JOIN, or LEFT OUTER JOIN instead. SQLSTATE: 42613\n== SQL (line 1, position 33) ==\n...SELECT * FROM VALUES (1) t1(c1) RIGHT JOIN LATERAL (SELECT c1) ON true\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	duplicated_cte_names
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	WITH t AS (SELECT 1), t AS (SELECT 2) SELECT * FROM t
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	DUPLICATED_CTE_NAMES
+sqlstate	42602
+template	CTE definition can't have duplicate names: <duplicateNames>.
+parameter	duplicateNames	`t`
+context	fragment	0	52	1	0
+text	WITH t AS (SELECT 1), t AS (SELECT 2) SELECT * FROM t
+fragment	WITH t AS (SELECT 1), t AS (SELECT 2) SELECT * FROM t
+summary	== SQL (line 1, position 1) ==\nWITH t AS (SELECT 1), t AS (SELECT 2) SELECT * FROM t\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DUPLICATED_CTE_NAMES] CTE definition can't have duplicate names: `t`. SQLSTATE: 42602
+printed	\n[DUPLICATED_CTE_NAMES] CTE definition can't have duplicate names: `t`. SQLSTATE: 42602\n== SQL (line 1, position 1) ==\nWITH t AS (SELECT 1), t AS (SELECT 2) SELECT * FROM t\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	sample_empty
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM (SELECT 1 AS a) TABLESAMPLE () x
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0014
+sqlstate	
+template	TABLESAMPLE does not accept empty inputs.
+context	fragment	30	43	1	30
+text	SELECT * FROM (SELECT 1 AS a) TABLESAMPLE () x
+fragment	TABLESAMPLE ()
+summary	== SQL (line 1, position 31) ==\nSELECT * FROM (SELECT 1 AS a) TABLESAMPLE () x\n                              ^^^^^^^^^^^^^^\n
+message	TABLESAMPLE does not accept empty inputs.
+printed	\nTABLESAMPLE does not accept empty inputs.\n== SQL (line 1, position 31) ==\nSELECT * FROM (SELECT 1 AS a) TABLESAMPLE () x\n                              ^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	sample_unsupported
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM (SELECT 1 AS a) TABLESAMPLE (BUCKET 1 OUT OF 2 ON a) x
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0015
+sqlstate	
+template	TABLESAMPLE(<msg>) is not supported.
+parameter	msg	BUCKET x OUT OF y ON colname
+context	fragment	30	65	1	30
+text	SELECT * FROM (SELECT 1 AS a) TABLESAMPLE (BUCKET 1 OUT OF 2 ON a) x
+fragment	TABLESAMPLE (BUCKET 1 OUT OF 2 ON a)
+summary	== SQL (line 1, position 31) ==\nSELECT * FROM (SELECT 1 AS a) TABLESAMPLE (BUCKET 1 OUT OF 2 ON a) x\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	TABLESAMPLE(BUCKET x OUT OF y ON colname) is not supported.
+printed	\nTABLESAMPLE(BUCKET x OUT OF y ON colname) is not supported.\n== SQL (line 1, position 31) ==\nSELECT * FROM (SELECT 1 AS a) TABLESAMPLE (BUCKET 1 OUT OF 2 ON a) x\n                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	sample_byte_length
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM (SELECT 1 AS a) TABLESAMPLE (a) x
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0016
+sqlstate	
+template	<bytesStr> is not a valid byte length literal, expected syntax: DIGIT+ ('B' | 'K' | 'M' | 'G').
+parameter	bytesStr	a
+context	fragment	30	44	1	30
+text	SELECT * FROM (SELECT 1 AS a) TABLESAMPLE (a) x
+fragment	TABLESAMPLE (a)
+summary	== SQL (line 1, position 31) ==\nSELECT * FROM (SELECT 1 AS a) TABLESAMPLE (a) x\n                              ^^^^^^^^^^^^^^^\n
+message	a is not a valid byte length literal, expected syntax: DIGIT+ ('B' | 'K' | 'M' | 'G').
+printed	\na is not a valid byte length literal, expected syntax: DIGIT+ ('B' | 'K' | 'M' | 'G').\n== SQL (line 1, position 31) ==\nSELECT * FROM (SELECT 1 AS a) TABLESAMPLE (a) x\n                              ^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	max_recursion_not_recursive
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	WITH r(n) MAX RECURSION LEVEL 10 AS (SELECT 1) SELECT * FROM r
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0035
+sqlstate	
+template	Operation not allowed: <message>.
+parameter	message	Cannot specify MAX RECURSION LEVEL when the CTE is not marked as RECURSIVE
+context	fragment	0	61	1	0
+text	WITH r(n) MAX RECURSION LEVEL 10 AS (SELECT 1) SELECT * FROM r
+fragment	WITH r(n) MAX RECURSION LEVEL 10 AS (SELECT 1) SELECT * FROM r
+summary	== SQL (line 1, position 1) ==\nWITH r(n) MAX RECURSION LEVEL 10 AS (SELECT 1) SELECT * FROM r\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	Operation not allowed: Cannot specify MAX RECURSION LEVEL when the CTE is not marked as RECURSIVE.
+printed	\nOperation not allowed: Cannot specify MAX RECURSION LEVEL when the CTE is not marked as RECURSIVE.\n== SQL (line 1, position 1) ==\nWITH r(n) MAX RECURSION LEVEL 10 AS (SELECT 1) SELECT * FROM r\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	empty_grouping_set
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT 1 FROM VALUES (1) t(a) GROUP BY CUBE(a, ())
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0051
+sqlstate	
+template	Empty set in <element> grouping sets is not supported.
+parameter	element	CUBE
+context	fragment	30	49	1	30
+text	SELECT 1 FROM VALUES (1) t(a) GROUP BY CUBE(a, ())
+fragment	GROUP BY CUBE(a, ())
+summary	== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) GROUP BY CUBE(a, ())\n                              ^^^^^^^^^^^^^^^^^^^^\n
+message	Empty set in CUBE grouping sets is not supported.
+printed	\nEmpty set in CUBE grouping sets is not supported.\n== SQL (line 1, position 31) ==\nSELECT 1 FROM VALUES (1) t(a) GROUP BY CUBE(a, ())\n                              ^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	time_travel_columns
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM t TIMESTAMP AS OF id
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0056
+sqlstate	
+template	Invalid time travel spec: <reason>.
+parameter	reason	timestamp expression cannot refer to any columns
+context	fragment	16	33	1	16
+text	SELECT * FROM t TIMESTAMP AS OF id
+fragment	TIMESTAMP AS OF id
+summary	== SQL (line 1, position 17) ==\nSELECT * FROM t TIMESTAMP AS OF id\n                ^^^^^^^^^^^^^^^^^^\n
+message	Invalid time travel spec: timestamp expression cannot refer to any columns.
+printed	\nInvalid time travel spec: timestamp expression cannot refer to any columns.\n== SQL (line 1, position 17) ==\nSELECT * FROM t TIMESTAMP AS OF id\n                ^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	pipe_where_window
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	TABLE t |> WHERE sum(x) OVER w = 1 WINDOW w AS (PARTITION BY y)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE
+sqlstate	42601
+template	Not allowed in the pipe WHERE clause: WINDOW clause.
+context	fragment	0	62	1	0
+text	TABLE t |> WHERE sum(x) OVER w = 1 WINDOW w AS (PARTITION BY y)
+fragment	TABLE t |> WHERE sum(x) OVER w = 1 WINDOW w AS (PARTITION BY y)
+summary	== SQL (line 1, position 1) ==\nTABLE t |> WHERE sum(x) OVER w = 1 WINDOW w AS (PARTITION BY y)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE] Not allowed in the pipe WHERE clause: WINDOW clause. SQLSTATE: 42601
+printed	\n[NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE] Not allowed in the pipe WHERE clause: WINDOW clause. SQLSTATE: 42601\n== SQL (line 1, position 1) ==\nTABLE t |> WHERE sum(x) OVER w = 1 WINDOW w AS (PARTITION BY y)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	pipe_multiple_clauses
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	TABLE t |> ORDER BY x LIMIT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS
+sqlstate	42000
+template	<clause1> and <clause2> cannot coexist in the same SQL pipe operator using '|>'. Please separate the multiple result clauses into separate pipe operators and then retry the query again.
+parameter	clause1	ORDER BY
+parameter	clause2	LIMIT
+context	fragment	11	28	1	11
+text	TABLE t |> ORDER BY x LIMIT 1
+fragment	ORDER BY x LIMIT 1
+summary	== SQL (line 1, position 12) ==\nTABLE t |> ORDER BY x LIMIT 1\n           ^^^^^^^^^^^^^^^^^^\n
+message	[MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS] ORDER BY and LIMIT cannot coexist in the same SQL pipe operator using '|>'. Please separate the multiple result clauses into separate pipe operators and then retry the query again. SQLSTATE: 42000
+printed	\n[MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS] ORDER BY and LIMIT cannot coexist in the same SQL pipe operator using '|>'. Please separate the multiple result clauses into separate pipe operators and then retry the query again. SQLSTATE: 42000\n== SQL (line 1, position 12) ==\nTABLE t |> ORDER BY x LIMIT 1\n           ^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	pipe_window_clause
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	TABLE t |> WINDOW w AS (PARTITION BY y)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.CLAUSE_WITH_PIPE_OPERATORS
+sqlstate	0A000
+template	The feature is not supported: The SQL pipe operator syntax using |> does not support <clauses>.
+parameter	clauses	the WINDOW clause
+context	fragment	11	38	1	11
+text	TABLE t |> WINDOW w AS (PARTITION BY y)
+fragment	WINDOW w AS (PARTITION BY y)
+summary	== SQL (line 1, position 12) ==\nTABLE t |> WINDOW w AS (PARTITION BY y)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.CLAUSE_WITH_PIPE_OPERATORS] The feature is not supported: The SQL pipe operator syntax using |> does not support the WINDOW clause. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.CLAUSE_WITH_PIPE_OPERATORS] The feature is not supported: The SQL pipe operator syntax using |> does not support the WINDOW clause. SQLSTATE: 0A000\n== SQL (line 1, position 12) ==\nTABLE t |> WINDOW w AS (PARTITION BY y)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	pipe_aggregate_case
+spark	4.1.2
+recorded	2026-12-07T16:53:35Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	TABLE t |> AGGREGATE sum(x) GROUP BY ALL
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE
+sqlstate	0A000
+template	The feature is not supported: The SQL pipe operator syntax with aggregation (using |> AGGREGATE) does not support <case>.
+parameter	case	GROUP BY ALL
+context	fragment	0	39	1	0
+text	TABLE t |> AGGREGATE sum(x) GROUP BY ALL
+fragment	TABLE t |> AGGREGATE sum(x) GROUP BY ALL
+summary	== SQL (line 1, position 1) ==\nTABLE t |> AGGREGATE sum(x) GROUP BY ALL\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE] The feature is not supported: The SQL pipe operator syntax with aggregation (using |> AGGREGATE) does not support GROUP BY ALL. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE] The feature is not supported: The SQL pipe operator syntax with aggregation (using |> AGGREGATE) does not support GROUP BY ALL. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nTABLE t |> AGGREGATE sum(x) GROUP BY ALL\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end

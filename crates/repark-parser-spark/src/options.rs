@@ -41,6 +41,11 @@ pub struct ParseOptions {
     pub preserve_char_varchar: bool,
     pub char_varchar_as_string: bool,
     pub trim_collations: bool,
+    pub legacy_set_operations: bool,
+    pub ansi_relation_precedence: bool,
+    pub having_as_where: bool,
+    pub pipe_syntax: bool,
+    pub group_by_ordinal: bool,
 }
 
 impl Default for ParseOptions {
@@ -61,6 +66,11 @@ impl Default for ParseOptions {
             preserve_char_varchar: false,
             char_varchar_as_string: false,
             trim_collations: true,
+            legacy_set_operations: false,
+            ansi_relation_precedence: false,
+            having_as_where: false,
+            pipe_syntax: true,
+            group_by_ordinal: true,
         }
     }
 }

@@ -1,5 +1,6 @@
 mod trees {
     pub mod check;
+    pub mod plan;
     pub mod shape;
 }
 
@@ -11,6 +12,7 @@ use std::path::Path;
 use trees::check::{Outcome, Row, compare, options_for};
 
 const FIXTURE: &str = include_str!("fixtures/trees.txt");
+const QUERIES: &str = include_str!("fixtures/queries.txt");
 
 fn unescape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -78,6 +80,54 @@ fn fixture() {
     assert!(
         differing.is_empty(),
         "{} differ: {:#?}",
+        differing.len(),
+        &differing[..differing.len().min(20)]
+    );
+}
+
+#[test]
+fn the_query_fixture_parses_as_spark_parsed_it() {
+    on_big_stack(queries);
+}
+
+fn queries() {
+    let rows = rows_of(QUERIES);
+    assert!(rows.len() > 5000, "{} rows", rows.len());
+    let mut differing = Vec::new();
+    let (mut nodes, mut spans, mut same) = (0, 0, 0);
+    for row in &rows {
+        let options = options_for(&row.setting).expect("a known setting");
+        match compare(row, &options) {
+            Outcome::Same {
+                nodes: counted,
+                spans_equal,
+                spans_total,
+                ..
+            } => {
+                same += 1;
+                nodes += counted;
+                if spans_equal != spans_total {
+                    spans += 1;
+                }
+            }
+            Outcome::BothRefuse { .. }
+            | Outcome::Extension
+            | Outcome::StatementHook
+            | Outcome::OutsideUnit(_)
+            | Outcome::Clock => {}
+            other => differing.push(format!(
+                "{} {} {} {}",
+                row.id,
+                row.setting,
+                other.label(),
+                other.detail()
+            )),
+        }
+    }
+    assert!(same > 5000 && nodes > 50_000, "{same} trees, {nodes} nodes");
+    assert!(
+        differing.is_empty() && spans == 0,
+        "{} differ, {spans} with other spans: {:#?}",
         differing.len(),
         &differing[..differing.len().min(20)]
     );
@@ -202,6 +252,86 @@ fn whole_corpus() {
     println!("{totals:?}");
 }
 
+const PIECES: [&str; 47] = [
+    "(",
+    ")",
+    "'",
+    "\"",
+    "`",
+    "--",
+    "/*",
+    "*/",
+    "INTERVAL",
+    "CAST",
+    ",",
+    "->",
+    "=>",
+    "::",
+    "[",
+    "]",
+    "NOT",
+    "é",
+    "😀",
+    "\\",
+    "?",
+    ":",
+    "IN",
+    "BETWEEN",
+    "AND",
+    "CASE",
+    "END",
+    "OVER",
+    "-",
+    ".",
+    "X'",
+    "1e9",
+    "DATE '",
+    "SELECT ",
+    " FROM ",
+    " JOIN ",
+    " UNION ",
+    " |> ",
+    "LATERAL ",
+    "WITH ",
+    "VALUES ",
+    " TABLESAMPLE ",
+    " PIVOT ",
+    " GROUP BY ",
+    " ORDER BY ",
+    " LIMIT ",
+    " AS ",
+];
+
+fn mutate(seed: &str, state: &mut u64, pieces: &[&str]) -> String {
+    let mut text: Vec<char> = seed.chars().collect();
+    for _ in 0..=(*state >> 60) % 3 {
+        *state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        let at = usize::try_from(*state >> 33).unwrap_or(0) % (text.len() + 1);
+        match *state % 4 {
+            0 if at < text.len() => {
+                text.remove(at);
+            }
+            1 if at < text.len() => {
+                let end = (at + usize::try_from((*state >> 13) % 8).unwrap_or(1)).min(text.len());
+                let copied: Vec<char> = text[at..end].to_vec();
+                for (offset, character) in copied.into_iter().enumerate() {
+                    text.insert(at + offset, character);
+                }
+            }
+            2 => text.truncate(at),
+            _ => {
+                let piece = pieces[usize::try_from(*state >> 20).unwrap_or(0) % pieces.len()];
+                for (offset, character) in piece.chars().enumerate() {
+                    text.insert(at + offset, character);
+                }
+            }
+        }
+    }
+    text.into_iter().collect()
+}
+
 #[test]
 #[ignore = "needs REPARK_PARSER_CORPUS for the seed texts"]
 fn mutated_corpus_texts_end_in_a_tree_or_an_error() {
@@ -209,19 +339,15 @@ fn mutated_corpus_texts_end_in_a_tree_or_an_error() {
         return;
     };
     let inputs = fs::read_to_string(Path::new(&directory).join("inputs.tsv")).expect("inputs.tsv");
-    let seeds: Vec<String> = inputs
+    let seeds: Vec<(bool, String)> = inputs
         .lines()
         .filter_map(|line| {
             let fields: Vec<&str> = line.splitn(3, '\t').collect();
-            (fields.get(1) == Some(&"expr")).then(|| unescape(fields[2]))
+            let entry = fields.get(1).copied()?;
+            (entry == "expr" || entry == "plan").then(|| (entry == "plan", unescape(fields[2])))
         })
-        .filter(|text| text.len() < 2_000)
+        .filter(|(_, text)| text.len() < 2_000)
         .collect();
-    let pieces = [
-        "(", ")", "'", "\"", "`", "--", "/*", "*/", "INTERVAL", "CAST", ",", "->", "=>", "::", "[",
-        "]", "NOT", "é", "😀", "\\", "?", ":", "IN", "BETWEEN", "AND", "CASE", "END", "OVER", "-",
-        ".", "X'", "1e9", "DATE '",
-    ];
     let options = [
         trees::check::options_for("ansi").expect("ansi"),
         trees::check::options_for("reserved").expect("reserved"),
@@ -234,37 +360,16 @@ fn mutated_corpus_texts_end_in_a_tree_or_an_error() {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
             .wrapping_add(1_442_695_040_888_963_407);
-        let seed = &seeds[usize::try_from(state >> 33).unwrap_or(0) % seeds.len()];
-        let mut text: Vec<char> = seed.chars().collect();
-        for _ in 0..=(state >> 60) % 3 {
-            state = state
-                .wrapping_mul(6_364_136_223_846_793_005)
-                .wrapping_add(1_442_695_040_888_963_407);
-            let at = usize::try_from(state >> 33).unwrap_or(0) % (text.len() + 1);
-            match state % 4 {
-                0 if at < text.len() => {
-                    text.remove(at);
-                }
-                1 if at < text.len() => {
-                    let end =
-                        (at + usize::try_from((state >> 13) % 8).unwrap_or(1)).min(text.len());
-                    let copied: Vec<char> = text[at..end].to_vec();
-                    for (offset, character) in copied.into_iter().enumerate() {
-                        text.insert(at + offset, character);
-                    }
-                }
-                2 => text.truncate(at),
-                _ => {
-                    let piece = pieces[usize::try_from(state >> 20).unwrap_or(0) % pieces.len()];
-                    for (offset, character) in piece.chars().enumerate() {
-                        text.insert(at + offset, character);
-                    }
-                }
-            }
-        }
-        let mutated: String = text.into_iter().collect();
-        match repark_parser_spark::parse_expression(&mutated, &options[count % options.len()]) {
-            Ok(_) => trees += 1,
+        let (plan, seed) = &seeds[usize::try_from(state >> 33).unwrap_or(0) % seeds.len()];
+        let mutated = mutate(seed, &mut state, &PIECES);
+        let options = &options[count % options.len()];
+        let parsed = if *plan {
+            repark_parser_spark::parse_statement(&mutated, options).map(|_| ())
+        } else {
+            repark_parser_spark::parse_expression(&mutated, options).map(|_| ())
+        };
+        match parsed {
+            Ok(()) => trees += 1,
             Err(_) => errors += 1,
         }
     }

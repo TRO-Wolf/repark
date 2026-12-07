@@ -137,7 +137,7 @@ impl Gen {
 
     pub(crate) fn expr(&mut self, depth: usize, forced: Option<usize>) -> Expr {
         let leaf = depth >= MAX_DEPTH;
-        let choice = forced.unwrap_or_else(|| if leaf { self.below(6) } else { self.below(28) });
+        let choice = forced.unwrap_or_else(|| if leaf { self.below(6) } else { self.below(30) });
         let kind = self.expr_kind(depth, choice);
         self.mark("ExprKind", kind.tag());
         Expr::new(self.origin(), kind)
@@ -216,6 +216,7 @@ impl Gen {
                 qualifier: self.words(),
                 plan_id: self.flip().then(|| self.int()),
                 except: (0..self.below(3)).map(|_| self.parts()).collect(),
+                replace: self.exprs(depth),
             },
             3 => ExprKind::Literal {
                 value: self.scalar(depth),
@@ -345,6 +346,7 @@ impl Gen {
                     &[GroupingKind::Sets, GroupingKind::Rollup, GroupingKind::Cube],
                 ),
                 sets: (0..=self.below(2)).map(|_| self.exprs(depth)).collect(),
+                given: self.exprs(depth),
             },
             24 => ExprKind::TableArgument {
                 query: Box::new(self.relation(depth + 1, None)),
@@ -359,6 +361,14 @@ impl Gen {
             26 => ExprKind::SemiStructured {
                 value: self.bexpr(depth),
                 path: self.word(),
+            },
+            27 => ExprKind::PipeExpression {
+                value: self.bexpr(depth),
+                aggregate: self.flip(),
+                clause: self.word(),
+            },
+            28 => ExprKind::PipeOrdinal {
+                ordinal: self.small(),
             },
             _ => ExprKind::InlineFunction {
                 name: self.word(),

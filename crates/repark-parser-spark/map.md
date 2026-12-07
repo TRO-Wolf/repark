@@ -102,14 +102,15 @@ Rust engine reviewed keeps its parser in a crate of its own.
 | `src/lexer.rs`, `src/lexer/letters.rs` | `tokenize`, `Lexed`; the letter ranges measured on Spark's JVM. |
 | `src/options.rs` | `LexOptions`, `StringLiterals`, `ParseOptions` (every setting the grammar reads), built from a settings snapshot. |
 | `src/value.rs` | `string_value`, `identifier_value`. |
-| `src/parse.rs` | The six entry points, `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors. |
+| `src/parse.rs` | The eight entry points, `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors. |
 | `src/parse/expression.rs`, `call.rs` | Boolean, predicate and value expressions; primaries, parentheses, lambdas, calls. |
 | `src/parse/special.rs`, `postfix.rs`, `window.rs` | `CASE`, `CAST`, `TRIM` and the other special forms; `COLLATE`, `::`, `:`, `[ ]`, `.`; window specs and sort items. |
 | `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader). |
-| `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `query.rs`, `refuse.rs` | Types; identifiers; lambda variables; the query hook; every refusal and the one door to the types crate's errors. |
+| `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the statement hook and the one door to the types crate's errors. |
+| `src/parse/query.rs`, `select.rs`, `relation.rs`, `relation/`, `pipe.rs`, `settle.rs` | Queries: `WITH`, set operations, result clauses, subqueries; the query specification; the `FROM` clause (`function.rs`: table functions, `pivot.rs`: `PIVOT`, `UNPIVOT`); the pipe operators; origins Spark's builder does not set. |
 | `tests/tokens.rs`, `tests/fixtures/tokens.txt` | 2,401 texts with Spark's token streams and values; the whole-corpus and 200,000-text fuzz checks run ignored, given `REPARK_LEXER_CORPUS`. |
-| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt` | 11,118 texts and settings with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
-| `tests/precedence.rs` | Every operator pair, generated from the precedence table. |
+| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt` | 11,118 expression rows and 7,198 query rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
+| `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
 
 ## Notes for the next unit
 
@@ -122,67 +123,9 @@ Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the fixture cells hold
 unclosed comment is the parser's to raise. Upper-casing is Java's per code point (`ſelect` is `SELECT`);
 `!>` is `<=`, `!<` is `>=`; an unterminated quote is `Unrecognized`, never an error.
 
-**The parser (P1 and P2)** is recursive descent: `expression` (`AND`/`OR`, built as Spark's balanced trees),
-`boolean_operand` (`NOT`, `EXISTS`, then a value and its predicate), `value_expression` (precedence climbing
-over `INFIX`: `* / % DIV` 7, `+ - ||` 6, shifts 5, `&` 4, `^` 3, `|` 2, comparisons 1, prefix `- + ~` 8)
-and `primary` (constants, special forms, calls, columns, then postfix `COLLATE`, `::`, `:`, `[ ]`, `.`).
-`tests/precedence.rs` holds the table; Spark's trees agree on all 1,476 pairs. Errors the builder raises
-(`AstBuilder`) are deferred to the end of the parse, as Spark raises them after its parser; a syntax error
-found later wins. A text that fails is parsed once more with `NOT` before an operator word (`AND`, `IS`, ...)
-read as a column, which is where ANTLR's full-context prediction lands (`not AND desc = 2`).
-
-**The query hook.** `parse/query.rs::query_hook` receives the token range between the parentheses of a
-scalar subquery, `EXISTS (...)` and `IN (...)`; until unit P3 fills it, it refuses with an internal error
-that names it. The callers already build `ScalarSubquery`, `Exists` and `InSubquery`.
-
-**The depth limit.** `DEPTH_LIMIT` is 1,900 units; a nesting level costs about its debug stack in 1 KB
-units (a parenthesis 3, a call, `CASE`, `CAST` or subscript 4, `NOT`, a prefix, an operator link or an
-`ARRAY<` 1; `NOT`, prefix and `ARRAY<` chains are parsed in a loop). On a 2 MiB debug stack that is 632
-parentheses, 474 calls, `CASE`s and `CAST`s, 632 subscripts and 1,897 to 1,898 of the others, each one past it
-`FAILED_TO_PARSE_TOO_COMPLEX`. Spark's edge moves with its JIT: in a fresh session it first failed at 450 for
-nested parentheses, calls, `CASE` and `CAST`, at 500 for subscripts and at 1,000 for `NOT`, minus, `+` chains
-and `ARRAY<`; a warm JVM parsed up to 800 and 3,000 (`step0` of the unit).
-
-**The plan limit (unit T2).** A unit of `DEPTH_LIMIT` adds at most one group to the printed plan, so the parser's
-deepest tree is 1,899 groups (`NOT`, minus, `+`), under half of `repark_error::stack::PLAN_NESTING_LIMIT` (4,096).
-`src/parse/tests/plans.rs` parses each construct of the table at its limit on a 2 MiB thread, prints it, reads
-it back, compares and clones it through `with_depth`, and drops it. It also holds the relation
-(`the_parser_limit_stays_below_half_the_plan_limit`). Not held: the postfix loop (`::`, `.`, `[ ]`, `COLLATE`, `:`)
-charged no unit before T3. Since T3 each postfix step (`::`, `[ ]`, `.`, `COLLATE`, `:`) costs one unit (`postfix.rs`,
-`POSTFIX_WEIGHT`), and a `:` step two, because it adds two groups to the printed tree. A chain stops with
-`FAILED_TO_PARSE_TOO_COMPLEX` at 1,894 to 1,897 steps (`::`, `[ ]`, `.` after a call, `COLLATE`) or 948 (`:`). The
-nested subscript's key now costs 1 instead of 2, which keeps it at 632 levels. Spark 4.1.2 in a fresh session first
-failed at 1,000 steps for all of them. A finer run for `:` (500 to 1,000 by 50) parsed 900 and failed at 950, so
-the table holds 900 for `:`, the deepest Spark was seen to parse. A warmed session parsed 1,000 subscript, `COLLATE`
-and `:` steps and 3,000 casts and fields (unit T3, `step0`).
-
-**Settings that reach the grammar** (`ParseOptions`): `reserved_keywords` (ANSI and
-`enforceReservedKeywords`; also turns `CURRENT_DATE` and friends into builtin calls), `double_quoted_identifiers`
-(needs ANSI), the string-literal mode (only plain string constants read it; interval, typed-literal, escape,
-comment and `IDENTIFIER('..')` strings are always unescaped, as Spark's `string()` is),
-`spark.sql.timestampType`, the session zone (a fixed offset; a region needs zone rules),
-`legacy.exponentLiteralAsDecimal`, `legacy.bangEqualsNot`, `legacy.duplicateBetweenInput` (`BETWEEN` as
-`>=` and `<=`), `legacy.interval.enabled` (calendar intervals), `legacy.fromDayTimeString.enabled` (the
-pre-3.0 day-time reader for `'...' DAY TO SECOND` and the like), `parser.quotedRegexColumnNames`,
-`legacy.identifierClause`, `allowNamedFunctionArguments`, `preserveCharVarcharTypeInfo` and
-`legacy.charVarcharAsString` (a cast's `CHAR`/`VARCHAR` becomes `STRING` unless preserved), and
-`collation.trim.enabled`. `from_snapshot` reads the ones `repark-conf` declares; the rest keep Spark's default.
-
-**The type grammar** lives here: the parser parses type tokens and builds `repark-types` values through
-their constructors, which own the limits (precision, length, SRID, interval ranges). `repark-types`'
-own text reader agrees with this parser on 485 of the 503 type texts of the corpus (the 18 others are the
-extension types it cannot hold); it duplicates the grammar and should call this crate's rule or retire.
-
-**What surprised in Spark's builders.** `IS [NOT] TRUE` is `<=>` with a literal under `NOT`; `!=` is `NOT(=)`; a
-predicate's nodes span only the predicate (`IN (1, 2)`, not `a IN (1, 2)`); simple `CASE` builds `=` nodes
-spanning the whole `CASE`; `-1` is one literal (the number rule takes the sign) but `- -1` is a negation of it;
-`LIKE ANY` of string literals keeps evaluated patterns (lowered for `ILIKE`), otherwise it is a chain of
-`LIKE`s; every column in a lambda body becomes a lambda variable, bound or not; `IDENTIFIER('a')` is a function
-call whose single argument names a column, and `IDENTIFIER('t').c` extracts field `c` from it rather than naming
-`t.c`; a typed literal or an identifier followed by a double-quoted string is a syntax error with double-quoted
-identifiers on; `DATE 'today'`, `TIMESTAMP 'now'`, a time-only `TIMESTAMP '18:00'` and a region zone in a
-literal are folded at parse with the clock and zone rules (refused here, see the hand-back); `FIRST(x) OVER w`
-is a plain call, not the `FIRST` special form.
+**The grammar's notes** (the layout of the expression and query grammars, the depth limit and its table, the
+plan limit, the settings that reach the grammar, the type grammar, the statement hook, and what surprised in
+Spark's builders) are in [src/parse/map.md](src/parse/map.md).
 
 **Not done.** The contract credits Apache Spark in the repository's `NOTICE` file when grammar-derived code
-lands; this unit's scope stayed inside the crate, so the `NOTICE` entry is still owed.
+lands; units P2 and P3 stayed inside their crates, so the `NOTICE` entry is still owed.
