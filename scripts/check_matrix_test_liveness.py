@@ -22,6 +22,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import check_crate_dag
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 MATRICES: tuple[tuple[str, Path], ...] = (
@@ -39,6 +41,7 @@ CARGO_LIST_CMD: tuple[str, ...] = (
     "test",
     "--locked",
     "--workspace",
+    *check_crate_dag.engine_exclude_arguments(),
     "--lib",
     "--tests",
     "--bins",

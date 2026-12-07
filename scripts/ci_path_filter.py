@@ -9,12 +9,15 @@ from collections.abc import Iterable, Sequence
 from functools import cache
 from typing import NamedTuple
 
+import check_crate_dag
+
 
 class Job(NamedTuple):
-    """One classifier output and the path globs whose change can alter its result."""
+    """One classifier output, the path globs it reads, and the globs it skips among them."""
 
     output: str
     reads: tuple[str, ...]
+    skips: tuple[str, ...] = ()
 
 
 EVERY_JOB: tuple[str, ...] = (
@@ -28,6 +31,18 @@ RUST_BUILD: tuple[str, ...] = (
     "Cargo.lock",
     "rust-toolchain.toml",
     ".cargo/config.toml",
+)
+
+BUILT_BY_SHIPPING_CRATES: frozenset[str] = frozenset()
+
+ENGINE_CRATES: tuple[str, ...] = tuple(
+    f"crates/{name}/**" for name in check_crate_dag.engine_packages()
+)
+
+ENGINE_ONLY: tuple[str, ...] = tuple(
+    f"crates/{name}/**"
+    for name in check_crate_dag.engine_packages()
+    if name not in BUILT_BY_SHIPPING_CRATES
 )
 
 JOBS: tuple[Job, ...] = (
@@ -60,7 +75,9 @@ JOBS: tuple[Job, ...] = (
             "python/**/*.toml",
             "python/repark-parity/fixtures/torture/data/ice_occ_scoped_1/**",
             "python/repark/tests/iceberg/test_v3_cow_dml.py",
+            "scripts/check_crate_dag.py",
         ),
+        ENGINE_ONLY,
     ),
     Job(
         "python_wheel",
@@ -90,6 +107,24 @@ JOBS: tuple[Job, ...] = (
             "uv.lock",
             ".github/workflows/parity-live.yml",
             ".github/workflows/smoke.yml",
+            ".github/workflows/cache-warm.yml",
+        ),
+        ENGINE_ONLY,
+    ),
+    Job(
+        "engine",
+        (
+            *ENGINE_CRATES,
+            "Cargo.toml",
+            "Cargo.lock",
+            "rust-toolchain.toml",
+            ".cargo/config.toml",
+            "clippy.toml",
+            "rustfmt.toml",
+            ".config/nextest.toml",
+            "Makefile",
+            "scripts/check_crate_dag.py",
+            ".github/workflows/ci.yml",
             ".github/workflows/cache-warm.yml",
         ),
     ),
@@ -148,7 +183,11 @@ def outputs_for_path(path: str) -> frozenset[str]:
     every = frozenset(job.output for job in JOBS)
     if matches_any(path, EVERY_JOB):
         return every
-    hit = frozenset(job.output for job in JOBS if matches_any(path, job.reads))
+    hit = frozenset(
+        job.output
+        for job in JOBS
+        if matches_any(path, job.reads) and not matches_any(path, job.skips)
+    )
     if hit or matches_any(path, INERT):
         return hit
     return every

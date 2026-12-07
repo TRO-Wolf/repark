@@ -145,8 +145,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   **Engine F0:** `ci` adds four `check-engine-*` gates. `check-docs-links` (DOCS-LINKS-1)
   joins `ci` by `check-docs-compaction`; rules: [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
   (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
-  `Python` job; the `install-hooks` comment that called the crate-DAG guard a `cargo metadata`
-  read went with the change to `scripts/crate_metadata.py` (stdlib, about 50 ms). **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
+  `Python` job. **Engine F0:** `engine-check` = fmt, clippy, nextest over the engine crates
+  (`CRATE=` for one); the old Rust targets exclude them. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
   `scripts/run_doctests.py`; `NEXTEST_VERSION` is the one pin,
   installed on demand. `rust-test-cluster` stays on `cargo test`.

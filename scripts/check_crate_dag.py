@@ -449,6 +449,11 @@ def engine_packages() -> list[str]:
     return sorted(ENGINE_RINGS)
 
 
+def engine_exclude_arguments() -> list[str]:
+    """Return `--exclude <crate>` for every engine crate, for the workspace-wide cargo commands."""
+    return [argument for name in engine_packages() for argument in ("--exclude", name)]
+
+
 def is_mapped(crate: str) -> bool:
     """Return True when the crate has a tier or an engine ring."""
     return crate in TIERS or crate in ENGINE_RINGS

@@ -40,6 +40,11 @@ UV_VERSION := 0.9.5
 # home if your default JAVA_HOME is a different major: `make parity-live PARITY_LIVE_JAVA_HOME=...`.
 PARITY_LIVE_JAVA_HOME ?= $(JAVA_HOME)
 PARITY_LIVE_SHARDS ?= 0 1 2 3
+CLIPPY_LINTS := -D warnings -A clippy::disallowed_methods
+PANIC_BAN_LINTS := -D clippy::disallowed_methods -D clippy::unwrap_used -D clippy::expect_used \
+	-D clippy::panic -D clippy::todo -D clippy::unimplemented -D clippy::unreachable
+ENGINE_PACKAGES = $(or $(shell python3 scripts/check_crate_dag.py --engine-packages $(CRATE)),$(error scripts/check_crate_dag.py --engine-packages printed nothing))
+ENGINE_EXCLUDES = $(or $(shell python3 scripts/check_crate_dag.py --engine-excludes),$(error scripts/check_crate_dag.py --engine-excludes printed nothing))
 
 .PHONY: help
 help: ## List available targets
@@ -94,7 +99,7 @@ rust-fmt-check: ## cargo fmt --check
 rust-clippy: ## clippy with -D warnings
 	# disallowed_methods list is active only in rust-panic-ban (lib/bin);
 	# keep the general gate inert for test unwrap (clippy folds the lint into `all`).
-	cargo clippy --locked --workspace --all-targets -- -D warnings -A clippy::disallowed_methods
+	cargo clippy --locked --workspace $(ENGINE_EXCLUDES) --all-targets -- $(CLIPPY_LINTS)
 
 .PHONY: rust-panic-ban
 rust-panic-ban: ## Panic ban + async cancel-safety ban (ci.yml's rust-lint job runs this same target)
@@ -103,14 +108,7 @@ rust-panic-ban: ## Panic ban + async cancel-safety ban (ci.yml's rust-lint job r
 	# rust-clippy target passes -A clippy::disallowed_methods on purpose). It enforces BOTH
 	# lists: unwrap/expect AND the tokio::spawn / spawn_blocking cancel-safety ban. Sanctioned
 	# escapes are per-call-site #[expect(clippy::disallowed_methods, reason=…)].
-	cargo clippy --locked --workspace --lib --bins -- \
-		-D clippy::disallowed_methods \
-		-D clippy::unwrap_used \
-		-D clippy::expect_used \
-		-D clippy::panic \
-		-D clippy::todo \
-		-D clippy::unimplemented \
-		-D clippy::unreachable
+	cargo clippy --locked --workspace $(ENGINE_EXCLUDES) --lib --bins -- $(PANIC_BAN_LINTS)
 
 .PHONY: check-crate-dag
 check-crate-dag: ## Crate dependency-policy guard (declared edges + kinds; no edge to a higher tier)
@@ -173,8 +171,26 @@ rust-check: ## cargo check
 rust-test: ## cargo nextest run + doctests (workspace; see note above re: --all-features)
 	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
 		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
-	cargo nextest run --locked --workspace
+	cargo nextest run --locked --workspace $(ENGINE_EXCLUDES)
 	python3 scripts/run_doctests.py
+
+.PHONY: engine-check
+engine-check: engine-fmt engine-clippy engine-test
+
+.PHONY: engine-fmt
+engine-fmt:
+	cargo fmt --check $(ENGINE_PACKAGES)
+
+.PHONY: engine-clippy
+engine-clippy:
+	cargo clippy --locked $(ENGINE_PACKAGES) --all-targets -- $(CLIPPY_LINTS)
+	cargo clippy --locked $(ENGINE_PACKAGES) --lib --bins -- $(PANIC_BAN_LINTS)
+
+.PHONY: engine-test
+engine-test:
+	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
+		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
+	cargo nextest run --locked --no-tests=warn $(ENGINE_PACKAGES)
 
 .PHONY: rust-test-cluster
 rust-test-cluster: ## cargo test for repark-distributed with the cluster feature (Ballista executor)

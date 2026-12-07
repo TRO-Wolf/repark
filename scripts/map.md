@@ -180,25 +180,28 @@ repark-parity slice.
 - `check_workflows_parse.py` — every workflow must parse as YAML, since zizmor skips an
   unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
 - `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
-  its guard is `check_ci_path_filter.py`. Tests: `test_ci_path_filter.py`.
-- `run_doctests.py` runs `cargo test --doc` only when a doctest exists under `crates/`, naming
-  the file; `facade_shards.py` checks and lists the facade shard table.
+  its `engine` row reads the engine crates, which the old rows skip unless
+  `BUILT_BY_SHIPPING_CRATES` names them. Its guard `check_ci_path_filter.py` fails when a shipping
+  crate depends on an engine crate the old rows skip, or an engine crate's outside read skips the
+  engine job. Tests: `test_ci_path_filter.py`.
+- `run_doctests.py` runs `cargo test --doc` (engine crates excluded) only when a shipping crate
+  holds a doctest, naming the file; `facade_shards.py` checks the shard table.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
   pipes `crate_metadata.py`'s output to the `.py`, the **SSOT** for crate structure: `TIERS`,
   `ROLES`, the engine ring map `ENGINE_RINGS` and `ALLOWED_EDGES` (every internal edge, its kinds,
-  why). Prose never restates them. A forbidden edge cannot be legalized by writing it down; every
+  why). A forbidden edge cannot be legalized by writing it down; every
   observed edge is declared with a permitted kind and a stale row reds; no door → door product
   edge, nothing depends on the bindings, the foundation depends on nothing, a capability never
   depends on a door; no product edge points at a strictly higher tier. **Engine rings (unit F0):**
   a product edge goes to a lower ring, or to the same ring when declared; only rings 2 and 3 and
   `repark-testkit` may depend on `repark-plan-spec` (rule 1); the test kit is a `dev` dependency
-  only; an edge between an engine crate and a shipping crate fails unless declared (none is);
-  rule 12: the longest non-`dev` engine chain is at most ten crates and no engine crate name has
-  a `BANNED_NAME_PARTS` part. A ring row
+  only; an edge between an engine and a shipping crate fails unless declared (none is);
+  rule 12: the longest non-`dev` engine chain is at most ten crates; no engine crate name has a
+  `BANNED_NAME_PARTS` part. A ring row
   with no workspace member fails, so `--engine-packages [crate …]` (`-p` arguments) and
   `--engine-excludes` are the one list the Makefile, CI and the other gates read. Rows for crates
   not yet in the workspace are audited, not inspected; `repark-iceberg`'s catalog half speaks
-  `datafusion::error::Result` by choice. The binding's non-edges stay review's. Tests:
+  `datafusion::error::Result` by choice; the binding's non-edges are review's. Tests:
   `test_engine_gates.py`.
 - `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
   the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
@@ -216,13 +219,13 @@ repark-parity slice.
   writes one. `make check-manifest` (`make ci`, pre-commit); **dual-wired** with its `guards` step.
 - **Engine rule gates (unit F0, rules 4, 6, 7, 9 and 12):** each is `make check-engine-*` in
   `make ci` and a `guards` step; tests `test_engine_gates.py`. `engine_rust_scan.py` reads Rust
-  for them: it blanks comments and string, raw, byte and char literals (lifetimes kept), so a word
-  in a literal is never code; it finds each `#[cfg(test)]` item (to its `;` or closing brace;
+  for them: it blanks comments and every literal (lifetimes kept), so a word in a literal is
+  never code; it finds each `#[cfg(test)]` item (to its `;` or closing brace;
   `#![cfg(test)]` takes the file) and each file a `#[cfg(test)] mod x;` declares, `#[path]` read,
   with its children; `cfg(any(test, …))` is not a test item.
   - `check_engine_datafusion.py` — below the bridge, no `datafusion*` package is reachable from a
     crate's declared dependencies or its `Cargo.lock` entry over the lockfile's graph (every kind
-    and feature; no toolchain in `guards`), and no file under `src/`, `tests/`, `benches/` names
+    and feature, no toolchain), and no file under `src/`, `tests/`, `benches/` names
     `datafusion` in any case outside a literal; test code is read too.
   - `check_engine_match_arms.py` — each `lib.rs` denies or forbids `clippy::wildcard_enum_match_arm`
     at crate level outside a test item; no attribute anywhere, tests included, allows, expects or
@@ -233,7 +236,7 @@ repark-parity slice.
     `path<TAB>rule<TAB>reason` row per exception; it is empty, and a row matching nothing fails.
   - `check_engine_size.py` — non-blank lines under `src/` outside test code (string lines count):
     ring 1 at most 12,000, any crate 40,000; a ring 1 trait has at most ten `fn` items (none in a
-    literal or test item counts). Limits are its tables; it prints each crate's count and limit.
+    literal or test item counts). It prints each count against its limit tables.
 - `check_lib_rs.sh` + `check_lib_rs.py` — the lib.rs thinness guard. No inline
   `#[cfg(test)] mod {…}` (file-backed only; same-line `#[cfg(test)] mod … {` also fails);
   non-test line ceilings with an EXCEPTIONS-with-reason table in the `.py` (SSOT; ratchet down
@@ -404,10 +407,10 @@ repark-parity slice.
   **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 
 - `check_matrix_test_liveness.sh` + `.py` — the **surface-matrix test-name liveness** guard
-  (H-2 G8): every `Row::Tested { test }` in both door `matrix.rs` files must be in `cargo test
-  --locked --workspace --lib --tests --bins -- --list`; fail-closed on a parse or cargo miss.
-  Dual-wired: `make check-matrix-test-liveness` (in `make verify` / `make preflight`) AND the
-  ci.yml `rust-test` step; `--workspace` keeps nextest's features, so it reuses its binaries.
+  (H-2 G8): every `Row::Tested { test }` in both door `matrix.rs` files is in `cargo test
+  --locked --workspace` (minus the engine crates) `--lib --tests --bins -- --list`; fail-closed.
+  Dual-wired: `make check-matrix-test-liveness` (`make verify`) AND the ci.yml `rust-test` step;
+  `--workspace` keeps nextest's features, so it reuses its binaries.
 
 Not re-homed (the port is complete — each returns only with a concrete driver):
 `test_lock_gate.sh` (uv lock-gate detector self-test — a lock-gate change that needs it),

@@ -8,8 +8,17 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import NamedTuple
 
+import check_crate_dag
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
-DOCTEST_COMMAND: tuple[str, ...] = ("cargo", "test", "--locked", "--workspace", "--doc")
+DOCTEST_COMMAND: tuple[str, ...] = (
+    "cargo",
+    "test",
+    "--locked",
+    "--workspace",
+    *check_crate_dag.engine_exclude_arguments(),
+    "--doc",
+)
 
 DOC_LINE = re.compile(r"^\s*//([/!])(?!/)(.*)$")
 DOC_ATTRIBUTE = re.compile(r"#!?\[[^\]]*\bdoc\s*=")
@@ -108,7 +117,12 @@ def _file_doctest(root: Path, path: Path) -> _DocTest | None:
 
 
 def _find_doctest(root: Path) -> tuple[_DocTest | None, int]:
-    sources = sorted((root / "crates").rglob("*.rs"))
+    engine = [root / "crates" / name for name in check_crate_dag.engine_packages()]
+    sources = [
+        path
+        for path in sorted((root / "crates").rglob("*.rs"))
+        if not any(path.is_relative_to(directory) for directory in engine)
+    ]
     for path in sources:
         found = _file_doctest(root, path)
         if found is not None:
