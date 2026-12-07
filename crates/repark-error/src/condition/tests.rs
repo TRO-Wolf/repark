@@ -81,7 +81,10 @@ fn internal_errors_are_their_own_family() {
         .into_iter()
         .filter(|c| c.family() == Family::Internal)
         .collect();
-    assert_eq!(internal, vec![Condition::InternalError]);
+    assert_eq!(
+        internal,
+        vec![Condition::InternalError, Condition::ReparkPlanInvalid]
+    );
     assert_eq!(Condition::InternalError.parameters(), vec!["message"]);
 }
 
@@ -123,7 +126,8 @@ fn repark_conditions_are_named_as_repark_own() {
             "REPARK_SCALAR_TYPE_MISMATCH",
             "REPARK_COLLATION_EQUALITY_UNDECIDED",
             "REPARK_FUNCTION_ARGUMENTS_TOO_MANY",
-            "REPARK_FUNCTION_INVALID"
+            "REPARK_FUNCTION_INVALID",
+            "REPARK_PLAN_INVALID"
         ]
     );
     assert_eq!(

@@ -1,0 +1,41 @@
+MERGE INTO sc.ns.mu t USING (SELECT 0 AS id) s ON t.id = s.id WHEN NOT MATCHED BY SOURCE AND t.id = 2 THEN UPDATE SET c = map()
+
+Merge on `=`(id#1, id#4)
+  when not matched by source and `=`(id#1, 2) then update set [c = store_cast(map() AS map<string,int>)]
+  target: Scan sc.ns.mu [id#1 (int, nullable), c#2 (map<string,int>, nullable), row id _row_id#3 (struct<_file:string,_pos:bigint>, not null)]
+  source:
+    Project [id#4 (int, not null) := 0]
+      Values [] rows [()]
+
+(Merge
+  :target (Scan
+    :table (table
+      :catalog (named "sc")
+      :name ["ns" "mu"]
+      :schema [(field "id" int true :id 1) (field "c" (map string int true) true :id 2)]
+      :metadata []
+      :snapshot -
+      :selector current)
+    :columns [(read (column #1 "id" int true) (field 0))
+      (read (column #2 "c" (map string int true) true) (field 1))
+      (read (column #3 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
+  :source (Project
+    :input (Values :columns [] :rows [[]])
+    :items [(define (column #4 "id" int false) (lit (int 0)))])
+  :on (call (signature
+    :id (function builtin "=")
+    :arguments [int int]
+    :output (value boolean true)
+    :mode (mode [])
+    :can_fail false) [(col #1 int true) (col #4 int false)])
+  :clauses [(clause not_matched_by_source (call (signature
+    :id (function builtin "=")
+    :arguments [int int]
+    :output (value boolean true)
+    :mode (mode [])
+    :can_fail false) [(col #1 int true) (lit (int 2))]) (update [(assign 1 [] (cast (call (signature
+      :id (function builtin "map")
+      :arguments []
+      :output (value (map null null false) false)
+      :mode (mode [])
+      :can_fail false) []) (map string int true) false store (mode [(ansi true)])))]))])

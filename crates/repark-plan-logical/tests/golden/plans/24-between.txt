@@ -1,0 +1,35 @@
+SELECT id FROM t WHERE c0 BETWEEN c AND c
+
+Query [id#1 AS "id"]
+  Project [id#1]
+    Filter between(c0#2, c#3, c#3)
+      Scan session.t [id#1 (int, not null), c0#2 (int, not null), c#3 (int, not null)]
+
+(Query
+  :input (Project
+    :input (Filter
+      :input (Scan
+        :table (table
+          :catalog session
+          :name ["t"]
+          :schema [(field "id" int false)
+            (field "v" double false)
+            (field "a" int false)
+            (field "b" int false)
+            (field "c0" int false)
+            (field "c" int false)
+            (field "name" string false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "id" int false) (field 0))
+          (read (column #2 "c0" int false) (field 4))
+          (read (column #3 "c" int false) (field 5))])
+      :condition (call (signature
+        :id (function builtin "between")
+        :arguments [int int int]
+        :output (value boolean false)
+        :mode (mode [])
+        :can_fail false) [(col #2 int false) (col #3 int false) (col #3 int false)]))
+    :items [(keep #1 int false)])
+  :output [(output #1 "id")])

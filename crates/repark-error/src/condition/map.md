@@ -41,6 +41,9 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
   `INCOMPATIBLE_JOIN_TYPES`, `INVALID_LATERAL_JOIN_TYPE`, `DUPLICATED_CTE_NAMES`,
   `MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS`, `NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE`,
   `_LEGACY_ERROR_TEMP_0014`, `_0015`, `_0016`, `_0035`, `_0051`, `_0056`).
+**Added by unit F4 (2026-12-07).** RePark's own: `REPARK_PLAN_INVALID` (`XX000`, family `Internal`), raised by
+`repark-plan-logical`'s validator with the invariant, the operator and the detail; a plan that fails it is a
+defect of the engine. It joins `INTERNAL_ERROR` in `internal_errors_are_their_own_family`.
 
 ## Adding a condition
 

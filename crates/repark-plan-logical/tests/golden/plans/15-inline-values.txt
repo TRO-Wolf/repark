@@ -1,0 +1,10 @@
+SELECT * FROM VALUES (9, 1.7) AS v(id, c)
+
+Query [id#1 AS "id", c#2 AS "c"]
+  Values [id#1 (int, not null), c#2 (decimal(2,1), not null)] rows [(9, 1.7BD)]
+
+(Query
+  :input (Values
+    :columns [(column #1 "id" int false) (column #2 "c" (decimal 2 1) false)]
+    :rows [[(lit (int 9)) (lit (decimal 2 1 17))]])
+  :output [(output #1 "id") (output #2 "c")])

@@ -1,0 +1,19 @@
+WITH c AS (SELECT m FROM d2) SELECT m FROM c
+
+Query [m#1 AS "m"]
+  Project [m#1]
+    Scan session.d2 [m#1 (int, not null)]
+
+(Query
+  :input (Project
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["d2"]
+        :schema [(field "m" int false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "m" int false) (field 0))])
+    :items [(keep #1 int false)])
+  :output [(output #1 "m")])

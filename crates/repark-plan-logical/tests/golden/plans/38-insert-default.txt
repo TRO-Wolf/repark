@@ -1,0 +1,18 @@
+INSERT INTO ice.g.pin VALUES (9, DEFAULT)
+
+Insert ice.g.pin append values [col1#1, col2#2]
+  Values [col1#1 (int, not null), col2#2 (int, nullable)] rows [(9, CAST(NULL AS INT))]
+
+(Insert
+  :table (table
+    :catalog (named "ice")
+    :name ["g" "pin"]
+    :schema [(field "id" int true :id 1) (field "v" int true :id 2)]
+    :metadata []
+    :snapshot -
+    :selector current)
+  :source (Values
+    :columns [(column #1 "col1" int false) (column #2 "col2" int true)]
+    :rows [[(lit (int 9)) (lit (null int))]])
+  :values [#1 #2]
+  :mode append)

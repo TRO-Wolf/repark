@@ -1,0 +1,27 @@
+FROM a INSERT OVERWRITE TABLE t SELECT id, 'z'
+
+Insert ice.ns.t overwrite all values [id#1, z#2]
+  Project [id#1, z#2 (string, not null) := 'z']
+    Scan session.a [id#1 (int, not null)]
+
+(Insert
+  :table (table
+    :catalog (named "ice")
+    :name ["ns" "t"]
+    :schema [(field "id" int true :id 1) (field "s" string true :id 2)]
+    :metadata []
+    :snapshot -
+    :selector current)
+  :source (Project
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["a"]
+        :schema [(field "id" int false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "id" int false) (field 0))])
+    :items [(keep #1 int false) (define (column #2 "z" string false) (lit "z"))])
+  :values [#1 #2]
+  :mode overwrite_all)

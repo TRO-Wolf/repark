@@ -9,6 +9,7 @@ mod lookup;
 mod mode;
 mod rule;
 mod signature;
+mod stored;
 
 pub use declaration::{
     AggregateShape, Declaration, Determinism, Failure, Frame, GeneratorShape, Kind, Parameter,

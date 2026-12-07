@@ -1,0 +1,40 @@
+SELECT id, (SELECT max(budget) FROM dept) mb FROM emp
+
+Query [id#1 AS "id", mb#4 AS "mb"]
+  Project [id#1, mb#4 (bigint, nullable) := scalar(subquery 1)]
+    subquery 1 (scalar), correlation []
+      Aggregate keys [] calls [max(budget)#3 (bigint, nullable) := max(budget#2)]
+        Scan session.dept [budget#2 (bigint, not null)]
+    Scan session.emp [id#1 (int, not null)]
+
+(Query
+  :input (Project
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["emp"]
+        :schema [(field "id" int false) (field "sal" int false) (field "dept_id" int false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "id" int false) (field 0))])
+    :items [(keep #1 int false)
+      (define (column #4 "mb" long true) (subquery scalar (Aggregate
+        :input (Scan
+          :table (table
+            :catalog session
+            :name ["dept"]
+            :schema [(field "dept_id" int false) (field "budget" long false)]
+            :metadata []
+            :snapshot -
+            :selector current)
+          :columns [(read (column #2 "budget" long false) (field 1))])
+        :keys []
+        :grouping plain
+        :aggregates [(aggregate (column #3 "max(budget)" long true) (aggregate_call (signature
+          :id (function builtin "max")
+          :arguments [long]
+          :output (value long true)
+          :mode (mode [])
+          :can_fail false) [(col #2 long false)] false - []))]) [] long true))])
+  :output [(output #1 "id") (output #4 "mb")])
