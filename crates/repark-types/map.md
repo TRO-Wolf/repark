@@ -47,16 +47,16 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
 4. **The printed forms are Spark's.** For every type, the three forms equal what Spark 4.1.2 prints.
 5. **A scalar value is valid.** A decimal fits its precision; a `char` value has its length; an interval value
    is inside its fields. An invalid one cannot be constructed.
-6. **Equality is stated.** Whether two types, fields or scalar values are equal is defined here once (float
-   `NaN` and signed zero as Spark treats them; field ids and metadata in or out of a comparison by name of the
-   comparison), not left to derived equality by accident. A comparison this crate cannot decide, such as two
-   strings under a collation it does not implement, says so. It never answers as if the collation were binary.
+6. **Equality is stated.** There are four comparisons of values and each is named for what it answers: Spark's
+   `=`, Spark's `<=>`, grouping equality, and exact identity. Their rules are contract text in
+   [src/literal/map.md](src/literal/map.md). A comparison this crate cannot decide, or that Spark refuses to
+   make, says so through its type. It never answers as if a collation were binary or a map were a list.
 7. **Assignability is not here.** Which type may be stored into or cast to which is a dialect's rule table in
    `repark-semantics-spark`. This crate only says what a type is.
-8. **No input can crash it.** A type text, a schema and a value of any size end in a result or an error, never
-   in a panic or a stack overflow. Nesting has a stated bound, at least as deep as Spark 4.1.2 reads; inside the
-   bound every operation of this crate, dropping a value included, works on a thread's ordinary stack, and past
-   it the answer is an error.
+8. **No input can crash it or exhaust it.** A type text, a schema and a value of any size end in a result or an
+   error, never in a panic or a stack overflow. Nesting has a stated bound; inside it every operation works on a
+   thread's ordinary stack. Time and memory are linear in the size of what was written: no name, nesting depth,
+   width or declared length of ordinary size (under 100 kB of text) costs more than 1 GB or ten seconds.
 9. **Errors are the engine's.** What this crate refuses is a `repark-error` value with Spark's condition. It
    defines no error type of its own.
 
