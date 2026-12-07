@@ -321,9 +321,9 @@ repo.
   change at any minor with a changelog line) naming
   [design/v1-0-api-freeze.json](design/v1-0-api-freeze.json) as the frozen-surface register.
   1.0.1 was the first patch (2026-09-04).
-  **PLATFORM-1 (2026-09-12):** the wheel-matrix open item settles — "Settled at the first
-  tags" now lists the five `cp312-abi3` wheels (`manylinux-x86_64`, `manylinux-aarch64`,
-  `macos-arm64`, `macos-x86_64`, `windows-x86_64` with their runners); musllinux stays open.
+  **PLATFORM-1 (2026-09-12):** "Settled at the first tags" lists the five `cp312-abi3`
+  wheels and their runners; musllinux stays open. **CI PR-6 (2026-12-07):** the
+  `macos-x86_64` wheel is cross-built on `macos-latest` and smoke-tested under Rosetta 2.
   `FNP8-NULLABILITY` names the padded outer-join shape since FNP-8-REVIEW r3 (2026-09-07).
 
 ## I want to...
