@@ -1,6 +1,6 @@
 # repark-function-api: what a function declares
 
-**Ring 1 (contracts) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F5a
+**Ring 1 (contracts) of RePark's own engine.** Status: the declaring half, engine unit F5a, on F0's skeleton
 (unit F5 of the build plan is built as two: F5a here, F5b in `repark-connector-api`).
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
@@ -81,3 +81,85 @@ it exists; that edge is declared then.
 
 DuckDB and ClickHouse, where null and constant handling is applied once by the framework; PostgreSQL's function
 flags that the planner reads; RisingWave's single signature table read by both the binder and the executor.
+
+## Files
+
+| Path | Holds |
+|---|---|
+| `src/id.rs` | `FunctionId`, `Origin`, the id's display. |
+| `src/mode.rs` | `Mode`, `Setting`, `Facet`, `TimestampKind`. |
+| `src/expect.rs` | `Expect`: Spark's abstract parameter types, membership and printed name. |
+| `src/rule.rs`, `src/rule/data.rs` | `TypeRule` (data or a named function), `Coercion`, `Site`, `Argument`, `Bound`, `Refusal`, the data form. |
+| `src/declaration.rs` | `Declaration`, `Kind` and its shapes, `Signature`, `Parameter`, `Properties`, `Failure`, `Determinism`; `bind`. |
+| `src/signature.rs` | `ResolvedSignature` and its checks. |
+| `src/lookup.rs`, `src/lookup/named.rs` | `FunctionLookup` and Spark's name, count and named-argument resolution. |
+| `tests/cells/`, `tests/fixtures/` | The registry (529 rows), the sample (6,540 cells), the cast nullability (146), the failures (114). |
+
+## Notes for the next unit
+
+Not contract text. Unit F5a, 2026-12-07; step 0 measured Spark 4.1.2 (provenance in every fixture row).
+
+**Decisions.**
+- **Id:** origin (`builtin`, or `session` with the registration generation) and the lower-case name; aliases
+  are names of one declaration. A name, not a registration index, so it is stable across processes and
+  versions; a dropped and re-created session function gets a new generation. Display: `builtin.abs`,
+  `` builtin.`+` ``, `session#7.my_fn` (a name outside `[a-z0-9_]` back-quoted, back-quotes doubled).
+- **One id per name.** Overloads are the declaration's signatures, told apart by argument count, as Spark's one
+  builder per name is; no two signatures accept one count. A resolved signature stores its argument types, so
+  the overload is known.
+- **Coercion seam.** A parameter is an `Expect` (membership and Spark's printed name only). The rule asks the
+  analyzer's `Coercion`: `implicit(from, expect, site, mode)`, `common(types, kind, mode)`,
+  `may_be_null(from, to, mode)`. `Site::Rule(name)` names a function-specific coercion rule (measured: `date_add`,
+  `mask`, `concat` and arithmetic convert differently from `ImplicitTypeCasts`). The tables answer in
+  `repark-semantics-spark`. Spark prints an implicit cast as its child and a replaced NULL argument as `NULL`.
+- **Mode:** a declared subset per function. A declaration lists the facets it reads; binding keeps those only.
+- **Determinism:** deterministic, fixed per query (12 built-ins), free per row (16).
+- **Can fail:** `Failure { with_ansi, without_ansi }`, required, no default; a failure that differs by mode needs
+  `Facet::Ansi` in the reads. A bound call stores `can_fail` for its mode.
+- **Lambdas:** `TypeRule::variables` gives a lambda's variable types from the other arguments; the analyzer
+  binds the body; `resolve` reads the body's type from the lambda argument.
+- **Refusals** carry the condition, the parameters known from types, and the conversions applied before the
+  refusal; `Refusal::to_error(CallText)` fills the call's text (`Fill::Call`, `Fill::Argument`,
+  `Fill::Function`). A declaration carries its display name and style (`SQRT`, `(NOT x)`).
+- **Bounds:** at most `MAX_ARGUMENTS` (65,536) arguments (`REPARK_FUNCTION_ARGUMENTS_TOO_MANY`), types at most
+  `repark_types::MAX_NESTING` deep, no field metadata or field id in a signature type (`REPARK_FUNCTION_INVALID`).
+- **Deliberately outside this unit:** the stored form of the id, the mode and the resolved signature, added on
+  the shared machinery after unit T1. All three are plain data with exact equality, public accessors and
+  checking constructors.
+
+**Public items.**
+
+| Item | For |
+|---|---|
+| `FunctionId`, `Origin`, `MAX_NAME` | the plan, `EXPLAIN`, the executor's table |
+| `Mode`, `Setting`, `Facet`, `TimestampKind` | the analyzer builds a mode from the settings snapshot |
+| `Expect`, `Site`, `CommonKind`, `Coercion`, `Converted`, `Conversion` | the seam `repark-semantics-spark` implements |
+| `TypeRule`, `DataRule`, `Arguments`, `ResultType`, `Linear`, `Nullable`, `ListStyle`, `NamedRule`, `ResolveFn`, `VariablesFn` | a family's rule |
+| `Argument`, `RuleInput`, `Bound`, `Output`, `Column`, `Variable` | a rule's input and answer |
+| `Refusal`, `Fill`, `CallText`, `CallStyle`, `unexpected_input`, `wrong_count`, `ordinal`, `quoted_id`, `quoted_type` | refusals in Spark's terms |
+| `Declaration`, `Kind`, `AggregateShape`, `WindowShape`, `GeneratorShape`, `WithinGroup`, `Frame`, `Place`, `Signature`, `Parameter`, `Properties`, `Determinism`, `Failure` | what a family writes |
+| `ResolvedSignature` | what the logical plan stores |
+| `FunctionLookup`, `Written`, `Resolved`, `Slot`, `DOC_ROOT`, `MAX_ARGUMENTS` | the analyzer's lookup |
+
+Traits: `Coercion` 3 methods, `FunctionLookup` 4 (one provided: `resolve`).
+
+**What the logical plan stores for a call:** the `ResolvedSignature` (id, argument types after conversion, the
+output with nullability, the restricted mode, `can_fail`), the argument expressions with every conversion as an
+explicit cast, and, for a lambda, its bound body.
+
+**What a family writes to declare a function:** `Declaration::new(FunctionId::builtin(name)?, aliases, kind,
+signatures, rule, Properties { determinism, failure, null_intolerant, foldable, named_arguments, reads })`,
+then `with_display` when Spark prints another name or an operator. The rule is a `DataRule` where regular
+(`Arguments::Each` with one `Expect` per parameter and a site, or `Arguments::Common`; a `ResultType`; a
+`Nullable`), else a `NamedRule` whose name identifies it; a rule is never serialized by value.
+
+**Measured.** 437 of 529 built-ins hold their rule as data (fixed 363, argument 42, by type 26, array of 4,
+element 2); 92 (17.4 %) need a function (57 unprofiled, 12 higher-order, 8 generators, 9 multi-argument, 6
+table-valued). The sample's stand-in coercion is built from the measured cells (conversions seen, cast
+nullability measured); a key answered two ways fails the test. The real tables are `repark-semantics-spark`'s.
+
+**From the orchestrator's review of the interface (2026-12-07), for the analyzer units.** `FunctionLookup::resolve`
+takes one name. Spark also resolves a qualified function name (`system.builtin.abs`, a catalog's function): the
+unit that binds calls (A3) decides whether the lookup takes name parts or the analyzer strips a known prefix,
+and measures it. The stored form of the id, the mode and the resolved signature is added with the logical plan
+(F4), on the shared machinery of unit T1.

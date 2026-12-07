@@ -1627,3 +1627,350 @@ message	[INVALID_INTERVAL_FORMAT.DAY_TIME_PARSING] Error parsing '25:30' to inte
 printed	\n[INVALID_INTERVAL_FORMAT.DAY_TIME_PARSING] Error parsing '25:30' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. Error parsing interval day-time string: requirement failed: hour 25 outside range [0, 23]. SQLSTATE: 22006\n== SQL (line 1, position 17) ==\nSELECT INTERVAL '25:30' HOUR TO MINUTE\n                ^^^^^^^^^^^^^^^^^^^^^^\n
 plan	no
 end
+cell	wrong_num_args_round_three
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT round(1.5, 1, 2)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+sqlstate	42605
+template	The <functionName> requires <expectedNum> parameters but the actual number is <actualNum>. Please, refer to '<docroot>/sql-ref-functions.html' for a fix.
+parameter	actualNum	3
+parameter	docroot	https://spark.apache.org/docs/latest
+parameter	expectedNum	[1, 2]
+parameter	functionName	`round`
+context	fragment	7	22	1	7
+text	SELECT round(1.5, 1, 2)
+fragment	round(1.5, 1, 2)
+summary	== SQL (line 1, position 8) ==\nSELECT round(1.5, 1, 2)\n       ^^^^^^^^^^^^^^^^\n
+message	[WRONG_NUM_ARGS.WITHOUT_SUGGESTION] The `round` requires [1, 2] parameters but the actual number is 3. Please, refer to 'https://spark.apache.org/docs/latest/sql-ref-functions.html' for a fix. SQLSTATE: 42605
+printed	[WRONG_NUM_ARGS.WITHOUT_SUGGESTION] The `round` requires [1, 2] parameters but the actual number is 3. Please, refer to 'https://spark.apache.org/docs/latest/sql-ref-functions.html' for a fix. SQLSTATE: 42605; line 1 pos 7
+plan	no
+end
+cell	wrong_num_args_count_none
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT count()
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	WRONG_NUM_ARGS.WITH_SUGGESTION
+sqlstate	42605
+template	The <functionName> requires <expectedNum> parameters but the actual number is <actualNum>. If you have to call this function with <legacyNum> parameters, set the legacy configuration <legacyConfKey> to <legacyConfValue>.
+parameter	actualNum	0
+parameter	expectedNum	 >= 1
+parameter	functionName	`count`
+parameter	legacyConfKey	"spark.sql.legacy.allowParameterlessCount"
+parameter	legacyConfValue	"true"
+parameter	legacyNum	0
+message	[WRONG_NUM_ARGS.WITH_SUGGESTION] The `count` requires  >= 1 parameters but the actual number is 0. If you have to call this function with 0 parameters, set the legacy configuration "spark.sql.legacy.allowParameterlessCount" to "true". SQLSTATE: 42605
+printed	[WRONG_NUM_ARGS.WITH_SUGGESTION] The `count` requires  >= 1 parameters but the actual number is 0. If you have to call this function with 0 parameters, set the legacy configuration "spark.sql.legacy.allowParameterlessCount" to "true". SQLSTATE: 42605
+plan	no
+end
+cell	named_parameters_not_supported
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT upper(str => 'a')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	NAMED_PARAMETERS_NOT_SUPPORTED
+sqlstate	4274K
+template	Named parameters are not supported for function <functionName>; please retry the query with positional arguments to the function call instead.
+parameter	functionName	`upper`
+context	fragment	7	23	1	7
+text	SELECT upper(str => 'a')
+fragment	upper(str => 'a')
+summary	== SQL (line 1, position 8) ==\nSELECT upper(str => 'a')\n       ^^^^^^^^^^^^^^^^^\n
+message	[NAMED_PARAMETERS_NOT_SUPPORTED] Named parameters are not supported for function `upper`; please retry the query with positional arguments to the function call instead. SQLSTATE: 4274K
+printed	[NAMED_PARAMETERS_NOT_SUPPORTED] Named parameters are not supported for function `upper`; please retry the query with positional arguments to the function call instead. SQLSTATE: 4274K; line 1 pos 7
+plan	no
+end
+cell	double_named_argument_reference
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT mask('AbCD123-@$#', upperChar => 'X', upperChar => 'Y')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE
+sqlstate	4274K
+template	Call to routine <routineName> is invalid because it includes multiple argument assignments to the same parameter name <parameterName>. More than one named argument referred to the same parameter. Please assign a value only once.
+parameter	parameterName	`upperChar`
+parameter	routineName	`mask`
+context	fragment	7	61	1	7
+text	SELECT mask('AbCD123-@$#', upperChar => 'X', upperChar => 'Y')
+fragment	mask('AbCD123-@$#', upperChar => 'X', upperChar => 'Y')
+summary	== SQL (line 1, position 8) ==\nSELECT mask('AbCD123-@$#', upperChar => 'X', upperChar => 'Y')\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE] Call to routine `mask` is invalid because it includes multiple argument assignments to the same parameter name `upperChar`. More than one named argument referred to the same parameter. Please assign a value only once. SQLSTATE: 4274K
+printed	[DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE] Call to routine `mask` is invalid because it includes multiple argument assignments to the same parameter name `upperChar`. More than one named argument referred to the same parameter. Please assign a value only once. SQLSTATE: 4274K; line 1 pos 7
+plan	no
+end
+cell	both_positional_and_named
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT mask('AbCD123-@$#', 'Q', upperChar => 'Y')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.BOTH_POSITIONAL_AND_NAMED
+sqlstate	4274K
+template	Call to routine <routineName> is invalid because it includes multiple argument assignments to the same parameter name <parameterName>. A positional argument and named argument both referred to the same parameter. Please remove the named argument referring to this parameter.
+parameter	parameterName	`upperChar`
+parameter	routineName	`mask`
+context	fragment	7	48	1	7
+text	SELECT mask('AbCD123-@$#', 'Q', upperChar => 'Y')
+fragment	mask('AbCD123-@$#', 'Q', upperChar => 'Y')
+summary	== SQL (line 1, position 8) ==\nSELECT mask('AbCD123-@$#', 'Q', upperChar => 'Y')\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.BOTH_POSITIONAL_AND_NAMED] Call to routine `mask` is invalid because it includes multiple argument assignments to the same parameter name `upperChar`. A positional argument and named argument both referred to the same parameter. Please remove the named argument referring to this parameter. SQLSTATE: 4274K
+printed	[DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.BOTH_POSITIONAL_AND_NAMED] Call to routine `mask` is invalid because it includes multiple argument assignments to the same parameter name `upperChar`. A positional argument and named argument both referred to the same parameter. Please remove the named argument referring to this parameter. SQLSTATE: 4274K; line 1 pos 7
+plan	no
+end
+cell	unrecognized_parameter_name
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT mask('AbCD123-@$#', upperChr => 'X')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNRECOGNIZED_PARAMETER_NAME
+sqlstate	4274K
+template	Cannot invoke routine <routineName> because the routine call included a named argument reference for the argument named <argumentName>, but this routine does not include any signature containing an argument with this name. Did you mean one of the following? [<proposal>].
+parameter	argumentName	`upperChr`
+parameter	proposal	`upperChar` `otherChar` `lowerChar`
+parameter	routineName	`mask`
+context	fragment	7	42	1	7
+text	SELECT mask('AbCD123-@$#', upperChr => 'X')
+fragment	mask('AbCD123-@$#', upperChr => 'X')
+summary	== SQL (line 1, position 8) ==\nSELECT mask('AbCD123-@$#', upperChr => 'X')\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNRECOGNIZED_PARAMETER_NAME] Cannot invoke routine `mask` because the routine call included a named argument reference for the argument named `upperChr`, but this routine does not include any signature containing an argument with this name. Did you mean one of the following? [`upperChar` `otherChar` `lowerChar`]. SQLSTATE: 4274K
+printed	[UNRECOGNIZED_PARAMETER_NAME] Cannot invoke routine `mask` because the routine call included a named argument reference for the argument named `upperChr`, but this routine does not include any signature containing an argument with this name. Did you mean one of the following? [`upperChar` `otherChar` `lowerChar`]. SQLSTATE: 4274K; line 1 pos 7
+plan	no
+end
+cell	unexpected_positional_argument
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT mask(str => 'AbCD123-@$#', 'X')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNEXPECTED_POSITIONAL_ARGUMENT
+sqlstate	4274K
+template	Cannot invoke routine <routineName> because it contains positional argument(s) following the named argument assigned to <parameterName>; please rearrange them so the positional arguments come first and then retry the query again.
+parameter	parameterName	`str`
+parameter	routineName	`mask`
+context	fragment	7	37	1	7
+text	SELECT mask(str => 'AbCD123-@$#', 'X')
+fragment	mask(str => 'AbCD123-@$#', 'X')
+summary	== SQL (line 1, position 8) ==\nSELECT mask(str => 'AbCD123-@$#', 'X')\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNEXPECTED_POSITIONAL_ARGUMENT] Cannot invoke routine `mask` because it contains positional argument(s) following the named argument assigned to `str`; please rearrange them so the positional arguments come first and then retry the query again. SQLSTATE: 4274K
+printed	[UNEXPECTED_POSITIONAL_ARGUMENT] Cannot invoke routine `mask` because it contains positional argument(s) following the named argument assigned to `str`; please rearrange them so the positional arguments come first and then retry the query again. SQLSTATE: 4274K; line 1 pos 7
+plan	no
+end
+cell	required_parameter_not_found
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT mask(upperChar => 'X')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	REQUIRED_PARAMETER_NOT_FOUND
+sqlstate	4274K
+template	Cannot invoke routine <routineName> because the parameter named <parameterName> is required, but the routine call did not supply a value. Please update the routine call to supply an argument value (either positionally at index <index> or by name) and retry the query again.
+parameter	index	0
+parameter	parameterName	`str`
+parameter	routineName	`mask`
+context	fragment	7	28	1	7
+text	SELECT mask(upperChar => 'X')
+fragment	mask(upperChar => 'X')
+summary	== SQL (line 1, position 8) ==\nSELECT mask(upperChar => 'X')\n       ^^^^^^^^^^^^^^^^^^^^^^\n
+message	[REQUIRED_PARAMETER_NOT_FOUND] Cannot invoke routine `mask` because the parameter named `str` is required, but the routine call did not supply a value. Please update the routine call to supply an argument value (either positionally at index 0 or by name) and retry the query again. SQLSTATE: 4274K
+printed	[REQUIRED_PARAMETER_NOT_FOUND] Cannot invoke routine `mask` because the parameter named `str` is required, but the routine call did not supply a value. Please update the routine call to supply an argument value (either positionally at index 0 or by name) and retry the query again. SQLSTATE: 4274K; line 1 pos 7
+plan	no
+end
+cell	data_diff_types_coalesce
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT coalesce(array(1), map(1, 2))
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.DATA_DIFF_TYPES
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to <functionName> should all be the same type, but it's <dataType>.
+parameter	dataType	("ARRAY<INT>" or "MAP<INT, INT>")
+parameter	functionName	`coalesce`
+parameter	sqlExpr	"coalesce(array(1), map(1, 2))"
+context	fragment	7	35	1	7
+text	SELECT coalesce(array(1), map(1, 2))
+fragment	coalesce(array(1), map(1, 2))
+summary	== SQL (line 1, position 8) ==\nSELECT coalesce(array(1), map(1, 2))\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.DATA_DIFF_TYPES] Cannot resolve "coalesce(array(1), map(1, 2))" due to data type mismatch: Input to `coalesce` should all be the same type, but it's ("ARRAY<INT>" or "MAP<INT, INT>"). SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.DATA_DIFF_TYPES] Cannot resolve "coalesce(array(1), map(1, 2))" due to data type mismatch: Input to `coalesce` should all be the same type, but it's ("ARRAY<INT>" or "MAP<INT, INT>"). SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	invalid_ordering_type_min_map
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT min(m) FROM (SELECT map(1, 2) AS m)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_ORDERING_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The <functionName> does not support ordering on type <dataType>.
+parameter	dataType	"MAP<INT, INT>"
+parameter	functionName	`min`
+parameter	sqlExpr	"min(m)"
+context	fragment	7	12	1	7
+text	SELECT min(m) FROM (SELECT map(1, 2) AS m)
+fragment	min(m)
+summary	== SQL (line 1, position 8) ==\nSELECT min(m) FROM (SELECT map(1, 2) AS m)\n       ^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve "min(m)" due to data type mismatch: The `min` does not support ordering on type "MAP<INT, INT>". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve "min(m)" due to data type mismatch: The `min` does not support ordering on type "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	null_type_array_contains
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT array_contains(NULL, NULL)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.NULL_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Null typed values cannot be used as arguments of <functionName>.
+parameter	functionName	`array_contains`
+parameter	sqlExpr	"array_contains(NULL, NULL)"
+context	fragment	7	32	1	7
+text	SELECT array_contains(NULL, NULL)
+fragment	array_contains(NULL, NULL)
+summary	== SQL (line 1, position 8) ==\nSELECT array_contains(NULL, NULL)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.NULL_TYPE] Cannot resolve "array_contains(NULL, NULL)" due to data type mismatch: Null typed values cannot be used as arguments of `array_contains`. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.NULL_TYPE] Cannot resolve "array_contains(NULL, NULL)" due to data type mismatch: Null typed values cannot be used as arguments of `array_contains`. SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	array_function_diff_types
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT array_contains(array(1), true)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.ARRAY_FUNCTION_DIFF_TYPES
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Input to <functionName> should have been <dataType> followed by a value with same element type, but it's [<leftType>, <rightType>].
+parameter	dataType	"ARRAY"
+parameter	functionName	`array_contains`
+parameter	leftType	"ARRAY<INT>"
+parameter	rightType	"BOOLEAN"
+parameter	sqlExpr	"array_contains(array(1), true)"
+context	fragment	7	36	1	7
+text	SELECT array_contains(array(1), true)
+fragment	array_contains(array(1), true)
+summary	== SQL (line 1, position 8) ==\nSELECT array_contains(array(1), true)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.ARRAY_FUNCTION_DIFF_TYPES] Cannot resolve "array_contains(array(1), true)" due to data type mismatch: Input to `array_contains` should have been "ARRAY" followed by a value with same element type, but it's ["ARRAY<INT>", "BOOLEAN"]. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.ARRAY_FUNCTION_DIFF_TYPES] Cannot resolve "array_contains(array(1), true)" due to data type mismatch: Input to `array_contains` should have been "ARRAY" followed by a value with same element type, but it's ["ARRAY<INT>", "BOOLEAN"]. SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	binary_op_wrong_type_mod
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT mod(NULL, 'a')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the binary operator requires the input type <inputType>, not <actualDataType>.
+parameter	actualDataType	"STRING"
+parameter	inputType	"NUMERIC"
+parameter	sqlExpr	"mod(NULL, a)"
+context	fragment	7	20	1	7
+text	SELECT mod(NULL, 'a')
+fragment	mod(NULL, 'a')
+summary	== SQL (line 1, position 8) ==\nSELECT mod(NULL, 'a')\n       ^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE] Cannot resolve "mod(NULL, a)" due to data type mismatch: the binary operator requires the input type "NUMERIC", not "STRING". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE] Cannot resolve "mod(NULL, a)" due to data type mismatch: the binary operator requires the input type "NUMERIC", not "STRING". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	non_foldable_input_round
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT round(1.5, id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the input <inputName> should be a foldable <inputType> expression; however, got <inputExpr>.
+parameter	inputExpr	"id"
+parameter	inputName	`scale`
+parameter	inputType	"INT"
+parameter	sqlExpr	"round(1.5, id)"
+context	fragment	7	20	1	7
+text	SELECT round(1.5, id) FROM range(1)
+fragment	round(1.5, id)
+summary	== SQL (line 1, position 8) ==\nSELECT round(1.5, id) FROM range(1)\n       ^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "round(1.5, id)" due to data type mismatch: the input `scale` should be a foldable "INT" expression; however, got "id". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Cannot resolve "round(1.5, id)" due to data type mismatch: the input `scale` should be a foldable "INT" expression; however, got "id". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	non_foldable_argument_ceil
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT ceil(1.5, id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	NON_FOLDABLE_ARGUMENT
+sqlstate	42K08
+template	The function <funcName> requires the parameter <paramName> to be a foldable expression of the type <paramType>, but the actual argument is a non-foldable.
+parameter	funcName	`ceil`
+parameter	paramName	`scale`
+parameter	paramType	"INT"
+context	fragment	7	19	1	7
+text	SELECT ceil(1.5, id) FROM range(1)
+fragment	ceil(1.5, id)
+summary	== SQL (line 1, position 8) ==\nSELECT ceil(1.5, id) FROM range(1)\n       ^^^^^^^^^^^^^\n
+message	[NON_FOLDABLE_ARGUMENT] The function `ceil` requires the parameter `scale` to be a foldable expression of the type "INT", but the actual argument is a non-foldable. SQLSTATE: 42K08
+printed	[NON_FOLDABLE_ARGUMENT] The function `ceil` requires the parameter `scale` to be a foldable expression of the type "INT", but the actual argument is a non-foldable. SQLSTATE: 42K08; line 1 pos 7
+plan	no
+end
+cell	legacy_first_second_argument
+spark	4.1.2
+recorded	2026-12-07T15:26:36Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT first(id, id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1210
+sqlstate	
+template	The second argument in <funcName> should be a boolean literal.
+parameter	funcName	first
+context	fragment	7	19	1	7
+text	SELECT first(id, id) FROM range(1)
+fragment	first(id, id)
+summary	== SQL (line 1, position 8) ==\nSELECT first(id, id) FROM range(1)\n       ^^^^^^^^^^^^^\n
+message	The second argument in first should be a boolean literal.
+printed	The second argument in first should be a boolean literal.; line 1 pos 7
+plan	no
+end

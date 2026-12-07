@@ -121,7 +121,9 @@ fn repark_conditions_are_named_as_repark_own() {
             "REPARK_TYPE_NESTING_TOO_DEEP",
             "REPARK_SCALAR_OUT_OF_RANGE",
             "REPARK_SCALAR_TYPE_MISMATCH",
-            "REPARK_COLLATION_EQUALITY_UNDECIDED"
+            "REPARK_COLLATION_EQUALITY_UNDECIDED",
+            "REPARK_FUNCTION_ARGUMENTS_TOO_MANY",
+            "REPARK_FUNCTION_INVALID"
         ]
     );
     assert_eq!(

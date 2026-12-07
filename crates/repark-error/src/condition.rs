@@ -1,5 +1,18 @@
 use crate::template;
 
+mod function;
+
+use function::{
+    DATATYPE_MISMATCH_ARRAY_FUNCTION_DIFF_TYPES, DATATYPE_MISMATCH_BINARY_OP_WRONG_TYPE,
+    DATATYPE_MISMATCH_DATA_DIFF_TYPES, DATATYPE_MISMATCH_INVALID_ORDERING_TYPE,
+    DATATYPE_MISMATCH_NON_FOLDABLE_INPUT, DATATYPE_MISMATCH_NULL_TYPE,
+    DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT_BOTH_POSITIONAL_AND_NAMED,
+    DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT_DOUBLE_NAMED_ARGUMENT_REFERENCE, LEGACY_ERROR_TEMP_1210,
+    NAMED_PARAMETERS_NOT_SUPPORTED, NON_FOLDABLE_ARGUMENT, REPARK_FUNCTION_ARGUMENTS_TOO_MANY,
+    REPARK_FUNCTION_INVALID, REQUIRED_PARAMETER_NOT_FOUND, UNEXPECTED_POSITIONAL_ARGUMENT,
+    UNRECOGNIZED_PARAMETER_NAME, WRONG_NUM_ARGS_WITH_SUGGESTION, WRONG_NUM_ARGS_WITHOUT_SUGGESTION,
+};
+
 mod parsing;
 
 use parsing::PARSING;
@@ -88,11 +101,29 @@ pub enum Condition {
     StInvalidSridValue,
     InvalidSchemaParseError,
     ExceedLimitLength,
+    WrongNumArgsWithoutSuggestion,
+    WrongNumArgsWithSuggestion,
+    NamedParametersNotSupported,
+    DuplicateRoutineParameterAssignmentDoubleNamedArgumentReference,
+    DuplicateRoutineParameterAssignmentBothPositionalAndNamed,
+    UnrecognizedParameterName,
+    UnexpectedPositionalArgument,
+    RequiredParameterNotFound,
+    DatatypeMismatchDataDiffTypes,
+    DatatypeMismatchInvalidOrderingType,
+    DatatypeMismatchNullType,
+    DatatypeMismatchArrayFunctionDiffTypes,
+    DatatypeMismatchBinaryOpWrongType,
+    DatatypeMismatchNonFoldableInput,
+    NonFoldableArgument,
+    LegacyErrorTemp1210,
     ReparkTypeIntegerOutOfRange,
     ReparkTypeNestingTooDeep,
     ReparkScalarOutOfRange,
     ReparkScalarTypeMismatch,
     ReparkCollationEqualityUndecided,
+    ReparkFunctionArgumentsTooMany,
+    ReparkFunctionInvalid,
 }
 
 struct Entry {
@@ -583,7 +614,7 @@ const REPARK_COLLATION_EQUALITY_UNDECIDED: Entry = Entry {
 };
 
 impl Condition {
-    pub const ALL: [Condition; 73] = [
+    pub const ALL: [Condition; 91] = [
         Condition::UnresolvedColumnWithSuggestion,
         Condition::UnresolvedColumnWithoutSuggestion,
         Condition::AmbiguousReference,
@@ -652,11 +683,29 @@ impl Condition {
         Condition::StInvalidSridValue,
         Condition::InvalidSchemaParseError,
         Condition::ExceedLimitLength,
+        Condition::WrongNumArgsWithoutSuggestion,
+        Condition::WrongNumArgsWithSuggestion,
+        Condition::NamedParametersNotSupported,
+        Condition::DuplicateRoutineParameterAssignmentDoubleNamedArgumentReference,
+        Condition::DuplicateRoutineParameterAssignmentBothPositionalAndNamed,
+        Condition::UnrecognizedParameterName,
+        Condition::UnexpectedPositionalArgument,
+        Condition::RequiredParameterNotFound,
+        Condition::DatatypeMismatchDataDiffTypes,
+        Condition::DatatypeMismatchInvalidOrderingType,
+        Condition::DatatypeMismatchNullType,
+        Condition::DatatypeMismatchArrayFunctionDiffTypes,
+        Condition::DatatypeMismatchBinaryOpWrongType,
+        Condition::DatatypeMismatchNonFoldableInput,
+        Condition::NonFoldableArgument,
+        Condition::LegacyErrorTemp1210,
         Condition::ReparkTypeIntegerOutOfRange,
         Condition::ReparkTypeNestingTooDeep,
         Condition::ReparkScalarOutOfRange,
         Condition::ReparkScalarTypeMismatch,
         Condition::ReparkCollationEqualityUndecided,
+        Condition::ReparkFunctionArgumentsTooMany,
+        Condition::ReparkFunctionInvalid,
     ];
 
     #[must_use]
@@ -723,6 +772,7 @@ impl Condition {
             .find(|condition| condition.name() == name)
     }
 
+    #[expect(clippy::too_many_lines, reason = "one arm per condition")]
     fn entry(self) -> &'static Entry {
         match self {
             Condition::UnresolvedColumnWithSuggestion => &UNRESOLVED_COLUMN_WITH_SUGGESTION,
@@ -810,11 +860,37 @@ impl Condition {
             Condition::StInvalidSridValue => &ST_INVALID_SRID_VALUE,
             Condition::InvalidSchemaParseError => &INVALID_SCHEMA_PARSE_ERROR,
             Condition::ExceedLimitLength => &EXCEED_LIMIT_LENGTH,
+            Condition::WrongNumArgsWithoutSuggestion => &WRONG_NUM_ARGS_WITHOUT_SUGGESTION,
+            Condition::WrongNumArgsWithSuggestion => &WRONG_NUM_ARGS_WITH_SUGGESTION,
+            Condition::NamedParametersNotSupported => &NAMED_PARAMETERS_NOT_SUPPORTED,
+            Condition::DuplicateRoutineParameterAssignmentDoubleNamedArgumentReference => {
+                &DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT_DOUBLE_NAMED_ARGUMENT_REFERENCE
+            }
+            Condition::DuplicateRoutineParameterAssignmentBothPositionalAndNamed => {
+                &DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT_BOTH_POSITIONAL_AND_NAMED
+            }
+            Condition::UnrecognizedParameterName => &UNRECOGNIZED_PARAMETER_NAME,
+            Condition::UnexpectedPositionalArgument => &UNEXPECTED_POSITIONAL_ARGUMENT,
+            Condition::RequiredParameterNotFound => &REQUIRED_PARAMETER_NOT_FOUND,
+            Condition::DatatypeMismatchDataDiffTypes => &DATATYPE_MISMATCH_DATA_DIFF_TYPES,
+            Condition::DatatypeMismatchInvalidOrderingType => {
+                &DATATYPE_MISMATCH_INVALID_ORDERING_TYPE
+            }
+            Condition::DatatypeMismatchNullType => &DATATYPE_MISMATCH_NULL_TYPE,
+            Condition::DatatypeMismatchArrayFunctionDiffTypes => {
+                &DATATYPE_MISMATCH_ARRAY_FUNCTION_DIFF_TYPES
+            }
+            Condition::DatatypeMismatchBinaryOpWrongType => &DATATYPE_MISMATCH_BINARY_OP_WRONG_TYPE,
+            Condition::DatatypeMismatchNonFoldableInput => &DATATYPE_MISMATCH_NON_FOLDABLE_INPUT,
+            Condition::NonFoldableArgument => &NON_FOLDABLE_ARGUMENT,
+            Condition::LegacyErrorTemp1210 => &LEGACY_ERROR_TEMP_1210,
             Condition::ReparkTypeIntegerOutOfRange => &REPARK_TYPE_INTEGER_OUT_OF_RANGE,
             Condition::ReparkTypeNestingTooDeep => &REPARK_TYPE_NESTING_TOO_DEEP,
             Condition::ReparkScalarOutOfRange => &REPARK_SCALAR_OUT_OF_RANGE,
             Condition::ReparkScalarTypeMismatch => &REPARK_SCALAR_TYPE_MISMATCH,
             Condition::ReparkCollationEqualityUndecided => &REPARK_COLLATION_EQUALITY_UNDECIDED,
+            Condition::ReparkFunctionArgumentsTooMany => &REPARK_FUNCTION_ARGUMENTS_TOO_MANY,
+            Condition::ReparkFunctionInvalid => &REPARK_FUNCTION_INVALID,
         }
     }
 }
