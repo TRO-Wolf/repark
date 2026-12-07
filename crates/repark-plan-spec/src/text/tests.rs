@@ -362,10 +362,7 @@ fn at_and_past<T: Text + PartialEq + 'static>(make: fn(usize) -> T) {
     let text = print_value(&tree);
     assert_eq!(depth(&text), super::MAX_PLAN_DEPTH);
     let back: T = read_value(&text).expect("a tree at the bound reads");
-    repark_error::stack::with_depth(super::MAX_PLAN_DEPTH, || {
-        assert!(back == tree, "a tree at the bound reads back unequal");
-    })
-    .expect("a stack for the comparison");
+    assert!(back == tree, "a tree at the bound reads back unequal");
     drop(back);
     drop(tree);
     let past = print_value(&make(levels + 1));
@@ -452,4 +449,66 @@ fn hostile_tree_texts_never_panic() {
         "hostile trees read={read} refused={refused} in {:?}",
         started.elapsed()
     );
+}
+
+const DEBUG_PLAIN: u64 = 0xd996_89f6_c824_2ac4;
+const DEBUG_PRETTY: u64 = 0xf3d0_f755_f885_a698;
+
+fn shown(tree: &Tree) -> (String, String) {
+    match tree {
+        Tree::Statement(t) => (format!("{t:?}"), format!("{t:#?}")),
+        Tree::Relation(t) => (format!("{t:?}"), format!("{t:#?}")),
+        Tree::Expr(t) => (format!("{t:?}"), format!("{t:#?}")),
+    }
+}
+
+fn copied(tree: &Tree) -> Tree {
+    match tree {
+        Tree::Statement(t) => Tree::Statement(t.clone()),
+        Tree::Relation(t) => Tree::Relation(t.clone()),
+        Tree::Expr(t) => Tree::Expr(t.clone()),
+    }
+}
+
+fn same(a: &Tree, b: &Tree) -> bool {
+    match (a, b) {
+        (Tree::Statement(x), Tree::Statement(y)) => x == y,
+        (Tree::Relation(x), Tree::Relation(y)) => x == y,
+        (Tree::Expr(x), Tree::Expr(y)) => x == y,
+        (Tree::Statement(_) | Tree::Relation(_) | Tree::Expr(_), _) => false,
+    }
+}
+
+#[test]
+fn debug_prints_as_the_derive_did() {
+    let (trees, _) = trees(7);
+    let mut plain = 0xcbf2_9ce4_8422_2325;
+    let mut pretty = 0xcbf2_9ce4_8422_2325;
+    for tree in &trees {
+        let (a, b) = shown(tree);
+        fnv(&mut plain, &a);
+        fnv(&mut pretty, &b);
+    }
+    assert_eq!((plain, pretty), (DEBUG_PLAIN, DEBUG_PRETTY));
+}
+
+#[test]
+fn generated_trees_clone_and_compare() {
+    let (trees, _) = trees(7);
+    for round in 0..3 {
+        let started = std::time::Instant::now();
+        let copies: Vec<Tree> = trees.iter().map(copied).collect();
+        let cloned = started.elapsed();
+        let started = std::time::Instant::now();
+        let equal = trees
+            .iter()
+            .zip(&copies)
+            .filter(|(a, b)| same(a, b))
+            .count();
+        println!(
+            "round {round}: clone {cloned:?} eq {:?} equal {equal}",
+            started.elapsed()
+        );
+        assert_eq!(equal, trees.len());
+    }
 }

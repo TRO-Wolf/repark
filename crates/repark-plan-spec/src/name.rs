@@ -3,11 +3,12 @@ use crate::text::{Reader, Text, Token, Writer};
 use crate::walk::{Visit, Walk};
 use repark_error::Error;
 
-#[derive(Debug, Clone, PartialEq)]
 pub enum Name {
     Parts(Vec<String>),
     Computed(Box<Expr>),
 }
+
+deep_enum!(Name { Parts(parts), Computed(expr) });
 
 impl Name {
     #[must_use]
@@ -53,10 +54,10 @@ impl Text for Name {
 }
 
 impl Walk for Name {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         match self {
             Self::Parts(_) => {}
-            Self::Computed(expr) => expr.walk(f),
+            Self::Computed(expr) => pending.push(expr),
         }
     }
 }

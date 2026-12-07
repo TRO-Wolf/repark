@@ -37,7 +37,10 @@ pub fn print_value<T: Text>(value: &T) -> String {
     if !shallow.is_cut() {
         return shallow.finish();
     }
-    stack::with_depth(T::MAX_DEPTH, print).unwrap_or_else(|_| print())
+    match stack::with_depth(T::MAX_DEPTH, print) {
+        Ok(text) => text,
+        Err(_) => stack::exhausted(stack::stack_for(T::MAX_DEPTH)),
+    }
 }
 
 pub fn read_value<T: Text>(text: &str) -> Result<T, Error> {

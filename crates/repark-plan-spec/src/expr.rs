@@ -226,11 +226,12 @@ node_kinds! {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub struct Expr {
     pub origin: Origin,
     pub kind: ExprKind,
 }
+
+deep_struct!(Expr { origin, kind });
 
 impl Expr {
     #[must_use]
@@ -265,8 +266,8 @@ impl Text for Expr {
 }
 
 impl Walk for Expr {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         f(Visit::Expr(self));
-        self.kind.walk(f);
+        pending.push(&self.kind);
     }
 }

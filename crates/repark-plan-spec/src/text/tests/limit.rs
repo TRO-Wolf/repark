@@ -1,4 +1,6 @@
-use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
+use std::fmt::Debug;
+
+use repark_error::stack::PLAN_NESTING_LIMIT;
 
 use super::{depth, on_small_stack};
 use crate::expr::{Expr, UnaryOp};
@@ -6,13 +8,14 @@ use crate::origin::Origin;
 use crate::relation::{FilterClause, Relation};
 use crate::statement::Statement;
 use crate::text::{MAX_PLAN_DEPTH, Text, print_value, read_value};
+use crate::walk::Walk;
 
 fn origin() -> Origin {
     Origin::text(0, 0, 1, 0)
 }
 
-fn expressions(levels: usize) -> Expr {
-    let mut expr = Expr::int(origin(), 1);
+fn expressions(levels: usize, leaf: i32) -> Expr {
+    let mut expr = Expr::int(origin(), leaf);
     for _ in 0..levels {
         expr = Expr::unary(origin(), UnaryOp::Not, expr);
     }
@@ -37,29 +40,42 @@ fn relations(levels: usize, condition: Expr) -> Relation {
     relation
 }
 
-fn both(levels: usize) -> Statement {
+fn both(levels: usize, leaf: i32) -> Statement {
     let half = levels / 2;
-    Statement::query(origin(), relations(half, expressions(levels - half)))
+    Statement::query(origin(), relations(half, expressions(levels - half, leaf)))
 }
 
-fn at_the_limit<T: Text + PartialEq + Clone + 'static>(name: &str, make: fn(usize) -> T) {
-    let levels = PLAN_NESTING_LIMIT - depth(&print_value(&make(0)));
-    let tree = make(levels);
+fn at_the_limit<T>(name: &str, make: fn(usize, i32) -> T)
+where
+    T: Text + PartialEq + Clone + Debug + Walk + 'static,
+{
+    let levels = PLAN_NESTING_LIMIT - depth(&print_value(&make(0, 1)));
+    let tree = make(levels, 1);
     let text = print_value(&tree);
     assert_eq!(depth(&text), PLAN_NESTING_LIMIT, "{name}");
     let back: T = read_value(&text).expect("a tree at the limit reads back");
-    let same = with_depth(PLAN_NESTING_LIMIT, || back == tree).expect("a stack");
+    let same = back == tree;
     assert!(same, "{name}: read back unequal");
-    let copy = with_depth(PLAN_NESTING_LIMIT, || tree.clone()).expect("a stack");
+    let copy = tree.clone();
+    assert!(copy == tree, "{name}: a clone compares unequal");
+    let other = make(levels, 2);
+    assert!(other != tree, "{name}: a changed leaf compares equal");
+    let shown = format!("{tree:?}");
+    assert_eq!(shown, format!("{copy:?}"), "{name}");
+    assert!(shown.matches("Not").count() + shown.matches("Filter").count() >= levels / 2);
+    let mut visits = 0usize;
+    tree.walk(&mut |_| visits += 1);
+    assert!(visits > levels, "{name}: {visits} visits");
     assert_eq!(
         print_value(&copy),
         text,
         "{name}: a clone prints differently"
     );
+    drop(other);
     drop(copy);
     drop(back);
     drop(tree);
-    let past = print_value(&make(levels + 1));
+    let past = print_value(&make(levels + 1, 1));
     let Err(error) = read_value::<T>(&past) else {
         panic!("{name}: a tree past the limit was read");
     };
@@ -75,7 +91,11 @@ fn an_expression_chain_at_the_limit_reads_back_on_a_small_stack() {
 
 #[test]
 fn a_relation_chain_at_the_limit_reads_back_on_a_small_stack() {
-    on_small_stack(|| at_the_limit("relations", |n| relations(n, Expr::int(origin(), 1))));
+    on_small_stack(|| {
+        at_the_limit("relations", |n, leaf| {
+            relations(n, Expr::int(origin(), leaf))
+        });
+    });
 }
 
 #[test]

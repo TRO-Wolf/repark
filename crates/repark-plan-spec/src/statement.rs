@@ -119,11 +119,12 @@ node_kinds! {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub struct Statement {
     pub origin: Origin,
     pub kind: StatementKind,
 }
+
+deep_struct!(Statement { origin, kind });
 
 impl Statement {
     #[must_use]
@@ -158,8 +159,8 @@ impl Text for Statement {
 }
 
 impl Walk for Statement {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         f(Visit::Statement(self));
-        self.kind.walk(f);
+        pending.push(&self.kind);
     }
 }
