@@ -52,8 +52,10 @@ DataFrame call build the same tree for the same request.
 ## What it may depend on
 
 `repark-types` (written types and typed literals) and `repark-error` (spans). No outside crate today. The
-printed form is this crate's own text format with its own reader, so unit F3 needs no serialization library; if
-one is wanted later, it is asked of the owner by name.
+printed form is the engine's own text format, so unit F3 needs no serialization library; if one is wanted later,
+it is asked of the owner by name. Since unit T1 the format's writer and reader are `repark-error`'s and the forms
+of types and values are `repark-types`'s, shared with the logical plan; this crate holds the forms of its own
+nodes only.
 
 ## What it must not contain
 
