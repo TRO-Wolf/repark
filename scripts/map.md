@@ -401,7 +401,7 @@ repark-parity slice.
   flags and extras, `--no-install-package repark`, maturin pin + `--profile ci`, `uv run` flags
   before `pytest` only, pytest flags (no `-n`/`-k`/`-x`), the shards, the two env pins); fail-closed
   on a parse miss. It holds [parity_live_shards.tsv](parity_live_shards.tsv): each test module
-  `LIVE_MARKERS` matches (live flag, live-tier API, `pyspark`/`duckdb` import) in exactly one
+  `LIVE_MARKERS` matches in exactly one
   shard, split by seconds (`--rebalance`; `--shard <id>` feeds both runners). A `group` is
   one shard: `io-udf-oracles`, as only `test_udf_oracle.py` puts `io/` on the workers' path.
   Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
