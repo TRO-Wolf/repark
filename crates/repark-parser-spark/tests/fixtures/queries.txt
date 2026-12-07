@@ -2162,7 +2162,7 @@ q01910	ansi	plan	SELECT * FROM t ARCHIVE WHERE true	ok	(project (items (star ())
 q01911	ansi	plan	SELECT * FROM t UNPIVOT	ok	(project (items (star ())) (alias "UNPIVOT" (table ("t"))))	0:22 7:7 14:22 14:14
 q01912	ansi	plan	SELECT * FROM t DATABASES WHERE true	ok	(project (items (star ())) (filter where (lit "boolean" "true") (alias "DATABASES" (table ("t")))))	0:35 7:7 0:35 7:7 14:24 14:14
 q01913	ansi	plan	SELECT * FROM a LEFT OUTER JOIN b ON a.k = b.k NATURAL JOIN c	ok	(project (items (star ())) (join inner natural (join left (on (eq (col ("a" "k")) (col ("b" "k")))) (table ("a")) (table ("b"))) (table ("c"))))	0:60 7:7 47:60 16:45 37:45 37:39 43:45 14:14 32:32 60:60
-q01914	ansi	plan	FROM t INSERT INTO u SELECT *	ok	(?InsertIntoStatement (project (items (star ())) (table ("t"))))	7:19 21:28 28:28 5:5
+q01914	ansi	plan	FROM t INSERT INTO u SELECT *	ok	(insert (table ("u")) (project (items (star ())) (table ("t"))))	7:19 19:19 21:28 28:28 5:5
 q01915	ansi	plan	SELECT * FROM (SELECT 1) VARIANT	ok	(project (items (star ())) (alias "VARIANT" (project (items (lit "int" "1")) (onerow))))	0:31 7:7 14:31 15:22 22:22 15:22
 q01916	ansi	plan	SELECT * FROM (SELECT 1) FETCH	ok	(project (items (star ())) (alias "FETCH" (project (items (lit "int" "1")) (onerow))))	0:29 7:7 14:29 15:22 22:22 15:22
 q01916	reserved	plan	SELECT * FROM (SELECT 1) FETCH	err	PARSE_SYNTAX_ERROR	error='FETCH'hint=	1:25	-:-	
@@ -4294,7 +4294,7 @@ q03727	ansi	plan	SELECT * FROM t AS YEARS	ok	(project (items (star ())) (alias "
 q03728	ansi	plan	SELECT * FROM t DROP WHERE true	ok	(project (items (star ())) (filter where (lit "boolean" "true") (alias "DROP" (table ("t")))))	0:30 7:7 0:30 7:7 14:19 14:14
 q03729	ansi	plan	SELECT * FROM a NATURAL CROSS JOIN (b LEFT SEMI JOIN c)	err	INCOMPATIBLE_JOIN_TYPES	joinType1=NATURALjoinType2=CROSS	1:16	16:54	
 q03730	ansi	plan	SELECT * FROM a CROSS JOIN (b LEFT JOIN c ON b.k = c.k)	ok	(project (items (star ())) (join cross - (table ("a")) (join left (on (eq (col ("b" "k")) (col ("c" "k")))) (table ("b")) (table ("c")))))	0:54 7:7 16:54 14:14 30:53 45:53 45:47 51:53 28:28 40:40
-q03731	ansi	plan	WITH c AS (SELECT 1) INSERT INTO t SELECT * FROM c	ok	(with (cte "c" (project (items (lit "int" "1")) (onerow))) (?InsertIntoStatement (project (items (star ())) (table ("c")))))	0:49 5:19 11:18 18:18 11:18 21:33 35:49 42:42 49:49
+q03731	ansi	plan	WITH c AS (SELECT 1) INSERT INTO t SELECT * FROM c	ok	(with (cte "c" (project (items (lit "int" "1")) (onerow))) (insert (table ("t")) (project (items (star ())) (table ("c")))))	0:49 5:19 11:18 18:18 11:18 21:33 33:33 35:49 42:42 49:49
 q03732	ansi	plan	SELECT 1 SORTED	ok	(project (items (alias ("SORTED") (lit "int" "1"))) (onerow))	0:14 7:14 7:7 0:14
 q03733	ansi	plan	SELECT * FROM a LEFT SEMI JOIN LATERAL t USING (k)	err	INVALID_SQL_SYNTAX.LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC		1:39	16:49	
 q03734	ansi	plan	SELECT 1 a MINUS SELECT 2 b MINUS SELECT 3 c	ok	(setop except distinct (setop except distinct (project (items (alias ("a") (lit "int" "1"))) (onerow)) (project (items (alias ("b") (lit "int" "2"))) (onerow))) (project (items (alias ("c") (lit "int" "3"))) (onerow)))	0:43 0:26 0:9 7:9 7:7 0:9 17:26 24:26 24:24 17:26 34:43 41:43 41:41 34:43
@@ -6204,7 +6204,7 @@ q05366	ansi	plan	SELECT * FROM a RIGHT OUTER JOIN (b RIGHT OUTER JOIN c ON b.k =
 q05367	ansi	plan	SELECT 1 AS CAST	ok	(project (items (alias ("CAST") (lit "int" "1"))) (onerow))	0:15 7:15 7:7 0:15
 q05367	reserved	plan	SELECT 1 AS CAST	err	PARSE_SYNTAX_ERROR	error='CAST'hint=	1:12	-:-	
 q05368	ansi	plan	SELECT * FROM (SELECT 1) EXCHANGE	ok	(project (items (star ())) (alias "EXCHANGE" (project (items (lit "int" "1")) (onerow))))	0:32 7:7 14:32 15:22 22:22 15:22
-q05369	ansi	plan	INSERT INTO t VALUES (1)	ok	(?InsertIntoStatement (values (row (lit "int" "1"))))	0:12 14:23 22:22
+q05369	ansi	plan	INSERT INTO t VALUES (1)	ok	(insert (table ("t")) (values (row (lit "int" "1"))))	0:12 12:12 14:23 22:22
 q05370	ansi	plan	SELECT * FROM a NATURAL RIGHT JOIN b LEFT ANTI JOIN c ON b.k = c.k	ok	(project (items (star ())) (join anti (on (eq (col ("b" "k")) (col ("c" "k")))) (join right natural (table ("a")) (table ("b"))) (table ("c"))))	0:65 7:7 37:65 57:65 57:59 63:65 16:35 14:14 35:35 52:52
 q05371	ansi	plan	SELECT * FROM t AS EXISTS	ok	(project (items (star ())) (alias "EXISTS" (table ("t"))))	0:24 7:7 14:24 14:14
 q05372	ansi	plan	SELECT * FROM a FULL OUTER JOIN (b LEFT ANTI JOIN c USING (k)) USING (k)	ok	(project (items (star ())) (join full (using "k") (table ("a")) (join anti (using "k") (table ("b")) (table ("c")))))	0:71 7:7 16:71 14:14 35:60 33:33 50:50

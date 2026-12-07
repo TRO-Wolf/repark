@@ -1,7 +1,8 @@
 INSERT INTO ice.g.pin VALUES (9, DEFAULT)
 
 (Insert @0-40/1:0
-  :target (Table :name ["ice" "g" "pin"])
+  :target (Table
+    :table (Table @12-20/1:12 :name ["ice" "g" "pin"] :options [] :time_travel - :streaming false))
   :columns []
   :by_name false
   :partition []

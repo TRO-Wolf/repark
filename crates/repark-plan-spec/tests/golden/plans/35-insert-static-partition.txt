@@ -1,7 +1,12 @@
 INSERT INTO mem.ns.static PARTITION (cat = 'q') SELECT 9, 'z'
 
 (Insert @0-60/1:0
-  :target (Table :name ["mem" "ns" "static"])
+  :target (Table
+    :table (Table @12-24/1:12
+      :name ["mem" "ns" "static"]
+      :options []
+      :time_travel -
+      :streaming false))
   :columns []
   :by_name false
   :partition [(PartitionValue :column "cat" :value (Literal @43-45/1:43 :value "q"))]

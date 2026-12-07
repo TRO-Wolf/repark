@@ -108,8 +108,9 @@ Rust engine reviewed keeps its parser in a crate of its own.
 | `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader). |
 | `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the statement hook and the one door to the types crate's errors. |
 | `src/parse/query.rs`, `select.rs`, `relation.rs`, `relation/`, `pipe.rs`, `settle.rs` | Queries: `WITH`, set operations, result clauses, subqueries; the query specification; the `FROM` clause (`function.rs`: table functions, `pivot.rs`: `PIVOT`, `UNPIVOT`); the pipe operators; origins Spark's builder does not set. |
+| `src/parse/change.rs`, `change/merge.rs` | Row changes: `WITH` or `FROM` before them, every `INSERT` form, `DELETE`, `UPDATE`; `MERGE` and its clauses. |
 | `tests/tokens.rs`, `tests/fixtures/tokens.txt` | 2,401 texts with Spark's token streams and values; the whole-corpus and 200,000-text fuzz checks run ignored, given `REPARK_LEXER_CORPUS`. |
-| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt` | 11,118 expression rows and 7,198 query rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
+| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt`, `changes.txt` | 11,118 expression rows, 7,198 query rows and 4,419 row-change rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
 | `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
 
 ## Notes for the next unit

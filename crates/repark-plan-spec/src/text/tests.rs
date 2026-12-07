@@ -9,8 +9,8 @@ use generate::{Gen, MAX_DEPTH, families, first_atom};
 use std::collections::BTreeSet;
 
 const TREES_PER_FAMILY: usize = 7_000;
-const PRINT_DIGEST: u64 = 0x7c70_ed51_eb6b_75e5;
-const TOKEN_DIGEST: u64 = 0x70da_c621_35d4_9f1f;
+const PRINT_DIGEST: u64 = 0xcb95_9558_e691_cf3e;
+const TOKEN_DIGEST: u64 = 0x2a88_9bd6_b2cb_b1aa;
 
 fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -521,8 +521,8 @@ fn hostile_tree_texts_never_panic() {
     );
 }
 
-const DEBUG_PLAIN: u64 = 0xb86a_51f7_9768_9c7c;
-const DEBUG_PRETTY: u64 = 0x4965_43f4_5502_6098;
+const DEBUG_PLAIN: u64 = 0x60f1_90a9_c2d1_a62c;
+const DEBUG_PRETTY: u64 = 0xf6f7_9b86_e1c8_0c56;
 
 fn shown(tree: &Tree) -> (String, String) {
     match tree {

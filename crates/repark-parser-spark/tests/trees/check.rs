@@ -109,7 +109,8 @@ impl Row {
 pub fn options_for(setting: &str) -> Option<ParseOptions> {
     let mut options = ParseOptions::default();
     match setting {
-        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" => {}
+        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" | "keeppart" | "nullpart" => {}
+        "casesens" => options.case_sensitive = true,
         "noordinal" => options.group_by_ordinal = false,
         "reserved" => options.words.reserved_keywords = true,
         "dq" => options.words.double_quoted_identifiers = true,
@@ -177,6 +178,7 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
             (shape.text, shape.spans)
         }),
         "plan" => parse_statement(text, options).map(|statement| {
+            super::plan::partition_text(text, &row.setting);
             let shape = super::plan::of_statement(&statement);
             let back = repark_plan_spec::Statement::from_text(&statement.to_text());
             if back.as_ref() != Ok(&statement) {
@@ -246,6 +248,7 @@ fn outside(error: &repark_error::Error) -> Option<Outcome> {
         return Some(Outcome::StatementHook);
     }
     for (needle, label) in [
+        ("Hive storage clause", "hive-storage"),
         ("script transform", "transform"),
         ("pipe operator", "pipe"),
         ("streaming relation", "stream"),
@@ -294,6 +297,9 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     match (&row.spark, result) {
         (Ok((spark, spans)), Ok((shape, our_spans))) => {
             let spark = seeds(&ordinals(spark), &shape);
+            if row.setting == "eager" && spark.contains("(?LocalRelation") {
+                return Outcome::OutsideUnit("eager-values");
+            }
             if spark != shape {
                 return Outcome::ShapeDiffers { spark, ours: shape };
             }

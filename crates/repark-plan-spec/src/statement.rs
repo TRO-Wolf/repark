@@ -1,4 +1,6 @@
-use crate::clause::{Assignment, ColumnDef, MergeClause, NamedValue, PartitionValue, Property};
+use crate::clause::{
+    Assignment, ColumnDef, Cte, MergeClause, NamedValue, PartitionValue, Property,
+};
 use crate::ddl::{
     AlterNamespaceAction, AlterTableAction, AlterViewAction, AnalyzeColumns, ConfigAction,
     CreateMode, DescribeTarget, DropObject, ExplainMode, FunctionBody, InsertMode, InsertTarget,
@@ -116,6 +118,7 @@ node_kinds! {
             cluster_by: Vec<String>,
         },
         Parameterized { statement: Box<Statement>, named: Vec<NamedValue>, positional: Vec<Expr> },
+        With { ctes: Vec<Cte>, recursive: bool, statement: Box<Statement> },
     }
 }
 
