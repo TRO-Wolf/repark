@@ -621,3 +621,25 @@ pub(super) const LOCAL_MUST_WITH_SCHEMA_FILE: Entry = Entry {
     unprinted: &[],
     family: Family::Parse,
 };
+
+pub(super) const INVALID_TIMEZONE: Entry = Entry {
+    name: "INVALID_TIMEZONE",
+    sql_state: Some("22009"),
+    message: &[
+        "The timezone: <timeZone> is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::DateTime,
+};
+
+pub(super) const REPARK_DATETIME_INPUT_MISSING: Entry = Entry {
+    name: "REPARK_DATETIME_INPUT_MISSING",
+    sql_state: Some("0A000"),
+    message: &[
+        "The literal <literal> needs <input>, which the session did not supply to the parser.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};

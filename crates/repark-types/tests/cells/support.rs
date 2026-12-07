@@ -1,4 +1,8 @@
-use repark_types::{DataType, Field, Metadata, MetadataValue, ParseOptions, parse_data_type};
+use repark_types::{
+    CharLength, Collation, DataType, DayTimeField, DayTimeRange, DecimalType, Field,
+    GEOGRAPHY_SRIDS, GEOMETRY_SRIDS, GeographySrid, GeometrySrid, Metadata, MetadataValue,
+    TimePrecision, YearMonthField, YearMonthRange,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Json {
@@ -163,8 +167,7 @@ pub fn metadata(json: &Json) -> Metadata {
 
 pub fn data_type(json: &Json) -> DataType {
     match json {
-        Json::Str(atom) => parse_data_type(atom, ParseOptions::default())
-            .unwrap_or_else(|e| panic!("atom {atom}: {e}")),
+        Json::Str(text) => atom(text),
         Json::Object(_) => {
             if let Some(element) = json.get("a") {
                 let Some(Json::Bool(n)) = json.get("n") else {
@@ -261,12 +264,142 @@ impl Table {
     }
 }
 
-pub fn options_for(settings: &str) -> ParseOptions {
-    let mut options = ParseOptions::default();
-    if settings.contains("spark.sql.timestampType=TIMESTAMP_NTZ") {
-        options.default_timestamp = repark_types::DefaultTimestamp::Ntz;
+fn leaves() -> Vec<DataType> {
+    let mut out = vec![
+        DataType::Null,
+        DataType::Boolean,
+        DataType::Byte,
+        DataType::Short,
+        DataType::Integer,
+        DataType::Long,
+        DataType::Float,
+        DataType::Double,
+        DataType::String(Collation::utf8_binary()),
+        DataType::Binary,
+        DataType::Date,
+        DataType::Timestamp,
+        DataType::TimestampNtz,
+        DataType::CalendarInterval,
+        DataType::Variant,
+    ];
+    for precision in 0..=38 {
+        for scale in 0..=precision {
+            out.extend(
+                DecimalType::new(precision, scale)
+                    .ok()
+                    .map(DataType::Decimal),
+            );
+        }
     }
-    options
+    for length in [0, 1, 2, 3, 4, 5, 10, 255, 256, 65_535, 2_147_483_647] {
+        if let Ok(length) = CharLength::new(length) {
+            out.push(DataType::Char(length));
+            out.push(DataType::Varchar(length));
+        }
+    }
+    for precision in 0..=6 {
+        out.extend(TimePrecision::new(precision).ok().map(DataType::Time));
+    }
+    let months = [YearMonthField::Year, YearMonthField::Month];
+    let days = [
+        DayTimeField::Day,
+        DayTimeField::Hour,
+        DayTimeField::Minute,
+        DayTimeField::Second,
+    ];
+    for start in months {
+        for end in months {
+            out.extend(
+                YearMonthRange::new(start, end)
+                    .ok()
+                    .map(DataType::YearMonthInterval),
+            );
+        }
+    }
+    for start in days {
+        for end in days {
+            out.extend(
+                DayTimeRange::new(start, end)
+                    .ok()
+                    .map(DataType::DayTimeInterval),
+            );
+        }
+    }
+    out.push(DataType::Geometry(GeometrySrid::any()));
+    out.extend(
+        GEOMETRY_SRIDS
+            .iter()
+            .filter_map(|code| GeometrySrid::code(i64::from(*code)).ok())
+            .map(DataType::Geometry),
+    );
+    out.push(DataType::Geography(GeographySrid::any()));
+    out.extend(
+        GEOGRAPHY_SRIDS
+            .iter()
+            .filter_map(|code| GeographySrid::code(i64::from(*code)).ok())
+            .map(DataType::Geography),
+    );
+    out
+}
+
+fn top_level(text: &str) -> Vec<&str> {
+    let mut parts = Vec::new();
+    let (mut depth, mut from) = (0usize, 0usize);
+    for (at, character) in text.char_indices() {
+        match character {
+            '<' => depth += 1,
+            '>' => depth -= 1,
+            ',' if depth == 0 => {
+                parts.push(text[from..at].trim());
+                from = at + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(text[from..].trim());
+    parts
+}
+
+fn nested(text: &str) -> Option<DataType> {
+    if let Some(inner) = text
+        .strip_prefix("ARRAY<")
+        .and_then(|t| t.strip_suffix('>'))
+    {
+        return Some(DataType::array(atom(inner), true));
+    }
+    if let Some(inner) = text.strip_prefix("MAP<").and_then(|t| t.strip_suffix('>')) {
+        let parts = top_level(inner);
+        return Some(DataType::map(atom(parts[0]), atom(parts[1]), true));
+    }
+    let inner = text.strip_prefix("STRUCT<")?.strip_suffix('>')?;
+    let fields = top_level(inner)
+        .into_iter()
+        .filter(|part| !part.is_empty())
+        .map(|part| {
+            let (name, rest) = part.split_once(": ").expect("a field");
+            let (shown, nullable) = match rest.strip_suffix(" NOT NULL") {
+                Some(shown) => (shown, false),
+                None => (rest, true),
+            };
+            Field::new(name.trim_matches('`'), atom(shown), nullable)
+        })
+        .collect();
+    Some(DataType::Struct(fields))
+}
+
+pub fn atom(text: &str) -> DataType {
+    if let Some(built) = nested(text) {
+        return built;
+    }
+    if let Some(name) = text.strip_prefix("STRING COLLATE ") {
+        return DataType::String(
+            Collation::from_name(name).unwrap_or_else(|e| panic!("atom {text}: {e}")),
+        );
+    }
+    leaves()
+        .into_iter()
+        .find(|leaf| leaf.sql().eq_ignore_ascii_case(text))
+        .unwrap_or_else(|| panic!("atom {text} is no printed leaf type"))
 }
 
 pub fn report(name: &str, total: usize, failures: &[String]) {

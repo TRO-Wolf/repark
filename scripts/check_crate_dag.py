@@ -426,6 +426,11 @@ ALLOWED_EDGES: dict[tuple[str, str], tuple[frozenset[str], str]] = {
         frozenset({"dev"}),
         "DEV-ONLY: the tests describe the grid's tables and views to the analyzer",
     ),
+    ("repark-function-api", "repark-parser-spark"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the measured cells name types as Spark writes them, and the parser is the one "
+        "reader of a type text",
+    ),
     ("repark-testkit", "repark-plan-spec"): (NORMAL, KIT),
     ("repark-testkit", "repark-plan-logical"): (NORMAL, KIT),
     ("repark-testkit", "repark-function-api"): (NORMAL, KIT),

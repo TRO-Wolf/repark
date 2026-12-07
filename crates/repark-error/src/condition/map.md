@@ -64,6 +64,11 @@ timestamp a table does not have, where Spark with Iceberg raises an unconverted 
 (`cannot_resolve_star_expand`), `_LEGACY_ERROR_TEMP_1050` (`legacy_star_expand_of_an_array`, no SQLSTATE).
 RePark's own: `REPARK_NOT_SUPPORTED_YET` (`0A000`, `Analysis`), the analyzer's one fallback report, with the
 construct and the engine unit that adds it.
+**Added by unit P2b (2026-12-07).** Spark's: `INVALID_TIMEZONE` (`parsing.rs`, family `DateTime`, a new family:
+Spark's `SparkDateTimeException`, which PySpark raises as `pyspark.errors.exceptions.captured.DateTimeException`;
+cell `invalid_timezone`, a `TIMESTAMP` literal with an unreadable zone under `timestampType=TIMESTAMP_NTZ`). RePark's
+own: `REPARK_DATETIME_INPUT_MISSING` (`literal`, `input`; family `Parse`, SQLSTATE `0A000`), for a datetime literal the
+parser cannot fold because the session did not hand it the statement's start instant or the zone rules it needs.
 
 ## Adding a condition
 

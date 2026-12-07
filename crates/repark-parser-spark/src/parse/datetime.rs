@@ -1,10 +1,27 @@
-const MICROS_PER_DAY: i64 = 86_400_000_000;
+pub(crate) const SECONDS_PER_DAY: i64 = 86_400;
 
 pub(crate) struct Stamp {
-    pub(crate) micros: i64,
+    pub(crate) day: i64,
+    pub(crate) second_of_day: i64,
+    pub(crate) micro: u32,
     pub(crate) just_time: bool,
-    pub(crate) zone: Option<Result<i32, ()>>,
-    pub(crate) region: bool,
+    pub(crate) zone: Option<String>,
+}
+
+impl Stamp {
+    pub(crate) fn local_second(&self, day: i64) -> i64 {
+        day.saturating_mul(SECONDS_PER_DAY)
+            .saturating_add(self.second_of_day)
+    }
+
+    pub(crate) fn local_micros(&self) -> Option<i64> {
+        let second = i128::from(self.local_second(self.day));
+        i64::try_from(second * 1_000_000 + i128::from(self.micro)).ok()
+    }
+}
+
+pub(crate) fn java_trim(text: &str) -> &str {
+    text.trim_matches(|c: char| c <= ' ')
 }
 
 fn trimmed(text: &str) -> &[u8] {
@@ -221,75 +238,9 @@ fn segments_of(bytes: &[u8]) -> Option<([i64; 9], Option<String>, bool, bool)> {
     ))
 }
 
-fn zone_offset(name: &str) -> (Option<i32>, bool) {
-    let name = name.trim();
-    let mut fixed = name.to_string();
-    let bytes = name.as_bytes();
-    if let Some(at) = bytes.iter().position(|b| *b == b'+' || *b == b'-')
-        && bytes.get(at + 1).is_some_and(u8::is_ascii_digit)
-        && bytes.get(at + 2) == Some(&b':')
-    {
-        fixed.insert(at + 1, '0');
-    }
-    let fixed_bytes = fixed.as_bytes().to_vec();
-    if fixed_bytes.len() >= 5 {
-        let tail = fixed_bytes.len() - 5;
-        if matches!(fixed_bytes.get(tail), Some(b'+' | b'-'))
-            && fixed_bytes.get(tail + 1).is_some_and(u8::is_ascii_digit)
-            && fixed_bytes.get(tail + 2).is_some_and(u8::is_ascii_digit)
-            && fixed_bytes.get(tail + 3) == Some(&b':')
-            && fixed_bytes.get(tail + 4).is_some_and(u8::is_ascii_digit)
-        {
-            fixed.insert(fixed.len() - 1, '0');
-        }
-    }
-    let upper = fixed.to_ascii_uppercase();
-    if upper.starts_with('+') || upper.starts_with('-') {
-        return (java_offset(&fixed), false);
-    }
-    for prefix in ["UTC", "GMT", "UT"] {
-        if let Some(rest) = fixed.strip_prefix(prefix) {
-            if rest.is_empty() {
-                return (Some(0), false);
-            }
-            if rest.starts_with('+') || rest.starts_with('-') {
-                return (java_offset(rest), false);
-            }
-        }
-    }
-    if fixed == "Z" {
-        return (Some(0), false);
-    }
-    (None, true)
-}
-
-fn java_offset(text: &str) -> Option<i32> {
-    let sign = if text.starts_with('-') { -1 } else { 1 };
-    let body = text.get(1..)?;
-    let parts: Vec<&str> = body.split(':').collect();
-    let number = |part: &str| -> Option<i32> {
-        (part.len() == 2 && part.bytes().all(|b| b.is_ascii_digit())).then(|| part.parse().ok())?
-    };
-    let (hours, minutes, seconds) = match parts.as_slice() {
-        [single]
-            if single.len() <= 2
-                && !single.is_empty()
-                && single.bytes().all(|b| b.is_ascii_digit()) =>
-        {
-            (single.parse().ok()?, 0, 0)
-        }
-        [single] if single.len() == 4 => (number(single.get(..2)?)?, number(single.get(2..)?)?, 0),
-        [single] if single.len() == 6 => (
-            number(single.get(..2)?)?,
-            number(single.get(2..4)?)?,
-            number(single.get(4..)?)?,
-        ),
-        [hours, minutes] => (number(hours)?, number(minutes)?, 0),
-        [hours, minutes, seconds] => (number(hours)?, number(minutes)?, number(seconds)?),
-        _ => return None,
-    };
-    (hours <= 18 && minutes < 60 && seconds < 60 && (hours < 18 || minutes == 0 && seconds == 0))
-        .then_some(sign * (hours * 3600 + minutes * 60 + seconds))
+pub(crate) fn scanned_zone(text: &str) -> Option<String> {
+    segments_of(trimmed(text))
+        .and_then(|(_, zone, _, _)| zone.map(|zone| java_trim(&zone).to_string()))
 }
 
 pub(crate) fn parse_timestamp(text: &str) -> Option<Stamp> {
@@ -298,15 +249,7 @@ pub(crate) fn parse_timestamp(text: &str) -> Option<Stamp> {
     if !(0..24).contains(&hour) || !(0..60).contains(&minute) || !(0..60).contains(&second) {
         return None;
     }
-    let (zone, region) = match zone {
-        Some(name) => match zone_offset(&name) {
-            (Some(offset), _) => (Some(Ok(offset)), false),
-            (None, true) if looks_like_region(name.trim()) => (None, true),
-            (None, _) => (Some(Err(())), false),
-        },
-        None => (None, false),
-    };
-    let days = if just_time {
+    let day = if just_time {
         0
     } else {
         if !valid_date(year, month, day) {
@@ -314,23 +257,13 @@ pub(crate) fn parse_timestamp(text: &str) -> Option<Stamp> {
         }
         days_from_civil(year, month, day)
     };
-    let local = days
-        .checked_mul(MICROS_PER_DAY)?
-        .checked_add(((hour * 60 + minute) * 60 + second) * 1_000_000 + micros)?;
     Some(Stamp {
-        micros: local,
+        day,
+        second_of_day: (hour * 60 + minute) * 60 + second,
+        micro: u32::try_from(micros).ok()?,
         just_time,
-        zone,
-        region,
+        zone: zone.map(|zone| java_trim(&zone).to_string()),
     })
-}
-
-fn looks_like_region(name: &str) -> bool {
-    !name.is_empty()
-        && name.bytes().all(|b| {
-            b.is_ascii_alphanumeric() || matches!(b, b'/' | b'_' | b'-' | b'+' | b'.' | b'~')
-        })
-        && name.bytes().next().is_some_and(|b| b.is_ascii_alphabetic())
 }
 
 pub(crate) fn parse_time(text: &str) -> Option<i64> {

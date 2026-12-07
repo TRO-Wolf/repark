@@ -2,8 +2,9 @@ use std::fmt::Write as _;
 
 use crate::collate::Collation;
 use crate::logical::{DayTimeField, DayTimeRange, YearMonthField, YearMonthRange};
+use crate::zone::Zone;
 
-const MICROS_PER_DAY: i64 = 86_400_000_000;
+const SECONDS_PER_DAY: i64 = 86_400;
 const NANOS_PER_SECOND: i64 = 1_000_000_000;
 const MICROS_PER_SECOND: i64 = 1_000_000;
 
@@ -54,16 +55,19 @@ fn fraction(value: i64, digits: usize) -> String {
 }
 
 pub(crate) fn timestamp_text(micros: i64) -> String {
-    let days = micros.div_euclid(MICROS_PER_DAY);
-    let rest = micros.rem_euclid(MICROS_PER_DAY);
-    let seconds = rest / MICROS_PER_SECOND;
+    timestamp_in(micros, Zone::UTC)
+}
+
+pub(crate) fn timestamp_in(micros: i64, zone: Zone<'_>) -> String {
+    let (local_second, micro) = zone.local(micros);
+    let seconds = local_second.rem_euclid(SECONDS_PER_DAY);
     format!(
         "{} {:02}:{:02}:{:02}{}",
-        date_text(days),
+        date_text(local_second.div_euclid(SECONDS_PER_DAY)),
         seconds / 3600,
         seconds / 60 % 60,
         seconds % 60,
-        fraction(rest % MICROS_PER_SECOND, 6)
+        fraction(i64::from(micro), 6)
     )
 }
 

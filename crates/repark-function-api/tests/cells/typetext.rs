@@ -1,4 +1,6 @@
-use repark_types::{DataType, Field, MAX_NESTING, ParseOptions, parse_data_type};
+use repark_types::{DataType, Field, MAX_NESTING};
+
+use crate::support::read_type;
 
 type Error = String;
 
@@ -100,8 +102,7 @@ impl<'a> Cursor<'a> {
         if sql.is_empty() || sql.contains('<') {
             return Err(self.fail("expected a scalar type"));
         }
-        let read = parse_data_type(sql, ParseOptions::default())
-            .map_err(|error| self.fail(&error.message()))?;
+        let read = read_type(sql).map_err(|error| self.fail(&error))?;
         if nested(&read) || print_type(&read) != format!("[{sql}]") {
             return Err(self.fail("the scalar type is not in its printed form"));
         }
