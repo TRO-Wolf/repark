@@ -1,6 +1,6 @@
-use super::{Condition, Entry, Family};
+use super::{Entry, Family};
 
-const INVALID_INTERVAL_FORMAT_ARITHMETIC_EXCEPTION: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_ARITHMETIC_EXCEPTION: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.ARITHMETIC_EXCEPTION",
     sql_state: Some("22006"),
     message: &[
@@ -11,7 +11,7 @@ const INVALID_INTERVAL_FORMAT_ARITHMETIC_EXCEPTION: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-const INVALID_INTERVAL_FORMAT_UNRECOGNIZED_NUMBER: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_UNRECOGNIZED_NUMBER: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.UNRECOGNIZED_NUMBER",
     sql_state: Some("22006"),
     message: &[
@@ -22,7 +22,7 @@ const INVALID_INTERVAL_FORMAT_UNRECOGNIZED_NUMBER: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-const INVALID_INTERVAL_FORMAT_INVALID_PRECISION: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_INVALID_PRECISION: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.INVALID_PRECISION",
     sql_state: Some("22006"),
     message: &[
@@ -35,7 +35,7 @@ const INVALID_INTERVAL_FORMAT_INVALID_PRECISION: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-const INVALID_INTERVAL_FORMAT_INVALID_FRACTION: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_INVALID_FRACTION: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.INVALID_FRACTION",
     sql_state: Some("22006"),
     message: &[
@@ -46,7 +46,7 @@ const INVALID_INTERVAL_FORMAT_INVALID_FRACTION: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-const INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.UNMATCHED_FORMAT_STRING",
     sql_state: Some("22006"),
     message: &[
@@ -59,7 +59,7 @@ const INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING: Entry = Entry {
     family: Family::Parse,
 };
 
-const INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING_WITH_NOTICE: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING_WITH_NOTICE: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.UNMATCHED_FORMAT_STRING_WITH_NOTICE",
     sql_state: Some("22006"),
     message: &[
@@ -72,7 +72,7 @@ const INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING_WITH_NOTICE: Entry = Entry
     family: Family::Parse,
 };
 
-const INVALID_INTERVAL_FORMAT_INTERVAL_PARSING: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_INTERVAL_PARSING: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.INTERVAL_PARSING",
     sql_state: Some("22006"),
     message: &[
@@ -83,7 +83,7 @@ const INVALID_INTERVAL_FORMAT_INTERVAL_PARSING: Entry = Entry {
     family: Family::Parse,
 };
 
-const INVALID_INTERVAL_FORMAT_DAY_TIME_PARSING: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_DAY_TIME_PARSING: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.DAY_TIME_PARSING",
     sql_state: Some("22006"),
     message: &[
@@ -94,7 +94,7 @@ const INVALID_INTERVAL_FORMAT_DAY_TIME_PARSING: Entry = Entry {
     family: Family::Parse,
 };
 
-const INTERVAL_ARITHMETIC_OVERFLOW_WITHOUT_SUGGESTION: Entry = Entry {
+pub(super) const INTERVAL_ARITHMETIC_OVERFLOW_WITHOUT_SUGGESTION: Entry = Entry {
     name: "INTERVAL_ARITHMETIC_OVERFLOW.WITHOUT_SUGGESTION",
     sql_state: Some("22015"),
     message: &["Integer overflow while operating with intervals."],
@@ -103,7 +103,7 @@ const INTERVAL_ARITHMETIC_OVERFLOW_WITHOUT_SUGGESTION: Entry = Entry {
     family: Family::Arithmetic,
 };
 
-const IDENTIFIER_TOO_MANY_NAME_PARTS: Entry = Entry {
+pub(super) const IDENTIFIER_TOO_MANY_NAME_PARTS: Entry = Entry {
     name: "IDENTIFIER_TOO_MANY_NAME_PARTS",
     sql_state: Some("42601"),
     message: &["<identifier> is not a valid identifier as it has more than <limit> name parts."],
@@ -112,7 +112,7 @@ const IDENTIFIER_TOO_MANY_NAME_PARTS: Entry = Entry {
     family: Family::Parse,
 };
 
-const LEGACY_0024: Entry = Entry {
+pub(super) const LEGACY_0024: Entry = Entry {
     name: "_LEGACY_ERROR_TEMP_0024",
     sql_state: None,
     message: &["Can only have a single from-to unit in the interval literal syntax."],
@@ -121,7 +121,7 @@ const LEGACY_0024: Entry = Entry {
     family: Family::Parse,
 };
 
-const LEGACY_0026: Entry = Entry {
+pub(super) const LEGACY_0026: Entry = Entry {
     name: "_LEGACY_ERROR_TEMP_0026",
     sql_state: None,
     message: &[
@@ -132,7 +132,7 @@ const LEGACY_0026: Entry = Entry {
     family: Family::Parse,
 };
 
-const LEGACY_0027: Entry = Entry {
+pub(super) const LEGACY_0027: Entry = Entry {
     name: "_LEGACY_ERROR_TEMP_0027",
     sql_state: None,
     message: &["The value of from-to unit must be a string."],
@@ -141,7 +141,7 @@ const LEGACY_0027: Entry = Entry {
     family: Family::Parse,
 };
 
-const LEGACY_0029: Entry = Entry {
+pub(super) const LEGACY_0029: Entry = Entry {
     name: "_LEGACY_ERROR_TEMP_0029",
     sql_state: None,
     message: &["Cannot mix year-month and day-time fields: <literal>."],
@@ -150,7 +150,7 @@ const LEGACY_0029: Entry = Entry {
     family: Family::Parse,
 };
 
-const LEGACY_0063: Entry = Entry {
+pub(super) const LEGACY_0063: Entry = Entry {
     name: "_LEGACY_ERROR_TEMP_0063",
     sql_state: None,
     message: &["<msg>."],
@@ -159,7 +159,7 @@ const LEGACY_0063: Entry = Entry {
     family: Family::Parse,
 };
 
-const LEGACY_0064: Entry = Entry {
+pub(super) const LEGACY_0064: Entry = Entry {
     name: "_LEGACY_ERROR_TEMP_0064",
     sql_state: None,
     message: &["<msg>."],
@@ -168,7 +168,7 @@ const LEGACY_0064: Entry = Entry {
     family: Family::Parse,
 };
 
-const INVALID_INTERVAL_FORMAT_INVALID_VALUE: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_INVALID_VALUE: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.INVALID_VALUE",
     sql_state: Some("22006"),
     message: &[
@@ -179,7 +179,7 @@ const INVALID_INTERVAL_FORMAT_INVALID_VALUE: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-const INVALID_INTERVAL_FORMAT_INVALID_UNIT: Entry = Entry {
+pub(super) const INVALID_INTERVAL_FORMAT_INVALID_UNIT: Entry = Entry {
     name: "INVALID_INTERVAL_FORMAT.INVALID_UNIT",
     sql_state: Some("22006"),
     message: &[
@@ -190,7 +190,7 @@ const INVALID_INTERVAL_FORMAT_INVALID_UNIT: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-const UNSUPPORTED_TYPED_LITERAL: Entry = Entry {
+pub(super) const UNSUPPORTED_TYPED_LITERAL: Entry = Entry {
     name: "UNSUPPORTED_TYPED_LITERAL",
     sql_state: Some("0A000"),
     message: &[
@@ -201,7 +201,7 @@ const UNSUPPORTED_TYPED_LITERAL: Entry = Entry {
     family: Family::Parse,
 };
 
-const INVALID_NUMERIC_LITERAL_RANGE: Entry = Entry {
+pub(super) const INVALID_NUMERIC_LITERAL_RANGE: Entry = Entry {
     name: "INVALID_NUMERIC_LITERAL_RANGE",
     sql_state: Some("22003"),
     message: &[
@@ -212,7 +212,7 @@ const INVALID_NUMERIC_LITERAL_RANGE: Entry = Entry {
     family: Family::Parse,
 };
 
-const INVALID_ESC: Entry = Entry {
+pub(super) const INVALID_ESC: Entry = Entry {
     name: "INVALID_ESC",
     sql_state: Some("42604"),
     message: &[
@@ -223,7 +223,7 @@ const INVALID_ESC: Entry = Entry {
     family: Family::Parse,
 };
 
-const SYNTAX_DISCONTINUED_BANG_EQUALS_NOT: Entry = Entry {
+pub(super) const SYNTAX_DISCONTINUED_BANG_EQUALS_NOT: Entry = Entry {
     name: "SYNTAX_DISCONTINUED.BANG_EQUALS_NOT",
     sql_state: Some("42601"),
     message: &["Support of the clause or keyword: <clause> has been discontinued in this context."],
@@ -236,7 +236,7 @@ const SYNTAX_DISCONTINUED_BANG_EQUALS_NOT: Entry = Entry {
     family: Family::Parse,
 };
 
-const INVALID_PARAMETER_VALUE_DATETIME_UNIT: Entry = Entry {
+pub(super) const INVALID_PARAMETER_VALUE_DATETIME_UNIT: Entry = Entry {
     name: "INVALID_PARAMETER_VALUE.DATETIME_UNIT",
     sql_state: Some("22023"),
     message: &["The value of parameter(s) <parameter> in <functionName> is invalid:"],
@@ -247,7 +247,7 @@ const INVALID_PARAMETER_VALUE_DATETIME_UNIT: Entry = Entry {
     family: Family::Parse,
 };
 
-const FAILED_TO_PARSE_TOO_COMPLEX: Entry = Entry {
+pub(super) const FAILED_TO_PARSE_TOO_COMPLEX: Entry = Entry {
     name: "FAILED_TO_PARSE_TOO_COMPLEX",
     sql_state: Some("54001"),
     message: &[
@@ -259,7 +259,7 @@ const FAILED_TO_PARSE_TOO_COMPLEX: Entry = Entry {
     family: Family::Parse,
 };
 
-const NAMED_PARAMETER_SUPPORT_DISABLED: Entry = Entry {
+pub(super) const NAMED_PARAMETER_SUPPORT_DISABLED: Entry = Entry {
     name: "NAMED_PARAMETER_SUPPORT_DISABLED",
     sql_state: Some("0A000"),
     message: &[
@@ -272,7 +272,7 @@ const NAMED_PARAMETER_SUPPORT_DISABLED: Entry = Entry {
     family: Family::Parse,
 };
 
-const UNSUPPORTED_FEATURE_TRIM_COLLATION: Entry = Entry {
+pub(super) const UNSUPPORTED_FEATURE_TRIM_COLLATION: Entry = Entry {
     name: "UNSUPPORTED_FEATURE.TRIM_COLLATION",
     sql_state: Some("0A000"),
     message: &["The feature is not supported:"],
@@ -280,89 +280,3 @@ const UNSUPPORTED_FEATURE_TRIM_COLLATION: Entry = Entry {
     unprinted: &[],
     family: Family::Parse,
 };
-
-pub(super) const PARSING: [(Condition, &Entry); 26] = [
-    (
-        Condition::InvalidIntervalFormatArithmeticException,
-        &INVALID_INTERVAL_FORMAT_ARITHMETIC_EXCEPTION,
-    ),
-    (
-        Condition::InvalidIntervalFormatUnrecognizedNumber,
-        &INVALID_INTERVAL_FORMAT_UNRECOGNIZED_NUMBER,
-    ),
-    (
-        Condition::InvalidIntervalFormatInvalidPrecision,
-        &INVALID_INTERVAL_FORMAT_INVALID_PRECISION,
-    ),
-    (
-        Condition::InvalidIntervalFormatInvalidFraction,
-        &INVALID_INTERVAL_FORMAT_INVALID_FRACTION,
-    ),
-    (
-        Condition::InvalidIntervalFormatUnmatchedFormatString,
-        &INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING,
-    ),
-    (
-        Condition::InvalidIntervalFormatUnmatchedFormatStringWithNotice,
-        &INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING_WITH_NOTICE,
-    ),
-    (
-        Condition::InvalidIntervalFormatIntervalParsing,
-        &INVALID_INTERVAL_FORMAT_INTERVAL_PARSING,
-    ),
-    (
-        Condition::InvalidIntervalFormatDayTimeParsing,
-        &INVALID_INTERVAL_FORMAT_DAY_TIME_PARSING,
-    ),
-    (
-        Condition::IntervalArithmeticOverflowWithoutSuggestion,
-        &INTERVAL_ARITHMETIC_OVERFLOW_WITHOUT_SUGGESTION,
-    ),
-    (
-        Condition::IdentifierTooManyNameParts,
-        &IDENTIFIER_TOO_MANY_NAME_PARTS,
-    ),
-    (Condition::LegacyMoreThanOneFromTo, &LEGACY_0024),
-    (Condition::LegacyInvalidIntervalForm, &LEGACY_0026),
-    (Condition::LegacyFromToValue, &LEGACY_0027),
-    (Condition::LegacyMixedIntervalUnits, &LEGACY_0029),
-    (Condition::LegacyFromToParse, &LEGACY_0063),
-    (Condition::LegacyExpectedSomething, &LEGACY_0064),
-    (
-        Condition::InvalidIntervalFormatInvalidValue,
-        &INVALID_INTERVAL_FORMAT_INVALID_VALUE,
-    ),
-    (
-        Condition::InvalidIntervalFormatInvalidUnit,
-        &INVALID_INTERVAL_FORMAT_INVALID_UNIT,
-    ),
-    (
-        Condition::UnsupportedTypedLiteral,
-        &UNSUPPORTED_TYPED_LITERAL,
-    ),
-    (
-        Condition::InvalidNumericLiteralRange,
-        &INVALID_NUMERIC_LITERAL_RANGE,
-    ),
-    (Condition::InvalidEsc, &INVALID_ESC),
-    (
-        Condition::SyntaxDiscontinuedBangEqualsNot,
-        &SYNTAX_DISCONTINUED_BANG_EQUALS_NOT,
-    ),
-    (
-        Condition::InvalidParameterValueDatetimeUnit,
-        &INVALID_PARAMETER_VALUE_DATETIME_UNIT,
-    ),
-    (
-        Condition::FailedToParseTooComplex,
-        &FAILED_TO_PARSE_TOO_COMPLEX,
-    ),
-    (
-        Condition::NamedParameterSupportDisabled,
-        &NAMED_PARAMETER_SUPPORT_DISABLED,
-    ),
-    (
-        Condition::UnsupportedFeatureTrimCollation,
-        &UNSUPPORTED_FEATURE_TRIM_COLLATION,
-    ),
-];
