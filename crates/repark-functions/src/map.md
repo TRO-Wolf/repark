@@ -1460,7 +1460,7 @@ Validation functions preserve binary-vs-UTF8 representation behavior; `assert_tr
 | Symptom | First check |
 |---|---|
 | `year`/`hour`/`date_trunc` ignore `spark.sql.session.timeZone` | The carrier is not on the session. Only `SparkExtension::configure` installs it; a bare DataFusion context falls back to `UTC`. See `session_time_zone/map.md`. |
-| A `DATE` shifted by a day under a non-UTC session | Check coercion idempotence; `coercion_is_idempotent_so_a_second_analysis_cannot_promote_a_date` and `crates/repark-spark/tests/session_timezone.rs::date_arguments_never_move_with_the_session_zone` pin the contract. |
+| A `DATE` shifted by a day under a non-UTC session | Check coercion idempotence; `coercion_is_idempotent_so_a_second_analysis_cannot_promote_a_date` and `crates/repark-spark/tests/timestamps/session_timezone.rs::date_arguments_never_move_with_the_session_zone` pin the contract. |
 | EVERY IANA zone id fails at query time but `+05:30` works | The `chrono-tz` feature on this crate's `arrow` dependency is gone. It is DECLARED in `Cargo.toml` for exactly this reason — re-declare it there rather than relying on `datafusion`'s feature graph. |
 | `date_trunc` returns the right instant with the wrong-looking wall clock | Expected if the viewer ignores the UTC annotation: ticks are Spark's instant, typed as `timestamp[us, tz=UTC]`. |
 

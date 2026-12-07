@@ -1,4 +1,4 @@
-mod setop_reorder_common;
+use crate::setop_reorder_common;
 
 use datafusion::arrow::array::RecordBatch;
 use setop_reorder_common::{

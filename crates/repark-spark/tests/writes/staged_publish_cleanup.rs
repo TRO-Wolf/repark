@@ -1,32 +1,27 @@
-mod staged_publish_faults;
-
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::task::Waker;
+use std::task::{Poll, Waker};
 
 use datafusion::arrow::util::pretty::pretty_format_batches;
 use iceberg::io::LocalFsStorageFactory;
 use iceberg::memory::{
     MEMORY_CATALOG_METADATA_NAMING, MEMORY_CATALOG_WAREHOUSE, MemoryCatalogBuilder,
 };
-use iceberg::spec::{FormatVersion, NestedField, PrimitiveType, Schema, Type};
 use iceberg::table::Table;
 use iceberg::{
     Catalog, CatalogBuilder, ErrorKind, Namespace, NamespaceIdent, TableCommit, TableCreation,
     TableIdent,
 };
-use repark_core::{ReparkSession, SqlDialect};
+use repark_core::ReparkSession;
 use repark_spark::{SparkDialect, SparkExtension};
-use repark_sql::AnsiDialect;
 use serde_json::Value;
-use staged_publish_faults::{inject, recorded_refusal, run_until_killed};
 
-const CELLS: &str = include_str!("../../../docs/corpus/commit-cells-2026-11-04.jsonl");
-const DOOR: &str = "native";
+const CELLS: &str = include_str!("../../../../docs/corpus/commit-cells-2026-11-04.jsonl");
+const DOOR: &str = "spark";
 const SEEDS: [&str; 2] = [
-    "CREATE TABLE fault.ns.t (id INT, v INT) WITH (format_version = 2)",
+    "CREATE TABLE fault.ns.t (id INT, v INT) USING iceberg TBLPROPERTIES ('format-version'='2')",
     "INSERT INTO fault.ns.t VALUES (1, 10), (2, 20), (3, 30)",
 ];
 const PRE_T: &str = "rows id,v;1,10;2,20;3,30";
@@ -72,7 +67,7 @@ impl FaultCatalog {
                 .build()
                 .expect("side runtime");
             runtime.block_on(async {
-                let side = if expire { session() } else { writer() };
+                let side = session();
                 side.register_iceberg_catalog("fault", inner)
                     .await
                     .expect("register side writer");
@@ -274,14 +269,6 @@ fn session() -> ReparkSession {
         .expect("session")
 }
 
-fn writer() -> ReparkSession {
-    ReparkSession::builder()
-        .with_sql_dialect(Arc::new(AnsiDialect) as Arc<dyn SqlDialect>)
-        .config("repark.sql.allowCreateFormatVersion3", "true")
-        .build()
-        .expect("native session")
-}
-
 async fn catalog_at(kind: &str, root: &Path) -> Arc<dyn Catalog> {
     let mut props = HashMap::from([(
         MEMORY_CATALOG_WAREHOUSE.to_string(),
@@ -422,6 +409,54 @@ async fn reopen(root: &Path, kind: &str, target: &str, newest: Option<String>) -
     read_through(cold, target).await
 }
 
+fn inject(location: &str) {
+    let table_dir = PathBuf::from(local(location));
+    let seeded = table_dir.parent().expect("namespace dir").join("t");
+    let newest = metadata_files(&seeded)
+        .into_iter()
+        .filter(|path| path.contains("/v"))
+        .max_by_key(|path| version(path))
+        .expect("seeded metadata");
+    let next = metadata_files(&table_dir)
+        .iter()
+        .filter(|path| path.contains("/v"))
+        .map(|path| version(path))
+        .max()
+        .map_or(1, |at| at + 1);
+    std::fs::copy(
+        newest,
+        table_dir.join(format!("metadata/v{next}.metadata.json")),
+    )
+    .expect("inject");
+}
+
+async fn run_until_killed(
+    writer: &ReparkSession,
+    stmt: &str,
+    fault: &FaultCatalog,
+) -> Option<String> {
+    let mut statement = std::pin::pin!(run(writer, stmt));
+    std::future::poll_fn(|context| {
+        if let Poll::Ready(done) = statement.as_mut().poll(context) {
+            return Poll::Ready(done.err());
+        }
+        *fault.killer.lock().unwrap_or_else(PoisonError::into_inner) =
+            Some(context.waker().clone());
+        if fault.point.load(Ordering::SeqCst) == KILL && fault.tripped.load(Ordering::SeqCst) {
+            return Poll::Ready(Some(KILLED.to_string()));
+        }
+        Poll::Pending
+    })
+    .await
+}
+
+fn recorded_refusal(repark: &str) -> &str {
+    repark
+        .strip_prefix("failure: ")
+        .and_then(|rest| rest.split("; ").next())
+        .expect("recorded refusal")
+}
+
 fn hadoop_walk(table_dir: &Path) -> Option<String> {
     let files: Vec<String> = metadata_files(table_dir)
         .into_iter()
@@ -464,7 +499,7 @@ async fn cell(stmt: &str, kind: &str, target: &str, point: u8) -> Outcome {
         tripped: AtomicBool::new(false),
         killer: Mutex::new(None),
     });
-    let writer = writer();
+    let writer = session();
     writer
         .register_iceberg_catalog("fault", Arc::clone(&fault) as Arc<dyn Catalog>)
         .await
@@ -566,7 +601,7 @@ async fn built_over(stmt: &str, kind: &str, point: u8) -> BuiltOver {
         tripped: AtomicBool::new(false),
         killer: Mutex::new(None),
     });
-    let writer = writer();
+    let writer = session();
     writer
         .register_iceberg_catalog("fault", Arc::clone(&fault) as Arc<dyn Catalog>)
         .await
@@ -659,7 +694,7 @@ fn point_of(name: &str) -> Option<u8> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_commit_table_d2_rows_and_their_controls_hold_on_the_native_door() {
+async fn the_commit_table_d2_rows_and_their_controls_hold_on_the_spark_door() {
     let mut pinned = Vec::new();
     for line in CELLS.lines().filter(|line| !line.trim().is_empty()) {
         let row: Value = serde_json::from_str(line).expect("cell row");
@@ -723,12 +758,6 @@ async fn the_commit_table_d2_rows_and_their_controls_hold_on_the_native_door() {
             if kind == "hadoop" {
                 assert_eq!(seen.walked, unchanged_rows(&head), "{view}");
             }
-        } else if group == "D1" {
-            assert_eq!(text("class"), "FAILURE_REPORTED_COMMITTED", "{view}");
-            assert_eq!(text("spark"), COMMITTED, "{view}");
-            assert!(seen.failed.is_some(), "{view}");
-            assert_eq!(seen.fresh, changed_rows(&head), "{view}");
-            assert_eq!(seen.reopened, changed_rows(&head), "{view}");
         } else {
             assert_eq!(text("class"), "EQUAL", "{view}");
             assert_eq!(text("spark"), COMMITTED, "{view}");
@@ -742,59 +771,31 @@ async fn the_commit_table_d2_rows_and_their_controls_hold_on_the_native_door() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_rejected_replace_of_a_format_version_3_table_keeps_the_previous_version() {
+async fn a_rejected_format_version_3_create_leaves_no_table_on_either_catalog() {
     for kind in ["memory", "hadoop"] {
-        let tmp = tempfile::TempDir::new().expect("root");
-        let inner = catalog_at(kind, tmp.path()).await;
-        let field = |id, name: &str| {
-            NestedField::optional(id, name, Type::Primitive(PrimitiveType::Int)).into()
-        };
-        let schema = Schema::builder()
-            .with_fields(vec![field(1, "id"), field(2, "v")])
-            .build()
-            .expect("schema");
-        let creation = TableCreation::builder()
-            .name("t".to_string())
-            .schema(schema)
-            .format_version(FormatVersion::V3)
-            .build();
-        inner
-            .create_table(&NamespaceIdent::new("ns".to_string()), creation)
-            .await
-            .expect("v3 seed");
-        let fault = Arc::new(FaultCatalog {
-            inner: Arc::clone(&inner),
-            point: AtomicU8::new(BEFORE),
-            spent: AtomicBool::new(false),
-            tripped: AtomicBool::new(false),
-            killer: Mutex::new(None),
-        });
-        let writer = writer();
-        writer
-            .register_iceberg_catalog("fault", Arc::clone(&fault) as Arc<dyn Catalog>)
-            .await
-            .expect("register");
-        let table_dir = tmp.path().join("ns").join("t");
-        let before = metadata_files(&table_dir);
-        let failed = run(&writer, "CREATE OR REPLACE TABLE fault.ns.t AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v").await.err();
+        let stmt = "CREATE TABLE fault.ns.c USING iceberg TBLPROPERTIES ('format-version'='3') AS SELECT CAST(7 AS INT) AS id, CAST(70 AS INT) AS v";
+        let landed = cell(stmt, kind, "c", NONE).await;
+        assert_eq!(
+            landed.reopened, "rows id,v;7,70",
+            "{kind}: {:?}",
+            landed.failed
+        );
+        let seen = cell(stmt, kind, "c", BEFORE).await;
         assert!(
-            failed
+            seen.failed
                 .as_deref()
                 .is_some_and(|e| e.contains("catalog update unavailable")),
-            "{kind}: {failed:?}"
+            "{kind}: {:?}",
+            seen.failed
         );
-        assert_eq!(metadata_files(&table_dir), before, "{kind}");
-        let loaded = inner.load_table(&ident("t")).await.expect("load");
-        assert_eq!(
-            loaded.metadata().format_version(),
-            FormatVersion::V3,
-            "{kind}"
+        assert!(
+            seen.rejected_files.is_empty(),
+            "{kind}: {:?}",
+            seen.rejected_files
         );
-        assert_eq!(orphans(Some(&loaded), &table_dir).await, 0, "{kind}");
-        let newest = before.iter().max_by_key(|path| version(path)).cloned();
         assert_eq!(
-            reopen(tmp.path(), kind, "t", newest).await,
-            "rows ",
+            (seen.fresh.as_str(), seen.reopened.as_str(), seen.orphans),
+            ("absent", "absent", 0),
             "{kind}"
         );
     }
@@ -802,7 +803,7 @@ async fn a_rejected_replace_of_a_format_version_3_table_keeps_the_previous_versi
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn an_unknown_publish_outcome_keeps_the_staged_files_and_reports_unknown() {
-    let stmt = "CREATE OR REPLACE TABLE fault.ns.t WITH (format_version = 2) AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
+    let stmt = "CREATE OR REPLACE TABLE fault.ns.t USING iceberg TBLPROPERTIES ('format-version'='2') AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
     for kind in ["memory", "hadoop"] {
         let seen = cell(stmt, kind, "t", UNKNOWN).await;
         assert!(
@@ -833,7 +834,7 @@ async fn the_next_write_after_a_rejected_hadoop_replace_takes_the_freed_version(
         tripped: AtomicBool::new(false),
         killer: Mutex::new(None),
     });
-    let writer = writer();
+    let writer = session();
     writer
         .register_iceberg_catalog("fault", Arc::clone(&fault) as Arc<dyn Catalog>)
         .await
@@ -842,8 +843,7 @@ async fn the_next_write_after_a_rejected_hadoop_replace_takes_the_freed_version(
         run(&writer, sql).await.expect("seed");
     }
     fault.point.store(BEFORE, Ordering::SeqCst);
-    let rtas =
-        "CREATE OR REPLACE TABLE fault.ns.t AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
+    let rtas = "CREATE OR REPLACE TABLE fault.ns.t USING iceberg AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
     assert!(run(&writer, rtas).await.is_err());
     fault.point.store(NONE, Ordering::SeqCst);
     run(&writer, "INSERT INTO fault.ns.t VALUES (4, 40)")
@@ -859,41 +859,22 @@ async fn the_next_write_after_a_rejected_hadoop_replace_takes_the_freed_version(
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn a_replace_that_landed_and_was_built_over_before_the_probe_keeps_every_file() {
-    let stmt =
-        "CREATE OR REPLACE TABLE fault.ns.t AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
-    for kind in ["memory", "hadoop"] {
-        let seen = built_over(stmt, kind, BUILT_OVER).await;
-        assert_built_over_kept(stmt, "rows id,v;8,80;9,90", &seen, kind);
-    }
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_landed_probe_searches_the_metadata_log_for_a_schema_only_replace() {
-    let stmt = "CREATE OR REPLACE TABLE fault.ns.t (id INT, v INT)";
-    for kind in ["memory", "hadoop"] {
-        let seen = built_over(stmt, kind, BUILT_OVER).await;
-        assert_built_over_kept(stmt, "rows id,v;9,90", &seen, kind);
-    }
-}
-
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_publish_that_landed_before_its_error_keeps_every_committed_file() {
     let heads = [
         (
             "CTAS",
             "c",
-            "CREATE TABLE fault.ns.c AS SELECT CAST(7 AS INT) AS id, CAST(70 AS INT) AS v",
+            "CREATE TABLE fault.ns.c USING iceberg AS SELECT CAST(7 AS INT) AS id, CAST(70 AS INT) AS v",
         ),
         (
             "RTAS",
             "t",
-            "CREATE OR REPLACE TABLE fault.ns.t AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v",
+            "CREATE OR REPLACE TABLE fault.ns.t USING iceberg AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v",
         ),
         (
             "CREATE TABLE",
             "c",
-            "CREATE TABLE fault.ns.c (id INT, v INT)",
+            "CREATE TABLE fault.ns.c (id INT, v INT) USING iceberg",
         ),
     ];
     for kind in ["memory", "hadoop"] {
@@ -917,9 +898,27 @@ async fn a_publish_that_landed_before_its_error_keeps_every_committed_file() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn a_replace_that_landed_and_was_built_over_before_the_probe_keeps_every_file() {
+    let stmt = "CREATE OR REPLACE TABLE fault.ns.t USING iceberg AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
+    for kind in ["memory", "hadoop"] {
+        let seen = built_over(stmt, kind, BUILT_OVER).await;
+        assert_built_over_kept(stmt, "rows id,v;8,80;9,90", &seen, kind);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn the_landed_probe_searches_the_metadata_log_for_a_schema_only_replace() {
+    let stmt = "CREATE OR REPLACE TABLE fault.ns.t (id INT, v INT) USING iceberg";
+    for kind in ["memory", "hadoop"] {
+        let seen = built_over(stmt, kind, BUILT_OVER).await;
+        assert_built_over_kept(stmt, "rows id,v;9,90", &seen, kind);
+    }
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_rejected_schema_only_replace_removes_its_staged_metadata_and_keeps_the_previous_version()
 {
-    let stmt = "CREATE OR REPLACE TABLE fault.ns.t (id INT, v INT, x INT)";
+    let stmt = "CREATE OR REPLACE TABLE fault.ns.t (id INT, v INT, x INT) USING iceberg";
     for kind in ["memory", "hadoop"] {
         let seen = cell(stmt, kind, "t", BEFORE).await;
         assert!(
@@ -947,8 +946,7 @@ async fn a_rejected_schema_only_replace_removes_its_staged_metadata_and_keeps_th
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_rejected_replace_whose_table_was_dropped_before_the_probe_keeps_every_file() {
-    let stmt =
-        "CREATE OR REPLACE TABLE fault.ns.t AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
+    let stmt = "CREATE OR REPLACE TABLE fault.ns.t USING iceberg AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
     for kind in ["memory", "hadoop"] {
         let seen = cell(stmt, kind, "t", DROPPED).await;
         assert!(
@@ -970,8 +968,7 @@ async fn a_rejected_replace_whose_table_was_dropped_before_the_probe_keeps_every
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn a_landed_replace_whose_log_entry_and_snapshot_are_gone_keeps_every_file_the_table_still_references()
  {
-    let stmt =
-        "CREATE OR REPLACE TABLE fault.ns.t AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
+    let stmt = "CREATE OR REPLACE TABLE fault.ns.t USING iceberg AS SELECT CAST(8 AS INT) AS id, CAST(80 AS INT) AS v";
     let rows = "rows id,v;8,80;9,90";
     for kind in ["memory", "hadoop"] {
         let seen = built_over(stmt, kind, EXPIRED_OVER).await;

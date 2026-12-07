@@ -1691,7 +1691,7 @@ Source documentation may retain model provenance; code-quality grade tags stay o
   (**SOURCE-URL-REDACT-1-FN**). Fold 1 masks every `Configuration` message `configure` returns. It
   installs the Spark fanout commit order on the fork's `DataFileCommitOrder` hook
   (row-lineage-order-1). Tests:
-  [extension/map.md](../../../crates/repark-spark/src/extension/map.md) and [../tests/session_timezone.rs](../../../crates/repark-spark/tests/session_timezone.rs).
+  [extension/map.md](../../../crates/repark-spark/src/extension/map.md) and [../tests/session_timezone.rs](../../../crates/repark-spark/tests/timestamps/session_timezone.rs).
   **FNP-8 (2026-09-07):** its analyzer-configuration hook inserts the shared HOF preparation rule
   before core's first default type-coercion rule.
   **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** `configure` registers

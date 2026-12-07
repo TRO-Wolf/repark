@@ -7,7 +7,7 @@ shapes — a 200k-row eager MemTable, CAST counts 50 / 250 / 2500, three plan
 shapes — and writes one CSV row per cell (warmup, three timed repetitions,
 medians). Measurement only; no product change. Step 2 re-ran the same nine
 cells on a release native (`cast-cost-2026-09-12-release.csv`); the owner
-isolation lives in `crates/repark-core/tests/cast_plan_profile.rs`.
+isolation lives in `crates/repark-core/tests/it/cast_plan_profile.rs`.
 
 This file closes when PERF-CAST-1 merges, or when the owner closes the slate
 row.

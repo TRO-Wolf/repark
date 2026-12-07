@@ -3,7 +3,7 @@
 C-001: none (records)
 C-002: none (records)
 C-003: crates/repark-iceberg/src/catalog/tests/namespace_scoped.rs
-C-005: crates/repark-spark/tests/unit/metadata_tables.rs, crates/repark-sql/tests/introspection.rs
+C-005: crates/repark-spark/tests/unit/metadata_tables.rs, crates/repark-sql/tests/ansi/introspection.rs
 C-007: crates/repark-spark/tests/unit/call.rs::call_mor1_compacts_below_sparks_min_input_files_floor, crates/repark-spark/tests/unit/call.rs::call_rpdf_compacts_at_sparks_min_input_files_floor
 C-008: crates/repark-spark/tests/unit/call.rs
 C-009: crates/repark-spark/tests/unit/call.rs::call_expire_splits_content_files_like_spark

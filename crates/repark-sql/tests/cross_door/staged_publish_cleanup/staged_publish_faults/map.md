@@ -16,4 +16,4 @@ here so that suite stays under the Rust file-size ceiling.
 
 ## Pointers
 
-- Up: [../map.md](../map.md)
+- Up: [../../map.md](../../map.md)

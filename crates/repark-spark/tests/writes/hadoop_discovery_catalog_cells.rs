@@ -9,9 +9,9 @@ use repark_core::ReparkSession;
 use repark_spark::{SparkDialect, SparkExtension};
 use serde_json::Value;
 
-const CELLS: &str = include_str!("../../../docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl");
+const CELLS: &str = include_str!("../../../../docs/corpus/hadoop-discovery-cells-2026-11-03.jsonl");
 const GOLDENS: &str =
-    include_str!("../../../docs/corpus/hadoop-discovery-repark-goldens-2026-11-13.jsonl");
+    include_str!("../../../../docs/corpus/hadoop-discovery-repark-goldens-2026-11-13.jsonl");
 const CARD: &str = "D8 HADOOP-FACADE-FRESH-SESSION-1";
 const CATALOG_ROWS: usize = 84;
 

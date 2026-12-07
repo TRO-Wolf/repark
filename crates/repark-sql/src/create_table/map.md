@@ -26,7 +26,7 @@ opt-in; end-to-end pins live in [`../v3/create.rs`](../v3/create.rs).
   **V3-6 C-003** (2026-09-01): the A11 gate admits declared v3 `timestamp_ns` /
   `timestamptz_ns` columns — the end-to-end pins live in
   [`../v3/types.rs`](../v3/types.rs). The tightened-CTAS refusal is pinned in
-  [`../../tests/declared_sorted_tighten.rs`](../../tests/declared_sorted_tighten.rs).
+  [`../../tests/declared_sorted_tighten.rs`](../../tests/ansi/declared_sorted_tighten.rs).
   **ICE-COMMIT-UNKNOWN-1 (2026-09-14):**
   `service_managed_ctas_commit_state_unknown_keeps_table_and_surfaces_class` — the
   native-door twin of the repark-spark pin: a delegating catalog answers

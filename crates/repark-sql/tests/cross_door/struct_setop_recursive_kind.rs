@@ -1,4 +1,4 @@
-mod setop_reorder_common;
+use crate::setop_reorder_common;
 
 use setop_reorder_common::{
     Door, attempt, check_refusal_text, open_doors, render_rows, session_of,
