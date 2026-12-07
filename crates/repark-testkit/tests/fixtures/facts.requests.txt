@@ -1,0 +1,32 @@
+cell	fact.spark.sql.ansi.enabled
+kind	facts
+question	setting spark.sql.ansi.enabled
+end
+cell	fact.spark.sql.session.timeZone
+kind	facts
+question	setting spark.sql.session.timeZone
+end
+cell	fact.spark.sql.shuffle.partitions
+kind	facts
+question	setting spark.sql.shuffle.partitions
+end
+cell	fact.spark.sql.adaptive.enabled
+kind	facts
+question	setting spark.sql.adaptive.enabled
+end
+cell	fact.spark.sql.legacy.timeParserPolicy
+kind	facts
+question	setting spark.sql.legacy.timeParserPolicy
+end
+cell	fact.spark.sql.caseSensitive
+kind	facts
+question	setting spark.sql.caseSensitive
+end
+cell	fact.spark.sql.storeAssignmentPolicy
+kind	facts
+question	setting spark.sql.storeAssignmentPolicy
+end
+cell	fact.spark.sql.no.such.key
+kind	facts
+question	setting spark.sql.no.such.key
+end

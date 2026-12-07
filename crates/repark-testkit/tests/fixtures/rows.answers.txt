@@ -1,0 +1,1069 @@
+cell	rows.boolean
+request	30c4c7622d5ae9b4f7c60d6a1f7f54fbb64b7d7e07b4fb99bdef2e0275e966d8
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT true AS t, false AS f, CAST(NULL AS BOOLEAN) AS n
+outcome	answered
+column	(field "t" boolean false)
+printed	boolean	boolean	BOOLEAN
+column	(field "f" boolean false)
+printed	boolean	boolean	BOOLEAN
+column	(field "n" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	true	false	(null boolean)
+literal	NAMED_STRUCT('t', true, 'f', false, 'n', CAST(NULL AS BOOLEAN))
+digest	de3f1662f6bffecf79268dbd6a48047874744f1661d3ff6282e04a6fdf3beb27
+end
+cell	rows.tiny_small
+request	e32b4a07193b91ba5d937ab5a5b984dc1efbe82ea446aed11dd13ff4d28cf2b7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT 127Y AS a, -128Y AS b, 32767S AS c, -32768S AS d
+outcome	answered
+column	(field "a" byte false)
+printed	tinyint	tinyint	TINYINT
+column	(field "b" byte false)
+printed	tinyint	tinyint	TINYINT
+column	(field "c" short false)
+printed	smallint	smallint	SMALLINT
+column	(field "d" short false)
+printed	smallint	smallint	SMALLINT
+order	sorted
+row	(byte 127)	(byte -128)	(short 32767)	(short -32768)
+literal	NAMED_STRUCT('a', 127Y, 'b', -128Y, 'c', 32767S, 'd', -32768S)
+digest	bd308f05ee470db4e56b55cd1bdf30884fa48efb4d91b8eb2c8935452243d957
+end
+cell	rows.int_long
+request	cc2f153fe167a90ea34f477c40f290a6331e0824d1284440ad99345574742cc4
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT 2147483647 AS a, -2147483648 AS b, 9223372036854775807L AS c, -9223372036854775808L AS d
+outcome	answered
+column	(field "a" int false)
+printed	int	int	INT
+column	(field "b" int false)
+printed	int	int	INT
+column	(field "c" long false)
+printed	bigint	bigint	BIGINT
+column	(field "d" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(int 2147483647)	(int -2147483648)	(long 9223372036854775807)	(long -9223372036854775808)
+literal	NAMED_STRUCT('a', 2147483647, 'b', -2147483648, 'c', 9223372036854775807L, 'd', -9223372036854775808L)
+digest	00fa04da7e252d21abb6f422f64e6e195cce19e1ee154ede8f2ee48d91ad9b05
+end
+cell	rows.double_edges
+request	62960abd435a14fec30e2fd79263bf80d346045f73eccb33e9bf8a960cda63d2
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('NaN' AS DOUBLE) AS nan, CAST('Infinity' AS DOUBLE) AS inf, CAST('-Infinity' AS DOUBLE) AS ninf, -0.0D AS nz, 0.0D AS z, 4.9E-324D AS tiny
+outcome	answered
+column	(field "nan" double true)
+printed	double	double	DOUBLE
+column	(field "inf" double true)
+printed	double	double	DOUBLE
+column	(field "ninf" double true)
+printed	double	double	DOUBLE
+column	(field "nz" double false)
+printed	double	double	DOUBLE
+column	(field "z" double false)
+printed	double	double	DOUBLE
+column	(field "tiny" double false)
+printed	double	double	DOUBLE
+order	sorted
+row	(double nan:7ff8000000000000)	(double inf)	(double -inf)	(double -0.0)	(double 0.0)	(double 5e-324)
+literal	NAMED_STRUCT('nan', CAST('NaN' AS DOUBLE), 'inf', CAST('Infinity' AS DOUBLE), 'ninf', CAST('-Infinity' AS DOUBLE), 'nz', -0.0D, 'z', 0.0D, 'tiny', 4.9E-324D)
+digest	5426ad92678e8600f2954e6dbfdcd7b8b0e52bc3dbd791e7a0cf1911f351da3e
+end
+cell	rows.float_edges
+request	07318bcd34faaf16181a21ab10b0d547aa20431fcfd453014c950e54e59b1173
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:24:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('NaN' AS FLOAT) AS nan, CAST(1.1 AS FLOAT) AS a, CAST(-0.0 AS FLOAT) AS nz, CAST(3.4028235E38 AS FLOAT) AS big, CAST(1.4E-45 AS FLOAT) AS tiny
+outcome	answered
+column	(field "nan" float true)
+printed	float	float	FLOAT
+column	(field "a" float false)
+printed	float	float	FLOAT
+column	(field "nz" float false)
+printed	float	float	FLOAT
+column	(field "big" float false)
+printed	float	float	FLOAT
+column	(field "tiny" float false)
+printed	float	float	FLOAT
+order	sorted
+row	(float nan:7fc00000)	(float 1.1)	(float 0.0)	(float 3.4028235e38)	(float 1e-45)
+literal	NAMED_STRUCT('nan', CAST('NaN' AS FLOAT), 'a', CAST('1.1' AS FLOAT), 'nz', CAST('0.0' AS FLOAT), 'big', CAST('3.4028235E38' AS FLOAT), 'tiny', CAST('1.4E-45' AS FLOAT))
+digest	3ea931ef12ed98489d45b2ef2689e32a109e81a11b0f701670f37319949ea8e3
+end
+cell	rows.decimals
+request	01a2ad678d9808e30f5a6084e9d6db541d6d0db84b4eedc0d6aa151e46e497ad
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT 12345678901234567890123456789012345678BD AS big, -0.000001BD AS small, CAST(1.5 AS DECIMAL(3,1)) AS d, CAST(NULL AS DECIMAL(38,18)) AS n
+outcome	answered
+column	(field "big" (decimal 38 0) false)
+printed	decimal(38,0)	decimal(38,0)	DECIMAL(38,0)
+column	(field "small" (decimal 6 6) false)
+printed	decimal(6,6)	decimal(6,6)	DECIMAL(6,6)
+column	(field "d" (decimal 3 1) false)
+printed	decimal(3,1)	decimal(3,1)	DECIMAL(3,1)
+column	(field "n" (decimal 38 18) true)
+printed	decimal(38,18)	decimal(38,18)	DECIMAL(38,18)
+order	sorted
+row	(decimal 38 0 12345678901234567890123456789012345678)	(decimal 6 6 -1)	(decimal 3 1 15)	(null (decimal 38 18))
+literal	NAMED_STRUCT('big', 12345678901234567890123456789012345678BD, 'small', -0.000001BD, 'd', 1.5BD, 'n', CAST(NULL AS DECIMAL(38,18)))
+digest	8b6b438796d7dadee02a5ee5062798a44f39673e27b3468e7ce97441294f5584
+end
+cell	rows.strings
+request	8c9a7742d6cca7bdc7839a6bf8dbbddaf85a8b246dca0d305ed8705b0555e37f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT 'plain' AS a, '' AS e, 'tab\\there' AS t, 'quote '' and "double"' AS q, 'unicode ünï' AS u
+outcome	answered
+column	(field "a" string false)
+printed	string	string	STRING
+column	(field "e" string false)
+printed	string	string	STRING
+column	(field "t" string false)
+printed	string	string	STRING
+column	(field "q" string false)
+printed	string	string	STRING
+column	(field "u" string false)
+printed	string	string	STRING
+order	sorted
+row	"plain"	""	"tab\\there"	"quote ' and \\"double\\""	"unicode ünï"
+literal	NAMED_STRUCT('a', 'plain', 'e', '', 't', 'tab\there', 'q', 'quote \\' and "double"', 'u', 'unicode ünï')
+digest	0ea3cab54d6e3190df6fef0995ce2716a8d16ca639e8aee204b67acd63595d35
+end
+cell	rows.collated
+request	f526d82db56c47aca2c4f7e27b64896e50909ee099a6263e08861b0a062f96c9
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT 'a' COLLATE UTF8_LCASE AS l, 'B' COLLATE UNICODE_CI AS u, 'c' COLLATE UTF8_BINARY AS b
+outcome	answered
+column	(field "l" (string "UTF8_LCASE") false)
+printed	string collate UTF8_LCASE	string collate UTF8_LCASE	STRING COLLATE UTF8_LCASE
+column	(field "u" (string "UNICODE_CI") false)
+printed	string collate UNICODE_CI	string collate UNICODE_CI	STRING COLLATE UNICODE_CI
+column	(field "b" string false)
+printed	string	string	STRING
+order	sorted
+row	(string "a" "UTF8_LCASE")	(string "B" "UNICODE_CI")	"c"
+literal	NAMED_STRUCT('l', 'a' collate UTF8_LCASE, 'u', 'B' collate UNICODE_CI, 'b', 'c')
+digest	a13a54a3b684693a689dee1def542c2eaebba808cd888d233c739fa2a5c1f7f8
+end
+cell	rows.char_varchar
+request	f45ffc39ff2c666e1dfc09d4d6f0e75d4a95ee847cf97fb3cfc85b05c8dd4576
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('ab' AS CHAR(4)) AS c, CAST('ab' AS VARCHAR(5)) AS v, CAST(NULL AS CHAR(2)) AS n
+outcome	answered
+column	(field "c" (char 4) false)
+printed	char(4)	char(4)	CHAR(4)
+column	(field "v" (varchar 5) false)
+printed	varchar(5)	varchar(5)	VARCHAR(5)
+column	(field "n" (char 2) true)
+printed	char(2)	char(2)	CHAR(2)
+order	sorted
+row	(char 4 "ab  ")	(varchar 5 "ab")	(null (char 2))
+literal	NAMED_STRUCT('c', 'ab  '), 'v', 'ab'r(5), 'n', CAST(NULL AS CHAR(2)))
+digest	dffb6bb0cd393e2f06ec2e74b0b6cd795a591e1692619f605da6d75a7a3f2e92
+end
+cell	rows.binary
+request	b984b5a90b1a58352d2aa2e53e6b8d9bf28e3bb2e8b0df1cd4f4a313df489735
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT X'' AS e, X'00ff10' AS b, CAST(NULL AS BINARY) AS n
+outcome	answered
+column	(field "e" binary false)
+printed	binary	binary	BINARY
+column	(field "b" binary false)
+printed	binary	binary	BINARY
+column	(field "n" binary true)
+printed	binary	binary	BINARY
+order	sorted
+row	(binary "")	(binary "00ff10")	(null binary)
+literal	NAMED_STRUCT('e', X'', 'b', X'00FF10', 'n', CAST(NULL AS BINARY))
+digest	156e961768a5399fe2e6c41910ecc4124cd6d76fc1f1898ce3b9b4632bcd8fde
+end
+cell	rows.dates
+request	ee9773014d1a7e07664afb6b3e29101749dbf3355b2eff50d206780073cf0209
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE '2024-02-29' AS d, DATE '0001-01-01' AS lo, DATE '9999-12-31' AS hi, DATE '1969-12-31' AS neg
+outcome	answered
+column	(field "d" date false)
+printed	date	date	DATE
+column	(field "lo" date false)
+printed	date	date	DATE
+column	(field "hi" date false)
+printed	date	date	DATE
+column	(field "neg" date false)
+printed	date	date	DATE
+order	sorted
+row	(date 19782)	(date -719162)	(date 2932896)	(date -1)
+literal	NAMED_STRUCT('d', DATE '2024-02-29', 'lo', DATE '0001-01-01', 'hi', DATE '9999-12-31', 'neg', DATE '1969-12-31')
+digest	6f11abf2f4bc18ee4421c4f5a4dc3ed5c3cdbd8639fb3aa3910b1e6f9f0521f6
+end
+cell	rows.timestamps
+request	db690d46ced4c4a711e31c01f283e126c0b78e39be778ecd2a62269ce9758c7c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2024-01-02 03:04:05.123456' AS t, TIMESTAMP '1969-12-31 23:59:59.999999' AS neg, TIMESTAMP '0001-01-01 00:00:00' AS lo
+outcome	answered
+column	(field "t" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+column	(field "neg" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+column	(field "lo" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1704164645123456)	(timestamp -1)	(timestamp -62135596800000000)
+literal	NAMED_STRUCT('t', TIMESTAMP '2024-01-02 03:04:05.123456', 'neg', TIMESTAMP '1969-12-31 23:59:59.999999', 'lo', TIMESTAMP '0001-01-01 00:00:00')
+digest	fc9ed4c7bbd4e3bb209277ee65a70c4e246b9426e3d3359bcddc92a1d1315885
+end
+cell	rows.timestamp_ntz
+request	5a9374b9df1369414051154df43feff48c142e6f67ece7ce7157258348e6d1ea
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ '2024-01-02 03:04:05.123456' AS t, TIMESTAMP_NTZ '1900-01-01 00:00:00' AS old
+outcome	answered
+column	(field "t" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+column	(field "old" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1704164645123456)	(timestamp_ntz -2208988800000000)
+literal	NAMED_STRUCT('t', TIMESTAMP_NTZ '2024-01-02 03:04:05.123456', 'old', TIMESTAMP_NTZ '1900-01-01 00:00:00')
+digest	3ca30f02af54387443598d98f75e49a29e018acbca7f773d93ef2c91904ea34f
+end
+cell	rows.session_zone
+request	eee057b39893ec34d9308dd3ae67ff223ca6be23c95be7998d967ec662894ae3
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	Asia/Kolkata
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2024-07-01 12:00:00' AS t, CAST(TIMESTAMP '2024-07-01 12:00:00' AS STRING) AS s
+outcome	answered
+column	(field "t" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+column	(field "s" string false)
+printed	string	string	STRING
+order	sorted
+row	(timestamp 1719815400000000)	"2024-07-01 12:00:00"
+literal	NAMED_STRUCT('t', TIMESTAMP '2024-07-01 12:00:00', 's', '2024-07-01 12:00:00')
+digest	36b86cd18ddadc8f08d2525253fdeeaaa414ae94060dd070f13d828bd8dfc25d
+end
+cell	rows.time
+request	cf5bf61573accda201d462d296bbe881351f1c673c4938a406db32650e3da456
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:24:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '12:34:56.789' AS t, TIME '00:00:00' AS m, CAST(NULL AS TIME(3)) AS n
+outcome	answered
+column	(field "t" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+column	(field "m" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+column	(field "n" (time 3) true)
+printed	time(3)	time(3)	TIME(3)
+order	sorted
+row	(time 6 45296789000000)	(time 6 0)	(null (time 3))
+literal	NAMED_STRUCT('t', TIME '12:34:56.789', 'm', TIME '00:00:00', 'n', CAST(NULL AS TIME(3)))
+digest	ca41ab6a720c227cc75b801f64c076d70bd9b13e1f73bdc3aa39fb05fbeed351
+end
+cell	rows.calendar_interval
+request	a3cdfad1ec60fc729d0114e79abd079c55c020687cc9eabc68bf570b18e7f2a7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT make_interval(1, 2, 3, 4, 5, 6, 7.5) AS a, make_interval(0, 0, 0, -1) AS b
+outcome	answered
+column	(field "a" calendar_interval false)
+printed	interval	interval	INTERVAL
+column	(field "b" calendar_interval false)
+printed	interval	interval	INTERVAL
+order	sorted
+row	(calendar_interval 14 25 18367500000)	(calendar_interval 0 -1 0)
+literal	NAMED_STRUCT('a', INTERVAL '1 years 2 months 25 days 5 hours 6 minutes 7.5 seconds', 'b', INTERVAL '-1 days')
+digest	6d975e4ab577f9cffb9b124adf4e25fc90ea92a7af6f06d6d197cdcb3982fe17
+end
+cell	rows.year_month
+request	f9be76a73af79672a8c26ca283d0496d76ed846c347d3991031da33df5373e79
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT INTERVAL '1-2' YEAR TO MONTH AS ym, INTERVAL '3' YEAR AS y, INTERVAL '-5' MONTH AS m
+outcome	answered
+column	(field "ym" (year_month year month) false)
+printed	interval year to month	interval year to month	INTERVAL YEAR TO MONTH
+column	(field "y" (year_month year year) false)
+printed	interval year	interval year	INTERVAL YEAR
+column	(field "m" (year_month month month) false)
+printed	interval month	interval month	INTERVAL MONTH
+order	sorted
+row	(year_month year month 14)	(year_month year year 36)	(year_month month month -5)
+literal	NAMED_STRUCT('ym', INTERVAL '1-2' YEAR TO MONTH, 'y', INTERVAL '3' YEAR, 'm', INTERVAL '-5' MONTH)
+digest	bf5a15c5a93fb3bbcb168758da8a6afb1b26eb493349c24f1076905923c3dd80
+end
+cell	rows.day_time
+request	da4ddd56656379c3222103f6f0300699f371fa87f11e9f0cb01ec5594c36c220
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT INTERVAL '1 02:03:04.5' DAY TO SECOND AS ds, INTERVAL '7' DAY AS d, INTERVAL '10:20' HOUR TO MINUTE AS hm, INTERVAL '-30.000001' SECOND AS s
+outcome	answered
+column	(field "ds" (day_time day second) false)
+printed	interval day to second	interval day to second	INTERVAL DAY TO SECOND
+column	(field "d" (day_time day day) false)
+printed	interval day	interval day	INTERVAL DAY
+column	(field "hm" (day_time hour minute) false)
+printed	interval hour to minute	interval hour to minute	INTERVAL HOUR TO MINUTE
+column	(field "s" (day_time second second) false)
+printed	interval second	interval second	INTERVAL SECOND
+order	sorted
+row	(day_time day second 93784500000)	(day_time day day 604800000000)	(day_time hour minute 37200000000)	(day_time second second -30000001)
+literal	NAMED_STRUCT('ds', INTERVAL '1 02:03:04.5' DAY TO SECOND, 'd', INTERVAL '7' DAY, 'hm', INTERVAL '10:20' HOUR TO MINUTE, 's', INTERVAL '-30.000001' SECOND)
+digest	51b10df914b9a78cdac75981dea25a338c713d1fb37b6fb85712fa2822c9ead9
+end
+cell	rows.arrays
+request	001461dc709989a0932af3385c87cebbf9a8a89a42972f35cd9b588da7efde99
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array(1, NULL, 3) AS a, array() AS e, array(array(1), array()) AS nested
+outcome	answered
+column	(field "a" (array int true) false)
+printed	array<int>	array<int>	ARRAY<INT>
+column	(field "e" (array null false) false)
+printed	array<void>	array<void>	ARRAY<VOID>
+column	(field "nested" (array (array int false) false) false)
+printed	array<array<int>>	array<array<int>>	ARRAY<ARRAY<INT>>
+order	sorted
+row	(array (array int true) [(int 1) (null int) (int 3)])	(array (array null false) [])	(array (array (array int false) false) [(array (array int false) [(int 1)]) (array (array int false) [])])
+literal	NAMED_STRUCT('a', ARRAY(1, CAST(NULL AS INT), 3), 'e', ARRAY(), 'nested', ARRAY(ARRAY(1), ARRAY()))
+digest	b8bd18242fd812205db86b99a618ab1a2c7ebadcde60ba8f5075c14b11056b09
+end
+cell	rows.maps
+request	3ff41b139ade79644e32c0d56edcd1abe7949138459d6bdcf6fe16b029ce2263
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('k', 1, 'j', NULL) AS m, map() AS e, map(1, array('x')) AS ma
+outcome	answered
+column	(field "m" (map string int true) false)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+column	(field "e" (map null null false) false)
+printed	map<void,void>	map<void,void>	MAP<VOID, VOID>
+column	(field "ma" (map int (array string false) false) false)
+printed	map<int,array<string>>	map<int,array<string>>	MAP<INT, ARRAY<STRING>>
+order	sorted
+row	(map (map string int true) [(entry "k" (int 1)) (entry "j" (null int))])	(map (map null null false) [])	(map (map int (array string false) false) [(entry (int 1) (array (array string false) ["x"]))])
+literal	NAMED_STRUCT('m', MAP('k', 1, 'j', CAST(NULL AS INT)), 'e', MAP(), 'ma', MAP(1, ARRAY('x')))
+digest	41a1f868a5a3cae44b3c33ba8989ae97578215cd6dc53c35077840c40f464689
+end
+cell	rows.structs
+request	5ec309577336bcc85f8339a439367b7ca2ecc727553e5a492eec920c6979787b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT named_struct('a', 1, 'b', 'x', 'c', named_struct('d', CAST(NULL AS DOUBLE))) AS s
+outcome	answered
+column	(field "s" (struct (field "a" int false) (field "b" string false) (field "c" (struct (field "d" double true)) false)) false)
+printed	struct<a:int,b:string,c:struct<d:double>>	struct<a:int,b:string,c:struct<d:double>>	STRUCT<a: INT NOT NULL, b: STRING NOT NULL, c: STRUCT<d: DOUBLE> NOT NULL>
+order	sorted
+row	(struct (struct (field "a" int false) (field "b" string false) (field "c" (struct (field "d" double true)) false)) [(int 1) "x" (struct (struct (field "d" double true)) [(null double)])])
+literal	NAMED_STRUCT('s', NAMED_STRUCT('a', 1, 'b', 'x', 'c', NAMED_STRUCT('d', CAST(NULL AS DOUBLE))))
+digest	69026d7afd7030f1fdb5eda3ee724ff486579f49386476a4a3e6b2170b500935
+end
+cell	rows.array_of_struct
+request	077e4ff42dad60ec00242f88af175a3cd699752e61464820a8580df759a7512b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array(named_struct('k', 1, 'v', 'a'), named_struct('k', 2, 'v', CAST(NULL AS STRING))) AS aos
+outcome	answered
+column	(field "aos" (array (struct (field "k" int false) (field "v" string true)) false) false)
+printed	array<struct<k:int,v:string>>	array<struct<k:int,v:string>>	ARRAY<STRUCT<k: INT NOT NULL, v: STRING>>
+order	sorted
+row	(array (array (struct (field "k" int false) (field "v" string true)) false) [(struct (struct (field "k" int false) (field "v" string true)) [(int 1) "a"]) (struct (struct (field "k" int false) (field "v" string true)) [(int 2) (null string)])])
+literal	NAMED_STRUCT('aos', ARRAY(NAMED_STRUCT('k', 1, 'v', 'a'), NAMED_STRUCT('k', 2, 'v', CAST(NULL AS STRING))))
+digest	2a8c59f7108e6706b1818536dfe45ff5f9012fbe095e5233c17fca066abdce0e
+end
+cell	rows.map_of_struct
+request	639586a14a616d70ff96e785a00957b7f542f778a1eebfcf6ee79a6935a0f355
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a', named_struct('x', array(1.5D, -0.0D))) AS msa
+outcome	answered
+column	(field "msa" (map string (struct (field "x" (array double false) false)) false) false)
+printed	map<string,struct<x:array<double>>>	map<string,struct<x:array<double>>>	MAP<STRING, STRUCT<x: ARRAY<DOUBLE> NOT NULL>>
+order	sorted
+row	(map (map string (struct (field "x" (array double false) false)) false) [(entry "a" (struct (struct (field "x" (array double false) false)) [(array (array double false) [(double 1.5) (double -0.0)])]))])
+literal	NAMED_STRUCT('msa', MAP('a', NAMED_STRUCT('x', ARRAY(1.5D, -0.0D))))
+digest	ee728fe5371db3ad6e847dfe0960f89681184e69199daadbbef233aaf9c74068
+end
+cell	rows.struct_of_map
+request	138e325dc10a670c64d5a9caba35bae76aaf4a0bb3d2ce6ef0613a0e90a57988
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT named_struct('m', map(DATE '2024-01-01', X'01'), 'l', array(TIMESTAMP '2024-01-01 00:00:00')) AS s
+outcome	answered
+column	(field "s" (struct (field "m" (map date binary false) false) (field "l" (array timestamp false) false)) false)
+printed	struct<m:map<date,binary>,l:array<timestamp>>	struct<m:map<date,binary>,l:array<timestamp>>	STRUCT<m: MAP<DATE, BINARY> NOT NULL, l: ARRAY<TIMESTAMP> NOT NULL>
+order	sorted
+row	(struct (struct (field "m" (map date binary false) false) (field "l" (array timestamp false) false)) [(map (map date binary false) [(entry (date 19723) (binary "01"))]) (array (array timestamp false) [(timestamp 1704067200000000)])])
+literal	NAMED_STRUCT('s', NAMED_STRUCT('m', MAP(DATE '2024-01-01', X'01'), 'l', ARRAY(TIMESTAMP '2024-01-01 00:00:00')))
+digest	c6335f420135ce4cac8b3c80af7765fad324c9153569738cceb68b358fc9cdb4
+end
+cell	rows.typed_nulls
+request	9898b16daebc2659895a5736ad55a2f974709b62c82d9d5fc92f2e4148184a08
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(NULL AS VOID) AS v, NULL AS n, CAST(NULL AS ARRAY<INT>) AS a, CAST(NULL AS MAP<STRING, INT>) AS m, CAST(NULL AS STRUCT<a: INT>) AS s
+outcome	answered
+column	(field "v" null true)
+printed	void	void	VOID
+column	(field "n" null true)
+printed	void	void	VOID
+column	(field "a" (array int true) true)
+printed	array<int>	array<int>	ARRAY<INT>
+column	(field "m" (map string int true) true)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+column	(field "s" (struct (field "a" int true)) true)
+printed	struct<a:int>	struct<a:int>	STRUCT<a: INT>
+order	sorted
+row	(null null)	(null null)	(null (array int true))	(null (map string int true))	(null (struct (field "a" int true)))
+literal	NAMED_STRUCT('v', NULL, 'n', NULL, 'a', NULL, 'm', NULL, 's', NULL)
+digest	b62e719e9119aeb1ee129088b6f714c3e9e9cf95be565a845c41c742cbef8474
+end
+cell	rows.variant_null
+request	eff869056c3cbca3248c346676937d05f9b306281fd87bb0f3c9e98fbf2de3c1
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(NULL AS VARIANT) AS v
+outcome	answered
+column	(field "v" variant true)
+printed	variant	variant	VARIANT
+order	sorted
+row	(null variant)
+literal	NAMED_STRUCT('v', CAST(NULL AS VARIANT))
+digest	02f470aec0215110f8a19820ba525c6cfe90d92a55b717297e8e738dab3adee2
+end
+cell	rows.geo_nulls
+request	6708cedf3fc2e08fd2434eb850cd7e501b87d3a616dd000f95f38117bbe2e33c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.geospatial.enabled	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(NULL AS GEOMETRY(4326)) AS g, CAST(NULL AS GEOGRAPHY(4326)) AS h
+outcome	answered
+column	(field "g" (geometry 4326) true)
+printed	geometry(4326)	geometry(4326)	GEOMETRY(4326)
+column	(field "h" (geography 4326) true)
+printed	geography(4326)	geography(4326)	GEOGRAPHY(4326)
+order	sorted
+row	(null (geometry 4326))	(null (geography 4326))
+literal	NAMED_STRUCT('g', CAST(NULL AS GEOMETRY(4326)), 'h', CAST(NULL AS GEOGRAPHY(4326)))
+digest	94c19374577f34a125298db5e2f6868dec128d4ead91abd24d4271fc004dcaae
+end
+cell	rows.order_kept
+request	5795e73635fe35e0b9e25582f501db72d20daf25d1c41780adc012682929d772
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT * FROM VALUES (3, 'c'), (1, 'a'), (2, 'b') AS t(k, v) ORDER BY k DESC
+outcome	answered
+column	(field "k" int false)
+printed	int	int	INT
+column	(field "v" string false)
+printed	string	string	STRING
+order	kept
+row	(int 3)	"c"
+literal	NAMED_STRUCT('k', 3, 'v', 'c')
+row	(int 2)	"b"
+literal	NAMED_STRUCT('k', 2, 'v', 'b')
+row	(int 1)	"a"
+literal	NAMED_STRUCT('k', 1, 'v', 'a')
+digest	1d97ac9df239965732e9d569d928b63c6a2e7a215ac07d9b1019c47af693dfb1
+end
+cell	rows.order_free
+request	d7e5bd79d80ca819e660ad5de37ea4d12ebb47bb11e41d09e9f394aedf4c0be5
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT * FROM VALUES (3, 'c'), (1, 'a'), (2, 'b') AS t(k, v)
+outcome	answered
+column	(field "k" int false)
+printed	int	int	INT
+column	(field "v" string false)
+printed	string	string	STRING
+order	sorted
+row	(int 1)	"a"
+literal	NAMED_STRUCT('k', 1, 'v', 'a')
+row	(int 2)	"b"
+literal	NAMED_STRUCT('k', 2, 'v', 'b')
+row	(int 3)	"c"
+literal	NAMED_STRUCT('k', 3, 'v', 'c')
+digest	607a4144e619d9e49a1c22f8153c0d1bd13ae2acdbcdfb57694b45800d1ec8a5
+end
+cell	rows.order_nulls_last
+request	164a94e2a74737658751df2c569d39f0bb2e591898e0e350fda19ac3eabf920e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT * FROM VALUES (CAST(NULL AS INT)), (2), (1) AS t(k) ORDER BY k NULLS LAST
+outcome	answered
+column	(field "k" int true)
+printed	int	int	INT
+order	kept
+row	(int 1)
+literal	NAMED_STRUCT('k', 1)
+row	(int 2)
+literal	NAMED_STRUCT('k', 2)
+row	(null int)
+literal	NAMED_STRUCT('k', CAST(NULL AS INT))
+digest	cf78f49d12190c097f26595ec1d14e57e759a383a65d3eca768b34a1b60a410a
+end
+cell	rows.aggregate_free
+request	9fadaf13485aec59a29e56d45725ad5bb3e88ad0020b8f21b2424af4efeac9f9
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT k, count(*) AS c FROM VALUES (1), (1), (2) AS t(k) GROUP BY k
+outcome	answered
+column	(field "k" int false)
+printed	int	int	INT
+column	(field "c" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(int 1)	(long 2)
+literal	NAMED_STRUCT('k', 1, 'c', 2L)
+row	(int 2)	(long 1)
+literal	NAMED_STRUCT('k', 2, 'c', 1L)
+digest	3014d02e7337e24e708f1a16e76d40ed6bcf156af287df3a1cd58582f8821a44
+end
+cell	rows.aggregate_sorted
+request	637675047f7c4490dc78be53617958564f5a53ce66f0c7783e1e8c01f410395d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT k, sum(v) AS s FROM VALUES (1, 1.5BD), (1, 2.25BD), (2, NULL) AS t(k, v) GROUP BY k ORDER BY k
+outcome	answered
+column	(field "k" int false)
+printed	int	int	INT
+column	(field "s" (decimal 13 2) true)
+printed	decimal(13,2)	decimal(13,2)	DECIMAL(13,2)
+order	kept
+row	(int 1)	(decimal 13 2 375)
+literal	NAMED_STRUCT('k', 1, 's', 3.75BD)
+row	(int 2)	(null (decimal 13 2))
+literal	NAMED_STRUCT('k', 2, 's', CAST(NULL AS DECIMAL(13,2)))
+digest	905d8beb1a34052309589c7f655cdc5183547c225e3c8f84ec8d39f8706835f6
+end
+cell	rows.generate
+request	384d6f4eb52bb58cdb949024c5eb02123974af8f4a3b6b66e5686dd79587d8a7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT explode(array(3, 1, 2)) AS e
+outcome	answered
+column	(field "e" int false)
+printed	int	int	INT
+order	sorted
+row	(int 1)
+literal	NAMED_STRUCT('e', 1)
+row	(int 2)
+literal	NAMED_STRUCT('e', 2)
+row	(int 3)
+literal	NAMED_STRUCT('e', 3)
+digest	47bdaf8132212f56cfd6f3dd0e7059db1415a9c1b4ef066f4b99da4337563a63
+end
+cell	rows.narrow_arrays
+request	b547573a787b47d57f2420b20ac6db78c97f02d19e02fd8274438d0d0aecc7b8
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array(CAST(1 AS TINYINT), CAST(2 AS TINYINT)) AS b, array(1S) AS s, array(1L) AS l, array(CAST(1.5 AS FLOAT)) AS f
+outcome	answered
+column	(field "b" (array byte false) false)
+printed	array<tinyint>	array<tinyint>	ARRAY<TINYINT>
+column	(field "s" (array short false) false)
+printed	array<smallint>	array<smallint>	ARRAY<SMALLINT>
+column	(field "l" (array long false) false)
+printed	array<bigint>	array<bigint>	ARRAY<BIGINT>
+column	(field "f" (array float false) false)
+printed	array<float>	array<float>	ARRAY<FLOAT>
+order	sorted
+row	(array (array byte false) [(byte 1) (byte 2)])	(array (array short false) [(short 1)])	(array (array long false) [(long 1)])	(array (array float false) [(float 1.5)])
+literal	NAMED_STRUCT('b', ARRAY(1Y, 2Y), 's', ARRAY(1S), 'l', ARRAY(1L), 'f', ARRAY(CAST('1.5' AS FLOAT)))
+digest	6444da1c1543158bd628a6ef3f66b05a503cfa759bd21fc042e8d9cd4714f5a3
+end
+cell	rows.nested_collated
+request	c91699cfe88c708bc3516262b45f664870dc848d0b5911faae81a937623a232a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array('a' COLLATE UTF8_LCASE) AS ac, named_struct('s', 'x' COLLATE UNICODE) AS sc
+outcome	answered
+column	(field "ac" (array (string "UTF8_LCASE") false) false)
+printed	array<string collate UTF8_LCASE>	array<string collate UTF8_LCASE>	ARRAY<STRING COLLATE UTF8_LCASE>
+column	(field "sc" (struct (field "s" (string "UNICODE") false)) false)
+printed	struct<s:string collate UNICODE>	struct<s:string collate UNICODE>	STRUCT<s: STRING COLLATE UNICODE NOT NULL>
+order	sorted
+row	(array (array (string "UTF8_LCASE") false) [(string "a" "UTF8_LCASE")])	(struct (struct (field "s" (string "UNICODE") false)) [(string "x" "UNICODE")])
+literal	NAMED_STRUCT('ac', ARRAY('a' collate UTF8_LCASE), 'sc', NAMED_STRUCT('s', 'x' collate UNICODE))
+digest	ff441ba7c34b82fdb6c4cd5e5e0ccffa7a493255b206e4e8b793bbccb16e6f2b
+end
+cell	rows.nested_char
+request	6eff342636fc3c1e6af0bd04a7a59d6ac0b8a5691321472c46c29e2b16f7a895
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array(CAST('a' AS CHAR(2))) AS ac, named_struct('v', CAST('x' AS VARCHAR(3))) AS sv
+outcome	answered
+column	(field "ac" (array (char 2) false) false)
+printed	array<char(2)>	array<char(2)>	ARRAY<CHAR(2)>
+column	(field "sv" (struct (field "v" (varchar 3) false)) false)
+printed	struct<v:varchar(3)>	struct<v:varchar(3)>	STRUCT<v: VARCHAR(3) NOT NULL>
+order	sorted
+row	(array (array (char 2) false) [(char 2 "a ")])	(struct (struct (field "v" (varchar 3) false)) [(varchar 3 "x")])
+literal	NAMED_STRUCT('ac', ARRAY('a ')), 'sv', NAMED_STRUCT('v', 'x'r(3)))
+digest	66396f495b849df71eb5bf1ffb1ee746a5a40e7f5762ce8006159723008c60e8
+end
+cell	rows.nested_intervals
+request	b5b3b97648f038884f60bffdfd95260cb7d74c07f72ea17ff72f988e783d163a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array(INTERVAL '1' DAY, INTERVAL '2' DAY) AS d, map('k', INTERVAL '1-1' YEAR TO MONTH) AS ym
+outcome	answered
+column	(field "d" (array (day_time day day) false) false)
+printed	array<interval day>	array<interval day>	ARRAY<INTERVAL DAY>
+column	(field "ym" (map string (year_month year month) false) false)
+printed	map<string,interval year to month>	map<string,interval year to month>	MAP<STRING, INTERVAL YEAR TO MONTH>
+order	sorted
+row	(array (array (day_time day day) false) [(day_time day day 86400000000) (day_time day day 172800000000)])	(map (map string (year_month year month) false) [(entry "k" (year_month year month 13))])
+literal	NAMED_STRUCT('d', ARRAY(INTERVAL '1' DAY, INTERVAL '2' DAY), 'ym', MAP('k', INTERVAL '1-1' YEAR TO MONTH))
+digest	4eacd47c2712dba41bbdf2af389eabc4926a113376ddd147c96c808c3b980037
+end
+cell	rows.nested_time
+request	7e626060edb71b58f3bea653efcfc02db287ec76105b3a8c2988b468c3b3794e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:24:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT array(make_interval(0, 1)) AS ci, array(TIME '01:02:03') AS t, array(TIMESTAMP_NTZ '2024-01-01 00:00:00') AS ntz
+outcome	answered
+column	(field "ci" (array calendar_interval false) false)
+printed	array<interval>	array<interval>	ARRAY<INTERVAL>
+column	(field "t" (array (time 6) false) false)
+printed	array<time(6)>	array<time(6)>	ARRAY<TIME(6)>
+column	(field "ntz" (array timestamp_ntz false) false)
+printed	array<timestamp_ntz>	array<timestamp_ntz>	ARRAY<TIMESTAMP_NTZ>
+order	sorted
+row	(array (array calendar_interval false) [(calendar_interval 1 0 0)])	(array (array (time 6) false) [(time 6 3723000000000)])	(array (array timestamp_ntz false) [(timestamp_ntz 1704067200000000)])
+literal	NAMED_STRUCT('ci', ARRAY(INTERVAL '1 months'), 't', ARRAY(TIME '01:02:03'), 'ntz', ARRAY(TIMESTAMP_NTZ '2024-01-01 00:00:00'))
+digest	6f71a97c261233c03513b4945e0fc4047660b46bf5dedcb78ad3a918443b7d8f
+end
+cell	rows.complex_keys
+request	44a4dc9a068d255ebb8ceeaabb1d94db3c141b35b7ff535da2c9ef57d10e48ae
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', 1), 'struct key') AS sk, map(array(1, 2), 'array key') AS ak
+outcome	answered
+column	(field "sk" (map (struct (field "a" int false)) string false) false)
+printed	map<struct<a:int>,string>	map<struct<a:int>,string>	MAP<STRUCT<a: INT NOT NULL>, STRING>
+column	(field "ak" (map (array int false) string false) false)
+printed	map<array<int>,string>	map<array<int>,string>	MAP<ARRAY<INT>, STRING>
+order	sorted
+row	(map (map (struct (field "a" int false)) string false) [(entry (struct (struct (field "a" int false)) [(int 1)]) "struct key")])	(map (map (array int false) string false) [(entry (array (array int false) [(int 1) (int 2)]) "array key")])
+literal	NAMED_STRUCT('sk', MAP(NAMED_STRUCT('a', 1), 'struct key'), 'ak', MAP(ARRAY(1, 2), 'array key'))
+digest	e42e1dc405c452c765d77e94555ef2643386fae2e0c78e971683ef3d87b7ec56
+end
+cell	rows.decimal_scales
+request	3efe3e89090568dcfa47db00fbfa140aa1e4ae478915374d4d6daf3ecf597dac
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(1 AS DECIMAL(1,0)) AS d1, CAST(-99.99 AS DECIMAL(4,2)) AS d4, array(CAST(0.1 AS DECIMAL(38, 37))) AS a
+outcome	answered
+column	(field "d1" (decimal 1 0) true)
+printed	decimal(1,0)	decimal(1,0)	DECIMAL(1,0)
+column	(field "d4" (decimal 4 2) false)
+printed	decimal(4,2)	decimal(4,2)	DECIMAL(4,2)
+column	(field "a" (array (decimal 38 37) false) false)
+printed	array<decimal(38,37)>	array<decimal(38,37)>	ARRAY<DECIMAL(38,37)>
+order	sorted
+row	(decimal 1 0 1)	(decimal 4 2 -9999)	(array (array (decimal 38 37) false) [(decimal 38 37 1000000000000000000000000000000000000)])
+literal	NAMED_STRUCT('d1', 1BD, 'd4', -99.99BD, 'a', ARRAY(0.1000000000000000000000000000000000000BD))
+digest	e7d1084882e65175f4156ccdde776cba2b69648d436518cf1cb5d509b207ea82
+end
+cell	rows.range
+request	79b0bcebfb74a46ebc560001813d138da51d11cfb7ddf84cac9348d40122b463
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT id, id * 2 AS twice FROM range(3)
+outcome	answered
+column	(field "id" long false)
+printed	bigint	bigint	BIGINT
+column	(field "twice" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 0)	(long 0)
+literal	NAMED_STRUCT('id', 0L, 'twice', 0L)
+row	(long 1)	(long 2)
+literal	NAMED_STRUCT('id', 1L, 'twice', 2L)
+row	(long 2)	(long 4)
+literal	NAMED_STRUCT('id', 2L, 'twice', 4L)
+digest	1b41da90e2b8c767f1d74a9e6f1cad14c63529eb1245f3b251200336189d1f85
+end
+cell	rows.ansi_off
+request	df0627ae23e0da911032ba272b0f50613aaeea95f5d8187fca0da035a7378849
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('abc' AS INT) AS bad, 1 / 0 AS div
+outcome	answered
+column	(field "bad" int true)
+printed	int	int	INT
+column	(field "div" double true)
+printed	double	double	DOUBLE
+order	sorted
+row	(null int)	(null double)
+literal	NAMED_STRUCT('bad', CAST(NULL AS INT), 'div', CAST(NULL AS DOUBLE))
+digest	994f6449facb4e5aa698de63cf75b9525535d3c479941c1db1d1767e94857c4b
+end
+cell	rows.cast_refused
+request	668f953aaafd38dd43dbf1d44489b08af8425e199dcda4a663f11b4b187a160c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('abc' AS INT) AS bad
+outcome	refused
+python	pyspark.errors.exceptions.captured.NumberFormatException
+java	org.apache.spark.SparkNumberFormatException
+condition	CAST_INVALID_INPUT
+sqlstate	22018
+template	The value <expression> of the type <sourceType> cannot be cast to <targetType> because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead.
+parameter	ansiConfig	"spark.sql.ansi.enabled"
+parameter	expression	'abc'
+parameter	sourceType	"STRING"
+parameter	targetType	"INT"
+context	fragment	7	24	1	7
+fragment	CAST('abc' AS INT)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST('abc' AS INT) AS bad\n       ^^^^^^^^^^^^^^^^^^\n
+message	[CAST_INVALID_INPUT] The value 'abc' of the type "STRING" cannot be cast to "INT" because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead. SQLSTATE: 22018
+shown	[CAST_INVALID_INPUT] The value 'abc' of the type "STRING" cannot be cast to "INT" because it is malformed. Correct the value as per the syntax, or change its target type. Use `try_cast` to tolerate malformed input and return NULL instead. SQLSTATE: 22018\n== SQL (line 1, position 8) ==\nSELECT CAST('abc' AS INT) AS bad\n       ^^^^^^^^^^^^^^^^^^\n
+digest	b680fa6c62d453c20a9ea905a8084996542dc869be19cab5a8a932a1a032ab5f
+end
+cell	rows.overflow_refused
+request	03cc84f431f8c381aa79d316c681a363e7259ea54be0dcaafb491a88b8a0d89d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:21:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT 2147483647 + 1 AS overflow
+outcome	refused
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	ARITHMETIC_OVERFLOW
+sqlstate	22003
+template	<message>.<alternative> If necessary set <config> to "false" to bypass this error.
+parameter	alternative	 Use 'try_add' to tolerate overflow and return NULL instead.
+parameter	config	"spark.sql.ansi.enabled"
+parameter	message	integer overflow
+context	fragment	7	20	1	7
+fragment	2147483647 + 1
+summary	== SQL (line 1, position 8) ==\nSELECT 2147483647 + 1 AS overflow\n       ^^^^^^^^^^^^^^\n
+message	[ARITHMETIC_OVERFLOW] integer overflow. Use 'try_add' to tolerate overflow and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22003
+shown	[ARITHMETIC_OVERFLOW] integer overflow. Use 'try_add' to tolerate overflow and return NULL instead. If necessary set "spark.sql.ansi.enabled" to "false" to bypass this error. SQLSTATE: 22003\n== SQL (line 1, position 8) ==\nSELECT 2147483647 + 1 AS overflow\n       ^^^^^^^^^^^^^^\n
+digest	7e72db62ec0d412e172c5523952e7475feee13cea17056d0afe98a35864caabb
+end

@@ -75,6 +75,7 @@ core is pure pyarrow — no Spark, no JVM — so it runs in routine CI.
 | Follow the recorded census procedure | [../../docs/port/census.md](../../docs/port/census.md) |
 | Generate / test torture datasets | [datasets/map.md](datasets/map.md) |
 | Generate / run the TORTURE-1 both-door torture suite | [fixtures/torture/map.md](fixtures/torture/map.md) / `make py-test-torture` |
+| Record a Spark answer for an engine crate's test | [src/repark_parity/recorder/map.md](src/repark_parity/recorder/map.md); tests in [tests/recorder/](tests/recorder/map.md) |
 | Score the whole Spark door against Spark 4.1.2, or compare two scoreboards | [src/repark_parity/scoreboard/map.md](src/repark_parity/scoreboard/map.md) / [../../.agents/skills/spark-door-scoreboard/SKILL.md](../../.agents/skills/spark-door-scoreboard/SKILL.md) |
 
 ## Pointers
