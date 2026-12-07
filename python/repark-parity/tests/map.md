@@ -83,18 +83,14 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   field roster plus uncached-token descriptions, inventory adapter+strata claims, and live
   reconciliation / live `index` of Muse run dirs when `/tmp/muse-worker` is present.
 - [fixtures/](fixtures/map.md) — sanitized collector run dirs (no home paths).
-- `test_platform_1_wheel_matrix.py` — **PLATFORM-1 (2026-09-12):** the abi3 wheel-matrix
-  pins over the two workflows and the release doc — `release.yml` `build-wheel` names
-  exactly the five legs (`manylinux-x86_64`/`ubuntu-latest`, `manylinux-aarch64`/
-  `ubuntu-24.04-arm`, `macos-arm64`/`macos-latest`, `macos-x86_64`/`macos-13`,
-  `windows-x86_64`/`windows-latest`) and `publish-pypi` merges `release-wheel-*`;
-  `wheels.yml` `platform-matrix` names the four legs PRs never see behind the
-  schedule-or-dispatch `if:` plus the cron/`workflow_dispatch` triggers; the PR `smoke`
-  job keeps its gate and host; `docs/release.md` names all five legs. Doctored leg
-  lists (dropped, renamed, appended, re-hosted, unmerged, cron removed, `pull_request`
-  reachability) each fail. YAML read by indentation-aware regex, no PyYAML.
-  **CI-1 (2026-10-03, owner ruling):** the C-002 pin admits exactly two `smoke` `if:` forms, the bare PR-or-main gate and `always() && (` that gate `)`, so the aggregate can report on a skipped or failed upstream job; `test_doctored_smoke_gate_fails` proves `always()` alone, a PR-only gate, an `||` widening, a `!cancelled()` gate, a dropped `if:` and a re-hosted job each fail.
-  **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step (`pypa/gh-action-pypi-publish`, `maturin publish`/`upload`, a maturin-action `command: publish`/`upload`, `twine`, `softprops/action-gh-release`, `ncipollo/release-action`, `actions/create-release`, `gh release create`/`upload`); `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
+- `test_platform_1_wheel_matrix.py` — **PLATFORM-1 (2026-09-12):** wheel-matrix pins:
+  `release.yml` `build-wheel` names the five legs in order with their runners and
+  `publish-pypi` merges `release-wheel-*`; `wheels.yml` `platform-matrix` names the four legs
+  PRs never see behind the schedule-or-dispatch `if:` and its cron and dispatch triggers;
+  `docs/release.md` names all five legs. Doctored leg lists (dropped, renamed, appended,
+  re-hosted, unmerged, cron removed, PR-reachable) fail. Regex over the YAML, no PyYAML.
+  **CI-1 (2026-10-03, owner ruling on H-2):** the C-002 `smoke` pins read `smoke.yml`: two admitted `if:` forms, the PR-or-main gate bare or as `always() && (`gate`)` so the aggregate reports on a skipped or failed upstream job, and `ubuntu-latest`; triggers only `push: branches: [main]` and `pull_request`; no publishing step (`pypa/gh-action-pypi-publish`, `maturin publish`/`upload`, a maturin-action `command: publish`/`upload`, `twine`, `softprops/action-gh-release`, `ncipollo/release-action`, `actions/create-release`, `gh release create`/`upload`). Each fails when doctored: `always()` alone, a PR-only gate, an `||` widening, `!cancelled()`, no `if:`, another host, each forbidden trigger, a wider push list, no `pull_request`, each publishing step.
+  **CI PR-6 (2026-12-07):** `macos-x86_64` runs on `macos-latest` as a cross-build. Its matrix entry and the steps gated `matrix.leg == 'macos-x86_64'` are byte-equal in both workflows, cache settings excepted (`sccache:` lines, cache actions), and carry the target, `MACOSX_DEPLOYMENT_TARGET` 10.12, the wheel-name and `lipo` checks, Rosetta, the x64 Python and the machine assertion; shared build and wheel-install steps exclude the leg; `release.yml` is cache-free; its triggers, workflow permissions and `publish-pypi` job equal main's bytes. Doctored copies fail; a cache-only difference passes.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
   dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The `build` job and the three leg jobs keep the nightly
   and run only on the schedule or `leg == acceptance` (AWS-EPHEMERAL-RUNS-1 split the former `live-aws` job). The dispatch offers `leg` (choice,

@@ -26,7 +26,7 @@ jobs:
           - leg: macos-arm64
             runs-on: macos-latest
           - leg: macos-x86_64
-            runs-on: macos-15-intel
+            runs-on: macos-latest
           - leg: windows-x86_64
             runs-on: windows-latest
     runs-on: ${{ matrix.runs-on }}
@@ -48,7 +48,7 @@ jobs:
           manylinux: auto
           sccache: "false"
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
-        if: matrix.manylinux != 'auto'
+        if: matrix.manylinux != 'auto' && matrix.leg != 'macos-x86_64'
         with:
           maturin-version: "v1.14.1"
           command: build
@@ -56,7 +56,42 @@ jobs:
           working-directory: python/repark
           container: "off"
           sccache: "false"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+        if: matrix.leg == 'macos-x86_64'
+        env:
+          MACOSX_DEPLOYMENT_TARGET: "10.12"
+        with:
+          maturin-version: "v1.14.1"
+          command: build
+          target: x86_64-apple-darwin
+          args: --release --out dist
+          working-directory: python/repark
+          container: "off"
+          sccache: "false"
+      - name: macos-x86_64 wheel filename and native architectures
+        if: matrix.leg == 'macos-x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          wheel=$(ls python/repark/dist/repark-*.whl)
+          echo "wheel: $wheel"
+          case "$wheel" in
+            python/repark/dist/repark-*-cp312-abi3-macosx_10_12_x86_64.whl) ;;
+            *) echo "wheel is not cp312-abi3-macosx_10_12_x86_64: $wheel" >&2; exit 1 ;;
+          esac
+          rm -rf /tmp/wheel-x86_64
+          unzip -q "$wheel" -d /tmp/wheel-x86_64
+          native=$(find /tmp/wheel-x86_64 -name '*.so')
+          [ -n "$native" ] || { echo "no native module in $wheel" >&2; exit 1; }
+          for so in $native; do
+            file "$so"
+            otool -l "$so" | awk '/LC_BUILD_VERSION|LC_VERSION_MIN_MACOSX/ {n = 5} n > 0 {print; n--}'
+            archs=$(lipo -archs "$so")
+            echo "lipo -archs $so: $archs"
+            [ "$archs" = "x86_64" ] || { echo "native module is not x86_64 only: $archs" >&2; exit 1; }
+          done
       - name: import + collect smoke (wheel, explicit path)
+        if: matrix.leg != 'macos-x86_64'
         shell: bash
         run: |
           set -euo pipefail
@@ -65,6 +100,52 @@ jobs:
           "$PY" -m pip install --upgrade pip
           "$PY" -m pip install python/repark/dist/repark-*.whl
           "$PY" -c "import repark; from repark.spark import ReparkSession; s = ReparkSession.builder.appName('wheel-matrix-smoke').getOrCreate(); assert [r.id for r in s.range(3).collect()] == [0, 1, 2]; print('wheel OK', repark.__version__)"
+      - name: Rosetta 2 for the macos-x86_64 smoke
+        if: matrix.leg == 'macos-x86_64'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "rosetta: present on the image"
+          else
+            sudo softwareupdate --install-rosetta --agree-to-license
+            echo "rosetta: installed by this run"
+          fi
+          echo "translated uname -m: $(arch -x86_64 /usr/bin/uname -m)"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        id: python-x86_64
+        if: matrix.leg == 'macos-x86_64'
+        with:
+          python-version: "3.12"
+          architecture: x64
+          update-environment: false
+      - name: import + collect smoke (macos-x86_64 wheel under Rosetta 2)
+        if: matrix.leg == 'macos-x86_64'
+        shell: bash
+        env:
+          PYTHON_X86_64: ${{ steps.python-x86_64.outputs.python-path }}
+        run: |
+          set -euo pipefail
+          arch -x86_64 "$PYTHON_X86_64" -m venv /tmp/smoke-venv-x86_64
+          PY=/tmp/smoke-venv-x86_64/bin/python
+          arch -x86_64 "$PY" -m pip install --quiet python/repark/dist/repark-*.whl
+          arch -x86_64 "$PY" - <<'SMOKE'
+          import platform
+          machine = platform.machine()
+          print("smoke machine:", machine)
+          assert machine == "x86_64", machine
+          import repark
+          assert callable(repark.sql)
+          from repark.spark import ReparkSession
+          s = ReparkSession.builder.appName("macos-x86_64-smoke").getOrCreate()
+          assert [r.id for r in s.range(3).collect()] == [0, 1, 2]
+          rows = s.sql("SELECT id % 3 AS k, count(*) AS n FROM range(100000) GROUP BY id % 3 ORDER BY k").collect()
+          assert [(r.k, r.n) for r in rows] == [(0, 33334), (1, 33333), (2, 33333)], rows
+          print("x86_64 wheel OK", repark.__version__)
+          SMOKE
+          if arch -x86_64 "$PY" -c "import repark.sql" 2>/dev/null; then
+            echo "release checklist violation: import repark.sql must fail" >&2; exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: wheels-${{ matrix.leg }}
