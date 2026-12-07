@@ -48,11 +48,16 @@ fn nesting(kind: &str, depth: usize) -> String {
         "not" => format!("{}a", "NOT ".repeat(depth)),
         "minus" => format!("{}a", "- ".repeat(depth)),
         "plus" => vec!["a"; depth + 1].join(" + "),
+        "colon_cast" => format!("a{}", "::INT".repeat(depth)),
+        "subscripts" => format!("a{}", "[0]".repeat(depth)),
+        "fields" => format!("f(a){}", ".b".repeat(depth)),
+        "collate" => format!("a{}", " COLLATE UTF8_LCASE".repeat(depth)),
+        "semi" => format!("a{}", ":b".repeat(depth)),
         _ => format!("type:{}INT{}", "ARRAY<".repeat(depth), ">".repeat(depth)),
     }
 }
 
-const SPARK_FIRST_FAILED: [(&str, usize); 9] = [
+const SPARK_FIRST_FAILED: [(&str, usize); 14] = [
     ("paren", 450),
     ("call", 450),
     ("case", 450),
@@ -62,6 +67,11 @@ const SPARK_FIRST_FAILED: [(&str, usize); 9] = [
     ("minus", 1000),
     ("plus", 1000),
     ("array", 1000),
+    ("colon_cast", 1000),
+    ("subscripts", 1000),
+    ("fields", 1000),
+    ("collate", 1000),
+    ("semi", 900),
 ];
 
 fn deepest(kind: &str) -> usize {

@@ -1,6 +1,9 @@
 use std::time::Instant;
 
-use super::{CALLER_DEPTH, PLAN_NESTING_LIMIT, stack_for, with_depth};
+use super::{
+    CALLER_DEPTH, Depth, HOP_LEVELS, NODE_LEVELS, PLAN_NESTING_LIMIT, descend_fmt, hop_stack,
+    stack_for, with_depth,
+};
 use crate::Condition;
 
 const SMALL_STACK: usize = 2 << 20;
@@ -94,4 +97,79 @@ fn the_cost_of_each_path() {
         "with_depth per call: caller's stack {caller:?}, own stack of {} bytes {own:?}",
         stack_for(PLAN_NESTING_LIMIT)
     );
+}
+
+fn chain(left: usize, depth: Depth, threads: &mut Vec<std::thread::ThreadId>) -> usize {
+    if threads.last() != Some(&std::thread::current().id()) {
+        threads.push(std::thread::current().id());
+    }
+    if left == 0 {
+        return depth.left();
+    }
+    super::descend(depth, |depth| {
+        let mut inner = Vec::new();
+        let found = chain(left - 1, depth, &mut inner);
+        threads.extend(inner);
+        found
+    })
+}
+
+#[test]
+fn a_node_walk_moves_once_past_the_callers_levels() {
+    let mut threads = Vec::new();
+    chain(NODE_LEVELS, Depth::START, &mut threads);
+    threads.dedup();
+    assert_eq!(threads.len(), 1, "no move within the caller's levels");
+    let mut threads = Vec::new();
+    let left = chain(NODE_LEVELS + 10, Depth::START, &mut threads);
+    threads.dedup();
+    assert_eq!(threads.len(), 2, "one move past them");
+    assert_eq!(left, HOP_LEVELS - 9);
+    assert!(hop_stack() >= HOP_LEVELS * 6 * 1024);
+}
+
+struct Nest(usize);
+
+impl std::fmt::Debug for Nest {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        show(self.0, f, Depth::START)
+    }
+}
+
+fn show(levels: usize, f: &mut std::fmt::Formatter<'_>, depth: Depth) -> std::fmt::Result {
+    descend_fmt(depth, f, &|f, depth| {
+        if levels == 0 {
+            return f.write_str("leaf");
+        }
+        f.debug_struct("Nest")
+            .field("inner", &Inner(levels - 1, depth))
+            .finish()
+    })
+}
+
+struct Inner(usize, Depth);
+
+impl std::fmt::Debug for Inner {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        show(self.0, f, self.1)
+    }
+}
+
+#[test]
+fn a_moved_debug_prints_as_one_that_stayed() {
+    let deep = NODE_LEVELS + 5;
+    let plain = format!("{:?}", Nest(deep));
+    assert_eq!(
+        plain,
+        format!("{}leaf{}", "Nest { inner: ".repeat(deep), " }".repeat(deep))
+    );
+    let pretty = format!("{:#?}", Nest(deep));
+    let mut expected = String::from("leaf");
+    for _ in 0..deep {
+        expected = format!(
+            "Nest {{\n    inner: {},\n}}",
+            expected.replace('\n', "\n    ")
+        );
+    }
+    assert_eq!(pretty, expected);
 }

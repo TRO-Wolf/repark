@@ -7,6 +7,7 @@ mod build;
 mod check;
 mod clause;
 mod ddl;
+mod deep;
 mod expr;
 mod name;
 mod origin;

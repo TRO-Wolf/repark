@@ -148,7 +148,13 @@ deepest tree is 1,899 groups (`NOT`, minus, `+`), under half of `repark_error::s
 `src/parse/tests/plans.rs` parses each construct of the table at its limit on a 2 MiB thread, prints it, reads
 it back, compares and clones it through `with_depth`, and drops it. It also holds the relation
 (`the_parser_limit_stays_below_half_the_plan_limit`). Not held: the postfix loop (`::`, `.`, `[ ]`, `COLLATE`, `:`)
-charges no unit, so such a chain nests a tree as deep as the text is long (T2 hand-back).
+charged no unit before T3. Since T3 each postfix step (`::`, `[ ]`, `.`, `COLLATE`, `:`) costs one unit (`postfix.rs`,
+`POSTFIX_WEIGHT`), and a `:` step two, because it adds two groups to the printed tree. A chain stops with
+`FAILED_TO_PARSE_TOO_COMPLEX` at 1,894 to 1,897 steps (`::`, `[ ]`, `.` after a call, `COLLATE`) or 948 (`:`). The
+nested subscript's key now costs 1 instead of 2, which keeps it at 632 levels. Spark 4.1.2 in a fresh session first
+failed at 1,000 steps for all of them. A finer run for `:` (500 to 1,000 by 50) parsed 900 and failed at 950, so
+the table holds 900 for `:`, the deepest Spark was seen to parse. A warmed session parsed 1,000 subscript, `COLLATE`
+and `:` steps and 3,000 casts and fields (unit T3, `step0`).
 
 **Settings that reach the grammar** (`ParseOptions`): `reserved_keywords` (ANSI and
 `enforceReservedKeywords`; also turns `CURRENT_DATE` and friends into builtin calls), `double_quoted_identifiers`

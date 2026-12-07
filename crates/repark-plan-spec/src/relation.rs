@@ -291,12 +291,17 @@ node_kinds! {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub struct Relation {
     pub origin: Origin,
     pub plan_id: Option<i64>,
     pub kind: RelationKind,
 }
+
+deep_struct!(Relation {
+    origin,
+    plan_id,
+    kind
+});
 
 impl Relation {
     #[must_use]
@@ -342,8 +347,8 @@ impl Text for Relation {
 }
 
 impl Walk for Relation {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         f(Visit::Relation(self));
-        self.kind.walk(f);
+        pending.push(&self.kind);
     }
 }

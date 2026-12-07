@@ -40,5 +40,5 @@ impl Text for Payload {
 }
 
 impl Walk for Payload {
-    fn walk<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>)) {}
+    fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), _pending: &mut Vec<&'a dyn Walk>) {}
 }

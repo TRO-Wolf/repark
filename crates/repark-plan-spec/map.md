@@ -87,7 +87,8 @@ every relation and expression kind is held except `ml_relation` and the plugin h
 **Files.** `src/lib.rs` (public names), `macros.rs` (the four macros that declare every node and generate its
 printer, reader and walk), `origin.rs`, `name.rs`, `written.rs` (`WrittenType`), `expr.rs`, `relation.rs`,
 `statement.rs`, `ddl.rs` (the statement families' enums), `clause.rs` (clause items, properties, partition values),
-`walk.rs` (`Walk`, `Visit`), `check.rs` (structural checks), `build.rs` (builders), `text.rs` (since T1: the
+`walk.rs` (`Walk`, `Visit`; an explicit stack since T3), `deep.rs` (the depth-carrying `Deep` trait behind
+`Clone`, `PartialEq` and `Debug`, T3), `check.rs` (structural checks), `build.rs` (builders), `text.rs` (since T1: the
 re-exports of `repark_error::text`, the origin's form, the plan id, `MAX_PLAN_DEPTH`). Tests: `src/text/tests.rs`
 with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
 `src/check/tests.rs`; `tests/golden/` holds 70 corpus statements (facade and scoreboard texts only) built with the
@@ -158,17 +159,19 @@ past the bound. Since T2 `MAX_PLAN_DEPTH` is `repark_error::stack::PLAN_NESTING_
 `print_value` run a deep text or tree on a stack sized for it, so every tree the parser can build (1,899 groups
 at most, `repark-parser-spark`'s `parse/tests/plans.rs`) and every tree up to the limit reads back from a 2 MiB
 thread. Each node's `write` returns at once when the writer is cut (`Writer::is_cut`), so a first print on the
-caller's stack stops after 64 groups. Derived `Clone`, `PartialEq` and `Debug` are not routed: on a bare 2 MiB
-debug stack they fit 998, 327 and 390 levels (expression, relation, statement chains; `Debug` 1,746, 920 and
-1,215). A caller cloning or comparing a deeper tree runs it through `stack::with_depth`, as
-`src/text/tests/limit.rs` does. `Drop` fits more than 16,384 levels. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
+caller's stack stops after 64 groups. Since T3 no node derives `Clone`, `PartialEq` or `Debug`: `deep.rs` and the
+`deep_*` macros give each a depth-carrying form that moves to a fresh stack after 128 node levels
+([repark-error's stack notes](../repark-error/src/stack/map.md)), and `Walk` is an explicit stack (`step`). `Debug`
+prints byte for byte as the derive did (`debug_prints_as_the_derive_did`). `Drop` fits more than 16,384 levels. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
 the origin's (`Span`'s form is `repark-error`'s), `WrittenType`'s and `Payload`'s.
 
 **Tests that hold the shape.** `generated_trees_round_trip` (21,000 trees, every kind and variant, depth 4, print
 digest pinned), `one_changed_value_makes_an_unequal_tree`, `reader_refuses_a_node_without_origin`,
 `each_kind_prints_its_own_tag`, `corpus_statements_print_as_their_golden_files`; since T1
 `a_tree_at_the_bound_reads_back_on_a_small_stack` and `hostile_tree_texts_never_panic`; since T2 the three tests of
-`src/text/tests/limit.rs` (an expression chain, a relation chain and a statement nesting both, at the limit and one past). A golden span is the text of the
+`src/text/tests/limit.rs` (an expression chain, a relation chain and a statement nesting both, at the limit and one past;
+since T3 built, cloned, compared, `Debug`-printed and walked there with no wrapper), `debug_prints_as_the_derive_did`
+and `generated_trees_clone_and_compare`. A golden span is the text of the
 construct; the parser units may move spans to their grammar rules and re-bless. Spark 4.1.2 parsed the 70 texts
 in step 0 and its trees have the same operator shapes (Iceberg statements and the extension type aside, which its
 plain parser refuses).

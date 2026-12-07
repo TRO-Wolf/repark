@@ -1,4 +1,4 @@
-use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
+use repark_error::stack::PLAN_NESTING_LIMIT;
 use repark_plan_spec::Expr;
 
 use super::nesting;
@@ -65,11 +65,8 @@ fn round_trip(text: String) -> usize {
         let expr = parse_expression(&text, &ParseOptions::default()).expect("parses");
         let printed = expr.to_text();
         let back = Expr::from_text(&printed).expect("reads back");
-        let copy = with_depth(PLAN_NESTING_LIMIT, || {
-            assert!(back == expr, "read back unequal");
-            expr.clone()
-        })
-        .expect("a stack");
+        assert!(back == expr, "read back unequal");
+        let copy = expr.clone();
         drop(back);
         drop(expr);
         drop(copy);
@@ -144,6 +141,31 @@ fn a_mixed_chain_at_the_parser_limit_round_trips() {
             " END) + a".repeat(n)
         )
     });
+}
+
+#[test]
+fn colon_casts_at_the_parser_limit_round_trip() {
+    at_the_parser_limit("colon_cast", |n| nesting("colon_cast", n));
+}
+
+#[test]
+fn subscript_chains_at_the_parser_limit_round_trip() {
+    at_the_parser_limit("subscripts", |n| nesting("subscripts", n));
+}
+
+#[test]
+fn field_chains_at_the_parser_limit_round_trip() {
+    at_the_parser_limit("fields", |n| nesting("fields", n));
+}
+
+#[test]
+fn collate_chains_at_the_parser_limit_round_trip() {
+    at_the_parser_limit("collate", |n| nesting("collate", n));
+}
+
+#[test]
+fn semi_structured_chains_at_the_parser_limit_round_trip() {
+    at_the_parser_limit("semi", |n| nesting("semi", n));
 }
 
 #[test]

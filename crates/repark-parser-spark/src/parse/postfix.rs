@@ -10,7 +10,8 @@ use crate::parse::special::cast_node;
 use crate::parse::{Node, Parser};
 use crate::token::TokenKind;
 
-const SUBSCRIPT_WEIGHT: usize = 2;
+const SUBSCRIPT_WEIGHT: usize = 1;
+const POSTFIX_WEIGHT: usize = 1;
 
 impl Parser<'_> {
     pub(crate) fn postfix_follows(&self) -> bool {
@@ -24,21 +25,46 @@ impl Parser<'_> {
 
     pub(crate) fn postfix(&mut self, start: usize, head: Node) -> Result<Node, Error> {
         let mut expr = head;
-        loop {
-            expr = if self.is(Keyword::Collate) {
-                self.collate(start, expr)?
-            } else if self.kind() == TokenKind::DoubleColon {
-                self.colon_cast(start, expr)?
-            } else if self.kind() == TokenKind::Colon && self.path_starts_at(1) {
-                self.bump();
-                self.semi_structured(start, expr)?
-            } else if self.kind() == TokenKind::LeftBracket {
-                self.subscript(start, expr)?
-            } else if self.kind() == TokenKind::Dot && self.is_word_at(1) {
-                self.field(start, expr)?
+        let mut charged = 0;
+        let result = loop {
+            let here = self.is(Keyword::Collate)
+                || self.kind() == TokenKind::DoubleColon
+                || (self.kind() == TokenKind::Colon && self.path_starts_at(1))
+                || self.kind() == TokenKind::LeftBracket
+                || (self.kind() == TokenKind::Dot && self.is_word_at(1));
+            if !here {
+                break Ok(expr);
+            }
+            let weight = if self.kind() == TokenKind::Colon {
+                2 * POSTFIX_WEIGHT
             } else {
-                return Ok(expr);
+                POSTFIX_WEIGHT
             };
+            charged += weight;
+            if !self.enter(weight) {
+                break Err(refuse::too_deep());
+            }
+            match self.postfix_step(start, expr) {
+                Ok(next) => expr = next,
+                Err(error) => break Err(error),
+            }
+        };
+        self.leave(charged);
+        result
+    }
+
+    fn postfix_step(&mut self, start: usize, expr: Node) -> Result<Node, Error> {
+        if self.is(Keyword::Collate) {
+            self.collate(start, expr)
+        } else if self.kind() == TokenKind::DoubleColon {
+            self.colon_cast(start, expr)
+        } else if self.kind() == TokenKind::Colon {
+            self.bump();
+            self.semi_structured(start, expr)
+        } else if self.kind() == TokenKind::LeftBracket {
+            self.subscript(start, expr)
+        } else {
+            self.field(start, expr)
         }
     }
 
