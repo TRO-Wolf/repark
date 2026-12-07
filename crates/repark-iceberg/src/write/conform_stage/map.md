@@ -19,7 +19,7 @@ The directory holds the unit pins of [conform_stage.rs](../conform_stage.rs), th
   York and Kolkata through a test-local mirror seam (`MirrorSeam`, registered under
   `ZONE_SEAM_NAME`), so they check the stage's partial type, not the product seam. The product seam
   is pinned by [zone_seam_pairs.rs](../../../../repark-functions/src/tests/zone_seam_pairs.rs) and by
-  [map_timestamp_key_zone_seam.rs](../../../../repark-spark/tests/map_timestamp_key_zone_seam.rs).
+  [map_timestamp_key_zone_seam.rs](../../../../repark-spark/tests/timestamps/map_timestamp_key_zone_seam.rs).
   The file is 1000 lines, at the default ceiling: the next pin splits it.
 
 - **The cost gate (NESTED-LITERAL-SEAM-1, 2026-10-27):** no unit test measures cost. The measured

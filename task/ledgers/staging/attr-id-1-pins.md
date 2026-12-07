@@ -51,7 +51,7 @@ C-052: crates/repark-core/src/session/tests/attr_id_seam.rs::a_stamped_plan_reac
 C-053: python/repark/tests/resolution/test_perf_attr_stamp_2_o1.py::test_export_schema_is_clean_over_sql_defined_views, python/repark/tests/resolution/test_perf_attr_stamp_2_o1.py::test_no_new_reader_of_the_attribute_key, python/repark/tests/resolution/test_perf_attr_stamp_2_o1.py::test_the_native_export_schema_is_clean_without_a_facade_strip
 C-054: crates/repark-spark/tests/unit/temp_view_attr_ids.rs, python/repark/tests/resolution/test_attr_view_semantics_1.py
 C-055: python/repark/tests/resolution/test_attr_id_1_s4.py::test_s4_unheld_sort_marker_over_same_name_twins_refuses
-C-056: crates/repark-ta/tests/parallel_window.rs::stamped_plan_through_optimizer_reaches_executors_stripped
+C-056: crates/repark-ta/tests/it/parallel_window.rs::stamped_plan_through_optimizer_reaches_executors_stripped
 C-060: python/repark/tests/resolution/test_attr_id_1_sm2_r1.py::test_nested_write_ordered_by_replaces_the_sort_key
 C-061: python/repark/tests/resolution/test_attr_id_1_sm2_dupwrites.py
 C-062: python/repark/tests/resolution/test_attr_id_1_sm2_dupexport.py

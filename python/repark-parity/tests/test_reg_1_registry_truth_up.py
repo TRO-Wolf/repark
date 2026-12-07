@@ -109,7 +109,7 @@ def test_status_known_issues_match_the_registry() -> None:
 def test_cited_pins_exist_and_dec9_stays_open() -> None:
     """pins: reg-1-registry-truth-up/C-005 — every cited test exists; DEC-9 FIXED (name kept)."""
     decimal_rs = "crates/repark-spark/tests/unit/decimal.rs"
-    session_tz_rs = "crates/repark-spark/tests/session_timezone.rs"
+    session_tz_rs = "crates/repark-spark/tests/timestamps/session_timezone.rs"
     dml_rs = "crates/repark-spark/tests/unit/dml.rs"
     precision_rs = "crates/repark-functions/src/decimal_precision.rs"
     for rel, name in (

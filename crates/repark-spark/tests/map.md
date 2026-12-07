@@ -8,34 +8,16 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
 
 ## Contents
 
-- [session_extension.rs](session_extension.rs) — temp view + `session.sql` reaches the Spark date shim (`year`, `weekofyear`) through the installed extension + dialect.
-- [declared_sorted_tighten.rs](declared_sorted_tighten.rs) — Spark-door execution pins that `tightenNulls` elides `SortExec` for nullable `ORDER BY ts` keys, while hint mode keeps it. Tightened-source CTAS, derived expressions, EXISTS subqueries, cache remints, lazy `into_view`, and bare/two-part catalog names refuse without publishing the sink. All-nullable projection CREATE and INSERT remain allowed. EAGER-BUDGET-1 step 2 (2026-09-13): the cache-materialize call site passes `None` for the new `max_total_bytes` parameter; the
-  pinned refusal is unchanged.
-  **ICE-VIEWS-1 / V-001 (2026-09-22):** CREATE VIEW over a tightened source
-  refuses before the catalog write — including the facade's
-  `/* repark:bare-name */` marked spelling, which is a registered-catalog
-  write, not a session view — while an untightened CREATE VIEW persists and
-  reads back; a session `CREATE TEMPORARY VIEW` over the tightened source
-  serves the source rows byte-for-byte (IPI-40 PR6a1,
-  `session_scoped_temp_view_serves_and_select_into_stays_allowed`) and SELECT
-  INTO stays allowed; `ALTER VIEW … AS` keeps its own refusal ahead of the tighten
-  error.
-- [ddl_sessions.rs](ddl_sessions.rs) — CTAS
-  end-to-end, namespace-`location` on a strict catalog (ADV-1 / N5), the BUG-001 dual-key
-  property pin, the `spark.catalog` metadata surface, and the config-driven memory catalog —
-  all on memory/local catalogs (AWS-free).
-  **CATALOG-1 (2026-09-26):** `config_driven_memory_catalog_registers_and_runs` declares the memory
-  catalog with the `catalog-impl` long form — a bare `type=memory` now refuses at first use like Spark.
-- [dml_sessions.rs](dml_sessions.rs) — `session_sql_bare_dml_applies_eagerly` — the F-BR-2 bare-
-  `INSERT` eager-apply trap through
-  `session.sql` (memory catalog, AWS-free).
-- [session_timezone.rs](session_timezone.rs) — live-Spark value and Arrow-type pins for
+- [semantics/](semantics/map.md) — binary `semantics` and its module rows.
+- [timestamps/](timestamps/map.md) — binary `timestamps`; its module rows stay below in this map. `../benches/ice_read_perf/pins.rs` stays its own target.
+- [writes/](writes/map.md) — binary `writes` and its module rows.
+- [session_timezone.rs](timestamps/session_timezone.rs) — live-Spark value and Arrow-type pins for
   extractors (`year`…`second`, plus `date_part`/`datepart`/`extract` and `WHERE` filters —
   DATE-PART-SESSION-ZONE-1), `date_trunc`, `date_format`, DST boundaries, pre-1970 instants, and
   native DataFrame across non-UTC and half-hour zones. DATE/TIME invariants, source instants,
   default-zone fallback, composed DATE/string inputs, date-valued shims, TZ-7/TZ-8 divergences,
   and FNP-11B `[UNSUPPORTED_TIME_TYPE]` TIME refusal are covered.
-- [timestamp_cast_seconds.rs](timestamp_cast_seconds.rs) — the
+- [timestamp_cast_seconds.rs](timestamps/timestamp_cast_seconds.rs) — the
   `CAST(TIMESTAMP AS <numeric>)` epoch-seconds class at the **Spark door** and the **native
   DataFrame API**, on real sessions, value AND Arrow type. Nine pins: whole instants either side
   of 1970; the **floor edge both signs** (Spark uses `Math.floorDiv`, so `-0.5 s → -1` and
@@ -47,12 +29,12 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   round-trips; its Arrow type is `timestamp[us, tz=UTC]`. `CAST(ts AS DATE)` is TZ-8
   (session-zone Date32), and `CAST(ts AS STRING)` is `Utf8`. Ledger: `../../../task/tz5-cast-seconds-ledger.md`,
   `../../../task/v3-btz4-ledger.md`.
-- [session_timestamp_type.rs](session_timestamp_type.rs) — **Q10:** Spark-door +
+- [session_timestamp_type.rs](timestamps/session_timestamp_type.rs) — **Q10:** Spark-door +
   native DataFrame pins for `spark.sql.timestampType`. Default LTZ type/value,
   NTZ opt-in literals/casts (naive µs, no localization), invalid-value refusal
   naming both tokens, DDL `TIMESTAMP` → Iceberg `timestamp` under NTZ /
   `timestamptz` under LTZ. `to_timestamp` stays LTZ.
-- [timestamptz_ns_wall_doors.rs](timestamptz_ns_wall_doors.rs) — **ICE-TSTZNS-WALL-1
+- [timestamptz_ns_wall_doors.rs](timestamps/timestamptz_ns_wall_doors.rs) — **ICE-TSTZNS-WALL-1
   (2026-10-10):** the zoned mirror of the file below.
   `every_door_stores_the_instant_insert_stores_in_a_zoned_column`: four walls (one before the
   epoch, New York's gap and overlap) from a `timestamp_ns`, a `TIMESTAMP_NTZ`, a `DATE` and a
@@ -72,14 +54,14 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   and INSERT itself is held to the fixed New York instants (INSERT of the encoded source
   refuses, as the kernel refuses an encoded argument). Kills the mutant that stops seeing
   through `Dictionary` for the zoned target at the store.
-- [ice_tsns_type_planner_1_update_forms.rs](ice_tsns_type_planner_1_update_forms.rs) —
+- [ice_tsns_type_planner_1_update_forms.rs](timestamps/ice_tsns_type_planner_1_update_forms.rs) —
   **ICE-TSNS-TYPE-PLANNER-1, ruling 91 (2026-10-15):** in an America/New_York session, a
   `timestamp_ns` and a `timestamptz_ns` source into a `TIMESTAMP` column, copy-on-write and
   merge-on-read: `UPDATE … SET v = c`, the same with `WHERE id >= 0`, and `SET v = CAST(c
   AS TIMESTAMP) WHERE id >= 0` store one value (a pre-1970 value with digits below the
   microsecond among them). Red with the identity UPDATE seam reverted alone.
 - `timestamp_ns_wall_doors.rs`, `an_out_of_range_literal_reports_inserts_overflow_on_unfiltered_update` — **ICE-TSNS-UPDATE-RANGE-CLASS-1 (2026-10-26, U-4, R-012):** the same 16 cells as the facade pin, one unfiltered `UPDATE` per literal on COW and MOR tables in UTC, New York and Kolkata, each equal to INSERT's error text.
-- [timestamp_ns_wall_doors.rs](timestamp_ns_wall_doors.rs) — **ICE-TSNS-MERGE-WALL-1
+- [timestamp_ns_wall_doors.rs](timestamps/timestamp_ns_wall_doors.rs) — **ICE-TSNS-MERGE-WALL-1
   (2026-10-09):** the readiness review's first probe test, ported unchanged in substance. In
   an America/New_York session `INSERT … VALUES` and `MERGE … INSERT *` of one `TIMESTAMP`
   literal into a `timestamp_ns` column must store one value. Red on main `40fc916f`
@@ -111,122 +93,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   `a_nested_microsecond_ntz_field_refuses_an_instant_outside_utc`: in New York and Kolkata the
   six doors refuse the instant with R-011's text and the three seeded rows keep a NULL leaf; in
   UTC they store `1767323045123456`, the wall main stored.
-- [write_door_record.rs](write_door_record.rs) — **WRITE-SPINE-1 step 3a round 2 (2026-10-24):**
-  the runtime door record on a production-built Spark session over a memory catalog. One
-  statement per Spark door, each followed by `last_write_doors`: `INSERT … SELECT` D1,
-  `INSERT … BY NAME` D3, a positional `INSERT` into an `accept-any-schema` table D3, `INSERT
-  OVERWRITE` D4, `REPLACE WHERE` D5, CTAS D6, MERGE insert and `INSERT *` D7, MERGE whole-struct
-  update and `SET *` D8, MERGE field update and top-level leaf update D9, a two-arm MERGE
-  `[D8, D7]`, `UPDATE` D10, `DELETE` and `SELECT` nothing, an `INSERT` with a write option D2;
-  a second session with a session write conf records D2 for a plain `INSERT` and nothing for
-  the next `SELECT`. **Round 3 (2026-10-24, ruling Q9):**
-  `an_update_the_fork_provider_runs_records_the_update_door` runs an `UPDATE` with no `WHERE`,
-  which the fork provider runs, and asserts D10 and the stored `k = 5`. **Round 4 (2026-10-24,
-  verifier S1-1 and S2):** `a_merge_records_each_door_once_however_many_arms_take_it` (two field
-  assignments and two insert arms record `[D9, D7]`; the dedupe mutant reds it) and
-  `a_merge_whole_column_update_records_the_cast_path_it_takes` (whole `ARRAY<INT>`,
-  `MAP<STRING, INT>` and `ARRAY<STRUCT<…>>` columns record D8, leaf `TIMESTAMP` and
-  `TIMESTAMP_NTZ` columns D9). Risk: a branch that
-  writes without recording, or a record that survives into the next statement.
-- [store_kernel_registry.rs](store_kernel_registry.rs) — **ICE-STRUCT-PAIRING-1 build round 2
-  (2026-10-14), parity row R-013:** at session build the Spark door resolves every name of
-  `store_cast::BY_NAME_STORE_KERNELS` and of `store_cast::NS_WALL_KERNEL_NAMES`; each table
-  entry names its own kernel, and the wall names equal `repark-functions`' constants. The ANSI
-  door's twin is `repark-sql/tests/ansi_store_kernel_registry.rs`.
-  **WRITE-SPINE-1 step 1b (2026-10-24):**
-  `missing_wall_kernel_refuses_instead_of_storing_utc`. In New York a session
-  holding `__repark_cast_timestamp_ntz__` stores `2026-01-02 03:04:05.123456+00:00`
-  written `BY NAME` into a `TIMESTAMP_NTZ` column as wall `1767305045123456`.
-  Deregistered, it refuses with an internal error naming the kernel, leaving the
-  table empty. Main stored the UTC wall. Risk: without the kernel a session stores
-  a wall shifted by the zone offset, silently.
-- `struct_compare_by_position.rs`, `struct_compare_seat_family.rs` — STRUCT-COMPARE-BY-POSITION-1 and -SEAT-FAMILY-1: every `sql` cell in its table on the Spark door, by case (#1292: and ANSI flag): Spark's rows, read-back or class (a carded class gap: a refusal); no panic. DML-STRUCT-FIELD-1: 20 map DML cells left the `KNOWN` list.
-- [struct_pairing_doors.rs](struct_pairing_doors.rs) —
-  **ICE-STRUCT-PAIRING-1 step 1 (2026-10-14), parity row R-016:** the sixteen write doors at
-  the Rust door (`ReparkSession::sql`, and `sql_built_with_write_options` with the DataFrame
-  writers' SQL, overwrite intent and `source_by_name`) × the shapes `reordered`, `renamed`,
-  `extra`, `missing` of a top-level `STRUCT<a: INT, b: INT>`. The expected answer comes from
-  Spark's rule in the test (by position on `INSERT`, `VALUES`, `INSERT OVERWRITE`, `REPLACE
-  WHERE` and `insertInto`; by name elsewhere), with the refusal's full text and table label.
-  `UPDATE` with no `WHERE` keeps main's raw refusal for the reordered shape (parity row
-  R-014). Red on main: 34 of 64 cells. **Correction (2026-10-14):** `INSERT … VALUES` with a
-  surplus or a missing field keeps main's raw planner refusal (list L1, parity row R-018), as
-  the facade fixture holds it; red on main is 32 of 64 cells. Build round 2: the count of
-  written rows is `i32::from`, for clippy's `bool_to_int_with_if`; and
-  **WRITE-SPINE-1 step 2 fix round 1 (2026-10-25):** the PARTITION carve-out of C-031: `the_partition_overwrite_route_refuses_an_unpaired_struct_with_hint_h1` pins hint H-1 on
-  the partition overwrite route: `PARTITION (p = 1)` (S3, `strict_partition_store_cast`)
-  refuses with the static-partition hint and `PARTITION (p)` (S2 through
-  `write_overwrite_staged_files_from_stream`) with the batch hint, the seeded row kept; the
-  same static statement with the struct in the table's field order stores.
-  **Build round 3 (2026-10-14, ruling 55(a) F-07):**
-  `a_by_name_frame_door_pairs_under_the_session_case_rule` drives the by-name DataFrame door
-  (`source_by_name`) with a recased struct under each value of the session's case carrier:
-  case-insensitive it stores `{a:1, b:2}`, case-sensitive it refuses with Spark's
-  `CANNOT_FIND_DATA` for `` `st`.`a` `` and stores nothing (kills verifier 1's mutant O5, the
-  passthrough dropping `caseSensitive`).
-  **Exception round (2026-10-15, V2-02):**
-  `multi_row_values_refuse_as_spark_when_rows_disagree_on_struct_names` drives a two-row
-  `VALUES` through the three column-list spellings (none, `(id, st)`, `(st, id)`) with field
-  names that disagree, rows that disagree only in order, and rows that differ only in case
-  under each value of the session's case carrier: each disagreement refuses with Spark's
-  `INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE` text for `col2` (`col1` for the
-  swapped list) and writes neither row; rows that agree, in case-insensitive mode or in an order
-  other than the table's, store by position as Spark does.
-  **Exception round (2026-10-15, verifier 2's V2-03): the four mutant pins.**
-  `a_paired_struct_leaf_spark_refuses_refuses_on_every_insert_spelling` (`INSERT … SELECT`,
-  `VALUES`, column-list `VALUES` and `INSERT OVERWRITE` of `named_struct('b', '5', 'a', 1)`
-  into `STRUCT<a: BIGINT, b: STRING>` refuse Spark's `CANNOT_SAFELY_CAST` for `` `st`.`a` ``,
-  nothing written; kills `V2_L1`, the door-level leaf judge off);
-  `a_column_list_values_row_maps_each_value_to_its_listed_column` (`(st, id)` and `(id, st)`
-  lists store by position into their listed columns; kills `V2_N3`);
-  `the_update_refusal_pairs_under_the_session_case_rule` (case twins under
-  `caseSensitive=true`, with and without `WHERE`, refuse `CANNOT_FIND_DATA` for `` `st`.`b` ``;
-  kills `V2_N4`); `an_update_from_a_column_subquery_with_a_comparison_stores_spark_value`
-  (`WHERE id = 0` from a reordered and an in-order source stores `{a: 1, b: 2}`; kills
-  `V2_N5`).
-  **ICE-TSNS-FLOOR-DOORS-1 fold 1 (2026-10-14), the door pin the verify asked for.**
-  `every_door_stores_a_nanosecond_source_as_insert_does_in_new_york` writes `-1 ns`,
-  `-1,001 ns`, an exact microsecond and New York's gap wall (and a NULL row) through the MERGE
-  insert arm (column list and `INSERT *`), `INSERT OVERWRITE` and `INSERT … BY NAME`, a
-  `timestamp_ns` source into `TIMESTAMP` and a `timestamptz_ns` source into `TIMESTAMP_NTZ`,
-  format versions 2 and 3, partitioned by a constant: 64 cells. The expected value is plain
-  `INSERT`'s answer in the same America/New_York session, read back in the test, and that
-  answer must differ from plain `INSERT` in a UTC session. The verify's mutants M2 (the MERGE
-  insert arm reads the wall as UTC) and M10 (the wall is not localised) each red it.
-- [update_subquery_refusal.rs](update_subquery_refusal.rs) —
-  **ICE-STRUCT-PAIRING-1 exception round (2026-10-15), owner rulings 74(a) and 90(a):** the
-  Spark SQL door. `UPDATE t SET col = (SELECT col FROM t_src)` and the subquery with its own
-  `WHERE`, under `WHERE true`, `WHERE id IN (0, 3)` and no `WHERE`, refuse with the ruling 90
-  text and leave both rows as seeded: for a flat INT column
-  (`ruling_74_a_flat_int_update_from_a_subquery_refuses_on_the_spark_door`) and a struct
-  column fed reordered and in order
-  (`ruling_90_a_struct_update_from_a_subquery_refuses_on_the_spark_door`).
-  `the_identity_update_from_a_subquery_still_stores_on_the_spark_door` holds `WHERE id = 0` to
-  Spark's value on the same three columns.
-  `ruling_90_a_an_update_from_a_subquery_refuses_for_every_column_type` holds the refusal and
-  the unchanged table for twelve column types (STRING, BIGINT, DOUBLE, DECIMAL, BOOLEAN, DATE,
-  TIMESTAMP, TIMESTAMP_NTZ, ARRAY, MAP, a nested struct, an array of structs) under
-  `WHERE true`. The ANSI door's twin is `repark-sql/tests/ansi_update_subquery_refusal.rs`.
-  **Owner ruling 95 (2026-10-15):** every refused cell also reads, before and after the
-  statement, the table's current snapshot id, its snapshot count, its metadata location and the
-  file names under its `metadata/` directory, through the session's own catalog, and fails on
-  any change.
-  `ruling_95_an_update_from_a_subquery_that_matches_no_row_refuses_on_the_spark_door` holds the
-  same refusal under `WHERE false` and `WHERE id BETWEEN 100 AND 200` (a filter the identity
-  path declines that matches no row; `WHERE id > 100` is a scalar comparison the identity path
-  runs) for the INT column and both struct sources: 12 cells.
-  `ruling_95_the_whole_refused_family_answers_one_text_on_the_spark_door` collects the text of
-  every refused cell of the file (42 cells) and holds them, the door's
-  `Error during planning: ` prefix removed, to the one ruling 90 text;
-  `ruling_95_the_refusal_names_no_data_deleting_action_on_the_spark_door` holds that no text
-  names `DROP`, `DELETE`, `TRUNCATE`, `OVERWRITE`, `REPLACE`, `PURGE`, `expire` or
-  `remove_orphan`, in any case.
-  **UPDATE-SET-SUBQUERY-WALK-1 (2026-10-15, owner rulings 99 (c) and 110):**
-  `ruling_99_c_a_scalar_subquery_inside_the_set_expression_refuses_on_the_spark_door` holds
-  `SET v = 1 + (SELECT v FROM src)`, `COALESCE((SELECT v FROM src), 0)` and
-  `CASE WHEN true THEN (SELECT v FROM src) ELSE 0 END`, each under `WHERE true` (the identity
-  path does not run), to the ruling-90 text with both seeded rows unchanged.
-- [timestamp_ns_nested_shapes.rs](timestamp_ns_nested_shapes.rs) —
+- [timestamp_ns_nested_shapes.rs](timestamps/timestamp_ns_nested_shapes.rs) —
   **ICE-TSNS-MERGE-WALL-1, the split (2026-10-09):** a nested `timestamp_ns` leaf is refused.
   `every_door_refuses_a_nested_nanosecond_leaf_and_writes_nothing` puts nine shapes (struct,
   struct in struct, array of struct, array, struct of array, map value, map key, map of
@@ -264,7 +131,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   `CAST('…' AS timestamp_ns)` literals inside `array(…)`, `named_struct(…)` and `map(…)` with the
   named refusal and no file written. The `TIMESTAMP`-literal refusals of registry row R-018 part 1
   are recorded in the evidence file (cells `r018.*`), not pinned here.
-- [ntz_nested_refuse.rs](ntz_nested_refuse.rs) — **ICE-NTZ-NESTED-REFUSE-1 (U-8, 2026-10-20),
+- [ntz_nested_refuse.rs](timestamps/ntz_nested_refuse.rs) — **ICE-NTZ-NESTED-REFUSE-1 (U-8, 2026-10-20),
   parity row R-011:** outside UTC a nested microsecond `TIMESTAMP_NTZ` leaf refuses an instant.
   `every_door_refuses_an_instant_outside_utc_and_writes_nothing`: five shapes (struct, struct in
   struct, array, array of struct, map value) through eighteen doors (`INSERT` with `VALUES`,
@@ -293,8 +160,8 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   `a_frame_through_a_repartition_or_an_unmodelled_node_refuses` holds C-034, described with
   `ntz_nested_refuse_casts.rs` below.)
 - `ntz_into_ltz_nested.rs` — **WRITE-SPINE-1 step 2 (2026-10-25):** pin 6, `a_nested_zone_pair_in_an_assignment_names_the_seam`, named by the order (WS2-23).
-- [map_timestamp_key_zone_seam.rs](map_timestamp_key_zone_seam.rs) — **NESTED-LITERAL-SEAM-1 (2026-10-27, fix rounds 1 and 2):** the MAP timestamp key through the Spark door, in New York and Kolkata, with Spark's values. `map_date_keys_store_the_session_midnight_through_insert_by_name` stores a date literal and a date column as a `MAP<TIMESTAMP, …>` key on an `INSERT … BY NAME` (door D3); `map_date_keys_store_the_session_midnight_through_update_and_merge` stores a date literal key on an `UPDATE` (door D10) and a date literal and a date column key on a `MERGE … UPDATE SET` (door D8); `map_key_casts_on_the_read_path_answer_spark_values` answers the four read-path `CAST` shapes of a map with a date, wall or instant key, which main answered on the UTC reading. Product-seam pairs: `crates/repark-functions/src/tests/zone_seam_pairs.rs`.
-- [ntz_into_ltz_nested.rs](ntz_into_ltz_nested.rs) — **ZONE-SEAM-1 step 3c (2026-10-22, ruling
+- [map_timestamp_key_zone_seam.rs](timestamps/map_timestamp_key_zone_seam.rs) — **NESTED-LITERAL-SEAM-1 (2026-10-27, fix rounds 1 and 2):** the MAP timestamp key through the Spark door, in New York and Kolkata, with Spark's values. `map_date_keys_store_the_session_midnight_through_insert_by_name` stores a date literal and a date column as a `MAP<TIMESTAMP, …>` key on an `INSERT … BY NAME` (door D3); `map_date_keys_store_the_session_midnight_through_update_and_merge` stores a date literal key on an `UPDATE` (door D10) and a date literal and a date column key on a `MERGE … UPDATE SET` (door D8); `map_key_casts_on_the_read_path_answer_spark_values` answers the four read-path `CAST` shapes of a map with a date, wall or instant key, which main answered on the UTC reading. Product-seam pairs: `crates/repark-functions/src/tests/zone_seam_pairs.rs`.
+- [ntz_into_ltz_nested.rs](timestamps/ntz_into_ltz_nested.rs) — **ZONE-SEAM-1 step 3c (2026-10-22, ruling
   ZS-9):** a nested `TIMESTAMP_NTZ` value (a container cast of an instant, a `TIMESTAMP_NTZ`
   literal) into a `STRUCT<v: TIMESTAMP, n: INT>` column refuses outside UTC, with the whole text
   and no value written, on the store doors (`INSERT … BY NAME`, `INSERT OVERWRITE` from a query and
@@ -354,7 +221,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   `a_merge_updating_a_cross_position_whole_struct_cast_is_refused_outside_utc` (helper `refused_and_seed_only`:
   the same refusal, and the table keeps its seed snapshot only).
   **Coverage attestation (2026-10-25, ledger C-004):** the GATE-RETIRE-1 attestation is filed from the Muse MAX round-2 verdict on `5b46c6b0` (PASS); its refusal pins are the four new pins above.
-- [ntz_nested_refuse_casts.rs](ntz_nested_refuse_casts.rs) — **ICE-NTZ-NESTED-REFUSE-1, fix
+- [ntz_nested_refuse_casts.rs](timestamps/ntz_nested_refuse_casts.rs) — **ICE-NTZ-NESTED-REFUSE-1, fix
   round 1 (2026-10-20, after the verifier's FAIL on PR #1124):**
   `a_container_cast_of_an_instant_refuses_on_every_door_outside_utc`: a `CAST` or `TRY_CAST`
   of a whole struct or array holding an instant, through fourteen doors (`INSERT … SELECT`,
@@ -515,55 +382,20 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
   **EXPLAIN-DML-WRITE-1 (2026-10-21, ruling 141):** the three prepared `INSERT` controls of
   `a_prepared_write_with_a_parameter_that_supplies_the_column_refuses_in_every_zone` now take the
   ruled `PREPARE` text (never the NTZ hint), their `EXECUTE`s fail and nothing is stored.
-- [decimal_float_coercion.rs](decimal_float_coercion.rs) — WO-2 (xo-muse8 UNIT1
-  fix-b): a decimal literal against a DOUBLE/FLOAT column widens the literal to
-  DOUBLE (`d = CAST(0.0 AS DOUBLE)`, Spark's analyzed shape), never the column to
-  decimal — so NaN rows answer instead of `Overflowing on NaN`. Forty-three
-  live-Spark-4.1.2-measured row pins over a NaN/-0.0/null-bearing DOUBLE, FLOAT
-  and DECIMAL(6,2) fixture: 26 match Spark (six comparison operators, IN/NOT IN,
-  BETWEEN/NOT BETWEEN, negatives, reversed sides, FLOAT with the 0.1f32
-  double-widening discriminator, decimal-vs-decimal/decimal-vs-integral
-  near-miss controls) and 17 zero-bound `=`/`<>`/`<`/`>=`/IN/BETWEEN cases now answer
-  Spark's rows (SIGNED-ZERO-NORMALIZE-1; the message keeps the kernel's totalOrder answer).
-  One logical-plan pin: no decimal cast remains, and `d = 0.0` reaches the bound form.
-- [ta_window.rs](ta_window.rs) — seven
-  `sql_route_*` cases prove the TA window
-  UDFs the composed `repark_ta::TaExtension` registers are `f64::to_bits`-identical to the
-  `repark_ta` kernels on the crate's own 5000-row OHLC goldens (`../../repark-ta/tests/goldens/*.bin`
-  — read, never re-recorded), across single/scalar-param/multi-series/parked-four families,
-  `PARTITION BY` scoping, a 12k multi-batch partition, and the non-literal-period refuse.
-  Three plan-shape pins cover named `OVER w` and inline same-spec
-  `ta_*(…) OVER (PARTITION BY … ORDER BY …)` each plan one `WindowAggExec` (EXPLAIN +
-  `create_physical_plan`); an intervening filter between two live windows stacks two
-  (`sql_intervening_filter_between_windows_stacks_window_agg_exec`). Ledger:
-  [../../../task/ta1-sql-fusion-ledger.md](../../../task/ledgers/archive/2026-08/2026-08-15-ta1-sql-fusion-ledger.md).
-- [staged_publish_cleanup.rs](staged_publish_cleanup.rs) — **STAGED-PUBLISH-CLEANUP-1 (2026-11-04):** the Spark door's staged CTAS, RTAS and CREATE TABLE publishes (the D2 table and nine probes); `pins: staged-publish-cleanup-1/C-001`. CORPUS-CHECKER-REPAIR-1 (2026-11-13): all 39 rows, kill and rename emulated.
-- [hadoop_discovery_catalog_cells.rs](hadoop_discovery_catalog_cells.rs) — **CORPUS-CHECKER-REPAIR-1 (2026-11-13):** 84 hadoop-discovery catalog rows (D8), both doors, exact class-and-text goldens, no state change, negative controls.
-- [ctas_query_failure_cleanup.rs](ctas_query_failure_cleanup.rs) — **CTAS-QUERY-FAILURE-CLEANUP-1 (2026-11-11):** failing CTAS creates (F1–F6 × sql/cor × hadoop/memory × v2/v3) leave no metadata and refuse on every read (RePark text); fast path leaves no data; K1 writes nothing, K2 keeps success metadata, K4 keeps the live table, K3 keeps the options stray.
-- [post_publish_outcome.rs](post_publish_outcome.rs) — **ICE-POST-PUBLISH-OUTCOME-1 (2026-10-28):** a CTAS and an RTAS whose session name refresh fails after the publish report the committed outcome, and the next statement lists the table once the refresh recovers. A catalog failure before the publish still fails and leaves no table (the control). A fault-injecting catalog wrapper arms the failure after the publish. Red on `321c6095` (`Err("Unexpected => table listing unavailable")`), green at `24e0c3c7`.
-  The round-4 records (C-005/C-006 listing references, C-008 gate runs at `78827c24`) live in its unit's sidecar; this file pins none of them.
-- [delete_format_guard.rs](delete_format_guard.rs) — **RP-61-POSDEL-FORMAT-REPIN-1 (2026-10-28): the post-revert contract.** 24 tests, looped over Avro and ORC where a format applies, on v2 merge-on-read tables. An inherited Avro or ORC delete format writes position deletes in the data format on the RePark route (DELETE, UPDATE), the fork route (`BETWEEN` DELETE, IN-list DELETE, `BETWEEN` UPDATE) and MERGE, each reading back: DELETE `[0, 4]`, UPDATE `[0, 4, 11, 12, 13]`, one delete file each. An explicit avro or orc `write.delete.format.default` holds on every route; explicit Parquet on Avro data writes Parquet. The case-varied targets (`ICE.NS.T`, `ice.NS.t`, `ice.ns.T`) and the branch-qualified targets match the Parquet outcome on the same statement. A branch DML or MERGE on an inherited Avro or ORC table commits on the branch (comment-prefixed too); a session WAP branch is created and committed on. The upper-case `MERGE-ON-READ` mode runs copy-on-write on the fork route and on the branch DELETE; the RePark route still writes a delete file. The Parquet controls and the BUG-001 pin are unchanged. The interim ICE-DELETE-FORMAT-GUARD-1 tests are gone; their clause ids stay in its merged ledger and sidecar.
-  (the lock/route/gate measurements, the verification and the merge are records in its unit's sidecar; this file pins none of them)
-- [posdel_batch_door.rs](posdel_batch_door.rs) — **RP-60-POSDEL-REPIN-1 (2026-10-27):** the Spark-door pins of the fork repin to `ea0b7741` (F-POSDEL-BATCH-1, fork `#374`), on a format-v2 merge-on-read table partitioned by `(m, months(d))`. `bulk_mor_delete_past_one_batch_completes_and_survivors_match` (`write.delete.position-delete-batch-rows` at `7`): a `DELETE … WHERE d BETWEEN` deletes 40 rows across more than five batches; survivor ids exact. `batch_rows_property_below_one_is_refused_through_the_door` (at `0`): the DELETE refuses naming the property, rows and current snapshot unchanged; red on the old pin `d80a2884` (the DELETE deleted 40 rows, exit 101), green on `ea0b7741`. `whole_partition_delete_still_takes_the_metadata_door` (`WHERE m = 4`, a whole identity partition value, since the metadata door translates no DATE literal): deleted-data-files 1, total-delete-files 0. `binary_op_range_delete_takes_the_repark_writer_not_the_fork` (the control, at `0`): `>= AND <` on `d`, a top-level `BinaryOp`, takes RePark's own writer, which the RP-POSDEL-BATCH-2 unit flips. It proves C-003 and C-004 only; C-001, C-002 and C-007 are builder lock and gate measurements in rp-60-posdel-repin-1's sidecar. **RP-POSDEL-BATCH-2 (2026-10-28, PR #1203):** the same file gains the pins of the batched RePark writers, on the same fixture. `binary_op_range_delete_takes_the_batched_repark_writer` is RP-60's control renamed and flipped: `>= AND <` on `d` at `0` now refuses naming the property, rows and snapshot unchanged; at `7` the survivors are exact. `identity_in_delete_refuses_batch_rows_below_one`, `identity_in_update_refuses_batch_rows_below_one`, `mor_merge_refuses_batch_rows_below_one` and `cow_identity_in_delete_refuses_batch_rows_below_one` each refuse at `0`, rows and snapshot unchanged, red on `321c6095`, green at head. `identity_in_delete_past_one_batch_completes_and_survivors_match` and `mor_merge_past_one_batch_completes_and_survivors_match` complete at `7`, survivors exact; green on the base too, so they guard completion, not the fix. The copy-on-write identity `UPDATE` door is measured at head, not pinned here (ledger C-015). C-015, C-016, C-020 and C-021 are verifier round-1 measurements in rp-posdel-batch-2's sidecar, not pinned here.
-- [temp_view_write_target.rs](temp_view_write_target.rs) — **SPARK-DOOR-TEMP-VIEW-TARGET-1 (2026-10-29, AUD-006):** a temporary view's name on a one-part write target, through a `SparkDialect` `ReparkSession`, a memory catalog, the table seeded `1,2,3` and the view over `SELECT 99 AS id`. 12 tests: eight refusal pins (DELETE, UPDATE and MERGE INTO on copy-on-write and merge-on-read, INSERT, INSERT OVERWRITE, TRUNCATE TABLE; quoted, upper-case and home-qualified spellings) and four controls (no view in scope, a view with another name, a qualified name, and write options on a view name). Each refusal asserts the class token, the statement's shape, the table reading `1,2,3` and the view `99`. Seven refusal pins are red on the base; the TRUNCATE pin passes there (its route already answers Spark's class); its base-red record is in the ledger.
-  The write-options control is `a_view_name_with_write_options_still_holds_the_table`.
-  The suite counts are a records entry in the unit's ledger; this file pins none of them.
-- [temp_view_name_case.rs](temp_view_name_case.rs) — **SPARK-DOOR-TEMP-VIEW-TARGET-1 fix round 1 (2026-10-29):** the temporary-view name fold through a `SparkDialect` `ReparkSession`, 10 tests: an upper-case quoted, an unquoted upper-case and a lower-case view each hold every spelling of its name under the default rule, DELETE, UPDATE, MERGE, INSERT, INSERT OVERWRITE and TRUNCATE refusing, table unchanged; the same on merge-on-read; a view replaced or dropped under another spelling is the same view; a DataFrame view registered under a quoted name holds every spelling; `caseSensitive=true` keeps an upper-case view apart from the lower-case table; `MERGE WITH SCHEMA EVOLUTION` through a view refuses as a merge; a two-part table name writes the table with the view in scope (the control for the Muse S2). Red on the round-0 product code (9 failed, the control passed), green at `3243444a`.
-- [temp_view_name_fold.rs](temp_view_name_fold.rs) — **SPARK-DOOR-TEMP-VIEW-TARGET-1 fix round 2 (2026-10-29):** the temporary-view name fold across a switch of `spark.sql.caseSensitive` and for non-ASCII letters, through a real `ReparkSession` with `SparkDialect`; the rule is switched through the session's `SparkCaseSensitiveConfig`, because SQL `SET` of the rule is not a Rust-door path. Five tests: a view created under the default rule keeps its folded name when the rule turns exact, and the reverse; a non-ASCII view name folds with Unicode lower-casing and is exact under the case-sensitive rule; a DataFrame view registered under a non-ASCII name is stored folded. Red at `7e63beb2` (four failed; the non-ASCII exact control passed), green at `50667abb`.
 
 ## I want to...
 
 | ...do this | go to |
 |---|---|
-| See the door-installed session end-to-end pin | [session_extension.rs](session_extension.rs) |
+| See the door-installed session end-to-end pin | [session_extension.rs](semantics/session_extension.rs) |
 | See test ownership notes | [map.md](map.md) |
 | Read the extension under test | [../src/extension.rs](../src/extension.rs) |
-| See the TA SQL route pinned bit-exact | [ta_window.rs](ta_window.rs) |
-| See the session-timezone class pinned at the Spark door + DataFrame API | [session_timezone.rs](session_timezone.rs) |
-| See the same class at the ANSI door | [../../repark-sql/tests/session_timezone_ansi_door.rs](../../repark-sql/tests/session_timezone_ansi_door.rs) |
+| See the TA SQL route pinned bit-exact | [ta_window.rs](semantics/ta_window.rs) |
+| See the session-timezone class pinned at the Spark door + DataFrame API | [session_timezone.rs](timestamps/session_timezone.rs) |
+| See the same class at the ANSI door | [../../repark-sql/tests/session_timezone_ansi_door.rs](../../repark-sql/tests/cross_door/session_timezone_ansi_door.rs) |
 | See the same class at the facade | [../../../python/repark/tests/timestamps/test_session_timezone_parity.py](../../../python/repark/tests/timestamps/test_session_timezone_parity.py) |
-| See the timestamp-cast epoch-seconds class at the Spark door + DataFrame API | [timestamp_cast_seconds.rs](timestamp_cast_seconds.rs) |
-| See that class at the ANSI door | [../../repark-sql/tests/timestamp_cast_ansi_door.rs](../../repark-sql/tests/timestamp_cast_ansi_door.rs) |
+| See the timestamp-cast epoch-seconds class at the Spark door + DataFrame API | [timestamp_cast_seconds.rs](timestamps/timestamp_cast_seconds.rs) |
+| See that class at the ANSI door | [../../repark-sql/tests/timestamp_cast_ansi_door.rs](../../repark-sql/tests/cross_door/timestamp_cast_ansi_door.rs) |
 | See that class at the facade | [../../../python/repark/tests/timestamps/test_timestamp_cast_parity.py](../../../python/repark/tests/timestamps/test_timestamp_cast_parity.py) |
 
 ## Pointers
@@ -575,7 +407,7 @@ Integration tests of the assembled Spark door: a real `repark_core::ReparkSessio
 
 ## Debug
 
-- `cargo test -p repark-spark --test session_extension` (or `--test ddl_sessions`) runs one
+- `cargo test -p repark-spark --test semantics session_extension` (or `--test writes ddl_sessions`) runs one
   file. Never `--all-features` (DEVELOPMENT.md PyO3 note).
 - `ddl_sessions.rs` failures usually mean a DDL handler regressed (ctas / namespace_ddl /
   catalog_ops), not the session seams — reproduce via the equivalent `session.sql` statement.
