@@ -139,9 +139,9 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   **CI-SPEED-A (2026-10-18):** the `dev` group gains `pytest-xdist>=3.6,<4` (locked at 3.8.0,
   with `execnet` 2.1.2) so `make py-test-facade` can run the facade suite under workers.
 - `Makefile` — developer command surface (`make help`). `make ci` is the canonical gate;
-  `make verify` = ci + rust-test (JVM-free, native-build-free); `make preflight` = verify +
+  `make verify` = ci + rust-test + liveness (JVM-free, native-build-free); `make preflight` = verify +
   `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,
-  PREFLIGHT-PARITY-1). **CI speed packet 3:** a second `ci:` rule adds `check-ci-path-filter`.
+  PREFLIGHT-PARITY-1). **CI speed packets 3-4:** `ci` adds `check-ci-path-filter`, `check-facade-shards`; one panic-ban clippy run.
   `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
   beside `check-docs-compaction`; its rules and allowlist ratchet are in
   [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
@@ -149,8 +149,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `Python` job; the `install-hooks` comment that called the crate-DAG guard a `cargo metadata`
   read went with the change to `scripts/crate_metadata.py` (stdlib, about 50 ms). **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
-  `cargo test --locked --workspace --doc`; `NEXTEST_VERSION` is the one pin, installed on demand
-  like `cargo-audit` / `cargo-deny`. `rust-test-cluster` stays on `cargo test`.
+  `scripts/run_doctests.py`; `NEXTEST_VERSION` is the one pin,
+  installed on demand. `rust-test-cluster` stays on `cargo test`.
   The tier-2 `parity-live` target is dual-wired with
   [.github/workflows/parity-live.yml](.github/workflows/parity-live.yml) step for step — including
   its `uv sync` flag set, which is load-bearing rather than cosmetic (`uv sync` is exact: a missing

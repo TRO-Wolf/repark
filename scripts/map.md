@@ -181,6 +181,8 @@ repark-parity slice.
   unparsable file and exits 0. Wired as a prerequisite of `make workflows-lint`.
 - `ci_path_filter.py` — the path classifier both CI `changes` jobs run ([rules](../.github/workflows/map.md));
   its guard is `check_ci_path_filter.py`. Tests: `test_ci_path_filter.py`.
+- `run_doctests.py` runs `cargo test --doc` only when a doctest exists under `crates/`, naming
+  the file; `facade_shards.py` checks and lists the facade shard table.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard. The `.sh`
   pipes `crate_metadata.py`'s output to the `.py`, which
   holds three tables and is the **SSOT** for all three: the **tier map** (`TIERS`), the crate
@@ -406,14 +408,12 @@ repark-parity slice.
   ci.yml `guards`-job step. **PYC-4:** this file stays a `dataclass` (the script is invoked as
   bare `python3` from make, no wheel venv); `field` is a nested-def pragma.
 
-- `check_matrix_test_liveness.sh` + `check_matrix_test_liveness.py` — the **surface-matrix
-  test-name liveness** guard (H-2 G8). Diffs every `Row::Tested { test }` in
-  `crates/repark-spark/src/matrix.rs` and `crates/repark-sql/src/matrix.rs` against
-  `cargo test --locked --workspace --lib --tests --bins -- --list`. A dead cite reds the
-  gate. Fail-closed on a parse miss, a missing matrix file, zero extracted cites, zero
-  listed names, or a non-zero cargo exit. Dual-wired: `make check-matrix-test-liveness`
-  (in `make ci` / `make preflight`) AND the ci.yml `rust-test` job step (not the guards
-  job — the check needs compiled test binaries).
+- `check_matrix_test_liveness.sh` + `.py` — the **surface-matrix test-name liveness** guard
+  (H-2 G8): every `Row::Tested { test }` in both door `matrix.rs` files must be in `cargo test
+  --locked --workspace --lib --tests --bins -- --list`; fail-closed on a parse or cargo miss.
+  Dual-wired: `make check-matrix-test-liveness` (in `make verify` / `make preflight`) AND the
+  ci.yml `rust-test` step, reusing nextest's binaries (a `-p` list resolves other features
+  and rebuilds them, so it stays `--workspace`).
 
 Not re-homed (the port is complete — each returns only with a concrete driver):
 `test_lock_gate.sh` (uv lock-gate detector self-test — a lock-gate change that needs it),

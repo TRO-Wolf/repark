@@ -61,6 +61,9 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("guard-script", ("scripts/check_model_ban.py",), NEITHER),
     ("example-coverage-script", ("scripts/check_example_coverage.py",), WHEEL_ONLY),
     ("liveness-script", ("scripts/check_matrix_test_liveness.py",), RUST_ONLY),
+    ("doctest-guard", ("scripts/run_doctests.py",), RUST_ONLY),
+    ("facade-shard-script", ("scripts/facade_shards.py",), WHEEL_ONLY),
+    ("facade-shard-table", ("python/repark/tests/facade_shards.tsv",), WHEEL_ONLY),
     ("dbt-adapter", ("python/dbt-repark/src/dbt/adapters/repark/impl.py",), WHEEL_ONLY),
     ("classifier-itself", ("scripts/ci_path_filter.py",), BOTH),
     ("unclassified-path", ("tools/new-thing.cfg",), BOTH),
@@ -473,16 +476,17 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
     if_line = _field(build, "if")
     assert _field(build, "needs") == "changes"
     assert if_line == "needs.changes.outputs.python_wheel == 'true'"
-    for downstream in ("facade", "dbt", "examples"):
+    for downstream in ("import-smoke", "facade", "dbt", "examples"):
         block = _job_block(text, downstream)
         assert _field(block, "needs") == "build"
         assert re.search(r"(?m)^    if:", block) is None
     gate = _job_block(text, "smoke")
-    assert _field(gate, "needs") == "[changes, build, facade, dbt, examples]"
+    assert _field(gate, "needs") == "[changes, build, import-smoke, facade, dbt, examples]"
     assert _gate_env(gate) == {
         "PYTHON_WHEEL": "needs.changes.outputs.python_wheel",
         "CHANGES": "needs.changes.result",
         "BUILD": "needs.build.result",
+        "IMPORT_SMOKE": "needs.import-smoke.result",
         "FACADE": "needs.facade.result",
         "DBT": "needs.dbt.result",
         "EXAMPLES": "needs.examples.result",
@@ -496,8 +500,11 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
             "CHANGES": changes,
             "PYTHON_WHEEL": output,
             "BUILD": built,
+            "IMPORT_SMOKE": "success" if downstream != "skipped" else "skipped",
             "FACADE": downstream,
             "DBT": "success" if downstream != "skipped" else "skipped",
             "EXAMPLES": "success" if downstream != "skipped" else "skipped",
         }
         assert _gate_passes(script, env) is expected, (changes, output, built, downstream)
+        if expected and output == "true":
+            assert not _gate_passes(script, {**env, "IMPORT_SMOKE": "failure"})

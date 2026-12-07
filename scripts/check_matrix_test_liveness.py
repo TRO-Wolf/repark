@@ -10,7 +10,7 @@ Matching: exact listed name, or the listed name is the cited string's last `::`
 component (integration-test binaries list the function name; some matrix rows
 prefix `binary::name` or `crate tests/file.rs::name`).
 
-Dual-wired: `make check-matrix-test-liveness` (in `make ci` / `make preflight`) AND
+Dual-wired: `make check-matrix-test-liveness` AND
 the `matrix test-name liveness` step in ci.yml's rust-test job. Change one, change
 the other.
 
