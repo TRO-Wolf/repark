@@ -452,6 +452,14 @@ pub fn partition_text(text: &str, setting: &str) {
     PARTITION_TEXT.with(|cell| *cell.borrow_mut() = (text.to_string(), setting.to_string()));
 }
 
+pub fn statement_text() -> String {
+    PARTITION_TEXT.with(|cell| cell.borrow().0.clone())
+}
+
+pub fn statement_into(shape: &mut Shape, statement: &Statement) {
+    shape.statement(statement);
+}
+
 fn written_text(expr: &Expr) -> Option<String> {
     let span = expr.origin.span()?;
     PARTITION_TEXT.with(|cell| {
@@ -479,7 +487,7 @@ fn written_text(expr: &Expr) -> Option<String> {
     })
 }
 
-fn spark_string(value: &Expr) -> String {
+pub fn spark_string(value: &Expr) -> String {
     let expr = value;
     let ExprKind::Literal { value } = &value.kind else {
         return "?".to_string();
@@ -507,6 +515,12 @@ fn spark_string(value: &Expr) -> String {
         Scalar::Float(number) => java_double(f64::from(*number)),
         Scalar::Double(number) => java_double(*number),
         Scalar::Binary(bytes) => String::from_utf8_lossy(bytes).into_owned(),
+        Scalar::Timestamp(_) if setting == "zone" => {
+            let rules = super::zones::fixture();
+            let zone =
+                repark_types::ZoneName::Region("America/Los_Angeles".to_string()).zone(&rules);
+            inner(zone.map_or_else(|| value.sql(), |zone| value.sql_in(zone)))
+        }
         Scalar::Date(_) | Scalar::Timestamp(_) | Scalar::TimestampNtz(_) | Scalar::Time(_) => {
             inner(value.sql())
         }
@@ -792,7 +806,7 @@ impl Shape {
                 self.statement(statement);
                 self.push(")");
             }
-            other => self.push(&format!("?{other:?}").chars().take(30).collect::<String>()),
+            other => self.command(origin, other),
         }
     }
 }

@@ -8,6 +8,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | `parsing.rs` | The 62 entries only the Spark SQL parser raises (units P2, P3 and P4). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
+| `command.rs` | The 39 entries of unit P5's command grammar. |
 | `analysis.rs` | The 4 entries of unit A1. |
 | `typing.rs` | The 7 entries of unit A2. |
 | `tests.rs` | The table's unit tests. |
@@ -84,3 +85,14 @@ One line in the `conditions!` list in `../condition.rs` (`Variant => module::ENT
 here, and the measured cell in `tests/fixtures/cells.txt`. A condition without a cell fails
 `every_condition_has_a_measured_cell`, unless it is RePark's own (`REPARK_*`). The variant order is the order of
 the list; append, do not sort, so that two units' additions join by adding lines.
+
+**Added by unit P5 (2026-12-07), one cell each** (`duplicate_clauses_comment` to
+`temp_table_using_provider_blocked`), all `Family::Parse`: the refusals of Spark's command builders (`DUPLICATE_CLAUSES`,
+`INVALID_SQL_SYNTAX.*` of routines, views, partitions and `SHOW FUNCTIONS`, `INVALID_SET_SYNTAX`,
+`INVALID_PROPERTY_KEY`/`VALUE`, `INVALID_RESET_COMMAND_FORMAT`, `TEMP_VIEW_NAME_TOO_MANY_NAME_PARTS`,
+`UNSUPPORTED_FEATURE.*` of reserved properties, collations and `DESC` columns, `DESCRIBE_JSON_NOT_EXTENDED`,
+`CREATE_TABLE_COLUMN_DESCRIPTOR_DUPLICATE`, `UNSUPPORTED_DEFAULT_VALUE.WITH_SUGGESTION`, `_LEGACY_ERROR_TEMP_0031`,
+`_0034`, `_0037`, `_0045`, `_0046`, `_0052`, `_0053`). Three were measured under their setting
+(`defaultColumn.enabled`, `collation.objectLevel.enabled`, `legacy.blockCreateTempTableUsingProvider`). `DESCRIBE_JSON_NOT_EXTENDED`,
+`UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_JSON` and `.SCHEMA_LEVEL_COLLATIONS` are compilation errors in Spark's source but
+reach the caller of `sql()` as a `ParseException` (measured), so their family is `Parse`.

@@ -1,4 +1,4 @@
-use repark_error::{Error, Span};
+use repark_error::{Condition, Error, Span};
 use repark_plan_spec::{
     CallScope, Expr, ExprKind, JoinCondition, JoinKind, Name, Origin, Property, Relation,
     RelationKind, TimeTravel,
@@ -499,12 +499,25 @@ impl Parser<'_> {
         Ok(table)
     }
 
+    pub(crate) fn string_key(&mut self) -> Result<String, Error> {
+        let mut after = 0;
+        while self.is_string_at(after) {
+            after += 1;
+        }
+        if self.kind_at(after) == TokenKind::Equal {
+            self.unescaped_string()
+        } else {
+            self.single_string()
+        }
+    }
+
     pub(crate) fn property_list(&mut self) -> Result<Vec<Property>, Error> {
+        let list_start = self.at;
         self.expect(TokenKind::LeftParen)?;
-        let mut properties = Vec::new();
+        let mut properties: Vec<Property> = Vec::new();
         loop {
             let key = if self.is_string_at(0) {
-                self.string_literal()?
+                self.string_key()?
             } else {
                 let mut parts = vec![self.single_name()?];
                 while self.eat(TokenKind::Dot) {
@@ -515,11 +528,11 @@ impl Parser<'_> {
             self.eat(TokenKind::Equal);
             let value_start = self.at;
             let value = if self.is_string_at(0) {
-                Some(self.string_literal()?)
-            } else if matches!(self.kind(), TokenKind::Integer | TokenKind::Decimal)
-                || self.is(Keyword::True)
-                || self.is(Keyword::False)
-            {
+                Some(self.unescaped_string()?)
+            } else if matches!(self.kind(), TokenKind::Integer | TokenKind::Decimal) {
+                let token = self.bump();
+                Some(self.text_of(token).to_string())
+            } else if self.is(Keyword::True) || self.is(Keyword::False) {
                 let token = self.bump();
                 Some(self.text_of(token).to_lowercase())
             } else {
@@ -541,6 +554,22 @@ impl Parser<'_> {
             }
         }
         self.expect(TokenKind::RightParen)?;
+        let duplicate = properties.iter().enumerate().find(|(index, property)| {
+            properties[..*index]
+                .iter()
+                .any(|seen| seen.key == property.key)
+        });
+        if let Some((_, property)) = duplicate {
+            let error = self.built_error(
+                list_start,
+                Condition::DuplicateKey,
+                &[(
+                    "keyColumn",
+                    format!("`{}`", property.key.replace('`', "``")),
+                )],
+            );
+            self.defer(error);
+        }
         Ok(properties)
     }
 

@@ -7,7 +7,7 @@ use crate::parse::Parser;
 use crate::parse::name::quoted;
 use crate::token::Token;
 
-pub const STATEMENT_HOOK: &str = "repark_parser_spark::parse::statement_hook";
+pub const OUTSIDE_GRAMMAR: &str = "repark_parser_spark::parse::outside_grammar";
 
 pub(crate) fn bare(condition: Condition, given: &[(&str, String)]) -> Error {
     let names = condition.parameters();
@@ -231,10 +231,11 @@ pub(crate) fn types(error: &Error) -> Error {
     error.clone()
 }
 
-pub(crate) fn statement_hook(parser: &Parser<'_>, start: usize) -> Error {
+pub(crate) fn outside(parser: &Parser<'_>, start: usize) -> Error {
     let from = parser.token_at(start).span.start;
+    let word = parser.text_of(parser.token_at(start)).to_uppercase();
     Error::internal(format!(
-        "the statement at character {from} is not a query and waits for the statement hook {STATEMENT_HOOK} (engine units P4 and P5)"
+        "the {word} statement at character {from} uses a part of Spark's grammar the parser leaves outside ({OUTSIDE_GRAMMAR}; listed in the grammar's notes)"
     ))
 }
 

@@ -10,6 +10,7 @@ use crate::token::{Token, TokenKind};
 
 mod call;
 mod change;
+mod command;
 mod datatype;
 mod datetime;
 mod expression;
@@ -28,7 +29,7 @@ mod special;
 mod window;
 mod zoned;
 
-pub use refuse::STATEMENT_HOOK;
+pub use refuse::OUTSIDE_GRAMMAR;
 
 pub(crate) type Node = Box<Expr>;
 

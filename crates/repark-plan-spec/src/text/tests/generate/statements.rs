@@ -168,7 +168,7 @@ impl Gen {
     }
 
     pub(super) fn alter_column(&mut self, depth: usize) -> AlterColumn {
-        let change = match self.turn("change13", 7) {
+        let change = match self.turn("change13", 8) {
             0 => ColumnChange::Type {
                 data_type: self.written(depth),
             },
@@ -187,6 +187,11 @@ impl Gen {
             },
             5 => ColumnChange::SetDefault {
                 value: self.expr(depth + 1, None),
+            },
+            6 => ColumnChange::Redefine {
+                data_type: self.written(depth),
+                comment: self.opt_word(),
+                position: Some(self.note("ColumnPosition", ColumnPosition::First)),
             },
             _ => ColumnChange::DropDefault,
         };

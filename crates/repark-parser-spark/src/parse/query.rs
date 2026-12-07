@@ -78,24 +78,29 @@ pub(crate) struct Organization {
 
 impl Parser<'_> {
     pub(crate) fn single_statement(&mut self) -> Result<Statement, Error> {
+        let statement = self.statement_body()?;
+        while self.eat(TokenKind::Semicolon) {}
+        self.finish()?;
+        Ok(statement)
+    }
+
+    pub(crate) fn statement_body(&mut self) -> Result<Statement, Error> {
         let start = self.at;
         if let Some(statement) = self.change_statement()? {
-            while self.eat(TokenKind::Semicolon) {}
-            self.finish()?;
+            return Ok(statement);
+        }
+        if let Some(statement) = self.command_statement()? {
             return Ok(statement);
         }
         if !(self.starts_query(0) || self.kind() == TokenKind::LeftParen) {
-            return Err(refuse::statement_hook(self, start));
+            return Err(self.syntax_error());
         }
         self.query_depth += 1;
         let query = self.query(true);
         self.query_depth -= 1;
         let query = query?;
-        let origin = self.origin_from(start);
-        while self.eat(TokenKind::Semicolon) {}
-        self.finish()?;
         Ok(Statement::new(
-            origin,
+            self.origin_from(start),
             StatementKind::Query {
                 query: boxed(query),
             },
@@ -139,7 +144,7 @@ impl Parser<'_> {
             .iter()
             .any(|keyword| self.is(*keyword))
         {
-            return Err(refuse::statement_hook(self, start));
+            return Err(self.syntax_error());
         }
         let term = self.query_term(0, top)?;
         let organized = self.query_organization(term)?;

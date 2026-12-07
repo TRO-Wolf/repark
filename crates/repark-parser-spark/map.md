@@ -106,11 +106,12 @@ Rust engine reviewed keeps its parser in a crate of its own.
 | `src/parse/expression.rs`, `call.rs` | Boolean, predicate and value expressions; primaries, parentheses, lambdas, calls. |
 | `src/parse/special.rs`, `postfix.rs`, `window.rs` | `CASE`, `CAST`, `TRIM` and the other special forms; `COLLATE`, `::`, `:`, `[ ]`, `.`; window specs and sort items. |
 | `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs`, `zoned.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader); `zoned.rs` folds the datetime literals that read the clock or a zone's rules. |
-| `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the statement hook and the one door to the types crate's errors. |
+| `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the grammar left outside (`OUTSIDE_GRAMMAR`) and the one door to the types crate's errors. |
+| `src/parse/command.rs`, `command/` | DDL and commands, the Iceberg extension's statements (unit P5); notes in [src/parse/command/map.md](src/parse/command/map.md). |
 | `src/parse/query.rs`, `select.rs`, `relation.rs`, `relation/`, `pipe.rs`, `settle.rs` | Queries: `WITH`, set operations, result clauses, subqueries; the query specification; the `FROM` clause (`function.rs`: table functions, `pivot.rs`: `PIVOT`, `UNPIVOT`); the pipe operators; origins Spark's builder does not set. |
 | `src/parse/change.rs`, `change/merge.rs` | Row changes: `WITH` or `FROM` before them, every `INSERT` form, `DELETE`, `UPDATE`; `MERGE` and its clauses. |
 | `tests/tokens.rs`, `tests/fixtures/tokens.txt` | 2,401 texts with Spark's token streams and values; the whole-corpus and 200,000-text fuzz checks run ignored, given `REPARK_LEXER_CORPUS`. |
-| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt`, `changes.txt` | 11,118 expression rows, 7,198 query rows and 4,419 row-change rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
+| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt`, `changes.txt`, `commands.txt` | 11,118 expression rows, 7,198 query rows, 4,419 row-change rows and 2,443 command rows (settings) with Spark's tree in the shape text (`tests/trees/command/`: the command shapes); the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
 | `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
 | `tests/trees/zones.rs`, `tests/fixtures/zone_rules.txt` | The test zone-rules lookup: Java's `ZoneRules` algorithm over the transitions and recurring rules dumped from Spark's JVM (52 zones, the short-id table, provenance line). |
 | `tests/trees/datetimes.rs`, `tests/fixtures/datetimes.txt`, `printing.txt` | 27,827 datetime literal cells (special values, zone ids, every gap and overlap of 16 zones in 8 years) with Spark's tree and clock window; 5,160 timestamps printed under region session zones; purity and refusal tests. |
@@ -128,7 +129,7 @@ unclosed comment is the parser's to raise. Upper-casing is Java's per code point
 `!>` is `<=`, `!<` is `>=`; an unterminated quote is `Unrecognized`, never an error.
 
 **The grammar's notes** (the layout of the expression and query grammars, the depth limit and its table, the
-plan limit, the settings that reach the grammar, the type grammar, the statement hook, and what surprised in
+plan limit, the settings that reach the grammar, the type grammar, the commands, and what surprised in
 Spark's builders) are in [src/parse/map.md](src/parse/map.md).
 
 **Datetime literals with a clock and zone rules (unit P2b).** Measured on Spark 4.1.2, Zulu 17.0.15, tzdb 2025a.

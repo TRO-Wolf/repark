@@ -144,7 +144,7 @@ changes the grouping columns), `Cte.max_level` (`MAX RECURSION LEVEL n`), `Star.
 `ExprKind::PipeOrdinal` (a pipe `AGGREGATE` ordinal) and `RelationKind::PipeOperator` (the boundary under a pipe
 `WHERE`). **By unit P4** (row changes): `InsertTarget::Table { table }` is a table relation, with the span and
 `WITH (..)` options Spark's builder gives it; `StatementKind::With` holds the CTEs before a row change (Spark's
-`UnresolvedWith` over it). Each re-pinned the print digest.
+`UnresolvedWith` over it). **P5:** `ColumnChange::Redefine` (Hive `CHANGE COLUMN`). Each re-pinned the print digest.
 
 **The printed form.** A node prints as `(Kind ORIGIN [#PLAN_ID] :field VALUE ...)`, every field named, in
 declaration order. `ORIGIN` is `@START-STOP/LINE:COLUMN` (character offsets, the stop inclusive) or `@call

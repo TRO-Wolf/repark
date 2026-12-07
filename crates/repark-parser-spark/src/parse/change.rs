@@ -25,7 +25,7 @@ struct InsertHead {
     errors: Vec<Error>,
 }
 
-struct Checkpoint {
+pub(crate) struct Checkpoint {
     at: usize,
     positional: u32,
     clock_reads: i64,
@@ -72,7 +72,7 @@ fn scheme_of(path: &str) -> Option<&str> {
 }
 
 impl Parser<'_> {
-    fn checkpoint(&self) -> Checkpoint {
+    pub(crate) fn checkpoint(&self) -> Checkpoint {
         Checkpoint {
             at: self.at,
             positional: self.positional,
@@ -82,7 +82,7 @@ impl Parser<'_> {
         }
     }
 
-    fn restore(&mut self, saved: Checkpoint) {
+    pub(crate) fn restore(&mut self, saved: Checkpoint) {
         self.at = saved.at;
         self.positional = saved.positional;
         self.clock_reads = saved.clock_reads;
@@ -350,7 +350,10 @@ impl Parser<'_> {
         })
     }
 
-    fn partition_spec(&mut self, errors: &mut Vec<Error>) -> Result<Vec<PartitionValue>, Error> {
+    pub(crate) fn partition_spec(
+        &mut self,
+        errors: &mut Vec<Error>,
+    ) -> Result<Vec<PartitionValue>, Error> {
         let start = self.at;
         self.expect_keyword(Keyword::Partition)?;
         self.expect(TokenKind::LeftParen)?;

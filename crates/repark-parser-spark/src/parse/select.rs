@@ -336,7 +336,7 @@ impl Parser<'_> {
         let start = self.at;
         let from = self.parse_from_clause()?;
         if top && self.is(Keyword::Insert) {
-            return Err(refuse::statement_hook(self, start));
+            return Err(self.syntax_error());
         }
         let mut selects: Vec<Box<Relation>> = Vec::new();
         while self.is(Keyword::Select) {

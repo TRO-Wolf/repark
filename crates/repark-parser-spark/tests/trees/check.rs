@@ -2,7 +2,7 @@ use std::fmt::Write as _;
 
 use repark_error::Condition;
 use repark_parser_spark::{
-    ParseOptions, STATEMENT_HOOK, StringLiterals, parse_data_type, parse_expression,
+    OUTSIDE_GRAMMAR, ParseOptions, StringLiterals, parse_data_type, parse_expression,
     parse_function_identifier, parse_multipart_identifier, parse_statement, parse_table_identifier,
     parse_table_schema,
 };
@@ -50,7 +50,7 @@ pub enum Outcome {
         ours: String,
     },
     Extension,
-    StatementHook,
+    OutsideGrammar,
     OutsideUnit(&'static str),
     Clock,
 }
@@ -65,7 +65,7 @@ impl Outcome {
             Outcome::BothRefuse { difference, .. } => difference.replace('\u{1}', ";"),
             Outcome::Same { .. }
             | Outcome::Extension
-            | Outcome::StatementHook
+            | Outcome::OutsideGrammar
             | Outcome::OutsideUnit(_)
             | Outcome::Clock => String::new(),
         }
@@ -85,7 +85,7 @@ impl Outcome {
             Outcome::OursAccepts { .. } => "ours-accepts",
             Outcome::OursRefuses { .. } => "ours-refuses",
             Outcome::Extension => "extension-type",
-            Outcome::StatementHook => "statement-hook",
+            Outcome::OutsideGrammar => "outside-grammar",
             Outcome::OutsideUnit(what) => what,
             Outcome::Clock => "clock-or-zone",
         }
@@ -127,7 +127,11 @@ pub fn options_for(setting: &str) -> Option<ParseOptions> {
         return Some(options);
     }
     match setting {
-        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" | "keeppart" | "nullpart" => {}
+        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" | "keeppart" | "nullpart"
+        | "notreserve" | "schemacoll" | "viewbinding" | "noscripting" | "hivedefault" => {}
+        "nodefaultcol" => options.default_columns = false,
+        "objcoll" => options.object_level_collations = false,
+        "blocktemp" => options.block_temporary_table_provider = true,
         "casesens" => options.case_sensitive = true,
         "noordinal" => options.group_by_ordinal = false,
         "reserved" => options.words.reserved_keywords = true,
@@ -241,8 +245,8 @@ fn outside(error: &repark_error::Error) -> Option<Outcome> {
         return None;
     }
     let message = error.message();
-    if message.contains(STATEMENT_HOOK) {
-        return Some(Outcome::StatementHook);
+    if message.contains(OUTSIDE_GRAMMAR) {
+        return Some(Outcome::OutsideGrammar);
     }
     for (needle, label) in [
         ("Hive storage clause", "hive-storage"),
@@ -350,6 +354,46 @@ fn clocked(row: &Row, options: &ParseOptions) -> (ParseOptions, i64) {
     (timed, slack)
 }
 
+fn setting_by_design(row: &Row, spark: &str, shape: &str) -> Option<Outcome> {
+    let binding_only = spark != shape
+        && spark.contains("#SchemaBinding$")
+        && spark.replace(
+            "#SchemaBinding$:\"BINDING\"",
+            "#SchemaCompensation$:\"COMPENSATION\"",
+        ) == shape;
+    if row.setting == "viewbinding" && binding_only {
+        return Some(Outcome::OutsideUnit("view-default-binding"));
+    }
+    let eager = spark.contains("(?LocalRelation") || spark.contains("(LocalRelation");
+    if row.setting == "eager" && eager {
+        return Some(Outcome::OutsideUnit("eager-values"));
+    }
+    None
+}
+
+fn java_refusal(condition: &str, ours: &str, error: &repark_error::Error) -> Option<Outcome> {
+    if condition == "JAVA:java.lang.NumberFormatException"
+        && error.message().contains("REPARK_TYPE_INTEGER_OUT_OF_RANGE")
+    {
+        return Some(Outcome::BothRefuse {
+            parameters: true,
+            position: true,
+            difference: String::new(),
+        });
+    }
+    if condition == "JAVA:java.lang.AssertionError"
+        && ours == "INTERNAL_ERROR"
+        && error.message().contains("assertion failed")
+    {
+        return Some(Outcome::BothRefuse {
+            parameters: false,
+            position: false,
+            difference: "an assertion Spark lets escape".to_string(),
+        });
+    }
+    None
+}
+
 pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     if row.entry == "plan" && row.text.contains("${") {
         return Outcome::OutsideUnit("variable-substitution");
@@ -365,8 +409,8 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     match (&row.spark, result) {
         (Ok((spark, spans)), Ok((shape, our_spans))) => {
             let spark = seeds(&ordinals(spark), &shape);
-            if row.setting == "eager" && spark.contains("(?LocalRelation") {
-                return Outcome::OutsideUnit("eager-values");
+            if let Some(outcome) = setting_by_design(row, &spark, &shape) {
+                return outcome;
             }
             if spark != shape && !(row.window.is_some() && within(&spark, &shape, slack)) {
                 return Outcome::ShapeDiffers { spark, ours: shape };
@@ -396,24 +440,8 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
         }
         (Err((condition, parameters, position, fragment)), Err(error)) => {
             let (ours, our_parameters, our_position, our_fragment) = shape::failure(&error);
-            let java_number = condition == "JAVA:java.lang.NumberFormatException"
-                && error.message().contains("REPARK_TYPE_INTEGER_OUT_OF_RANGE");
-            if java_number {
-                return Outcome::BothRefuse {
-                    parameters: true,
-                    position: true,
-                    difference: String::new(),
-                };
-            }
-            let java_assertion = condition == "JAVA:java.lang.AssertionError"
-                && ours == "INTERNAL_ERROR"
-                && error.message().contains("assertion failed");
-            if java_assertion {
-                return Outcome::BothRefuse {
-                    parameters: false,
-                    position: false,
-                    difference: "an assertion Spark lets escape".to_string(),
-                };
+            if let Some(outcome) = java_refusal(condition, &ours, &error) {
+                return outcome;
             }
             if *condition != ours {
                 return Outcome::ConditionDiffers {

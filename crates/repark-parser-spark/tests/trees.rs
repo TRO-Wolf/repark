@@ -1,5 +1,6 @@
 mod trees {
     pub mod check;
+    pub mod command;
     pub mod datetimes;
     pub mod plan;
     pub mod shape;
@@ -16,6 +17,7 @@ use trees::check::{Outcome, Row, compare, options_for};
 const FIXTURE: &str = include_str!("fixtures/trees.txt");
 const QUERIES: &str = include_str!("fixtures/queries.txt");
 const CHANGES: &str = include_str!("fixtures/changes.txt");
+const COMMANDS: &str = include_str!("fixtures/commands.txt");
 
 fn unescape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -106,6 +108,15 @@ fn changes() {
     statements(CHANGES, 3000, 30_000);
 }
 
+#[test]
+fn the_command_fixture_parses_as_spark_parsed_it() {
+    on_big_stack(commands);
+}
+
+fn commands() {
+    statements(COMMANDS, 2000, 6_000);
+}
+
 fn statements(fixture: &str, least: usize, least_nodes: usize) {
     let rows = rows_of(fixture);
     assert!(rows.len() > least, "{} rows", rows.len());
@@ -128,7 +139,7 @@ fn statements(fixture: &str, least: usize, least_nodes: usize) {
             }
             Outcome::BothRefuse { .. }
             | Outcome::Extension
-            | Outcome::StatementHook
+            | Outcome::OutsideGrammar
             | Outcome::OutsideUnit(_)
             | Outcome::Clock => {}
             other => differing.push(format!(
@@ -282,7 +293,19 @@ fn whole_corpus() {
     println!("{totals:?}");
 }
 
-const PIECES: [&str; 59] = [
+const PIECES: [&str; 71] = [
+    "CREATE TABLE ",
+    " TBLPROPERTIES (",
+    " PARTITIONED BY (",
+    "ALTER TABLE ",
+    " ADD COLUMNS (",
+    "DROP ",
+    " IF EXISTS ",
+    "ARRAY<",
+    "STRUCT<",
+    " CREATE BRANCH ",
+    "SET ",
+    " AS SELECT ",
     "(",
     ")",
     "'",

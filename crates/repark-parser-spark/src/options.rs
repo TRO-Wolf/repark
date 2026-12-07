@@ -92,6 +92,9 @@ pub struct ParseOptions {
     pub pipe_syntax: bool,
     pub group_by_ordinal: bool,
     pub case_sensitive: bool,
+    pub default_columns: bool,
+    pub object_level_collations: bool,
+    pub block_temporary_table_provider: bool,
 }
 
 impl Default for ParseOptions {
@@ -120,6 +123,9 @@ impl Default for ParseOptions {
             pipe_syntax: true,
             group_by_ordinal: true,
             case_sensitive: false,
+            default_columns: true,
+            object_level_collations: true,
+            block_temporary_table_provider: false,
         }
     }
 }
