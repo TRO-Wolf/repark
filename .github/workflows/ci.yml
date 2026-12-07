@@ -22,43 +22,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      rust: ${{ steps.diff.outputs.rust }}
+      python_wheel: ${{ steps.diff.outputs.python_wheel }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
           fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: scripts
       - id: diff
         env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [ "$EVENT" != "pull_request" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          CHANGED=$(git diff --name-only "$BASE" "$GITHUB_SHA")
-          CODE=$(printf '%s\n' "$CHANGED" \
-            | grep -vE '\.md$' \
-            | grep -vE '^(docs|task)/.*\.(json|html|txt|csv|svg|png)$' \
-            || true)
-          READ_BY_RUST=$(printf '%s\n' "$CHANGED" \
-            | grep -E '^(docs/spark-sql-iceberg-parity\.md|task/ledgers/|\.github/)' \
-            || true)
-          if [ -n "$CODE" ] || [ -n "$READ_BY_RUST" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          fi
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: python3 scripts/ci_path_filter.py --base "$BASE" --head "$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
   # Separate lint and test caches prevent runner disk exhaustion. Both jobs need Python 3.12 to
   # link PyO3; discarded CI trees do not need debug data or incremental artifacts.
   rust-lint:
     name: Rust lint run (fmt + clippy + check)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -111,7 +95,7 @@ jobs:
   rust-test:
     name: Rust test run (workspace)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -161,7 +145,7 @@ jobs:
   rust-test-cluster:
     name: Rust test (cluster feature)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -206,15 +190,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
-          CODE: ${{ needs.changes.outputs.code }}
+          RUST: ${{ needs.changes.outputs.rust }}
           CHANGES: ${{ needs.changes.result }}
           RUN: ${{ needs.rust-lint.result }}
         run: |
-          if [ "$CHANGES" = "success" ] && [ "$CODE" = "false" ]; then
-            echo "docs-only change, the Rust tree is unchanged"; exit 0
+          if [ "$CHANGES" != "success" ]; then
+            echo "changes=$CHANGES"; exit 1
           fi
-          if [ "$RUN" != "success" ]; then
-            echo "rust-lint=$RUN"; exit 1
+          if [ "$RUST" = "false" ]; then
+            echo "no path the Rust jobs read changed"; exit 0
+          fi
+          if [ "$RUST" != "true" ] || [ "$RUN" != "success" ]; then
+            echo "rust=$RUST rust-lint=$RUN"; exit 1
           fi
           echo "rust-lint succeeded"
 
@@ -226,15 +213,18 @@ jobs:
     timeout-minutes: 5
     steps:
       - env:
-          CODE: ${{ needs.changes.outputs.code }}
+          RUST: ${{ needs.changes.outputs.rust }}
           CHANGES: ${{ needs.changes.result }}
           RUN: ${{ needs.rust-test.result }}
         run: |
-          if [ "$CHANGES" = "success" ] && [ "$CODE" = "false" ]; then
-            echo "docs-only change, the Rust tree is unchanged"; exit 0
+          if [ "$CHANGES" != "success" ]; then
+            echo "changes=$CHANGES"; exit 1
           fi
-          if [ "$RUN" != "success" ]; then
-            echo "rust-test=$RUN"; exit 1
+          if [ "$RUST" = "false" ]; then
+            echo "no path the Rust jobs read changed"; exit 0
+          fi
+          if [ "$RUST" != "true" ] || [ "$RUN" != "success" ]; then
+            echo "rust=$RUST rust-test=$RUN"; exit 1
           fi
           echo "rust-test succeeded"
 
@@ -309,6 +299,9 @@ jobs:
 
       - name: model-ban guard (check_model_ban)
         run: python3 scripts/check_model_ban.py
+
+      - name: CI path-filter boundary guard (check_ci_path_filter)
+        run: python3 scripts/check_ci_path_filter.py
       # Parse first because zizmor exits successfully when broken YAML yields no auditable input.
       - name: workflow parse guard
         run: uv run --no-project --with pyyaml==6.0.3 python scripts/check_workflows_parse.py
