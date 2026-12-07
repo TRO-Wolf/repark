@@ -2448,3 +2448,36 @@ message	[UNSUPPORTED_FEATURE.PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE] The featu
 printed	\n[UNSUPPORTED_FEATURE.PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE] The feature is not supported: The SQL pipe operator syntax with aggregation (using |> AGGREGATE) does not support GROUP BY ALL. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nTABLE t |> AGGREGATE sum(x) GROUP BY ALL\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
 plan	no
 end
+cell	requires_single_part_namespace
+spark	4.1.2
+recorded	2026-12-07T19:25:30Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM nope_cat.ns.t
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	REQUIRES_SINGLE_PART_NAMESPACE
+sqlstate	42K05
+template	<sessionCatalog> requires a single-part namespace, but got <namespace>.
+parameter	namespace	`nope_cat`.`ns`
+parameter	sessionCatalog	spark_catalog
+message	[REQUIRES_SINGLE_PART_NAMESPACE] spark_catalog requires a single-part namespace, but got `nope_cat`.`ns`. SQLSTATE: 42K05
+printed	[REQUIRES_SINGLE_PART_NAMESPACE] spark_catalog requires a single-part namespace, but got `nope_cat`.`ns`. SQLSTATE: 42K05
+plan	no
+end
+cell	time_travel_on_temporary_view
+spark	4.1.2
+recorded	2026-12-07T19:25:30Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM tv VERSION AS OF 1
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_FEATURE.TIME_TRAVEL
+sqlstate	0A000
+template	The feature is not supported: Time travel on the relation: <relationId>.
+parameter	relationId	`tv`
+message	[UNSUPPORTED_FEATURE.TIME_TRAVEL] The feature is not supported: Time travel on the relation: `tv`. SQLSTATE: 0A000
+printed	[UNSUPPORTED_FEATURE.TIME_TRAVEL] The feature is not supported: Time travel on the relation: `tv`. SQLSTATE: 0A000
+plan	no
+end

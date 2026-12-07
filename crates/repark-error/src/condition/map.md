@@ -7,6 +7,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
 | `parsing.rs` | The 50 entries only the Spark SQL parser raises (units P2 and P3). |
 | `function.rs` | The 18 function entries of unit F5a. |
+| `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -44,6 +45,13 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
 **Added by unit F4 (2026-12-07).** RePark's own: `REPARK_PLAN_INVALID` (`XX000`, family `Internal`), raised by
 `repark-plan-logical`'s validator with the invariant, the operator and the detail; a plan that fails it is a
 defect of the engine. It joins `INTERNAL_ERROR` in `internal_errors_are_their_own_family`.
+
+**Added by unit F5b (2026-12-07).** Spark's, one cell each: `REQUIRES_SINGLE_PART_NAMESPACE` (cell
+`requires_single_part_namespace`: a name whose first part is not a catalog falls to the session catalog) and
+`UNSUPPORTED_FEATURE.TIME_TRAVEL` (cell `time_travel_on_temporary_view`). RePark's own:
+`REPARK_TABLE_VERSION_NOT_FOUND` (family `IllegalArgument`, no SQLSTATE), for a snapshot, branch, tag or
+timestamp a table does not have, where Spark with Iceberg raises an unconverted `IllegalArgumentException` or
+`ValidationException`.
 
 ## Adding a condition
 
