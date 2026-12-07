@@ -201,3 +201,262 @@ def test_an_engine_map_must_name_its_ring(monkeypatch: pytest.MonkeyPatch, tmp_p
     errors = manifest.check_component_maps(components, dag)
     assert len(errors) == 1
     assert "never names its ring" in errors[0]
+
+
+datafusion_gate = _load("check_engine_datafusion")
+match_gate = _load("check_engine_match_arms")
+state_gate = _load("check_engine_state")
+size_gate = _load("check_engine_size")
+
+DENY = "#![deny(clippy::wildcard_enum_match_arm)]\n"
+
+
+@pytest.fixture
+def engine_root(tmp_path: Path) -> Path:
+    for name in ENGINE:
+        source = tmp_path / "crates" / name / "src"
+        source.mkdir(parents=True)
+        (source / "lib.rs").write_text(DENY, encoding="utf-8")
+    return tmp_path
+
+
+def _seed(root: Path, crate: str, relative: str, text: str) -> None:
+    path = root / "crates" / crate / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _lock() -> dict[str, set[str]]:
+    return datafusion_gate.lock_graph((_REPO / "Cargo.lock").read_text(encoding="utf-8"))
+
+
+def test_the_rule_gates_pass_on_the_tree() -> None:
+    assert datafusion_gate.findings(_REPO, _workspace(), _lock()) == ([], 11)
+    assert match_gate.findings(_REPO) == ([], 12)
+    allow = (_REPO / state_gate.ALLOW_LIST).read_text(encoding="utf-8")
+    assert allow == ""
+    assert state_gate.findings(_REPO, allow) == ([], 12)
+    sizes, errors = size_gate.measure(_REPO)
+    assert errors == []
+    assert {size.crate for size in sizes} == set(ENGINE)
+
+
+def test_a_datafusion_dependency_in_a_manifest_fails() -> None:
+    seeded = _with_edge(_workspace(), "repark-types", "datafusion")
+    found, _ = datafusion_gate.findings(_REPO, seeded, _lock())
+    assert [finding.detail for finding in found] == [
+        "repark-types reaches datafusion through repark-types -> datafusion"
+    ]
+    bridge = _with_edge(_workspace(), "repark-bridge-datafusion", "datafusion")
+    assert datafusion_gate.findings(_REPO, bridge, _lock())[0] == []
+
+
+def test_a_datafusion_package_reached_through_the_lockfile_fails() -> None:
+    graph = {**_lock(), "repark-conf": {"repark-error", "seeded"}, "seeded": {"datafusion-common"}}
+    found = datafusion_gate.dependency_findings("repark-conf", _workspace(), graph)
+    assert [finding.detail for finding in found] == [
+        "repark-conf reaches datafusion-common through repark-conf -> seeded -> datafusion-common"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("relative", "text", "fails"),
+    [
+        ("src/lib.rs", DENY + "pub use datafusion::prelude::*;\n", True),
+        ("src/plan.rs", "pub struct DataFusionPlan;\n", True),
+        ("tests/it.rs", "use datafusion::common::Result;\n", True),
+        ("benches/b.rs", "fn main() { let _ = datafusion::VERSION; }\n", True),
+        ("src/lib.rs", DENY + "#[cfg(test)]\nmod tests {\n    use datafusion::x;\n}\n", True),
+        ("src/lib.rs", DENY + 'pub const NAME: &str = "datafusion";\n', False),
+        ("src/lib.rs", DENY + 'pub const RAW: &str = r#"use datafusion::x;"#;\n', False),
+    ],
+)
+def test_the_word_datafusion_in_a_source_file(
+    engine_root: Path, relative: str, text: str, fails: bool
+) -> None:
+    _seed(engine_root, "repark-types", relative, text)
+    found = datafusion_gate.source_findings(
+        engine_root, "repark-types", engine_root / "crates" / "repark-types"
+    )
+    assert bool(found) is fails
+
+
+@pytest.mark.parametrize(
+    ("crate", "relative", "text", "rule"),
+    [
+        ("repark-types", "src/lib.rs", "pub fn f() {}\n", "attribute"),
+        ("repark-types", "src/lib.rs", "mod inner {\n    " + DENY + "}\n", "attribute"),
+        (
+            "repark-types",
+            "src/lib.rs",
+            "#[cfg(test)]\nmod tests {\n    " + DENY + "}\n",
+            "attribute",
+        ),
+        (
+            "repark-analyzer",
+            "src/bind.rs",
+            "#[allow(clippy::wildcard_enum_match_arm)]\npub fn f() {}\n",
+            "lowered",
+        ),
+        (
+            "repark-analyzer",
+            "src/lib.rs",
+            DENY
+            + "#[cfg(test)]\nmod tests {\n    #![expect(clippy::wildcard_enum_match_arm)]\n}\n",
+            "lowered",
+        ),
+        (
+            "repark-analyzer",
+            "tests/it.rs",
+            "#![cfg_attr(test, allow(clippy::restriction))]\n",
+            "lowered",
+        ),
+        (
+            "repark-plan-spec",
+            "src/node.rs",
+            "#[derive(Debug)]\n#[non_exhaustive]\npub enum Node {\n    Scan,\n}\n",
+            "non-exhaustive",
+        ),
+    ],
+)
+def test_a_catch_all_seed_fails(
+    engine_root: Path, crate: str, relative: str, text: str, rule: str
+) -> None:
+    _seed(engine_root, crate, relative, text)
+    found, _ = match_gate.findings(engine_root)
+    assert [finding.rule for finding in found] == [rule]
+
+
+@pytest.mark.parametrize(
+    ("crate", "relative", "text"),
+    [
+        (
+            "repark-analyzer",
+            "src/bind.rs",
+            'pub const A: &str = "#[allow(clippy::wildcard_enum_match_arm)]";\n',
+        ),
+        ("repark-types", "src/lib.rs", "#![forbid(clippy::wildcard_enum_match_arm)]\n"),
+        ("repark-types", "src/value.rs", "#[non_exhaustive]\npub enum Value {\n    Int,\n}\n"),
+        (
+            "repark-plan-spec",
+            "src/node.rs",
+            "#[non_exhaustive]\npub struct Span {\n    pub start: u32,\n}\n",
+        ),
+    ],
+)
+def test_what_the_catch_all_gate_lets_pass(
+    engine_root: Path, crate: str, relative: str, text: str
+) -> None:
+    _seed(engine_root, crate, relative, text)
+    assert match_gate.findings(engine_root)[0] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        ("pub static CACHE: std::sync::Mutex<u8> = std::sync::Mutex::new(0);\n", "static-interior"),
+        ("static NEXT: AtomicU64 = AtomicU64::new(0);\n", "static-interior"),
+        ("static TABLE: OnceLock<Vec<u8>> = OnceLock::new();\n", "static-interior"),
+        ("pub static mut COUNT: u32 = 0;\n", "static-mut"),
+        ("thread_local! {\n    static X: u8 = 0;\n}\n", "thread-local"),
+        ("lazy_static! {\n    static ref X: u8 = 0;\n}\n", "lazy-static"),
+        ('pub fn f() -> Option<String> {\n    std::env::var("X").ok()\n}\n', "env-read"),
+        ('use std::env::{self, var_os};\npub fn f() {\n    let _ = var_os("X");\n}\n', "env-read"),
+    ],
+)
+def test_ambient_state_fails(engine_root: Path, text: str, rule: str) -> None:
+    _seed(engine_root, "repark-conf", "src/snapshot.rs", text)
+    errors, _ = state_gate.findings(engine_root, "")
+    assert errors
+    assert all(f": {rule}: " in error for error in errors), errors
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'pub const NAME: &str = env!("CARGO_PKG_NAME");\n',
+        'pub static GREETING: &str = "thread_local! static mut env::var";\n',
+        "pub fn f<T: 'static>(value: &'static str, t: T) -> (&'static str, T) {\n"
+        "    (value, t)\n}\n",
+        "#[cfg(test)]\nmod tests {\n"
+        "    static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());\n}\n",
+    ],
+)
+def test_what_the_state_gate_lets_pass(engine_root: Path, text: str) -> None:
+    _seed(engine_root, "repark-conf", "src/snapshot.rs", text)
+    assert state_gate.findings(engine_root, "") == ([], 12)
+
+
+def test_a_file_backed_test_module_is_not_product_state(engine_root: Path) -> None:
+    _seed(engine_root, "repark-conf", "src/lib.rs", DENY + "#[cfg(test)]\nmod tests;\n")
+    _seed(engine_root, "repark-conf", "src/tests.rs", "static LOCK: Mutex<()> = Mutex::new(());\n")
+    _seed(engine_root, "repark-conf", "src/tests/inner.rs", "thread_local! {}\n")
+    assert state_gate.findings(engine_root, "") == ([], 12)
+
+
+def test_the_state_allow_list(engine_root: Path) -> None:
+    _seed(engine_root, "repark-conf", "src/snapshot.rs", "static mut COUNT: u32 = 0;\n")
+    row = "crates/repark-conf/src/snapshot.rs\tstatic-mut\tseeded reason\n"
+    assert state_gate.findings(engine_root, row) == ([], 12)
+    stale = "crates/repark-conf/src/other.rs\tenv-read\tseeded reason\n"
+    errors, _ = state_gate.findings(engine_root, row + stale)
+    assert errors == [
+        "scripts/engine_state_allow.tsv: the row for crates/repark-conf/src/other.rs env-read "
+        "matches nothing; delete it"
+    ]
+    errors, _ = state_gate.findings(engine_root, row + "only-a-path\n")
+    assert errors == ["scripts/engine_state_allow.tsv:2: a row is `path<TAB>rule<TAB>reason`"]
+
+
+def _trait(methods: int) -> str:
+    body = "".join(
+        f"    fn m{index}(&self) -> u8 {{\n        0\n    }}\n" for index in range(methods)
+    )
+    return f"pub trait Wide {{\n{body}}}\n"
+
+
+def test_an_eleven_method_trait_in_ring_one_fails(engine_root: Path) -> None:
+    _seed(engine_root, "repark-function-api", "src/wide.rs", _trait(11))
+    _, errors = size_gate.measure(engine_root)
+    assert len(errors) == 1
+    assert "trait Wide has 11 methods (limit 10 in ring 1, rule 4)" in errors[0]
+    _seed(engine_root, "repark-function-api", "src/wide.rs", _trait(10))
+    _seed(engine_root, "repark-analyzer", "src/wide.rs", _trait(11))
+    assert size_gate.measure(engine_root)[1] == []
+
+
+def test_a_string_and_a_test_module_do_not_count_as_methods(engine_root: Path) -> None:
+    text = (
+        'pub trait Narrow {\n    fn a(&self);\n    const S: &str = "fn b(); fn c();";\n}\n'
+        "#[cfg(test)]\nmod tests {\n" + _trait(11) + "}\n"
+    )
+    _seed(engine_root, "repark-plan-spec", "src/narrow.rs", text)
+    sizes, errors = size_gate.measure(engine_root)
+    assert errors == []
+    spec = next(size for size in sizes if size.crate == "repark-plan-spec")
+    assert (spec.largest_trait, spec.methods, spec.lines) == ("Narrow", 1, 5)
+
+
+def test_a_crate_over_its_line_limit_fails(engine_root: Path) -> None:
+    lines = "".join(f"pub const C{index}: u8 = 0;\n" for index in range(12_000))
+    _seed(engine_root, "repark-plan-logical", "src/big.rs", lines)
+    _, errors = size_gate.measure(engine_root)
+    assert errors == [
+        "crates/repark-plan-logical: 12001 lines of Rust under src/ (limit 12000, rules 4 and 12)"
+    ]
+    tested = "#[cfg(test)]\nmod tests {\n" + lines + "}\n"
+    _seed(engine_root, "repark-plan-logical", "src/big.rs", tested)
+    assert size_gate.measure(engine_root)[1] == []
+    _seed(engine_root, "repark-analyzer", "src/big.rs", lines)
+    assert size_gate.measure(engine_root)[1] == []
+
+
+def test_the_rule_gates_are_dual_wired() -> None:
+    makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
+    workflow = (_REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    ci_line = next(line for line in makefile.splitlines() if line.startswith("ci: rust-fmt-check"))
+    for name in ("datafusion", "match_arms", "state", "size"):
+        target = f"check-engine-{name.replace('_', '-')}"
+        assert f" {target} " in ci_line
+        assert f"{target}:\n\tpython3 scripts/check_engine_{name}.py\n" in makefile
+        assert workflow.count(f"run: python3 scripts/check_engine_{name}.py\n") == 1

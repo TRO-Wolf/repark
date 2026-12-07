@@ -193,8 +193,8 @@ repark-parity slice.
   a product edge goes to a lower ring, or to the same ring when declared; only rings 2 and 3 and
   `repark-testkit` may depend on `repark-plan-spec` (rule 1); the test kit is a `dev` dependency
   only; an edge between an engine crate and a shipping crate fails unless declared (none is);
-  rule 12: the longest non-`dev` engine chain is at most ten crates and no part of an engine
-  crate's name is `common`, `core`, `utils`, `util`, `shared`, `misc` or `helpers`. A ring row
+  rule 12: the longest non-`dev` engine chain is at most ten crates and no engine crate name has
+  a `BANNED_NAME_PARTS` part. A ring row
   with no workspace member fails, so `--engine-packages [crate …]` (`-p` arguments) and
   `--engine-excludes` are the one list the Makefile, CI and the other gates read. Rows for crates
   not yet in the workspace are audited, not inspected; `repark-iceberg`'s catalog half speaks
@@ -203,32 +203,37 @@ repark-parity slice.
 - `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
   the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
   tables, in cargo's order); equal to cargo's on main and 11 seeds, so no toolchain is needed (CI speed packet 2).
-  **C-1 (2026-10-05, ruling R-14) and C-2d (2026-10-07):** `repark-connect` left `ALLOWED_EDGES` at C-1, while nothing
-  called it (its `TIERS` and `ROLES` entries stayed); C-2d restored the `repark-core → repark-connect` row
-  (`normal`, reason as in the source) with the dependency, and the gate reads the edge as real.
-  Wired into `make check-crate-dag` (in the `make ci` chain),
-  `.pre-commit-config.yaml`, and the hook installed by `make install-hooks`.
-  **Dual-wired:** the `crate-DAG layering guard` step in the ci.yml `guards` job mirrors the
-  Makefile target — change one, change the other.
+  The pair is `make check-crate-dag` (`make ci`, pre-commit, the `make install-hooks` hook);
+  **dual-wired** with the ci.yml `crate-DAG layering guard` step.
 
-- `check_manifest.sh` + `check_manifest.py` — the **structural-manifest** guard (FD-3), which
-  makes [`../repo-manifest.toml`](../repo-manifest.toml) true instead of decorative. Pure text
-  (no cargo, no network): it reads `Cargo.toml`, the `Makefile`, `STATUS.md`, the declared
-  documents and the crate-root `map.md` files. Nine rules — inventory both ways (every Cargo
-  member is declared; every `delivered` component is a member at that exact path), delivered
-  components exist (`<path>/Cargo.toml`), `planned` paths must NOT exist (planned ≠ delivered),
-  layers are recognized **and equal the tier or ring name `check_crate_dag.py` assigns** (imported, not
-  copied — the manifest mirrors the dependency-policy SSOT and can never override it), every
-  delivered crate is covered by `TIERS` + `ROLES`, the `[project.gates]` commands name live
-  `make` targets, every `[documentation]` path exists, `STATUS.md` states the manifest's
-  phase/release words (`## Current milestone` / `## Release state`), and each delivered
-  component's crate-root `map.md` exists at the declared path, names the component in its
-  heading and names its layer as `tier N` (an engine crate: `ring N` or `beside the rings`). That last rule is the **only** `map.md` automation in
-  the repository and it **checks** a hand-written file — it never generates, scaffolds or
-  rewrites one. Wired into `make check-manifest` (in the `make ci` chain),
-  `.pre-commit-config.yaml`, and the hook installed by `make install-hooks`. **Dual-wired:** the
-  `repo-manifest guard (check_manifest)` step in the ci.yml `guards` job mirrors the Makefile
-  target.
+- `check_manifest.sh` + `check_manifest.py` — the **structural-manifest** guard (FD-3): makes
+  [`../repo-manifest.toml`](../repo-manifest.toml) true. Pure text, no cargo. It checks the
+  inventory both ways against `Cargo.toml`, `delivered` paths exist and `planned` ones do not,
+  each layer equals the tier or ring name `check_crate_dag.py` assigns (imported, never copied),
+  the gate commands are live `make` targets, the declared documents exist, `STATUS.md` states the
+  phase words, and each delivered crate's `map.md` names the crate in its heading and its layer as
+  `tier N` (an engine crate: `ring N` or `beside the rings`). It checks hand-written maps and never
+  writes one. `make check-manifest` (`make ci`, pre-commit); **dual-wired** with its `guards` step.
+- **Engine rule gates (unit F0, rules 4, 6, 7, 9 and 12):** each is `make check-engine-*` in
+  `make ci` and a `guards` step; tests `test_engine_gates.py`. `engine_rust_scan.py` reads Rust
+  for them: it blanks comments and string, raw, byte and char literals (lifetimes kept), so a word
+  in a literal is never code; it finds each `#[cfg(test)]` item (to its `;` or closing brace;
+  `#![cfg(test)]` takes the file) and each file a `#[cfg(test)] mod x;` declares, `#[path]` read,
+  with its children; `cfg(any(test, …))` is not a test item.
+  - `check_engine_datafusion.py` — below the bridge, no `datafusion*` package is reachable from a
+    crate's declared dependencies or its `Cargo.lock` entry over the lockfile's graph (every kind
+    and feature; no toolchain in `guards`), and no file under `src/`, `tests/`, `benches/` names
+    `datafusion` in any case outside a literal; test code is read too.
+  - `check_engine_match_arms.py` — each `lib.rs` denies or forbids `clippy::wildcard_enum_match_arm`
+    at crate level outside a test item; no attribute anywhere, tests included, allows, expects or
+    warns it or `clippy::restriction`; no enum in the two plan crates is `#[non_exhaustive]`.
+  - `check_engine_state.py` — product code under `src/` (test items and files left out): no
+    `thread_local!`, `lazy_static!`, `static mut`, `static` whose type is in its `INTERIOR` table
+    or `Atomic*`, nor an `env::var` family read (`env!` passes). `engine_state_allow.tsv` holds one
+    `path<TAB>rule<TAB>reason` row per exception; it is empty, and a row matching nothing fails.
+  - `check_engine_size.py` — non-blank lines under `src/` outside test code (string lines count):
+    ring 1 at most 12,000, any crate 40,000; a ring 1 trait has at most ten `fn` items (none in a
+    literal or test item counts). Limits are its tables; it prints each crate's count and limit.
 - `check_lib_rs.sh` + `check_lib_rs.py` — the lib.rs thinness guard. No inline
   `#[cfg(test)] mod {…}` (file-backed only; same-line `#[cfg(test)] mod … {` also fails);
   non-test line ceilings with an EXCEPTIONS-with-reason table in the `.py` (SSOT; ratchet down

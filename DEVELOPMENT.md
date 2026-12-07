@@ -131,7 +131,11 @@ rules" names each in one line; the detail moved here on 2026-12-06:
   exception-taxonomy module (a per-call-site `#[expect]` cannot reach inside
   `pyo3::create_exception!`; [proof](docs/history/port-v2/p3c-binding-ledger.md) P-4/P-5).
 - *Crate dependency policy* (`scripts/check_crate_dag.py`) — SSOT for the tier map, crate roles,
-  and allowed-edge table. *Crate-root manifests* (`scripts/check_lib_rs.py`) — ceilings +
+  the engine ring map and the allowed-edge table.
+- *Engine rule gates* (`scripts/check_engine_datafusion.py`, `check_engine_match_arms.py`,
+  `check_engine_state.py`, `check_engine_size.py`; engine unit F0) — rules 6, 9, 7, 4 and 12 of
+  [docs/engine/architecture.md](docs/engine/architecture.md) over the engine crates; each fails on
+  a seeded violation in `python/repark-parity/tests/test_engine_gates.py`. *Crate-root manifests* (`scripts/check_lib_rs.py`) — ceilings +
   EXCEPTIONS.
 - *Python source file-size + facade thinness* (`scripts/check_lib_py.py`) — exact-baseline
   ceilings cover Python source under `python/` and `scripts/`; the facade-only no-stub rule

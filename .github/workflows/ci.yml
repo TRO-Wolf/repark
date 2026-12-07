@@ -283,6 +283,18 @@ jobs:
 
       - name: facade shard table guard (facade_shards)
         run: python3 scripts/facade_shards.py check
+
+      - name: engine DataFusion guard (check_engine_datafusion)
+        run: python3 scripts/check_engine_datafusion.py
+
+      - name: engine catch-all match guard (check_engine_match_arms)
+        run: python3 scripts/check_engine_match_arms.py
+
+      - name: engine ambient-state guard (check_engine_state)
+        run: python3 scripts/check_engine_state.py
+
+      - name: engine size guard (check_engine_size)
+        run: python3 scripts/check_engine_size.py
       # Parse first because zizmor exits successfully when broken YAML yields no auditable input.
       - name: workflow parse guard
         run: uv run --no-project --with pyyaml==6.0.3 python scripts/check_workflows_parse.py

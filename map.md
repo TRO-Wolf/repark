@@ -142,9 +142,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `make verify` = ci + rust-test + liveness (JVM-free, native-build-free); `make preflight` = verify +
   `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,
   PREFLIGHT-PARITY-1). **CI speed packets 3-4:** `ci` adds `check-ci-path-filter`, `check-facade-shards`; one panic-ban clippy run.
-  `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
-  beside `check-docs-compaction`; its rules and allowlist ratchet are in
-  [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
+  **Engine F0:** `ci` adds four `check-engine-*` gates. `check-docs-links` (DOCS-LINKS-1)
+  joins `ci` by `check-docs-compaction`; rules: [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
   (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
   `Python` job; the `install-hooks` comment that called the crate-DAG guard a `cargo metadata`
   read went with the change to `scripts/crate_metadata.py` (stdlib, about 50 ms). **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
