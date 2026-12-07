@@ -412,8 +412,7 @@ repark-parity slice.
   (H-2 G8): every `Row::Tested { test }` in both door `matrix.rs` files must be in `cargo test
   --locked --workspace --lib --tests --bins -- --list`; fail-closed on a parse or cargo miss.
   Dual-wired: `make check-matrix-test-liveness` (in `make verify` / `make preflight`) AND the
-  ci.yml `rust-test` step, reusing nextest's binaries (a `-p` list resolves other features
-  and rebuilds them, so it stays `--workspace`).
+  ci.yml `rust-test` step; `--workspace` keeps nextest's features, so it reuses its binaries.
 
 Not re-homed (the port is complete — each returns only with a concrete driver):
 `test_lock_gate.sh` (uv lock-gate detector self-test — a lock-gate change that needs it),
