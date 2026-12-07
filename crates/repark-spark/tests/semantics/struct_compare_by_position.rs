@@ -291,23 +291,68 @@ fn verdict(expect: &Value, answer: &Result<Value, String>, readback: Option<&Val
     }
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn every_sql_door_cell_compares_structs_by_position_as_spark_does() {
+fn case_list() -> (Value, Vec<Value>) {
     let mut lines = CELLS.lines();
     let header: Value = serde_json::from_str(lines.next().expect("header")).expect("header");
     let cells: Vec<Value> = lines
         .map(|line| serde_json::from_str(line).expect("cell"))
         .collect();
     assert_eq!(cells.len(), 4393);
+    (header, cells)
+}
+
+fn sql_door_groups(cells: &[Value]) -> HashMap<(bool, bool), Vec<&Value>> {
     let mut groups: HashMap<(bool, bool), Vec<&Value>> = HashMap::new();
     for cell in cells.iter().filter(|cell| cell["door"] == "sql") {
         let key = (cell["case"] == "sensitive", cell["ansi"] != "off");
         groups.entry(key).or_default().push(cell);
     }
     assert_eq!(groups.len(), 3);
+    groups
+}
+
+fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
+    (0..len)
+        .filter(|index| index % parts.len() == part)
+        .collect()
+}
+
+fn owners(len: usize, parts: &[usize]) -> Vec<usize> {
+    let mut owners = vec![0; len];
+    for &part in parts {
+        for index in part_of(len, part, parts) {
+            owners[index] += 1;
+        }
+    }
+    owners
+}
+
+#[test]
+fn every_sql_door_cell_compares_structs_by_position_as_spark_does() {
+    let (_, cells) = case_list();
+    let mut seen = 0;
+    for group in sql_door_groups(&cells).into_values() {
+        let owners = owners(group.len(), PARTS);
+        seen += owners.iter().sum::<usize>();
+        let stray: Vec<&Value> = (0..group.len())
+            .filter(|index| owners[*index] != 1)
+            .map(|index| &group[index]["key"])
+            .collect();
+        assert!(stray.is_empty(), "cells in no part or in two: {stray:?}");
+    }
+    assert_eq!(seen, 2796);
+}
+
+async fn run_part(part: usize) {
+    let (header, cells) = case_list();
+    let groups = sql_door_groups(&cells);
     let mut failures = Vec::new();
     let mut seen = 0;
     for ((case_sensitive, ansi), group) in groups {
+        let group: Vec<&Value> = part_of(group.len(), part, PARTS)
+            .into_iter()
+            .map(|index| group[index])
+            .collect();
         let mut grid = Grid::new(&header["fixtures"], case_sensitive, ansi).await;
         for cell in group {
             seen += 1;
@@ -334,6 +379,31 @@ async fn every_sql_door_cell_compares_structs_by_position_as_spark_does() {
             }
         }
     }
-    assert_eq!(seen, 2796);
+    println!("part {part}: {seen} cells run");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+macro_rules! parts {
+    ($list:ident, $run:ident, $($name:ident = $part:literal),+ $(,)?) => {
+        const $list: &[usize] = &[$($part),+];
+        $(
+            #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+            async fn $name() {
+                $run($part).await;
+            }
+        )+
+    };
+}
+
+parts!(
+    PARTS,
+    run_part,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_0 = 0,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_1 = 1,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_2 = 2,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_3 = 3,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_4 = 4,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_5 = 5,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_6 = 6,
+    every_sql_door_cell_compares_structs_by_position_as_spark_does_part_7 = 7,
+);

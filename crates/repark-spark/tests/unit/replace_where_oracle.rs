@@ -170,16 +170,80 @@ async fn replay(key: &str, case: &Json) {
     }
 }
 
-#[tokio::test]
-async fn every_replayed_spark_measurement_answers_as_spark_did() {
+fn replays(key: &str) -> bool {
+    REPLAYED.iter().any(|prefix| key.starts_with(prefix))
+}
+
+fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
+    (0..len)
+        .filter(|index| index % parts.len() == part)
+        .collect()
+}
+
+fn owners(len: usize, parts: &[usize]) -> Vec<usize> {
+    let mut owners = vec![0; len];
+    for &part in parts {
+        for index in part_of(len, part, parts) {
+            owners[index] += 1;
+        }
+    }
+    owners
+}
+
+#[test]
+fn every_replayed_spark_measurement_answers_as_spark_did() {
     let oracle: Json = serde_json::from_str(ORACLE).unwrap();
+    let cases: Vec<(&String, &Json)> = oracle["cases"].as_object().unwrap().iter().collect();
+    let owners = owners(cases.len(), PARTS);
+    let replayed: usize = (0..cases.len())
+        .filter(|index| replays(cases[*index].0))
+        .map(|index| owners[index])
+        .sum();
+    let stray: Vec<&String> = (0..cases.len())
+        .filter(|index| owners[*index] != 1)
+        .map(|index| cases[index].0)
+        .collect();
+    assert!(stray.is_empty(), "cases in no part or in two: {stray:?}");
+    assert_eq!(replayed, 450, "{replayed} cases replayed");
+}
+
+async fn run_part(part: usize) {
+    let oracle: Json = serde_json::from_str(ORACLE).unwrap();
+    let cases: Vec<(&String, &Json)> = oracle["cases"].as_object().unwrap().iter().collect();
+    let cases: Vec<(&String, &Json)> = part_of(cases.len(), part, PARTS)
+        .into_iter()
+        .map(|index| cases[index])
+        .collect();
+    let want = cases.iter().filter(|(key, _)| replays(key)).count();
     let mut replayed = 0;
-    for (key, case) in oracle["cases"].as_object().unwrap() {
+    for (key, case) in cases {
         if !REPLAYED.iter().any(|prefix| key.starts_with(prefix)) {
             continue;
         }
         replay(key, case).await;
         replayed += 1;
     }
-    assert_eq!(replayed, 450, "{replayed} cases replayed");
+    println!("part {part}: {replayed} cases replayed");
+    assert_eq!(replayed, want, "part {part}: cases replayed");
 }
+
+macro_rules! parts {
+    ($list:ident, $run:ident, $($name:ident = $part:literal),+ $(,)?) => {
+        const $list: &[usize] = &[$($part),+];
+        $(
+            #[tokio::test]
+            async fn $name() {
+                $run($part).await;
+            }
+        )+
+    };
+}
+
+parts!(
+    PARTS,
+    run_part,
+    every_replayed_spark_measurement_answers_as_spark_did_part_0 = 0,
+    every_replayed_spark_measurement_answers_as_spark_did_part_1 = 1,
+    every_replayed_spark_measurement_answers_as_spark_did_part_2 = 2,
+    every_replayed_spark_measurement_answers_as_spark_did_part_3 = 3,
+);

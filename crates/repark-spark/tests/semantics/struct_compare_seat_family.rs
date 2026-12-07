@@ -209,14 +209,59 @@ fn query_verdict(cell: &Value, outcome: &Result<Vec<RecordBatch>, String>) -> bo
     }
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_does() {
+fn case_list() -> (Value, Vec<Value>) {
     let mut lines = CELLS.lines();
     let header: Value = serde_json::from_str(lines.next().expect("header")).expect("header");
     let cells: Vec<Value> = lines
         .map(|line| serde_json::from_str(line).expect("cell"))
         .collect();
     assert_eq!(cells.len(), 2448);
+    (header, cells)
+}
+
+fn runs(cell: &Value) -> bool {
+    cell["kind"] == "dml" || cell["door"] == "sql"
+}
+
+fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
+    (0..len)
+        .filter(|index| index % parts.len() == part)
+        .collect()
+}
+
+fn owners(len: usize, parts: &[usize]) -> Vec<usize> {
+    let mut owners = vec![0; len];
+    for &part in parts {
+        for index in part_of(len, part, parts) {
+            owners[index] += 1;
+        }
+    }
+    owners
+}
+
+#[test]
+fn every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_does() {
+    let (_, cells) = case_list();
+    let owners = owners(cells.len(), PARTS);
+    let seen: usize = (0..cells.len())
+        .filter(|index| runs(&cells[*index]))
+        .map(|index| owners[index])
+        .sum();
+    let stray: Vec<&Value> = (0..cells.len())
+        .filter(|index| owners[*index] != 1)
+        .map(|index| &cells[index]["id"])
+        .collect();
+    assert!(stray.is_empty(), "cells in no part or in two: {stray:?}");
+    assert_eq!(seen, 1249);
+}
+
+async fn run_part(part: usize) {
+    let (header, cells) = case_list();
+    let cells: Vec<&Value> = part_of(cells.len(), part, PARTS)
+        .into_iter()
+        .map(|index| &cells[index])
+        .collect();
+    let want = cells.iter().filter(|cell| runs(cell)).count();
     let mut failures = Vec::new();
     let mut seen = 0;
     for case_sensitive in [false, true] {
@@ -282,6 +327,27 @@ async fn every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_doe
             }
         }
     }
-    assert_eq!(seen, 1249);
+    println!("part {part}: {seen} cells run");
+    assert_eq!(seen, want, "part {part}: cells run");
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
+
+macro_rules! parts {
+    ($list:ident, $run:ident, $($name:ident = $part:literal),+ $(,)?) => {
+        const $list: &[usize] = &[$($part),+];
+        $(
+            #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+            async fn $name() {
+                $run($part).await;
+            }
+        )+
+    };
+}
+
+parts!(
+    PARTS,
+    run_part,
+    every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_does_part_0 = 0,
+    every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_does_part_1 = 1,
+    every_sql_door_family_cell_pairs_struct_fields_by_position_as_spark_does_part_2 = 2,
+);
