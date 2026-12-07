@@ -128,21 +128,8 @@ Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the cells hold the pro
 - `Family::Spark` is a plain `SparkException`, which PySpark leaves as `py4j.protocol.Py4JJavaError`
   (`UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`).
 
-**Added by the types fix round (2026-12-07).** Spark's: `INCOMPLETE_TYPE_DEFINITION.ARRAY`, `.MAP`, `.STRUCT`,
-`DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION`, `_LEGACY_ERROR_TEMP_1228`,
-`INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION`, `UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`,
-`ST_INVALID_SRID_VALUE`, `INVALID_SCHEMA.PARSE_ERROR`, `EXCEED_LIMIT_LENGTH`, each with its cell. RePark's own,
-named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
-`REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
-`REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
 - A `_LEGACY_ERROR_TEMP_*` message is the rendered text alone, with no `[NAME]` prefix and no SQLSTATE, as
   Spark prints it (unit P2, cells `interval_*`, `like_any_empty`, `decimal_scale`).
-- Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in `PARSING` in
-  `condition/parsing.rs`; nine it shares with the types fix round have one entry in `condition.rs` and a cell
-  from each unit (the parser's is named `*_parser` where the two names met). The family is the class Spark
-  raised: an interval string error raised in the parser is `IllegalArgument`, the same condition raised by a
-  `FROM ... TO` literal is a `ParseException`; `COLLATION_INVALID_NAME` and `UNSUPPORTED_TIME_PRECISION` reach
-  Python unconverted and are `Family::Spark`.
 - A parse error with a command and no position (`QueryContext::Command`, unit P1) prints a newline, the
   message, a newline, `== SQL ==`, a newline and the text, with no caret: Spark's `UNCLOSED_BRACKETED_COMMENT`,
   whose origin holds no line and position (cell `unclosed_bracketed_comment`).
@@ -171,51 +158,9 @@ standard library and `text::unescape`.
 `Fragment::summary`: a door's query context (PySpark's `fragment()` and `summary()`). The text form's header
 and depth limit stay inside the crate; `to_text` and `from_text` are its whole interface.
 
-**Added by unit F5a (2026-12-07), each with its cell.** Spark's: `WRONG_NUM_ARGS.WITHOUT_SUGGESTION`,
-`.WITH_SUGGESTION`, `NAMED_PARAMETERS_NOT_SUPPORTED`, `DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE`,
-`.BOTH_POSITIONAL_AND_NAMED`, `UNRECOGNIZED_PARAMETER_NAME`, `UNEXPECTED_POSITIONAL_ARGUMENT`,
-`REQUIRED_PARAMETER_NOT_FOUND`, `DATATYPE_MISMATCH.DATA_DIFF_TYPES`, `.INVALID_ORDERING_TYPE`, `.NULL_TYPE`,
-`.ARRAY_FUNCTION_DIFF_TYPES`, `.BINARY_OP_WRONG_TYPE`, `.NON_FOLDABLE_INPUT`, `NON_FOLDABLE_ARGUMENT`,
-`_LEGACY_ERROR_TEMP_1210`. RePark's own: `REPARK_FUNCTION_ARGUMENTS_TOO_MANY` (Spark has no bound),
-`REPARK_FUNCTION_INVALID` (a declaration or signature that breaks the function crate's invariants).
+**Which unit added which condition,** and the follow-up that makes the table one line per condition, are in
+[src/condition/map.md](src/condition/map.md).
 
-**Three places per condition today** (the enum, `ALL`, and the arm in `entry`), which is what made joining three
-units' additions slow on 2026-12-07 and why `entry` carries a line-count expectation. A follow-up makes the
-table one line per condition (one macro that writes all three) before the count grows further.
-**The stored text form (unit T1).** Moved here from the plan spec, byte for byte; its grammar is in
-[the plan spec's notes](../repark-plan-spec/map.md#notes-for-the-next-unit) ("The printed form"). A value prints
-as one tree; a group that does not fit in 100 characters breaks at its `:field` labels.
-
-| Public item (`repark_error::text::`) | What it is |
-|---|---|
-| `Text` | `write(&self, &mut Writer)`, `read(&mut Reader) -> Result<Self, Error>`, `const MAX_DEPTH` (default `MAX_DEPTH`) |
-| `Writer` | `new`, `atom`, `string`, `open(tag)`, `open_list`, `field(name)`, `close`, `finish` |
-| `Reader` | `peek`, `peek_tag`, `atom`, `string`, `open`, `open_any`, `close`, `field`, `expect`, `is_none`, `list_end`, `error` |
-| `Token` | `Open`, `Close`, `ListOpen`, `ListClose`, `Str`, `Atom` |
-| `print_value`, `read_value` | One value to text; text to one value, refusing text after it |
-| `MAX_DEPTH` | 65,536: no stored text nests `(` and `[` deeper |
-| `Text` impls | `bool`, `i32`, `i64`, `u32`, `u64`, `f64`, `char`, `String`, `Option`, `Vec`, `Box`, `Span` (`@START-STOP/LINE:COLUMN`) |
-
-```rust
-use repark_error::{Error, text::{Reader, Text, Writer, print_value}};
-struct Limit { rows: u64, label: Option<String> }
-impl Text for Limit {
-    const MAX_DEPTH: usize = 128;
-    fn write(&self, w: &mut Writer) {
-        w.open("Limit"); w.field("rows"); self.rows.write(w); w.field("label"); self.label.write(w); w.close();
-    }
-    fn read(r: &mut Reader) -> Result<Self, Error> {
-        r.open("Limit")?; r.field("rows")?; let rows = u64::read(r)?;
-        r.field("label")?; let label = Option::read(r)?; r.close()?; Ok(Self { rows, label })
-    }
-}
-assert_eq!(print_value(&Limit { rows: 5, label: None }), "(Limit :rows 5 :label -)\n");
-```
-
-- **The bound.** The tokenizer refuses a text nested past `T::MAX_DEPTH` groups (never past `MAX_DEPTH`). A form whose
-  `read` or `write` calls itself for each group states a bound its recursion fits on a 2 MiB stack in a debug
-  build (the plan spec: 128); a form read and written with an explicit stack keeps the default (the types).
-  `Option`, `Vec` and `Box` take their item's bound. The printer and the drop of its tree use explicit stacks.
-- **Errors.** `Error::internal("stored text, line L, column C: …")`, both counted from 1 in characters; a
-  constructor's refusal is kept as the cause. Nothing a reader is given makes it panic or allocate more than the
-  text's own size.
+**The stored text form** (unit T1) and **enough stack for deep work** (unit T2): the public items, the example of
+how a crate gives one of its own types a stored form, the bounds and how a deep pass gets its stack are in
+[src/text/map.md](src/text/map.md).
