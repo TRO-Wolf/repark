@@ -273,7 +273,10 @@ fn value_equality_follows_spark_for_same_typed_values() {
             .expect("cell");
         table.cell(row, "result").to_string()
     };
-    let shown = |v: Option<bool>| v.map_or("NULL".to_string(), |b| b.to_string());
+    let shown = |v: Result<Option<bool>, repark_error::Error>| {
+        v.expect("decided")
+            .map_or("NULL".to_string(), |b| b.to_string())
+    };
     assert_eq!(shown(nan.equals_sql(&nan)), expected("V00"));
     assert_eq!(shown(neg.equals_sql(&pos)), expected("V01"));
     assert_eq!(shown(fnan.equals_sql(&fnan)), expected("V02"));
@@ -286,8 +289,14 @@ fn value_equality_follows_spark_for_same_typed_values() {
         expected("V04")
     );
     assert_eq!(shown(null.equals_sql(&null)), expected("V05"));
-    assert_eq!(null.equals_null_safe(&null).to_string(), expected("V06"));
-    assert_eq!(nan.equals_null_safe(&nan).to_string(), expected("V07"));
+    assert_eq!(
+        null.equals_null_safe(&null).expect("decided").to_string(),
+        expected("V06")
+    );
+    assert_eq!(
+        nan.equals_null_safe(&nan).expect("decided").to_string(),
+        expected("V07")
+    );
     assert_eq!(
         shown(Scalar::string("a").equals_sql(&Scalar::string("a "))),
         expected("V10")

@@ -7,6 +7,64 @@ use repark_types::{
     YearMonthField, YearMonthRange, YearMonthValue,
 };
 
+fn type_tag(value: &DataType) -> &'static str {
+    match value {
+        DataType::Null => "Null",
+        DataType::Boolean => "Boolean",
+        DataType::Byte => "Byte",
+        DataType::Short => "Short",
+        DataType::Integer => "Integer",
+        DataType::Long => "Long",
+        DataType::Float => "Float",
+        DataType::Double => "Double",
+        DataType::Decimal(_) => "Decimal",
+        DataType::String(_) => "String",
+        DataType::Char(_) => "Char",
+        DataType::Varchar(_) => "Varchar",
+        DataType::Binary => "Binary",
+        DataType::Date => "Date",
+        DataType::Timestamp => "Timestamp",
+        DataType::TimestampNtz => "TimestampNtz",
+        DataType::Time(_) => "Time",
+        DataType::CalendarInterval => "CalendarInterval",
+        DataType::YearMonthInterval(_) => "YearMonthInterval",
+        DataType::DayTimeInterval(_) => "DayTimeInterval",
+        DataType::Array { .. } => "Array",
+        DataType::Map { .. } => "Map",
+        DataType::Struct(_) => "Struct",
+        DataType::Variant => "Variant",
+        DataType::Geometry(_) => "Geometry",
+        DataType::Geography(_) => "Geography",
+    }
+}
+
+fn scalar_tag(value: &Scalar) -> &'static str {
+    match value {
+        Scalar::Null(_) => "Null",
+        Scalar::Boolean(_) => "Boolean",
+        Scalar::Byte(_) => "Byte",
+        Scalar::Short(_) => "Short",
+        Scalar::Integer(_) => "Integer",
+        Scalar::Long(_) => "Long",
+        Scalar::Float(_) => "Float",
+        Scalar::Double(_) => "Double",
+        Scalar::Decimal(_) => "Decimal",
+        Scalar::String(..) => "String",
+        Scalar::Char(_) => "Char",
+        Scalar::Binary(_) => "Binary",
+        Scalar::Date(_) => "Date",
+        Scalar::Timestamp(_) => "Timestamp",
+        Scalar::TimestampNtz(_) => "TimestampNtz",
+        Scalar::Time(_) => "Time",
+        Scalar::CalendarInterval(_) => "CalendarInterval",
+        Scalar::YearMonthInterval(_) => "YearMonthInterval",
+        Scalar::DayTimeInterval(_) => "DayTimeInterval",
+        Scalar::Array(_) => "Array",
+        Scalar::Map(_) => "Map",
+        Scalar::Struct(_) => "Struct",
+    }
+}
+
 impl Gen {
     pub(super) fn metadata(&mut self) -> Metadata {
         let mut metadata = Metadata::new();
@@ -100,11 +158,7 @@ impl Gen {
                 DataType::Struct(fields)
             }
         };
-        let tag = format!("{value:?}");
-        self.mark(
-            "DataType",
-            tag.split(['(', ' ', '{']).next().unwrap_or_default(),
-        );
+        self.mark("DataType", type_tag(&value));
         value
     }
 
@@ -252,11 +306,7 @@ impl Gen {
                 .expect("struct"),
             ),
         };
-        let tag = format!("{value:?}");
-        self.mark(
-            "Scalar",
-            tag.split(['(', ' ', '{']).next().unwrap_or_default(),
-        );
+        self.mark("Scalar", scalar_tag(&value));
         value
     }
 }

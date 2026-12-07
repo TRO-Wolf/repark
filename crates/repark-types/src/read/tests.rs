@@ -1,7 +1,7 @@
 use super::*;
 use crate::literal::{DayTimeValue, Scalar};
 
-fn parsed(text: &str) -> Result<DataType, TypeError> {
+fn parsed(text: &str) -> Result<DataType, Error> {
     parse_data_type(text, ParseOptions::default())
 }
 
@@ -89,21 +89,21 @@ fn spellings_normalize_as_spark_does() {
 #[test]
 fn refusals_carry_spark_conditions() {
     assert_eq!(condition("CHAR"), Condition::DatatypeMissingSize);
-    assert_eq!(condition("ARRAY"), Condition::IncompleteArray);
-    assert_eq!(condition("MAP"), Condition::IncompleteMap);
-    assert_eq!(condition("STRUCT"), Condition::IncompleteStruct);
+    assert_eq!(condition("ARRAY"), Condition::IncompleteTypeDefinitionArray);
+    assert_eq!(condition("MAP"), Condition::IncompleteTypeDefinitionMap);
+    assert_eq!(
+        condition("STRUCT"),
+        Condition::IncompleteTypeDefinitionStruct
+    );
     assert_eq!(condition("ARRAY<>"), Condition::ParseSyntaxError);
     assert_eq!(
         condition("DECIMAL(39)"),
         Condition::DecimalPrecisionExceedsMaxPrecision
     );
-    assert_eq!(
-        condition("DECIMAL(5,6)"),
-        Condition::DecimalScaleExceedsPrecision
-    );
+    assert_eq!(condition("DECIMAL(5,6)"), Condition::LegacyErrorTemp1228);
     assert_eq!(
         condition("INTERVAL HOUR TO HOUR"),
-        Condition::UnsupportedFromToInterval
+        Condition::InvalidIntervalFormatUnsupportedFromToExpression
     );
     assert_eq!(
         condition("INTERVAL DAY TO DAY"),
@@ -114,10 +114,13 @@ fn refusals_carry_spark_conditions() {
         condition("STRING COLLATE xx"),
         Condition::CollationInvalidName
     );
-    assert_eq!(condition("GEOMETRY(4269)"), Condition::InvalidSridValue);
+    assert_eq!(condition("GEOMETRY(4269)"), Condition::StInvalidSridValue);
     assert_eq!(condition("foo(1,2)"), Condition::UnsupportedDatatype);
     assert_eq!(condition("STRUCT<a-b INT>"), Condition::InvalidIdentifier);
-    assert_eq!(condition("CHAR(2147483648)"), Condition::IntegerOutOfRange);
+    assert_eq!(
+        condition("CHAR(2147483648)"),
+        Condition::ReparkTypeIntegerOutOfRange
+    );
     assert_eq!(condition(" "), Condition::ParseEmptyStatement);
     assert_eq!(
         condition("INT /* open"),
@@ -132,7 +135,8 @@ fn refusals_carry_spark_conditions() {
 #[test]
 fn comments_follow_spark_string_rules() {
     let text = r"STRUCT<a INT COMMENT 'x' 'y', b INT COMMENT 'it\'s', c INT COMMENT r'raw\n', d INT COMMENT 'A\101'>";
-    let DataType::Struct(fields) = parsed(text).expect("struct") else {
+    let read = parsed(text).expect("struct");
+    let DataType::Struct(fields) = &read else {
         panic!("struct")
     };
     let comments: Vec<&str> = fields.iter().filter_map(Field::comment).collect();
@@ -179,4 +183,29 @@ fn a_hint_opener_is_not_a_comment() {
         parsed("INT /* a /* b */ c */").expect("nested").sql(),
         "INT"
     );
+}
+
+#[test]
+fn identifier_letters_are_the_lexer_letters_measured_on_spark() {
+    let measured: Vec<(u32, u32)> = include_str!("../../tests/fixtures/letters.tsv")
+        .lines()
+        .skip(1)
+        .filter_map(|line| {
+            let fields: Vec<&str> = line.split('\t').collect();
+            Some((
+                fields.get(4)?.parse::<u32>().ok()?,
+                fields.get(5)?.parse::<u32>().ok()?,
+            ))
+        })
+        .collect();
+    assert_eq!(measured.len(), 658);
+    for c in (0x80..=0x10_ffff).filter_map(char::from_u32) {
+        let code = u32::from(c);
+        let index = measured.partition_point(|(low, _)| *low <= code);
+        let expected = index
+            .checked_sub(1)
+            .and_then(|i| measured.get(i))
+            .is_some_and(|(_, high)| code <= *high);
+        assert_eq!(letters::is_letter(c), expected, "{code:x}");
+    }
 }

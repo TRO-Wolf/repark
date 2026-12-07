@@ -2,6 +2,8 @@ use std::collections::BTreeMap;
 
 use crate::logical::DataType;
 
+mod tree;
+
 pub const COMMENT_KEY: &str = "comment";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -19,7 +21,6 @@ impl FieldId {
     }
 }
 
-#[derive(Debug, Clone)]
 pub enum MetadataValue {
     Null,
     Boolean(bool),
@@ -30,34 +31,10 @@ pub enum MetadataValue {
     Array(Vec<MetadataValue>),
 }
 
-impl PartialEq for MetadataValue {
-    fn eq(&self, other: &Self) -> bool {
-        match (self, other) {
-            (Self::Null, Self::Null) => true,
-            (Self::Boolean(a), Self::Boolean(b)) => a == b,
-            (Self::Long(a), Self::Long(b)) => a == b,
-            (Self::Double(a), Self::Double(b)) => a.to_bits() == b.to_bits(),
-            (Self::String(a), Self::String(b)) => a == b,
-            (Self::Metadata(a), Self::Metadata(b)) => a == b,
-            (Self::Array(a), Self::Array(b)) => a == b,
-            (
-                Self::Null
-                | Self::Boolean(_)
-                | Self::Long(_)
-                | Self::Double(_)
-                | Self::String(_)
-                | Self::Metadata(_)
-                | Self::Array(_),
-                _,
-            ) => false,
-        }
-    }
-}
-
 impl Eq for MetadataValue {}
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Metadata(BTreeMap<String, MetadataValue>);
+pub struct Metadata(pub(crate) BTreeMap<String, MetadataValue>);
 
 impl Metadata {
     #[must_use]
@@ -131,6 +108,20 @@ impl Field {
     pub fn with_id(mut self, id: FieldId) -> Self {
         self.id = Some(id);
         self
+    }
+
+    pub(crate) fn with_type(&self, data_type: DataType) -> Self {
+        Self {
+            name: self.name.clone(),
+            data_type,
+            nullable: self.nullable,
+            metadata: self.metadata.clone(),
+            id: self.id,
+        }
+    }
+
+    pub(crate) fn data_type_mut(&mut self) -> &mut DataType {
+        &mut self.data_type
     }
 
     #[must_use]

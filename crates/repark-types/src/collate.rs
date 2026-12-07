@@ -1,4 +1,6 @@
-use crate::failure::{Condition, TypeError};
+use repark_error::{Condition, Error};
+
+use crate::failure::refuse;
 
 const UTF8_BINARY: usize = 0;
 const UTF8_LCASE: usize = 1;
@@ -151,6 +153,16 @@ const BASES: [&str; 145] = [
     "zu",
 ];
 
+fn invalid_name(name: &str) -> Error {
+    refuse(
+        Condition::CollationInvalidName,
+        &[
+            ("collationName", name.to_string()),
+            ("proposals", String::new()),
+        ],
+    )
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Collation {
     base: usize,
@@ -200,9 +212,8 @@ impl Collation {
         }
     }
 
-    pub fn from_name(name: &str) -> Result<Self, TypeError> {
-        let invalid =
-            || TypeError::new(Condition::CollationInvalidName).with("collationName", name);
+    pub fn from_name(name: &str) -> Result<Self, Error> {
+        let invalid = || invalid_name(name);
         let tokens: Vec<&str> = name.split('_').collect();
         for cut in (1..=tokens.len()).rev() {
             let head = tokens[..cut].join("_");
@@ -227,7 +238,7 @@ impl Collation {
         Err(invalid())
     }
 
-    pub fn from_qualified(parts: &[String]) -> Result<Self, TypeError> {
+    pub fn from_qualified(parts: &[String]) -> Result<Self, Error> {
         match parts {
             [name] => Self::from_name(name),
             [catalog, schema, name]
@@ -236,8 +247,7 @@ impl Collation {
             {
                 Self::from_name(name)
             }
-            _ => Err(TypeError::new(Condition::CollationInvalidName).with(
-                "collationName",
+            _ => Err(invalid_name(
                 parts.last().map(String::as_str).unwrap_or_default(),
             )),
         }
@@ -246,6 +256,23 @@ impl Collation {
     #[must_use]
     pub fn is_utf8_binary(self) -> bool {
         self == Self::utf8_binary()
+    }
+
+    #[must_use]
+    pub fn equals(self, a: &str, b: &str) -> Option<bool> {
+        let (a, b) = if self.rtrim {
+            (a.trim_end_matches(' '), b.trim_end_matches(' '))
+        } else {
+            (a, b)
+        };
+        if a == b {
+            return Some(true);
+        }
+        match self.base {
+            UTF8_BINARY => Some(false),
+            UTF8_LCASE => Some(crate::fold::lowercase_key(a) == crate::fold::lowercase_key(b)),
+            _ => None,
+        }
     }
 
     #[must_use]

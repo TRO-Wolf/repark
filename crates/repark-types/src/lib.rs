@@ -5,6 +5,7 @@ mod collate;
 mod columns;
 mod compare;
 mod failure;
+mod fold;
 pub mod keys;
 mod literal;
 mod logical;
@@ -13,7 +14,7 @@ mod read;
 
 pub use collate::Collation;
 pub use columns::{COMMENT_KEY, Field, FieldId, Metadata, MetadataValue, Schema};
-pub use failure::{Condition, TypeError};
+pub use failure::MAX_NESTING;
 pub use literal::{
     ArrayValue, CalendarIntervalValue, CharValue, DayTimeValue, DecimalValue, MapValue, Scalar,
     StructValue, TimeValue, YearMonthValue,

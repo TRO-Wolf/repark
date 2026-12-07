@@ -1,6 +1,10 @@
+mod tree;
+
+use repark_error::{Condition, Error};
+
 use crate::collate::Collation;
 use crate::columns::Field;
-use crate::failure::{Condition, TypeError};
+use crate::failure::{integer_out_of_range, out_of_range, refuse};
 
 pub const MAX_DECIMAL_PRECISION: u8 = 38;
 pub const DEFAULT_DECIMAL: (u8, u8) = (10, 0);
@@ -10,7 +14,6 @@ pub const MAX_CHAR_LENGTH: u32 = 2_147_483_647;
 pub const GEOMETRY_SRIDS: [i32; 3] = [0, 3857, 4326];
 pub const GEOGRAPHY_SRIDS: [i32; 1] = [4326];
 
-#[derive(Debug, Clone)]
 pub enum DataType {
     Null,
     Boolean,
@@ -70,27 +73,27 @@ impl DataType {
         }
     }
 
-    pub fn decimal(precision: u32, scale: u32) -> Result<Self, TypeError> {
+    pub fn decimal(precision: u32, scale: u32) -> Result<Self, Error> {
         DecimalType::new(precision, scale).map(Self::Decimal)
     }
 
-    pub fn char(length: u64) -> Result<Self, TypeError> {
+    pub fn char(length: u64) -> Result<Self, Error> {
         CharLength::new(length).map(Self::Char)
     }
 
-    pub fn varchar(length: u64) -> Result<Self, TypeError> {
+    pub fn varchar(length: u64) -> Result<Self, Error> {
         CharLength::new(length).map(Self::Varchar)
     }
 
-    pub fn time(precision: u32) -> Result<Self, TypeError> {
+    pub fn time(precision: u32) -> Result<Self, Error> {
         TimePrecision::new(precision).map(Self::Time)
     }
 
-    pub fn year_month(start: YearMonthField, end: YearMonthField) -> Result<Self, TypeError> {
+    pub fn year_month(start: YearMonthField, end: YearMonthField) -> Result<Self, Error> {
         YearMonthRange::new(start, end).map(Self::YearMonthInterval)
     }
 
-    pub fn day_time(start: DayTimeField, end: DayTimeField) -> Result<Self, TypeError> {
+    pub fn day_time(start: DayTimeField, end: DayTimeField) -> Result<Self, Error> {
         DayTimeRange::new(start, end).map(Self::DayTimeInterval)
     }
 }
@@ -102,22 +105,27 @@ pub struct DecimalType {
 }
 
 impl DecimalType {
-    pub fn new(precision: u32, scale: u32) -> Result<Self, TypeError> {
+    pub fn new(precision: u32, scale: u32) -> Result<Self, Error> {
         let max = u32::from(MAX_DECIMAL_PRECISION);
-        if precision > max {
-            return Err(
-                TypeError::new(Condition::DecimalPrecisionExceedsMaxPrecision)
-                    .with("precision", precision.to_string())
-                    .with("maxPrecision", max.to_string()),
-            );
-        }
         if scale > precision {
-            return Err(TypeError::new(Condition::DecimalScaleExceedsPrecision)
-                .with("scale", scale.to_string())
-                .with("precision", precision.to_string()));
+            return Err(refuse(
+                Condition::LegacyErrorTemp1228,
+                &[
+                    ("scale", scale.to_string()),
+                    ("precision", precision.to_string()),
+                ],
+            ));
         }
-        let narrow =
-            |v: u32| u8::try_from(v).map_err(|_| TypeError::new(Condition::ScalarOutOfRange));
+        if precision > max {
+            return Err(refuse(
+                Condition::DecimalPrecisionExceedsMaxPrecision,
+                &[
+                    ("precision", precision.to_string()),
+                    ("maxPrecision", max.to_string()),
+                ],
+            ));
+        }
+        let narrow = |v: u32| u8::try_from(v).map_err(|_| out_of_range("DECIMAL", &v));
         Ok(Self {
             precision: narrow(precision)?,
             scale: narrow(scale)?,
@@ -139,14 +147,12 @@ impl DecimalType {
 pub struct CharLength(u32);
 
 impl CharLength {
-    pub fn new(length: u64) -> Result<Self, TypeError> {
+    pub fn new(length: u64) -> Result<Self, Error> {
         u32::try_from(length)
             .ok()
             .filter(|n| *n <= MAX_CHAR_LENGTH)
             .map(Self)
-            .ok_or_else(|| {
-                TypeError::new(Condition::IntegerOutOfRange).with("value", length.to_string())
-            })
+            .ok_or_else(|| integer_out_of_range(&length.to_string()))
     }
 
     #[must_use]
@@ -159,14 +165,16 @@ impl CharLength {
 pub struct TimePrecision(u8);
 
 impl TimePrecision {
-    pub fn new(precision: u32) -> Result<Self, TypeError> {
+    pub fn new(precision: u32) -> Result<Self, Error> {
         u8::try_from(precision)
             .ok()
             .filter(|p| *p <= MAX_TIME_PRECISION)
             .map(Self)
             .ok_or_else(|| {
-                TypeError::new(Condition::UnsupportedTimePrecision)
-                    .with("precision", precision.to_string())
+                refuse(
+                    Condition::UnsupportedTimePrecision,
+                    &[("precision", precision.to_string())],
+                )
             })
     }
 
@@ -229,11 +237,9 @@ pub struct YearMonthRange {
 }
 
 impl YearMonthRange {
-    pub fn new(start: YearMonthField, end: YearMonthField) -> Result<Self, TypeError> {
+    pub fn new(start: YearMonthField, end: YearMonthField) -> Result<Self, Error> {
         if end < start {
-            return Err(TypeError::new(Condition::UnsupportedFromToInterval)
-                .with("from", start.word())
-                .with("to", end.word()));
+            return Err(from_to_error(start.word(), end.word()));
         }
         Ok(Self { start, end })
     }
@@ -256,11 +262,9 @@ pub struct DayTimeRange {
 }
 
 impl DayTimeRange {
-    pub fn new(start: DayTimeField, end: DayTimeField) -> Result<Self, TypeError> {
+    pub fn new(start: DayTimeField, end: DayTimeField) -> Result<Self, Error> {
         if end < start {
-            return Err(TypeError::new(Condition::UnsupportedFromToInterval)
-                .with("from", start.word())
-                .with("to", end.word()));
+            return Err(from_to_error(start.word(), end.word()));
         }
         Ok(Self { start, end })
     }
@@ -276,17 +280,28 @@ impl DayTimeRange {
     }
 }
 
+pub(crate) fn from_to_error(from: &str, to: &str) -> Error {
+    refuse(
+        Condition::InvalidIntervalFormatUnsupportedFromToExpression,
+        &[
+            ("input", String::new()),
+            ("from", from.to_string()),
+            ("to", to.to_string()),
+        ],
+    )
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct GeometrySrid(Option<i32>);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct GeographySrid(Option<i32>);
 
-fn checked_srid(code: i64, allowed: &[i32]) -> Result<i32, TypeError> {
+fn checked_srid(code: i64, allowed: &[i32]) -> Result<i32, Error> {
     i32::try_from(code)
         .ok()
         .filter(|c| allowed.contains(c))
-        .ok_or_else(|| TypeError::new(Condition::InvalidSridValue).with("srid", code.to_string()))
+        .ok_or_else(|| refuse(Condition::StInvalidSridValue, &[("srid", code.to_string())]))
 }
 
 impl GeometrySrid {
@@ -295,7 +310,7 @@ impl GeometrySrid {
         Self(None)
     }
 
-    pub fn code(code: i64) -> Result<Self, TypeError> {
+    pub fn code(code: i64) -> Result<Self, Error> {
         checked_srid(code, &GEOMETRY_SRIDS).map(|c| Self(Some(c)))
     }
 
@@ -311,7 +326,7 @@ impl GeographySrid {
         Self(None)
     }
 
-    pub fn code(code: i64) -> Result<Self, TypeError> {
+    pub fn code(code: i64) -> Result<Self, Error> {
         checked_srid(code, &GEOGRAPHY_SRIDS).map(|c| Self(Some(c)))
     }
 

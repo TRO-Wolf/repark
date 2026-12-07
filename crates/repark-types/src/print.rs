@@ -3,6 +3,19 @@ use crate::logical::{DataType, DayTimeRange, GeographySrid, GeometrySrid, YearMo
 
 pub const DEFAULT_MAX_TO_STRING_FIELDS: usize = 25;
 
+#[derive(Clone, Copy)]
+enum Form {
+    Simple(usize),
+    Catalog,
+    Sql,
+}
+
+enum Piece<'a> {
+    Text(String),
+    Fixed(&'static str),
+    Type(&'a DataType),
+}
+
 fn interval_name(start: &str, end: &str) -> String {
     if start == end {
         format!("interval {start}")
@@ -49,6 +62,175 @@ fn escape_comment(comment: &str) -> String {
     comment.replace('\'', "\\'")
 }
 
+fn leaf_simple(data_type: &DataType) -> String {
+    match data_type {
+        DataType::Byte => "tinyint".to_string(),
+        DataType::Short => "smallint".to_string(),
+        DataType::Integer => "int".to_string(),
+        DataType::Long => "bigint".to_string(),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => data_type.type_name(),
+    }
+}
+
+fn leaf_sql(data_type: &DataType) -> String {
+    match data_type {
+        DataType::Decimal(d) => format!("DECIMAL({},{})", d.precision(), d.scale()),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => leaf_simple(data_type).to_ascii_uppercase(),
+    }
+}
+
+fn field_sql<'a>(field: &'a Field, out: &mut Vec<Piece<'a>>) {
+    out.push(Piece::Text(format!("{}: ", quote_if_needed(field.name()))));
+    out.push(Piece::Type(field.data_type()));
+    let mut tail = String::new();
+    if !field.nullable() {
+        tail.push_str(" NOT NULL");
+    }
+    if let Some(comment) = field.comment() {
+        tail.push_str(" COMMENT '");
+        tail.push_str(&escape_comment(comment));
+        tail.push('\'');
+    }
+    if !tail.is_empty() {
+        out.push(Piece::Text(tail));
+    }
+}
+
+fn struct_pieces<'a>(fields: &'a [Field], form: Form, out: &mut Vec<Piece<'a>>) {
+    let (open, separator, shown) = match form {
+        Form::Simple(max) => ("struct<", ",", max.min(fields.len())),
+        Form::Catalog => ("struct<", ",", fields.len()),
+        Form::Sql => ("STRUCT<", ", ", fields.len()),
+    };
+    out.push(Piece::Fixed(open));
+    for (index, field) in fields.iter().take(shown).enumerate() {
+        if index > 0 {
+            out.push(Piece::Fixed(separator));
+        }
+        match form {
+            Form::Sql => field_sql(field, out),
+            Form::Simple(_) | Form::Catalog => {
+                out.push(Piece::Text(format!("{}:", field.name())));
+                out.push(Piece::Type(field.data_type()));
+            }
+        }
+    }
+    if shown < fields.len() {
+        let rest = fields.len() - shown;
+        let lead = if shown == 0 { "" } else { "," };
+        out.push(Piece::Text(format!("{lead}... {rest} more fields")));
+    }
+    out.push(Piece::Fixed(">"));
+}
+
+fn expand<'a>(data_type: &'a DataType, form: Form, out: &mut Vec<Piece<'a>>) {
+    let sql = matches!(form, Form::Sql);
+    match data_type {
+        DataType::Array { element, .. } => {
+            out.push(Piece::Fixed(if sql { "ARRAY<" } else { "array<" }));
+            out.push(Piece::Type(element));
+            out.push(Piece::Fixed(">"));
+        }
+        DataType::Map { key, value, .. } => {
+            out.push(Piece::Fixed(if sql { "MAP<" } else { "map<" }));
+            out.push(Piece::Type(key));
+            out.push(Piece::Fixed(if sql { ", " } else { "," }));
+            out.push(Piece::Type(value));
+            out.push(Piece::Fixed(">"));
+        }
+        DataType::Struct(fields) => struct_pieces(fields, form, out),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => out.push(Piece::Text(if sql {
+            leaf_sql(data_type)
+        } else {
+            leaf_simple(data_type)
+        })),
+    }
+}
+
+fn render<'a>(start: Vec<Piece<'a>>, form: Form) -> String {
+    let mut text = String::new();
+    let mut stack: Vec<Piece<'a>> = start.into_iter().rev().collect();
+    let mut parts: Vec<Piece<'a>> = Vec::new();
+    while let Some(piece) = stack.pop() {
+        match piece {
+            Piece::Text(part) => text.push_str(&part),
+            Piece::Fixed(part) => text.push_str(part),
+            Piece::Type(data_type) => {
+                expand(data_type, form, &mut parts);
+                stack.extend(parts.drain(..).rev());
+            }
+        }
+    }
+    text
+}
+
 impl DataType {
     #[must_use]
     pub fn type_name(&self) -> String {
@@ -90,155 +272,26 @@ impl DataType {
 
     #[must_use]
     pub fn simple_string_with(&self, max_fields: usize) -> String {
-        match self {
-            Self::Byte => "tinyint".to_string(),
-            Self::Short => "smallint".to_string(),
-            Self::Integer => "int".to_string(),
-            Self::Long => "bigint".to_string(),
-            Self::Array { element, .. } => {
-                format!("array<{}>", element.simple_string_with(max_fields))
-            }
-            Self::Map { key, value, .. } => format!(
-                "map<{},{}>",
-                key.simple_string_with(max_fields),
-                value.simple_string_with(max_fields)
-            ),
-            Self::Struct(fields) => struct_simple(fields, max_fields),
-            Self::Null
-            | Self::Boolean
-            | Self::Float
-            | Self::Double
-            | Self::Decimal(_)
-            | Self::String(_)
-            | Self::Char(_)
-            | Self::Varchar(_)
-            | Self::Binary
-            | Self::Date
-            | Self::Timestamp
-            | Self::TimestampNtz
-            | Self::Time(_)
-            | Self::CalendarInterval
-            | Self::YearMonthInterval(_)
-            | Self::DayTimeInterval(_)
-            | Self::Variant
-            | Self::Geometry(_)
-            | Self::Geography(_) => self.type_name(),
-        }
+        render(vec![Piece::Type(self)], Form::Simple(max_fields))
     }
 
     #[must_use]
     pub fn catalog_string(&self) -> String {
-        match self {
-            Self::Array { element, .. } => format!("array<{}>", element.catalog_string()),
-            Self::Map { key, value, .. } => {
-                format!("map<{},{}>", key.catalog_string(), value.catalog_string())
-            }
-            Self::Struct(fields) => {
-                let parts: Vec<String> = fields
-                    .iter()
-                    .map(|f| format!("{}:{}", f.name(), f.data_type().catalog_string()))
-                    .collect();
-                format!("struct<{}>", parts.join(","))
-            }
-            Self::Null
-            | Self::Boolean
-            | Self::Byte
-            | Self::Short
-            | Self::Integer
-            | Self::Long
-            | Self::Float
-            | Self::Double
-            | Self::Decimal(_)
-            | Self::String(_)
-            | Self::Char(_)
-            | Self::Varchar(_)
-            | Self::Binary
-            | Self::Date
-            | Self::Timestamp
-            | Self::TimestampNtz
-            | Self::Time(_)
-            | Self::CalendarInterval
-            | Self::YearMonthInterval(_)
-            | Self::DayTimeInterval(_)
-            | Self::Variant
-            | Self::Geometry(_)
-            | Self::Geography(_) => self.simple_string(),
-        }
+        render(vec![Piece::Type(self)], Form::Catalog)
     }
 
     #[must_use]
     pub fn sql(&self) -> String {
-        match self {
-            Self::Decimal(d) => format!("DECIMAL({},{})", d.precision(), d.scale()),
-            Self::Array { element, .. } => format!("ARRAY<{}>", element.sql()),
-            Self::Map { key, value, .. } => format!("MAP<{}, {}>", key.sql(), value.sql()),
-            Self::Struct(fields) => {
-                let parts: Vec<String> = fields.iter().map(Field::sql).collect();
-                format!("STRUCT<{}>", parts.join(", "))
-            }
-            Self::Null
-            | Self::Boolean
-            | Self::Byte
-            | Self::Short
-            | Self::Integer
-            | Self::Long
-            | Self::Float
-            | Self::Double
-            | Self::String(_)
-            | Self::Char(_)
-            | Self::Varchar(_)
-            | Self::Binary
-            | Self::Date
-            | Self::Timestamp
-            | Self::TimestampNtz
-            | Self::Time(_)
-            | Self::CalendarInterval
-            | Self::YearMonthInterval(_)
-            | Self::DayTimeInterval(_)
-            | Self::Variant
-            | Self::Geometry(_)
-            | Self::Geography(_) => self.simple_string().to_ascii_uppercase(),
-        }
+        render(vec![Piece::Type(self)], Form::Sql)
     }
-}
-
-fn struct_simple(fields: &[Field], max_fields: usize) -> String {
-    let shown: Vec<String> = fields
-        .iter()
-        .take(max_fields)
-        .map(|f| {
-            format!(
-                "{}:{}",
-                f.name(),
-                f.data_type().simple_string_with(max_fields)
-            )
-        })
-        .collect();
-    if fields.len() <= max_fields {
-        return format!("struct<{}>", shown.join(","));
-    }
-    let rest = fields.len() - max_fields;
-    let sep = if max_fields == 0 { "" } else { "," };
-    format!("struct<{}{sep}... {rest} more fields>", shown.join(","))
 }
 
 impl Field {
     #[must_use]
     pub fn sql(&self) -> String {
-        let mut out = format!(
-            "{}: {}",
-            quote_if_needed(self.name()),
-            self.data_type().sql()
-        );
-        if !self.nullable() {
-            out.push_str(" NOT NULL");
-        }
-        if let Some(comment) = self.comment() {
-            out.push_str(" COMMENT '");
-            out.push_str(&escape_comment(comment));
-            out.push('\'');
-        }
-        out
+        let mut start = Vec::new();
+        field_sql(self, &mut start);
+        render(start, Form::Sql)
     }
 }
 

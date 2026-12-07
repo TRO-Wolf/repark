@@ -1,4 +1,8 @@
+use repark_error::Error;
+
 use super::Scalar;
+use crate::collate::Collation;
+use crate::failure::undecided;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Floats {
@@ -22,15 +26,22 @@ fn f32_same(a: f32, b: f32, floats: Floats) -> bool {
     f64_same(f64::from(a), f64::from(b), floats)
 }
 
-fn all_same(a: &[Scalar], b: &[Scalar], floats: Floats) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| same(x, y, floats))
+fn strings_same(a: &str, b: &str, collation: Collation, floats: Floats) -> Result<bool, Error> {
+    if floats == Floats::Bits {
+        return Ok(a == b);
+    }
+    collation
+        .equals(a, b)
+        .ok_or_else(|| undecided(&collation.name()))
 }
 
-fn same(a: &Scalar, b: &Scalar, floats: Floats) -> bool {
-    if !a.data_type().equals_ignore_field_ids(&b.data_type()) {
-        return false;
-    }
-    match (a, b) {
+fn pair_same<'a>(
+    a: &'a Scalar,
+    b: &'a Scalar,
+    floats: Floats,
+    pending: &mut Vec<(&'a Scalar, &'a Scalar)>,
+) -> Result<bool, Error> {
+    Ok(match (a, b) {
         (Scalar::Null(_), Scalar::Null(_)) => true,
         (Scalar::Boolean(x), Scalar::Boolean(y)) => x == y,
         (Scalar::Byte(x), Scalar::Byte(y)) => x == y,
@@ -42,21 +53,29 @@ fn same(a: &Scalar, b: &Scalar, floats: Floats) -> bool {
         (Scalar::Float(x), Scalar::Float(y)) => f32_same(*x, *y, floats),
         (Scalar::Double(x), Scalar::Double(y)) => f64_same(*x, *y, floats),
         (Scalar::Decimal(x), Scalar::Decimal(y)) => x == y,
-        (Scalar::String(x, _), Scalar::String(y, _)) => x == y,
+        (Scalar::String(x, cx), Scalar::String(y, cy)) => {
+            cx == cy && strings_same(x, y, *cx, floats)?
+        }
         (Scalar::Char(x), Scalar::Char(y)) => x == y,
         (Scalar::Binary(x), Scalar::Binary(y)) => x == y,
         (Scalar::Time(x), Scalar::Time(y)) => x == y,
         (Scalar::CalendarInterval(x), Scalar::CalendarInterval(y)) => x == y,
         (Scalar::YearMonthInterval(x), Scalar::YearMonthInterval(y)) => x == y,
         (Scalar::DayTimeInterval(x), Scalar::DayTimeInterval(y)) => x == y,
-        (Scalar::Array(x), Scalar::Array(y)) => all_same(&x.elements, &y.elements, floats),
-        (Scalar::Struct(x), Scalar::Struct(y)) => all_same(&x.values, &y.values, floats),
+        (Scalar::Array(x), Scalar::Array(y)) => {
+            pending.extend(x.elements.iter().zip(&y.elements));
+            x.elements.len() == y.elements.len()
+        }
+        (Scalar::Struct(x), Scalar::Struct(y)) => {
+            pending.extend(x.values.iter().zip(&y.values));
+            x.values.len() == y.values.len()
+        }
         (Scalar::Map(x), Scalar::Map(y)) => {
+            for ((kx, vx), (ky, vy)) in x.entries.iter().zip(&y.entries) {
+                pending.push((kx, ky));
+                pending.push((vx, vy));
+            }
             x.entries.len() == y.entries.len()
-                && x.entries
-                    .iter()
-                    .zip(&y.entries)
-                    .all(|((kx, vx), (ky, vy))| same(kx, ky, floats) && same(vx, vy, floats))
         }
         (
             Scalar::Null(_)
@@ -83,26 +102,45 @@ fn same(a: &Scalar, b: &Scalar, floats: Floats) -> bool {
             | Scalar::Struct(_),
             _,
         ) => false,
+    })
+}
+
+fn same(a: &Scalar, b: &Scalar, floats: Floats) -> Result<bool, Error> {
+    if !a.data_type().equals_ignore_field_ids(&b.data_type()) {
+        return Ok(false);
+    }
+    let mut pending = vec![(a, b)];
+    let mut undecidable: Option<Error> = None;
+    while let Some((x, y)) = pending.pop() {
+        match pair_same(x, y, floats, &mut pending) {
+            Ok(true) => {}
+            Ok(false) => return Ok(false),
+            Err(error) => {
+                undecidable.get_or_insert(error);
+            }
+        }
+    }
+    match undecidable {
+        Some(error) => Err(error),
+        None => Ok(true),
     }
 }
 
 impl Scalar {
     #[must_use]
     pub fn equals_exact(&self, other: &Scalar) -> bool {
-        same(self, other, Floats::Bits)
+        same(self, other, Floats::Bits).unwrap_or(false)
     }
 
-    #[must_use]
-    pub fn equals_null_safe(&self, other: &Scalar) -> bool {
+    pub fn equals_null_safe(&self, other: &Scalar) -> Result<bool, Error> {
         same(self, other, Floats::Normalized)
     }
 
-    #[must_use]
-    pub fn equals_sql(&self, other: &Scalar) -> Option<bool> {
+    pub fn equals_sql(&self, other: &Scalar) -> Result<Option<bool>, Error> {
         if self.is_null() || other.is_null() {
-            return None;
+            return Ok(None);
         }
-        Some(self.equals_null_safe(other))
+        self.equals_null_safe(other).map(Some)
     }
 }
 

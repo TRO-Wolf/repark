@@ -1,5 +1,6 @@
 use std::fmt::Write as _;
 
+use crate::collate::Collation;
 use crate::logical::{DayTimeField, DayTimeRange, YearMonthField, YearMonthRange};
 
 const MICROS_PER_DAY: i64 = 86_400_000_000;
@@ -19,7 +20,7 @@ fn civil_from_days(days: i64) -> (i64, i64, i64) {
     (year, month, day)
 }
 
-pub(crate) fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
+pub(crate) fn days_from_civil(year: i128, month: i128, day: i128) -> i128 {
     let y = if month <= 2 { year - 1 } else { year };
     let era = y.div_euclid(400);
     let yoe = y.rem_euclid(400);
@@ -171,6 +172,14 @@ pub(crate) fn day_time_text(micros: i64, range: DayTimeRange) -> String {
 
 pub(crate) fn string_literal(text: &str) -> String {
     format!("'{}'", text.replace('\\', "\\\\").replace('\'', "\\'"))
+}
+
+pub(crate) fn collated_literal(text: &str, collation: Collation) -> String {
+    if collation.is_utf8_binary() {
+        string_literal(text)
+    } else {
+        format!("{} collate {}", string_literal(text), collation.name())
+    }
 }
 
 pub(crate) fn binary_literal(bytes: &[u8]) -> String {
