@@ -1,0 +1,49 @@
+CREATE TABLE ice.ns.t2239 (id INT, v timestamptz_ns, k INT, c timestamptz_ns) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.wap.enabled' = 'true')
+
+(CreateTable @0-159/1:0
+  :name ["ice" "ns" "t2239"]
+  :mode Create
+  :external false
+  :columns [(ColumnDef @27-32/1:27
+    :name ["id"]
+    :data_type int
+    :nullable true
+    :comment -
+    :default -
+    :generated -
+    :position -)
+    (ColumnDef @35-50/1:35
+      :name ["v"]
+      :data_type timestamp_tz_ns
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)
+    (ColumnDef @53-57/1:53
+      :name ["k"]
+      :data_type int
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)
+    (ColumnDef @60-75/1:60
+      :name ["c"]
+      :data_type timestamp_tz_ns
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)]
+  :partition_by []
+  :cluster_by []
+  :provider "iceberg"
+  :options []
+  :properties [(Property :key "format-version" :value (Literal @126-128/1:126 :value "3"))
+    (Property :key "write.wap.enabled" :value (Literal @153-158/1:153 :value "true"))]
+  :location -
+  :comment -
+  :collation -
+  :like -
+  :query -)

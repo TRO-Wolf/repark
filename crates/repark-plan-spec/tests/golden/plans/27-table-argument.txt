@@ -1,0 +1,12 @@
+SELECT * FROM count_udtf(TABLE(emp))
+
+(Query @0-35/1:0
+  :query (Project @0-35/1:0
+    :input (Function @14-35/1:14
+      :name ["count_udtf"]
+      :args [(TableArgument @25-34/1:25
+        :query (Table @31-33/1:31 :name ["emp"] :options [] :time_travel - :streaming false)
+        :partition_by []
+        :order_by []
+        :single_partition false)])
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))

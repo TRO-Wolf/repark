@@ -1,0 +1,12 @@
+SELECT * FROM mem.ns.conf_partial LIMIT 0
+
+(Query @0-40/1:0
+  :query (Limit @0-40/1:0
+    :input (Project @0-32/1:0
+      :input (Table @14-32/1:14
+        :name ["mem" "ns" "conf_partial"]
+        :options []
+        :time_travel -
+        :streaming false)
+      :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])])
+    :count (Literal @40-40/1:40 :value (int 0))))

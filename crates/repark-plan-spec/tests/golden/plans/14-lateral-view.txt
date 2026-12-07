@@ -1,0 +1,19 @@
+SELECT id, x FROM explode_cells LATERAL VIEW explode(arr) g AS x
+
+(Query @0-63/1:0
+  :query (Project @0-63/1:0
+    :input (Generate @32-63/1:32
+      :input (Table @18-30/1:18 :name ["explode_cells"] :options [] :time_travel - :streaming false)
+      :generator (Call @45-56/1:45
+        :name ["explode"]
+        :args [(Column @53-55/1:53 :name ["arr"] :plan_id - :metadata false)]
+        :distinct false
+        :filter -
+        :nulls Unspecified
+        :within_group []
+        :scope Any)
+      :outer false
+      :alias "g"
+      :columns ["x"])
+    :items [(Column @7-8/1:7 :name ["id"] :plan_id - :metadata false)
+      (Column @11-11/1:11 :name ["x"] :plan_id - :metadata false)]))

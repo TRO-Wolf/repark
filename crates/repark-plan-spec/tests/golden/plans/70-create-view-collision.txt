@@ -1,0 +1,18 @@
+CREATE VIEW ice.ns.v_col AS SELECT 9 AS all
+
+(CreateView @0-42/1:0
+  :name ["ice" "ns" "v_col"]
+  :kind Persistent
+  :mode Create
+  :columns []
+  :comment -
+  :properties []
+  :binding -
+  :collation -
+  :body (Query
+    :query (Project @28-42/1:28
+      :input (OneRow @28-42/1:28)
+      :items [(Alias @35-42/1:35
+        :value (Literal @35-35/1:35 :value (int 9))
+        :names ["all"]
+        :metadata [])])))

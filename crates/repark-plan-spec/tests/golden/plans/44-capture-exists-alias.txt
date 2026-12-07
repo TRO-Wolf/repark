@@ -1,0 +1,28 @@
+DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)
+
+(Delete @0-99/1:0
+  :target (Table @12-19/1:12 :name ["ice" "ns" "t"] :options [] :time_travel - :streaming false)
+  :condition (Exists @27-99/1:27
+    :query (Project @35-98/1:35
+      :input (Filter @35-98/1:35
+        :input (Alias @49-62/1:49
+          :input (Table @49-57/1:49
+            :name ["ice" "ns" "su"]
+            :options []
+            :time_travel -
+            :streaming false)
+          :name "t"
+          :columns []
+          :qualifier [])
+        :condition (Binary @70-98/1:70
+          :op And
+          :left (Binary @70-85/1:70
+            :op Eq
+            :left (Column @70-72/1:70 :name ["t" "k"] :plan_id - :metadata false)
+            :right (Column @76-85/1:76 :name ["ice" "ns" "t" "k"] :plan_id - :metadata false))
+          :right (Binary @91-98/1:91
+            :op Gt
+            :left (Column @91-93/1:91 :name ["t" "y"] :plan_id - :metadata false)
+            :right (Literal @97-98/1:97 :value (int 20))))
+        :clause Where)
+      :items [(Literal @42-42/1:42 :value (int 1))])))

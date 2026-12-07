@@ -1,0 +1,13 @@
+INSERT INTO ice.ns.t BY NAME SELECT v, id FROM runs
+
+(Insert @0-50/1:0
+  :target (Table :name ["ice" "ns" "t"])
+  :columns []
+  :by_name true
+  :partition []
+  :if_not_exists false
+  :mode Into
+  :source (Project @29-50/1:29
+    :input (Table @47-50/1:47 :name ["runs"] :options [] :time_travel - :streaming false)
+    :items [(Column @36-36/1:36 :name ["v"] :plan_id - :metadata false)
+      (Column @39-40/1:39 :name ["id"] :plan_id - :metadata false)]))

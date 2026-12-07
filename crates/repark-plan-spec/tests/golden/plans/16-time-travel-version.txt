@@ -1,0 +1,10 @@
+SELECT * FROM bs.ns.t_version VERSION AS OF 'b0'
+
+(Query @0-47/1:0
+  :query (Project @0-47/1:0
+    :input (Table @14-47/1:14
+      :name ["bs" "ns" "t_version"]
+      :options []
+      :time_travel (Version :version "b0")
+      :streaming false)
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))

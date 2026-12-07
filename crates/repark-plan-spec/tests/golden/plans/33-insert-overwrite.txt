@@ -1,0 +1,13 @@
+INSERT OVERWRITE ice.ns.t SELECT id, v FROM runs
+
+(Insert @0-47/1:0
+  :target (Table :name ["ice" "ns" "t"])
+  :columns []
+  :by_name false
+  :partition []
+  :if_not_exists false
+  :mode Overwrite
+  :source (Project @26-47/1:26
+    :input (Table @44-47/1:44 :name ["runs"] :options [] :time_travel - :streaming false)
+    :items [(Column @33-34/1:33 :name ["id"] :plan_id - :metadata false)
+      (Column @37-42/1:37 :name ["v"] :plan_id - :metadata false)]))

@@ -1,0 +1,12 @@
+SELECT * FROM VALUES (9, 1.7) AS v(id, c)
+
+(Query @0-40/1:0
+  :query (Project @0-40/1:0
+    :input (Alias @14-40/1:14
+      :input (Values @14-28/1:14
+        :rows [[(Literal @22-22/1:22 :value (int 9)) (Literal @25-27/1:25 :value (decimal 2 1 17))]]
+        :columns [])
+      :name "v"
+      :columns ["id" "c"]
+      :qualifier [])
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
