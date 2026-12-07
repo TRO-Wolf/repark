@@ -398,14 +398,14 @@ repark-parity slice.
   `make check-rust-file-size`, the ci.yml guards job, and both pre-commit surfaces.
 
 - `check_parity_live_dual_wire.sh` + `check_parity_live_dual_wire.py` — the **parity-live dual-wire**
-  guard (G-6). Compares `make parity-live` and `.github/workflows/parity-live.yml` to **each
-  other** on load-bearing tokens (`uv sync` flag/extra set, `--no-install-package repark`,
-  maturin pin + `develop`, `uv run --locked --no-sync` + pytest path, `REPARK_PARITY_LIVE` /
-  `SPARK_LOCAL_IP`). No third hand-maintained expected-flags list. Fail-closed on a parse miss.
-  Scope is this one pair only (a one-line extensibility comment lives in the `.py`; there is no
-  multi-pair framework). Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the
-  ci.yml `guards`-job step. **PYC-4:** this file stays a `dataclass` (the script is invoked as
-  bare `python3` from make, no wheel venv); `field` is a nested-def pragma.
+  guard (G-6): `make parity-live` against `parity-live.yml` (`uv sync` flags/extras, maturin pin,
+  `--profile ci`, `uv run` flags before `pytest` only, pytest flags (no `-n`/`-k`/`-x`), shards, env
+  pins, the Ivy warm step, the native module in the source tree); fail-closed on a parse miss. It
+  holds [parity_live_shards.tsv](parity_live_shards.tsv): each module `LIVE_MARKERS` matches is in
+  one shard, split by seconds; a `group` (`io-udf-oracles`) stays together. `--shard <id>` feeds
+  both runners, `--rebalance` re-splits, `--warm-ivy` resolves the `_oracle_pins.py` GAV.
+  Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
+  **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 
 - `check_matrix_test_liveness.sh` + `check_matrix_test_liveness.py` — the **surface-matrix
   test-name liveness** guard (H-2 G8). Diffs every `Row::Tested { test }` in
