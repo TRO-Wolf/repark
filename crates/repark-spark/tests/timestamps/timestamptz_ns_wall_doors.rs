@@ -313,23 +313,10 @@ const PAST_THE_RANGE: [(&str, &str); 3] = [
     ("TIMESTAMP", "TIMESTAMP '3000-01-01 00:00:00.000001+00:00'"),
 ];
 
-const ANSI: [bool; 2] = [true, false];
-
-#[test]
-fn a_value_past_the_range_answers_as_insert_does_on_every_door() {
-    assert_eq!(
-        owners(ANSI.len(), RANGE_PARTS),
-        [1; ANSI.len()],
-        "ANSI settings in no part or in two"
-    );
-}
-
-async fn past_the_range_part(part: usize) {
+#[tokio::test]
+async fn a_value_past_the_range_answers_as_insert_does_on_every_door() {
     let mut wrong = Vec::new();
-    for ansi in part_of(ANSI.len(), part, RANGE_PARTS)
-        .into_iter()
-        .map(|index| ANSI[index])
-    {
+    for ansi in [true, false] {
         let session = session("America/New_York", ansi);
         let _warehouse = catalog(&session).await;
         for (column, far) in PAST_THE_RANGE {
@@ -397,13 +384,6 @@ async fn past_the_range_part(part: usize) {
     }
     assert_eq!(wrong, Vec::<String>::new());
 }
-
-parts!(
-    RANGE_PARTS,
-    past_the_range_part,
-    a_value_past_the_range_answers_as_insert_does_on_every_door_part_0 = 0,
-    a_value_past_the_range_answers_as_insert_does_on_every_door_part_1 = 1,
-);
 
 const LEAF_DOORS: [(&str, &[&str]); 4] = [
     (
