@@ -28,15 +28,15 @@ repark-parity slice.
   Operator tooling, not a CI gate. See [coordinator/map.md](coordinator/map.md).
 - `aws_acceptance_cleanup.py` — **AWS-EPHEMERAL-RUNS-1 (2026-10-24), CI speed packet 1 (2026-12-07):** removes
   the scratch tables and objects of finished `aws-acceptance` runs; dry run unless `--execute`. `--run-prefix
-  testing_r<digits>a<digits>_<acc|u|x|fm|cf>_` takes one leg: its entries, then every object one paginated listing
-  finds under `<warehouse>/testing_repark_acceptance/<prefix>` (the source of truth, since the flat matrix drops
-  entries during the run; a kept or undeleted entry keeps its own and its location's directory), then its
-  `u12s3path_` objects. `--older-than-hours N` takes every prefix whose newest table is older, and the unclaimed
-  objects of wholly older prefixes. Only the run shape is deletable (never the bench or legacy names); a placeholder
-  warehouse is refused. S3 Tables go 16 at a time; throttling is retried (5 attempts, 0.5 s doubling); each service
-  names what it leaves; any failure exits 1. `drop_run_tables` is the harness's in-run catalog drop. `boto3` is
-  imported in `boto3_client` only (C-014). Wired: each leg's last step (`--run-prefix`) and `backstop`
-  (`--older-than-hours 24`). Tests: `python/repark-parity/tests/test_aws_acceptance_cleanup*.py`.
+  testing_r<digits>a<digits>_<leg>_` takes one leg: its entries, then every object one listing finds under the
+  prefix (the source of truth, since the flat matrix drops entries during the run; a kept entry keeps its
+  directories), then its `u12s3path_` objects. `--older-than-hours N` takes the prefixes whose newest table is
+  older, and the unclaimed objects of wholly older prefixes. Only the run shape is deletable; a placeholder
+  warehouse is refused. S3 Tables go 16 at a time, throttling is retried, what is left is named, a failure exits 1.
+  `drop_run_tables` is the flat matrix's in-run drop. Tests: `python/repark-parity/tests/test_aws_acceptance_cleanup*.py`.
+- `aws_acceptance_published_wheel.py` — **CI speed packet 1, decision 3a:** `fetch-published` refuses a version that
+  is not X.Y.Z or not the workspace version, downloads exactly that binary wheel from PyPI with no dependencies,
+  and checks its METADATA version. Tests: `python/repark-parity/tests/test_aws_acceptance_published_wheel.py`.
 - `sepmo_packet.py` — **SEPMO-E2 (2026-09-06, round 3):** compact worker packet
   assembler. `build --unit --role --base --brief` writes Markdown (stable prefix
   first) and a JSON sidecar; `check` validates the schema, every stable-prefix

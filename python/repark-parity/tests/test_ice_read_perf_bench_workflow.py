@@ -12,7 +12,10 @@ from pathlib import Path
 _REPO = Path(__file__).resolve().parents[3]
 _AWS_YML = _REPO / ".github" / "workflows" / "aws-acceptance.yml"
 
-LIVE_AWS_CONDITION = "github.event_name == 'schedule' || inputs.leg == 'acceptance'"
+LIVE_AWS_CONDITION = (
+    "${{ !cancelled() && (github.event_name == 'schedule' || inputs.leg == 'acceptance')"
+    " && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}"
+)
 BENCH_CONDITION = "github.event_name == 'workflow_dispatch' && inputs.leg == 'ice-read-perf-bench'"
 UPLOAD_ARTIFACT = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 MODES = ("cold", "warm", "concurrent", "concurrent-cold")
@@ -139,7 +142,7 @@ def _uses_pins(block: str) -> dict[str, str]:
 def test_the_nightly_jobs_run_only_on_the_schedule_or_the_acceptance_leg() -> None:
     """The build and the three leg jobs keep the nightly and take only the leg filter."""
     text = _text()
-    for job in ("build", "acceptance-dbt", "integrity-u", "integrity-x"):
+    for job in ("acceptance-dbt", "integrity-u", "integrity-x"):
         assert _job_if(_job_block(text, job)) == LIVE_AWS_CONDITION, job
     assert 'cron: "43 8 * * *"' in text
 

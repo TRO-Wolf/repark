@@ -254,6 +254,9 @@ The read-performance slate's AWS bed (task/roadmap/mid-term/ice-read-perf-slate-
 unit 0 and ruling R-3) runs as a second job of the same workflow, `ice-read-perf-bench`. It runs
 **only** on a manual dispatch that asks for it, never on the nightly schedule. The nightly (and a
 plain dispatch, whose `leg` defaults to `acceptance`) runs only the `build`, `acceptance-dbt`, `integrity-u`, `integrity-x` and `backstop` jobs (AWS-EPHEMERAL-RUNS-1, 2026-10-24; formerly one `live-aws` job).
+A dispatch with `published_version` (a release qualification, owner decision 3a of 2026-12-07) runs
+`fetch-published` in place of `build`: the legs install that version's wheel from PyPI, and the job
+refuses any version other than the workspace version of the dispatched commit.
 
 ```bash
 gh workflow run aws-acceptance.yml -f leg=ice-read-perf-bench -f purpose=<unit, e.g. ice-read-perf-0-baseline>
