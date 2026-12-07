@@ -319,6 +319,8 @@ parity-live: ## Live PySpark oracle tier: re-derive every pinned golden from rea
 		--extra numpy --extra pandas --extra polars --extra ml-ext \
 		--no-install-package repark
 	cd python/repark && VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" $(MATURIN) develop --profile ci
+	JAVA_HOME=$(PARITY_LIVE_JAVA_HOME) SPARK_LOCAL_IP=127.0.0.1 VIRTUAL_ENV="$${VIRTUAL_ENV:-$(REPO_ROOT)/.venv}" \
+		uv run --locked --no-sync python scripts/check_parity_live_dual_wire.py --warm-ivy
 	status=0; for shard in $(PARITY_LIVE_SHARDS); do \
 		FILES=$$(python3 scripts/check_parity_live_dual_wire.py --shard $$shard) || exit 1; \
 		JAVA_HOME=$(PARITY_LIVE_JAVA_HOME) SPARK_LOCAL_IP=127.0.0.1 REPARK_PARITY_LIVE=1 \

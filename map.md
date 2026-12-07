@@ -152,7 +152,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `cargo test --locked --workspace --doc`; `NEXTEST_VERSION` is the one pin, installed on demand
   like `cargo-audit` / `cargo-deny`. `rust-test-cluster` stays on `cargo test`.
   The tier-2 `parity-live` target is dual-wired with
-  [.github/workflows/parity-live.yml](.github/workflows/parity-live.yml) step and shard, including
+  [.github/workflows/parity-live.yml](.github/workflows/parity-live.yml) step, Ivy warm and shard, including
   its `uv sync` flag set, which is load-bearing rather than cosmetic (`uv sync` is exact: a missing
   `--extra` silently uninstalls a facade extra and the suite skips those tests instead of failing).
   **FACADE-PYTEST-CONFIG-1 (2026-10-19):** the root `dev` group gains `pytest-timeout>=2.3,<3` (`uv.lock` updated) for the facade's `timeout = 1200`; `make py-test-facade-fast` is `py-test-facade` with `-m "not slow"` (19 slow files skipped; CI and `py-test-facade` run everything).

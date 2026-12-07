@@ -12,8 +12,10 @@ SSOT is the comparison itself. Prose (AGENTS.md / Makefile comments) points here
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import sys
+import time
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -24,6 +26,11 @@ WORKFLOW = REPO_ROOT / ".github" / "workflows" / "parity-live.yml"
 SHARD_TABLE = REPO_ROOT / "scripts" / "parity_live_shards.tsv"
 FACADE_TESTS = Path("python") / "repark" / "tests"
 SELECTOR_SCRIPT = "scripts/check_parity_live_dual_wire.py"
+ORACLE_PINS = FACADE_TESTS / "_oracle_pins.py"
+IVY_HOME = "~/.ivy2.5.2"
+IVY_KEY_INPUT = "hashFiles('python/repark/tests/_oracle_pins.py')"
+SOURCE_TREE_NATIVE = "native module in python/repark/src/repark"
+WARM_ATTEMPTS = 3
 
 # Floor: both sides must carry these known-critical tokens (fail-closed against coordinated
 # drop); the comparison itself is still pairwise, not a substitute for it.
@@ -80,6 +87,8 @@ class Surface:
     selector: str
     shards: tuple[str, ...]
     env: dict[str, str]
+    native_layout: str
+    warm_ivy: str
 
 
 class ParseError(Exception):
@@ -205,6 +214,11 @@ def parse_makefile(makefile_text: str) -> Surface:
     pytest_flags, pytest_args = _pytest_tokens(run_match.group(3))
 
     files_var, selector, shard_var = _shard_selector(recipe, "Makefile parity-live")
+    warm_ivy = _warm_invocation(recipe, "Makefile parity-live")
+    _require(
+        recipe.index("--warm-ivy") < recipe.index("$(PARITY_LIVE_SHARDS)"),
+        "Makefile parity-live: the Ivy warm step must run before the shard loop",
+    )
     loop = _unique_match(r"\bfor\s+(\w+)\s+in\s+\$\(PARITY_LIVE_SHARDS\)", recipe)
     _require(
         loop is not None and loop.group(1) == shard_var,
@@ -241,6 +255,8 @@ def parse_makefile(makefile_text: str) -> Surface:
         selector=selector,
         shards=shards,
         env=env,
+        native_layout=SOURCE_TREE_NATIVE,
+        warm_ivy=warm_ivy,
     )
 
 
@@ -262,11 +278,11 @@ def _yaml_mapping(chunk: str, key: str) -> dict[str, str]:
     mapping: dict[str, str] = {}
     if block is not None:
         for line in block.group(1).splitlines():
-            pair = re.match(
-                r"^\s*([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*[\"']?([^\"'\n]*?)[\"']?\s*$", line
-            )
+            pair = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*(.*?)\s*$", line)
             if pair is not None:
-                mapping[pair.group(1)] = pair.group(2).strip()
+                value = pair.group(2)
+                quoted = len(value) > 1 and value[0] == value[-1] and value[0] in "\"'"
+                mapping[pair.group(1)] = value[1:-1] if quoted else value
     return mapping
 
 
@@ -277,7 +293,7 @@ def _parse_workflow_steps(workflow_text: str) -> list[_WorkflowStep]:
     """
     steps: list[_WorkflowStep] = []
     # Split on step starts: lines like `      - name:` or `      - uses:` at the steps indent.
-    step_starts = list(re.finditer(r"(?m)^([ \t]+)-\s+(?:name|uses|run):", workflow_text))
+    step_starts = list(re.finditer(r"(?m)^([ \t]+)-\s+[A-Za-z][A-Za-z0-9_-]*:", workflow_text))
     for index, start_match in enumerate(step_starts):
         start = start_match.start()
         end = step_starts[index + 1].start() if index + 1 < len(step_starts) else len(workflow_text)
@@ -338,11 +354,18 @@ def parse_workflow(workflow_text: str) -> Surface:
         re.search(r"\bpull_request", workflow_text) is None,
         "parity-live.yml: a pull_request trigger would run the live tier on unmerged code",
     )
-    steps = _parse_workflow_steps(workflow_text)
+    jobs = _workflow_jobs(workflow_text)
+    steps = _parse_workflow_steps(jobs["live"])
     bodies_in_order = [step.run_body for step in steps if step.run_body]
     _require(bool(bodies_in_order), "parity-live.yml: no `run:` step bodies found")
     run_bodies = "\n".join(bodies_in_order)
-    maturin_version, maturin_profile = _workflow_maturin(steps)
+    maturin_version, maturin_profile = _workflow_maturin(_parse_workflow_steps(jobs["build"]))
+    warm_ivy = _workflow_ivy(jobs, steps, run_bodies)
+    native = _unique_match(
+        r"\bunzip\s+-o\s+-j\s+python/repark/dist/\S*\.whl\s+'repark/_native\*'\s+"
+        r"-d\s+python/repark/src/repark\b",
+        run_bodies,
+    )
 
     sync_match = _unique_match(r"\buv\s+sync\b([^;&|\n]+)", run_bodies)
     _require(
@@ -394,7 +417,7 @@ def parse_workflow(workflow_text: str) -> Surface:
         )
         env[key] = pytest_env[key]
 
-    shard_match = _unique_match(r"(?m)^[ \t]+shard:\s*\[([^\]\n]*)\]", workflow_text)
+    shard_match = _unique_match(r"(?m)^[ \t]+shard:\s*\[([^\]\n]*)\]", jobs["live"])
     _require(shard_match is not None, "parity-live.yml: matrix `shard: [...]` not found")
     assert shard_match is not None
 
@@ -411,6 +434,8 @@ def parse_workflow(workflow_text: str) -> Surface:
         selector=selector,
         shards=tuple(cell.strip() for cell in shard_match.group(1).split(",")),
         env=env,
+        native_layout=SOURCE_TREE_NATIVE if native is not None else "site-packages only",
+        warm_ivy=warm_ivy,
     )
 
 
@@ -477,6 +502,111 @@ def _shard_selector(text: str, side: str) -> tuple[str, str, str]:
     return match.group(1), match.group(2), _shell_word(match.group(3)).removeprefix("$")
 
 
+def _warm_invocation(text: str, side: str) -> str:
+    match = _unique_match(r"\buv\s+run\b([^;&|\n]*?)\bpython\s+(\S+)\s+--warm-ivy(?![\w-])", text)
+    _require(
+        match is not None,
+        f"{side}: the Ivy warm step `uv run … python {SELECTOR_SCRIPT} --warm-ivy` not found",
+    )
+    assert match is not None
+    flags = " ".join(sorted(re.findall(r"--[a-z0-9-]+", match.group(1))))
+    return f"uv run {flags} python {match.group(2)} --warm-ivy"
+
+
+def _workflow_jobs(workflow_text: str) -> dict[str, str]:
+    jobs_at = re.search(r"(?m)^jobs:\s*$", workflow_text)
+    _require(jobs_at is not None, "parity-live.yml: no `jobs:` block")
+    assert jobs_at is not None
+    body = workflow_text[jobs_at.end() :]
+    starts = list(re.finditer(r"(?m)^  ([A-Za-z0-9_-]+):\s*$", body))
+    ends = [start.start() for start in starts[1:]] + [len(body)]
+    jobs = {
+        start.group(1): body[start.start() : end] for start, end in zip(starts, ends, strict=True)
+    }
+    missing = sorted({"build", "ivy", "live"} - set(jobs))
+    _require(not missing, f"parity-live.yml: jobs {missing} not found")
+    return jobs
+
+
+def _cache_steps(steps: list[_WorkflowStep], action: str) -> list[_WorkflowStep]:
+    return [
+        step
+        for step in steps
+        if step.uses.startswith(f"{action}@")
+        and step.inputs.get("path") == IVY_HOME
+        and IVY_KEY_INPUT in step.inputs.get("key", "")
+    ]
+
+
+def _workflow_ivy(jobs: dict[str, str], live_steps: list[_WorkflowStep], live_bodies: str) -> str:
+    ivy_steps = _parse_workflow_steps(jobs["ivy"])
+    ivy_bodies = "\n".join(step.run_body for step in ivy_steps if step.run_body)
+    warm = _warm_invocation(ivy_bodies, "parity-live.yml ivy job")
+    _require(
+        "--warm-ivy" not in live_bodies,
+        "parity-live.yml: a live shard must not resolve Spark packages itself",
+    )
+    _require(
+        len(_cache_steps(ivy_steps, "actions/cache/restore")) == 1
+        and len(_cache_steps(ivy_steps, "actions/cache/save")) == 1,
+        f"parity-live.yml: the ivy job must restore and save {IVY_HOME} keyed on {IVY_KEY_INPUT}",
+    )
+    restores = _cache_steps(live_steps, "actions/cache/restore")
+    _require(
+        len(restores) == 1
+        and restores[0].inputs.get("fail-on-cache-miss") == "true"
+        and not any(step.uses.startswith("actions/cache@") for step in live_steps),
+        f"parity-live.yml: each live shard must restore {IVY_HOME} with fail-on-cache-miss: true "
+        "and save nothing",
+    )
+    needs = re.search(r"(?m)^    needs:\s*\[([^\]\n]*)\]", jobs["live"])
+    _require(
+        needs is not None
+        and {"build", "ivy"} <= {job.strip() for job in needs.group(1).split(",")},
+        "parity-live.yml: the live job must need [build, ivy]",
+    )
+    return warm
+
+
+def _oracle_gav() -> str:
+    spec = importlib.util.spec_from_file_location("_oracle_pins", REPO_ROOT / ORACLE_PINS)
+    _require(spec is not None and spec.loader is not None, f"{ORACLE_PINS}: cannot load")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return str(module.ICEBERG_SPARK_RUNTIME_GAV)
+
+
+def _ivy_jar(gav: str) -> Path:
+    group, artifact, version = gav.split(":")
+    return Path(IVY_HOME).expanduser() / "jars" / f"{group}_{artifact}-{version}.jar"
+
+
+def _warm_ivy() -> int:
+    from pyspark.sql import SparkSession
+
+    gav = _oracle_gav()
+    for attempt in range(1, WARM_ATTEMPTS + 1):
+        try:
+            session = (
+                SparkSession.builder.master("local[1]")
+                .config("spark.jars.packages", gav)
+                .config("spark.ui.enabled", "false")
+                .getOrCreate()
+            )
+            session.stop()
+        except Exception as error:
+            print(f"warm-ivy: attempt {attempt} failed: {error}", file=sys.stderr)
+            time.sleep(20 * attempt)
+            continue
+        if _ivy_jar(gav).is_file():
+            print(f"warm-ivy: {gav} resolved into {_ivy_jar(gav)} (attempt {attempt})")
+            return 0
+        print(f"warm-ivy: attempt {attempt} left no {_ivy_jar(gav)}", file=sys.stderr)
+    print(f"warm-ivy: FAIL, {gav} unresolved after {WARM_ATTEMPTS} attempts", file=sys.stderr)
+    return 1
+
+
 def compare(left: Surface, right: Surface) -> list[str]:
     """Return human-readable drift lines naming the side and the differing token."""
     errors: list[str] = []
@@ -514,6 +644,12 @@ def compare(left: Surface, right: Surface) -> list[str]:
                 f"parity-live dual-wire unexpected --no-install-package on {surface.side}: "
                 f"{surface.no_install_package!r} (expected 'repark')"
             )
+        if surface.native_layout != SOURCE_TREE_NATIVE:
+            errors.append(
+                f"parity-live dual-wire absolute floor on {surface.side}: the {SOURCE_TREE_NATIVE} "
+                f"is missing (got {surface.native_layout!r}), so a subprocess that puts the "
+                "source tree first cannot import repark._native"
+            )
         if surface.maturin_profile != REQUIRED_MATURIN_PROFILE:
             errors.append(
                 f"parity-live dual-wire absolute floor on {surface.side}: maturin must build "
@@ -541,6 +677,8 @@ def compare(left: Surface, right: Surface) -> list[str]:
     field("pytest-args", left.pytest_args, right.pytest_args)
     field("shard-selector", left.selector, right.selector)
     field("shards", left.shards, right.shards)
+    field("native-layout", left.native_layout, right.native_layout)
+    field("warm-ivy", left.warm_ivy, right.warm_ivy)
     for key in sorted(REQUIRED_ENV):
         field(f"env:{key}", left.env.get(key), right.env.get(key))
 
@@ -684,11 +822,15 @@ def _run(argv: list[str], table_text: str) -> int:
     if len(argv) == 2 and argv[0] == "--shard":
         print("\n".join(_shard_modules(table_text, argv[1])))
         return 0
+    if argv == ["--warm-ivy"]:
+        return _warm_ivy()
     if argv == ["--rebalance"]:
         sys.stdout.write(_rebalanced_table(table_text, parse_workflow(workflow_text).shards))
         return 0
     if argv:
-        print(f"usage: {SELECTOR_SCRIPT} [--shard <id> | --rebalance]", file=sys.stderr)
+        print(
+            f"usage: {SELECTOR_SCRIPT} [--shard <id> | --rebalance | --warm-ivy]", file=sys.stderr
+        )
         return 2
     makefile_surface = parse_makefile(MAKEFILE.read_text(encoding="utf-8"))
     errors = _errors(

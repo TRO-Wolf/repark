@@ -113,7 +113,7 @@ def test_seeded_drift_between_workflow_and_makefile_fails() -> None:
     guard = _load_guard()
     makefile, workflow, table = _texts(guard)
     live = guard._live_modules(_REPO)
-    drifted = makefile.replace("SPARK_LOCAL_IP=127.0.0.1", "SPARK_LOCAL_IP=0.0.0.0", 1)
+    drifted = makefile.replace("127.0.0.1 REPARK_PARITY_LIVE=1", "0.0.0.0 REPARK_PARITY_LIVE=1", 1)
     assert drifted != makefile
     errors = guard._errors(drifted, workflow, table, live)
     assert any("drift on env:SPARK_LOCAL_IP" in error for error in errors)
@@ -144,3 +144,53 @@ def test_pytest_flags_are_read_after_pytest_only() -> None:
     parallel = workflow.replace("pytest $FILES -q", "pytest $FILES -q -n2", 1)
     errors = guard.compare(guard.parse_makefile(makefile), guard.parse_workflow(parallel))
     assert any("narrow or parallelize" in error for error in errors)
+
+
+def test_every_shard_sees_the_native_module_in_the_source_tree() -> None:
+    guard = _load_guard()
+    makefile, workflow, table = _texts(guard)
+    assert guard.parse_workflow(workflow).native_layout == guard.SOURCE_TREE_NATIVE
+    assert guard.parse_makefile(makefile).native_layout == guard.SOURCE_TREE_NATIVE
+    unplaced = "\n".join(
+        line for line in workflow.splitlines() if "-d python/repark/src/repark" not in line
+    )
+    assert unplaced != workflow
+    errors = guard._errors(makefile, unplaced + "\n", table, guard._live_modules(_REPO))
+    assert any("drift on native-layout" in error for error in errors)
+    assert any("cannot import repark._native" in error for error in errors)
+
+
+def test_the_ivy_cache_is_warmed_once_from_the_oracle_pins() -> None:
+    guard = _load_guard()
+    makefile, workflow, _table = _texts(guard)
+    pins = (_REPO / "python" / "repark" / "tests" / "_oracle_pins.py").read_text(encoding="utf-8")
+    gav = guard._oracle_gav()
+    assert gav.rsplit(":", 1)[1] in pins
+    assert guard._ivy_jar(gav).name == f"{gav.replace(':', '_', 1).replace(':', '-')}.jar"
+    warm = "uv run --locked --no-sync python scripts/check_parity_live_dual_wire.py --warm-ivy"
+    assert guard.parse_workflow(workflow).warm_ivy == warm
+    assert guard.parse_makefile(makefile).warm_ivy == warm
+    seeded = {
+        "no warm step": workflow.replace(" --warm-ivy", " --shard 0", 1),
+        "a shard may miss the cache": workflow.replace("fail-on-cache-miss: true", "", 1),
+        "a shard resolves": workflow.replace("pytest $FILES -q", "pytest $FILES -q --warm-ivy", 1),
+        "no save": workflow.replace("actions/cache/save@", "actions/cache/restore@", 1),
+        "shards do not wait": workflow.replace("needs: [build, ivy]", "needs: build", 1),
+    }
+    for name, text in seeded.items():
+        assert text != workflow, name
+        with pytest.raises(guard.ParseError):
+            guard.parse_workflow(text)
+    unwarmed = makefile.replace(" --warm-ivy\n", " --version\n", 1)
+    assert unwarmed != makefile
+    with pytest.raises(guard.ParseError, match="Ivy warm step"):
+        guard.parse_makefile(unwarmed)
+    late = unwarmed.replace(
+        "done; exit $$status",
+        "done; uv run --locked --no-sync python scripts/check_parity_live_dual_wire.py "
+        "--warm-ivy; exit $$status",
+        1,
+    )
+    assert late != unwarmed
+    with pytest.raises(guard.ParseError, match="before the shard loop"):
+        guard.parse_makefile(late)
