@@ -1,0 +1,20 @@
+SELECT lid, rid FROM lv_l l JOIN lv_r r USING (k)
+
+(Query @0-48/1:0
+  :query (Project @0-48/1:0
+    :input (Join @21-48/1:21
+      :left (Alias @21-26/1:21
+        :input (Table @21-24/1:21 :name ["lv_l"] :options [] :time_travel - :streaming false)
+        :name "l"
+        :columns []
+        :qualifier [])
+      :right (Alias @33-38/1:33
+        :input (Table @33-36/1:33 :name ["lv_r"] :options [] :time_travel - :streaming false)
+        :name "r"
+        :columns []
+        :qualifier [])
+      :kind Inner
+      :condition (Using :columns ["k"])
+      :lateral false)
+    :items [(Column @7-9/1:7 :name ["lid"] :plan_id - :metadata false)
+      (Column @12-14/1:12 :name ["rid"] :plan_id - :metadata false)]))

@@ -1,0 +1,5 @@
+CALL mw7r.system.migrate(table => 'ns.armed')
+
+(Call @0-44/1:0
+  :procedure ["mw7r" "system" "migrate"]
+  :args [(NamedArgument @25-43/1:25 :name "table" :value (Literal @34-43/1:34 :value "ns.armed"))])

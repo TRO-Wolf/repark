@@ -1,0 +1,17 @@
+SELECT id,(-id) & id AS v FROM range(1,4)
+
+(Query @0-40/1:0
+  :query (Project @0-40/1:0
+    :input (Function @31-40/1:31
+      :name ["range"]
+      :args [(Literal @37-37/1:37 :value (int 1)) (Literal @39-39/1:39 :value (int 4))])
+    :items [(Column @7-8/1:7 :name ["id"] :plan_id - :metadata false)
+      (Alias @10-24/1:10
+        :value (Binary @10-19/1:10
+          :op BitwiseAnd
+          :left (Unary @11-13/1:11
+            :op Negate
+            :operand (Column @12-13/1:12 :name ["id"] :plan_id - :metadata false))
+          :right (Column @18-19/1:18 :name ["id"] :plan_id - :metadata false))
+        :names ["v"]
+        :metadata [])]))

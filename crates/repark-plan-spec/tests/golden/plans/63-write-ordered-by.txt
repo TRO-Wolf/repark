@@ -1,0 +1,10 @@
+ALTER TABLE rbound.w.t WRITE ORDERED BY k
+
+(AlterTable @0-40/1:0
+  :name ["rbound" "w" "t"]
+  :action (WriteOrder
+    :distribution Range
+    :ordering [(SortItem @40-40/1:40
+      :value (Column @40-40/1:40 :name ["k"] :plan_id - :metadata false)
+      :direction -
+      :nulls -)]))

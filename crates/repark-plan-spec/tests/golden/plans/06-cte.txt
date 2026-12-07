@@ -1,0 +1,14 @@
+WITH c AS (SELECT m FROM d2) SELECT m FROM c
+
+(Query @0-43/1:0
+  :query (With @0-43/1:0
+    :input (Project @29-43/1:29
+      :input (Table @43-43/1:43 :name ["c"] :options [] :time_travel - :streaming false)
+      :items [(Column @36-36/1:36 :name ["m"] :plan_id - :metadata false)])
+    :ctes [(Cte @5-27/1:5
+      :name "c"
+      :columns []
+      :query (Project @11-26/1:11
+        :input (Table @25-26/1:25 :name ["d2"] :options [] :time_travel - :streaming false)
+        :items [(Column @18-18/1:18 :name ["m"] :plan_id - :metadata false)]))]
+    :recursive false))

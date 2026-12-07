@@ -1,0 +1,27 @@
+CREATE TABLE sc.u7.t USING iceberg PARTITIONED BY (bucket(4, ID)) AS SELECT * FROM v
+
+(CreateTable @0-83/1:0
+  :name ["sc" "u7" "t"]
+  :mode Create
+  :external false
+  :columns []
+  :partition_by [(Call @51-63/1:51
+    :name ["bucket"]
+    :args [(Literal @58-58/1:58 :value (int 4))
+      (Column @61-62/1:61 :name ["ID"] :plan_id - :metadata false)]
+    :distinct false
+    :filter -
+    :nulls Unspecified
+    :within_group []
+    :scope Any)]
+  :cluster_by []
+  :provider "iceberg"
+  :options []
+  :properties []
+  :location -
+  :comment -
+  :collation -
+  :like -
+  :query (Project @69-83/1:69
+    :input (Table @83-83/1:83 :name ["v"] :options [] :time_travel - :streaming false)
+    :items [(Star @76-76/1:76 :qualifier [] :plan_id - :except [])]))

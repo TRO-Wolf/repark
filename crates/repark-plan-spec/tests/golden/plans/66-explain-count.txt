@@ -1,0 +1,19 @@
+EXPLAIN SELECT count(*) FROM scan_perf.w.t
+
+(Explain @0-41/1:0
+  :mode Simple
+  :statement (Query @8-41/1:8
+    :query (Project @8-41/1:8
+      :input (Table @29-41/1:29
+        :name ["scan_perf" "w" "t"]
+        :options []
+        :time_travel -
+        :streaming false)
+      :items [(Call @15-22/1:15
+        :name ["count"]
+        :args [(Literal @21-21/1:21 :value (int 1))]
+        :distinct false
+        :filter -
+        :nulls Unspecified
+        :within_group []
+        :scope Any)])))

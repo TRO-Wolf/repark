@@ -1,6 +1,6 @@
 # repark-plan-spec: the unresolved plan every front end produces
 
-**Ring 1 (contracts) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F3.
+**Ring 1 (contracts) of RePark's own engine.** Status: first code, engine unit F3, on F0's skeleton.
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -38,8 +38,11 @@ DataFrame call build the same tree for the same request.
    Two front ends that mean the same thing produce equal trees.
 4. **The printed form is stable and complete.** Every tree prints, the print is the same on every run, and
    reading the print back gives an equal tree. Golden files and the parser's round-trip test rest on this.
-5. **Room for all of Spark Connect.** Every relation and expression kind of Spark Connect has a place here, so
-   the server door of a later stage needs no change to this crate's shape.
+5. **Room for all of Spark Connect.** Every relation and expression kind of Spark Connect that carries a
+   query or a row change has a place here, so the server door of a later stage needs no change to this
+   crate's shape. A kind left out (plugin hooks, the ML relation, the commands that register functions,
+   stream or act on the session) is listed in this file's notes with the stage that adds it. No opaque
+   catch-all kind stands in for one, because that would be the catch-all arm rule 9 forbids.
 6. **The tree is closed.** Its enums are not `non_exhaustive`, and no code matches them with a catch-all arm
    (rule 9): a new node kind fails to compile until every pass has decided what to do with it.
 7. **Few may depend on it.** Only front ends (ring 2), the analysis ring (ring 3) and the test kit depend on
@@ -68,3 +71,79 @@ one is wanted later, it is asked of the owner by name.
 
 Spark Connect's relations and expressions; Flink's planner-neutral operation tree; Sail's plan spec (read as a
 reference, not copied).
+
+## Notes for the next unit
+
+Not contract text. Unit F3, 2026-12-07; step 0 measured Spark 4.1.2's parser over the 132,873 texts of the P0
+corpus it accepts (328 node classes, each with a place) and read Spark Connect's message files (127 kinds;
+every relation and expression kind is held except `ml_relation` and the plugin hooks `extension` and `unknown`).
+
+**Files.** `src/lib.rs` (public names), `macros.rs` (the four macros that declare every node and generate its
+printer, reader and walk), `origin.rs`, `name.rs`, `written.rs` (`WrittenType`), `expr.rs`, `relation.rs`,
+`statement.rs`, `ddl.rs` (the statement families' enums), `clause.rs` (clause items, properties, partition values),
+`walk.rs` (`Walk`, `Visit`), `check.rs` (structural checks), `build.rs` (builders), `text.rs` and `text/` (layout,
+tokens, values). Tests: `src/text/tests.rs` with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
+`src/check/tests.rs`; `tests/golden/` holds 70 corpus statements (facade and scoreboard texts only) built with the
+builders, each printed into `tests/golden/plans/NN-name.txt` (the text, a blank line, the plan). `PLAN_SPEC_BLESS=1`
+rewrites them.
+
+**Node kinds.** A node is a `Statement`, `Relation` or `Expr` (an origin and a kind) or a clause item; each has a
+required `origin` and no `Default`. Everything else is a field.
+
+| Family | Kinds |
+|---|---|
+| `StatementKind` (35) | Query, Insert, MultiInsert, Delete, Update, Merge, CreateTable, CreateView, CreateNamespace, CreateFunction, CreateVariable, Drop, AlterTable (26 actions, the Iceberg ones among them), AlterView (5), AlterNamespace (4), Describe (4 targets), Show (11), Use, SetConfig, Reset, SetVariable, Cache, Uncache, ClearCache, IsCached, ObjectExists, Refresh, Analyze, Truncate, Repair, Call, Explain, ExecuteImmediate, Write, Parameterized |
+| `RelationKind` (47) | Table, Source, Values, OneRow, Range, Cached, Function, Project, Filter, Join, AsOfJoin, Aggregate, Pivot, Unpivot, Sort, Limit, Offset, Tail, SetOperation, Distinct, Alias, With, WindowDefinitions, Sample, Generate, Hint, Repartition, WithColumns, RenameColumns, DropColumns, ToColumns, ToSchema, Statistic, NaFunction, ShowText, Observe, ParseData, Transpose, Parameterized, Command, MapPartitions, GroupMap, CoGroupMap, ApplyWithState, InlineTableFunction, InlineDataSource, WithWatermark |
+| `ExprKind` (28) | Column, Regex, Star, Literal, Parameter, Unary (12 ops), Binary (20 ops), InList, InSubquery, Exists, ScalarSubquery, Like, LikeMulti, Cast, Call, NamedArgument, Alias, Case, Lambda, LambdaVariable, Window, Extract, UpdateField, GroupingSet, TableArgument, Collate, SemiStructured, InlineFunction |
+| Clause items (6) | SortItem, Assignment, MergeClause, ColumnDef, Cte, NamedWindow |
+
+**Decisions, with the reason for each.**
+
+- A name is `Name::Parts`, the parts as written, unquoted, case kept, with no quoting flag: Spark keeps only the
+  parts, its resolver ignores quoting, and its errors re-quote every part. `IDENTIFIER(expr)` is `Name::Computed`.
+- Operators are `Unary` and `Binary` with closed op enums: Spark's parser builds them as expressions no function
+  can shadow, and the coercion tables are keyed by operator. `!=` is `Not(Eq)` and `IS DISTINCT FROM` is
+  `Not(NullSafeEq)`, as Spark builds them. Special syntax Spark builds as a builtin (`TRIM(BOTH ..)`,
+  `SUBSTRING(.. FROM ..)`, `POSITION`, `OVERLAY`, `TIMESTAMPADD`, `FIRST(x IGNORE NULLS)`, `||`, a row
+  constructor) is a `Call` with `scope: Builtin` and the SQL function's argument order; `BETWEEN` is a `Call`
+  to `between`, and `count(*)` is `count(1)`, as Spark's parser writes them.
+- `Origin::Text(Span)` is a span of the statement text; `Origin::Call(CallSite)` is a DataFrame call (Spark
+  Connect's `PythonOrigin`). The origin's kind is also the fact that tells the analyzer which front end built a
+  node, for the one naming rule that differs (DataFrame names look through a chain of casts).
+- Settings a statement carries: `SetConfig`, `Reset`; hints are `Relation::Hint`; relation options and table
+  properties are `Property { key, value: Option<Expr> }` (string values as string literals, so `0010` keeps its
+  text; `OPTIONS` values stay expressions, as Spark 4 keeps them). Parser settings are not in the tree.
+- A construct beyond Spark is a variant of an `Extension*` enum: `WrittenType::Extension(ExtensionType)` for
+  `TIMESTAMP_NS` and `TIMESTAMPTZ_NS`, nestable through `WrittenType::array`, `map` and `structure`, which keep a
+  type with no extension inside as `WrittenType::Spark`, so every type has one form.
+- Literals are `repark_types::Scalar` (the parser converts `DATE '..'` with the session zone, as Spark does). Their
+  equality is `Scalar::equals_exact`, which ignores Iceberg field ids in a literal's type; the print keeps them.
+- Simple `CASE x WHEN v` is a searched `Case` over `x = v`; a frame bound is a signed `Value`; an ordinal, `ALL`
+  and `DEFAULT` stay a literal or a name for the analyzer; a view's or SQL function's text is cut from the
+  statement text by its query's span; one `Limit` stands for Spark's `GlobalLimit(LocalLimit)`.
+- DataFrame-only operators are their own relations, because they expand against the input's schema. A function
+  in another language is `InlineFunction` with its `FunctionCode` (Python, Scala, Java) and opaque `Payload`; how
+  RePark runs one is the UDF runtime's question, not this crate's.
+- Names Spark's parser makes up stay out: an `AS v(a, b)` list stays on the `Alias` (Spark moves it into the
+  inline table), `colN` for unnamed `VALUES` columns and a view's default schema binding are the analyzer's.
+- Outside this unit: SQL scripting (P5), the pipe-syntax markers (P3), `TRANSFORM` and Hive storage clauses (P5),
+  Connect's plugin hooks and `ml_relation`, and the Connect commands that register functions, drive streaming or
+  act on the session (stage S7, S8).
+
+**The printed form.** A node prints as `(Kind ORIGIN [#PLAN_ID] :field VALUE ...)`, every field named, in
+declaration order. `ORIGIN` is `@START-STOP/LINE:COLUMN` (character offsets, the stop inclusive) or `@call
+"function" "site"`. A value is: `true`/`false`; an integer; a float in Rust's shortest form or `nan:BITS`; a
+string in double quotes (`\\ \" \n \t \r \u{HEX}`); `-` for none; `[v ...]` for a list; a name as `["a" "b"]` or
+`(Identifier EXPR)`; a unit variant as its bare name, another as `(Variant :field VALUE ...)`. A type is `int`,
+`string`, `(decimal 10 2)`, `(array T NULLABLE)`, `(map K V NULLABLE)`, `(struct (field "n" T NULLABLE
+[:metadata [...]] [:id N]) ...)` and so on, or `timestamp_ns`/`timestamp_tz_ns`. A literal is `(int 1)`,
+`(decimal P S UNSCALED)`, `(date DAYS)`, a bare string or boolean, `(null T)` and so on. A group that does not fit
+in 100 characters puts each field on its own line, two spaces deeper. The reader takes any spacing, refuses a
+node with no origin, an unknown kind or field, a field out of order, and text after the tree.
+
+**Tests that hold the shape.** `generated_trees_round_trip` (21,000 trees, every kind and variant, depth 4, print
+digest pinned), `one_changed_value_makes_an_unequal_tree`, `reader_refuses_a_node_without_origin`,
+`each_kind_prints_its_own_tag`, `corpus_statements_print_as_their_golden_files`. A golden span is the text of the
+construct; the parser units may move spans to their grammar rules and re-bless. Spark 4.1.2 parsed the 70 texts
+in step 0 and its trees have the same operator shapes (Iceberg statements and the extension type aside, which its
+plain parser refuses).
