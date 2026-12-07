@@ -43,7 +43,7 @@ end-to-end battery is in `../src/tests.rs`.
 | `extensions_are_session_scoped_not_dialect_scoped` RED | Extension scoping changed. Every `TwoSession` matrix row in BOTH doors needs re-reading before anything else |
 | `ansi_door_and_spark_door_agree_under_a_non_utc_session` RED on ONE door | The session timezone stopped being session-scoped (it rides `ConfigOptions`, which every door on the session shares). Check `repark_functions::session_time_zone` and `SparkExtension::configure` before touching the row |
 | `a_native_session_without_the_spark_extension_reads_the_stored_zone` RED | A zone-aware extractor leaked into the extension-less profile — check what registers UDFs on a bare session |
-| `ta_toll` RED on bit-exactness | Compare against `crates/repark-ta/tests/goldens.rs` first — if THAT is green, the divergence is in the window-UDF wrapper or the door, not the kernel |
+| `ta_toll` RED on bit-exactness | Compare against `crates/repark-ta/tests/it/goldens.rs` first — if THAT is green, the divergence is in the window-UDF wrapper or the door, not the kernel |
 | `sql_*_window_agg_exec` RED | DataFusion same-OVER fusion / intervening-filter stacking moved. Do not drop `ema5` from the stacked SELECT (DCE fakes a fused count). |
 
 First checks: `cargo test -p repark-sql --test ansi parser_productions`,

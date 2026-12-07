@@ -62,7 +62,7 @@ section that decided it. The two matrices are therefore the durable artifact of 
 surface set cannot grow without both doors answering for it.
 
 Cross-door equivalence (the "no silent divergence" claim in Consequences) is pinned under the
-two-session protocol — `crates/repark-sql/tests/cross_door.rs`; see
+two-session protocol — `crates/repark-sql/tests/cross_door/cross_door.rs`; see
 [../design/session-api.md](../design/session-api.md) "Seam freeze" for why one session cannot
 prove it.
 

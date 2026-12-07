@@ -32,4 +32,4 @@ name to its param set in `goldens.rs`, then follow the playbook in [../map.md#de
 `env!` baked A's path in, so all goldens failed hunting a (possibly deleted) worktree's fixtures.
 `goldens_dir_resolves_from_the_runtime_manifest_dir` pins the resolution AND the cargo-runtime-var
 assumption. If goldens ever fail with a path pointing at a foreign/removed worktree, this is why —
-`touch crates/repark-ta/tests/goldens.rs` to force a recompile as a last resort.
+`touch crates/repark-ta/tests/it/goldens.rs` to force a recompile as a last resort.
