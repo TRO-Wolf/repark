@@ -399,13 +399,13 @@ repark-parity slice.
   `make check-rust-file-size`, the ci.yml guards job, and both pre-commit surfaces.
 
 - `check_parity_live_dual_wire.sh` + `check_parity_live_dual_wire.py` — the **parity-live dual-wire**
-  guard (G-6). Compares `make parity-live` and `.github/workflows/parity-live.yml` to **each
-  other** on load-bearing tokens (`uv sync` flags and extras, `--no-install-package repark`,
-  maturin pin + `--profile ci`, `uv run` flags before `pytest` only, pytest flags (no `-n`,
-  `-k`, `-x`), the shards, `REPARK_PARITY_LIVE` / `SPARK_LOCAL_IP`); fail-closed on a parse
-  miss. It holds [parity_live_shards.tsv](parity_live_shards.tsv) too: each test module
-  `LIVE_MARKERS` matches (live flag, live-tier API, `pyspark`/`duckdb` import) is in exactly
-  one shard, split by seconds; `--shard <id>` feeds both runners, `--rebalance` prints the split.
+  guard (G-6). Compares `make parity-live` and `parity-live.yml` to **each other** (`uv sync`
+  flags and extras, `--no-install-package repark`, maturin pin + `--profile ci`, `uv run` flags
+  before `pytest` only, pytest flags (no `-n`/`-k`/`-x`), the shards, the two env pins); fail-closed
+  on a parse miss. It holds [parity_live_shards.tsv](parity_live_shards.tsv): each test module
+  `LIVE_MARKERS` matches (live flag, live-tier API, `pyspark`/`duckdb` import) in exactly one
+  shard, split by seconds (`--rebalance`; `--shard <id>` feeds both runners). A `group` is
+  one shard: `io-udf-oracles`, as only `test_udf_oracle.py` puts `io/` on the workers' path.
   Dual-wired: `make check-parity-live-dual-wire` (in `make ci`) AND the ci.yml `guards`-job step.
   **PYC-4:** stays a `dataclass` (bare `python3`); `field` is a nested-def pragma.
 

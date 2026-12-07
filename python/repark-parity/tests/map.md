@@ -1095,4 +1095,4 @@ DIFFERENT rejected.
 
 `test_v3r_1_rulings.py` re-pins the OD-3b runbook needles on 2026-10-24: the owner's policy revision adds `s3tables:DeleteTable` under the namespace condition, so the test now asserts that sentence and the remaining `DeleteNamespace` / `DeleteTableBucket` refusal instead of the superseded "Still no `s3tables:DeleteTable`".
 
-[test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (CI speed packet 6 part A, 2026-12-07): the tree passes; a seeded uncovered live module, a module in two shard rows, an unknown shard and seeded workflow–Makefile drift fail; pytest's own flags are never `uv run` flags, and `-n` is refused.
+[test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (CI speed packet 6A, 2026-12-07): the tree passes; a seeded uncovered live module, a module in two rows, a split group, an unknown shard and seeded workflow–Makefile drift fail; pytest's own flags are never `uv run` flags; `-n` is refused.

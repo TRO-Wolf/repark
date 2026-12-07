@@ -1,101 +1,101 @@
-shard	module	seconds
-0	python/repark/tests/dataframe/test_offset_nested_sort_1.py	27
-0	python/repark/tests/iceberg/test_ice_branch_schema_1.py	1
-0	python/repark/tests/iceberg/test_ice_changelog_1.py	5
-0	python/repark/tests/iceberg/test_ice_drop_ns_1.py	15
-0	python/repark/tests/iceberg/test_ice_hadoop_vn_1.py	29
-0	python/repark/tests/iceberg/test_ice_procs_route_1.py	21
-0	python/repark/tests/iceberg/test_v3_legacy_delete_merge.py	11
-0	python/repark/tests/io/test_applyinpandas_oracle.py	4
-0	python/repark/tests/io/test_csv_infer_perf_1.py	19
-0	python/repark/tests/io/test_mapinarrow_oracle.py	5
-0	python/repark/tests/io/test_pg_jdbc_oracle.py	1
-0	python/repark/tests/parity/test_acceptance_cross_read_local.py	2
-0	python/repark/tests/parity/test_aws_acceptance_ctas_failure.py	1
-0	python/repark/tests/parity/test_pyspark_compat_smoke.py	10
-0	python/repark/tests/perf/test_perf_facade_cdf_1.py	2
-0	python/repark/tests/perf/test_perf_ice_writepath_1.py	35
-0	python/repark/tests/sql/test_sql_alias.py	1
-0	python/repark/tests/timestamps/test_sql_epoch_constructors_1.py	362
-0	python/repark/tests/timestamps/test_zone_horizon_render_1.py	46
-0	python/repark/tests/types/test_nested_container_parity.py	1
-0	python/repark/tests/writes/test_ice_meta_delete_1.py	74
-0	python/repark/tests/writes/test_ice_overwrite_mode_1_transform.py	33
-0	python/repark/tests/writes/test_ice_sorted_insert_2.py	9
-0	python/repark/tests/writes/test_ice_spark_table_1.py	4
-1	python/repark/tests/dataframe/test_dfcore_5_approx_quantile.py	18
-1	python/repark/tests/dataframe/test_group_agg.py	4
-1	python/repark/tests/functions/test_win_slide_1.py	53
-1	python/repark/tests/iceberg/test_ice_mt_describe_1.py	1
-1	python/repark/tests/iceberg/test_nan_partition_value_1.py	5
-1	python/repark/tests/iceberg/test_sql_harden_cutover.py	31
-1	python/repark/tests/iceberg/test_v3_live_oracle.py	10
-1	python/repark/tests/iceberg/test_v3_statement_coverage.py	75
-1	python/repark/tests/iceberg/test_zero_partition_merge_1.py	25
-1	python/repark/tests/io/test_pandas_udf_oracle.py	7
-1	python/repark/tests/io/test_udf_oracle.py	4
-1	python/repark/tests/ml/test_ml_skeleton_oracle.py	1
-1	python/repark/tests/parity/test_aws_acceptance_flat_matrix.py	1
-1	python/repark/tests/parity/test_flat_matrix_local_smoke.py	28
-1	python/repark/tests/parity/test_parity_live_fnp8.py	2
-1	python/repark/tests/perf/test_perf_approxpct_1.py	230
-1	python/repark/tests/perf/test_perf_ice_scan_1.py	21
-1	python/repark/tests/perf/test_tpch_smoke.py	9
-1	python/repark/tests/timestamps/test_cast_ts_string_1.py	92
-1	python/repark/tests/timestamps/test_session_timezone_parity.py	1
-1	python/repark/tests/types/test_types_1.py	13
-1	python/repark/tests/writes/test_ice_list_null_1.py	45
-1	python/repark/tests/writes/test_ice_v3_write_default_1.py	4
-1	python/repark/tests/writes/test_ice_wap_branch_1.py	35
-1	python/repark/tests/writes/test_ice_write_options_rp_1.py	2
-2	python/repark/tests/functions/test_fnp8_oracle_matrix.py	21
-2	python/repark/tests/iceberg/test_ice_column_reorder_1.py	7
-2	python/repark/tests/iceberg/test_ice_mixed_case_1.py	52
-2	python/repark/tests/iceberg/test_ice_page_prune_1.py	37
-2	python/repark/tests/iceberg/test_ice_rdf_options_1.py	166
-2	python/repark/tests/iceberg/test_ice_views_1.py	122
-2	python/repark/tests/iceberg/test_local_drop_recreate_stale_write_1.py	3
-2	python/repark/tests/iceberg/test_nan_write_canonical_1.py	34
-2	python/repark/tests/iceberg/test_v3_live_file_order.py	1
-2	python/repark/tests/ml/test_ml_estimators_oracle.py	12
-2	python/repark/tests/ml/test_ml_feature_oracle.py	7
-2	python/repark/tests/parity/test_aws_acceptance.py	1
-2	python/repark/tests/parity/test_cutover_schema_1.py	1
-2	python/repark/tests/parity/test_parity_live.py	31
-2	python/repark/tests/parity/test_parity_live_fnp9.py	4
-2	python/repark/tests/perf/test_tpcds_smoke.py	10
-2	python/repark/tests/timestamps/test_timestamp_cast_parity.py	1
-2	python/repark/tests/types/test_nullability_2.py	13
-2	python/repark/tests/writes/test_ice_array_insert_1.py	5
-2	python/repark/tests/writes/test_ice_avro_name_1.py	21
-2	python/repark/tests/writes/test_ice_dyn_overwrite_1.py	3
-2	python/repark/tests/writes/test_ice_rtas_byname_1.py	26
-2	python/repark/tests/writes/test_ice_session_write_conf_1.py	59
-2	python/repark/tests/writes/test_ice_write_options_1.py	78
-2	python/repark/tests/writes/test_write_distribution_1.py	2
-3	python/repark/tests/functions/test_window_parity.py	1
-3	python/repark/tests/iceberg/test_describe_table.py	1
-3	python/repark/tests/iceberg/test_ice_branch_ops_1.py	19
-3	python/repark/tests/iceberg/test_ice_mt_reader_1.py	9
-3	python/repark/tests/iceberg/test_ice_nan_pushdown_1.py	41
-3	python/repark/tests/iceberg/test_ice_promote_read_1.py	123
-3	python/repark/tests/iceberg/test_ice_replace_columns_1.py	25
-3	python/repark/tests/iceberg/test_ice_tt_resolve_1.py	31
-3	python/repark/tests/iceberg/test_v3_dv_container_close.py	7
-3	python/repark/tests/io/test_boundary_shapes_parity.py	1
-3	python/repark/tests/ml/test_ml_boost_oracle.py	22
-3	python/repark/tests/parity/test_aws_acceptance_cross_read.py	1
-3	python/repark/tests/parity/test_parity_live_dynflatten.py	1
-3	python/repark/tests/perf/test_mw7_scale_smoke.py	31
-3	python/repark/tests/perf/test_perf_agg_avg_1.py	18
-3	python/repark/tests/sql/test_fuzz_smoke.py	6
-3	python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py	58
-3	python/repark/tests/timestamps/test_zone_oracle_1.py	51
-3	python/repark/tests/types/test_cast_failure_parity.py	1
-3	python/repark/tests/types/test_cast_map_spell_1.py	3
-3	python/repark/tests/writes/test_ice_evo_dml_1.py	155
-3	python/repark/tests/writes/test_ice_overwrite_mode_1.py	89
-3	python/repark/tests/writes/test_ice_session_write_conf_1_paths.py	3
-3	python/repark/tests/writes/test_ice_sorted_insert_1.py	4
-3	python/repark/tests/writes/test_write_distribution_2.py	5
-3	python/repark/tests/writes/test_write_order_dist_1.py	11
+shard	module	seconds	group
+0	python/repark/tests/dataframe/test_dfcore_5_approx_quantile.py	18	-
+0	python/repark/tests/dataframe/test_group_agg.py	4	-
+0	python/repark/tests/dataframe/test_offset_nested_sort_1.py	27	-
+0	python/repark/tests/iceberg/test_ice_branch_ops_1.py	19	-
+0	python/repark/tests/iceberg/test_ice_branch_schema_1.py	1	-
+0	python/repark/tests/iceberg/test_ice_column_reorder_1.py	7	-
+0	python/repark/tests/iceberg/test_ice_hadoop_vn_1.py	29	-
+0	python/repark/tests/iceberg/test_ice_procs_route_1.py	21	-
+0	python/repark/tests/io/test_pg_jdbc_oracle.py	1	-
+0	python/repark/tests/ml/test_ml_estimators_oracle.py	12	-
+0	python/repark/tests/ml/test_ml_feature_oracle.py	7	-
+0	python/repark/tests/parity/test_aws_acceptance_ctas_failure.py	1	-
+0	python/repark/tests/perf/test_perf_ice_writepath_1.py	35	-
+0	python/repark/tests/perf/test_tpcds_smoke.py	10	-
+0	python/repark/tests/sql/test_sql_alias.py	1	-
+0	python/repark/tests/timestamps/test_sql_epoch_constructors_1.py	362	-
+0	python/repark/tests/timestamps/test_zone_horizon_render_1.py	46	-
+0	python/repark/tests/types/test_nested_container_parity.py	1	-
+0	python/repark/tests/writes/test_ice_dyn_overwrite_1.py	3	-
+0	python/repark/tests/writes/test_ice_meta_delete_1.py	74	-
+0	python/repark/tests/writes/test_ice_overwrite_mode_1_transform.py	33	-
+0	python/repark/tests/writes/test_ice_sorted_insert_1.py	4	-
+0	python/repark/tests/writes/test_ice_write_options_rp_1.py	2	-
+1	python/repark/tests/functions/test_win_slide_1.py	53	-
+1	python/repark/tests/iceberg/test_ice_mt_describe_1.py	1	-
+1	python/repark/tests/iceberg/test_ice_mt_reader_1.py	9	-
+1	python/repark/tests/iceberg/test_sql_harden_cutover.py	31	-
+1	python/repark/tests/iceberg/test_v3_dv_container_close.py	7	-
+1	python/repark/tests/iceberg/test_v3_statement_coverage.py	75	-
+1	python/repark/tests/iceberg/test_zero_partition_merge_1.py	25	-
+1	python/repark/tests/io/test_csv_infer_perf_1.py	19	-
+1	python/repark/tests/ml/test_ml_skeleton_oracle.py	1	-
+1	python/repark/tests/parity/test_aws_acceptance_flat_matrix.py	1	-
+1	python/repark/tests/parity/test_flat_matrix_local_smoke.py	28	-
+1	python/repark/tests/parity/test_parity_live_fnp9.py	4	-
+1	python/repark/tests/perf/test_perf_approxpct_1.py	230	-
+1	python/repark/tests/perf/test_perf_ice_scan_1.py	21	-
+1	python/repark/tests/sql/test_fuzz_smoke.py	6	-
+1	python/repark/tests/timestamps/test_cast_ts_string_1.py	92	-
+1	python/repark/tests/timestamps/test_session_timezone_parity.py	1	-
+1	python/repark/tests/types/test_nullability_2.py	13	-
+1	python/repark/tests/writes/test_ice_list_null_1.py	45	-
+1	python/repark/tests/writes/test_ice_session_write_conf_1_paths.py	3	-
+1	python/repark/tests/writes/test_ice_spark_table_1.py	4	-
+1	python/repark/tests/writes/test_ice_wap_branch_1.py	35	-
+1	python/repark/tests/writes/test_write_distribution_1.py	2	-
+1	python/repark/tests/writes/test_write_order_dist_1.py	11	-
+2	python/repark/tests/functions/test_fnp8_oracle_matrix.py	21	-
+2	python/repark/tests/functions/test_window_parity.py	1	-
+2	python/repark/tests/iceberg/test_ice_changelog_1.py	5	-
+2	python/repark/tests/iceberg/test_ice_drop_ns_1.py	15	-
+2	python/repark/tests/iceberg/test_ice_mixed_case_1.py	52	-
+2	python/repark/tests/iceberg/test_ice_page_prune_1.py	37	-
+2	python/repark/tests/iceberg/test_ice_rdf_options_1.py	166	-
+2	python/repark/tests/iceberg/test_ice_views_1.py	122	-
+2	python/repark/tests/iceberg/test_nan_write_canonical_1.py	34	-
+2	python/repark/tests/iceberg/test_v3_live_file_order.py	1	-
+2	python/repark/tests/iceberg/test_v3_live_oracle.py	10	-
+2	python/repark/tests/parity/test_acceptance_cross_read_local.py	2	-
+2	python/repark/tests/parity/test_aws_acceptance.py	1	-
+2	python/repark/tests/parity/test_cutover_schema_1.py	1	-
+2	python/repark/tests/parity/test_parity_live.py	31	-
+2	python/repark/tests/parity/test_parity_live_fnp8.py	2	-
+2	python/repark/tests/perf/test_tpch_smoke.py	9	-
+2	python/repark/tests/timestamps/test_timestamp_cast_parity.py	1	-
+2	python/repark/tests/types/test_types_1.py	13	-
+2	python/repark/tests/writes/test_ice_array_insert_1.py	5	-
+2	python/repark/tests/writes/test_ice_avro_name_1.py	21	-
+2	python/repark/tests/writes/test_ice_rtas_byname_1.py	26	-
+2	python/repark/tests/writes/test_ice_session_write_conf_1.py	59	-
+2	python/repark/tests/writes/test_ice_v3_write_default_1.py	4	-
+2	python/repark/tests/writes/test_ice_write_options_1.py	78	-
+3	python/repark/tests/iceberg/test_describe_table.py	1	-
+3	python/repark/tests/iceberg/test_ice_nan_pushdown_1.py	41	-
+3	python/repark/tests/iceberg/test_ice_promote_read_1.py	123	-
+3	python/repark/tests/iceberg/test_ice_replace_columns_1.py	25	-
+3	python/repark/tests/iceberg/test_ice_tt_resolve_1.py	31	-
+3	python/repark/tests/iceberg/test_local_drop_recreate_stale_write_1.py	3	-
+3	python/repark/tests/iceberg/test_nan_partition_value_1.py	5	-
+3	python/repark/tests/iceberg/test_v3_legacy_delete_merge.py	11	-
+3	python/repark/tests/io/test_applyinpandas_oracle.py	4	io-udf-oracles
+3	python/repark/tests/io/test_boundary_shapes_parity.py	1	-
+3	python/repark/tests/io/test_mapinarrow_oracle.py	5	io-udf-oracles
+3	python/repark/tests/io/test_pandas_udf_oracle.py	7	io-udf-oracles
+3	python/repark/tests/io/test_udf_oracle.py	4	io-udf-oracles
+3	python/repark/tests/ml/test_ml_boost_oracle.py	22	-
+3	python/repark/tests/parity/test_aws_acceptance_cross_read.py	1	-
+3	python/repark/tests/parity/test_parity_live_dynflatten.py	1	-
+3	python/repark/tests/parity/test_pyspark_compat_smoke.py	10	-
+3	python/repark/tests/perf/test_mw7_scale_smoke.py	31	-
+3	python/repark/tests/perf/test_perf_agg_avg_1.py	18	-
+3	python/repark/tests/perf/test_perf_facade_cdf_1.py	2	-
+3	python/repark/tests/timestamps/test_ice_ntz_nested_refuse_1.py	58	-
+3	python/repark/tests/timestamps/test_zone_oracle_1.py	51	-
+3	python/repark/tests/types/test_cast_failure_parity.py	1	-
+3	python/repark/tests/types/test_cast_map_spell_1.py	3	-
+3	python/repark/tests/writes/test_ice_evo_dml_1.py	155	-
+3	python/repark/tests/writes/test_ice_overwrite_mode_1.py	89	-
+3	python/repark/tests/writes/test_ice_sorted_insert_2.py	9	-
+3	python/repark/tests/writes/test_write_distribution_2.py	5	-

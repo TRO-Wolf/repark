@@ -78,10 +78,29 @@ def test_every_live_module_is_in_exactly_one_shard() -> None:
     assert len(selected) == len(set(selected))
     assert set(selected) == guard._live_modules(_REPO)
     rows = guard._read_shard_table(table)
-    duplicated = table + "\t".join((shards[0], rows[0][1], "1")) + "\n"
+    duplicated = table + "\t".join((shards[0], rows[0][1], "1", "-")) + "\n"
     assert f"parity-live coverage: {rows[0][1]} is in 2 shard rows" in guard._coverage_errors(
         guard._read_shard_table(duplicated), guard._live_modules(_REPO), shards
     )
+
+
+def test_a_group_stays_in_one_shard() -> None:
+    guard = _load_guard()
+    _makefile, workflow, table = _texts(guard)
+    shards = guard.parse_workflow(workflow).shards
+    rows = guard._read_shard_table(table)
+    grouped = [row for row in rows if row[3] == "io-udf-oracles"]
+    assert {row[1].rsplit("/", 1)[1] for row in grouped} == {
+        "test_applyinpandas_oracle.py",
+        "test_mapinarrow_oracle.py",
+        "test_pandas_udf_oracle.py",
+        "test_udf_oracle.py",
+    }
+    assert len({row[0] for row in grouped}) == 1
+    moved = next(shard for shard in shards if shard != grouped[0][0])
+    split = [(moved, *row[1:]) if row == grouped[0] else row for row in rows]
+    errors = guard._coverage_errors(split, guard._live_modules(_REPO), shards)
+    assert any("group io-udf-oracles is split across shards" in error for error in errors)
 
 
 def test_unknown_shard_is_refused() -> None:

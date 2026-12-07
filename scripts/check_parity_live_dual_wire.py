@@ -51,7 +51,8 @@ NARROWING_PYTEST_FLAGS = frozenset(
         "--sw",
     }
 )
-SHARD_TABLE_HEADER = ("shard", "module", "seconds")
+SHARD_TABLE_HEADER = ("shard", "module", "seconds", "group")
+ShardRow = tuple[str, str, float, str]
 LIVE_MARKERS = re.compile(
     r"REPARK_PARITY_LIVE"
     r"|\bspark_engine\b"
@@ -559,32 +560,44 @@ def compare(left: Surface, right: Surface) -> list[str]:
     return errors
 
 
-def _read_shard_table(table_text: str) -> list[tuple[str, str, float]]:
+def _read_shard_table(table_text: str) -> list[ShardRow]:
     lines = table_text.splitlines()
     _require(
         bool(lines) and tuple(lines[0].split("\t")) == SHARD_TABLE_HEADER,
         f"{SHARD_TABLE.name}: the header must be {SHARD_TABLE_HEADER!r}, tab-separated",
     )
-    rows: list[tuple[str, str, float]] = []
+    rows: list[ShardRow] = []
     for number, line in enumerate(lines[1:], start=2):
         cells = line.split("\t")
         _require(
             len(cells) == len(SHARD_TABLE_HEADER)
             and cells[0].isdigit()
-            and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", cells[2]) is not None,
-            f"{SHARD_TABLE.name}:{number}: expected `<shard>\\t<module>\\t<seconds>`",
+            and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", cells[2]) is not None
+            and re.fullmatch(r"-|[a-z0-9]+(?:-[a-z0-9]+)*", cells[3]) is not None,
+            f"{SHARD_TABLE.name}:{number}: expected shard, module, seconds, group (or -)",
         )
-        rows.append((cells[0], cells[1], float(cells[2])))
+        rows.append((cells[0], cells[1], float(cells[2]), cells[3]))
     _require(bool(rows), f"{SHARD_TABLE.name}: no shard rows")
     return rows
 
 
-def _balanced_shards(rows: list[tuple[str, str, float]], shards: tuple[str, ...]) -> dict[str, str]:
+def _shard_units(rows: list[ShardRow]) -> list[tuple[float, str, list[str]]]:
+    units: dict[str, tuple[float, list[str]]] = {}
+    for _shard, module, seconds, group in rows:
+        key = module if group == "-" else f"group:{group}"
+        total, members = units.get(key, (0.0, []))
+        units[key] = (total + seconds, [*members, module])
+    return sorted((total, min(members), members) for total, members in units.values())
+
+
+def _balanced_shards(rows: list[ShardRow], shards: tuple[str, ...]) -> dict[str, str]:
     load = dict.fromkeys(shards, 0.0)
     assignment: dict[str, str] = {}
-    for _shard, module, seconds in sorted(rows, key=lambda row: (-row[2], row[1])):
+    for seconds, _first, members in sorted(
+        _shard_units(rows), key=lambda unit: (-unit[0], unit[1])
+    ):
         target = min(shards, key=lambda shard: (load[shard], int(shard)))
-        assignment[module] = target
+        assignment.update(dict.fromkeys(members, target))
         load[target] += seconds
     return assignment
 
@@ -605,10 +618,10 @@ def _live_modules(repo_root: Path) -> set[str]:
 
 
 def _coverage_errors(
-    rows: list[tuple[str, str, float]], live_modules: set[str], shards: tuple[str, ...]
+    rows: list[ShardRow], live_modules: set[str], shards: tuple[str, ...]
 ) -> list[str]:
     errors: list[str] = []
-    counts = Counter(module for _shard, module, _seconds in rows)
+    counts = Counter(row[1] for row in rows)
     for module, count in sorted(counts.items()):
         if count > 1:
             errors.append(f"parity-live coverage: {module} is in {count} shard rows")
@@ -626,9 +639,13 @@ def _coverage_errors(
     for shard in shards:
         if not any(row[0] == shard for row in rows):
             errors.append(f"parity-live coverage: matrix shard {shard} has no module")
+    for group in sorted({row[3] for row in rows} - {"-"}):
+        split = sorted({row[0] for row in rows if row[3] == group})
+        if len(split) > 1:
+            errors.append(f"parity-live coverage: group {group} is split across shards {split}")
     if not errors:
         balanced = _balanced_shards(rows, shards)
-        moved = sorted(module for shard, module, _seconds in rows if balanced[module] != shard)
+        moved = sorted(row[1] for row in rows if balanced[row[1]] != row[0])
         if moved:
             errors.append(
                 f"parity-live coverage: {len(moved)} rows differ from the balanced split "
@@ -651,13 +668,13 @@ def _rebalanced_table(table_text: str, shards: tuple[str, ...]) -> str:
     balanced = _balanced_shards(rows, shards)
     ordered = sorted(rows, key=lambda row: (int(balanced[row[1]]), row[1]))
     lines = ["\t".join(SHARD_TABLE_HEADER)]
-    lines.extend(f"{balanced[module]}\t{module}\t{seconds:g}" for _s, module, seconds in ordered)
+    lines.extend(f"{balanced[row[1]]}\t{row[1]}\t{row[2]:g}\t{row[3]}" for row in ordered)
     return "\n".join(lines) + "\n"
 
 
 def _shard_modules(table_text: str, shard: str) -> list[str]:
     rows = _read_shard_table(table_text)
-    modules = [module for row_shard, module, _seconds in rows if row_shard == shard]
+    modules = [row[1] for row in rows if row[0] == shard]
     _require(bool(modules), f"{SHARD_TABLE.name}: shard {shard!r} has no module")
     return modules
 
