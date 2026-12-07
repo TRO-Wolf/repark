@@ -129,6 +129,14 @@ F0 has merged.
 What each gate script does, including what it does about string literals and `#[cfg(test)]` modules, is in
 [scripts/map.md](../../scripts/map.md).
 
+## Where an engine crate's reasons live
+
+Code comments are banned in this repository, doc comments included. Two of clippy's pedantic lints ask for
+a doc section on a function that can fail or panic (`missing_errors_doc`, `missing_panics_doc`), which no
+engine crate can give, so every engine crate allows those two at crate level in its `lib.rs`, beside the
+denial of catch-all match arms. What a function refuses, and when it can fail, is stated in the crate's
+contract, its `map.md`.
+
 ## Single process and distributed are one design
 
 The single-process engine is the distributed engine with one worker and an exchange that stays in memory.
