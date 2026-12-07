@@ -71,7 +71,7 @@ jobs:
           shared-key: "lint"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: "true"
       # Use the Makefile targets so local and CI keep the same clippy split and panic ban.
       - name: rustfmt
         run: make rust-fmt-check
@@ -112,11 +112,11 @@ jobs:
       # prefix-key AND shared-key MUST match cache-warm.yml's warm-test job (see rust-lint note).
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v4-df54-r196-test"
+          prefix-key: "m1-opt2-test"
           shared-key: "test"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: "true"
       - uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91  # v2
         with:
           tool: cargo-nextest@0.9.143
@@ -149,11 +149,11 @@ jobs:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-r196-cluster"
+          prefix-key: "m1-opt2-cluster"
           shared-key: "test-cluster"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          save-if: "true"
       - name: test
         run: make rust-test-cluster
       - name: disk after
