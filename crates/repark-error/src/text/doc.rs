@@ -77,12 +77,32 @@ fn quote(value: &str) -> String {
 pub struct Writer {
     stack: Vec<(char, Vec<Doc>, char)>,
     done: Vec<Doc>,
+    limit: Option<usize>,
+    cut: bool,
 }
 
 impl Writer {
     #[must_use]
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub(super) fn bounded(limit: usize) -> Self {
+        Self {
+            limit: Some(limit),
+            ..Self::default()
+        }
+    }
+
+    #[must_use]
+    pub fn is_cut(&self) -> bool {
+        self.cut
+    }
+
+    fn opened(&mut self) {
+        if self.limit.is_some_and(|limit| self.stack.len() > limit) {
+            self.cut = true;
+        }
     }
 
     fn push(&mut self, doc: Doc) {
@@ -108,10 +128,12 @@ impl Writer {
             width: tag.chars().count(),
         };
         self.stack.push(('(', vec![head], ')'));
+        self.opened();
     }
 
     pub fn open_list(&mut self) {
         self.stack.push(('[', Vec::new(), ']'));
+        self.opened();
     }
 
     pub fn close(&mut self) {

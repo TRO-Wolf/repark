@@ -184,6 +184,9 @@ impl Text for WrittenType {
     const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
 
     fn write(&self, w: &mut Writer) {
+        if w.is_cut() {
+            return;
+        }
         match self {
             Self::Spark(data_type) => data_type.write(w),
             Self::Extension(extension) => w.atom(extension.word()),

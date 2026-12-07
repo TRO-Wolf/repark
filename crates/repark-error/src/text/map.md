@@ -20,7 +20,7 @@ as one tree; a group that does not fit in 100 characters breaks at its `:field` 
 use repark_error::{Error, text::{Reader, Text, Writer, print_value}};
 struct Limit { rows: u64, label: Option<String> }
 impl Text for Limit {
-    const MAX_DEPTH: usize = 128;
+    const MAX_DEPTH: usize = repark_error::stack::PLAN_NESTING_LIMIT;
     fn write(&self, w: &mut Writer) {
         w.open("Limit"); w.field("rows"); self.rows.write(w); w.field("label"); self.label.write(w); w.close();
     }
@@ -34,8 +34,14 @@ assert_eq!(print_value(&Limit { rows: 5, label: None }), "(Limit :rows 5 :label 
 
 - **The bound.** The tokenizer refuses a text nested past `T::MAX_DEPTH` groups (never past `MAX_DEPTH`). A form whose
   `read` or `write` calls itself for each group states a bound its recursion fits on a 2 MiB stack in a debug
-  build (the plan spec: 128); a form read and written with an explicit stack keeps the default (the types).
+  build, or run through `stack::with_depth` (the plan spec: `PLAN_NESTING_LIMIT`, 4,096 since T2); a form read and written with an explicit stack keeps the default (the types).
   `Option`, `Vec` and `Box` take their item's bound. The printer and the drop of its tree use explicit stacks.
 - **Errors.** `Error::internal("stored text, line L, column C: …")`, both counted from 1 in characters; a
   constructor's refusal is kept as the cause. Nothing a reader is given makes it panic or allocate more than the
   text's own size.
+- **Deep values (unit T2).** `read_value` and `print_value` run a form whose `MAX_DEPTH` is below the default
+  through `stack::with_depth` ([../stack/map.md](../stack/map.md)). `read_value` passes the depth the tokenizer
+  measured. `print_value` first prints with a writer cut at 64 open groups (`Writer::is_cut`, which a recursive
+  form checks before it writes), then prints again at the form's bound only if the writer was cut. `Text` now
+  requires `Send + Sync`, so the work can move to another thread. A text past the bound is refused with "nested
+  deeper than the limit of N groups" and its line and column.

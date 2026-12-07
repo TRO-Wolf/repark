@@ -77,7 +77,7 @@ impl Cursor {
     }
 }
 
-type Tokens = (Vec<(Token, Place)>, Place);
+type Tokens = (Vec<(Token, Place)>, Place, usize);
 
 fn tokenize(text: &str, limit: usize) -> Result<Tokens, Error> {
     let chars: Vec<char> = text.chars().collect();
@@ -87,6 +87,7 @@ fn tokenize(text: &str, limit: usize) -> Result<Tokens, Error> {
     };
     let mut tokens = Vec::new();
     let mut depth = 0usize;
+    let mut deepest = 0usize;
     let mut at = 0;
     while let Some(&character) = chars.get(at) {
         let place = cursor.place(&chars, at);
@@ -94,8 +95,12 @@ fn tokenize(text: &str, limit: usize) -> Result<Tokens, Error> {
             '(' | '[' => {
                 depth += 1;
                 if depth > limit {
-                    return Err(refuse(place, &format!("nested deeper than {limit} groups")));
+                    return Err(refuse(
+                        place,
+                        &format!("nested deeper than the limit of {limit} groups"),
+                    ));
                 }
+                deepest = deepest.max(depth);
                 if character == '(' {
                     Token::Open
                 } else {
@@ -146,19 +151,29 @@ fn tokenize(text: &str, limit: usize) -> Result<Tokens, Error> {
         at += 1;
     }
     let end = cursor.place(&chars, chars.len());
-    Ok((tokens, end))
+    Ok((tokens, end, deepest))
 }
 
 pub struct Reader {
     tokens: Vec<(Token, Place)>,
     end: Place,
     at: usize,
+    depth: usize,
 }
 
 impl Reader {
     pub(super) fn new(text: &str, limit: usize) -> Result<Self, Error> {
-        let (tokens, end) = tokenize(text, limit)?;
-        Ok(Self { tokens, end, at: 0 })
+        let (tokens, end, depth) = tokenize(text, limit)?;
+        Ok(Self {
+            tokens,
+            end,
+            at: 0,
+            depth,
+        })
+    }
+
+    pub(super) fn depth(&self) -> usize {
+        self.depth
     }
 
     #[must_use]

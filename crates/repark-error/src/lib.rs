@@ -5,6 +5,7 @@ mod codec;
 mod condition;
 mod context;
 mod error;
+pub mod stack;
 mod template;
 pub mod text;
 

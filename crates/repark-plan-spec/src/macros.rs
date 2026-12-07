@@ -46,6 +46,9 @@ macro_rules! value_enum {
             const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
 
             fn write(&self, w: &mut $crate::text::Writer) {
+                if w.is_cut() {
+                    return;
+                }
                 match self {
                     $( Self::$variant $({ $($field),* })? => value_enum!(@write w, $variant $(, $($field),*)?), )*
                 }
@@ -94,6 +97,9 @@ macro_rules! value_struct {
             const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
 
             fn write(&self, w: &mut $crate::text::Writer) {
+                if w.is_cut() {
+                    return;
+                }
                 w.open(stringify!($name));
                 $( w.field(stringify!($field)); $crate::text::Text::write(&self.$field, w); )*
                 w.close();
@@ -131,6 +137,9 @@ macro_rules! node_struct {
             const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
 
             fn write(&self, w: &mut $crate::text::Writer) {
+                if w.is_cut() {
+                    return;
+                }
                 $crate::text::write_head(w, stringify!($name), &self.origin, None);
                 $( w.field(stringify!($field)); $crate::text::Text::write(&self.$field, w); )*
                 w.close();
@@ -184,6 +193,9 @@ macro_rules! node_kinds {
                 origin: &$crate::origin::Origin,
                 plan_id: Option<i64>,
             ) {
+                if w.is_cut() {
+                    return;
+                }
                 match self {
                     $( Self::$variant { $($field),* } => {
                         $crate::text::write_head(w, stringify!($variant), origin, plan_id);

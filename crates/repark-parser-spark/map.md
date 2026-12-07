@@ -143,6 +143,13 @@ parentheses, 474 calls, `CASE`s and `CAST`s, 632 subscripts and 1,897 to 1,898 o
 nested parentheses, calls, `CASE` and `CAST`, at 500 for subscripts and at 1,000 for `NOT`, minus, `+` chains
 and `ARRAY<`; a warm JVM parsed up to 800 and 3,000 (`step0` of the unit).
 
+**The plan limit (unit T2).** A unit of `DEPTH_LIMIT` adds at most one group to the printed plan, so the parser's
+deepest tree is 1,899 groups (`NOT`, minus, `+`), under half of `repark_error::stack::PLAN_NESTING_LIMIT` (4,096).
+`src/parse/tests/plans.rs` parses each construct of the table at its limit on a 2 MiB thread, prints it, reads
+it back, compares and clones it through `with_depth`, and drops it. It also holds the relation
+(`the_parser_limit_stays_below_half_the_plan_limit`). Not held: the postfix loop (`::`, `.`, `[ ]`, `COLLATE`, `:`)
+charges no unit, so such a chain nests a tree as deep as the text is long (T2 hand-back).
+
 **Settings that reach the grammar** (`ParseOptions`): `reserved_keywords` (ANSI and
 `enforceReservedKeywords`; also turns `CURRENT_DATE` and friends into builtin calls), `double_quoted_identifiers`
 (needs ANSI), the string-literal mode (only plain string constants read it; interval, typed-literal, escape,
