@@ -1,0 +1,16 @@
+[package]
+name = "repark-function-api"
+description = "What a function declares (type rule, null handling, determinism, whether it can fail) and how it is called."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-error.workspace = true
+repark-types.workspace = true

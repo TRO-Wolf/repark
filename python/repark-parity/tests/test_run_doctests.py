@@ -19,6 +19,8 @@ def _load(name: str) -> ModuleType:
 
 
 run_doctests = _load("run_doctests")
+check_crate_dag = _load("check_crate_dag")
+EXCLUDES = tuple(check_crate_dag.engine_exclude_arguments())
 
 
 class _Recorder:
@@ -53,7 +55,8 @@ def test_a_seeded_fence_runs_the_doctests_and_names_the_file(
     recorder = _Recorder()
     monkeypatch.setattr(run_doctests.subprocess, "run", recorder)
     assert run_doctests._main(tmp_path) == 0
-    assert recorder.calls == [(("cargo", "test", "--locked", "--workspace", "--doc"), tmp_path)]
+    command = ("cargo", "test", "--locked", "--workspace", *EXCLUDES, "--doc")
+    assert recorder.calls == [(command, tmp_path)]
     assert "crates/seeded/src/lib.rs:3 holds a Rust code fence" in capsys.readouterr().out
 
 
@@ -124,3 +127,14 @@ def test_strings_comments_and_prose_do_not_run_the_doctests(tmp_path: Path, sour
     _seed(tmp_path, source)
     found, _ = run_doctests._find_doctest(tmp_path)
     assert found is None
+
+
+def test_an_engine_crate_doctest_is_not_the_old_jobs(tmp_path: Path) -> None:
+    fence = "/// Adds.\n///\n/// ```\n/// assert_eq!(1 + 1, 2);\n/// ```\npub fn f() {}\n"
+    _seed(tmp_path, fence, "crates/repark-types/src/lib.rs")
+    found, scanned = run_doctests._find_doctest(tmp_path)
+    assert (found, scanned) == (None, 0)
+    _seed(tmp_path, fence, "crates/repark-core/src/lib.rs")
+    found, scanned = run_doctests._find_doctest(tmp_path)
+    assert found is not None
+    assert (found.path, scanned) == ("crates/repark-core/src/lib.rs", 1)

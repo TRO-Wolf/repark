@@ -1,0 +1,21 @@
+[package]
+name = "repark-analyzer"
+description = "The machinery of binding: the scope stack, id allocation, table-driven type checks and analysis errors."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-conf.workspace = true
+repark-connector-api.workspace = true
+repark-error.workspace = true
+repark-function-api.workspace = true
+repark-plan-logical.workspace = true
+repark-plan-spec.workspace = true
+repark-types.workspace = true

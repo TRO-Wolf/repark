@@ -42,6 +42,30 @@ rule to the 64 remaining banner files. Ledger:
 | [repark-distributed](repark-distributed/map.md) | Distributed execution (tier 3, role `runtime`): the `DistributedExecutor` seam plus the local DataFusion executor, with the Ballista-backed cluster executor behind the off-by-default `cluster` feature. BALLISTA-M1-A. |
 | [repark-python](repark-python/map.md) | The PyO3 `cdylib` (**tier 4 bindings**; no crate depends on it): `repark._native`, a thin adapter exposing `PyReparkSession` / `PyDataFrame` / `PyColumn`, the PySpark exception taxonomy, ML fit binders, and zero-copy Arrow C streams. It is the only crate allowed `unsafe` and the only crate outside workspace lints. |
 
+### Engine crates
+
+RePark's own query engine grows beside the crates above (owner, 2026-12-06; layout of record
+[../docs/engine/architecture.md](../docs/engine/architecture.md)). Each of these twelve crates holds its
+contract as its `map.md` and a `src/lib.rs` with crate attributes only, until its first unit. None of them
+depends on a crate above and no crate above depends on one of them; their rings and edges are
+`ENGINE_RINGS` and `ALLOWED_EDGES` in [`../scripts/check_crate_dag.py`](../scripts/check_crate_dag.py), and
+`make engine-check` runs their fmt, clippy and tests.
+
+| Crate | Ring | First unit |
+|---|---|---|
+| [repark-error](repark-error/map.md) | 0 foundation | F1 |
+| [repark-types](repark-types/map.md) | 0 foundation | F2 |
+| [repark-conf](repark-conf/map.md) | 0 foundation | F1 |
+| [repark-plan-spec](repark-plan-spec/map.md) | 1 contracts | F3 |
+| [repark-plan-logical](repark-plan-logical/map.md) | 1 contracts | F4 |
+| [repark-function-api](repark-function-api/map.md) | 1 contracts | F5 |
+| [repark-connector-api](repark-connector-api/map.md) | 1 contracts | F5 |
+| [repark-parser-spark](repark-parser-spark/map.md) | 2 front ends | P1 |
+| [repark-analyzer](repark-analyzer/map.md) | 3 analysis | A1 |
+| [repark-semantics-spark](repark-semantics-spark/map.md) | 3 analysis | A1 |
+| [repark-testkit](repark-testkit/map.md) | beside the rings | F6 |
+| [repark-bridge-datafusion](repark-bridge-datafusion/map.md) | beside the rings | B1 |
+
 DAG: `repark-core → {repark-iceberg, repark-common}`, `repark-iceberg → repark-common`,
 `repark-connect → repark-common` (C-1; C-2 adds `repark-core → repark-connect` and its
 policy row with the providers, R-14);
@@ -103,14 +127,16 @@ tiers 0–1, which is what keeps each free to have its own grammar. The one cros
 | Change an ML solver / estimator kernel | [repark-ml/map.md](repark-ml/map.md) |
 | Add/change a Python-visible method, class or exception | [repark-python/map.md](repark-python/map.md) |
 | See where the next crates land | `../docs/design/session-api.md` |
+| Work in an engine crate | its `map.md` (the contract), then [../docs/engine/build-plan.md](../docs/engine/build-plan.md) |
 
 ## Pointers
 
 - Up: [../map.md](../map.md)
 - Architecture (crate DAG + the three runtime flows): [../ARCHITECTURE.md](../ARCHITECTURE.md).
-- Each crate-root `map.md` carries a standardized `## Component contract` section (Owns /
+- Each crate-root `map.md` of a shipping crate carries a standardized `## Component contract` section (Owns /
   Does-not-own / inputs / outputs / lifecycle / allowed deps / failure model / extension points /
-  test strategy / limitations) — the per-crate contract detail ARCHITECTURE.md indexes.
+  test strategy / limitations) — the per-crate contract detail ARCHITECTURE.md indexes. An engine
+  crate's whole `map.md` is its contract.
 
 ## Debug
 

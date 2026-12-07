@@ -5114,11 +5114,43 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
 
 [[package]]
+name = "repark-analyzer"
+version = "1.5.10"
+dependencies = [
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-function-api",
+ "repark-plan-logical",
+ "repark-plan-spec",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-bridge-datafusion"
+version = "1.5.10"
+dependencies = [
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-function-api",
+ "repark-plan-logical",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-common"
 version = "1.5.10"
 dependencies = [
  "chrono",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "repark-conf"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
 ]
 
 [[package]]
@@ -5137,6 +5169,15 @@ dependencies = [
  "tokio",
  "tokio-postgres",
  "tokio-postgres-rustls",
+]
+
+[[package]]
+name = "repark-connector-api"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-plan-logical",
+ "repark-types",
 ]
 
 [[package]]
@@ -5195,6 +5236,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "repark-error"
+version = "1.5.10"
+
+[[package]]
+name = "repark-function-api"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-functions"
 version = "1.5.10"
 dependencies = [
@@ -5242,6 +5295,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "repark-parser-spark"
+version = "1.5.10"
+dependencies = [
+ "repark-conf",
+ "repark-error",
+ "repark-plan-spec",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-plan-logical"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-plan-spec"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-python"
 version = "1.5.10"
 dependencies = [
@@ -5259,6 +5339,18 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "repark-semantics-spark"
+version = "1.5.10"
+dependencies = [
+ "repark-analyzer",
+ "repark-conf",
+ "repark-error",
+ "repark-function-api",
+ "repark-plan-spec",
+ "repark-types",
 ]
 
 [[package]]
@@ -5311,6 +5403,26 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.21",
  "tokio",
+]
+
+[[package]]
+name = "repark-testkit"
+version = "1.5.10"
+dependencies = [
+ "repark-conf",
+ "repark-connector-api",
+ "repark-error",
+ "repark-function-api",
+ "repark-plan-logical",
+ "repark-plan-spec",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-types"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
 ]
 
 [[package]]
