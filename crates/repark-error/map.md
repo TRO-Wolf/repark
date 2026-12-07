@@ -158,7 +158,7 @@ standard library and `text::unescape`.
 `Fragment::summary`: a door's query context (PySpark's `fragment()` and `summary()`). The text form's header
 and depth limit stay inside the crate; `to_text` and `from_text` are its whole interface.
 
-**Which unit added which condition,** and the follow-up that makes the table one line per condition, are in
+**Which unit added which condition,** and how one is added (one line in one list), are in
 [src/condition/map.md](src/condition/map.md).
 
 **The stored text form** (unit T1) and **enough stack for deep work** (unit T2): the public items, the example of

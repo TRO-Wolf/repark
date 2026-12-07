@@ -4,8 +4,8 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 
 | File | Holds |
 |---|---|
-| `../condition.rs` | `Condition` (closed), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
-| `parsing.rs` | The 26 entries only the Spark SQL parser raises (unit P2), found through `PARSING`. |
+| `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
+| `parsing.rs` | The 26 entries only the Spark SQL parser raises (unit P2). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `tests.rs` | The table's unit tests. |
 
@@ -34,6 +34,10 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
 `_LEGACY_ERROR_TEMP_1210`. RePark's own: `REPARK_FUNCTION_ARGUMENTS_TOO_MANY` (Spark has no bound),
 `REPARK_FUNCTION_INVALID` (a declaration or signature that breaks the function crate's invariants).
 
-**Three places per condition today** (the enum, `ALL`, and the arm in `entry`), which is what made joining three
-units' additions slow on 2026-12-07 and why `entry` carries a line-count expectation. A follow-up makes the
-table one line per condition (one macro that writes all three) before the count grows further.
+## Adding a condition
+
+One line in the `conditions!` list in `../condition.rs` (`Variant => module::ENTRY,`: the macro writes the enum,
+`Condition::ALL` and the lookup from it, so the three cannot disagree), the `Entry` constant in the unit's module
+here, and the measured cell in `tests/fixtures/cells.txt`. A condition without a cell fails
+`every_condition_has_a_measured_cell`, unless it is RePark's own (`REPARK_*`). The variant order is the order of
+the list; append, do not sort, so that two units' additions join by adding lines.
