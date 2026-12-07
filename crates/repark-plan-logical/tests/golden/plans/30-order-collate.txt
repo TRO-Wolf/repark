@@ -22,9 +22,9 @@ Query [name#1 AS "name"]
         :selector current)
       :columns [(read (column #1 "name" string false) (field 6))])
     :keys [(key (call (signature
-      :id (function builtin "collate")
-      :arguments [string string]
-      :output (value (string "UNICODE_CI") false)
-      :mode (mode [])
-      :can_fail false) [(col #1 string false) (lit "UNICODE_CI")]) true true)])
+            :id (function builtin "collate")
+            :arguments [string string]
+            :output (value (string "UNICODE_CI") false)
+            :mode (mode [])
+            :can_fail false) [(col #1 string false) (lit "UNICODE_CI")]) true true)])
   :output [(output #1 "name")])

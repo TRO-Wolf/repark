@@ -17,9 +17,9 @@ Delete where isnull(get_field(st#2, 0))
       (read (column #2 "st" (struct (field "a" int true :id 3) (field "b" int true :id 4)) true) (field 1))
       (read (column #3 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
   :condition (call (signature
-    :id (function builtin "isnull")
-    :arguments [int]
-    :output (value boolean false)
-    :mode (mode [])
-    :can_fail false) [(get_field (col #2 (struct (field "a" int true :id 3) (field "b" int true
-      :id 4)) true) 0 int true)]))
+      :id (function builtin "isnull")
+      :arguments [int]
+      :output (value boolean false)
+      :mode (mode [])
+      :can_fail false) [(get_field (col #2 (struct (field "a" int true :id 3) (field "b" int true
+              :id 4)) true) 0 int true)]))

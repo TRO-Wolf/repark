@@ -26,10 +26,10 @@ Query [id#1 AS "id"]
           (read (column #2 "c0" int false) (field 4))
           (read (column #3 "c" int false) (field 5))])
       :condition (call (signature
-        :id (function builtin "between")
-        :arguments [int int int]
-        :output (value boolean false)
-        :mode (mode [])
-        :can_fail false) [(col #2 int false) (col #3 int false) (col #3 int false)]))
+          :id (function builtin "between")
+          :arguments [int int int]
+          :output (value boolean false)
+          :mode (mode [])
+          :can_fail false) [(col #2 int false) (col #3 int false) (col #3 int false)]))
     :items [(keep #1 int false)])
   :output [(output #1 "id")])

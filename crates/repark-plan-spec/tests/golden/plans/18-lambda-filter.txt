@@ -4,28 +4,28 @@ SELECT filter(array(1,2,3), x -> x > 1) AS r
   :query (Project @0-43/1:0
     :input (OneRow @0-43/1:0)
     :items [(Alias @7-43/1:7
-      :value (Call @7-38/1:7
-        :name ["filter"]
-        :args [(Call @14-25/1:14
-          :name ["array"]
-          :args [(Literal @20-20/1:20 :value (int 1))
-            (Literal @22-22/1:22 :value (int 2))
-            (Literal @24-24/1:24 :value (int 3))]
+        :value (Call @7-38/1:7
+          :name ["filter"]
+          :args [(Call @14-25/1:14
+              :name ["array"]
+              :args [(Literal @20-20/1:20 :value (int 1))
+                (Literal @22-22/1:22 :value (int 2))
+                (Literal @24-24/1:24 :value (int 3))]
+              :distinct false
+              :filter -
+              :nulls Unspecified
+              :within_group []
+              :scope Any)
+            (Lambda @28-37/1:28
+              :params ["x"]
+              :body (Binary @33-37/1:33
+                :op Gt
+                :left (LambdaVariable @33-33/1:33 :name ["x"])
+                :right (Literal @37-37/1:37 :value (int 1))))]
           :distinct false
           :filter -
           :nulls Unspecified
           :within_group []
           :scope Any)
-          (Lambda @28-37/1:28
-            :params ["x"]
-            :body (Binary @33-37/1:33
-              :op Gt
-              :left (LambdaVariable @33-33/1:33 :name ["x"])
-              :right (Literal @37-37/1:37 :value (int 1))))]
-        :distinct false
-        :filter -
-        :nulls Unspecified
-        :within_group []
-        :scope Any)
-      :names ["r"]
-      :metadata [])]))
+        :names ["r"]
+        :metadata [])]))

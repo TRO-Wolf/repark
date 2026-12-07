@@ -19,16 +19,16 @@ Insert mem.ns.oracle overwrite where `<`(i#3, 2) values [9#1, z#2]
       (define (column #2 "z" string false) (lit "z"))])
   :values [#1 #2]
   :mode (overwrite_where (Scan
-    :table (table
-      :catalog (named "mem")
-      :name ["ns" "oracle"]
-      :schema [(field "i" int true :id 1) (field "s" string true :id 2)]
-      :metadata []
-      :snapshot -
-      :selector current)
-    :columns [(read (column #3 "i" int true) (field 0))]) (call (signature
-      :id (function builtin "<")
-      :arguments [int int]
-      :output (value boolean true)
-      :mode (mode [])
-      :can_fail false) [(col #3 int true) (lit (int 2))])))
+      :table (table
+        :catalog (named "mem")
+        :name ["ns" "oracle"]
+        :schema [(field "i" int true :id 1) (field "s" string true :id 2)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #3 "i" int true) (field 0))]) (call (signature
+        :id (function builtin "<")
+        :arguments [int int]
+        :output (value boolean true)
+        :mode (mode [])
+        :can_fail false) [(col #3 int true) (lit (int 2))])))

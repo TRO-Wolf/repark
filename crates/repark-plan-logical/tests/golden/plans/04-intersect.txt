@@ -10,14 +10,14 @@ Query [a#3 AS "a"]
     :kind intersect
     :distinct true
     :inputs [(Scan
-      :table (table
-        :catalog session
-        :name ["l"]
-        :schema [(field "id" int false) (field "a" int false)]
-        :metadata []
-        :snapshot -
-        :selector current)
-      :columns [(read (column #1 "a" int false) (field 1))])
+        :table (table
+          :catalog session
+          :name ["l"]
+          :schema [(field "id" int false) (field "a" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "a" int false) (field 1))])
       (Scan
         :table (table
           :catalog session

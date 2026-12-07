@@ -19,11 +19,11 @@ Query [id#1 AS "id", x#3 AS "x"]
         :columns [(read (column #1 "id" int false) (field 0))
           (read (column #2 "arr" (array int false) false) (field 1))])
       :call (call (signature
-        :id (function builtin "explode")
-        :arguments [(array int false)]
-        :output (columns [(column "col" int false)])
-        :mode (mode [])
-        :can_fail false) [(col #2 (array int false) false)])
+          :id (function builtin "explode")
+          :arguments [(array int false)]
+          :output (columns [(column "col" int false)])
+          :mode (mode [])
+          :can_fail false) [(col #2 (array int false) false)])
       :outer false
       :columns [(column #3 "x" int false)])
     :items [(keep #1 int false) (keep #3 int false)])

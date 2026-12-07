@@ -87,7 +87,7 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | `src/codec.rs` | The error's text form and its reader. |
 | `tests/cells.rs`, `tests/fixtures/cells.txt` | The 123 measured cells of the 108 Spark conditions. |
 | `src/text.rs` | The stored text form: `Text`, `print_value`, `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
-| `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs`. |
+| `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs` and `src/text/tests/`. |
 | `src/stack.rs` | `PLAN_NESTING_LIMIT` and `with_depth`, the stack for deep work (unit T2); notes in [src/stack/map.md](src/stack/map.md), tests in `src/stack/tests.rs`. |
 
 ## Notes for the next unit

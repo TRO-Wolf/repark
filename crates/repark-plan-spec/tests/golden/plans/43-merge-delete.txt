@@ -6,9 +6,9 @@ MERGE INTO t USING (SELECT 1 AS id) s ON t.id = s.id WHEN MATCHED THEN DELETE
     :input (Project @20-33/1:20
       :input (OneRow @20-33/1:20)
       :items [(Alias @27-33/1:27
-        :value (Literal @27-27/1:27 :value (int 1))
-        :names ["id"]
-        :metadata [])])
+          :value (Literal @27-27/1:27 :value (int 1))
+          :names ["id"]
+          :metadata [])])
     :name "s"
     :columns []
     :qualifier [])

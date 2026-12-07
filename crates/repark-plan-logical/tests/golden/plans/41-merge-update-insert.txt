@@ -25,17 +25,17 @@ Merge on `=`(id#1, id#4)
     :items [(define (column #4 "id" long false) (cast (lit (int 1)) long false explicit (mode [(ansi true)])))
       (define (column #5 "v" string false) (lit "m"))])
   :on (call (signature
-    :id (function builtin "=")
-    :arguments [long long]
-    :output (value boolean true)
-    :mode (mode [])
-    :can_fail false) [(col #1 long true) (col #4 long false)])
+      :id (function builtin "=")
+      :arguments [long long]
+      :output (value boolean true)
+      :mode (mode [])
+      :can_fail false) [(col #1 long true) (col #4 long false)])
   :clauses [(clause matched (call (signature
-    :id (function builtin "=")
-    :arguments [float float]
-    :output (value boolean false)
-    :mode (mode [])
-    :can_fail false) [(cast (lit "-0.0") float false explicit (mode [(ansi true)]))
-      (cast (lit "0.0") float false explicit (mode [(ansi true)]))]) (update [(assign 1 [] (col #5 string false))]))
+          :id (function builtin "=")
+          :arguments [float float]
+          :output (value boolean false)
+          :mode (mode [])
+          :can_fail false) [(cast (lit "-0.0") float false explicit (mode [(ansi true)]))
+          (cast (lit "0.0") float false explicit (mode [(ansi true)]))]) (update [(assign 1 [] (col #5 string false))]))
     (clause not_matched - (insert [(assign 0 [] (col #4 long false))
-      (assign 1 [] (col #5 string false))]))])
+          (assign 1 [] (col #5 string false))]))])

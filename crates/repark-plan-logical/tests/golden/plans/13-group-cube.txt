@@ -20,10 +20,10 @@ Query [x#1 AS "x", n#2 AS "n"]
       :keys [(keep #1 string false)]
       :grouping (sets [[0] []] (column #3 "spark_grouping_id" long false))
       :aggregates [(aggregate (column #2 "n" long false) (aggregate_call (signature
-        :id (function builtin "count")
-        :arguments [int]
-        :output (value long false)
-        :mode (mode [])
-        :can_fail false) [(lit (int 1))] false - []))])
+              :id (function builtin "count")
+              :arguments [int]
+              :output (value long false)
+              :mode (mode [])
+              :can_fail false) [(lit (int 1))] false - []))])
     :items [(keep #1 string true) (keep #2 long false)])
   :output [(output #1 "x") (output #2 "n")])

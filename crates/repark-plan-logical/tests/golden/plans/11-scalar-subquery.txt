@@ -20,21 +20,21 @@ Query [id#1 AS "id", mb#4 AS "mb"]
       :columns [(read (column #1 "id" int false) (field 0))])
     :items [(keep #1 int false)
       (define (column #4 "mb" long true) (subquery scalar (Aggregate
-        :input (Scan
-          :table (table
-            :catalog session
-            :name ["dept"]
-            :schema [(field "dept_id" int false) (field "budget" long false)]
-            :metadata []
-            :snapshot -
-            :selector current)
-          :columns [(read (column #2 "budget" long false) (field 1))])
-        :keys []
-        :grouping plain
-        :aggregates [(aggregate (column #3 "max(budget)" long true) (aggregate_call (signature
-          :id (function builtin "max")
-          :arguments [long]
-          :output (value long true)
-          :mode (mode [])
-          :can_fail false) [(col #2 long false)] false - []))]) [] long true))])
+            :input (Scan
+              :table (table
+                :catalog session
+                :name ["dept"]
+                :schema [(field "dept_id" int false) (field "budget" long false)]
+                :metadata []
+                :snapshot -
+                :selector current)
+              :columns [(read (column #2 "budget" long false) (field 1))])
+            :keys []
+            :grouping plain
+            :aggregates [(aggregate (column #3 "max(budget)" long true) (aggregate_call (signature
+                    :id (function builtin "max")
+                    :arguments [long]
+                    :output (value long true)
+                    :mode (mode [])
+                    :can_fail false) [(col #2 long false)] false - []))]) [] long true))])
   :output [(output #1 "id") (output #4 "mb")])

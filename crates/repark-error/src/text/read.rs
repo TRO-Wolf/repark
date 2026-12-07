@@ -1,4 +1,11 @@
+use std::collections::VecDeque;
+
+use super::doc::radix_16;
 use crate::error::Error;
+
+pub const MAX_TEXT_BYTES: usize = 1 << 28;
+
+const AHEAD: usize = 2;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Token {
@@ -16,6 +23,8 @@ struct Place {
     column: usize,
 }
 
+const START: Place = Place { line: 1, column: 1 };
+
 fn refuse(place: Place, message: &str) -> Error {
     Error::internal(format!(
         "stored text, line {}, column {}: {message}",
@@ -23,189 +32,252 @@ fn refuse(place: Place, message: &str) -> Error {
     ))
 }
 
-fn unquote(body: &[char]) -> Option<String> {
+fn written_escape(code: &str) -> Option<char> {
+    let character = char::from_u32(u32::from_str_radix(code, 16).ok()?)?;
+    let written = character.is_control()
+        && !matches!(character, '\n' | '\t' | '\r')
+        && radix_16(u32::from(character)) == code;
+    written.then_some(character)
+}
+
+fn unquote(body: &str) -> Option<String> {
     let mut value = String::with_capacity(body.len());
-    let mut chars = body.iter().copied();
+    let mut chars = body.chars();
     while let Some(character) = chars.next() {
-        if character != '\\' {
-            value.push(character);
-            continue;
-        }
-        match chars.next()? {
-            '\\' => value.push('\\'),
-            '"' => value.push('"'),
-            'n' => value.push('\n'),
-            't' => value.push('\t'),
-            'r' => value.push('\r'),
-            'u' => {
-                if chars.next()? != '{' {
-                    return None;
+        let decoded = match character {
+            '\\' => match chars.next()? {
+                '\\' => '\\',
+                '"' => '"',
+                'n' => '\n',
+                't' => '\t',
+                'r' => '\r',
+                'u' => {
+                    let rest = chars.as_str().strip_prefix('{')?;
+                    let (code, after) = rest.split_once('}')?;
+                    chars = after.chars();
+                    written_escape(code)?
                 }
-                let mut hex = String::new();
-                loop {
-                    let digit = chars.next()?;
-                    if digit == '}' {
-                        break;
-                    }
-                    hex.push(digit);
-                }
-                value.push(char::from_u32(u32::from_str_radix(&hex, 16).ok()?)?);
-            }
-            _ => return None,
-        }
+                _ => return None,
+            },
+            raw if raw.is_control() => return None,
+            plain => plain,
+        };
+        value.push(decoded);
     }
     Some(value)
 }
 
-struct Cursor {
-    at: usize,
-    place: Place,
-}
-
-impl Cursor {
-    fn place(&mut self, chars: &[char], target: usize) -> Place {
-        while self.at < target {
-            if chars.get(self.at) == Some(&'\n') {
-                self.place.line += 1;
-                self.place.column = 1;
-            } else {
-                self.place.column += 1;
-            }
-            self.at += 1;
-        }
-        self.place
+fn place_of(text: &str, at: usize) -> Place {
+    let before = text.get(..at).unwrap_or_default();
+    let line_start = before.rfind('\n').map_or(0, |newline| newline + 1);
+    Place {
+        line: 1 + before.matches('\n').count(),
+        column: 1 + before.get(line_start..).unwrap_or_default().chars().count(),
     }
 }
 
-type Tokens = (Vec<(Token, Place)>, Place, usize);
-
-fn tokenize(text: &str, limit: usize) -> Result<Tokens, Error> {
-    let chars: Vec<char> = text.chars().collect();
-    let mut cursor = Cursor {
-        at: 0,
-        place: Place { line: 1, column: 1 },
-    };
-    let mut tokens = Vec::new();
+fn deepest(text: &str, limit: usize) -> Result<usize, Error> {
     let mut depth = 0usize;
     let mut deepest = 0usize;
-    let mut at = 0;
-    while let Some(&character) = chars.get(at) {
-        let place = cursor.place(&chars, at);
-        let token = match character {
-            '(' | '[' => {
+    let mut quoted = false;
+    let mut escaped = false;
+    for (at, byte) in text.bytes().enumerate() {
+        match (quoted, escaped, byte) {
+            (true, true, _) => escaped = false,
+            (true, false, b'\\') => escaped = true,
+            (true, false, b'"') | (false, _, b'"') => quoted = !quoted,
+            (false, _, b'(' | b'[') => {
                 depth += 1;
                 if depth > limit {
                     return Err(refuse(
-                        place,
+                        place_of(text, at),
                         &format!("nested deeper than the limit of {limit} groups"),
                     ));
                 }
                 deepest = deepest.max(depth);
-                if character == '(' {
-                    Token::Open
-                } else {
-                    Token::ListOpen
-                }
             }
-            ')' | ']' => {
-                depth = depth.saturating_sub(1);
-                if character == ')' {
-                    Token::Close
-                } else {
-                    Token::ListClose
-                }
+            (false, _, b')' | b']') => depth = depth.saturating_sub(1),
+            _ => {}
+        }
+    }
+    Ok(deepest)
+}
+
+struct Lexer {
+    at: usize,
+    place: Place,
+}
+
+impl Lexer {
+    fn pass(&mut self, word: &str) {
+        self.at += word.len();
+        self.place.column += word.chars().count();
+    }
+
+    fn skip(&mut self, space: &str) {
+        self.at += space.len();
+        match space.rfind('\n') {
+            Some(newline) => {
+                self.place.line += space.matches('\n').count();
+                self.place.column =
+                    1 + space.get(newline + 1..).unwrap_or_default().chars().count();
             }
-            '"' => {
-                let start = at + 1;
-                let mut end = start;
-                while let Some(&inner) = chars.get(end) {
-                    if inner == '"' {
-                        break;
-                    }
-                    end += if inner == '\\' { 2 } else { 1 };
-                }
-                let body = chars
-                    .get(start..end)
-                    .filter(|_| end < chars.len())
-                    .ok_or_else(|| refuse(place, "unclosed string"))?;
-                at = end;
-                Token::Str(unquote(body).ok_or_else(|| refuse(place, "bad escape in a string"))?)
+            None => self.place.column += space.chars().count(),
+        }
+    }
+
+    fn string_end(text: &str) -> Option<usize> {
+        let mut escaped = false;
+        for (at, character) in text.char_indices() {
+            match character {
+                _ if escaped => escaped = false,
+                '\\' => escaped = true,
+                '"' => return Some(at),
+                _ => {}
             }
-            space if space.is_whitespace() => {
-                at += 1;
-                continue;
+        }
+        None
+    }
+
+    fn next(&mut self, text: &str) -> Result<Option<(Token, Place)>, Error> {
+        let rest = text.get(self.at..).unwrap_or_default();
+        let token = rest.trim_start();
+        if token.len() < rest.len() {
+            self.skip(rest.get(..rest.len() - token.len()).unwrap_or_default());
+        }
+        let place = self.place;
+        let found = match token.chars().next() {
+            None => return Ok(None),
+            Some('(') => Token::Open,
+            Some(')') => Token::Close,
+            Some('[') => Token::ListOpen,
+            Some(']') => Token::ListClose,
+            Some('"') => {
+                let rest = token.get(1..).unwrap_or_default();
+                let end = Self::string_end(rest).ok_or_else(|| refuse(place, "unclosed string"))?;
+                let value = unquote(rest.get(..end).unwrap_or_default())
+                    .ok_or_else(|| refuse(place, "a string the writer does not write"))?;
+                self.pass(token.get(..end + 2).unwrap_or_default());
+                return Ok(Some((Token::Str(value), place)));
             }
-            _ => {
-                let start = at;
-                while chars.get(at).is_some_and(|inner| {
-                    !inner.is_whitespace() && !matches!(inner, '(' | ')' | '[' | ']' | '"')
-                }) {
-                    at += 1;
-                }
-                let atom = chars.get(start..at).unwrap_or_default().iter().collect();
-                tokens.push((Token::Atom(atom), place));
-                continue;
+            Some(_) => {
+                let end = token
+                    .find(|inner: char| {
+                        inner.is_whitespace() || matches!(inner, '(' | ')' | '[' | ']' | '"')
+                    })
+                    .unwrap_or(token.len());
+                let atom = token.get(..end).unwrap_or_default();
+                self.pass(atom);
+                return Ok(Some((Token::Atom(atom.to_string()), place)));
             }
         };
-        tokens.push((token, place));
-        at += 1;
+        self.pass(token.get(..1).unwrap_or_default());
+        Ok(Some((found, place)))
     }
-    let end = cursor.place(&chars, chars.len());
-    Ok((tokens, end, deepest))
 }
 
 pub struct Reader {
-    tokens: Vec<(Token, Place)>,
-    end: Place,
-    at: usize,
+    text: String,
+    lexer: Lexer,
+    ahead: VecDeque<(Token, Place)>,
+    failed: Option<Error>,
+    last: Option<Place>,
     depth: usize,
 }
 
 impl Reader {
     pub(super) fn new(text: &str, limit: usize) -> Result<Self, Error> {
-        let (tokens, end, depth) = tokenize(text, limit)?;
-        Ok(Self {
-            tokens,
-            end,
-            at: 0,
+        if text.len() > MAX_TEXT_BYTES {
+            return Err(refuse(
+                START,
+                &format!(
+                    "a text of {} bytes is longer than the limit of {MAX_TEXT_BYTES} bytes",
+                    text.len()
+                ),
+            ));
+        }
+        let depth = deepest(text, limit)?;
+        let mut reader = Self {
+            text: text.to_string(),
+            lexer: Lexer {
+                at: 0,
+                place: START,
+            },
+            ahead: VecDeque::with_capacity(AHEAD),
+            failed: None,
+            last: None,
             depth,
-        })
+        };
+        reader.fill();
+        Ok(reader)
+    }
+
+    fn fill(&mut self) {
+        while self.ahead.len() < AHEAD && self.failed.is_none() {
+            match self.lexer.next(&self.text) {
+                Ok(Some(token)) => self.ahead.push_back(token),
+                Ok(None) => break,
+                Err(error) => self.failed = Some(error),
+            }
+        }
+    }
+
+    fn take(&mut self) -> Option<Token> {
+        let (token, place) = self.ahead.pop_front()?;
+        self.last = Some(place);
+        self.fill();
+        Some(token)
     }
 
     pub(super) fn depth(&self) -> usize {
         self.depth
     }
 
+    #[cfg(test)]
+    pub(super) fn held(&self) -> usize {
+        let tokens: usize = self
+            .ahead
+            .iter()
+            .map(|(token, _)| match token {
+                Token::Str(value) | Token::Atom(value) => value.capacity(),
+                Token::Open | Token::Close | Token::ListOpen | Token::ListClose => 0,
+            })
+            .sum();
+        self.text.capacity()
+            + tokens
+            + self.ahead.capacity() * std::mem::size_of::<(Token, Place)>()
+    }
+
     #[must_use]
     pub fn error(&self, message: &str) -> Error {
         let place = self
-            .tokens
-            .get(self.at.saturating_sub(1))
-            .map_or(self.end, |(_, place)| *place);
+            .last
+            .or_else(|| self.ahead.front().map(|(_, place)| *place))
+            .unwrap_or(self.lexer.place);
         refuse(place, message)
     }
 
     #[must_use]
     pub fn peek(&self) -> Option<&Token> {
-        self.tokens.get(self.at).map(|(token, _)| token)
+        self.ahead.front().map(|(token, _)| token)
     }
 
     #[must_use]
     pub fn peek_tag(&self) -> Option<String> {
-        match (self.peek(), self.tokens.get(self.at + 1)) {
+        match (self.peek(), self.ahead.get(1)) {
             (Some(Token::Open), Some((Token::Atom(tag), _))) => Some(tag.clone()),
             (Some(_) | None, _) => None,
         }
     }
 
     fn next(&mut self) -> Result<Token, Error> {
-        let (token, _) = self
-            .tokens
-            .get(self.at)
-            .cloned()
-            .ok_or_else(|| refuse(self.end, "the text ends early"))?;
-        self.at += 1;
-        Ok(token)
+        match self.take() {
+            Some(token) => Ok(token),
+            None => Err(self
+                .failed
+                .clone()
+                .unwrap_or_else(|| refuse(self.lexer.place, "the text ends early"))),
+        }
     }
 
     pub fn expect(&mut self, wanted: &Token) -> Result<(), Error> {
@@ -271,7 +343,7 @@ impl Reader {
         if let Some(Token::Atom(atom)) = self.peek()
             && atom == "-"
         {
-            self.at += 1;
+            self.take();
             return true;
         }
         false
@@ -279,16 +351,17 @@ impl Reader {
 
     pub fn list_end(&mut self) -> bool {
         if let Some(Token::ListClose) = self.peek() {
-            self.at += 1;
+            self.take();
             return true;
         }
         false
     }
 
     pub(super) fn finish(&self) -> Result<(), Error> {
-        match self.tokens.get(self.at) {
-            None => Ok(()),
-            Some((_, place)) => Err(refuse(*place, "text follows the end of the value")),
+        match (self.ahead.front(), &self.failed) {
+            (Some((_, place)), _) => Err(refuse(*place, "text follows the end of the value")),
+            (None, Some(error)) => Err(error.clone()),
+            (None, None) => Ok(()),
         }
     }
 }

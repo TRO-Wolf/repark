@@ -30,10 +30,10 @@ Query [k#1 AS "k", v#3 AS "v"]
           (read (column #3 "v" string false) (field 1))])
       :kind inner
       :condition (call (signature
-        :id (function builtin "=")
-        :arguments [int int]
-        :output (value boolean false)
-        :mode (mode [])
-        :can_fail false) [(col #1 int false) (col #2 int false)]))
+          :id (function builtin "=")
+          :arguments [int int]
+          :output (value boolean false)
+          :mode (mode [])
+          :can_fail false) [(col #1 int false) (col #2 int false)]))
     :items [(keep #1 int false) (keep #3 string false)])
   :output [(output #1 "k") (output #3 "v")])

@@ -16,8 +16,8 @@ Delete where `=`('s', 's')
       (read (column #2 "s" string true) (field 1))
       (read (column #3 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
   :condition (call (signature
-    :id (function builtin "=")
-    :arguments [string string]
-    :output (value boolean false)
-    :mode (mode [])
-    :can_fail false) [(lit "s") (lit "s")]))
+      :id (function builtin "=")
+      :arguments [string string]
+      :output (value boolean false)
+      :mode (mode [])
+      :can_fail false) [(lit "s") (lit "s")]))

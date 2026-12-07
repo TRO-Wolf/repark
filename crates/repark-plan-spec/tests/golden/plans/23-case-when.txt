@@ -4,10 +4,10 @@ SELECT CASE WHEN a THEN x ELSE y END AS v FROM rw_physical
   :query (Project @0-57/1:0
     :input (Table @47-57/1:47 :name ["rw_physical"] :options [] :time_travel - :streaming false)
     :items [(Alias @7-40/1:7
-      :value (Case @7-35/1:7
-        :branches [(WhenThen
-          :condition (Column @17-17/1:17 :name ["a"] :plan_id - :metadata false)
-          :result (Column @24-24/1:24 :name ["x"] :plan_id - :metadata false))]
-        :otherwise (Column @31-31/1:31 :name ["y"] :plan_id - :metadata false))
-      :names ["v"]
-      :metadata [])]))
+        :value (Case @7-35/1:7
+          :branches [(WhenThen
+              :condition (Column @17-17/1:17 :name ["a"] :plan_id - :metadata false)
+              :result (Column @24-24/1:24 :name ["x"] :plan_id - :metadata false))]
+          :otherwise (Column @31-31/1:31 :name ["y"] :plan_id - :metadata false))
+        :names ["v"]
+        :metadata [])]))

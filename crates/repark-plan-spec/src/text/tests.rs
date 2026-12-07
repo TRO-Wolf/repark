@@ -9,7 +9,38 @@ use generate::{Gen, MAX_DEPTH, families, first_atom};
 use std::collections::BTreeSet;
 
 const TREES_PER_FAMILY: usize = 7_000;
-const PRINT_DIGEST: u64 = 0xa048_4c4a_d63a_45d5;
+const PRINT_DIGEST: u64 = 0x7c70_ed51_eb6b_75e5;
+const TOKEN_DIGEST: u64 = 0x70da_c621_35d4_9f1f;
+
+fn squeeze(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut quoted = false;
+    let mut escaped = false;
+    let mut gap = false;
+    for character in text.chars() {
+        if quoted {
+            out.push(character);
+            match (escaped, character) {
+                (true, _) => escaped = false,
+                (false, '\\') => escaped = true,
+                (false, '"') => quoted = false,
+                (false, _) => {}
+            }
+            continue;
+        }
+        if character.is_whitespace() {
+            gap = true;
+            continue;
+        }
+        if gap && !out.is_empty() {
+            out.push(' ');
+        }
+        gap = false;
+        quoted = character == '"';
+        out.push(character);
+    }
+    out
+}
 
 fn fnv(digest: &mut u64, text: &str) {
     for byte in text.bytes() {
@@ -137,11 +168,13 @@ fn generated_trees_round_trip() {
     let (trees, generator) = trees(7);
     assert!(trees.len() >= 20_000, "{} trees", trees.len());
     let mut digest = 0xcbf2_9ce4_8422_2325;
+    let mut tokens = digest;
     for tree in &trees {
         let first = tree.print();
         let second = tree.print();
         assert_eq!(first, second, "a second print differs");
         fnv(&mut digest, &first);
+        fnv(&mut tokens, &squeeze(&first));
         match tree.read_equal(&first) {
             Ok(true) => {}
             Ok(false) => panic!("read back unequal:\n{first}"),
@@ -157,11 +190,12 @@ fn generated_trees_round_trip() {
             .collect();
         assert!(missing.is_empty(), "{family} never generated: {missing:?}");
     }
-    assert_eq!(digest, PRINT_DIGEST, "the printed form changed");
     println!(
-        "trees={} depth={MAX_DEPTH} digest={digest:#018x}",
+        "trees={} depth={MAX_DEPTH} digest={digest:#018x} tokens={tokens:#018x}",
         trees.len()
     );
+    assert_eq!(tokens, TOKEN_DIGEST, "the printed tokens changed");
+    assert_eq!(digest, PRINT_DIGEST, "the printed form changed");
 }
 
 #[test]
@@ -263,6 +297,42 @@ fn long_trees_break_into_lines_and_read_back() {
     let flat = text.split_whitespace().collect::<Vec<_>>().join(" ");
     let back: Statement = read_value(&flat).expect("read the flat form");
     assert_eq!(back, tree);
+}
+
+#[test]
+fn a_wide_projection_prints_in_linear_size() {
+    on_small_stack(|| {
+        let mut per_item = Vec::new();
+        for items in [100, 1_000, 10_000] {
+            let at = || crate::origin::Origin::text(10, 19, 1, 10);
+            let columns = (0..items)
+                .map(|index| {
+                    let column = Expr::column(at(), &[&format!("column_{index:05}")]);
+                    Expr::alias(at(), column, &format!("alias_{index:05}"))
+                })
+                .collect();
+            let tree = Relation::project(at(), Relation::one_row(at()), columns);
+            let text = print_value(&tree);
+            let back: Relation = read_value(&text).expect("read back");
+            assert!(back == tree, "read back unequal");
+            let widest = text.lines().map(str::len).max().unwrap_or_default();
+            let deepest = text
+                .lines()
+                .map(|line| line.len() - line.trim_start().len())
+                .max()
+                .unwrap_or_default();
+            assert!(deepest <= 2 * depth(&text), "{deepest}");
+            let milli = text.len() * 1_000 / items;
+            println!(
+                "items={items} bytes={} widest={widest} milli_per_item={milli}",
+                text.len()
+            );
+            per_item.push(milli);
+        }
+        let low = per_item.iter().copied().min().unwrap_or_default();
+        let high = per_item.iter().copied().max().unwrap_or_default();
+        assert!(high * 10 <= low * 11, "{per_item:?}");
+    });
 }
 
 #[test]

@@ -9,12 +9,12 @@ SELECT id, (SELECT max(budget) FROM dept) mb FROM emp
           :query (Project @12-39/1:12
             :input (Table @36-39/1:36 :name ["dept"] :options [] :time_travel - :streaming false)
             :items [(Call @19-29/1:19
-              :name ["max"]
-              :args [(Column @23-28/1:23 :name ["budget"] :plan_id - :metadata false)]
-              :distinct false
-              :filter -
-              :nulls Unspecified
-              :within_group []
-              :scope Any)]))
+                :name ["max"]
+                :args [(Column @23-28/1:23 :name ["budget"] :plan_id - :metadata false)]
+                :distinct false
+                :filter -
+                :nulls Unspecified
+                :within_group []
+                :scope Any)]))
         :names ["mb"]
         :metadata [])]))

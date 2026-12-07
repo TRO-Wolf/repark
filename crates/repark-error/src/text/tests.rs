@@ -21,7 +21,7 @@ fn a_malformed_escape_is_refused() {
 
 const SMALL_STACK: usize = 2 << 20;
 
-fn on_small_stack(work: impl FnOnce() + Send + 'static) {
+pub(super) fn on_small_stack(work: impl FnOnce() + Send + 'static) {
     std::thread::Builder::new()
         .stack_size(SMALL_STACK)
         .spawn(work)
@@ -36,12 +36,12 @@ fn strings_round_trip_every_escape() {
     let text = print_value(&value);
     assert_eq!(text, "\"q\\\"b\\\\n\\nt\\tr\\rc\\u{1}\\u{7f}z é 🦀\"\n");
     assert_eq!(read_value::<String>(&text).expect("read"), value);
-    assert_eq!(read_value::<String>("\"\\u{1F980}\"").expect("read"), "🦀");
     for bad in [
         "\"\\q\"",
         "\"\\u{}\"",
         "\"\\u{110000}\"",
         "\"\\u{zz}\"",
+        "\"\\u{1F980}\"",
         "\"open",
         "\"\\",
     ] {
@@ -176,3 +176,6 @@ fn a_long_group_breaks_at_its_labels() {
     assert!(lines[1].starts_with("  :first \"firstfirst"));
     assert_eq!(lines[4], "  [a b])");
 }
+
+mod canonical;
+mod layout;

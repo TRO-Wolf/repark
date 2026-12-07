@@ -12,12 +12,12 @@ SELECT * FROM emp e, LATERAL (SELECT e.sal * 2 AS dbl) t
         :input (Project @30-52/1:30
           :input (OneRow @30-52/1:30)
           :items [(Alias @37-52/1:37
-            :value (Binary @37-45/1:37
-              :op Multiply
-              :left (Column @37-41/1:37 :name ["e" "sal"] :plan_id - :metadata false)
-              :right (Literal @45-45/1:45 :value (int 2)))
-            :names ["dbl"]
-            :metadata [])])
+              :value (Binary @37-45/1:37
+                :op Multiply
+                :left (Column @37-41/1:37 :name ["e" "sal"] :plan_id - :metadata false)
+                :right (Literal @45-45/1:45 :value (int 2)))
+              :names ["dbl"]
+              :metadata [])])
         :name "t"
         :columns []
         :qualifier [])

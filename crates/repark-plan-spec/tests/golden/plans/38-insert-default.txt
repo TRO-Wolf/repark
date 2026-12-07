@@ -9,5 +9,5 @@ INSERT INTO ice.g.pin VALUES (9, DEFAULT)
   :mode Into
   :source (Values @22-40/1:22
     :rows [[(Literal @30-30/1:30 :value (int 9))
-      (Column @33-39/1:33 :name ["DEFAULT"] :plan_id - :metadata false)]]
+        (Column @33-39/1:33 :name ["DEFAULT"] :plan_id - :metadata false)]]
     :columns []))

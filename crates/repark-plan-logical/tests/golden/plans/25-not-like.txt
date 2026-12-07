@@ -19,14 +19,14 @@ Query [v#2 AS "v"]
         :selector current)
       :columns [(read (column #1 "s" string false) (field 3))])
     :items [(define (column #2 "v" boolean false) (call (signature
-      :id (function builtin "not")
-      :arguments [boolean]
-      :output (value boolean false)
-      :mode (mode [])
-      :can_fail false) [(call (signature
-        :id (function builtin "like")
-        :arguments [string string]
-        :output (value boolean false)
-        :mode (mode [])
-        :can_fail false) [(col #1 string false) (lit "a%")])]))])
+            :id (function builtin "not")
+            :arguments [boolean]
+            :output (value boolean false)
+            :mode (mode [])
+            :can_fail false) [(call (signature
+                :id (function builtin "like")
+                :arguments [string string]
+                :output (value boolean false)
+                :mode (mode [])
+                :can_fail false) [(col #1 string false) (lit "a%")])]))])
   :output [(output #2 "v")])

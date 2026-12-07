@@ -18,19 +18,19 @@ Query [a#3 AS "a"]
           :selector current)
         :columns [(read (column #1 "id" long false) (field 0))])
       :items [(define (column #2 "s" (struct (field "a" long false) (field "b" long false)) false) (call (signature
-        :id (function builtin "named_struct")
-        :arguments [string long string long]
-        :output (value (struct (field "a" long false) (field "b" long false)) false)
-        :mode (mode [])
-        :can_fail false) [(lit "a")
-          (col #1 long false)
-          (lit "b")
-          (call (signature
-            :id (function builtin "+")
-            :arguments [long long]
-            :output (value long false)
-            :mode (mode [(ansi true)])
-            :can_fail true) [(col #1 long false)
-              (cast (lit (int 1)) long false implicit (mode [(ansi true)]))])]))])
+              :id (function builtin "named_struct")
+              :arguments [string long string long]
+              :output (value (struct (field "a" long false) (field "b" long false)) false)
+              :mode (mode [])
+              :can_fail false) [(lit "a")
+              (col #1 long false)
+              (lit "b")
+              (call (signature
+                  :id (function builtin "+")
+                  :arguments [long long]
+                  :output (value long false)
+                  :mode (mode [(ansi true)])
+                  :can_fail true) [(col #1 long false)
+                  (cast (lit (int 1)) long false implicit (mode [(ansi true)]))])]))])
     :items [(define (column #3 "a" long false) (get_field (col #2 (struct (field "a" long false) (field "b" long false)) false) 0 long false))])
   :output [(output #3 "a")])

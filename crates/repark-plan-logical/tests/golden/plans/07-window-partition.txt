@@ -20,10 +20,10 @@ Query [id#1 AS "id", s#4 AS "s"]
           (read (column #2 "g" string false) (field 1))
           (read (column #3 "v" double false) (field 2))])
       :functions [(window (column #4 "s" double true) (window_call (aggregate_call (signature
-        :id (function builtin "sum")
-        :arguments [double]
-        :output (value double true)
-        :mode (mode [(ansi true)])
-        :can_fail false) [(col #3 double false)] false - []) [(col #2 string false)] [] (frame rows unbounded_preceding unbounded_following)))])
+                :id (function builtin "sum")
+                :arguments [double]
+                :output (value double true)
+                :mode (mode [(ansi true)])
+                :can_fail false) [(col #3 double false)] false - []) [(col #2 string false)] [] (frame rows unbounded_preceding unbounded_following)))])
     :items [(keep #1 int false) (keep #4 double true)])
   :output [(output #1 "id") (output #4 "s")])

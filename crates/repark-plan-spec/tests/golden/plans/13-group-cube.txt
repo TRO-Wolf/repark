@@ -4,9 +4,9 @@ SELECT x, count(*) AS n FROM q GROUP BY CUBE(x)
   :query (Aggregate @0-46/1:0
     :input (Table @29-29/1:29 :name ["q"] :options [] :time_travel - :streaming false)
     :grouping [(GroupingSet @40-46/1:40
-      :kind Cube
-      :sets [[(Column @45-45/1:45 :name ["x"] :plan_id - :metadata false)]]
-      :given [])]
+        :kind Cube
+        :sets [[(Column @45-45/1:45 :name ["x"] :plan_id - :metadata false)]]
+        :given [])]
     :items [(Column @7-7/1:7 :name ["x"] :plan_id - :metadata false)
       (Alias @10-22/1:10
         :value (Call @10-17/1:10

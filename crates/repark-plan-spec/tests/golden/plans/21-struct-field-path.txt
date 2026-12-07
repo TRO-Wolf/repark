@@ -6,22 +6,22 @@ SELECT t.s.a FROM (SELECT named_struct('a', id, 'b', id + 1) AS s FROM nums) t
       :input (Project @19-74/1:19
         :input (Table @71-74/1:71 :name ["nums"] :options [] :time_travel - :streaming false)
         :items [(Alias @26-64/1:26
-          :value (Call @26-59/1:26
-            :name ["named_struct"]
-            :args [(Literal @39-41/1:39 :value "a")
-              (Column @44-45/1:44 :name ["id"] :plan_id - :metadata false)
-              (Literal @48-50/1:48 :value "b")
-              (Binary @53-58/1:53
-                :op Add
-                :left (Column @53-54/1:53 :name ["id"] :plan_id - :metadata false)
-                :right (Literal @58-58/1:58 :value (int 1)))]
-            :distinct false
-            :filter -
-            :nulls Unspecified
-            :within_group []
-            :scope Any)
-          :names ["s"]
-          :metadata [])])
+            :value (Call @26-59/1:26
+              :name ["named_struct"]
+              :args [(Literal @39-41/1:39 :value "a")
+                (Column @44-45/1:44 :name ["id"] :plan_id - :metadata false)
+                (Literal @48-50/1:48 :value "b")
+                (Binary @53-58/1:53
+                  :op Add
+                  :left (Column @53-54/1:53 :name ["id"] :plan_id - :metadata false)
+                  :right (Literal @58-58/1:58 :value (int 1)))]
+              :distinct false
+              :filter -
+              :nulls Unspecified
+              :within_group []
+              :scope Any)
+            :names ["s"]
+            :metadata [])])
       :name "t"
       :columns []
       :qualifier [])

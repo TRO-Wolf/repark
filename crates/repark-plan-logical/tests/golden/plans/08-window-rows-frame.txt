@@ -25,10 +25,10 @@ Query [w#3 AS "w"]
         :columns [(read (column #1 "id" int false) (field 0))
           (read (column #2 "v" double false) (field 1))])
       :functions [(window (column #3 "w" double true) (window_call (aggregate_call (signature
-        :id (function builtin "avg")
-        :arguments [double]
-        :output (value double true)
-        :mode (mode [(ansi true)])
-        :can_fail false) [(col #2 double false)] false - []) [] [(key (col #1 int false) true true)] (frame rows (preceding (lit (int 10))) current_row)))])
+                :id (function builtin "avg")
+                :arguments [double]
+                :output (value double true)
+                :mode (mode [(ansi true)])
+                :can_fail false) [(col #2 double false)] false - []) [] [(key (col #1 int false) true true)] (frame rows (preceding (lit (int 10))) current_row)))])
     :items [(keep #3 double true)])
   :output [(output #3 "w")])

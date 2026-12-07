@@ -22,11 +22,11 @@ Query [id#1 AS "id", sal#2 AS "sal", dept_id#3 AS "dept_id", dbl#4 AS "dbl"]
     :inner (Project
       :input (Values :columns [] :rows [[]])
       :items [(define (column #4 "dbl" int false) (call (signature
-        :id (function builtin "*")
-        :arguments [int int]
-        :output (value int false)
-        :mode (mode [(ansi true)])
-        :can_fail true) [(outer #2 1 int false) (lit (int 2))]))])
+              :id (function builtin "*")
+              :arguments [int int]
+              :output (value int false)
+              :mode (mode [(ansi true)])
+              :can_fail true) [(outer #2 1 int false) (lit (int 2))]))])
     :kind inner
     :condition -
     :correlation [#2])

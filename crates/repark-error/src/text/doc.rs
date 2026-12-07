@@ -1,4 +1,5 @@
 const WIDTH: usize = 100;
+const MAX_INDENT: usize = 64;
 
 enum Doc {
     Atom {
@@ -39,7 +40,7 @@ impl Drop for Doc {
     }
 }
 
-fn radix_16(mut value: u32) -> String {
+pub(super) fn radix_16(mut value: u32) -> String {
     let mut digits = Vec::new();
     loop {
         digits.push(char::from_digit(value % 16, 16).unwrap_or('0'));
@@ -174,13 +175,18 @@ impl Writer {
 }
 
 enum Task<'a> {
-    Fit(&'a Doc),
+    Fit(&'a Doc, usize),
     Flat(&'a Doc),
     Char(char),
     Line(usize),
 }
 
-fn broken(open: char, items: &[Doc], close: char, indent: usize) -> Vec<Task<'_>> {
+fn indent(depth: usize) -> usize {
+    depth.saturating_mul(2).min(MAX_INDENT)
+}
+
+fn broken(open: char, items: &[Doc], close: char, depth: usize) -> Vec<Task<'_>> {
+    let inner = depth.saturating_add(1);
     let mut tasks = vec![Task::Char(open)];
     let mut rest = items;
     if open == '(' {
@@ -191,23 +197,23 @@ fn broken(open: char, items: &[Doc], close: char, indent: usize) -> Vec<Task<'_>
             if rest.len() < items.len() {
                 tasks.push(Task::Char(' '));
             }
-            tasks.push(Task::Fit(item));
+            tasks.push(Task::Fit(item, inner));
             rest = tail;
         }
     }
     let mut first = open != '(';
     while let Some((item, tail)) = rest.split_first() {
         if !first {
-            tasks.push(Task::Line(indent));
+            tasks.push(Task::Line(indent(inner)));
         }
         first = false;
-        tasks.push(Task::Fit(item));
+        tasks.push(Task::Fit(item, inner));
         rest = tail;
         if item.is_label()
             && let Some((value, tail)) = rest.split_first()
         {
             tasks.push(Task::Char(' '));
-            tasks.push(Task::Fit(value));
+            tasks.push(Task::Fit(value, inner));
             rest = tail;
         }
     }
@@ -217,19 +223,17 @@ fn broken(open: char, items: &[Doc], close: char, indent: usize) -> Vec<Task<'_>
 
 fn render(doc: &Doc, out: &mut String) {
     let mut column = 0usize;
-    let mut indent = 0usize;
-    let mut tasks = vec![Task::Fit(doc)];
+    let mut tasks = vec![Task::Fit(doc, 0)];
     while let Some(task) = tasks.pop() {
         match task {
             Task::Char(character) => {
                 out.push(character);
                 column = column.saturating_add(1);
             }
-            Task::Line(depth) => {
+            Task::Line(spaces) => {
                 out.push('\n');
-                out.extend(std::iter::repeat_n(' ', depth));
-                column = depth;
-                indent = depth;
+                out.extend(std::iter::repeat_n(' ', spaces));
+                column = spaces;
             }
             Task::Flat(Doc::Atom { text, width }) => {
                 out.push_str(text);
@@ -247,14 +251,17 @@ fn render(doc: &Doc, out: &mut String) {
                 }
                 tasks.push(Task::Char(*open));
             }
-            Task::Fit(doc) if column.saturating_add(doc.width()) <= WIDTH => {
+            Task::Fit(doc, _) if column.saturating_add(doc.width()) <= WIDTH => {
                 tasks.push(Task::Flat(doc));
             }
-            Task::Fit(doc @ Doc::Atom { .. }) => tasks.push(Task::Flat(doc)),
-            Task::Fit(Doc::Group {
-                open, items, close, ..
-            }) => {
-                tasks.extend(broken(*open, items, *close, indent + 2).into_iter().rev());
+            Task::Fit(doc @ Doc::Atom { .. }, _) => tasks.push(Task::Flat(doc)),
+            Task::Fit(
+                Doc::Group {
+                    open, items, close, ..
+                },
+                depth,
+            ) => {
+                tasks.extend(broken(*open, items, *close, depth).into_iter().rev());
             }
         }
     }

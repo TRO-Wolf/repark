@@ -3,7 +3,7 @@ mod forms;
 mod read;
 
 pub use doc::Writer;
-pub use read::{Reader, Token};
+pub use read::{MAX_TEXT_BYTES, Reader, Token};
 
 use crate::error::Error;
 use crate::stack;

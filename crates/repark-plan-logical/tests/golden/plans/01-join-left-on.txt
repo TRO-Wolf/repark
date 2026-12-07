@@ -29,9 +29,9 @@ Query [id#1 AS "id", a#2 AS "a", k#3 AS "k", a#4 AS "a"]
         (read (column #4 "a" int false) (field 1))])
     :kind left
     :condition (call (signature
-      :id (function builtin "=")
-      :arguments [int int]
-      :output (value boolean false)
-      :mode (mode [])
-      :can_fail false) [(col #1 int false) (col #3 int false)]))
+        :id (function builtin "=")
+        :arguments [int int]
+        :output (value boolean false)
+        :mode (mode [])
+        :can_fail false) [(col #1 int false) (col #3 int false)]))
   :output [(output #1 "id") (output #2 "a") (output #3 "k") (output #4 "a")])

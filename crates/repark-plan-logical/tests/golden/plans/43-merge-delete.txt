@@ -23,9 +23,9 @@ Merge on `=`(id#1, id#4)
     :input (Values :columns [] :rows [[]])
     :items [(define (column #4 "id" int false) (lit (int 1)))])
   :on (call (signature
-    :id (function builtin "=")
-    :arguments [int int]
-    :output (value boolean true)
-    :mode (mode [])
-    :can_fail false) [(col #1 int true) (col #4 int false)])
+      :id (function builtin "=")
+      :arguments [int int]
+      :output (value boolean true)
+      :mode (mode [])
+      :can_fail false) [(col #1 int true) (col #4 int false)])
   :clauses [(clause matched - delete)])

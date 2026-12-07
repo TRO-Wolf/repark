@@ -29,28 +29,28 @@ Query [id#1 AS "id"]
         :columns [(read (column #1 "id" int false) (field 0))
           (read (column #2 "a" int false) (field 2))])
       :condition (subquery exists (Project
-        :input (Filter
-          :input (Scan
-            :table (table
-              :catalog session
-              :name ["t"]
-              :schema [(field "id" int false)
-                (field "v" double false)
-                (field "a" int false)
-                (field "b" int false)
-                (field "c0" int false)
-                (field "c" int false)
-                (field "name" string false)]
-              :metadata []
-              :snapshot -
-              :selector current)
-            :columns [(read (column #3 "b" int false) (field 3))])
-          :condition (call (signature
-            :id (function builtin "=")
-            :arguments [int int]
-            :output (value boolean false)
-            :mode (mode [])
-            :can_fail false) [(col #3 int false) (outer #2 1 int false)]))
-        :items [(define (column #4 "1" int false) (lit (int 1)))]) [#2] boolean false))
+          :input (Filter
+            :input (Scan
+              :table (table
+                :catalog session
+                :name ["t"]
+                :schema [(field "id" int false)
+                  (field "v" double false)
+                  (field "a" int false)
+                  (field "b" int false)
+                  (field "c0" int false)
+                  (field "c" int false)
+                  (field "name" string false)]
+                :metadata []
+                :snapshot -
+                :selector current)
+              :columns [(read (column #3 "b" int false) (field 3))])
+            :condition (call (signature
+                :id (function builtin "=")
+                :arguments [int int]
+                :output (value boolean false)
+                :mode (mode [])
+                :can_fail false) [(col #3 int false) (outer #2 1 int false)]))
+          :items [(define (column #4 "1" int false) (lit (int 1)))]) [#2] boolean false))
     :items [(keep #1 int false)])
   :output [(output #1 "id")])
