@@ -9,7 +9,6 @@ from cleanup_fake import (
     TABLE_BUCKET_ARN,
     THROTTLED,
     WAREHOUSE,
-    AwsError,
     FakeAws,
 )
 from cleanup_stubs import cleanup
@@ -307,17 +306,10 @@ def test_a_bad_orphan_mode_is_refused_before_any_client() -> None:
 
 
 def test_a_denied_orphan_listing_still_lets_the_s3_tables_step_run(
-    capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     fake = _orphan_world()
-    rows = fake.rows
-
-    def deny_the_run_shape_listing(operation: str, kwargs: dict[str, object]) -> list[object]:
-        if operation == "list_objects_v2" and str(kwargs["Prefix"]).endswith("/testing_r"):
-            raise AwsError("AccessDenied")
-        return rows(operation, kwargs)
-
-    monkeypatch.setattr(fake, "rows", deny_the_run_shape_listing)
+    fake.denied_listings.add("/testing_r")
     assert cleanup.main([*AGE_DELETE], fake.factory) == 1
     err = capsys.readouterr().err
     assert "s3 orphan objects: left all: the step stopped on AccessDenied" in err

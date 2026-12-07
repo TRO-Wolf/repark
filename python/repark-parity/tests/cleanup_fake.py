@@ -94,6 +94,7 @@ class FakeAws:
         self.call_faults: dict[str, list[str]] = defaultdict(list)
         self.item_faults: dict[tuple[str, str], list[str]] = defaultdict(list)
         self.denied: set[str] = set()
+        self.denied_listings: set[str] = set()
         self.calls: list[tuple[str, dict[str, Any]]] = []
         self.log: list[tuple[str, str]] = []
         self.built: list[str] = []
@@ -145,6 +146,8 @@ class FakeAws:
         if operation == "list_tables":
             return sorted(self.s3tables.items())
         assert kwargs["Bucket"] == BUCKET, kwargs
+        if any(str(kwargs["Prefix"]).endswith(end) for end in self.denied_listings):
+            raise AwsError("AccessDenied")
         return sorted(item for item in self.objects.items() if item[0].startswith(kwargs["Prefix"]))
 
     def page(self, operation: str, rows: list[Any]) -> dict[str, Any]:
