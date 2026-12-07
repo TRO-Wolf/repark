@@ -447,7 +447,8 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
   exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
   exact-baseline Rust and Python source gates remain wired.
-- `test_ci_path_filter.py` — **CI speed packet 3:** the table of `scripts/ci_path_filter.py` (a case per Rust-read path the guard derives, held equal to that set), fail-closed diffs over scratch repos, the guard on the tree, a seeded read and a dropped row, and each gate's table run against the real `ci.yml` / `smoke.yml` job graph.
+- `test_ci_path_filter.py` — **CI speed packets 3-4:** the classifier table (one case per Rust read), fail-closed diffs, seeded guard failures, each gate on the real `ci.yml` / `smoke.yml` job graph.
+- `test_run_doctests.py`, `test_facade_shards.py` — **packet 4:** the doctest guard and facade shard table pass on the tree, fail on seeded drift.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
   pass, the gate is wired in `make ci` and ci.yml, and every map names it.
