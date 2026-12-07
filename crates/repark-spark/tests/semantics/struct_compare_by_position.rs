@@ -11,7 +11,7 @@ use serde_json::Value;
 use tempfile::TempDir;
 
 const CELLS: &str =
-    include_str!("../../../python/repark/tests/sql/data/struct_compare_by_position_cells.jsonl");
+    include_str!("../../../../python/repark/tests/sql/data/struct_compare_by_position_cells.jsonl");
 const PANICKED: &str = "PANIC";
 const WRITES: [&str; 4] = ["DELETE", "UPDATE", "MERGE", "INSERT"];
 

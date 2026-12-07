@@ -38,7 +38,7 @@ _FROZEN_SQP_FILES = {
     "crates/repark-spark/tests/unit/cast_binary.rs": (
         "74909c272a090d18c3ac6d2eef4f355fa1be9c182baf4ec4e5133d9defd72da4"
     ),
-    "crates/repark-sql/tests/ansi_door_string_literals.rs": (
+    "crates/repark-sql/tests/ansi/ansi_door_string_literals.rs": (
         "917ddb77f710763e52927a5730c5c2c94867639d64ad61b46e4d4ce26986b95c"
     ),
     "python/repark/tests/sql/test_sqp_1_string_literals.py": (

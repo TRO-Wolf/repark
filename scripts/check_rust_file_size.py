@@ -41,7 +41,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Session behavior scenarios remain in one file-backed test module.",
         "Split by configuration, planning, and execution scenario families.",
     ),
-    "crates/repark-core/tests/declared_sorted.rs": (
+    "crates/repark-core/tests/it/declared_sorted.rs": (
         1348,
         "Declared-order integration cases share one end-to-end battery.",
         "Split by ordering source while preserving public-entry coverage.",
@@ -173,7 +173,7 @@ EXCEPTIONS: dict[str, tuple[int, str, str]] = {
         "Native ANSI-door end-to-end cases remain consolidated.",
         "Split statement families into production-aligned test modules.",
     ),
-    "crates/repark-sql/tests/cross_door.rs": (
+    "crates/repark-sql/tests/cross_door/cross_door.rs": (
         1253,
         "Cross-door parity cases share one integration battery.",
         "Split syntax-equivalence from deliberate-divergence cases.",

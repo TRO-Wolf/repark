@@ -7,7 +7,7 @@ ICE-META-DELETE-1 (2026-09-19): the pins of Spark's metadata-delete decision.
 Tests for [`meta_delete.rs`](../meta_delete.rs), which declares `#[cfg(test)] mod tests;`.
 They exercise the shared decision seat both doors call, so the native door's shapes are proven
 here even though its own end-to-end battery lives in
-[`crates/repark-sql/tests/ansi_meta_delete.rs`](../../../../repark-sql/tests/ansi_meta_delete.rs).
+[`crates/repark-sql/tests/ansi_meta_delete.rs`](../../../../repark-sql/tests/ansi/ansi_meta_delete.rs).
 
 ## Contents
 

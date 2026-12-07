@@ -14,7 +14,7 @@ as a `createDataFrame`, runs the kernel over `Window.orderBy("ts")`, and asserts
 the full 5000-row output bit-for-bit against the golden read from the `.bin` at
 run time (`expect_bit_exact`: equal length, NaN rows matched positionally, every
 other row by `f64` bit pattern — the same property `assert_bit_exact` holds in
-[crates/repark-ta/tests/goldens.rs](../../../crates/repark-ta/tests/goldens.rs));
+[crates/repark-ta/tests/goldens.rs](../../../crates/repark-ta/tests/it/goldens.rs));
 no hand-computed number appears in any example. No JVM and no network. EX-23
 (2026-09-04) landed the first 40 backlog names; all 40 measured bit-identical to
 their goldens, so none stayed on the backlog and no registry §7 row was filed.

@@ -10,7 +10,7 @@ use serde_json::Value;
 use tempfile::TempDir;
 
 const CELLS: &str =
-    include_str!("../../../python/repark/tests/sql/data/struct_compare_seat_family_cells.jsonl");
+    include_str!("../../../../python/repark/tests/sql/data/struct_compare_seat_family_cells.jsonl");
 const PANICKED: &str = "PANIC";
 
 fn json_of(array: &ArrayRef, row: usize) -> Value {

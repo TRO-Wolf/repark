@@ -1,4 +1,4 @@
-mod setop_reorder_common;
+use crate::setop_reorder_common;
 
 use setop_reorder_common::{Door, Form, Op, SHAPES, check_df_cell, check_sql_door, open_doors};
 
