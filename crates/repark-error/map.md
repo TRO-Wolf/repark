@@ -82,6 +82,9 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | `src/codec.rs` | The error's text form and its reader. |
 | `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
 | `tests/cells.rs`, `tests/fixtures/cells.txt` | The 99 measured cells of the 84 Spark conditions. |
+| `src/text.rs` | The stored text form: `Text`, `print_value`, `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
+| `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs`. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 48 measured cells of the 42 Spark conditions. |
 
 ## Notes for the next unit
 
@@ -174,3 +177,40 @@ and depth limit stay inside the crate; `to_text` and `from_text` are its whole i
 **Three places per condition today** (the enum, `ALL`, and the arm in `entry`), which is what made joining three
 units' additions slow on 2026-12-07 and why `entry` carries a line-count expectation. A follow-up makes the
 table one line per condition (one macro that writes all three) before the count grows further.
+**The stored text form (unit T1).** Moved here from the plan spec, byte for byte; its grammar is in
+[the plan spec's notes](../repark-plan-spec/map.md#notes-for-the-next-unit) ("The printed form"). A value prints
+as one tree; a group that does not fit in 100 characters breaks at its `:field` labels.
+
+| Public item (`repark_error::text::`) | What it is |
+|---|---|
+| `Text` | `write(&self, &mut Writer)`, `read(&mut Reader) -> Result<Self, Error>`, `const MAX_DEPTH` (default `MAX_DEPTH`) |
+| `Writer` | `new`, `atom`, `string`, `open(tag)`, `open_list`, `field(name)`, `close`, `finish` |
+| `Reader` | `peek`, `peek_tag`, `atom`, `string`, `open`, `open_any`, `close`, `field`, `expect`, `is_none`, `list_end`, `error` |
+| `Token` | `Open`, `Close`, `ListOpen`, `ListClose`, `Str`, `Atom` |
+| `print_value`, `read_value` | One value to text; text to one value, refusing text after it |
+| `MAX_DEPTH` | 65,536: no stored text nests `(` and `[` deeper |
+| `Text` impls | `bool`, `i32`, `i64`, `u32`, `u64`, `f64`, `char`, `String`, `Option`, `Vec`, `Box`, `Span` (`@START-STOP/LINE:COLUMN`) |
+
+```rust
+use repark_error::{Error, text::{Reader, Text, Writer, print_value}};
+struct Limit { rows: u64, label: Option<String> }
+impl Text for Limit {
+    const MAX_DEPTH: usize = 128;
+    fn write(&self, w: &mut Writer) {
+        w.open("Limit"); w.field("rows"); self.rows.write(w); w.field("label"); self.label.write(w); w.close();
+    }
+    fn read(r: &mut Reader) -> Result<Self, Error> {
+        r.open("Limit")?; r.field("rows")?; let rows = u64::read(r)?;
+        r.field("label")?; let label = Option::read(r)?; r.close()?; Ok(Self { rows, label })
+    }
+}
+assert_eq!(print_value(&Limit { rows: 5, label: None }), "(Limit :rows 5 :label -)\n");
+```
+
+- **The bound.** The tokenizer refuses a text nested past `T::MAX_DEPTH` groups (never past `MAX_DEPTH`). A form whose
+  `read` or `write` calls itself for each group states a bound its recursion fits on a 2 MiB stack in a debug
+  build (the plan spec: 128); a form read and written with an explicit stack keeps the default (the types).
+  `Option`, `Vec` and `Box` take their item's bound. The printer and the drop of its tree use explicit stacks.
+- **Errors.** `Error::internal("stored text, line L, column C: …")`, both counted from 1 in characters; a
+  constructor's refusal is kept as the cause. Nothing a reader is given makes it panic or allocate more than the
+  text's own size.

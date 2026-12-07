@@ -83,8 +83,9 @@ every relation and expression kind is held except `ml_relation` and the plugin h
 **Files.** `src/lib.rs` (public names), `macros.rs` (the four macros that declare every node and generate its
 printer, reader and walk), `origin.rs`, `name.rs`, `written.rs` (`WrittenType`), `expr.rs`, `relation.rs`,
 `statement.rs`, `ddl.rs` (the statement families' enums), `clause.rs` (clause items, properties, partition values),
-`walk.rs` (`Walk`, `Visit`), `check.rs` (structural checks), `build.rs` (builders), `text.rs` and `text/` (layout,
-tokens, values). Tests: `src/text/tests.rs` with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
+`walk.rs` (`Walk`, `Visit`), `check.rs` (structural checks), `build.rs` (builders), `text.rs` (since T1: the
+re-exports of `repark_error::text`, the origin's form, the plan id, `MAX_PLAN_DEPTH`). Tests: `src/text/tests.rs`
+with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
 `src/check/tests.rs`; `tests/golden/` holds 70 corpus statements (facade and scoreboard texts only) built with the
 builders, each printed into `tests/golden/plans/NN-name.txt` (the text, a blank line, the plan). `PLAN_SPEC_BLESS=1`
 rewrites them.
@@ -143,9 +144,19 @@ string in double quotes (`\\ \" \n \t \r \u{HEX}`); `-` for none; `[v ...]` for 
 in 100 characters puts each field on its own line, two spaces deeper. The reader takes any spacing, refuses a
 node with no origin, an unknown kind or field, a field out of order, and text after the tree.
 
+**The reader's bound (unit T1).** Before T1 the reader was private, recursive and unbounded, and one debug
+frame of a kind's reader held the fields of every variant: a 2 MiB debug stack read 39 nested expressions and
+16 nested relations or statements before it overflowed (a crash, not an error); an error named a token's index.
+Now each variant reads in its own function (`macros.rs`: a table of non-capturing closures, `text::ReadFn`), which
+measured 476, 289 and 271 levels, and every node form states `MAX_PLAN_DEPTH`, 128 groups of `(` and `[`, about
+half the worst. A deeper text is refused before any node is read, with the line and column of the first group
+past the bound; a tree at the bound reads, prints and drops on a 2 MiB stack in a debug build. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
+the origin's (`Span`'s form is `repark-error`'s), `WrittenType`'s and `Payload`'s.
+
 **Tests that hold the shape.** `generated_trees_round_trip` (21,000 trees, every kind and variant, depth 4, print
 digest pinned), `one_changed_value_makes_an_unequal_tree`, `reader_refuses_a_node_without_origin`,
-`each_kind_prints_its_own_tag`, `corpus_statements_print_as_their_golden_files`. A golden span is the text of the
+`each_kind_prints_its_own_tag`, `corpus_statements_print_as_their_golden_files`; since T1
+`a_tree_at_the_bound_reads_back_on_a_small_stack` and `hostile_tree_texts_never_panic`. A golden span is the text of the
 construct; the parser units may move spans to their grammar rules and re-bless. Spark 4.1.2 parsed the 70 texts
 in step 0 and its trees have the same operator shapes (Iceberg statements and the extension type aside, which its
 plain parser refuses).

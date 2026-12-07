@@ -13,13 +13,13 @@ macro_rules! value_enum {
         }
     };
     (@unit $atom:ident, $variant:ident { $($field:ident : $ty:ty),* }) => {};
-    (@tagged $r:ident, $tag:ident, $variant:ident) => {};
-    (@tagged $r:ident, $tag:ident, $variant:ident { $($field:ident : $ty:ty),* }) => {
-        if $tag == stringify!($variant) {
-            $( $r.field(stringify!($field))?; let $field = <$ty as $crate::text::Text>::read($r)?; )*
-            $r.close()?;
-            return Ok(Self::$variant { $($field),* });
-        }
+    (@reader $name:ident, $variant:ident) => { None };
+    (@reader $name:ident, $variant:ident { $($field:ident : $ty:ty),* }) => {
+        Some(|r: &mut $crate::text::Reader| -> Result<$name, repark_error::Error> {
+            $( r.field(stringify!($field))?; let $field = <$ty as $crate::text::Text>::read(r)?; )*
+            r.close()?;
+            Ok($name::$variant { $($field),* })
+        })
     };
     (@walk $f:ident) => {};
     (@walk $f:ident, $($field:ident),*) => {
@@ -43,6 +43,8 @@ macro_rules! value_enum {
         }
 
         impl $crate::text::Text for $name {
+            const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
+
             fn write(&self, w: &mut $crate::text::Writer) {
                 match self {
                     $( Self::$variant $({ $($field),* })? => value_enum!(@write w, $variant $(, $($field),*)?), )*
@@ -56,8 +58,13 @@ macro_rules! value_enum {
                     return Err(r.error(&format!("unknown {} {atom}", stringify!($name))));
                 }
                 let tag = r.open_any()?;
-                $( value_enum!(@tagged r, tag, $variant $({ $($field : $ty),* })?); )*
-                Err(r.error(&format!("unknown {} ({tag}", stringify!($name))))
+                let readers: &[(&str, Option<$crate::text::ReadFn<$name>>)] = &[
+                    $( (stringify!($variant), value_enum!(@reader $name, $variant $({ $($field : $ty),* })?)), )*
+                ];
+                match readers.iter().find(|(name, _)| *name == tag) {
+                    Some((_, Some(read))) => read(r),
+                    Some((_, None)) | None => Err(r.error(&format!("unknown {} ({tag}", stringify!($name)))),
+                }
             }
         }
 
@@ -84,6 +91,8 @@ macro_rules! value_struct {
         }
 
         impl $crate::text::Text for $name {
+            const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
+
             fn write(&self, w: &mut $crate::text::Writer) {
                 w.open(stringify!($name));
                 $( w.field(stringify!($field)); $crate::text::Text::write(&self.$field, w); )*
@@ -119,6 +128,8 @@ macro_rules! node_struct {
         }
 
         impl $crate::text::Text for $name {
+            const MAX_DEPTH: usize = $crate::text::MAX_PLAN_DEPTH;
+
             fn write(&self, w: &mut $crate::text::Writer) {
                 $crate::text::write_head(w, stringify!($name), &self.origin, None);
                 $( w.field(stringify!($field)); $crate::text::Text::write(&self.$field, w); )*
@@ -185,17 +196,20 @@ macro_rules! node_kinds {
             pub(crate) fn read_node(
                 r: &mut $crate::text::Reader,
             ) -> Result<($crate::origin::Origin, Option<i64>, Self), repark_error::Error> {
+                let readers: &[(&str, $crate::text::ReadFn<$name>)] = &[
+                    $( (stringify!($variant), |r: &mut $crate::text::Reader| -> Result<$name, repark_error::Error> {
+                        $( r.field(stringify!($field))?; let $field = <$ty as $crate::text::Text>::read(r)?; )*
+                        r.close()?;
+                        Ok($name::$variant { $($field),* })
+                    }), )*
+                ];
                 let tag = r.open_any()?;
                 let origin = <$crate::origin::Origin as $crate::text::Text>::read(r)?;
                 let plan_id = $crate::text::read_plan_id(r)?;
-                $(
-                    if tag == stringify!($variant) {
-                        $( r.field(stringify!($field))?; let $field = <$ty as $crate::text::Text>::read(r)?; )*
-                        r.close()?;
-                        return Ok((origin, plan_id, Self::$variant { $($field),* }));
-                    }
-                )*
-                Err(r.error(&format!("unknown {} ({tag}", stringify!($name))))
+                let Some((_, read)) = readers.iter().find(|(name, _)| *name == tag) else {
+                    return Err(r.error(&format!("unknown {} ({tag}", stringify!($name))));
+                };
+                Ok((origin, plan_id, read(r)?))
             }
         }
 

@@ -142,6 +142,8 @@ impl Statement {
 }
 
 impl Text for Statement {
+    const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
+
     fn write(&self, w: &mut Writer) {
         self.kind.write_node(w, &self.origin, None);
     }

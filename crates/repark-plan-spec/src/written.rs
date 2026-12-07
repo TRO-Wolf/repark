@@ -181,6 +181,8 @@ fn read_field(r: &mut Reader) -> Result<(WrittenField, Option<i32>), Error> {
 }
 
 impl Text for WrittenType {
+    const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
+
     fn write(&self, w: &mut Writer) {
         match self {
             Self::Spark(data_type) => data_type.write(w),
