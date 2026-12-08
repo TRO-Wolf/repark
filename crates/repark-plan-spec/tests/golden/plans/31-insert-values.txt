@@ -1,0 +1,12 @@
+INSERT INTO hd.dq.refused VALUES (4, "x")
+
+(Insert @0-40/1:0
+  :target (Table :name ["hd" "dq" "refused"])
+  :columns []
+  :by_name false
+  :partition []
+  :if_not_exists false
+  :mode Into
+  :source (Values @26-40/1:26
+    :rows [[(Literal @34-34/1:34 :value (int 4)) (Literal @37-39/1:37 :value "x")]]
+    :columns []))

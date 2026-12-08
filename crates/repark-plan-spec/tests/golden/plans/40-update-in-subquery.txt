@@ -1,0 +1,16 @@
+UPDATE ice.ns.t93 SET flag = 'upd' WHERE id IN (SELECT id FROM ice.ns.src)
+
+(Update @0-73/1:0
+  :target (Table @7-16/1:7 :name ["ice" "ns" "t93"] :options [] :time_travel - :streaming false)
+  :assignments [(Assignment @22-33/1:22
+    :target (Column @22-25/1:22 :name ["flag"] :plan_id - :metadata false)
+    :value (Literal @29-33/1:29 :value "upd"))]
+  :condition (InSubquery @41-73/1:41
+    :values [(Column @41-42/1:41 :name ["id"] :plan_id - :metadata false)]
+    :query (Project @48-72/1:48
+      :input (Table @63-72/1:63
+        :name ["ice" "ns" "src"]
+        :options []
+        :time_travel -
+        :streaming false)
+      :items [(Column @55-56/1:55 :name ["id"] :plan_id - :metadata false)])))

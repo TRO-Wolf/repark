@@ -1,0 +1,40 @@
+CREATE TABLE mem.ns.opts (id BIGINT, p INT, v STRING) USING iceberg PARTITIONED BY (p) TBLPROPERTIES ('format-version' = '2')
+
+(CreateTable @0-124/1:0
+  :name ["mem" "ns" "opts"]
+  :mode Create
+  :external false
+  :columns [(ColumnDef @26-34/1:26
+    :name ["id"]
+    :data_type long
+    :nullable true
+    :comment -
+    :default -
+    :generated -
+    :position -)
+    (ColumnDef @37-41/1:37
+      :name ["p"]
+      :data_type int
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)
+    (ColumnDef @44-51/1:44
+      :name ["v"]
+      :data_type string
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)]
+  :partition_by [(Column @84-84/1:84 :name ["p"] :plan_id - :metadata false)]
+  :cluster_by []
+  :provider "iceberg"
+  :options []
+  :properties [(Property :key "format-version" :value (Literal @121-123/1:121 :value "2"))]
+  :location -
+  :comment -
+  :collation -
+  :like -
+  :query -)

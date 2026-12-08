@@ -1,0 +1,20 @@
+MERGE INTO t USING (SELECT 1 AS id) s ON t.id = s.id WHEN MATCHED THEN DELETE
+
+(Merge @0-76/1:0
+  :target (Table @11-11/1:11 :name ["t"] :options [] :time_travel - :streaming false)
+  :source (Alias @19-36/1:19
+    :input (Project @20-33/1:20
+      :input (OneRow @20-33/1:20)
+      :items [(Alias @27-33/1:27
+        :value (Literal @27-27/1:27 :value (int 1))
+        :names ["id"]
+        :metadata [])])
+    :name "s"
+    :columns []
+    :qualifier [])
+  :condition (Binary @41-51/1:41
+    :op Eq
+    :left (Column @41-44/1:41 :name ["t" "id"] :plan_id - :metadata false)
+    :right (Column @48-51/1:48 :name ["s" "id"] :plan_id - :metadata false))
+  :clauses [(MergeClause @53-76/1:53 :when Matched :condition - :action Delete)]
+  :schema_evolution false)

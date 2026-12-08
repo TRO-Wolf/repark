@@ -1,0 +1,13 @@
+ALTER TABLE twf.ns.tw9 ADD COLUMN s.y INT
+
+(AlterTable @0-40/1:0
+  :name ["twf" "ns" "tw9"]
+  :action (AddColumns
+    :columns [(ColumnDef @34-40/1:34
+      :name ["s" "y"]
+      :data_type int
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)]))

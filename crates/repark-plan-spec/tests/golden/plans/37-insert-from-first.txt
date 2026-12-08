@@ -1,0 +1,13 @@
+FROM a INSERT OVERWRITE TABLE t SELECT id, 'z'
+
+(Insert @0-45/1:0
+  :target (Table :name ["t"])
+  :columns []
+  :by_name false
+  :partition []
+  :if_not_exists false
+  :mode Overwrite
+  :source (Project @32-45/1:32
+    :input (Table @5-5/1:5 :name ["a"] :options [] :time_travel - :streaming false)
+    :items [(Column @39-40/1:39 :name ["id"] :plan_id - :metadata false)
+      (Literal @43-45/1:43 :value "z")]))

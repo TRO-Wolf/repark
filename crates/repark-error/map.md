@@ -28,6 +28,10 @@ value in one place.
   message, the SQLSTATE, and the context summary.
 - **Internal errors.** A defect in RePark (a broken invariant, an impossible state) is one condition of its own,
   kept apart from errors a user can cause.
+- **The stored text form's machinery.** The escaping, the writer, the reader and the trait from which every
+  engine crate builds the text form of its own values: a plan, a type, a signature. It lives at the bottom of
+  the graph so that the plan spec, the logical plan and the function declarations share one format and one
+  place where a hostile text is refused, and so that each crate can give the form to its own types.
 
 ## What must always hold
 
@@ -71,13 +75,13 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 31 entries) and `Family`. |
+| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 47 entries) and `Family`. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
 | `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 37 measured cells of the 31 conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 48 measured cells of the 42 Spark conditions. |
 
 ## Notes for the next unit
 
@@ -110,8 +114,19 @@ Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the cells hold the pro
 - A RePark defect is `INTERNAL_ERROR`: a refused parameter (`From<ParameterError>`) and malformed error text
   both become one. A loaded chain holds at most 64 errors. A position past its text prints at most one `-` per
   character of the text, so no input makes the renderer panic.
-- Not reproduced, no cell measured: Spark's `$` escape before a placeholder and the `_LEGACY_ERROR_` rule that
-  drops the bracketed prefix.
+- Not reproduced, no cell measured: Spark's `$` escape before a placeholder.
+- A `_LEGACY_ERROR_` condition prints no bracketed prefix, and a condition with no SQLSTATE prints none
+  (`sql_state` is an `Option`; cell `decimal_scale_exceeds_precision`).
+- `Family::Spark` is a plain `SparkException`, which PySpark leaves as `py4j.protocol.Py4JJavaError`
+  (`UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`).
+
+**Added by the types fix round (2026-12-07).** Spark's: `INCOMPLETE_TYPE_DEFINITION.ARRAY`, `.MAP`, `.STRUCT`,
+`DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION`, `_LEGACY_ERROR_TEMP_1228`,
+`INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION`, `UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`,
+`ST_INVALID_SRID_VALUE`, `INVALID_SCHEMA.PARSE_ERROR`, `EXCEED_LIMIT_LENGTH`, each with its cell. RePark's own,
+named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
+`REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
+`REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
 - A parse error with a command and no position (`QueryContext::Command`, unit P1) prints a newline, the
   message, a newline, `== SQL ==`, a newline and the text, with no caret: Spark's `UNCLOSED_BRACKETED_COMMENT`,
   whose origin holds no line and position (cell `unclosed_bracketed_comment`).

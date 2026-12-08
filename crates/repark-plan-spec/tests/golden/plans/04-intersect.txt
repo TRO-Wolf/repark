@@ -1,0 +1,14 @@
+SELECT a FROM l INTERSECT SELECT a FROM r
+
+(Query @0-40/1:0
+  :query (SetOperation @0-40/1:0
+    :left (Project @0-14/1:0
+      :input (Table @14-14/1:14 :name ["l"] :options [] :time_travel - :streaming false)
+      :items [(Column @7-7/1:7 :name ["a"] :plan_id - :metadata false)])
+    :right (Project @26-40/1:26
+      :input (Table @40-40/1:40 :name ["r"] :options [] :time_travel - :streaming false)
+      :items [(Column @33-33/1:33 :name ["a"] :plan_id - :metadata false)])
+    :op Intersect
+    :all false
+    :by_name false
+    :allow_missing false))
