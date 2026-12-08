@@ -1,0 +1,114 @@
+cell	f3.mod.collated
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT mod({0}, '3') FROM p
+end
+cell	f3.pmod.collated
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT pmod('7', {0}) FROM p
+end
+cell	f3.try_add.collated
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_add({0}, '1') FROM p
+end
+cell	f3.try_multiply.collated
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_multiply('2', {0}) FROM p
+end
+cell	f3.try_mod.collated
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_mod({0}, 'x') FROM p
+end
+cell	f3.try_subtract.collated
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_subtract('1', {0}) FROM p
+end
+cell	f3.array_append.null
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_append({0}, NULL) FROM p
+end
+cell	f3.array_prepend.null
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_prepend({0}, NULL) FROM p
+end
+cell	f3.array_insert.first
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_insert({0}, 1, NULL) FROM p
+end
+cell	f3.array_insert.last
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_insert({0}, -1, NULL) FROM p
+end
+cell	f3.array_insert.past
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_insert({0}, 5, NULL) FROM p
+end
+cell	f3.mask.upper.two
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'é') FROM p
+end
+cell	f3.mask.upper.four
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, '😀') FROM p
+end
+cell	f3.mask.lower.two
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'é') FROM p
+end
+cell	f3.mask.lower.four
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', '😀') FROM p
+end
+cell	f3.mask.digit.two
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', 'é') FROM p
+end
+cell	f3.mask.digit.four
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', '😀') FROM p
+end
+cell	f3.mask.other.two
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', 'd', 'é') FROM p
+end
+cell	f3.mask.other.four
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', 'd', '😀') FROM p
+end

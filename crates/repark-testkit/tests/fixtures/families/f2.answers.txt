@@ -1,0 +1,105 @@
+cell	f2.round.del.0
+request	98abea808e20acc57b4955f45a711bb8d65981d853cceb162927c9df8d98c09b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T14:53:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT round({0}, '2') FROM p
+outcome	answered
+column	(field "c0" (decimal 10 2) false)
+column	(field "c1" int false)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '2' string)))	(decimal 11 2)	true	round(c0, 2)
+tuple	1	both	typed	(Round (col 1) (cast int (lit '2' string)))	int	true	round(c1, 2)
+digest	0a01450a0a9ef1d879faa914b2bf3c1b530b4c916a52fc85f445a3d4229b345c
+end
+cell	f2.round.del.1
+request	2fcd12101d3a5471746e16355002f626c31b3e4f9db1167089a13b17be3e640b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T14:53:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT round({0}, '2') FROM p
+outcome	answered
+column	(field "c0" (decimal 10 2) false)
+column	(field "c1" int false)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '2' string)))	(decimal 11 2)	true	round(c0, 2)
+tuple	1	both	typed	(Round (col 1) (cast int (lit '2' string)))	int	true	round(c1, 2)
+digest	5679cb5770748cf43450e197fc1154bfd94be4b68573ae8c1213b5bcae8d8478
+end
+cell	f2.bround.del.0
+request	4f9f94da7854fcb0b5cf0250aef0c95e0ebd0f1ea4a54f43814fe6840a818f67
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T14:53:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT bround({0}, '2') FROM p
+outcome	answered
+column	(field "c0" (decimal 10 2) false)
+column	(field "c1" int false)
+tuple	0	both	typed	(BRound (col 0) (cast int (lit '2' string)))	(decimal 11 2)	true	bround(c0, 2)
+tuple	1	both	typed	(BRound (col 1) (cast int (lit '2' string)))	int	true	bround(c1, 2)
+digest	db60d265ce130cce275a60f755bad8abad7ef1f5b32a5a36bdeeef71588f7a60
+end
+cell	f2.bround.del.1
+request	5b844e7352d14904040b37032364bc8226329e299274015d355636069fa3ee47
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T14:53:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT bround({0}, '2') FROM p
+outcome	answered
+column	(field "c0" (decimal 10 2) false)
+column	(field "c1" int false)
+tuple	0	both	typed	(BRound (col 0) (cast int (lit '2' string)))	(decimal 11 2)	true	bround(c0, 2)
+tuple	1	both	typed	(BRound (col 1) (cast int (lit '2' string)))	int	true	bround(c1, 2)
+digest	126ccd590c8c0a1fb02bc49dd4a1982c7c04086b20bb8d0c5b4c44441be68989
+end
+cell	f2.ntile.null
+request	0dc56a858374c3f31679b5f884a85727c485301cd217b7465a2cff431f03e16f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T14:53:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.25 AS DECIMAL(10,2)) AS c0, 7 AS c1
+question	SELECT ntile(CAST(NULL AS INT)) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" (decimal 10 2) false)
+column	(field "c1" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0	exprName=buckets	sqlExpr="ntile(CAST(NULL AS INT))"	valueRange=(0, 2147483647]
+tuple	1	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0	exprName=buckets	sqlExpr="ntile(CAST(NULL AS INT))"	valueRange=(0, 2147483647]
+digest	f3e654fd2d0dccf4ed58a9c8751a45493a03012a74be3001fa2ffb56d3f6ec13
+end

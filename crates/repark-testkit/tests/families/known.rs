@@ -1,3 +1,7 @@
+use repark_testkit::stored::Typed;
+
+use crate::cells::{Ours, type_text};
+
 pub const KNOWN: &[(&str, &str, &str)] = &[
     (
         "ceil floor ceiling",
@@ -146,3 +150,246 @@ pub const KNOWN_PRINTING: &[(&str, &str, &str)] = &[
         "a rule cannot see which alias was written: Spark prints a refused substr call, completed with its default length, under the written name",
     ),
 ];
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Way {
+    Accepts,
+    Refuses,
+    ErrorText,
+    Answers,
+}
+
+impl Way {
+    #[must_use]
+    pub fn kind(self) -> &'static str {
+        match self {
+            Way::Accepts => "the engine accepts where Spark refuses",
+            Way::Refuses => "the engine refuses where Spark answers",
+            Way::ErrorText => "error text",
+            Way::Answers => "the engine answers another type",
+        }
+    }
+
+    #[must_use]
+    pub fn field(self) -> &'static str {
+        match self {
+            Way::Accepts | Way::Refuses => "outcome",
+            Way::ErrorText => "condition and parameters",
+            Way::Answers => "data type",
+        }
+    }
+}
+
+pub struct Recorded {
+    pub name: &'static str,
+    pub way: Way,
+    pub cells: &'static [&'static str],
+    pub ansi: Option<bool>,
+    pub ours: &'static [&'static str],
+    pub spark: &'static [&'static str],
+    pub count: usize,
+    pub reason: &'static str,
+}
+
+pub const RECORDED: &[Recorded] = &[
+    Recorded {
+        name: "S1-3 lag(x, -2147483648) under ANSI",
+        way: Way::Accepts,
+        cells: &["v2.o.10", "v2.o.28"],
+        ansi: Some(true),
+        ours: &["bound"],
+        spark: &["ARITHMETIC_OVERFLOW"],
+        count: 28,
+        reason: "Spark's Lag negates its offset when the call is built and the negation overflows under ANSI; the declaration reads the offset's type, not its value",
+    },
+    Recorded {
+        name: "S1-3 lag(x, -2147483648, default) under ANSI, a default of another type",
+        way: Way::ErrorText,
+        cells: &["v2.o.28"],
+        ansi: Some(true),
+        ours: &["DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"],
+        spark: &["ARITHMETIC_OVERFLOW"],
+        count: 4,
+        reason: "Spark's offset overflow raises before the type check of the default; the declaration checks the default first",
+    },
+    Recorded {
+        name: "S1-4 approx_count_distinct with an invalid relative error",
+        way: Way::Accepts,
+        cells: &["v2.o.119", "v2.o.122", "v2.o.132"],
+        ansi: None,
+        ours: &["bound"],
+        spark: &["FAILED_FUNCTION_CALL"],
+        count: 96,
+        reason: "Spark's HyperLogLogPlusPlus requires a precision of at least 4 when the call is prepared; the declaration does not read the relative error's value",
+    },
+    Recorded {
+        name: "S1-5 rank, dense_rank and percent_rank with an argument",
+        way: Way::Refuses,
+        cells: &["v2.o.74", "v2.o.76", "v2.o.78"],
+        ansi: None,
+        ours: &["WRONG_NUM_ARGS.WITHOUT_SUGGESTION"],
+        spark: &["int", "double"],
+        count: 96,
+        reason: "Spark's window resolution replaces the children of a rank-like function with the window's order, so an argument is accepted and ignored; the declaration takes no argument",
+    },
+    Recorded {
+        name: "S1-9 round and bround with a scale string holding DEL, under ANSI",
+        way: Way::Refuses,
+        cells: &[
+            "f2.round.del.0",
+            "f2.round.del.1",
+            "f2.bround.del.0",
+            "f2.bround.del.1",
+        ],
+        ansi: Some(true),
+        ours: &["CAST_INVALID_INPUT"],
+        spark: &["(decimal 11 2)"],
+        count: 4,
+        reason: "Spark's string to INT cast trims ISO control characters (0x7F included); the scale reader trims only characters up to the space",
+    },
+    Recorded {
+        name: "S1-9 round and bround with a scale string holding DEL, legacy",
+        way: Way::Answers,
+        cells: &[
+            "f2.round.del.0",
+            "f2.round.del.1",
+            "f2.bround.del.0",
+            "f2.bround.del.1",
+        ],
+        ansi: Some(false),
+        ours: &["(decimal 9 0)"],
+        spark: &["(decimal 11 2)"],
+        count: 4,
+        reason: "Spark's string to INT cast trims ISO control characters (0x7F included); the scale reader trims only characters up to the space and reads a NULL scale",
+    },
+    Recorded {
+        name: "S2-1 ntile(CAST(NULL AS INT))",
+        way: Way::ErrorText,
+        cells: &["f2.ntile.null"],
+        ansi: None,
+        ours: &["DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"],
+        spark: &["DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"],
+        count: 4,
+        reason: "Spark reads a NULL bucket count as 0 and refuses its range; the declaration refuses the NULL literal's type",
+    },
+    Recorded {
+        name: "S2-2 lag(x, true)",
+        way: Way::ErrorText,
+        cells: &["v2.o.7"],
+        ansi: None,
+        ours: &["DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"],
+        spark: &["FAILED_FUNCTION_CALL"],
+        count: 32,
+        reason: "Spark fails to negate a BOOLEAN offset when the call is built; the declaration refuses the offset's type",
+    },
+    Recorded {
+        name: "S2-3 try and modulo arithmetic over one non-numeric type",
+        way: Way::ErrorText,
+        cells: &[
+            "v2.n.115", "v2.n.116", "v2.t.118", "v2.t.122", "v2.t.126", "v2.t.150", "v2.t.154",
+            "v2.t.158", "v2.t.162",
+        ],
+        ansi: None,
+        ours: &["DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES"],
+        spark: &["DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE"],
+        count: 184,
+        reason: "Spark checks the operand type of two equal non-numeric types and names the wrong type; the declaration names the pair",
+    },
+    Recorded {
+        name: "S2-4 to_number(x, column)",
+        way: Way::ErrorText,
+        cells: &["v2.o.288"],
+        ansi: None,
+        ours: &["DATATYPE_MISMATCH.NON_FOLDABLE_INPUT"],
+        spark: &["DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"],
+        count: 2,
+        reason: "Spark checks the format's type before its foldability over a non-string input; the declaration checks foldability first",
+    },
+];
+
+fn output_type(output: &repark_function_api::Output) -> Option<&repark_types::DataType> {
+    match output {
+        repark_function_api::Output::Value { data_type, .. } => Some(data_type),
+        repark_function_api::Output::Columns(columns) => columns.first().map(|c| &c.data_type),
+    }
+}
+
+fn ours_key(way: Way, found: &Ours) -> String {
+    match found {
+        Ours::Bound { .. } if way == Way::Accepts => "bound".to_string(),
+        Ours::Bound { output, .. } => output_type(output).map(type_text).unwrap_or_default(),
+        Ours::Refused(error) => error.condition().name().to_string(),
+    }
+}
+
+fn spark_key(answer: &Typed) -> String {
+    match answer {
+        Typed::Typed { data_type, .. } => type_text(data_type),
+        Typed::Refused { condition, .. } => condition.clone(),
+        Typed::Unheld(_) => String::new(),
+    }
+}
+
+fn shape_holds(way: Way, answer: &Typed, found: &Ours, rest: &dyn Fn(&Typed) -> bool) -> bool {
+    match (way, answer, found) {
+        (Way::Accepts, Typed::Refused { .. }, Ours::Bound { .. })
+        | (Way::Refuses, Typed::Typed { .. }, Ours::Refused(_))
+        | (Way::ErrorText, Typed::Refused { .. }, Ours::Refused(_)) => true,
+        (
+            Way::Answers,
+            Typed::Typed {
+                tree,
+                nullable,
+                name,
+                ..
+            },
+            Ours::Bound { output, .. },
+        ) => output_type(output).is_some_and(|data_type| {
+            rest(&Typed::Typed {
+                tree: tree.clone(),
+                data_type: data_type.clone(),
+                nullable: *nullable,
+                name: name.clone(),
+            })
+        }),
+        _ => false,
+    }
+}
+
+pub fn recorded(
+    id: &str,
+    ansi: bool,
+    answer: &Typed,
+    found: &Ours,
+    rest: &dyn Fn(&Typed) -> bool,
+) -> Option<&'static str> {
+    RECORDED
+        .iter()
+        .find(|entry| {
+            entry.cells.contains(&id)
+                && entry.ansi.is_none_or(|mode| mode == ansi)
+                && entry.ours.contains(&ours_key(entry.way, found).as_str())
+                && entry.spark.contains(&spark_key(answer).as_str())
+                && shape_holds(entry.way, answer, found, rest)
+        })
+        .map(|entry| entry.name)
+}
+
+pub fn recorded_problems(known: &std::collections::BTreeMap<&'static str, usize>) -> Vec<String> {
+    RECORDED
+        .iter()
+        .filter_map(|entry| {
+            let found = known.get(entry.name).copied().unwrap_or(0);
+            (found != entry.count).then(|| {
+                format!(
+                    "{} ({}, field {}): {found} cell-modes hold it, the entry pins {} ({})",
+                    entry.name,
+                    entry.way.kind(),
+                    entry.way.field(),
+                    entry.count,
+                    entry.reason
+                )
+            })
+        })
+        .collect()
+}

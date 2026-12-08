@@ -297,6 +297,17 @@ fn statement_round_trip(text: String) {
     });
 }
 
+fn statement_at_the_type_limit(name: &str, make: fn(usize) -> String) {
+    let levels = deepest_statement(make);
+    assert_eq!(levels, repark_types::MAX_NESTING, "{name}");
+    assert_eq!(
+        statement_parses(make(levels + 1)),
+        Err(Condition::ReparkTypeNestingTooDeep),
+        "{name}: one past {levels}"
+    );
+    statement_round_trip(make(levels));
+}
+
 fn statement_at_the_parser_limit(name: &str, make: fn(usize) -> String) {
     let levels = deepest_statement(make);
     assert_eq!(
@@ -310,21 +321,21 @@ fn statement_at_the_parser_limit(name: &str, make: fn(usize) -> String) {
 
 #[test]
 fn nested_column_types_stop_at_the_limit_on_a_small_stack() {
-    statement_at_the_parser_limit("array column", |n| {
+    statement_at_the_type_limit("array column", |n| {
         format!(
             "CREATE TABLE t (a {}INT{})",
             "ARRAY<".repeat(n),
             ">".repeat(n)
         )
     });
-    statement_at_the_parser_limit("struct column", |n| {
+    statement_at_the_type_limit("struct column", |n| {
         format!(
             "CREATE TABLE t (a {}INT{})",
             "STRUCT<a: ".repeat(n),
             ">".repeat(n)
         )
     });
-    statement_at_the_parser_limit("map column", |n| {
+    statement_at_the_type_limit("map column", |n| {
         format!(
             "ALTER TABLE t ADD COLUMN a {}INT{}",
             "MAP<INT, ".repeat(n),

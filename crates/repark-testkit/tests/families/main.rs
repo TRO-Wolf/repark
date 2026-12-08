@@ -1,6 +1,7 @@
 mod assembled;
 mod cells;
 mod failure;
+mod forms;
 mod known;
 mod literals;
 mod lookup;

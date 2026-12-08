@@ -239,11 +239,7 @@ pub(crate) fn joined_entries() -> Vec<Entry> {
                     Scalar::Null(DataType::string()),
                 ],
             ),
-            data(
-                at(Site::Rule("mask"), vec![Expect::String; 5]),
-                ResultType::Argument(0),
-                Nullable::Always,
-            ),
+            function("mask", crate::joined::mask_rule, None),
         )
         .named(),
     ]

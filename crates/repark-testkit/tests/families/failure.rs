@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use repark_function_api::{Declaration, Failure};
+use repark_function_api::Declaration;
 use repark_testkit::stored::AnswerSet;
 
 use crate::assembled::{FAMILIES, family};
@@ -88,29 +88,6 @@ pub fn measured() -> BTreeMap<String, Measured> {
     found
 }
 
-const PROOFS: &str = include_str!("../fixtures/families/cannot-fail.md");
-
-pub fn proofs() -> BTreeMap<String, Failure> {
-    let mut found = BTreeMap::new();
-    for line in PROOFS.lines() {
-        let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-        let [_, name, ansi, legacy, reason, _] = cells.as_slice() else {
-            continue;
-        };
-        if *name == "function" || name.starts_with("---") || reason.is_empty() {
-            continue;
-        }
-        found.insert(
-            (*name).to_string(),
-            Failure {
-                with_ansi: *ansi != "cannot fail",
-                without_ansi: *legacy != "cannot fail",
-            },
-        );
-    }
-    found
-}
-
 fn raised(declaration: &Declaration, measured: &BTreeMap<String, Measured>) -> Measured {
     declaration
         .names()
@@ -131,95 +108,31 @@ fn raised(declaration: &Declaration, measured: &BTreeMap<String, Measured>) -> M
 pub fn problems(
     declarations: &[Declaration],
     measured: &BTreeMap<String, Measured>,
-    proofs: &BTreeMap<String, Failure>,
 ) -> Vec<String> {
     let mut out = Vec::new();
     for declaration in declarations {
         let name = declaration.id().name();
         let declared = declaration.properties().failure;
         let found = raised(declaration, measured);
-        if found.ansi == Some(true) && !declared.with_ansi {
-            out.push(format!(
-                "{name}: an executed edge raises under ANSI, declared unable to fail"
-            ));
-        }
-        if found.legacy == Some(true) && !declared.without_ansi {
-            out.push(format!(
-                "{name}: an executed edge raises in legacy mode, declared unable to fail"
-            ));
-        }
-        let unable = !declared.with_ansi || !declared.without_ansi;
-        match proofs.get(name) {
-            Some(proof) if *proof == declared => {}
-            Some(proof) => out.push(format!(
-                "{name}: declared can fail {}/{} (ANSI/legacy), the table says {}/{}",
-                declared.with_ansi, declared.without_ansi, proof.with_ansi, proof.without_ansi
-            )),
-            None if unable => out.push(format!(
-                "{name}: declared unable to fail without a line in cannot-fail.md"
-            )),
-            None => {}
-        }
-    }
-    for name in proofs.keys() {
-        if !declarations.iter().any(|d| d.id().name() == name) {
-            out.push(format!(
-                "{name}: a line in cannot-fail.md names no declaration"
-            ));
+        for (mode, able, edge) in [
+            ("ANSI", declared.with_ansi, found.ansi),
+            ("legacy", declared.without_ansi, found.legacy),
+        ] {
+            if !able {
+                out.push(format!(
+                    "{name}: declared unable to fail in {mode} mode (an executed edge raises: {}), the cautious value is able",
+                    edge == Some(true)
+                ));
+            }
         }
     }
     out
 }
 
 #[test]
-fn every_raising_edge_is_declared_able_and_every_unable_function_has_its_proof() {
+fn no_declaration_claims_less_than_able_to_fail_in_both_modes() {
     let measured = measured();
     let declarations: Vec<Declaration> = FAMILIES.iter().flat_map(|name| family(name)).collect();
-    let problems = problems(&declarations, &measured, &proofs());
+    let problems = problems(&declarations, &measured);
     assert!(problems.is_empty(), "{problems:#?}");
-}
-
-#[test]
-fn the_reviewed_functions_are_able_to_fail_where_their_edges_raise() {
-    let measured = measured();
-    let declarations: Vec<Declaration> = FAMILIES.iter().flat_map(|name| family(name)).collect();
-    let reviewed = [
-        "validate_utf8",
-        "make_interval",
-        "make_dt_interval",
-        "make_ym_interval",
-        "add_months",
-        "timestamp_seconds",
-        "timestamp_millis",
-        "array_repeat",
-        "map",
-        "from_json",
-        "from_csv",
-        "repeat",
-        "concat_ws",
-        "format_number",
-        "substring_index",
-        "sum",
-        "avg",
-        "abs",
-        "schema_of_json",
-    ];
-    let mut wrong = Vec::new();
-    for name in reviewed {
-        let Some(declaration) = declarations.iter().find(|d| d.id().name() == name) else {
-            wrong.push(format!("{name}: not declared"));
-            continue;
-        };
-        let found = raised(declaration, &measured);
-        let declared = declaration.properties().failure;
-        if found.ansi != Some(true) || !declared.with_ansi {
-            wrong.push(format!(
-                "{name}: no raising ANSI edge or declared unable under ANSI"
-            ));
-        }
-        if found.legacy == Some(true) && !declared.without_ansi {
-            wrong.push(format!("{name}: raises in legacy mode, declared unable"));
-        }
-    }
-    assert!(wrong.is_empty(), "{wrong:#?}");
 }

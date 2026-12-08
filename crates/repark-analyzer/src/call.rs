@@ -413,7 +413,11 @@ impl<'a> Binder<'a> {
     ) -> Result<Vec<Bound>, Error> {
         let rules = self.types();
         let types: Vec<DataType> = bound.iter().map(Bound::data_type).collect();
-        let strengths: Vec<Strength> = shapes.iter().map(Shape::strength).collect();
+        let strengths: Vec<Strength> = shapes
+            .iter()
+            .zip(&bound)
+            .map(|(shape, expr)| shape.strength(expr))
+            .collect();
         let targets = rules
             .collated(site, &strengths, &types)
             .map_err(|error| self.place(error, origin))?;

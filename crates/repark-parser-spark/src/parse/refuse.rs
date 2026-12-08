@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use repark_error::{Condition, Error, Fragment, QueryContext, Span};
 use repark_plan_spec::{Expr, ExprKind, JoinKind, Name};
-use repark_types::Scalar;
+use repark_types::{MAX_NESTING, Scalar};
 
 use crate::parse::Parser;
 use crate::parse::name::quoted;
@@ -66,6 +66,13 @@ pub(crate) fn sql_string(value: &str) -> String {
 
 pub(crate) fn too_deep() -> Error {
     bare(Condition::FailedToParseTooComplex, &[])
+}
+
+pub(crate) fn type_too_deep() -> Error {
+    bare(
+        Condition::ReparkTypeNestingTooDeep,
+        &[("limit", MAX_NESTING.to_string())],
+    )
 }
 
 pub(crate) fn bang(parser: &Parser<'_>, token: Token) -> Error {

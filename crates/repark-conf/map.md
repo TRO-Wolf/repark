@@ -19,7 +19,7 @@ change, made before the code that needs it.
 | `src/zone.rs`, `src/zone_ids.txt` | Spark's time-zone check; the 603 region IDs of the measured JVM (Zulu 17.0.15). |
 | `src/session.rs` | `Settings`: `from_builder`, `set`, `unset`, `get`, `snapshot`. |
 | `src/snapshot.rs` | `Snapshot`: typed reads, prefixes, the text form and its reader. |
-| `tests/settings.rs`, `tests/fixtures/settings.txt` | The measured settings: 56 keys, an unknown key, a key in other letter case, 40 time zones. |
+| `tests/settings.rs`, `tests/fixtures/settings.txt` | The measured settings: 63 settings over 62 keys, an unknown key, a key in other letter case, 40 time zones. |
 
 ## Notes for the next unit
 
@@ -48,7 +48,7 @@ Hadoop S3A keys, `spark.repark.memory.limit.gb`, `spark.sql.defaultNamespace`, `
 `spark.master`) are `Text` with no default, as `SQLConf` treats them. Unit A2's fix round added the 14
 flags that change a type, a cast, a refusal or a nullability at analysis (`spark.sql.decimalOperations.allowPrecisionLoss`,
 `spark.sql.timeType.enabled`, `spark.sql.preserveCharVarcharTypeInfo` and kin, each default measured), which
-the Spark dialect reads. Stated differences: the session time
+the Spark dialect reads. Unit A2's second fix added `STABLE_DERIVED_COLUMN_ALIAS` (a Flag, default false) and `COLLATION_TRIM_ENABLED` (an undeclared Text: Spark 4.1.2's conf.get answers SQL_CONF_NOT_FOUND for it, yet the parser reads it); the dialect refuses the first at true and the second at any value but true. Stated differences: the session time
 zone (`UTC`, Spark the JVM's zone), `spark.sql.pyspark.inferNestedDictAsStruct.enabled` (`true`, Spark
 `false`) and `spark.sql.warehouse.dir` (none, Spark a path under the working directory). The facade's own
 starting values (`spark.app.name` `repark`, PySpark `pyspark-shell`) are the door's, set through

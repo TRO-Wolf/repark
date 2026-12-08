@@ -1,0 +1,442 @@
+cell	fail.163.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(DATE'+5881580-07-11' AS TIMESTAMP) AS v
+end
+cell	fail.163.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(DATE'+5881580-07-11' AS TIMESTAMP) AS v
+end
+cell	fail.164.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(DATE'+5881580-07-11' AS TIMESTAMP_NTZ) AS v
+end
+cell	fail.164.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(DATE'+5881580-07-11' AS TIMESTAMP_NTZ) AS v
+end
+cell	fail.165.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.session.timeZone	America/Los_Angeles
+question	SELECT CAST(TIMESTAMP_NTZ'294247-01-10 04:00:54.775807' AS TIMESTAMP) AS v
+end
+cell	fail.165.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.session.timeZone	America/Los_Angeles
+question	SELECT CAST(TIMESTAMP_NTZ'294247-01-10 04:00:54.775807' AS TIMESTAMP) AS v
+end
+cell	fail.167.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'+5881580-07-11' - DATE'-5877641-06-23' AS v
+end
+cell	fail.167.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'+5881580-07-11' - DATE'-5877641-06-23' AS v
+end
+cell	fail.168.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TIMESTAMP'294247-01-10 04:00:54.775807' - TIMESTAMP'-290308-12-21 19:59:05.224192' AS v
+end
+cell	fail.168.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TIMESTAMP'294247-01-10 04:00:54.775807' - TIMESTAMP'-290308-12-21 19:59:05.224192' AS v
+end
+cell	fail.169.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TIMESTAMP_NTZ'294247-01-10 04:00:54.775807' - TIMESTAMP_NTZ'-290308-12-21 19:59:05.224192' AS v
+end
+cell	fail.169.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TIMESTAMP_NTZ'294247-01-10 04:00:54.775807' - TIMESTAMP_NTZ'-290308-12-21 19:59:05.224192' AS v
+end
+cell	fail.170.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TIMESTAMP'294247-01-10 04:00:54.775807' - TIMESTAMP_NTZ'-290308-12-21 19:59:05.224192' AS v
+end
+cell	fail.170.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TIMESTAMP'294247-01-10 04:00:54.775807' - TIMESTAMP_NTZ'-290308-12-21 19:59:05.224192' AS v
+end
+cell	fail.171.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'23:59:59' + INTERVAL '1' HOUR AS v
+end
+cell	fail.171.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'23:59:59' + INTERVAL '1' HOUR AS v
+end
+cell	fail.172.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'00:00:00' - INTERVAL '1' MINUTE AS v
+end
+cell	fail.172.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'00:00:00' - INTERVAL '1' MINUTE AS v
+end
+cell	fail.173.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'23:59:59' + INTERVAL '0 00:00:01' DAY TO SECOND AS v
+end
+cell	fail.173.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'23:59:59' + INTERVAL '0 00:00:01' DAY TO SECOND AS v
+end
+cell	fail.174.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT -CAST(-9999999999999999999999999999999999.99 AS DECIMAL(36,2)) AS v
+end
+cell	fail.174.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT -CAST(-9999999999999999999999999999999999.99 AS DECIMAL(36,2)) AS v
+end
+cell	fail.175.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT -CAST(-0.99999999999999999999999999999999999 AS DECIMAL(35,35)) AS v
+end
+cell	fail.175.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT -CAST(-0.99999999999999999999999999999999999 AS DECIMAL(35,35)) AS v
+end
+cell	fail.176.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT -CAST(-99999999999999999999999999999999999999 AS DECIMAL(38,0)) AS v
+end
+cell	fail.176.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT -CAST(-99999999999999999999999999999999999999 AS DECIMAL(38,0)) AS v
+end
+cell	fail.177.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'+5881580-07-11' = TIMESTAMP'2000-01-01 00:00:00' AS v
+end
+cell	fail.177.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'+5881580-07-11' = TIMESTAMP'2000-01-01 00:00:00' AS v
+end
+cell	fail.178.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'+5881580-07-11' < TIMESTAMP_NTZ'2000-01-01 00:00:00' AS v
+end
+cell	fail.178.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'+5881580-07-11' < TIMESTAMP_NTZ'2000-01-01 00:00:00' AS v
+end
+cell	fail.179.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'+5881580-07-11' IN (TIMESTAMP'2000-01-01 00:00:00') AS v
+end
+cell	fail.179.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'+5881580-07-11' IN (TIMESTAMP'2000-01-01 00:00:00') AS v
+end
+cell	fail.180.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CASE WHEN true THEN DATE'+5881580-07-11' ELSE TIMESTAMP'2000-01-01 00:00:00' END AS v
+end
+cell	fail.180.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CASE WHEN true THEN DATE'+5881580-07-11' ELSE TIMESTAMP'2000-01-01 00:00:00' END AS v
+end
+cell	fail.181.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT TIMESTAMP'294247-01-10 04:00:54.775807' - DATE'-5877641-06-23' AS v
+end
+cell	fail.181.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT TIMESTAMP'294247-01-10 04:00:54.775807' - DATE'-5877641-06-23' AS v
+end
+cell	over.001.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(TIME'23:59:59' AS INT) AS v
+end
+cell	over.002.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(TIME'23:59:59.999999' AS BIGINT) AS v
+end
+cell	over.003.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(TIME'23:59:59.999999' AS TIME(0)) AS v
+end
+cell	over.004.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME'23:59:59' - TIME'00:00:00' AS v
+end
+cell	over.005.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(99999999.99 AS DECIMAL(10,2)) + CAST(99999999.99 AS DECIMAL(10,2)) AS v
+end
+cell	over.006.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(CAST(-9223372036854775808 AS BIGINT) AS DECIMAL(19,0)) AS v
+end
+cell	over.007.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(99999999999999999999999999999999999999 AS DECIMAL(38,0)) < CAST(0.1 AS DECIMAL(38,38)) AS v
+end
+cell	over.008.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(9223372036854775807 AS BIGINT) = CAST(0.1 AS DECIMAL(38,38)) AS v
+end
+cell	vf.uci
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE unicode_ci FROM p
+end
+cell	vf.Uni
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE Unicode FROM p
+end
+cell	vf.enciai
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE en_ci_ai FROM p
+end
+cell	vf.ENCI
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE EN_CI FROM p
+end
+cell	vf.srcy
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE sr_cyrl_ci FROM p
+end
+cell	vf.canon
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE UTF8_LCASE FROM p
+end
+cell	vf.bq
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} COLLATE `UNICODE_CI` FROM p
+end
+cell	vf.eqlow
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} = 'a' COLLATE utf8_lcase FROM p
+end
+cell	vf.concatlow
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} || ('x' COLLATE unicode_rtrim) FROM p
+end
+cell	vf.caselow
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT CASE WHEN {0} IS NULL THEN 'x' COLLATE unicode ELSE {0} END FROM p
+end
+cell	vf.inlow
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 1 AS c5, array('a') AS c6
+question	SELECT {0} IN ('a' COLLATE utf8_lcase) FROM p
+end
+cell	vg.add
+kind	typing
+entry	unary
+setting	spark.sql.stableDerivedColumnAlias.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 1 AS c1, CAST(1 AS DECIMAL(5,2)) AS c2, 'a' AS c3
+question	SELECT {0} + 1 FROM p
+end
+cell	vg.neg
+kind	typing
+entry	unary
+setting	spark.sql.stableDerivedColumnAlias.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 1 AS c1, CAST(1 AS DECIMAL(5,2)) AS c2, 'a' AS c3
+question	SELECT -{0} FROM p
+end
+cell	vg.case
+kind	typing
+entry	unary
+setting	spark.sql.stableDerivedColumnAlias.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 1 AS c1, CAST(1 AS DECIMAL(5,2)) AS c2, 'a' AS c3
+question	SELECT CASE WHEN {0} IS NULL THEN 1 END FROM p
+end
+cell	vg.def.add
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 1 AS c1, CAST(1 AS DECIMAL(5,2)) AS c2, 'a' AS c3
+question	SELECT {0} + 1 FROM p
+end
+cell	vg.def.neg
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 1 AS c1, CAST(1 AS DECIMAL(5,2)) AS c2, 'a' AS c3
+question	SELECT -{0} FROM p
+end
+cell	va.set.trimoff2
+kind	typing
+entry	unary
+setting	spark.sql.collation.trim.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2
+question	SELECT {0} = 'a' COLLATE UNICODE_RTRIM FROM p
+end
+cell	va.collu.betwlit
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 'a' COLLATE UNICODE_CI_AI AS c5, 'a' COLLATE en AS c6, 'a' COLLATE en_CI AS c7, 'a' COLLATE de_CI_AI AS c8, 'a' COLLATE UTF8_BINARY_RTRIM AS c9, 'a' COLLATE UTF8_LCASE_RTRIM AS c10, 'a' COLLATE UNICODE_RTRIM AS c11, 'a' COLLATE sr_Cyrl_CI AS c12, 'a' COLLATE en_USA_CS_AI_RTRIM AS c13, 1 AS c14, array('a' COLLATE UTF8_LCASE) AS c15, array('a') AS c16, named_struct('f', 'a' COLLATE UNICODE_CI) AS c17, map('k', 'v' COLLATE UTF8_LCASE) AS c18, CAST(NULL AS STRING COLLATE UNICODE) AS c19
+question	SELECT 'm' BETWEEN {0} AND 'z' FROM p
+end
+cell	va.collu.inmix
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 'a' COLLATE UNICODE_CI AS c4, 'a' COLLATE UNICODE_CI_AI AS c5, 'a' COLLATE en AS c6, 'a' COLLATE en_CI AS c7, 'a' COLLATE de_CI_AI AS c8, 'a' COLLATE UTF8_BINARY_RTRIM AS c9, 'a' COLLATE UTF8_LCASE_RTRIM AS c10, 'a' COLLATE UNICODE_RTRIM AS c11, 'a' COLLATE sr_Cyrl_CI AS c12, 'a' COLLATE en_USA_CS_AI_RTRIM AS c13, 1 AS c14, array('a' COLLATE UTF8_LCASE) AS c15, array('a') AS c16, named_struct('f', 'a' COLLATE UNICODE_CI) AS c17, map('k', 'v' COLLATE UTF8_LCASE) AS c18, CAST(NULL AS STRING COLLATE UNICODE) AS c19
+question	SELECT {0} IN ('a', 'b' COLLATE UNICODE) FROM p
+end
+cell	vl.eqcatlit
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, NULL AS c1, 1 AS c2, DATE'2000-01-01' AS c3, X'01' AS c4, 'a' AS c5, 1.5D AS c6, true AS c7
+question	SELECT {0} = {1} || 'x' FROM p
+end
+cell	vl.ltcatlit
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, NULL AS c1, 1 AS c2, DATE'2000-01-01' AS c3, X'01' AS c4, 'a' AS c5, 1.5D AS c6, true AS c7
+question	SELECT {0} < ({1} || 'x') FROM p
+end
+cell	vl.incatlit
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, NULL AS c1, 1 AS c2, DATE'2000-01-01' AS c3, X'01' AS c4, 'a' AS c5, 1.5D AS c6, true AS c7
+question	SELECT {0} IN ({1} || 'x') FROM p
+end
+cell	vl.casecat
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, NULL AS c1, 1 AS c2, DATE'2000-01-01' AS c3, X'01' AS c4, 'a' AS c5, 1.5D AS c6, true AS c7
+question	SELECT CASE WHEN {0} IS NULL THEN {0} ELSE {1} || 'x' END FROM p
+end
+cell	vl.eqconcatfn
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, NULL AS c1, 1 AS c2, DATE'2000-01-01' AS c3, X'01' AS c4, 'a' AS c5, 1.5D AS c6, true AS c7
+question	SELECT {0} = concat({1}, 'x') FROM p
+end
+cell	vk.betwcat
+kind	typing
+entry	ternary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 'a' AS c1, 'a' COLLATE UTF8_LCASE AS c2, 'a' COLLATE UNICODE AS c3, 1 AS c4, array('a' COLLATE UTF8_LCASE) AS c5, X'01' AS c6
+question	SELECT {0} BETWEEN {1} AND {2} || 'z' FROM p
+end
+cell	vd.sc.betw
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT named_struct('f', 'a' COLLATE UTF8_LCASE) AS c0, named_struct('f', 'a' COLLATE UNICODE) AS c1, named_struct('f', 'a') AS c2, map('k', 'a' COLLATE UNICODE) AS c3, map('k', 'a') AS c4, array(named_struct('f', 'a' COLLATE UTF8_LCASE)) AS c5, array(named_struct('f', 'a')) AS c6, 'a' COLLATE UNICODE AS c7, 'a' AS c8, named_struct('f', 'a' COLLATE UTF8_LCASE, 'g', 'b' COLLATE UNICODE) AS c9, named_struct('f', 'a' COLLATE UNICODE, 'g', 'b') AS c10, array(array('a' COLLATE UNICODE_CI)) AS c11, array(array('a')) AS c12, NULL AS c13
+question	SELECT {0} BETWEEN {1} AND {1} FROM p
+end
+cell	vh.eqcast
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT named_struct('f', 'a' COLLATE UTF8_LCASE) AS c0, named_struct('f', 'a' COLLATE UNICODE) AS c1, named_struct('f', 'a') AS c2, array(named_struct('f', 'a' COLLATE UTF8_LCASE)) AS c3, array(named_struct('f', 'a')) AS c4, named_struct('f', 'a' COLLATE UTF8_LCASE, 'g', 'b' COLLATE UNICODE) AS c5, named_struct('f', 'a' COLLATE UNICODE, 'g', 'b') AS c6
+question	SELECT {0} = CAST({1} AS STRUCT<f: STRING>) FROM p
+end
+cell	vh.casecast
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT named_struct('f', 'a' COLLATE UTF8_LCASE) AS c0, named_struct('f', 'a' COLLATE UNICODE) AS c1, named_struct('f', 'a') AS c2, array(named_struct('f', 'a' COLLATE UTF8_LCASE)) AS c3, array(named_struct('f', 'a')) AS c4, named_struct('f', 'a' COLLATE UTF8_LCASE, 'g', 'b' COLLATE UNICODE) AS c5, named_struct('f', 'a' COLLATE UNICODE, 'g', 'b') AS c6
+question	SELECT CASE WHEN {0} IS NULL THEN CAST({1} AS STRUCT<f: STRING>) ELSE {0} END FROM p
+end
+cell	vw.caseelse
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, 'a' COLLATE UNICODE AS c1, 1 AS c2, 'a' AS c3, named_struct('f', 'a' COLLATE UNICODE, 'i', 1) AS c4, array('a' COLLATE UNICODE) AS c5, DATE'2000-01-01' AS c6, NULL AS c7
+question	SELECT {0} = CASE WHEN c7 IS NULL THEN 'x' ELSE {1} END FROM p
+end
+cell	vw.caseelsecat
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, 'a' COLLATE UNICODE AS c1, 1 AS c2, 'a' AS c3, named_struct('f', 'a' COLLATE UNICODE, 'i', 1) AS c4, array('a' COLLATE UNICODE) AS c5, DATE'2000-01-01' AS c6, NULL AS c7
+question	SELECT {0} = CASE WHEN c7 IS NULL THEN 'x' ELSE {1} || 'y' END FROM p
+end
+cell	vw.catcaseelse
+kind	typing
+entry	binary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'a' COLLATE UTF8_LCASE AS c0, 'a' COLLATE UNICODE AS c1, 1 AS c2, 'a' AS c3, named_struct('f', 'a' COLLATE UNICODE, 'i', 1) AS c4, array('a' COLLATE UNICODE) AS c5, DATE'2000-01-01' AS c6, NULL AS c7
+question	SELECT {0} = concat('z', CASE WHEN c7 IS NULL THEN 'x' ELSE {1} END) FROM p
+end
+cell	fail.118max.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'+5881580-07-11' + INTERVAL '1' DAY AS v
+end
+cell	fail.118max.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'+5881580-07-11' + INTERVAL '1' DAY AS v
+end
+cell	fail.119max.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT DATE'+5881580-07-11' + 1 AS v
+end
+cell	fail.119max.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT DATE'+5881580-07-11' + 1 AS v
+end

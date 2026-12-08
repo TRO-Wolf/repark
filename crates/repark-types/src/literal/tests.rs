@@ -221,3 +221,16 @@ fn nulls_strings_and_binaries_print_as_spark_literals() {
         "INTERVAL '1 years 2 months 25 days 5 hours 6 minutes 7.5 seconds'"
     );
 }
+
+#[test]
+fn an_integral_literal_takes_the_decimal_of_its_digits() {
+    let digits = |value: Scalar| value.minimum_decimal().map(|d| (d.precision(), d.scale()));
+    assert_eq!(digits(Scalar::Integer(0)), Some((1, 0)));
+    assert_eq!(digits(Scalar::Integer(2)), Some((1, 0)));
+    assert_eq!(digits(Scalar::Short(-100)), Some((3, 0)));
+    assert_eq!(digits(Scalar::Integer(i32::MIN)), Some((10, 0)));
+    assert_eq!(digits(Scalar::Long(i64::MIN)), Some((19, 0)));
+    assert_eq!(digits(Scalar::Long(i64::MAX)), Some((19, 0)));
+    assert_eq!(digits(Scalar::Byte(2)), None);
+    assert_eq!(digits(Scalar::Null(DataType::Integer)), None);
+}

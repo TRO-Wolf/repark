@@ -656,12 +656,9 @@ pub static FAIL_ROWS: &[FailRow] = &[
         Fails::WithAnsi,
         &["fail.038", "fail.039", "fail.041"],
     ),
-    fails(
-        &[D, TS, NTZ],
-        &[D, TS, NTZ],
-        Fails::Never,
-        &["fail.045", "fail.046", "fail.047"],
-    ),
+    fails(&[D], TIMESTAMPS, Fails::Always, &["fail.163", "fail.164"]),
+    fails(TIMESTAMPS, TIMESTAMPS, Fails::Always, &["fail.165"]),
+    fails(TIMESTAMPS, &[D], Fails::Never, &["fail.047"]),
     fails(&[B], ANY, Fails::Never, &["fail.063"]),
     fails(NUMERIC, &[B], Fails::Never, &["fail.064"]),
     fails(

@@ -1,9 +1,9 @@
 use repark_error::Condition;
 use repark_function_api::{
-    Bound, Conversion, Converted, Expect, Fill, Output, Refusal, RuleInput, Site, ordinal,
-    quoted_type, unexpected_input,
+    Arguments, Bound, Conversion, Converted, DataRule, Expect, Fill, Nullable, Output, Refusal,
+    ResultType, RuleInput, Site, ordinal, quoted_type, unexpected_input,
 };
-use repark_types::DataType;
+use repark_types::{DataType, Scalar};
 
 fn to_string(input: &RuleInput<'_>, from: &DataType) -> Option<Conversion> {
     if matches!(from, DataType::String(_)) {
@@ -416,4 +416,54 @@ pub(crate) fn aes_decrypt_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> 
         ));
     }
     ciphered(input, "aes_decrypt", &["GCM", "DEFAULT", ""])
+}
+
+pub(crate) fn mask_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    let bound = DataRule {
+        arguments: Arguments::Each {
+            expected: vec![Expect::String; 5],
+            repeated: None,
+            site: Some(Site::Rule("mask")),
+        },
+        result: ResultType::Argument(0),
+        nullable: Nullable::Always,
+    }
+    .resolve(input)?;
+    let names = ["upperChar", "lowerChar", "digitChar", "otherChar"];
+    for (at, name) in (1..).zip(names) {
+        let Some(argument) = input.arguments.get(at) else {
+            continue;
+        };
+        let refusal = if argument.foldable {
+            let construct = match &argument.value {
+                None => "a mask character that is foldable but not a literal",
+                Some(Scalar::String(text, _)) if text.chars().count() != 1 => {
+                    "a mask character of other than one character, which Spark refuses with INPUT_SIZE_NOT_ONE, a condition the error crate does not hold yet"
+                }
+                Some(_) => continue,
+            };
+            Refusal::new(
+                Condition::ReparkNotSupportedYet,
+                vec![
+                    ("construct", Fill::Text(construct.to_string())),
+                    ("unit", Fill::Text("FN2".to_string())),
+                ],
+            )
+        } else {
+            Refusal::new(
+                Condition::DatatypeMismatchNonFoldableInput,
+                vec![
+                    ("inputName", Fill::Text(format!("`{name}`"))),
+                    (
+                        "inputType",
+                        Fill::Text(quoted_type(&argument.data_type.sql())),
+                    ),
+                    ("inputExpr", Fill::Argument(at)),
+                    ("sqlExpr", Fill::Call),
+                ],
+            )
+        };
+        return Err(refusal.with_conversions(bound.conversions.clone()));
+    }
+    Ok(bound)
 }

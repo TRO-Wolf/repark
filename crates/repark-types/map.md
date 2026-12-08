@@ -19,7 +19,7 @@ change, made before the code that needs it.
 | `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. |
 | `src/zone.rs` | Zone rules as an interface (unit P2b): `ZoneRules`, `RegionRules`, `LocalOffsets`, `Zone`, `Resolved`, `ZoneName`, `SHORT_ZONE_IDS`. |
 | `src/compare.rs`, `src/compare/`, `src/fold.rs` | The named comparisons of types; `metadata.rs` Spark's `Metadata.equals`; Java's and `UTF8_LCASE`'s case rules. |
-| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` and `same/` the four comparisons ([src/literal/map.md](src/literal/map.md)), `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
+| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values, `Scalar::minimum_decimal` the decimal of an integral literal's digits; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` and `same/` the four comparisons ([src/literal/map.md](src/literal/map.md)), `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
 | `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
 | `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. |
 | `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
@@ -44,13 +44,16 @@ A type is generator JSON (`{"a": t, "n"}` array, `{"k", "v", "n"}` map, `{"s": [
 `REPARK_COLLATION_EQUALITY_UNDECIDED`, `REPARK_SCALAR_TEXT_TOO_LONG` (a padded `CHAR` text past `MAX_TEXT_BYTES`; Spark 4.1.2 fails with a JVM `OutOfMemoryError` there). Spark's map and grouping refusals are listed in
 [src/literal/map.md](src/literal/map.md). `missing_errors_doc` and `missing_panics_doc` are allowed in `lib.rs`.
 
-**Nesting bound.** `MAX_NESTING` is 16,384 array, map and struct levels. Spark 4.1.2 has no bound of its own: it
-reads until the JVM stack overflows, and the edge moves with JIT warm-up (measured 2026-12-07, fresh JVMs:
-`parseDataType` arrays 750 cold to 8,000 warm, every depth from 9,000 to 16,000 failing, maps 3,000, structs 250 to 750, `parseTableSchema`
-arrays 6,000, `fromDDL` arrays 3,000). The bound is about twice the deepest text Spark was seen to read.
-The value constructors refuse past it (the type grammar's bound is the parser's `DEPTH_LIMIT`); every operation (printers, comparisons, `Clone`, `Drop`,
-`Debug`, `Literal.sql`, value equality) uses an explicit stack, so a deeper type built in code is still safe. Type parts
-are shared (`Arc`): `clone` is shallow and a value chain of 16,000 levels takes 52 ms and 12 MB (debug build).
+**Nesting bound.** `MAX_NESTING` is 256 array, map and struct levels (owner ruling, unit DT1): real schemas nest a few dozen
+levels. Spark 4.1.2 has no bound of its own: it reads until the JVM stack overflows, and the edge moves with JIT
+warm-up (measured 2026-12-08: every shape read at 257; at 1,000 cold JVMs fail with `StackOverflowError` or
+`FAILED_TO_PARSE_TOO_COMPLEX` and warm ones read arrays). The engine refuses a type past 256 where Spark reads it: a
+known difference, pinned in `repark-parser-spark/tests/types/nesting.rs::a_type_spark_reads_past_256_levels_is_refused_divergence`.
+The value constructors, the stored-form reader, function signatures and the parser's type grammar refuse past it
+(`REPARK_TYPE_NESTING_TOO_DEEP`); a text deep enough to pass the parser's `DEPTH_LIMIT` first still gets
+`FAILED_TO_PARSE_TOO_COMPLEX`. A type built in code (a catalog schema) is not checked against the bound; every
+operation still uses an explicit stack, so a deeper type built in code is still safe. Type parts are shared (`Arc`):
+`clone` is shallow and a value chain stops at 256 levels.
 
 **Taking a type or a value apart.** `DataType`, `Scalar` and `MetadataValue` implement `Drop`, so Rust refuses to
 move a field out of one by pattern. A caller matches on a reference and clones the child it keeps. The plan spec's

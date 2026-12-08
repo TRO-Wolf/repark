@@ -1,3 +1,4 @@
+mod differences;
 mod excuses;
 pub(crate) mod harness;
 mod tables;
@@ -634,6 +635,7 @@ fn declared_failure_equals_the_executed_edges_in_both_directions() {
                 (Ok(_), _) => false,
                 (Err(_), Ok(_)) => true,
                 (Err(_), Err(_)) if unheld(answer) => false,
+                (Err(_), Err(_)) if harness::raised_outside(answer) => true,
                 (Err(_), Err(_)) => continue,
             };
             let question = answer.request().question();
@@ -704,6 +706,9 @@ fn ran(sets: &[repark_testkit::stored::AnswerSet], id: &str) -> Option<Ran> {
     let answer = sets.iter().find_map(|set| set.get(id).ok())?;
     if answer.rows().is_ok() || unheld(answer) {
         return Some(Ran::Passed);
+    }
+    if harness::raised_outside(answer) {
+        return Some(Ran::Failed);
     }
     let refused = answer.error().ok()?;
     let analysis = refused.condition_name().is_some_and(|name| {

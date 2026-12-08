@@ -44,3 +44,16 @@ fn an_unmodelled_setting_is_refused_by_name() {
     assert!(refused("spark.sql.timeType.enabled", "true").is_none());
     assert!(refused("spark.sql.ansi.enabled", "false").is_none());
 }
+
+#[test]
+fn the_trim_collation_and_stable_alias_settings_are_refused_by_name() {
+    for (key, value) in [
+        ("spark.sql.collation.trim.enabled", "false"),
+        ("spark.sql.stableDerivedColumnAlias.enabled", "true"),
+    ] {
+        let found = refused(key, value).unwrap_or_else(|| panic!("{key} was ignored"));
+        assert_eq!(found.construct(), format!("the setting {key}={value}"));
+    }
+    assert!(refused("spark.sql.collation.trim.enabled", "true").is_none());
+    assert!(refused("spark.sql.stableDerivedColumnAlias.enabled", "false").is_none());
+}

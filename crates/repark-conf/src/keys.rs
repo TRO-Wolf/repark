@@ -110,6 +110,11 @@ pub const LEGACY_EXPONENT_LITERAL_AS_DECIMAL: Flag = Flag {
     default: false,
     difference: None,
 };
+pub const STABLE_DERIVED_COLUMN_ALIAS: Flag = Flag {
+    key: "spark.sql.stableDerivedColumnAlias.enabled",
+    default: false,
+    difference: None,
+};
 pub const PARTITION_COLUMN_TYPE_INFERENCE: Flag = Flag {
     key: "spark.sql.sources.partitionColumnTypeInference.enabled",
     default: true,
@@ -253,6 +258,7 @@ const fn undeclared(key: &'static str) -> Text {
     }
 }
 
+pub const COLLATION_TRIM_ENABLED: Text = undeclared("spark.sql.collation.trim.enabled");
 pub const ICEBERG_MERGE_SCHEMA: Text = undeclared("spark.sql.iceberg.merge-schema");
 pub const ICEBERG_COMPRESSION_CODEC: Text = undeclared("spark.sql.iceberg.compression-codec");
 pub const ICEBERG_COMPRESSION_LEVEL: Text = undeclared("spark.sql.iceberg.compression-level");
@@ -297,6 +303,8 @@ pub const DECLARED: &[&dyn Declared] = &[
     &GEOSPATIAL_ENABLED,
     &LEGACY_LPAD_RPAD_STRING,
     &LEGACY_EXPONENT_LITERAL_AS_DECIMAL,
+    &COLLATION_TRIM_ENABLED,
+    &STABLE_DERIVED_COLUMN_ALIAS,
     &PARTITION_COLUMN_TYPE_INFERENCE,
     &ESCAPED_STRING_LITERALS,
     &ANSI_ENFORCE_RESERVED_KEYWORDS,

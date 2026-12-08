@@ -13,10 +13,8 @@ The crate's contract is [CONTRACT.md](CONTRACT.md).
 | `Cargo.toml` | Depends on `repark-error`, `repark-function-api` and `repark-types` only; workspace lints. |
 | `CONTRACT.md` | The crate's contract: the one job, what must always hold, what it may depend on, the exit tests. |
 | `src/lib.rs` | Crate attributes, the modules, `declarations()`. |
-| `src/build.rs` | The entry builder and the signature helpers, trimmed to what this family uses. |
-| `src/fails.rs` | `CANNOT_FAIL`, the functions declared unable to fail in both modes, each proven in `crates/repark-testkit/tests/fixtures/families/cannot-fail.md`; every other function is declared able to fail (applied by `Entry::measured`). |
-| `src/props.rs` | `NOT_FOLDABLE` and `NULL_INTOLERANT`, the names Spark measures as not foldable over literals and as null-intolerant (`crates/repark-testkit/tests/fixtures/families/properties.tsv`); `Entry::declare` reads them. |
+| `src/build.rs` | The entry builder and the signature helpers, trimmed to what this family uses; every declaration is built with the cautious flags: able to fail in both modes, not foldable, not null-intolerant. |
 | `src/table.rs` | Date parts, date arithmetic, conversions, the `make_*` constructors. |
 | `src/rules.rs` | Named rules: the defaults printed in refusals, `make_*_interval`, `make_interval`, `try_make_interval`, `make_timestamp*`, `convert_timezone`, and the rest. |
-| `src/part.rs` | `date_part`, `datepart`, the `extract` fields. |
+| `src/part.rs` | `date_part`, `datepart`, the `extract` fields; a foldable non-literal field is refused by name as not yet. |
 | `src/time.rs` | The TIME functions: `hour`, `minute`, `second` over TIME, `time_diff`, `time_trunc`, `make_time`, `current_time`. |

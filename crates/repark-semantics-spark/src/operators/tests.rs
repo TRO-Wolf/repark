@@ -249,3 +249,46 @@ fn case_nullability_stops_at_a_literal_true() {
     );
     assert!(!operators.case_nullable(&[Some(false), Some(true)], &[false, false], Some(true)));
 }
+
+fn decimal_constant(unscaled: i128, precision: u32, scale: u32) -> Argument {
+    let data_type = repark_types::DecimalType::new(precision, scale).unwrap();
+    Argument::constant(repark_types::Scalar::Decimal(
+        repark_types::DecimalValue::new(unscaled, data_type).unwrap(),
+    ))
+}
+
+#[test]
+fn a_decimal_literal_on_the_long_bound_meets_a_long_literal() {
+    use repark_analyzer::Replaced;
+    use repark_types::Scalar;
+    let long = || Argument::column(DataType::Long, true);
+    let at_max = super::literals::replaced(
+        "<",
+        &[long(), decimal_constant(92_233_720_368_547_758_070, 20, 1)],
+    );
+    assert_eq!(
+        at_max,
+        Some(Replaced::Arguments(vec![
+            None,
+            Some(Scalar::Long(i64::MAX))
+        ])),
+        "ve.ltmax"
+    );
+    let at_min = super::literals::replaced(
+        ">",
+        &[long(), decimal_constant(-92_233_720_368_547_758_080, 20, 1)],
+    );
+    assert_eq!(
+        at_min,
+        Some(Replaced::Arguments(vec![
+            None,
+            Some(Scalar::Long(i64::MIN))
+        ])),
+        "ve.gtmin"
+    );
+    let past_max = super::literals::replaced(
+        "<",
+        &[long(), decimal_constant(92_233_720_368_547_758_071, 20, 1)],
+    );
+    assert_eq!(past_max, Some(Replaced::Value(Scalar::Boolean(true))));
+}

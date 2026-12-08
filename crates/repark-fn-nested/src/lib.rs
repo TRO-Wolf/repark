@@ -4,9 +4,7 @@
 mod build;
 mod create;
 mod elements;
-mod fails;
 mod order;
-mod props;
 mod rules;
 mod sequence;
 mod table;
@@ -22,7 +20,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::array_entries())
         .chain(table::generated())
     {
-        all.push(entry.measured().declare()?);
+        all.push(entry.declare()?);
     }
     Ok(all)
 }

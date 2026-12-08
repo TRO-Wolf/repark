@@ -566,3 +566,19 @@ get	value	false
 set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.exponentLiteralAsDecimal.enabled	confType=boolean	confValue=maybe
 unset	value	false
 end
+setting	spark.sql.collation.trim.enabled
+spark	4.1.2
+recorded	2026-12-08T14:09:22Z
+door	spark.conf
+get	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.collation.trim.enabled"
+set	maybe	value	maybe
+unset	error	SQL_CONF_NOT_FOUND	sqlConf="spark.sql.collation.trim.enabled"
+end
+setting	spark.sql.stableDerivedColumnAlias.enabled
+spark	4.1.2
+recorded	2026-12-08T14:09:22Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.stableDerivedColumnAlias.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end

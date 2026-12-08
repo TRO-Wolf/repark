@@ -524,10 +524,7 @@ pub fn collate(input: &Operand<'_>, name: &str) -> Result<DataType, Error> {
             ("requiredType", "\"STRING\"".to_string()),
             ("inputSql", format!("\"{}\"", input.sql)),
             ("inputType", quoted_type(&input.data_type.sql())),
-            (
-                "sqlExpr",
-                format!("\"collate({}, {})\"", input.sql, collation.name()),
-            ),
+            ("sqlExpr", format!("\"collate({}, {name})\"", input.sql)),
         ],
     ))
 }

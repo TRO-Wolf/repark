@@ -11,8 +11,9 @@ use repark_testkit::stored::{Answer, AnswerSet, Entry, Typed, Typing};
 use repark_types::{DataType, Field, MetadataValue, Schema};
 
 use crate::support::{World, fixture, loaded, parse};
+use crate::typing::differences::{known, only_the_data_type_differs};
 
-pub const SETS: &[&str] = &["more", "ops1", "ops2", "extra", "fix"];
+pub const SETS: &[&str] = &["more", "ops1", "ops2", "extra", "fix", "fix2"];
 
 pub fn typing_sets() -> Vec<AnswerSet> {
     SETS.iter()
@@ -540,8 +541,7 @@ pub fn without_casts(tree: &str) -> String {
         .join(" ")
 }
 
-pub const COLLATE_NULL: &str =
-    "Spark prints an indeterminate collation as COLLATE NULL in the refusal";
+pub const COLLATE_NULL: &str = "S2-1: Spark prints a struct of indeterminate collation as COLLATE NULL in dataType, the engine the inputs' types";
 
 fn without_metadata(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -648,13 +648,13 @@ pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &
     if let Some(name) = test_declaration(grid.answer.request().question()) {
         return Outcome::NotYet(format!("{name}, whose rule here is a test's own"));
     }
-    match (spark, found) {
+    let outcome = match (spark, &found) {
         (_, Err(error)) if error.condition() == Condition::ReparkNotSupportedYet => {
             Outcome::NotYet(error.parameter("construct").unwrap_or("?").to_string())
         }
         (Typed::Unheld(reason), Ok(_) | Err(_)) => Outcome::NotYet(format!("unheld {reason}")),
         (Typed::Typed { .. }, Ok(statement)) => {
-            judge_typed(&format!("{id}: {text}"), spark, &statement, validator)
+            judge_typed(&format!("{id}: {text}"), spark, statement, validator)
         }
         (Typed::Typed { tree, .. }, Err(error)) => Outcome::Off(format!(
             "{id}: {text}: spark {}; mine refused {}",
@@ -663,7 +663,7 @@ pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &
         )),
         (Typed::Refused { condition, .. }, Ok(statement)) => Outcome::Off(format!(
             "{id}: {text}: spark refused {condition}; mine {}",
-            rendered(&statement).map_or_else(String::new, |found| found.tree)
+            rendered(statement).map_or_else(String::new, |found| found.tree)
         )),
         (
             Typed::Refused {
@@ -674,22 +674,26 @@ pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &
         ) => {
             let mut wanted = wanted.clone();
             wanted.sort();
-            if error.condition().name() == condition && parameters(&error) == wanted {
+            if error.condition().name() == condition && parameters(error) == wanted {
                 Outcome::RefusedEqual
             } else if error.condition().name() == condition
-                && wanted
-                    .iter()
-                    .any(|(_, value)| value.contains("COLLATE NULL"))
+                && only_the_data_type_differs(&wanted, &parameters(error))
             {
                 Outcome::Known(COLLATE_NULL)
             } else {
                 Outcome::Off(format!(
                     "{id}: {text}: spark {condition} {wanted:?}; mine {} {:?}",
                     error.condition().name(),
-                    parameters(&error)
+                    parameters(error)
                 ))
             }
         }
+    };
+    match outcome {
+        Outcome::Off(line) => {
+            known(grid.answer.id(), spark, &found).map_or(Outcome::Off(line), Outcome::Known)
+        }
+        other => other,
     }
 }
 
@@ -738,6 +742,30 @@ pub fn bind_plain(text: &str, ansi: bool, mine: &Mine) -> Result<Statement, Erro
     Ok(bound)
 }
 
+pub fn bind_settled(answer: &Answer, ansi: bool, mine: &Mine) -> Result<Statement, Error> {
+    let mut catalog = MemoryCatalog::new();
+    catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
+    let world = World {
+        catalog,
+        context: Context::spark(&[]),
+    };
+    let text = answer.request().question();
+    let statement = parse(text)?;
+    let loaded = loaded(&world, &world.context, &statement);
+    let settings = snapshot_with(answer.provenance().settings(), ansi);
+    let inputs = Inputs {
+        relations: &loaded.descriptions,
+        context: &world.context,
+        views: &loaded.views,
+        functions: &mine.functions,
+        dialect: &Spark,
+        settings: &settings,
+        variables: &[],
+        text: Some(text),
+    };
+    analyze(&statement, &inputs)
+}
+
 pub fn first_item(statement: &Statement) -> Option<&Expr> {
     let Statement::Query(query) = statement else {
         return None;
@@ -749,6 +777,12 @@ pub fn first_item(statement: &Statement) -> Option<&Expr> {
         ProjectItem::Define(definition) => Some(&definition.value),
         ProjectItem::Keep(_) => None,
     }
+}
+
+pub fn raised_outside(answer: &Answer) -> bool {
+    answer
+        .rows()
+        .is_err_and(|error| error.to_string().contains("not recorded: failed: "))
 }
 
 pub fn tree_can_fail(expr: &Expr) -> bool {

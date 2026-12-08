@@ -60,8 +60,7 @@ unpadded text (owner ruling, contract above). The cells `char_literal.*` hold Sp
 value Spark reads back from RePark's text, which is the same value.
 
 **Shared type parts.** An array's element type, a map's key and value types and a field's type are `Arc`s, so a
-clone of a type is shallow and a nested value's type shares its parent's parts (a value chain of 16,000 levels: 52 ms
-and 12 MB, debug build; it was 12.6 GB). `Drop` takes each part out and drops it only when it is the last owner, with
+clone of a type is shallow and a nested value's type shares its parent's parts (a value chain stops at `MAX_NESTING`, 256 levels; `tests/cells/cost.rs` holds chains at the bound under 1 s and 100 MB, and a 16,000-level chain is refused when it is built). `Drop` takes each part out and drops it only when it is the last owner, with
 no recursion. A type built from one part used twice (`struct<a: t, b: t>`, 64 times over) is walked once per part by
 `nesting` and by the comparisons' type checks; its printed forms are as long as the tree it stands for, as Spark's,
 whose type objects share parts the same way. The cost tests are `tests/cells/cost.rs`: each probe runs in a child

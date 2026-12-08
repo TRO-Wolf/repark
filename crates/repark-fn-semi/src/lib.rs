@@ -3,8 +3,6 @@
 
 mod build;
 mod ddl;
-mod fails;
-mod props;
 
 mod table;
 
@@ -20,7 +18,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::generators())
         .chain(table::inferred())
     {
-        all.push(entry.measured().declare()?);
+        all.push(entry.declare()?);
     }
     Ok(all)
 }

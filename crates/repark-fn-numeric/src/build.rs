@@ -12,7 +12,6 @@ pub(crate) struct Entry {
     signatures: Vec<Signature>,
     rule: TypeRule,
     determinism: Determinism,
-    failure: Failure,
     reads: Vec<Facet>,
     display: Option<(&'static str, CallStyle)>,
     named: bool,
@@ -26,7 +25,6 @@ pub(crate) fn entry(name: &'static str, signatures: Vec<Signature>, rule: TypeRu
         signatures,
         rule,
         determinism: Determinism::Deterministic,
-        failure: Failure::ALWAYS,
         reads: vec![Facet::Ansi],
         display: None,
         named: false,
@@ -49,15 +47,6 @@ impl Entry {
         self
     }
 
-    pub(crate) fn measured(mut self) -> Self {
-        self.failure = if crate::fails::CANNOT_FAIL.contains(&self.name) {
-            Failure::NEVER
-        } else {
-            Failure::ALWAYS
-        };
-        self
-    }
-
     pub(crate) fn declare(self) -> Result<Declaration, Error> {
         let declaration = Declaration::new(
             FunctionId::builtin(self.name)?,
@@ -67,11 +56,9 @@ impl Entry {
             self.rule,
             Properties {
                 determinism: self.determinism,
-                failure: self.failure,
-                null_intolerant: crate::props::NULL_INTOLERANT.contains(&self.name),
-                foldable: matches!(self.kind, repark_function_api::Kind::Scalar)
-                    && self.determinism == Determinism::Deterministic
-                    && !crate::props::NOT_FOLDABLE.contains(&self.name),
+                failure: Failure::ALWAYS,
+                null_intolerant: false,
+                foldable: false,
                 named_arguments: self.named,
                 reads: self.reads,
             },

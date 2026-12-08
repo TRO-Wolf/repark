@@ -64,11 +64,11 @@ design. A tuple whose Spark type RePark cannot hold (`IndeterminateStringType`) 
 | `src/class.rs` | `Class`, the 26 type classes a row names; `class_of`; the numeric precedence |
 | `src/casts.rs` | `CAST_ROWS` (from, to, when, legacy, ansi, cells), first match wins, nested types recurse with Spark's nullability rule; `NULL_ROWS` (the nullability a cast adds); `up_cast`; `FAIL_ROWS` and `can_fail` |
 | `src/settings.rs` | `SETTINGS`; the `Rules` a snapshot gives, or the setting refused by name |
-| `src/common.rs` | tightest and wider common types (ANSI and legacy), decimal widening and bounding, nested merge |
+| `src/common.rs` | tightest and wider common types (ANSI and legacy) in one walk that visits each pair of nodes once (linear in the depth; `common/tests.rs` counts the visits), decimal widening and bounding, nested merge |
 | `src/coercion.rs` | `SparkCoercion` (function-api's `Coercion`): the implicit conversion to an `Expect` per mode; `EXPECTS`, the site of a function that converts nothing but a NULL |
 | `src/collation.rs` | `COLLATING` (where Spark puts arguments on one collation: comparisons, `IN`, `concat`, `CASE`); over the strengths the analyzer derives, explicit wins, then a single implicit one; two explicit is `COLLATION_MISMATCH.EXPLICIT`, two implicit `INDETERMINATE_COLLATION_IN_EXPRESSION`; `COLLATE`'s type |
 | `src/types.rs` | `SparkTypes` (the analyzer's `TypeRules`): written type, cast, CASE, element key, chained casts, spelled names, `COLLATE` and the collation of arguments |
-| `src/operators.rs`, `src/operators/` | `OPERATORS` (one row per binary operator: family, accepted types, result, ordering, null safety, can fail per mode, cells); `declarations()`; `rules.rs` (Spark's steps in order: strings, decimal precision, boolean equality, division, implicit casts, ExpectsInputTypes' NULL); `datetime.rs` (date, timestamp, TIME and interval arithmetic: which kernel, which casts, its spelling); `lists.rs` (`IN`, `LIKE`, `concat`); `literals.rs` (`LITERAL_REWRITES`, `BOOLEAN_EQUALITY`); `failing.rs` (`FAILING`); `table.rs`, `steps.rs`; `LITERAL_FUNCTIONS` (`current_date` and kin, cited by `name.*`); `between()` |
+| `src/operators.rs`, `src/operators/` | `OPERATORS` (one row per binary operator: family, accepted types, result, ordering, null safety, can fail per mode, cells); `declarations()`; `rules.rs` (Spark's steps in order: strings, decimal precision, boolean equality, division, implicit casts, ExpectsInputTypes' NULL); `datetime.rs` (date, timestamp, TIME and interval arithmetic: which kernel, which casts, its spelling); `lists.rs` (`IN`, `LIKE`, `concat`); `literals.rs` (`LITERAL_REWRITES`, `BOOLEAN_EQUALITY`); `failing.rs` (`FAILING`; `DATE` plus a day-time interval or an integral can fail in both modes: constant folding at the maximum date raises, `fail.118max`, `fail.119max`); `table.rs`, `steps.rs`; `LITERAL_FUNCTIONS` (`current_date` and kin, cited by `name.*`); `between()` |
 | `src/output.rs` | names and error text of calls, casts and `CASE`; `SPELLINGS` (a function Spark prints another way: `(IF(a, b, c))`) |
 
 Example rows and their cells. Cast: `both(STRINGS, NUMERIC)` — `cast.int:15` (`CAST(c15 AS INT)`, typed in both
@@ -93,7 +93,7 @@ table says default and strongest).
 
 **Fix round of A2, 2026-12-08** (`typing.fix`: `lit`, `set`, `tdef`, `case`, `names`, `char`, `mapkey`,
 `fail` cells). All grids: 216,186 cell-modes, 66,617 equal, 109,904 refused equal, 39,637 not yet, 28 known,
-0 off; every not-yet and known class has its exact count in `tests/grid/typing/excuses.rs`, and a function the
+0 off (these counts do not cover `typing.fix2`; see Fix 2 of A2 at the end); every not-yet and known class has its exact count in `tests/grid/typing/excuses.rs`, and a function the
 test declares (`coalesce`, `array`, `map`, `greatest`, `IF`) is counted not yet, never equal. Spark's rules
 also turn on things a column's type does not show; each is a table here.
 - *Literals.* An integral literal beside a decimal is cast to `DECIMAL(digits, 0)` (`Side::minimum_decimal`;
@@ -106,7 +106,9 @@ also turn on things a column's type does not show; each is a table here.
   `equalsStructurally`), `spark.sql.timeType.enabled` (off: a written `TIME` is `UNSUPPORTED_TIME_TYPE`; a
   `TIME` literal and `current_time` still type). Every other setting that changes a type, a cast, a refusal or
   a nullability at analysis is refused by name at its other value, each row citing a cell where Spark answers
-  differently.
+  differently. The refused list also gains `spark.sql.collation.trim.enabled=false` (cell `va.set.trimoff2:0`) and
+  `spark.sql.stableDerivedColumnAlias.enabled=true` (cell `vg.add:0`). Refused, not modelled: the parser's
+  `trim_collations` option is not fed from settings anywhere today, so modelling it would mean new wiring.
 - *`CASE`.* A condition must be `BOOLEAN` (`UNEXPECTED_INPUT_TYPE`, after `DATA_DIFF_TYPES`); nullability
   stops at the first literal `TRUE` (`CaseWhen.nullable`); the collation step is skipped when a value holds no
   string, as `findLeastCommonStringType` folds over every value; values that become one indeterminate type
@@ -114,11 +116,13 @@ also turn on things a column's type does not show; each is a table here.
 - *Collation by shape.* Inputs' collations merge by shape (`mergeStructurally`): a string meets an array's
   strings, structs merge by position, other pairs must be equal; where that fails no collation step runs and
   the type error stands (`coll.shape.*`); a `CASE` whose values merge but stay unlike lists them with Spark's
-  `STRING COLLATE NULL` (`indeterminate_sql`).
+  `STRING COLLATE NULL` (`indeterminate_sql`). The harness's `COLLATE NULL` excuse now excuses only the `dataType` parameter (every other parameter is compared, and Spark's text must hold `COLLATE NULL` and the engine's must not).
 - *Can fail* (`FAIL_ROWS` for casts, `FAILING` for operators, each row citing executed `fail.*` edges in both
   modes): interval arithmetic and interval casts fail in both modes, a cast between an interval and a number
   when the ranges allow it (`Fails::Range`); a `VARIANT` source in both; `LIKE`, `ILIKE`, `RLIKE` in both
-  (pattern errors); floating arithmetic and casts to floating types never; `/`, `%`, `div` under ANSI.
+  (pattern errors); floating arithmetic and casts to floating types never; `/`, `%`, `div` under ANSI; a cast from `DATE` to `TIMESTAMP` or `TIMESTAMP_NTZ`, and between `TIMESTAMP` and `TIMESTAMP_NTZ`, fails in both modes (long overflow; the second only in a session zone other than UTC: `fail.165`); a cast from a timestamp to `DATE` never; `DATE - DATE` and timestamp minus timestamp fail in both modes; `TIME` plus or minus a day-time interval fails in both modes (`DATETIME_OVERFLOW`); negation of a decimal of 35 or more digits fails in both modes (`FailingRow::digits`), of a narrower exact type under ANSI.
 - *Depth.* Every recursive walk over a type or a printed shape takes `stack::Depth` and `descend`, or is a loop.
 - *Not yet, by name:* `CHAR`/`VARCHAR` columns (the analyzer's `CharColumn`), a `CASE` whose literal `TRUE`
   makes it not nullable (the plan validator's rule), refusal text the dialect cannot print.
+
+**Fix 2 of A2.** `typing.fix2` holds 18 executed edges, `fail.163`-`fail.165` and `fail.167`-`fail.181` (both modes), the max-date edges `fail.118max` and `fail.119max` (both modes), 8 `over.*` edges (ANSI), 28 typing cells of the second review (`va.*`, `vd.*`, `vf.*`, `vg.*`, `vh.*`, `vk.*`, `vl.*`) and 3 `vw.` cells (a nested `CASE`; a string reference only in `ELSE`). The known differences live in `tests/grid/typing/differences.rs` (each with its reason, kind, the one field it excuses and its cells) and are counted in `tests/grid/typing/excuses.rs`; the over-declared failures of S3-3 are `OVER_DECLARED` in `tests/grid/typing/differences.rs`.

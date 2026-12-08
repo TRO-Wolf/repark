@@ -78,6 +78,9 @@ pub fn number(part: &str) -> Option<Written_> {
             crate::printing::java_double(double),
         ));
     }
+    if let Some(text) = part.strip_suffix("BD") {
+        return number(text);
+    }
     let (whole, fraction) = part.split_once('.')?;
     let digits = format!("{whole}{fraction}");
     let unscaled: i128 = digits.parse().ok()?;

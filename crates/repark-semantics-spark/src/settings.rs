@@ -1,11 +1,11 @@
 use repark_analyzer::{Rules, Unsupported};
 use repark_conf::keys::{
-    ANSI_ENABLED, CASE_SENSITIVE, CHAR_AS_VARCHAR, CONCAT_BINARY_AS_STRING,
+    ANSI_ENABLED, CASE_SENSITIVE, CHAR_AS_VARCHAR, COLLATION_TRIM_ENABLED, CONCAT_BINARY_AS_STRING,
     DECIMAL_ALLOW_PRECISION_LOSS, DECIMAL_RETAIN_FRACTION_DIGITS_ON_TRUNCATE, ELT_OUTPUT_AS_STRING,
     GEOSPATIAL_ENABLED, LEGACY_CHAR_VARCHAR_AS_STRING, LEGACY_DATETIME_TO_STRING,
     LEGACY_EXPONENT_LITERAL_AS_DECIMAL, LEGACY_INTERVAL_ENABLED, LEGACY_LPAD_RPAD_STRING,
     LEGACY_NEGATIVE_DECIMAL_SCALE, LITERAL_PICK_MINIMUM_PRECISION, PRESERVE_CHAR_VARCHAR_TYPE_INFO,
-    READ_SIDE_CHAR_PADDING, TIME_TYPE_ENABLED, TIMESTAMP_TYPE,
+    READ_SIDE_CHAR_PADDING, STABLE_DERIVED_COLUMN_ALIAS, TIME_TYPE_ENABLED, TIMESTAMP_TYPE,
 };
 use repark_conf::{Flag, Options, Snapshot, TimestampType};
 use repark_function_api::{Mode, Setting};
@@ -148,6 +148,16 @@ pub static SETTINGS: &[SettingRow] = &[
         "the type of lpad and rpad over binary values",
         &["set.lpad.lpad:9"],
     ),
+    refused(
+        "spark.sql.collation.trim.enabled",
+        "a trim collation is UNSUPPORTED_FEATURE.TRIM_COLLATION when off",
+        &["va.set.trimoff2:0"],
+    ),
+    refused(
+        "spark.sql.stableDerivedColumnAlias.enabled",
+        "the output name of an unaliased item",
+        &["vg.add:0"],
+    ),
 ];
 
 const REFUSED_FLAGS: &[&Flag] = &[
@@ -166,6 +176,7 @@ const REFUSED_FLAGS: &[&Flag] = &[
     &GEOSPATIAL_ENABLED,
     &LEGACY_LPAD_RPAD_STRING,
     &LEGACY_EXPONENT_LITERAL_AS_DECIMAL,
+    &STABLE_DERIVED_COLUMN_ALIAS,
 ];
 
 fn refusal(settings: &Snapshot) -> Option<Unsupported> {
@@ -174,6 +185,14 @@ fn refusal(settings: &Snapshot) -> Option<Unsupported> {
         if value != flag.default {
             return Some(Unsupported::Setting(format!("{}={value}", flag.key)));
         }
+    }
+    if let Some(trim) = settings.get(&COLLATION_TRIM_ENABLED)
+        && !trim.trim().eq_ignore_ascii_case("true")
+    {
+        return Some(Unsupported::Setting(format!(
+            "{}={trim}",
+            COLLATION_TRIM_ENABLED.key
+        )));
     }
     let timestamp = settings.get(&TIMESTAMP_TYPE);
     if timestamp != TimestampType::TimestampLtz {
