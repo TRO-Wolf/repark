@@ -214,7 +214,7 @@ RePark builds its own query engine side by side with what ships, with the goal o
 at the end (owner, 2026-12-06). The layout of record, the rings and the twelve rules are in
 [docs/engine/architecture.md](docs/engine/architecture.md); the units of stages S0 to S2 are in
 [docs/engine/build-plan.md](docs/engine/build-plan.md). Twelve engine crates exist as skeletons, each holding
-only its contract in its `map.md`. No crate above depends on one of them and none of them depends on a crate
+only its contract in its `CONTRACT.md`. No crate above depends on one of them and none of them depends on a crate
 above; their rings and edges are in `scripts/check_crate_dag.py`, and they have a CI job of their own
 (`make engine-check`).
 

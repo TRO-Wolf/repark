@@ -1842,6 +1842,27 @@ message	[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve "min(m)" due to
 printed	[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve "min(m)" due to data type mismatch: The `min` does not support ordering on type "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
 plan	yes
 end
+cell	invalid_map_key_type_map
+spark	4.1.2
+recorded	2026-12-08T03:48:48Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.preserveCharVarcharTypeInfo=true	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1	spark.sql.timeType.enabled=true
+door	sql
+statement	SELECT map(map(1, 2), 1) AS r
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"map(map(1, 2), 1)"
+context	fragment	7	23	1	7
+text	SELECT map(map(1, 2), 1) AS r
+fragment	map(map(1, 2), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(map(1, 2), 1) AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(map(1, 2), 1)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(map(1, 2), 1)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
 cell	null_type_array_contains
 spark	4.1.2
 recorded	2026-12-07T15:26:36Z
@@ -2792,5 +2813,972 @@ template	The timezone: <timeZone> is invalid. The timezone must be either a regi
 parameter	timeZone	Mars/Base
 message	[INVALID_TIMEZONE] The timezone: Mars/Base is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'. SQLSTATE: 22009
 printed	[INVALID_TIMEZONE] The timezone: Mars/Base is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'. SQLSTATE: 22009
+plan	no
+end
+cell	cast_with_conf_suggestion
+spark	4.1.2
+recorded	2026-12-07T22:26:42Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST(DATE'2020-01-01' AS BOOLEAN)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType> with ANSI mode on.\nIf you have to cast <srcType> to <targetType>, you can set <config> as <configVal>.
+parameter	config	"spark.sql.ansi.enabled"
+parameter	configVal	'false'
+parameter	sqlExpr	"CAST(DATE '2020-01-01' AS BOOLEAN)"
+parameter	srcType	"DATE"
+parameter	targetType	"BOOLEAN"
+context	fragment	7	39	1	7
+text	SELECT CAST(DATE'2020-01-01' AS BOOLEAN)
+fragment	CAST(DATE'2020-01-01' AS BOOLEAN)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(DATE'2020-01-01' AS BOOLEAN)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS BOOLEAN)" due to data type mismatch: cannot cast "DATE" to "BOOLEAN" with ANSI mode on.\nIf you have to cast "DATE" to "BOOLEAN", you can set "spark.sql.ansi.enabled" as 'false'. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS BOOLEAN)" due to data type mismatch: cannot cast "DATE" to "BOOLEAN" with ANSI mode on.\nIf you have to cast "DATE" to "BOOLEAN", you can set "spark.sql.ansi.enabled" as 'false'. SQLSTATE: 42K09; line 1 pos 7
+plan	no
+end
+cell	cast_with_func_suggestion
+spark	4.1.2
+recorded	2026-12-07T22:26:42Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST(DATE'2020-01-01' AS INT)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType>.\nTo convert values from <srcType> to <targetType>, you can use the functions <functionNames> instead.
+parameter	functionNames	`UNIX_DATE`
+parameter	sqlExpr	"CAST(DATE '2020-01-01' AS INT)"
+parameter	srcType	"DATE"
+parameter	targetType	"INT"
+context	fragment	7	35	1	7
+text	SELECT CAST(DATE'2020-01-01' AS INT)
+fragment	CAST(DATE'2020-01-01' AS INT)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(DATE'2020-01-01' AS INT)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS INT)" due to data type mismatch: cannot cast "DATE" to "INT".\nTo convert values from "DATE" to "INT", you can use the functions `UNIX_DATE` instead. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION] Cannot resolve "CAST(DATE '2020-01-01' AS INT)" due to data type mismatch: cannot cast "DATE" to "INT".\nTo convert values from "DATE" to "INT", you can use the functions `UNIX_DATE` instead. SQLSTATE: 42K09; line 1 pos 7
+plan	no
+end
+cell	indeterminate_collation_in_expression
+spark	4.1.2
+recorded	2026-12-07T22:26:42Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW v AS SELECT 'a' COLLATE UTF8_LCASE AS x, 'b' AS y
+statement	SELECT x = y FROM v
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INDETERMINATE_COLLATION_IN_EXPRESSION
+sqlstate	42P22
+template	Data type of <expr> has indeterminate collation. Use COLLATE clause to set the collation explicitly.
+parameter	expr	"(x = y)"
+context	fragment	7	11	1	7
+text	SELECT x = y FROM v
+fragment	x = y
+summary	== SQL (line 1, position 8) ==\nSELECT x = y FROM v\n       ^^^^^\n
+message	[INDETERMINATE_COLLATION_IN_EXPRESSION] Data type of "(x = y)" has indeterminate collation. Use COLLATE clause to set the collation explicitly. SQLSTATE: 42P22
+printed	[INDETERMINATE_COLLATION_IN_EXPRESSION] Data type of "(x = y)" has indeterminate collation. Use COLLATE clause to set the collation explicitly. SQLSTATE: 42P22; line 1 pos 7
+plan	no
+end
+cell	collation_mismatch_explicit
+spark	4.1.2
+recorded	2026-12-07T22:26:43Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT ('a' COLLATE UTF8_LCASE) = ('b' COLLATE UNICODE)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	COLLATION_MISMATCH.EXPLICIT
+sqlstate	42P21
+template	Could not determine which collation to use for string functions and operators. Error occurred due to the mismatch between explicit collations: [<explicitTypes>]. Decide on a single explicit collation and remove others.
+parameter	explicitTypes	"STRING COLLATE UTF8_LCASE", "STRING COLLATE UNICODE"
+message	[COLLATION_MISMATCH.EXPLICIT] Could not determine which collation to use for string functions and operators. Error occurred due to the mismatch between explicit collations: ["STRING COLLATE UTF8_LCASE", "STRING COLLATE UNICODE"]. Decide on a single explicit collation and remove others. SQLSTATE: 42P21
+printed	[COLLATION_MISMATCH.EXPLICIT] Could not determine which collation to use for string functions and operators. Error occurred due to the mismatch between explicit collations: ["STRING COLLATE UTF8_LCASE", "STRING COLLATE UNICODE"]. Decide on a single explicit collation and remove others. SQLSTATE: 42P21
+plan	no
+end
+cell	unsupported_time_type
+spark	4.1.2
+recorded	2026-12-07T22:26:43Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST('00:00:00' AS TIME)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_TIME_TYPE
+sqlstate	0A000
+template	The data type TIME is not supported.
+message	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+printed	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+plan	no
+end
+cell	geospatial_disabled
+spark	4.1.2
+recorded	2026-12-07T22:26:43Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT CAST(NULL AS GEOMETRY(4326))
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED
+sqlstate	0A000
+template	The feature is not supported: Geospatial feature is disabled.
+message	[UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED] The feature is not supported: Geospatial feature is disabled. SQLSTATE: 0A000
+printed	[UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED] The feature is not supported: Geospatial feature is disabled. SQLSTATE: 0A000
+plan	no
+end
+cell	create_map_value_diff_types
+spark	4.1.2
+recorded	2026-12-07T22:32:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT map(0, true, 1, 1Y)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The given values of function <functionName> should all be the same type, but they are <dataType>.
+parameter	dataType	["BOOLEAN", "TINYINT"]
+parameter	functionName	`map`
+parameter	sqlExpr	"map(0, true, 1, 1)"
+context	fragment	7	25	1	7
+text	SELECT map(0, true, 1, 1Y)
+fragment	map(0, true, 1, 1Y)
+summary	== SQL (line 1, position 8) ==\nSELECT map(0, true, 1, 1Y)\n       ^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES] Cannot resolve "map(0, true, 1, 1)" due to data type mismatch: The given values of function `map` should all be the same type, but they are ["BOOLEAN", "TINYINT"]. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES] Cannot resolve "map(0, true, 1, 1)" due to data type mismatch: The given values of function `map` should all be the same type, but they are ["BOOLEAN", "TINYINT"]. SQLSTATE: 42K09; line 1 pos 7
+plan	no
+end
+cell	duplicate_clauses_comment
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT) USING parquet COMMENT 'x' COMMENT 'y'
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	DUPLICATE_CLAUSES
+sqlstate	42614
+template	Found duplicate clauses: <clauseName>. Please, remove one of them.
+parameter	clauseName	COMMENT
+context	fragment	0	59	1	0
+text	CREATE TABLE t (a INT) USING parquet COMMENT 'x' COMMENT 'y'
+fragment	CREATE TABLE t (a INT) USING parquet COMMENT 'x' COMMENT 'y'
+summary	== SQL (line 1, position 1) ==\nCREATE TABLE t (a INT) USING parquet COMMENT 'x' COMMENT 'y'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DUPLICATE_CLAUSES] Found duplicate clauses: COMMENT. Please, remove one of them. SQLSTATE: 42614
+printed	\n[DUPLICATE_CLAUSES] Found duplicate clauses: COMMENT. Please, remove one of them. SQLSTATE: 42614\n== SQL (line 1, position 1) ==\nCREATE TABLE t (a INT) USING parquet COMMENT 'x' COMMENT 'y'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	drop_temp_function_multi_part
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DROP TEMPORARY FUNCTION a.f
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.MULTI_PART_NAME
+sqlstate	42000
+template	Invalid SQL syntax: <statement> with multiple part name(<name>) is not allowed.
+parameter	name	`a`.`f`
+parameter	statement	DROP TEMPORARY FUNCTION
+context	fragment	0	26	1	0
+text	DROP TEMPORARY FUNCTION a.f
+fragment	DROP TEMPORARY FUNCTION a.f
+summary	== SQL (line 1, position 1) ==\nDROP TEMPORARY FUNCTION a.f\n^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.MULTI_PART_NAME] Invalid SQL syntax: DROP TEMPORARY FUNCTION with multiple part name(`a`.`f`) is not allowed. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.MULTI_PART_NAME] Invalid SQL syntax: DROP TEMPORARY FUNCTION with multiple part name(`a`.`f`) is not allowed. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nDROP TEMPORARY FUNCTION a.f\n^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	analyze_unexpected_noscan
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	ANALYZE TABLE t COMPUTE STATISTICS FULLSCAN
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.ANALYZE_TABLE_UNEXPECTED_NOSCAN
+sqlstate	42000
+template	Invalid SQL syntax: ANALYZE TABLE(S) ... COMPUTE STATISTICS ... <ctx> must be either NOSCAN or empty.
+parameter	ctx	FULLSCAN
+context	fragment	0	42	1	0
+text	ANALYZE TABLE t COMPUTE STATISTICS FULLSCAN
+fragment	ANALYZE TABLE t COMPUTE STATISTICS FULLSCAN
+summary	== SQL (line 1, position 1) ==\nANALYZE TABLE t COMPUTE STATISTICS FULLSCAN\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.ANALYZE_TABLE_UNEXPECTED_NOSCAN] Invalid SQL syntax: ANALYZE TABLE(S) ... COMPUTE STATISTICS ... FULLSCAN must be either NOSCAN or empty. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.ANALYZE_TABLE_UNEXPECTED_NOSCAN] Invalid SQL syntax: ANALYZE TABLE(S) ... COMPUTE STATISTICS ... FULLSCAN must be either NOSCAN or empty. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nANALYZE TABLE t COMPUTE STATISTICS FULLSCAN\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	set_quoted_value_semicolon
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET `a.b` = c;d
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_PROPERTY_VALUE
+sqlstate	42602
+template	<value> is an invalid property value, please use quotes, e.g. SET <key>=<value>
+parameter	key	"a.b"
+parameter	value	"c;d"
+context	fragment	0	14	1	0
+text	SET `a.b` = c;d
+fragment	SET `a.b` = c;d
+summary	== SQL (line 1, position 1) ==\nSET `a.b` = c;d\n^^^^^^^^^^^^^^^\n
+message	[INVALID_PROPERTY_VALUE] "c;d" is an invalid property value, please use quotes, e.g. SET "a.b"="c;d" SQLSTATE: 42602
+printed	\n[INVALID_PROPERTY_VALUE] "c;d" is an invalid property value, please use quotes, e.g. SET "a.b"="c;d" SQLSTATE: 42602\n== SQL (line 1, position 1) ==\nSET `a.b` = c;d\n^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	set_quoted_key_invalid
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET a b = `c`
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_PROPERTY_KEY
+sqlstate	42602
+template	<key> is an invalid property key, please use quotes, e.g. SET <key>=<value>.
+parameter	key	"a b"
+parameter	value	"c"
+context	fragment	0	12	1	0
+text	SET a b = `c`
+fragment	SET a b = `c`
+summary	== SQL (line 1, position 1) ==\nSET a b = `c`\n^^^^^^^^^^^^^\n
+message	[INVALID_PROPERTY_KEY] "a b" is an invalid property key, please use quotes, e.g. SET "a b"="c". SQLSTATE: 42602
+printed	\n[INVALID_PROPERTY_KEY] "a b" is an invalid property key, please use quotes, e.g. SET "a b"="c". SQLSTATE: 42602\n== SQL (line 1, position 1) ==\nSET a b = `c`\n^^^^^^^^^^^^^\n
+plan	no
+end
+cell	set_unexpected_format
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET a b
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SET_SYNTAX
+sqlstate	42000
+template	Expected format is 'SET', 'SET key', or 'SET key=value'. If you want to include special characters in key, or include semicolon in value, please use backquotes, e.g., SET `key`=`value`.
+context	fragment	0	6	1	0
+text	SET a b
+fragment	SET a b
+summary	== SQL (line 1, position 1) ==\nSET a b\n^^^^^^^\n
+message	[INVALID_SET_SYNTAX] Expected format is 'SET', 'SET key', or 'SET key=value'. If you want to include special characters in key, or include semicolon in value, please use backquotes, e.g., SET `key`=`value`. SQLSTATE: 42000
+printed	\n[INVALID_SET_SYNTAX] Expected format is 'SET', 'SET key', or 'SET key=value'. If you want to include special characters in key, or include semicolon in value, please use backquotes, e.g., SET `key`=`value`. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nSET a b\n^^^^^^^\n
+plan	no
+end
+cell	reset_unexpected_format
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	RESET a b
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_RESET_COMMAND_FORMAT
+sqlstate	42000
+template	Expected format is 'RESET' or 'RESET key'. If you want to include special characters in key, please use quotes, e.g., RESET `key`.
+context	fragment	0	8	1	0
+text	RESET a b
+fragment	RESET a b
+summary	== SQL (line 1, position 1) ==\nRESET a b\n^^^^^^^^^\n
+message	[INVALID_RESET_COMMAND_FORMAT] Expected format is 'RESET' or 'RESET key'. If you want to include special characters in key, please use quotes, e.g., RESET `key`. SQLSTATE: 42000
+printed	\n[INVALID_RESET_COMMAND_FORMAT] Expected format is 'RESET' or 'RESET key'. If you want to include special characters in key, please use quotes, e.g., RESET `key`. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nRESET a b\n^^^^^^^^^\n
+plan	no
+end
+cell	time_zone_interval_out_of_range
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET TIME ZONE INTERVAL 19 HOURS
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_INTERVAL_FORMAT.TIMEZONE_INTERVAL_OUT_OF_RANGE
+sqlstate	22006
+template	Error parsing '<input>' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. The interval value must be in the range of [-18, +18] hours with second precision.
+parameter	input	19
+context	fragment	0	30	1	0
+text	SET TIME ZONE INTERVAL 19 HOURS
+fragment	SET TIME ZONE INTERVAL 19 HOURS
+summary	== SQL (line 1, position 1) ==\nSET TIME ZONE INTERVAL 19 HOURS\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_INTERVAL_FORMAT.TIMEZONE_INTERVAL_OUT_OF_RANGE] Error parsing '19' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. The interval value must be in the range of [-18, +18] hours with second precision. SQLSTATE: 22006
+printed	\n[INVALID_INTERVAL_FORMAT.TIMEZONE_INTERVAL_OUT_OF_RANGE] Error parsing '19' to interval. Please ensure that the value provided is in a valid format for defining an interval. You can reference the documentation for the correct format. The interval value must be in the range of [-18, +18] hours with second precision. SQLSTATE: 22006\n== SQL (line 1, position 1) ==\nSET TIME ZONE INTERVAL 19 HOURS\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	function_if_not_exists_and_replace
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE OR REPLACE FUNCTION IF NOT EXISTS f AS 'c.F'
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.CREATE_ROUTINE_WITH_IF_NOT_EXISTS_AND_REPLACE
+sqlstate	42000
+template	Invalid SQL syntax: Cannot create a routine with both IF NOT EXISTS and REPLACE specified.
+context	fragment	0	50	1	0
+text	CREATE OR REPLACE FUNCTION IF NOT EXISTS f AS 'c.F'
+fragment	CREATE OR REPLACE FUNCTION IF NOT EXISTS f AS 'c.F'
+summary	== SQL (line 1, position 1) ==\nCREATE OR REPLACE FUNCTION IF NOT EXISTS f AS 'c.F'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.CREATE_ROUTINE_WITH_IF_NOT_EXISTS_AND_REPLACE] Invalid SQL syntax: Cannot create a routine with both IF NOT EXISTS and REPLACE specified. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.CREATE_ROUTINE_WITH_IF_NOT_EXISTS_AND_REPLACE] Invalid SQL syntax: Cannot create a routine with both IF NOT EXISTS and REPLACE specified. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE OR REPLACE FUNCTION IF NOT EXISTS f AS 'c.F'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	temp_view_with_schema_binding
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY VIEW v WITH SCHEMA BINDING AS SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE
+sqlstate	0A000
+template	The feature is not supported: Temporary views cannot be created with the WITH SCHEMA clause. Recreate the temporary view when the underlying schema changes, or use a persisted view.
+context	fragment	0	54	1	0
+text	CREATE TEMPORARY VIEW v WITH SCHEMA BINDING AS SELECT 1
+fragment	CREATE TEMPORARY VIEW v WITH SCHEMA BINDING AS SELECT 1
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY VIEW v WITH SCHEMA BINDING AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE] The feature is not supported: Temporary views cannot be created with the WITH SCHEMA clause. Recreate the temporary view when the underlying schema changes, or use a persisted view. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE] The feature is not supported: Temporary views cannot be created with the WITH SCHEMA clause. Recreate the temporary view when the underlying schema changes, or use a persisted view. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY VIEW v WITH SCHEMA BINDING AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	temp_view_two_part_name
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY VIEW ns.v AS SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	TEMP_VIEW_NAME_TOO_MANY_NAME_PARTS
+sqlstate	428EK
+template	CREATE TEMPORARY VIEW or the corresponding Dataset APIs only accept single-part view names, but got: <actualName>.
+parameter	actualName	`ns`.`v`
+context	fragment	0	37	1	0
+text	CREATE TEMPORARY VIEW ns.v AS SELECT 1
+fragment	CREATE TEMPORARY VIEW ns.v AS SELECT 1
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY VIEW ns.v AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[TEMP_VIEW_NAME_TOO_MANY_NAME_PARTS] CREATE TEMPORARY VIEW or the corresponding Dataset APIs only accept single-part view names, but got: `ns`.`v`. SQLSTATE: 428EK
+printed	\n[TEMP_VIEW_NAME_TOO_MANY_NAME_PARTS] CREATE TEMPORARY VIEW or the corresponding Dataset APIs only accept single-part view names, but got: `ns`.`v`. SQLSTATE: 428EK\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY VIEW ns.v AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	temp_function_if_not_exists
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY FUNCTION IF NOT EXISTS f AS 'c.F'
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.CREATE_TEMP_FUNC_WITH_IF_NOT_EXISTS
+sqlstate	42000
+template	Invalid SQL syntax: CREATE TEMPORARY FUNCTION with IF NOT EXISTS is not allowed.
+context	fragment	0	49	1	0
+text	CREATE TEMPORARY FUNCTION IF NOT EXISTS f AS 'c.F'
+fragment	CREATE TEMPORARY FUNCTION IF NOT EXISTS f AS 'c.F'
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY FUNCTION IF NOT EXISTS f AS 'c.F'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.CREATE_TEMP_FUNC_WITH_IF_NOT_EXISTS] Invalid SQL syntax: CREATE TEMPORARY FUNCTION with IF NOT EXISTS is not allowed. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.CREATE_TEMP_FUNC_WITH_IF_NOT_EXISTS] Invalid SQL syntax: CREATE TEMPORARY FUNCTION with IF NOT EXISTS is not allowed. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY FUNCTION IF NOT EXISTS f AS 'c.F'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	temp_function_with_database
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY FUNCTION db.f AS 'c.F'
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.CREATE_TEMP_FUNC_WITH_DATABASE
+sqlstate	42000
+template	Invalid SQL syntax: CREATE TEMPORARY FUNCTION with specifying a database(<database>) is not allowed.
+parameter	database	`db`
+context	fragment	0	38	1	0
+text	CREATE TEMPORARY FUNCTION db.f AS 'c.F'
+fragment	CREATE TEMPORARY FUNCTION db.f AS 'c.F'
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY FUNCTION db.f AS 'c.F'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.CREATE_TEMP_FUNC_WITH_DATABASE] Invalid SQL syntax: CREATE TEMPORARY FUNCTION with specifying a database(`db`) is not allowed. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.CREATE_TEMP_FUNC_WITH_DATABASE] Invalid SQL syntax: CREATE TEMPORARY FUNCTION with specifying a database(`db`) is not allowed. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY FUNCTION db.f AS 'c.F'\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	function_generated_parameter
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE FUNCTION f(a INT GENERATED ALWAYS AS (1)) RETURNS INT RETURN a
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.CREATE_FUNC_WITH_GENERATED_COLUMNS_AS_PARAMETERS
+sqlstate	42000
+template	Invalid SQL syntax: CREATE FUNCTION with generated columns as parameters is not allowed.
+context	fragment	0	68	1	0
+text	CREATE FUNCTION f(a INT GENERATED ALWAYS AS (1)) RETURNS INT RETURN a
+fragment	CREATE FUNCTION f(a INT GENERATED ALWAYS AS (1)) RETURNS INT RETURN a
+summary	== SQL (line 1, position 1) ==\nCREATE FUNCTION f(a INT GENERATED ALWAYS AS (1)) RETURNS INT RETURN a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.CREATE_FUNC_WITH_GENERATED_COLUMNS_AS_PARAMETERS] Invalid SQL syntax: CREATE FUNCTION with generated columns as parameters is not allowed. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.CREATE_FUNC_WITH_GENERATED_COLUMNS_AS_PARAMETERS] Invalid SQL syntax: CREATE FUNCTION with generated columns as parameters is not allowed. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE FUNCTION f(a INT GENERATED ALWAYS AS (1)) RETURNS INT RETURN a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	function_parameter_constraint
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE FUNCTION f(a INT PRIMARY KEY) RETURNS INT RETURN a
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.CREATE_FUNC_WITH_COLUMN_CONSTRAINTS
+sqlstate	42000
+template	Invalid SQL syntax: CREATE FUNCTION with constraints on parameters is not allowed.
+context	fragment	0	56	1	0
+text	CREATE FUNCTION f(a INT PRIMARY KEY) RETURNS INT RETURN a
+fragment	CREATE FUNCTION f(a INT PRIMARY KEY) RETURNS INT RETURN a
+summary	== SQL (line 1, position 1) ==\nCREATE FUNCTION f(a INT PRIMARY KEY) RETURNS INT RETURN a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.CREATE_FUNC_WITH_COLUMN_CONSTRAINTS] Invalid SQL syntax: CREATE FUNCTION with constraints on parameters is not allowed. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.CREATE_FUNC_WITH_COLUMN_CONSTRAINTS] Invalid SQL syntax: CREATE FUNCTION with constraints on parameters is not allowed. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE FUNCTION f(a INT PRIMARY KEY) RETURNS INT RETURN a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	variable_without_type_or_default
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DECLARE VARIABLE v
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.VARIABLE_TYPE_OR_DEFAULT_REQUIRED
+sqlstate	42000
+template	Invalid SQL syntax: The definition of a SQL variable requires either a datatype or a DEFAULT clause.\nFor example, use `DECLARE name STRING` or `DECLARE name = 'SQL'` instead of `DECLARE name`.
+context	fragment	0	17	1	0
+text	DECLARE VARIABLE v
+fragment	DECLARE VARIABLE v
+summary	== SQL (line 1, position 1) ==\nDECLARE VARIABLE v\n^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.VARIABLE_TYPE_OR_DEFAULT_REQUIRED] Invalid SQL syntax: The definition of a SQL variable requires either a datatype or a DEFAULT clause.\nFor example, use `DECLARE name STRING` or `DECLARE name = 'SQL'` instead of `DECLARE name`. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.VARIABLE_TYPE_OR_DEFAULT_REQUIRED] Invalid SQL syntax: The definition of a SQL variable requires either a datatype or a DEFAULT clause.\nFor example, use `DECLARE name STRING` or `DECLARE name = 'SQL'` instead of `DECLARE name`. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nDECLARE VARIABLE v\n^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	execute_immediate_duplicate_alias
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	EXECUTE IMMEDIATE 'SELECT :a' USING 1 AS a, 2 AS a
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	EXEC_IMMEDIATE_DUPLICATE_ARGUMENT_ALIASES
+sqlstate	42701
+template	The USING clause of this EXECUTE IMMEDIATE command contained multiple arguments with same alias (<aliases>), which is invalid; please update the command to specify unique aliases and then try it again.
+parameter	aliases	`a`
+context	fragment	30	49	1	30
+text	EXECUTE IMMEDIATE 'SELECT :a' USING 1 AS a, 2 AS a
+fragment	USING 1 AS a, 2 AS a
+summary	== SQL (line 1, position 31) ==\nEXECUTE IMMEDIATE 'SELECT :a' USING 1 AS a, 2 AS a\n                              ^^^^^^^^^^^^^^^^^^^^\n
+message	[EXEC_IMMEDIATE_DUPLICATE_ARGUMENT_ALIASES] The USING clause of this EXECUTE IMMEDIATE command contained multiple arguments with same alias (`a`), which is invalid; please update the command to specify unique aliases and then try it again. SQLSTATE: 42701
+printed	\n[EXEC_IMMEDIATE_DUPLICATE_ARGUMENT_ALIASES] The USING clause of this EXECUTE IMMEDIATE command contained multiple arguments with same alias (`a`), which is invalid; please update the command to specify unique aliases and then try it again. SQLSTATE: 42701\n== SQL (line 1, position 31) ==\nEXECUTE IMMEDIATE 'SELECT :a' USING 1 AS a, 2 AS a\n                              ^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	show_functions_invalid_scope
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SHOW EXTRA FUNCTIONS
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.SHOW_FUNCTIONS_INVALID_SCOPE
+sqlstate	42000
+template	Invalid SQL syntax: SHOW <scope> FUNCTIONS not supported.
+parameter	scope	`extra`
+context	fragment	0	19	1	0
+text	SHOW EXTRA FUNCTIONS
+fragment	SHOW EXTRA FUNCTIONS
+summary	== SQL (line 1, position 1) ==\nSHOW EXTRA FUNCTIONS\n^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.SHOW_FUNCTIONS_INVALID_SCOPE] Invalid SQL syntax: SHOW `extra` FUNCTIONS not supported. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.SHOW_FUNCTIONS_INVALID_SCOPE] Invalid SQL syntax: SHOW `extra` FUNCTIONS not supported. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nSHOW EXTRA FUNCTIONS\n^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	show_functions_invalid_pattern
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SHOW FUNCTIONS IN db LIKE a.b
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.SHOW_FUNCTIONS_INVALID_PATTERN
+sqlstate	42000
+template	Invalid SQL syntax: Invalid pattern in SHOW FUNCTIONS: <pattern>. It must be a "STRING" literal.
+parameter	pattern	`a`.`b`
+context	fragment	0	28	1	0
+text	SHOW FUNCTIONS IN db LIKE a.b
+fragment	SHOW FUNCTIONS IN db LIKE a.b
+summary	== SQL (line 1, position 1) ==\nSHOW FUNCTIONS IN db LIKE a.b\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.SHOW_FUNCTIONS_INVALID_PATTERN] Invalid SQL syntax: Invalid pattern in SHOW FUNCTIONS: `a`.`b`. It must be a "STRING" literal. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.SHOW_FUNCTIONS_INVALID_PATTERN] Invalid SQL syntax: Invalid pattern in SHOW FUNCTIONS: `a`.`b`. It must be a "STRING" literal. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nSHOW FUNCTIONS IN db LIKE a.b\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	describe_json_not_extended
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DESCRIBE t AS JSON
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	DESCRIBE_JSON_NOT_EXTENDED
+sqlstate	0A000
+template	DESCRIBE TABLE ... AS JSON only supported when [EXTENDED|FORMATTED] is specified.\nFor example: DESCRIBE EXTENDED <tableName> AS JSON is supported but DESCRIBE <tableName> AS JSON is not.
+parameter	tableName	t
+context	command
+text	DESCRIBE t AS JSON
+message	[DESCRIBE_JSON_NOT_EXTENDED] DESCRIBE TABLE ... AS JSON only supported when [EXTENDED|FORMATTED] is specified.\nFor example: DESCRIBE EXTENDED t AS JSON is supported but DESCRIBE t AS JSON is not. SQLSTATE: 0A000
+printed	\n[DESCRIBE_JSON_NOT_EXTENDED] DESCRIBE TABLE ... AS JSON only supported when [EXTENDED|FORMATTED] is specified.\nFor example: DESCRIBE EXTENDED t AS JSON is supported but DESCRIBE t AS JSON is not. SQLSTATE: 0A000\n== SQL ==\nDESCRIBE t AS JSON
+plan	no
+end
+cell	describe_column_partition
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DESCRIBE t PARTITION (p = 1) c
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_PARTITION
+sqlstate	0A000
+template	The feature is not supported: DESC TABLE COLUMN for a specific partition.
+context	fragment	0	29	1	0
+text	DESCRIBE t PARTITION (p = 1) c
+fragment	DESCRIBE t PARTITION (p = 1) c
+summary	== SQL (line 1, position 1) ==\nDESCRIBE t PARTITION (p = 1) c\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_PARTITION] The feature is not supported: DESC TABLE COLUMN for a specific partition. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_PARTITION] The feature is not supported: DESC TABLE COLUMN for a specific partition. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nDESCRIBE t PARTITION (p = 1) c\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	describe_column_json
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DESCRIBE EXTENDED t c AS JSON
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_JSON
+sqlstate	0A000
+template	The feature is not supported: DESC TABLE COLUMN AS JSON not supported for individual columns.
+context	command
+text	DESCRIBE EXTENDED t c AS JSON
+message	[UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_JSON] The feature is not supported: DESC TABLE COLUMN AS JSON not supported for individual columns. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_JSON] The feature is not supported: DESC TABLE COLUMN AS JSON not supported for individual columns. SQLSTATE: 0A000\n== SQL ==\nDESCRIBE EXTENDED t c AS JSON
+plan	no
+end
+cell	describe_empty_partition_value
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	DESCRIBE t PARTITION (p)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.EMPTY_PARTITION_VALUE
+sqlstate	42000
+template	Invalid SQL syntax: Partition key <partKey> must set value.
+parameter	partKey	`p`
+context	fragment	0	23	1	0
+text	DESCRIBE t PARTITION (p)
+fragment	DESCRIBE t PARTITION (p)
+summary	== SQL (line 1, position 1) ==\nDESCRIBE t PARTITION (p)\n^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.EMPTY_PARTITION_VALUE] Invalid SQL syntax: Partition key `p` must set value. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.EMPTY_PARTITION_VALUE] Invalid SQL syntax: Partition key `p` must set value. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nDESCRIBE t PARTITION (p)\n^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	namespace_properties_and_dbproperties
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE NAMESPACE n WITH PROPERTIES ('a' = 'b') WITH DBPROPERTIES ('c' = 'd')
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.SET_PROPERTIES_AND_DBPROPERTIES
+sqlstate	0A000
+template	The feature is not supported: set PROPERTIES and DBPROPERTIES at the same time.
+context	fragment	0	75	1	0
+text	CREATE NAMESPACE n WITH PROPERTIES ('a' = 'b') WITH DBPROPERTIES ('c' = 'd')
+fragment	CREATE NAMESPACE n WITH PROPERTIES ('a' = 'b') WITH DBPROPERTIES ('c' = 'd')
+summary	== SQL (line 1, position 1) ==\nCREATE NAMESPACE n WITH PROPERTIES ('a' = 'b') WITH DBPROPERTIES ('c' = 'd')\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.SET_PROPERTIES_AND_DBPROPERTIES] The feature is not supported: set PROPERTIES and DBPROPERTIES at the same time. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.SET_PROPERTIES_AND_DBPROPERTIES] The feature is not supported: set PROPERTIES and DBPROPERTIES at the same time. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nCREATE NAMESPACE n WITH PROPERTIES ('a' = 'b') WITH DBPROPERTIES ('c' = 'd')\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	namespace_default_collation
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE NAMESPACE n DEFAULT COLLATION UTF8_LCASE
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.SCHEMA_LEVEL_COLLATIONS
+sqlstate	0A000
+template	The feature is not supported: Default collation for the specified schema.
+context	command
+text	CREATE NAMESPACE n DEFAULT COLLATION UTF8_LCASE
+message	[UNSUPPORTED_FEATURE.SCHEMA_LEVEL_COLLATIONS] The feature is not supported: Default collation for the specified schema. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.SCHEMA_LEVEL_COLLATIONS] The feature is not supported: Default collation for the specified schema. SQLSTATE: 0A000\n== SQL ==\nCREATE NAMESPACE n DEFAULT COLLATION UTF8_LCASE
+plan	no
+end
+cell	namespace_reserved_property
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE NAMESPACE n WITH PROPERTIES ('location' = '/x')
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.SET_NAMESPACE_PROPERTY
+sqlstate	0A000
+template	The feature is not supported: <property> is a reserved namespace property, <msg>.
+parameter	msg	please use the LOCATION clause to specify it
+parameter	property	location
+context	fragment	0	53	1	0
+text	CREATE NAMESPACE n WITH PROPERTIES ('location' = '/x')
+fragment	CREATE NAMESPACE n WITH PROPERTIES ('location' = '/x')
+summary	== SQL (line 1, position 1) ==\nCREATE NAMESPACE n WITH PROPERTIES ('location' = '/x')\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.SET_NAMESPACE_PROPERTY] The feature is not supported: location is a reserved namespace property, please use the LOCATION clause to specify it. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.SET_NAMESPACE_PROPERTY] The feature is not supported: location is a reserved namespace property, please use the LOCATION clause to specify it. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nCREATE NAMESPACE n WITH PROPERTIES ('location' = '/x')\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	table_reserved_property
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT) USING parquet TBLPROPERTIES ('owner' = 'x')
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.SET_TABLE_PROPERTY
+sqlstate	0A000
+template	The feature is not supported: <property> is a reserved table property, <msg>.
+parameter	msg	it will be set to the current user
+parameter	property	owner
+context	fragment	0	65	1	0
+text	CREATE TABLE t (a INT) USING parquet TBLPROPERTIES ('owner' = 'x')
+fragment	CREATE TABLE t (a INT) USING parquet TBLPROPERTIES ('owner' = 'x')
+summary	== SQL (line 1, position 1) ==\nCREATE TABLE t (a INT) USING parquet TBLPROPERTIES ('owner' = 'x')\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.SET_TABLE_PROPERTY] The feature is not supported: owner is a reserved table property, it will be set to the current user. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.SET_TABLE_PROPERTY] The feature is not supported: owner is a reserved table property, it will be set to the current user. SQLSTATE: 0A000\n== SQL (line 1, position 1) ==\nCREATE TABLE t (a INT) USING parquet TBLPROPERTIES ('owner' = 'x')\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	hive_change_column_rename
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	ALTER TABLE t CHANGE COLUMN a b INT
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0034
+sqlstate	
+template	<operation> is not supported in Hive-style <command><msg>.
+parameter	command	ALTER COLUMN
+parameter	msg	, please run RENAME COLUMN instead
+parameter	operation	Renaming column
+context	fragment	0	34	1	0
+text	ALTER TABLE t CHANGE COLUMN a b INT
+fragment	ALTER TABLE t CHANGE COLUMN a b INT
+summary	== SQL (line 1, position 1) ==\nALTER TABLE t CHANGE COLUMN a b INT\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	Renaming column is not supported in Hive-style ALTER COLUMN, please run RENAME COLUMN instead.
+printed	\nRenaming column is not supported in Hive-style ALTER COLUMN, please run RENAME COLUMN instead.\n== SQL (line 1, position 1) ==\nALTER TABLE t CHANGE COLUMN a b INT\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	transform_column_reference
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT) USING parquet PARTITIONED BY (years('x'))
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.INVALID_COLUMN_REFERENCE
+sqlstate	42000
+template	Invalid SQL syntax: Expected a column reference for transform <transform>: <expr>.
+parameter	expr	'x'
+parameter	transform	`years`
+context	fragment	53	62	1	53
+text	CREATE TABLE t (a INT) USING parquet PARTITIONED BY (years('x'))
+fragment	years('x')
+summary	== SQL (line 1, position 54) ==\n...) USING parquet PARTITIONED BY (years('x'))\n                                   ^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.INVALID_COLUMN_REFERENCE] Invalid SQL syntax: Expected a column reference for transform `years`: 'x'. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.INVALID_COLUMN_REFERENCE] Invalid SQL syntax: Expected a column reference for transform `years`: 'x'. SQLSTATE: 42000\n== SQL (line 1, position 54) ==\n...) USING parquet PARTITIONED BY (years('x'))\n                                   ^^^^^^^^^^\n
+plan	no
+end
+cell	invalid_bucket_count
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT) USING parquet PARTITIONED BY (bucket('x', a))
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0031
+sqlstate	
+template	Invalid number of buckets: <describe>.
+parameter	describe	'x'
+context	fragment	53	66	1	53
+text	CREATE TABLE t (a INT) USING parquet PARTITIONED BY (bucket('x', a))
+fragment	bucket('x', a)
+summary	== SQL (line 1, position 54) ==\n...) USING parquet PARTITIONED BY (bucket('x', a))\n                                   ^^^^^^^^^^^^^^\n
+message	Invalid number of buckets: 'x'.
+printed	\nInvalid number of buckets: 'x'.\n== SQL (line 1, position 54) ==\n...) USING parquet PARTITIONED BY (bucket('x', a))\n                                   ^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	time_zone_displacement
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SET TIME ZONE 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0045
+sqlstate	
+template	Invalid time zone displacement value.
+context	fragment	0	14	1	0
+text	SET TIME ZONE 1
+fragment	SET TIME ZONE 1
+summary	== SQL (line 1, position 1) ==\nSET TIME ZONE 1\n^^^^^^^^^^^^^^^\n
+message	Invalid time zone displacement value.
+printed	\nInvalid time zone displacement value.\n== SQL (line 1, position 1) ==\nSET TIME ZONE 1\n^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	temp_view_if_not_exists
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY VIEW IF NOT EXISTS v AS SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0053
+sqlstate	
+template	It is not allowed to define a TEMPORARY view with IF NOT EXISTS.
+context	fragment	0	48	1	0
+text	CREATE TEMPORARY VIEW IF NOT EXISTS v AS SELECT 1
+fragment	CREATE TEMPORARY VIEW IF NOT EXISTS v AS SELECT 1
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY VIEW IF NOT EXISTS v AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	It is not allowed to define a TEMPORARY view with IF NOT EXISTS.
+printed	\nIt is not allowed to define a TEMPORARY view with IF NOT EXISTS.\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY VIEW IF NOT EXISTS v AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	temp_table_without_provider
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY TABLE t (a INT)
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0046
+sqlstate	
+template	CREATE TEMPORARY TABLE without a provider is not allowed.
+context	fragment	0	31	1	0
+text	CREATE TEMPORARY TABLE t (a INT)
+fragment	CREATE TEMPORARY TABLE t (a INT)
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY TABLE t (a INT)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	CREATE TEMPORARY TABLE without a provider is not allowed.
+printed	\nCREATE TEMPORARY TABLE without a provider is not allowed.\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY TABLE t (a INT)\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	view_if_not_exists_and_replace
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE OR REPLACE VIEW IF NOT EXISTS v AS SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0052
+sqlstate	
+template	CREATE VIEW with both IF NOT EXISTS and REPLACE is not allowed.
+context	fragment	0	49	1	0
+text	CREATE OR REPLACE VIEW IF NOT EXISTS v AS SELECT 1
+fragment	CREATE OR REPLACE VIEW IF NOT EXISTS v AS SELECT 1
+summary	== SQL (line 1, position 1) ==\nCREATE OR REPLACE VIEW IF NOT EXISTS v AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	CREATE VIEW with both IF NOT EXISTS and REPLACE is not allowed.
+printed	\nCREATE VIEW with both IF NOT EXISTS and REPLACE is not allowed.\n== SQL (line 1, position 1) ==\nCREATE OR REPLACE VIEW IF NOT EXISTS v AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	cache_select_two_part_name
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CACHE TABLE ns.c AS SELECT 1
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	_LEGACY_ERROR_TEMP_0037
+sqlstate	
+template	It is not allowed to add catalog/namespace prefix <quoted> to the table name in CACHE TABLE AS SELECT.
+parameter	quoted	ns
+context	fragment	0	27	1	0
+text	CACHE TABLE ns.c AS SELECT 1
+fragment	CACHE TABLE ns.c AS SELECT 1
+summary	== SQL (line 1, position 1) ==\nCACHE TABLE ns.c AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	It is not allowed to add catalog/namespace prefix ns to the table name in CACHE TABLE AS SELECT.
+printed	\nIt is not allowed to add catalog/namespace prefix ns to the table name in CACHE TABLE AS SELECT.\n== SQL (line 1, position 1) ==\nCACHE TABLE ns.c AS SELECT 1\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	column_descriptor_duplicate
+spark	4.1.2
+recorded	2026-12-07T22:29:56Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT COMMENT 'x' COMMENT 'y') USING parquet
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	CREATE_TABLE_COLUMN_DESCRIPTOR_DUPLICATE
+sqlstate	42710
+template	CREATE TABLE column <columnName> specifies descriptor "<optionName>" more than once, which is invalid.
+parameter	columnName	a
+parameter	optionName	COMMENT
+context	fragment	16	44	1	16
+text	CREATE TABLE t (a INT COMMENT 'x' COMMENT 'y') USING parquet
+fragment	a INT COMMENT 'x' COMMENT 'y'
+summary	== SQL (line 1, position 17) ==\nCREATE TABLE t (a INT COMMENT 'x' COMMENT 'y') USING parquet\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[CREATE_TABLE_COLUMN_DESCRIPTOR_DUPLICATE] CREATE TABLE column a specifies descriptor "COMMENT" more than once, which is invalid. SQLSTATE: 42710
+printed	\n[CREATE_TABLE_COLUMN_DESCRIPTOR_DUPLICATE] CREATE TABLE column a specifies descriptor "COMMENT" more than once, which is invalid. SQLSTATE: 42710\n== SQL (line 1, position 17) ==\nCREATE TABLE t (a INT COMMENT 'x' COMMENT 'y') USING parquet\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	default_value_disabled
+spark	4.1.2
+recorded	2026-12-07T22:44:23Z
+settings	spark.sql.ansi.enabled=true	spark.sql.defaultColumn.enabled=false	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT DEFAULT 1) USING parquet
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_DEFAULT_VALUE.WITH_SUGGESTION
+sqlstate	0A000
+template	DEFAULT column values is not supported. Enable it by setting "spark.sql.defaultColumn.enabled" to "true".
+context	fragment	16	30	1	16
+text	CREATE TABLE t (a INT DEFAULT 1) USING parquet
+fragment	a INT DEFAULT 1
+summary	== SQL (line 1, position 17) ==\nCREATE TABLE t (a INT DEFAULT 1) USING parquet\n                ^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_DEFAULT_VALUE.WITH_SUGGESTION] DEFAULT column values is not supported. Enable it by setting "spark.sql.defaultColumn.enabled" to "true". SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_DEFAULT_VALUE.WITH_SUGGESTION] DEFAULT column values is not supported. Enable it by setting "spark.sql.defaultColumn.enabled" to "true". SQLSTATE: 0A000\n== SQL (line 1, position 17) ==\nCREATE TABLE t (a INT DEFAULT 1) USING parquet\n                ^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	object_level_collation_disabled
+spark	4.1.2
+recorded	2026-12-07T22:44:23Z
+settings	spark.sql.ansi.enabled=true	spark.sql.collation.objectLevel.enabled=false	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TABLE t (a INT) USING parquet DEFAULT COLLATION UTF8_LCASE
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	UNSUPPORTED_FEATURE.OBJECT_LEVEL_COLLATIONS
+sqlstate	0A000
+template	The feature is not supported: Default collation for the specified object.
+context	command
+text	CREATE TABLE t (a INT) USING parquet DEFAULT COLLATION UTF8_LCASE
+message	[UNSUPPORTED_FEATURE.OBJECT_LEVEL_COLLATIONS] The feature is not supported: Default collation for the specified object. SQLSTATE: 0A000
+printed	\n[UNSUPPORTED_FEATURE.OBJECT_LEVEL_COLLATIONS] The feature is not supported: Default collation for the specified object. SQLSTATE: 0A000\n== SQL ==\nCREATE TABLE t (a INT) USING parquet DEFAULT COLLATION UTF8_LCASE
+plan	no
+end
+cell	temp_table_using_provider_blocked
+spark	4.1.2
+recorded	2026-12-07T22:44:23Z
+settings	spark.sql.ansi.enabled=true	spark.sql.legacy.blockCreateTempTableUsingProvider=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	CREATE TEMPORARY TABLE t (a INT) USING parquet
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_SQL_SYNTAX.CREATE_TEMP_TABLE_USING_PROVIDER
+sqlstate	42000
+template	Invalid SQL syntax: CREATE TEMPORARY TABLE ... USING ... is a deprecated syntax. To overcome the issue, please use CREATE TEMPORARY VIEW instead.
+context	fragment	0	45	1	0
+text	CREATE TEMPORARY TABLE t (a INT) USING parquet
+fragment	CREATE TEMPORARY TABLE t (a INT) USING parquet
+summary	== SQL (line 1, position 1) ==\nCREATE TEMPORARY TABLE t (a INT) USING parquet\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.CREATE_TEMP_TABLE_USING_PROVIDER] Invalid SQL syntax: CREATE TEMPORARY TABLE ... USING ... is a deprecated syntax. To overcome the issue, please use CREATE TEMPORARY VIEW instead. SQLSTATE: 42000
+printed	\n[INVALID_SQL_SYNTAX.CREATE_TEMP_TABLE_USING_PROVIDER] Invalid SQL syntax: CREATE TEMPORARY TABLE ... USING ... is a deprecated syntax. To overcome the issue, please use CREATE TEMPORARY VIEW instead. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY TABLE t (a INT) USING parquet\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+plan	no
+end
+cell	duplicated_map_key
+spark	4.1.2
+recorded	2026-12-07T22:56:04Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT map(1, 2, 1, 3) AS r
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+printed	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+plan	no
+end
+cell	null_map_key
+spark	4.1.2
+recorded	2026-12-07T22:56:04Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT map(CAST(NULL AS INT), 1) AS r
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	NULL_MAP_KEY
+sqlstate	2200E
+template	Cannot use null as map key.
+message	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+printed	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+plan	no
+end
+cell	group_expression_variant
+spark	4.1.2
+recorded	2026-12-07T22:56:04Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT count(*) FROM (SELECT x FROM (SELECT CAST(NULL AS VARIANT) AS x) GROUP BY x)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE
+sqlstate	42822
+template	The expression <sqlExpr> cannot be used as a grouping expression because its data type <dataType> is not an orderable data type.
+parameter	dataType	"VARIANT"
+parameter	sqlExpr	"x"
+context	fragment	81	81	1	81
+text	SELECT count(*) FROM (SELECT x FROM (SELECT CAST(NULL AS VARIANT) AS x) GROUP BY x)
+fragment	x
+summary	== SQL (line 1, position 82) ==\n...NULL AS VARIANT) AS x) GROUP BY x)\n                                   ^\n
+message	[GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE] The expression "x" cannot be used as a grouping expression because its data type "VARIANT" is not an orderable data type. SQLSTATE: 42822
+printed	[GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE] The expression "x" cannot be used as a grouping expression because its data type "VARIANT" is not an orderable data type. SQLSTATE: 42822; line 1 pos 81
+plan	yes
+end
+cell	datatype_cannot_order_group
+spark	4.1.2
+recorded	2026-12-07T22:59:09Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT count(*) FROM (SELECT x FROM (SELECT named_struct('a', make_interval(0, 1), 'b', 'x' COLLATE UTF8_LCASE) AS x UNION ALL SELECT named_struct('a', make_interval(0, 1), 'b', 'X' COLLATE UTF8_LCASE) AS x) GROUP BY x)
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	DATATYPE_CANNOT_ORDER
+sqlstate	0A000
+template	Type <dataType> does not support ordered operations.
+parameter	dataType	PhysicalCalendarIntervalType
+message	[DATATYPE_CANNOT_ORDER] Type PhysicalCalendarIntervalType does not support ordered operations. SQLSTATE: 0A000
+printed	[DATATYPE_CANNOT_ORDER] Type PhysicalCalendarIntervalType does not support ordered operations. SQLSTATE: 0A000
 plan	no
 end

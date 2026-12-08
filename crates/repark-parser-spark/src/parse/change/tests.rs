@@ -461,7 +461,7 @@ fn a_merge_with_two_thousand_clauses_fits_a_two_mebibyte_stack() {
         .spawn(move || {
             let built = parse_statement(&text, &ParseOptions::default())
                 .map_err(|error| error.condition())?;
-            let printed = built.to_text();
+            let printed = built.to_text().expect("a stored text");
             let read = Statement::from_text(&printed).map_err(|error| error.condition())?;
             let count = if let StatementKind::Merge { clauses, .. } = &read.kind {
                 clauses.len()

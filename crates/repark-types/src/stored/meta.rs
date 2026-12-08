@@ -110,6 +110,9 @@ fn attach(r: &mut Reader, parent: &mut Frame, value: MetadataValue) -> Result<()
             let name = key
                 .take()
                 .ok_or_else(|| r.error("a metadata value has no key"))?;
+            if map.contains_key(&name) {
+                return Err(r.error(&format!("metadata key {name:?} appears twice")));
+            }
             map.insert(name, value);
             r.close()
         }

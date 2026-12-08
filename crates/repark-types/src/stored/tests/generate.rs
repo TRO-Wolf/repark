@@ -236,7 +236,9 @@ impl Gen {
 
     pub(super) fn field(&mut self, data_type: DataType) -> Field {
         let mut field = Field::new(self.word(), data_type, self.flip());
-        field = field.with_metadata(self.metadata(0));
+        field = field
+            .with_metadata(self.metadata(0))
+            .expect("a string comment");
         if self.flip() {
             field = field.with_id(FieldId::new(
                 i32::try_from(self.below(2000)).expect("id") - 5,
@@ -347,20 +349,24 @@ impl Gen {
             6 => Scalar::Float(
                 [
                     f32::from_bits(0x7fc0_0001),
+                    f32::from_bits(0x7f80_0001),
+                    f32::from_bits(0xff80_0003),
                     -0.0,
                     f32::INFINITY,
                     1.1,
                     f32::MIN_POSITIVE,
-                ][self.below(5)],
+                ][self.below(7)],
             ),
             7 => Scalar::Double(
                 [
                     f64::from_bits(0xfff8_0000_0000_0002),
+                    f64::from_bits(0x7ff0_0000_0000_0001),
+                    f64::from_bits(0xfff0_0000_0000_0005),
                     -0.0,
                     f64::NEG_INFINITY,
                     2e23,
                     0.1,
-                ][self.below(5)],
+                ][self.below(7)],
             ),
             8 => {
                 let precision = u32::try_from(1 + self.below(38)).expect("p");
@@ -418,7 +424,12 @@ impl Gen {
             key = self.scalar(depth + 1);
         }
         let value = self.scalar(depth + 1);
-        let entries = if self.below(4) == 0 {
+        let refused = key
+            .data_type()
+            .distinct_parts()
+            .into_iter()
+            .any(|part| matches!(part, DataType::Map { .. } | DataType::Variant));
+        let entries = if self.below(4) == 0 || refused {
             Vec::new()
         } else {
             vec![(key.clone(), value.clone())]
@@ -435,8 +446,8 @@ impl Gen {
             .map(|value| {
                 let field = self.field(value.data_type());
                 let nullable = field.nullable() || value.is_null();
-                let plain = Field::new(field.name(), value.data_type(), nullable)
-                    .with_metadata(field.metadata().clone());
+                let plain =
+                    Field::new(field.name(), value.data_type(), nullable).with_metadata_of(&field);
                 match field.id() {
                     Some(id) => plain.with_id(id),
                     None => plain,

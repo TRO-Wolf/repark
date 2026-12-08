@@ -1,6 +1,6 @@
 # map — repark-error/src/stack
 
-Notes on "Enough stack for deep work" (unit T2). The crate's contract is in [../../map.md](../../map.md).
+Notes on "Enough stack for deep work" (unit T2). The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md).
 Tests: `tests.rs` here. The measurements are summarized below.
 
 | Public item (`repark_error::stack::`) | What it is |

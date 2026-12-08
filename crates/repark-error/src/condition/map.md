@@ -1,6 +1,6 @@
 # map — repark-error/src/condition
 
-The condition table's notes. The crate's contract and the rest of its notes are in [../../map.md](../../map.md).
+The condition table's notes. The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md) and the rest of its notes are in [../../map.md](../../map.md).
 
 | File | Holds |
 |---|---|
@@ -8,7 +8,9 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | `parsing.rs` | The 62 entries only the Spark SQL parser raises (units P2, P3 and P4). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
+| `command.rs` | The 39 entries of unit P5's command grammar. |
 | `analysis.rs` | The 4 entries of unit A1. |
+| `typing.rs` | The 7 entries of unit A2. |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -20,6 +22,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
 `REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
 `REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
+- The types fix round 2 (2026-12-07) added `DUPLICATED_MAP_KEY`, `NULL_MAP_KEY`, `GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE` and `DATATYPE_CANNOT_ORDER`, one recorded cell each (`duplicated_map_key`, `null_map_key`, `group_expression_variant`, `datatype_cannot_order_group`).
 
 - Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in
   `condition/parsing.rs`; nine it shares with the types fix round have one entry in `condition.rs` and a cell
@@ -70,6 +73,14 @@ cell `invalid_timezone`, a `TIMESTAMP` literal with an unreadable zone under `ti
 own: `REPARK_DATETIME_INPUT_MISSING` (`literal`, `input`; family `Parse`, SQLSTATE `0A000`), for a datetime literal the
 parser cannot fold because the session did not hand it the statement's start instant or the zone rules it needs.
 
+**Added by unit A2 (2026-12-07).** Spark's, one cell each, recorded through the Spark wrapper with the
+statement in the cell: `DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION` (`cast_with_conf_suggestion`),
+`.CAST_WITH_FUNC_SUGGESTION` (`cast_with_func_suggestion`), `INDETERMINATE_COLLATION_IN_EXPRESSION`,
+`COLLATION_MISMATCH.EXPLICIT`, `UNSUPPORTED_TIME_TYPE`, `UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED`
+(`geospatial_disabled`), `DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES` (`create_map_value_diff_types`).
+
+**Added by the F2 fix round 3.** Spark's: `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` (cell `invalid_map_key_type_map`). RePark's own: `REPARK_SCALAR_TEXT_TOO_LONG` and `REPARK_DATETIME_ZONE_UNKNOWN`.
+
 ## Adding a condition
 
 One line in the `conditions!` list in `../condition.rs` (`Variant => module::ENTRY,`: the macro writes the enum,
@@ -77,3 +88,14 @@ One line in the `conditions!` list in `../condition.rs` (`Variant => module::ENT
 here, and the measured cell in `tests/fixtures/cells.txt`. A condition without a cell fails
 `every_condition_has_a_measured_cell`, unless it is RePark's own (`REPARK_*`). The variant order is the order of
 the list; append, do not sort, so that two units' additions join by adding lines.
+
+**Added by unit P5 (2026-12-07), one cell each** (`duplicate_clauses_comment` to
+`temp_table_using_provider_blocked`), all `Family::Parse`: the refusals of Spark's command builders (`DUPLICATE_CLAUSES`,
+`INVALID_SQL_SYNTAX.*` of routines, views, partitions and `SHOW FUNCTIONS`, `INVALID_SET_SYNTAX`,
+`INVALID_PROPERTY_KEY`/`VALUE`, `INVALID_RESET_COMMAND_FORMAT`, `TEMP_VIEW_NAME_TOO_MANY_NAME_PARTS`,
+`UNSUPPORTED_FEATURE.*` of reserved properties, collations and `DESC` columns, `DESCRIBE_JSON_NOT_EXTENDED`,
+`CREATE_TABLE_COLUMN_DESCRIPTOR_DUPLICATE`, `UNSUPPORTED_DEFAULT_VALUE.WITH_SUGGESTION`, `_LEGACY_ERROR_TEMP_0031`,
+`_0034`, `_0037`, `_0045`, `_0046`, `_0052`, `_0053`). Three were measured under their setting
+(`defaultColumn.enabled`, `collation.objectLevel.enabled`, `legacy.blockCreateTempTableUsingProvider`). `DESCRIBE_JSON_NOT_EXTENDED`,
+`UNSUPPORTED_FEATURE.DESC_TABLE_COLUMN_JSON` and `.SCHEMA_LEVEL_COLLATIONS` are compilation errors in Spark's source but
+reach the caller of `sql()` as a `ParseException` (measured), so their family is `Parse`.

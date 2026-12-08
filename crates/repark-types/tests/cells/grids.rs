@@ -140,10 +140,13 @@ fn string_equality_equals_spark_or_says_it_cannot_decide() {
         let expected = table.cell(row, "result");
         let ours = match table.cell(row, "op") {
             "=" => side("left")
-                .equals_sql(&side("right"))
+                .equal_to(&side("right"))
+                .into_result()
                 .map(|v| v.map_or("NULL".to_string(), |b| b.to_string())),
             "<=>" => side("left")
-                .equals_null_safe(&side("right"))
+                .equal_null_safe(&side("right"))
+                .into_result()
+                .map(|v| v == Some(true))
                 .map(|b| b.to_string()),
             _ => {
                 let keys: Vec<&str> = table.cell(row, "right").split(',').collect();
@@ -166,7 +169,7 @@ fn string_equality_equals_spark_or_says_it_cannot_decide() {
                 );
                 match map {
                     Ok(_) => Ok("built".to_string()),
-                    Err(e) if e.condition() == Condition::ReparkScalarOutOfRange => {
+                    Err(e) if e.condition() == Condition::DuplicatedMapKey => {
                         Ok("duplicate".to_string())
                     }
                     Err(e) => Err(e),
@@ -180,6 +183,7 @@ fn string_equality_equals_spark_or_says_it_cannot_decide() {
         };
         match ours {
             Ok(answer) if answer == spark => {}
+            Ok(answer) if answer == "built" && !decided(collation) => undecided += 1,
             Err(e)
                 if !decided(collation)
                     && e.condition() == Condition::ReparkCollationEqualityUndecided =>

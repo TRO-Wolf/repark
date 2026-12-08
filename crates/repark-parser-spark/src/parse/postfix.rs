@@ -31,7 +31,8 @@ impl Parser<'_> {
                 || self.kind() == TokenKind::DoubleColon
                 || (self.kind() == TokenKind::Colon && self.path_starts_at(1))
                 || self.kind() == TokenKind::LeftBracket
-                || (self.kind() == TokenKind::Dot && self.is_word_at(1));
+                || (self.kind() == TokenKind::Dot
+                    && (self.is_word_at(1) || self.kind_at(1) == TokenKind::DoubleQuoted));
             if !here {
                 break Ok(expr);
             }
@@ -100,7 +101,7 @@ impl Parser<'_> {
         };
         self.leave(SUBSCRIPT_WEIGHT);
         let key = key?;
-        self.expect(TokenKind::RightBracket)?;
+        self.require(TokenKind::RightBracket)?;
         Ok(node(
             self.origin_from(start),
             ExprKind::Extract { value, key },

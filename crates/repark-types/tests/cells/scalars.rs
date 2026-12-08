@@ -202,7 +202,7 @@ fn scalar_literals_print_as_spark_and_out_of_range_values_are_refused() {
             failures.push(format!("{id} {expr}: ours {} spark {spark}", scalar.sql()));
         }
         if let Some(Ok(parts)) = interval_scalar(expr)
-            && !parts.equals_exact(&scalar)
+            && !parts.is_identical(&scalar)
         {
             failures.push(format!(
                 "{id} {expr}: from_parts {} raw {}",
@@ -242,8 +242,8 @@ fn char_and_varchar_values_store_as_spark_stores() {
                 let Json::Str(stored) = parse_json(table.cell(row, "stored")) else {
                     panic!("stored")
                 };
-                v.text() == stored
-                    && v.text().chars().count().to_string() == table.cell(row, "length")
+                let text = v.text().expect("a short text");
+                text == stored && text.chars().count().to_string() == table.cell(row, "length")
             }
             ("error", Err(e)) => e.condition().name() == table.cell(row, "stored"),
             _ => false,
@@ -276,32 +276,52 @@ fn value_equality_follows_spark_for_same_typed_values() {
         v.expect("decided")
             .map_or("NULL".to_string(), |b| b.to_string())
     };
-    assert_eq!(shown(nan.equals_sql(&nan)), expected("V00"));
-    assert_eq!(shown(neg.equals_sql(&pos)), expected("V01"));
-    assert_eq!(shown(fnan.equals_sql(&fnan)), expected("V02"));
+    assert_eq!(shown(nan.equal_to(&nan).into_result()), expected("V00"));
+    assert_eq!(shown(neg.equal_to(&pos).into_result()), expected("V01"));
+    assert_eq!(shown(fnan.equal_to(&fnan).into_result()), expected("V02"));
     assert_eq!(
-        shown(Scalar::Float(-0.0).equals_sql(&Scalar::Float(0.0))),
+        shown(
+            Scalar::Float(-0.0)
+                .equal_to(&Scalar::Float(0.0))
+                .into_result()
+        ),
         expected("V03")
     );
     assert_eq!(
-        shown(nan.equals_sql(&Scalar::Double(f64::INFINITY))),
+        shown(nan.equal_to(&Scalar::Double(f64::INFINITY)).into_result()),
         expected("V04")
     );
-    assert_eq!(shown(null.equals_sql(&null)), expected("V05"));
+    assert_eq!(shown(null.equal_to(&null).into_result()), expected("V05"));
     assert_eq!(
-        null.equals_null_safe(&null).expect("decided").to_string(),
+        null.equal_null_safe(&null)
+            .into_result()
+            .map(|v| v == Some(true))
+            .expect("decided")
+            .to_string(),
         expected("V06")
     );
     assert_eq!(
-        nan.equals_null_safe(&nan).expect("decided").to_string(),
+        nan.equal_null_safe(&nan)
+            .into_result()
+            .map(|v| v == Some(true))
+            .expect("decided")
+            .to_string(),
         expected("V07")
     );
     assert_eq!(
-        shown(Scalar::string("a").equals_sql(&Scalar::string("a "))),
+        shown(
+            Scalar::string("a")
+                .equal_to(&Scalar::string("a "))
+                .into_result()
+        ),
         expected("V10")
     );
     assert_eq!(
-        shown(Scalar::Binary(vec![0]).equals_sql(&Scalar::Binary(vec![0, 0]))),
+        shown(
+            Scalar::Binary(vec![0])
+                .equal_to(&Scalar::Binary(vec![0, 0]))
+                .into_result()
+        ),
         expected("V11")
     );
     let array = |v: Scalar| {
@@ -310,13 +330,21 @@ fn value_equality_follows_spark_for_same_typed_values() {
         )
     };
     assert_eq!(
-        shown(array(nan.clone()).equals_sql(&array(nan.clone()))),
+        shown(
+            array(nan.clone())
+                .equal_to(&array(nan.clone()))
+                .into_result()
+        ),
         expected("V12")
     );
     assert_eq!(
-        shown(array(neg.clone()).equals_sql(&array(pos.clone()))),
+        shown(
+            array(neg.clone())
+                .equal_to(&array(pos.clone()))
+                .into_result()
+        ),
         expected("V13")
     );
-    assert!(!neg.equals_exact(&pos));
-    assert!(nan.equals_exact(&nan));
+    assert!(!neg.is_identical(&pos));
+    assert!(nan.is_identical(&nan));
 }

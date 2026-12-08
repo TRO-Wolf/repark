@@ -210,10 +210,26 @@ impl Parser<'_> {
 
     pub(crate) fn multipart_identifier(&mut self) -> Result<Vec<String>, Error> {
         let mut parts = self.error_capturing_identifier()?;
-        while self.eat(TokenKind::Dot) {
+        while self.kind() == TokenKind::Dot
+            && (!self.name_ends_at_dot
+                || self.is_word_at(1)
+                || self.kind_at(1) == TokenKind::DoubleQuoted)
+        {
+            self.bump();
             parts.extend(self.error_capturing_identifier()?);
         }
         Ok(parts)
+    }
+
+    pub(crate) fn fixed_name<T>(
+        &mut self,
+        read: impl FnOnce(&mut Self) -> Result<T, Error>,
+    ) -> Result<T, Error> {
+        let before = self.name_ends_at_dot;
+        self.name_ends_at_dot = true;
+        let read = read(self);
+        self.name_ends_at_dot = before;
+        read
     }
 
     pub(crate) fn two_part_identifier(&mut self) -> Result<Vec<String>, Error> {

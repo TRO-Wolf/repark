@@ -24,7 +24,8 @@ fn a_type_without_an_extension_stays_spark() {
         false,
     );
     assert!(!map.has_extension());
-    let structure = WrittenType::structure(vec![field("a", WrittenType::Spark(DataType::Date))]);
+    let structure = WrittenType::structure(vec![field("a", WrittenType::Spark(DataType::Date))])
+        .expect("a struct");
     assert!(matches!(structure, WrittenType::Spark(DataType::Struct(_))));
 }
 
@@ -39,7 +40,7 @@ fn an_extension_inside_a_map_is_kept_and_read_back() {
         panic!("not nested: {map:?}");
     };
     assert!(matches!(nested.view(), NestedView::Map { .. }));
-    let text = print_value(&map);
+    let text = print_value(&map).expect("a stored text");
     assert_eq!(text, "(map string timestamp_ns true)\n");
     assert_eq!(read_value::<WrittenType>(&text).expect("read"), map);
 }

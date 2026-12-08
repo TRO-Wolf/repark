@@ -1,20 +1,19 @@
 # map — repark-error/src/text
 
-Notes on the stored text form's machinery. The crate's contract is in [../../map.md](../../map.md).
+Notes on the stored text form's machinery. The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md).
 
 **The stored text form (unit T1).** Moved here from the plan spec, byte for byte; its grammar is in
-[the plan spec's notes](../../../repark-plan-spec/map.md#notes-for-the-next-unit) ("The printed form"). A value prints
-as one tree; a group that does not fit in 100 characters breaks at its `:field` labels.
+[the plan spec's notes](../../../repark-plan-spec/map.md#notes-for-the-next-unit) ("The printed form"). A value is written as a flat log of tokens and laid out from it; a group that does not fit in 100 characters breaks at its `:field` labels.
 
 | Public item (`repark_error::text::`) | What it is |
 |---|---|
 | `Text` | `write(&self, &mut Writer)`, `read(&mut Reader) -> Result<Self, Error>`, `const MAX_DEPTH` (default `MAX_DEPTH`) |
-| `Writer` | `new`, `atom`, `string`, `open(tag)`, `open_list`, `field(name)`, `close`, `finish` |
+| `Writer` | `new`, `atom`, `string`, `open(tag)`, `open_list`, `field(name)`, `close`, `reserve(bytes)`, `is_over`, `finish` (a `Result`: refuses a text past `MAX_TEXT_BYTES`) |
 | `Reader` | `peek`, `peek_tag`, `atom`, `string`, `open`, `open_any`, `close`, `field`, `expect`, `is_none`, `list_end`, `error` |
 | `Token` | `Open`, `Close`, `ListOpen`, `ListClose`, `Str`, `Atom` |
-| `print_value`, `read_value` | One value to text; text to one value, refusing text after it |
+| `print_value`, `read_value` | One value to text (a `Result`: a text past `MAX_TEXT_BYTES` is refused before it is laid out); text to one value, refusing text after it |
 | `MAX_DEPTH` | 65,536: no stored text nests `(` and `[` deeper |
-| `MAX_TEXT_BYTES` | 2^28 (256 MiB): no stored text is longer (unit T4) |
+| `MAX_TEXT_BYTES` | 2^28 (256 MiB): no stored text is longer; the reader refuses a longer text (unit T4) and the writer refuses to write one (F2 fix round 3) |
 | `Text` impls | `bool`, `i32`, `i64`, `u32`, `u64`, `f64`, `char`, `String`, `Option`, `Vec`, `Box`, `Span` (`@START-STOP/LINE:COLUMN`) |
 
 ```rust
@@ -30,13 +29,13 @@ impl Text for Limit {
         r.field("label")?; let label = Option::read(r)?; r.close()?; Ok(Self { rows, label })
     }
 }
-assert_eq!(print_value(&Limit { rows: 5, label: None }), "(Limit :rows 5 :label -)\n");
+assert_eq!(print_value(&Limit { rows: 5, label: None })?, "(Limit :rows 5 :label -)\n");
 ```
 
 - **The bound.** The tokenizer refuses a text nested past `T::MAX_DEPTH` groups (never past `MAX_DEPTH`). A form whose
   `read` or `write` calls itself for each group states a bound its recursion fits on a 2 MiB stack in a debug
   build, or run through `stack::with_depth` (the plan spec: `PLAN_NESTING_LIMIT`, 4,096 since T2); a form read and written with an explicit stack keeps the default (the types).
-  `Option`, `Vec` and `Box` take their item's bound. The printer and the drop of its tree use explicit stacks.
+  `Option`, `Vec` and `Box` take their item's bound. The writer keeps no tree: it lays the text out from its token log with one stack of open groups.
 - **Errors.** `Error::internal("stored text, line L, column C: …")`, both counted from 1 in characters; a
   constructor's refusal is kept as the cause. Nothing a reader is given makes it panic (memory: the T4 notes below).
 - **Deep values (unit T2).** `read_value` and `print_value` run a form whose `MAX_DEPTH` is below the default
@@ -59,6 +58,7 @@ where it opened.
   the printed size is linear in the tree's (`printed_size_is_linear_in_the_number_of_fields`: 113.8, 115.8 and
   117.8 bytes per field at 1,000, 10,000 and 100,000 fields; `every_broken_sibling_indents_by_its_depth`;
   `indentation_stops_at_sixty_four_columns`). The cap holds a chain of labelled groups 4,096 deep to linear size.
+- **The writer's bound (F2 fix round 3).** `Writer::reserve(bytes)` lets a form declare bytes it will write; past `MAX_TEXT_BYTES` the writer drops what it holds and ignores every later token, and `finish` refuses with the reader's condition (`INTERNAL_ERROR`, 'a text of N bytes is longer than the limit'). It holds the token log (4 bytes a token), the atoms, one width a group and the text: a value chain of 1,900 levels (25.3 MB of text) stores in 2.5 s at an 86 MB peak (debug build).
 - **The reader's bound.** A text longer than `MAX_TEXT_BYTES` is refused at line 1, column 1 before anything is
   copied or scanned. The reader copies the text once, measures its nesting in one pass over its bytes (a text nested
   too deep is refused before a value is read), then reads it token by token with two tokens of look-ahead; a

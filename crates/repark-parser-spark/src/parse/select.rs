@@ -336,7 +336,7 @@ impl Parser<'_> {
         let start = self.at;
         let from = self.parse_from_clause()?;
         if top && self.is(Keyword::Insert) {
-            return Err(refuse::statement_hook(self, start));
+            return Err(self.syntax_error());
         }
         let mut selects: Vec<Box<Relation>> = Vec::new();
         while self.is(Keyword::Select) {
@@ -644,7 +644,6 @@ impl Parser<'_> {
     }
 
     fn grouping_analytics(&mut self, clause: usize, kind: GroupingKind) -> Result<Expr, Error> {
-        let start = self.at;
         self.bump();
         if kind == GroupingKind::Sets {
             self.bump();
@@ -678,7 +677,7 @@ impl Parser<'_> {
             } else {
                 "ROLLUP"
             };
-            let error = refuse::empty_grouping_set(self, start, name);
+            let error = refuse::empty_grouping_set(self, clause, name);
             self.defer(error);
         }
         Ok(*node(

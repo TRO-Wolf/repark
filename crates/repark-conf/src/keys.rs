@@ -40,6 +40,76 @@ pub const LITERAL_PICK_MINIMUM_PRECISION: Flag = Flag {
     default: true,
     difference: None,
 };
+pub const DECIMAL_ALLOW_PRECISION_LOSS: Flag = Flag {
+    key: "spark.sql.decimalOperations.allowPrecisionLoss",
+    default: true,
+    difference: None,
+};
+pub const PRESERVE_CHAR_VARCHAR_TYPE_INFO: Flag = Flag {
+    key: "spark.sql.preserveCharVarcharTypeInfo",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_DATETIME_TO_STRING: Flag = Flag {
+    key: "spark.sql.legacy.typeCoercion.datetimeToString.enabled",
+    default: false,
+    difference: None,
+};
+pub const CONCAT_BINARY_AS_STRING: Flag = Flag {
+    key: "spark.sql.function.concatBinaryAsString",
+    default: false,
+    difference: None,
+};
+pub const ELT_OUTPUT_AS_STRING: Flag = Flag {
+    key: "spark.sql.function.eltOutputAsString",
+    default: false,
+    difference: None,
+};
+pub const TIME_TYPE_ENABLED: Flag = Flag {
+    key: "spark.sql.timeType.enabled",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_INTERVAL_ENABLED: Flag = Flag {
+    key: "spark.sql.legacy.interval.enabled",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_NEGATIVE_DECIMAL_SCALE: Flag = Flag {
+    key: "spark.sql.legacy.allowNegativeScaleOfDecimal",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_CHAR_VARCHAR_AS_STRING: Flag = Flag {
+    key: "spark.sql.legacy.charVarcharAsString",
+    default: false,
+    difference: None,
+};
+pub const CHAR_AS_VARCHAR: Flag = Flag {
+    key: "spark.sql.charAsVarchar",
+    default: false,
+    difference: None,
+};
+pub const READ_SIDE_CHAR_PADDING: Flag = Flag {
+    key: "spark.sql.readSideCharPadding",
+    default: true,
+    difference: None,
+};
+pub const GEOSPATIAL_ENABLED: Flag = Flag {
+    key: "spark.sql.geospatial.enabled",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_LPAD_RPAD_STRING: Flag = Flag {
+    key: "spark.sql.legacy.lpadRpadAlwaysReturnString",
+    default: false,
+    difference: None,
+};
+pub const LEGACY_EXPONENT_LITERAL_AS_DECIMAL: Flag = Flag {
+    key: "spark.sql.legacy.exponentLiteralAsDecimal.enabled",
+    default: false,
+    difference: None,
+};
 pub const PARTITION_COLUMN_TYPE_INFERENCE: Flag = Flag {
     key: "spark.sql.sources.partitionColumnTypeInference.enabled",
     default: true,
@@ -213,6 +283,20 @@ pub const DECLARED: &[&dyn Declared] = &[
     &SELF_JOIN_AUTO_RESOLVE_AMBIGUITY,
     &DECIMAL_RETAIN_FRACTION_DIGITS_ON_TRUNCATE,
     &LITERAL_PICK_MINIMUM_PRECISION,
+    &DECIMAL_ALLOW_PRECISION_LOSS,
+    &PRESERVE_CHAR_VARCHAR_TYPE_INFO,
+    &LEGACY_DATETIME_TO_STRING,
+    &CONCAT_BINARY_AS_STRING,
+    &ELT_OUTPUT_AS_STRING,
+    &TIME_TYPE_ENABLED,
+    &LEGACY_INTERVAL_ENABLED,
+    &LEGACY_NEGATIVE_DECIMAL_SCALE,
+    &LEGACY_CHAR_VARCHAR_AS_STRING,
+    &CHAR_AS_VARCHAR,
+    &READ_SIDE_CHAR_PADDING,
+    &GEOSPATIAL_ENABLED,
+    &LEGACY_LPAD_RPAD_STRING,
+    &LEGACY_EXPONENT_LITERAL_AS_DECIMAL,
     &PARTITION_COLUMN_TYPE_INFERENCE,
     &ESCAPED_STRING_LITERALS,
     &ANSI_ENFORCE_RESERVED_KEYWORDS,

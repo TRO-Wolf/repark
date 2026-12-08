@@ -64,7 +64,7 @@ fn reprints<T: Text>(rng: &mut Rng, make: impl Fn(&mut Rng) -> T) -> (usize, usi
     let mut accepted = 0;
     let mut refused = 0;
     while accepted < ACCEPTED {
-        let written = print_value(&make(rng));
+        let written = print_value(&make(rng)).expect("a stored text");
         let written = written.trim_end();
         let text = if rng.below(2) == 0 {
             written.to_string()
@@ -73,7 +73,11 @@ fn reprints<T: Text>(rng: &mut Rng, make: impl Fn(&mut Rng) -> T) -> (usize, usi
         };
         match read_value::<T>(&text) {
             Ok(value) => {
-                assert_eq!(print_value(&value).trim_end(), text, "read {text:?}");
+                assert_eq!(
+                    print_value(&value).expect("a stored text").trim_end(),
+                    text,
+                    "read {text:?}"
+                );
                 accepted += 1;
             }
             Err(_) => refused += 1,
@@ -159,7 +163,7 @@ fn spellings_the_writer_never_writes_are_refused() {
     }
     for good in ["inf", "-inf", "-0.0", "1e300", "nan:7ff8000000000000"] {
         let value = read_value::<f64>(good).expect(good);
-        assert_eq!(print_value(&value).trim_end(), good);
+        assert_eq!(print_value(&value).expect("a stored text").trim_end(), good);
     }
     for bad in [
         "\"\\u{000000000000000041}\"",

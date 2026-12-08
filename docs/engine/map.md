@@ -4,7 +4,7 @@
 
 The direction and the layout of RePark's own query engine, built side by side with the DataFusion engine that
 ships, with no DataFusion dependency at the end (owner, 2026-12-06). Each engine crate's contract is its own
-`crates/<name>/map.md`; these two documents hold what spans the crates.
+`crates/<name>/CONTRACT.md`; these two documents hold what spans the crates.
 
 ## Contents
 

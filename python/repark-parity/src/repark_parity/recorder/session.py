@@ -26,6 +26,7 @@ from repark_parity.recorder.provenance import (
     provenance_lines,
     recorded_now,
 )
+from repark_parity.recorder.typing_kind import typing_lines
 from repark_parity.recorder.values import (
     UnheldValueError,
     canonical_rows,
@@ -251,6 +252,12 @@ def ask_facts(session: Any, request: Request) -> list[str]:
     return [line("outcome", "answered"), line("fact", "value", str(value))]
 
 
+def ask_typing(session: Any, request: Request) -> list[str]:
+    """Ask Spark's analyzer alone for the type of every tuple of the population, in both modes."""
+    analyze = partial(_analyzed, session)
+    return [line("outcome", "answered"), *typing_lines(session, request, analyze)]
+
+
 ASKERS: dict[str, Callable[[Any, Request], list[str]]] = {
     "verdict": ask_verdict,
     "columns": ask_columns,
@@ -259,6 +266,7 @@ ASKERS: dict[str, Callable[[Any, Request], list[str]]] = {
     "printed": ask_printed,
     "facts": ask_facts,
     "binding": ask_binding,
+    "typing": ask_typing,
 }
 
 

@@ -203,6 +203,7 @@ fn field(json: &Json) -> Field {
         *nullable,
     )
     .with_metadata(metadata(json.get("meta").expect("meta")))
+    .expect("a string comment")
 }
 
 pub fn unescape(cell: &str) -> Option<String> {

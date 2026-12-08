@@ -37,7 +37,7 @@ fn unchain(mut node: Node) {
 fn a_node_type_from_the_exported_macros_is_safe_at_the_limit() {
     on_small_stack(|| {
         let tree = chain(PLAN_NESTING_LIMIT, 1);
-        let text = print_value(&tree);
+        let text = print_value(&tree).expect("a stored text");
         let back: Node = read_value(&text).expect("a tree at the limit reads back");
         assert!(back == tree, "read back unequal");
         let copy = tree.clone();
@@ -48,7 +48,7 @@ fn a_node_type_from_the_exported_macros_is_safe_at_the_limit() {
         );
         let shown = format!("{tree:?}");
         assert!(shown.starts_with("Not(Not(") && shown.contains("Leaf(Leaf { value: 1 })"));
-        let past = print_value(&chain(PLAN_NESTING_LIMIT + 1, 1));
+        let past = print_value(&chain(PLAN_NESTING_LIMIT + 1, 1)).expect("a stored text");
         assert!(
             read_value::<Node>(&past).is_err(),
             "a tree past the limit was read"

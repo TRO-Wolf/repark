@@ -324,7 +324,7 @@ fn rows_compare_in_order_only_when_spark_kept_it() {
         .iter()
         .map(|row| row.values().to_vec())
         .collect();
-    assert!(values[0][0].equals_exact(&Scalar::Integer(3)));
+    assert!(values[0][0].is_identical(&Scalar::Integer(3)));
     kept.matches(&values).unwrap();
     let mut reversed = values.clone();
     reversed.reverse();

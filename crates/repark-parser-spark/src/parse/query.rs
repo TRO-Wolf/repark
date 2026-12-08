@@ -78,24 +78,34 @@ pub(crate) struct Organization {
 
 impl Parser<'_> {
     pub(crate) fn single_statement(&mut self) -> Result<Statement, Error> {
+        let statement = self.statement_body()?;
+        if !self.ends_at(0)
+            && (self.kind_at(1) != TokenKind::End || self.cannot_be_name(self.token()))
+        {
+            return Err(self.leftover());
+        }
+        while self.eat(TokenKind::Semicolon) {}
+        self.finish()?;
+        Ok(statement)
+    }
+
+    pub(crate) fn statement_body(&mut self) -> Result<Statement, Error> {
         let start = self.at;
         if let Some(statement) = self.change_statement()? {
-            while self.eat(TokenKind::Semicolon) {}
-            self.finish()?;
+            return Ok(statement);
+        }
+        if let Some(statement) = self.command_statement()? {
             return Ok(statement);
         }
         if !(self.starts_query(0) || self.kind() == TokenKind::LeftParen) {
-            return Err(refuse::statement_hook(self, start));
+            return Err(self.syntax_error());
         }
         self.query_depth += 1;
         let query = self.query(true);
         self.query_depth -= 1;
         let query = query?;
-        let origin = self.origin_from(start);
-        while self.eat(TokenKind::Semicolon) {}
-        self.finish()?;
         Ok(Statement::new(
-            origin,
+            self.origin_from(start),
             StatementKind::Query {
                 query: boxed(query),
             },
@@ -139,7 +149,7 @@ impl Parser<'_> {
             .iter()
             .any(|keyword| self.is(*keyword))
         {
-            return Err(refuse::statement_hook(self, start));
+            return Err(self.syntax_error());
         }
         let term = self.query_term(0, top)?;
         let organized = self.query_organization(term)?;
@@ -183,7 +193,7 @@ impl Parser<'_> {
                 let text = self.integer_value()?;
                 max_level = Some(self.int_value(level_start, &text)?);
                 if !recursive {
-                    let error = refuse::max_recursion(self, start);
+                    let error = self.whole(refuse::max_recursion(self, start));
                     self.defer(error);
                 }
             }
@@ -211,7 +221,7 @@ impl Parser<'_> {
             }
         }
         if !duplicates.is_empty() {
-            let error = refuse::duplicate_ctes(self, start, &duplicates);
+            let error = self.whole(refuse::duplicate_ctes(self, start, &duplicates));
             self.defer(error);
         }
         Ok((ctes, recursive))
@@ -587,7 +597,7 @@ impl Parser<'_> {
         self.leave(SUBQUERY_WEIGHT);
         self.query_depth -= 1;
         let query = query?;
-        self.expect(TokenKind::RightParen)?;
+        self.require(TokenKind::RightParen)?;
         Ok(query)
     }
 

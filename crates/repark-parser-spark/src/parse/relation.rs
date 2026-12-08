@@ -1,4 +1,4 @@
-use repark_error::{Error, Span};
+use repark_error::{Condition, Error, Span};
 use repark_plan_spec::{
     CallScope, Expr, ExprKind, JoinCondition, JoinKind, Name, Origin, Property, Relation,
     RelationKind, TimeTravel,
@@ -223,6 +223,16 @@ impl Parser<'_> {
             ahead += 1;
         }
         self.is_at(ahead, Keyword::Join)
+            || [
+                Keyword::Inner,
+                Keyword::Cross,
+                Keyword::Left,
+                Keyword::Right,
+                Keyword::Full,
+                Keyword::Natural,
+            ]
+            .iter()
+            .any(|keyword| self.is(*keyword))
     }
 
     fn join_kind(&mut self) -> JoinKind {
@@ -263,7 +273,7 @@ impl Parser<'_> {
         let start = self.at;
         let natural = self.eat_keyword(Keyword::Natural);
         let kind = self.join_kind();
-        self.expect_keyword(Keyword::Join)?;
+        self.require_keyword(Keyword::Join)?;
         let lateral = self.eat_keyword(Keyword::Lateral);
         let right_start = self.at;
         let (right, right_kind) = self.relation_primary()?;
@@ -373,7 +383,7 @@ impl Parser<'_> {
         } else {
             (self.nested_relation()?, PrimaryKind::Parenthesized)
         };
-        self.expect(TokenKind::RightParen)?;
+        self.require(TokenKind::RightParen)?;
         let sampled = self.optional_sample(inner)?;
         let aliased = self.table_alias(start, sampled, kind == PrimaryKind::Query)?;
         Ok((aliased, kind))
@@ -465,7 +475,6 @@ impl Parser<'_> {
             };
             TimeTravel::Version { version }
         } else {
-            let at_start = self.at;
             let (watch, seen) = (self.column_watch, self.columns_seen);
             self.column_watch = self.query_depth;
             self.columns_seen = 0;
@@ -475,12 +484,11 @@ impl Parser<'_> {
             self.columns_seen = seen;
             let at = at?;
             if columns {
-                let error = refuse::time_travel_columns(self, at_start);
+                let error = refuse::time_travel_columns(self, start);
                 self.defer(error);
             }
             TimeTravel::Timestamp { at: *at }
         };
-        let _ = start;
         if let RelationKind::Table { time_travel, .. } = &mut table.kind {
             *time_travel = Some(travel);
         }
@@ -499,12 +507,25 @@ impl Parser<'_> {
         Ok(table)
     }
 
+    pub(crate) fn string_key(&mut self) -> Result<String, Error> {
+        let mut after = 0;
+        while self.is_string_at(after) {
+            after += 1;
+        }
+        if self.kind_at(after) == TokenKind::Equal {
+            self.unescaped_string()
+        } else {
+            self.single_string()
+        }
+    }
+
     pub(crate) fn property_list(&mut self) -> Result<Vec<Property>, Error> {
+        let list_start = self.at;
         self.expect(TokenKind::LeftParen)?;
-        let mut properties = Vec::new();
+        let mut properties: Vec<Property> = Vec::new();
         loop {
             let key = if self.is_string_at(0) {
-                self.string_literal()?
+                self.string_key()?
             } else {
                 let mut parts = vec![self.single_name()?];
                 while self.eat(TokenKind::Dot) {
@@ -515,11 +536,11 @@ impl Parser<'_> {
             self.eat(TokenKind::Equal);
             let value_start = self.at;
             let value = if self.is_string_at(0) {
-                Some(self.string_literal()?)
-            } else if matches!(self.kind(), TokenKind::Integer | TokenKind::Decimal)
-                || self.is(Keyword::True)
-                || self.is(Keyword::False)
-            {
+                Some(self.unescaped_string()?)
+            } else if matches!(self.kind(), TokenKind::Integer | TokenKind::Decimal) {
+                let token = self.bump();
+                Some(self.text_of(token).to_string())
+            } else if self.is(Keyword::True) || self.is(Keyword::False) {
                 let token = self.bump();
                 Some(self.text_of(token).to_lowercase())
             } else {
@@ -541,6 +562,22 @@ impl Parser<'_> {
             }
         }
         self.expect(TokenKind::RightParen)?;
+        let duplicate = properties.iter().enumerate().find(|(index, property)| {
+            properties[..*index]
+                .iter()
+                .any(|seen| seen.key == property.key)
+        });
+        if let Some((_, property)) = duplicate {
+            let error = self.built_error(
+                list_start,
+                Condition::DuplicateKey,
+                &[(
+                    "keyColumn",
+                    format!("`{}`", property.key.replace('`', "``")),
+                )],
+            );
+            self.defer(error);
+        }
         Ok(properties)
     }
 
@@ -551,7 +588,16 @@ impl Parser<'_> {
         query: bool,
     ) -> Result<Box<Relation>, Error> {
         let _ = query;
-        let Some((name, columns)) = self.alias_words()? else {
+        let words = match self.alias_words() {
+            Err(error) if error.condition() == Condition::IdentifierTooManyNameParts => {
+                if self.kind() == TokenKind::LeftParen {
+                    self.identifier_list()?;
+                }
+                return Err(error.with_context(self.fragment(self.span_from(start))));
+            }
+            other => other?,
+        };
+        let Some((name, columns)) = words else {
             return Ok(input);
         };
         Ok(relation(
@@ -646,7 +692,7 @@ impl Parser<'_> {
                 Method::Bytes(text)
             }
         };
-        self.expect(TokenKind::RightParen)?;
+        self.require(TokenKind::RightParen)?;
         let seed = if self.is(Keyword::Repeatable) {
             self.bump();
             self.expect(TokenKind::LeftParen)?;

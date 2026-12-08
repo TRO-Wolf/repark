@@ -141,6 +141,11 @@ value_enum! {
         Position { position: ColumnPosition },
         SetDefault { value: Expr },
         DropDefault,
+        Redefine {
+            data_type: WrittenType,
+            comment: Option<String>,
+            position: Option<ColumnPosition>,
+        },
     }
 }
 

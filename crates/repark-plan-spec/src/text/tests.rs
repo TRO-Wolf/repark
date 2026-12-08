@@ -9,8 +9,8 @@ use generate::{Gen, MAX_DEPTH, families, first_atom};
 use std::collections::BTreeSet;
 
 const TREES_PER_FAMILY: usize = 7_000;
-const PRINT_DIGEST: u64 = 0xcb95_9558_e691_cf3e;
-const TOKEN_DIGEST: u64 = 0x2a88_9bd6_b2cb_b1aa;
+const PRINT_DIGEST: u64 = 0xa303_e517_b1b7_464c;
+const TOKEN_DIGEST: u64 = 0xb4da_e00c_1665_edba;
 
 fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -58,9 +58,9 @@ enum Tree {
 impl Tree {
     fn print(&self) -> String {
         match self {
-            Self::Statement(tree) => print_value(tree),
-            Self::Relation(tree) => print_value(tree),
-            Self::Expr(tree) => print_value(tree),
+            Self::Statement(tree) => print_value(tree).expect("a stored text"),
+            Self::Relation(tree) => print_value(tree).expect("a stored text"),
+            Self::Expr(tree) => print_value(tree).expect("a stored text"),
         }
     }
 
@@ -289,7 +289,7 @@ fn reader_refuses_broken_text() {
 fn long_trees_break_into_lines_and_read_back() {
     let mut generator = Gen::new(19);
     let tree = generator.statement(0, Some(5));
-    let text = print_value(&tree);
+    let text = print_value(&tree).expect("a stored text");
     assert!(
         text.trim_end().contains('\n'),
         "a MERGE prints on one line:\n{text}"
@@ -312,7 +312,7 @@ fn a_wide_projection_prints_in_linear_size() {
                 })
                 .collect();
             let tree = Relation::project(at(), Relation::one_row(at()), columns);
-            let text = print_value(&tree);
+            let text = print_value(&tree).expect("a stored text");
             let back: Relation = read_value(&text).expect("read back");
             assert!(back == tree, "read back unequal");
             let widest = text.lines().map(str::len).max().unwrap_or_default();
@@ -341,7 +341,7 @@ fn origins_print_as_written() {
     crate::origin::Origin::text(3, 9, 2, 1).write(&mut writer);
     crate::origin::Origin::call("select", "app.py:4").write(&mut writer);
     assert_eq!(
-        writer.finish(),
+        writer.finish().expect("a stored text"),
         "@3-9/2:1\n@call\n\"select\"\n\"app.py:4\"\n"
     );
 }
@@ -426,16 +426,16 @@ fn chains(levels: usize) -> (Expr, Relation, Statement) {
 }
 
 fn at_and_past<T: Text + PartialEq + 'static>(make: fn(usize) -> T) {
-    let base = depth(&print_value(&make(0)));
+    let base = depth(&print_value(&make(0)).expect("a stored text"));
     let levels = super::MAX_PLAN_DEPTH - base;
     let tree = make(levels);
-    let text = print_value(&tree);
+    let text = print_value(&tree).expect("a stored text");
     assert_eq!(depth(&text), super::MAX_PLAN_DEPTH);
     let back: T = read_value(&text).expect("a tree at the bound reads");
     assert!(back == tree, "a tree at the bound reads back unequal");
     drop(back);
     drop(tree);
-    let past = print_value(&make(levels + 1));
+    let past = print_value(&make(levels + 1)).expect("a stored text");
     assert!(
         read_value::<T>(&past).is_err(),
         "a tree past the bound was read"
@@ -488,7 +488,10 @@ fn hostile(text: &str, g: &mut Gen) -> String {
 
 fn stable<T: Text + PartialEq>(text: &str) -> Option<bool> {
     let value = read_value::<T>(text).ok()?;
-    Some(read_value::<T>(&print_value(&value)).is_ok_and(|again| again == value))
+    Some(
+        read_value::<T>(&print_value(&value).expect("a stored text"))
+            .is_ok_and(|again| again == value),
+    )
 }
 
 #[test]
@@ -521,8 +524,8 @@ fn hostile_tree_texts_never_panic() {
     );
 }
 
-const DEBUG_PLAIN: u64 = 0x60f1_90a9_c2d1_a62c;
-const DEBUG_PRETTY: u64 = 0xf6f7_9b86_e1c8_0c56;
+const DEBUG_PLAIN: u64 = 0xafc4_fbae_e59d_f8cf;
+const DEBUG_PRETTY: u64 = 0x6004_b591_3146_2439;
 
 fn shown(tree: &Tree) -> (String, String) {
     match tree {

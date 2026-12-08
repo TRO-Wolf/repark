@@ -17,6 +17,7 @@ the next unit"). Run it through the lane's Spark wrapper:
 | `provenance.py` | `effective_settings` (only settings unlike Spark's default; the session zone always; places as `<warehouse>`), the answer's head |
 | `jvm.py` | reading Spark's JVM objects: types, internal values, the refusal's condition, parameters and context, Spark's own sort rule |
 | `binding.py` | the `binding` kind (unit A1): each projected item and filter of the analyzed plan, every column as its ordinal in the one relation read, each extraction a step |
+| `typing_kind.py` | the `typing` kind (unit A2): a template over the columns of a population view `p`, answered for every tuple (`unary`, `binary`, `ternary`) under both ANSI settings, once when they agree; the analyzed item with casts typed, or the refusal's condition and parameters, or `unheld` |
 | `session.py` | starting Spark (the scoreboard's `start` and pin, the Iceberg jar checked against `_oracle_pins.py`), one cell per fresh session, catalog and warehouse, the asker of each kind |
 | `cli.py`, `__main__.py` | `record` (never overwrites silently), `check` (no Spark), `verify` (asks again, writes nothing) |
 
@@ -35,6 +36,10 @@ the next unit"). Run it through the lane's Spark wrapper:
   nodes (a `SubqueryAlias`), so a table, a view and an alias list read alike.
 - **A cell leaves no catalog behind.** The cleanup returns to `spark_catalog.default` first, since a setup may
   run `USE` (unit A1: a `USE ice.ns` cell made the cleanup drop the Iceberg namespace and fail the run).
+- **A `typing` cell asks many questions in one session.** The population view is created once by the setup;
+  the kind sets `spark.sql.ansi.enabled` itself and unsets it after. A cast is printed with its type and is
+  marked when its eval mode is not the session's; a cast over an operator whose input already has the target
+  type is dropped (Spark adds one after `timestamp + interval`), a cast over a column or literal never is.
 - **A failure is the cell's.** A refused setup, a value the form cannot hold (a non-null variant or geometry) or a
   recorder error becomes `outcome unrecorded` with its reason; the run goes on.
 - **Rows order.** Kept when the analyzed plan is sorted by Spark's `isSemanticallySorted` rule, else sorted by the

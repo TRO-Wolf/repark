@@ -10,7 +10,7 @@ fn lower(character: char) -> String {
     character.to_lowercase().collect()
 }
 
-fn same_ignoring_case(written: &str, declared: &str) -> bool {
+pub(crate) fn same_ignoring_case(written: &str, declared: &str) -> bool {
     written.chars().count() == declared.chars().count()
         && written.chars().zip(declared.chars()).all(|(left, right)| {
             left == right || upper(left) == upper(right) || lower(left) == lower(right)

@@ -285,7 +285,7 @@ fn the_printed_tree_reads_back_equal() {
         "IDENTIFIER('t').c",
     ] {
         let expr = parse(text);
-        let back = Expr::from_text(&expr.to_text());
+        let back = Expr::from_text(&expr.to_text().expect("a stored text"));
         assert_eq!(back.as_ref(), Ok(&expr), "{text}");
     }
 }

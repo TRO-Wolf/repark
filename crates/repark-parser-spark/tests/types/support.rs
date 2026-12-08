@@ -204,6 +204,7 @@ fn field(json: &Json) -> Field {
         *nullable,
     )
     .with_metadata(metadata(json.get("meta").expect("meta")))
+    .expect("a string comment")
 }
 
 pub fn unescape(cell: &str) -> Option<String> {
@@ -287,7 +288,7 @@ pub fn read_type(text: &str, options: &ParseOptions) -> Result<DataType, Error> 
 
 pub fn read_schema(text: &str, options: &ParseOptions) -> Result<Schema, Error> {
     let fields = parse_table_schema(text, options)?;
-    match &spark_only(WrittenType::structure(fields))? {
+    match &spark_only(WrittenType::structure(fields)?)? {
         DataType::Struct(fields) => Ok(Schema::new(fields.clone())),
         other => Err(Error::internal(format!("a schema read as {}", other.sql()))),
     }

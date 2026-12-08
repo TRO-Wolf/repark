@@ -1,5 +1,7 @@
 use repark_error::Condition;
-use repark_types::{ArrayValue, DataType, Field, MAX_NESTING, MapValue, Scalar, StructValue};
+use repark_types::{
+    ArrayValue, DataType, Equality, Field, MAX_NESTING, MapValue, Scalar, StructValue,
+};
 
 const SMALL_STACK: usize = 2 << 20;
 const VALUE_DEPTH: usize = 2_048;
@@ -93,8 +95,15 @@ fn every_value_operation_works_on_a_deep_value_on_a_small_stack() {
     on_small_stack(|| {
         let deep = value(VALUE_DEPTH).expect("a deep value");
         let copy = deep.clone();
-        assert_eq!(deep.equals_null_safe(&copy), Ok(true));
-        assert!(deep.equals_exact(&copy));
+        assert_eq!(deep.same_group(&copy), Equality::Equal);
+        assert_eq!(
+            deep.equal_null_safe(&copy)
+                .into_result()
+                .map(|v| v == Some(true))
+                .map_err(|e| e.condition()),
+            Err(Condition::DatatypeMismatchInvalidOrderingType)
+        );
+        assert!(deep.is_identical(&copy));
         assert!(deep.sql().ends_with(&")".repeat(VALUE_DEPTH)));
         assert_eq!(deep.data_type().nesting(), VALUE_DEPTH);
         assert!(!format!("{deep:?}").is_empty());
@@ -110,7 +119,7 @@ fn a_value_whose_type_reaches_the_bound_is_built_and_one_past_it_is_refused() {
         let at = Scalar::Array(at);
         assert_eq!(at.data_type().nesting(), MAX_NESTING);
         let copy = at.clone();
-        assert_eq!(at.equals_null_safe(&copy), Ok(true));
+        assert_eq!(at.same_group(&copy), Equality::Equal);
         assert_eq!(at.sql(), "ARRAY()");
         assert!(!format!("{at:?}").is_empty());
         drop(copy);

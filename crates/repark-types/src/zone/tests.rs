@@ -220,3 +220,24 @@ fn a_timestamp_prints_in_the_zone_it_is_given() {
         "TIMESTAMP '-290308-12-21 01:59:05.224192'"
     );
 }
+
+const SHORT_IDS: &str = include_str!("../../tests/fixtures/short_zone_ids.tsv");
+
+#[test]
+fn every_short_zone_id_reads_as_the_measured_jvm_target() {
+    let mut rows = 0;
+    for line in SHORT_IDS.lines().skip(1) {
+        let fields: Vec<&str> = line.split('\t').collect();
+        let [_, _, _, _, short, target, resolved] = fields.as_slice() else {
+            panic!("a row of seven fields: {line}");
+        };
+        assert!(
+            super::SHORT_ZONE_IDS.contains(&(*short, *target)),
+            "{short} -> {target}"
+        );
+        let expected = ZoneName::read(resolved).expect("the resolved id reads");
+        assert_eq!(ZoneName::read(short), Some(expected), "{short}");
+        rows += 1;
+    }
+    assert_eq!(rows, super::SHORT_ZONE_IDS.len());
+}

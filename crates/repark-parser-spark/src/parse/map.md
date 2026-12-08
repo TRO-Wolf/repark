@@ -1,7 +1,6 @@
 # map — repark-parser-spark/src/parse
 
-The grammar's notes for the next unit. The crate's contract and its file table are in
-[../../map.md](../../map.md). Measured on Spark 4.1.2 on 2026-12-07; the fixture cells hold the provenance.
+The grammar's notes for the next unit. The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md) and its file table is in [../../map.md](../../map.md). Measured on Spark 4.1.2 on 2026-12-07; the fixture cells hold the provenance.
 
 **The parser (P1 and P2)** is recursive descent: `expression` (`AND`/`OR`, built as Spark's balanced trees),
 `boolean_operand` (`NOT`, `EXISTS`, then a value and its predicate), `value_expression` (precedence climbing
@@ -88,10 +87,10 @@ functions, `PIVOT`, `UNPIVOT`), `pipe.rs` (`|>`), `settle.rs`. A plan node carri
 | `LATERAL`: subquery or table function; inner, cross, left outer; no `USING`/`NATURAL` | `Join { lateral }` |
 | An alias wins when the rest still parses (`SELECT 1 AND`, `SELECT 1 AS FROM t`); an operator wins when its operand parses (`SELECT 1 AND FROM t`); a table alias is never a strict non-reserved word | ANTLR's choice |
 
-**The statement hook.** `parse_statement` reads a query or a row change (P4); any other statement is refused with
-an internal error naming `STATEMENT_HOOK` (`refuse::statement_hook`): DDL and commands, `EXPLAIN` of a row change
-(57 corpus texts), all unit P5's. A directory write's Hive `ROW FORMAT`/`STORED AS` is refused by name
-(`refuse::hive_storage`, P5).
+**Commands (P5).** `parse_statement` reads a row change, else a command (`command.rs`), else a query; the command grammar, its
+raw-text rules, settings and what it leaves outside (`refuse::outside`, `OUTSIDE_GRAMMAR`) are in
+[command/map.md](command/map.md). A directory write's Hive `ROW FORMAT`/`STORED AS` is refused by name (`refuse::hive_storage`).
+`EXPLAIN LOGICAL` reads its statement first, so a syntax error inside it wins over `INVALID_STATEMENT_OR_CLAUSE`, as in Spark.
 **Origins Spark does not set** come from the enclosing rule: `WHERE`, projection and `HAVING` take the query
 specification, a comma join the `FROM` clause, `CUBE`/`ROLLUP` the `GROUP BY`, pipe nodes the query
 (`pipe::patch`), `EXISTS` and a `BD` literal their parent (`settle.rs`).
@@ -139,3 +138,7 @@ insert's span stops before its query; partition values are strings cast at parse
 -1)`, `IN (SELECT (1))` are expression lists (`SELECT` is a column or a function: ANTLR's first alternative that
 parses), and with reserved keywords Spark refuses them; `.. VALUES (3) AS (c)` names the table `as`; `INSERT
 OVERWRITE LOCAL DIRECTORY` sets a `file:` location and `isLocal` false.
+
+**Parse errors (P6).** Which token a syntax error names and its hint, the builder errors' contexts and the position
+rules are in [syntax/map.md](syntax/map.md); `INTERVAL` and a bare number with no unit is named at the token after it;
+`BETWEEN` before a literal or a plain name is the predicate (`Parser::word_operator_at`).

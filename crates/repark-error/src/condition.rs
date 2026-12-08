@@ -2,8 +2,10 @@ use crate::template;
 
 mod analysis;
 mod catalog;
+mod command;
 mod function;
 mod parsing;
+mod typing;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Family {
@@ -115,6 +117,10 @@ conditions! {
     StInvalidSridValue => ST_INVALID_SRID_VALUE,
     InvalidSchemaParseError => INVALID_SCHEMA_PARSE_ERROR,
     ExceedLimitLength => EXCEED_LIMIT_LENGTH,
+    DuplicatedMapKey => DUPLICATED_MAP_KEY,
+    NullMapKey => NULL_MAP_KEY,
+    GroupExpressionTypeIsNotOrderable => GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE,
+    DatatypeCannotOrder => DATATYPE_CANNOT_ORDER,
     WrongNumArgsWithoutSuggestion => function::WRONG_NUM_ARGS_WITHOUT_SUGGESTION,
     WrongNumArgsWithSuggestion => function::WRONG_NUM_ARGS_WITH_SUGGESTION,
     NamedParametersNotSupported => function::NAMED_PARAMETERS_NOT_SUPPORTED,
@@ -125,6 +131,7 @@ conditions! {
     RequiredParameterNotFound => function::REQUIRED_PARAMETER_NOT_FOUND,
     DatatypeMismatchDataDiffTypes => function::DATATYPE_MISMATCH_DATA_DIFF_TYPES,
     DatatypeMismatchInvalidOrderingType => function::DATATYPE_MISMATCH_INVALID_ORDERING_TYPE,
+    DatatypeMismatchInvalidMapKeyType => function::DATATYPE_MISMATCH_INVALID_MAP_KEY_TYPE,
     DatatypeMismatchNullType => function::DATATYPE_MISMATCH_NULL_TYPE,
     DatatypeMismatchArrayFunctionDiffTypes => function::DATATYPE_MISMATCH_ARRAY_FUNCTION_DIFF_TYPES,
     DatatypeMismatchBinaryOpWrongType => function::DATATYPE_MISMATCH_BINARY_OP_WRONG_TYPE,
@@ -136,6 +143,7 @@ conditions! {
     ReparkScalarOutOfRange => REPARK_SCALAR_OUT_OF_RANGE,
     ReparkScalarTypeMismatch => REPARK_SCALAR_TYPE_MISMATCH,
     ReparkCollationEqualityUndecided => REPARK_COLLATION_EQUALITY_UNDECIDED,
+    ReparkScalarTextTooLong => REPARK_SCALAR_TEXT_TOO_LONG,
     ReparkFunctionArgumentsTooMany => function::REPARK_FUNCTION_ARGUMENTS_TOO_MANY,
     ReparkFunctionInvalid => function::REPARK_FUNCTION_INVALID,
     UnsupportedFeatureCombinationQueryResultClauses => parsing::UNSUPPORTED_FEATURE_COMBINATION_QUERY_RESULT_CLAUSES,
@@ -184,6 +192,53 @@ conditions! {
     ReparkNotSupportedYet => analysis::REPARK_NOT_SUPPORTED_YET,
     InvalidTimezone => parsing::INVALID_TIMEZONE,
     ReparkDatetimeInputMissing => parsing::REPARK_DATETIME_INPUT_MISSING,
+    ReparkDatetimeZoneUnknown => parsing::REPARK_DATETIME_ZONE_UNKNOWN,
+    DatatypeMismatchCastWithConfSuggestion => typing::DATATYPE_MISMATCH_CAST_WITH_CONF_SUGGESTION,
+    DatatypeMismatchCastWithFuncSuggestion => typing::DATATYPE_MISMATCH_CAST_WITH_FUNC_SUGGESTION,
+    IndeterminateCollationInExpression => typing::INDETERMINATE_COLLATION_IN_EXPRESSION,
+    CollationMismatchExplicit => typing::COLLATION_MISMATCH_EXPLICIT,
+    UnsupportedTimeType => typing::UNSUPPORTED_TIME_TYPE,
+    UnsupportedFeatureGeospatialDisabled => typing::UNSUPPORTED_FEATURE_GEOSPATIAL_DISABLED,
+    DatatypeMismatchCreateMapValueDiffTypes => typing::DATATYPE_MISMATCH_CREATE_MAP_VALUE_DIFF_TYPES,
+    DuplicateClauses => command::DUPLICATE_CLAUSES,
+    InvalidSqlSyntaxMultiPartName => command::INVALID_SQL_SYNTAX_MULTI_PART_NAME,
+    InvalidSqlSyntaxAnalyzeTableUnexpectedNoscan => command::INVALID_SQL_SYNTAX_ANALYZE_TABLE_UNEXPECTED_NOSCAN,
+    InvalidPropertyValue => command::INVALID_PROPERTY_VALUE,
+    InvalidPropertyKey => command::INVALID_PROPERTY_KEY,
+    InvalidSetSyntax => command::INVALID_SET_SYNTAX,
+    InvalidResetCommandFormat => command::INVALID_RESET_COMMAND_FORMAT,
+    InvalidIntervalFormatTimezoneIntervalOutOfRange => command::INVALID_INTERVAL_FORMAT_TIMEZONE_INTERVAL_OUT_OF_RANGE,
+    InvalidSqlSyntaxCreateRoutineWithIfNotExistsAndReplace => command::INVALID_SQL_SYNTAX_CREATE_ROUTINE_WITH_IF_NOT_EXISTS_AND_REPLACE,
+    UnsupportedFeatureTemporaryViewWithSchemaBindingMode => command::UNSUPPORTED_FEATURE_TEMPORARY_VIEW_WITH_SCHEMA_BINDING_MODE,
+    TempViewNameTooManyNameParts => command::TEMP_VIEW_NAME_TOO_MANY_NAME_PARTS,
+    InvalidSqlSyntaxCreateTempFuncWithIfNotExists => command::INVALID_SQL_SYNTAX_CREATE_TEMP_FUNC_WITH_IF_NOT_EXISTS,
+    InvalidSqlSyntaxCreateTempFuncWithDatabase => command::INVALID_SQL_SYNTAX_CREATE_TEMP_FUNC_WITH_DATABASE,
+    InvalidSqlSyntaxCreateFuncWithGeneratedColumnsAsParameters => command::INVALID_SQL_SYNTAX_CREATE_FUNC_WITH_GENERATED_COLUMNS_AS_PARAMETERS,
+    InvalidSqlSyntaxCreateFuncWithColumnConstraints => command::INVALID_SQL_SYNTAX_CREATE_FUNC_WITH_COLUMN_CONSTRAINTS,
+    InvalidSqlSyntaxVariableTypeOrDefaultRequired => command::INVALID_SQL_SYNTAX_VARIABLE_TYPE_OR_DEFAULT_REQUIRED,
+    ExecImmediateDuplicateArgumentAliases => command::EXEC_IMMEDIATE_DUPLICATE_ARGUMENT_ALIASES,
+    InvalidSqlSyntaxShowFunctionsInvalidScope => command::INVALID_SQL_SYNTAX_SHOW_FUNCTIONS_INVALID_SCOPE,
+    InvalidSqlSyntaxShowFunctionsInvalidPattern => command::INVALID_SQL_SYNTAX_SHOW_FUNCTIONS_INVALID_PATTERN,
+    DescribeJsonNotExtended => command::DESCRIBE_JSON_NOT_EXTENDED,
+    UnsupportedFeatureDescTableColumnPartition => command::UNSUPPORTED_FEATURE_DESC_TABLE_COLUMN_PARTITION,
+    UnsupportedFeatureDescTableColumnJson => command::UNSUPPORTED_FEATURE_DESC_TABLE_COLUMN_JSON,
+    InvalidSqlSyntaxEmptyPartitionValue => command::INVALID_SQL_SYNTAX_EMPTY_PARTITION_VALUE,
+    UnsupportedFeatureSetPropertiesAndDbproperties => command::UNSUPPORTED_FEATURE_SET_PROPERTIES_AND_DBPROPERTIES,
+    UnsupportedFeatureSchemaLevelCollations => command::UNSUPPORTED_FEATURE_SCHEMA_LEVEL_COLLATIONS,
+    UnsupportedFeatureSetNamespaceProperty => command::UNSUPPORTED_FEATURE_SET_NAMESPACE_PROPERTY,
+    UnsupportedFeatureSetTableProperty => command::UNSUPPORTED_FEATURE_SET_TABLE_PROPERTY,
+    LegacyErrorTemp0034 => command::LEGACY_ERROR_TEMP_0034,
+    InvalidSqlSyntaxInvalidColumnReference => command::INVALID_SQL_SYNTAX_INVALID_COLUMN_REFERENCE,
+    LegacyErrorTemp0031 => command::LEGACY_ERROR_TEMP_0031,
+    LegacyErrorTemp0045 => command::LEGACY_ERROR_TEMP_0045,
+    LegacyErrorTemp0053 => command::LEGACY_ERROR_TEMP_0053,
+    LegacyErrorTemp0046 => command::LEGACY_ERROR_TEMP_0046,
+    LegacyErrorTemp0052 => command::LEGACY_ERROR_TEMP_0052,
+    LegacyErrorTemp0037 => command::LEGACY_ERROR_TEMP_0037,
+    CreateTableColumnDescriptorDuplicate => command::CREATE_TABLE_COLUMN_DESCRIPTOR_DUPLICATE,
+    UnsupportedDefaultValueWithSuggestion => command::UNSUPPORTED_DEFAULT_VALUE_WITH_SUGGESTION,
+    UnsupportedFeatureObjectLevelCollations => command::UNSUPPORTED_FEATURE_OBJECT_LEVEL_COLLATIONS,
+    InvalidSqlSyntaxCreateTempTableUsingProvider => command::INVALID_SQL_SYNTAX_CREATE_TEMP_TABLE_USING_PROVIDER,
 }
 
 struct Entry {
@@ -626,6 +681,47 @@ const EXCEED_LIMIT_LENGTH: Entry = Entry {
     family: Family::Runtime,
 };
 
+const DUPLICATED_MAP_KEY: Entry = Entry {
+    name: "DUPLICATED_MAP_KEY",
+    sql_state: Some("23505"),
+    message: &[
+        "Duplicate map key <key> was found, please check the input data.",
+        "If you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to \"LAST_WIN\" so that the key inserted at last takes precedence.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Runtime,
+};
+
+const NULL_MAP_KEY: Entry = Entry {
+    name: "NULL_MAP_KEY",
+    sql_state: Some("2200E"),
+    message: &["Cannot use null as map key."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Runtime,
+};
+
+const GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE: Entry = Entry {
+    name: "GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE",
+    sql_state: Some("42822"),
+    message: &[
+        "The expression <sqlExpr> cannot be used as a grouping expression because its data type <dataType> is not an orderable data type.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+const DATATYPE_CANNOT_ORDER: Entry = Entry {
+    name: "DATATYPE_CANNOT_ORDER",
+    sql_state: Some("0A000"),
+    message: &["Type <dataType> does not support ordered operations."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::IllegalArgument,
+};
+
 const REPARK_TYPE_INTEGER_OUT_OF_RANGE: Entry = Entry {
     name: "REPARK_TYPE_INTEGER_OUT_OF_RANGE",
     sql_state: Some("22003"),
@@ -648,6 +744,17 @@ const REPARK_SCALAR_OUT_OF_RANGE: Entry = Entry {
     name: "REPARK_SCALAR_OUT_OF_RANGE",
     sql_state: Some("22023"),
     message: &["The value <value> is not a value of the type <type>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::IllegalArgument,
+};
+
+const REPARK_SCALAR_TEXT_TOO_LONG: Entry = Entry {
+    name: "REPARK_SCALAR_TEXT_TOO_LONG",
+    sql_state: Some("54006"),
+    message: &[
+        "The text of a <type> value would be <bytes> bytes, longer than the limit of <limit> bytes.",
+    ],
     sub_message: None,
     unprinted: &[],
     family: Family::IllegalArgument,

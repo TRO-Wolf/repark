@@ -163,8 +163,7 @@ impl WrittenType {
         }
     }
 
-    #[must_use]
-    pub fn structure(fields: Vec<WrittenField>) -> Self {
+    pub fn structure(fields: Vec<WrittenField>) -> Result<Self, Error> {
         if fields
             .iter()
             .all(|field| matches!(field.data_type, Self::Spark(_)))
@@ -178,10 +177,10 @@ impl WrittenType {
                     ),
                     Self::Extension(_) | Self::Nested(_) => None,
                 })
-                .collect();
-            return Self::Spark(DataType::Struct(spark));
+                .collect::<Result<Vec<Field>, Error>>()?;
+            return Ok(Self::Spark(DataType::Struct(spark)));
         }
-        Self::Nested(NestedType(Nested::Struct(fields)))
+        Ok(Self::Nested(NestedType(Nested::Struct(fields))))
     }
 
     #[must_use]
@@ -315,7 +314,7 @@ fn read_struct(r: &mut Reader) -> Result<WrittenType, Error> {
         ids.push(id);
     }
     r.close()?;
-    let read = WrittenType::structure(fields);
+    let read = WrittenType::structure(fields).map_err(|e| r.error(&e.message()))?;
     match read {
         WrittenType::Spark(spark) => {
             let DataType::Struct(fields) = &spark else {

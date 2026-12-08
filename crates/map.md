@@ -136,7 +136,7 @@ tiers 0–1, which is what keeps each free to have its own grammar. The one cros
 - Each crate-root `map.md` of a shipping crate carries a standardized `## Component contract` section (Owns /
   Does-not-own / inputs / outputs / lifecycle / allowed deps / failure model / extension points /
   test strategy / limitations) — the per-crate contract detail ARCHITECTURE.md indexes. An engine
-  crate's whole `map.md` is its contract.
+  crate's `CONTRACT.md` is its contract.
 
 ## Debug
 

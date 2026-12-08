@@ -259,7 +259,13 @@ fn field_tail(r: &mut Reader, name: String, data_type: DataType) -> Result<Field
     let mut field = Field::new(name, data_type, bool::read(r)?);
     if matches!(r.peek(), Some(Token::Atom(atom)) if atom == ":metadata") {
         r.field("metadata")?;
-        field = field.with_metadata(Metadata::read(r)?);
+        let metadata = Metadata::read(r)?;
+        if metadata.is_empty() {
+            return Err(r.error("empty metadata is written as none"));
+        }
+        field = field
+            .with_metadata(metadata)
+            .map_err(|e| invalid(r, "field", e))?;
     }
     if matches!(r.peek(), Some(Token::Atom(atom)) if atom == ":id") {
         r.field("id")?;

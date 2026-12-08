@@ -88,10 +88,25 @@ fn interval_values_stay_inside_their_fields() {
 #[test]
 fn char_values_pad_and_varchar_values_do_not() {
     let three = CharLength::new(3).expect("len");
-    assert_eq!(CharValue::char("a", three).expect("pad").text(), "a  ");
-    assert_eq!(CharValue::char("abc  ", three).expect("trim").text(), "abc");
     assert_eq!(
-        CharValue::varchar("ab ", three).expect("keep").text(),
+        CharValue::char("a", three)
+            .expect("pad")
+            .text()
+            .expect("a short text"),
+        "a  "
+    );
+    assert_eq!(
+        CharValue::char("abc  ", three)
+            .expect("trim")
+            .text()
+            .expect("a short text"),
+        "abc"
+    );
+    assert_eq!(
+        CharValue::varchar("ab ", three)
+            .expect("keep")
+            .text()
+            .expect("a short text"),
         "ab "
     );
     let error = CharValue::varchar("abcd", three).expect_err("long");

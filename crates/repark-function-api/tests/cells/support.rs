@@ -60,5 +60,6 @@ impl Columns {
 pub fn read_type(text: &str) -> Result<DataType, String> {
     let written = parse_data_type(text, &ParseOptions::default())
         .map_err(|error| format!("{text}: {error}"))?;
-    read_value::<DataType>(&print_value(&written)).map_err(|error| format!("{text}: {error}"))
+    read_value::<DataType>(&print_value(&written).expect("a stored text"))
+        .map_err(|error| format!("{text}: {error}"))
 }

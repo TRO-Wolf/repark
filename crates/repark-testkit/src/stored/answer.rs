@@ -3,6 +3,7 @@ use repark_types::{DataType, Field, Scalar, StructValue};
 
 use super::lines::{Block, Cursor, pair};
 use super::refusal::SparkError;
+use super::typing::{Typing, parse_typing};
 use super::{Entry, Kind, Request};
 use crate::failure::KitError;
 
@@ -143,13 +144,15 @@ pub struct Rows {
 }
 
 fn same_row(left: &[Scalar], right: &[Scalar]) -> bool {
-    left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.equals_exact(b))
+    left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.is_identical(b))
 }
 
 fn shown(values: &[Scalar]) -> String {
     values
         .iter()
-        .map(|value| print_value(value).trim_end().to_string())
+        .map(|value| {
+            print_value(value).map_or_else(|e| e.message(), |text| text.trim_end().to_string())
+        })
         .collect::<Vec<_>>()
         .join(" ")
 }
@@ -276,6 +279,7 @@ enum Body {
     Literal(PrintedLiteral),
     Facts(Vec<(String, String)>),
     Binding(Binding),
+    Typing(Typing),
     Nothing,
 }
 
@@ -384,9 +388,11 @@ fn parse_body(cursor: &mut Cursor<'_>, request: &Request, refused: bool) -> Resu
             | Kind::Rows
             | Kind::Printed
             | Kind::Facts
-            | Kind::Binding,
+            | Kind::Binding
+            | Kind::Typing,
             true,
         ) => Ok(Body::Nothing),
+        (Kind::Typing, false) => parse_typing(cursor).map(Body::Typing),
         (Kind::Binding, false) => {
             let columns = parse_columns(cursor)?;
             let bound = cursor
@@ -584,6 +590,13 @@ impl Answer {
             return Ok(binding);
         }
         Err(self.fail("binding"))
+    }
+
+    pub fn typing(&self) -> Result<&Typing, KitError> {
+        if let (Outcome::Answered, Body::Typing(typing)) = (&self.outcome, &self.body) {
+            return Ok(typing);
+        }
+        Err(self.fail("typing"))
     }
 
     pub fn facts(&self) -> Result<&[(String, String)], KitError> {

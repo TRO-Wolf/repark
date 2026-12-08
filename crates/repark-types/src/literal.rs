@@ -3,15 +3,19 @@ mod same;
 mod text;
 mod tree;
 
+use std::borrow::Cow;
+
 use repark_error::{Condition, Error};
 
 use crate::collate::Collation;
 use crate::columns::Field;
-use crate::failure::{MAX_NESTING, out_of_range, refuse, too_deep};
+use crate::failure::{MAX_NESTING, out_of_range, refuse, text_too_long, too_deep};
 use crate::logical::{
     CharLength, DataType, DayTimeField, DayTimeRange, DecimalType, TimePrecision, YearMonthField,
     YearMonthRange,
 };
+
+pub use same::Equality;
 
 const NANOS_PER_DAY: i64 = 86_400_000_000_000;
 
@@ -80,11 +84,8 @@ pub struct CharValue {
 impl CharValue {
     pub fn char(text: &str, length: CharLength) -> Result<Self, Error> {
         let fitted = fit(text, length)?;
-        let count = fitted.chars().count();
-        let width = usize::try_from(length.get()).unwrap_or(usize::MAX);
-        let pad = " ".repeat(width.saturating_sub(count));
         Ok(Self {
-            text: fitted + &pad,
+            text: fitted.trim_end_matches(' ').to_string(),
             length,
             padded: true,
         })
@@ -98,8 +99,31 @@ impl CharValue {
         })
     }
 
+    pub(crate) fn padded_bytes(&self) -> usize {
+        if !self.padded {
+            return self.text.len();
+        }
+        let width = usize::try_from(self.length.get()).unwrap_or(usize::MAX);
+        let count = self.text.chars().count();
+        self.text.len().saturating_add(width.saturating_sub(count))
+    }
+
+    pub fn text(&self) -> Result<Cow<'_, str>, Error> {
+        if !self.padded {
+            return Ok(Cow::Borrowed(&self.text));
+        }
+        let bytes = self.padded_bytes();
+        if bytes > repark_error::text::MAX_TEXT_BYTES {
+            return Err(text_too_long(&DataType::Char(self.length).sql(), bytes));
+        }
+        let mut padded = String::with_capacity(bytes);
+        padded.push_str(&self.text);
+        padded.extend(std::iter::repeat_n(' ', bytes - self.text.len()));
+        Ok(Cow::Owned(padded))
+    }
+
     #[must_use]
-    pub fn text(&self) -> &str {
+    pub fn content(&self) -> &str {
         &self.text
     }
 
@@ -292,14 +316,14 @@ pub struct StructValue {
 
 fn conforms(value: &Scalar, declared: &DataType) -> bool {
     match (value, declared) {
-        (Scalar::Null(found), _) => found.equals_ignore_field_ids(declared),
+        (Scalar::Null(found), _) => found.equals_exact(declared),
         (
             Scalar::Array(a),
             DataType::Array {
                 element,
                 contains_null,
             },
-        ) => a.contains_null == *contains_null && a.element_type.equals_ignore_field_ids(element),
+        ) => a.contains_null == *contains_null && a.element_type.equals_exact(element),
         (
             Scalar::Map(m),
             DataType::Map {
@@ -309,15 +333,15 @@ fn conforms(value: &Scalar, declared: &DataType) -> bool {
             },
         ) => {
             m.value_contains_null == *value_contains_null
-                && m.key_type.equals_ignore_field_ids(key)
-                && m.value_type.equals_ignore_field_ids(value)
+                && m.key_type.equals_exact(key)
+                && m.value_type.equals_exact(value)
         }
         (Scalar::Struct(s), DataType::Struct(fields)) => {
             s.fields.len() == fields.len()
                 && s.fields
                     .iter()
                     .zip(fields)
-                    .all(|(found, wanted)| found.equals_ignore_field_ids(wanted))
+                    .all(|(found, wanted)| found.equals_exact(wanted))
         }
         (Scalar::Array(_) | Scalar::Map(_) | Scalar::Struct(_), _) => false,
         (
@@ -340,7 +364,7 @@ fn conforms(value: &Scalar, declared: &DataType) -> bool {
             | Scalar::YearMonthInterval(_)
             | Scalar::DayTimeInterval(_),
             _,
-        ) => value.data_type().equals_ignore_field_ids(declared),
+        ) => value.data_type().equals_exact(declared),
     }
 }
 
@@ -378,23 +402,50 @@ impl ArrayValue {
     }
 }
 
+fn check_key_type(key_type: &DataType, entries: &[(Scalar, Scalar)]) -> Result<(), Error> {
+    let refused = key_type
+        .distinct_parts()
+        .into_iter()
+        .any(|part| matches!(part, DataType::Map { .. } | DataType::Variant));
+    if !refused || entries.is_empty() {
+        return Ok(());
+    }
+    let arguments: Vec<String> = entries
+        .iter()
+        .flat_map(|(key, value)| [key.sql(), value.sql()])
+        .collect();
+    Err(refuse(
+        Condition::DatatypeMismatchInvalidMapKeyType,
+        &[
+            ("sqlExpr", format!("\"map({})\"", arguments.join(", "))),
+            ("keyType", format!("\"{}\"", key_type.sql())),
+        ],
+    ))
+}
+
+fn normalize_key(key: &mut Scalar) {
+    if let Scalar::Float(v) = key {
+        *v = f32::from_bits(same::f32_key(*v));
+    } else if let Scalar::Double(v) = key {
+        *v = f64::from_bits(same::f64_key(*v));
+    }
+}
+
 impl MapValue {
     pub fn new(
         key_type: DataType,
         value_type: DataType,
         value_contains_null: bool,
-        entries: Vec<(Scalar, Scalar)>,
+        mut entries: Vec<(Scalar, Scalar)>,
     ) -> Result<Self, Error> {
-        for (index, (key, value)) in entries.iter().enumerate() {
-            check_slot(&key_type, false, key)?;
+        check_key_type(&key_type, &entries)?;
+        for (key, value) in &entries {
+            check_slot(&key_type, true, key)?;
             check_slot(&value_type, value_contains_null, value)?;
-            for (earlier, _) in entries.get(..index).unwrap_or_default() {
-                if earlier.equals_null_safe(key)? {
-                    let map =
-                        DataType::map(key_type.clone(), value_type.clone(), value_contains_null);
-                    return Err(out_of_range(&map.sql(), &key.sql()));
-                }
-            }
+        }
+        same::check_keys(&entries)?;
+        for (key, _) in &mut entries {
+            normalize_key(key);
         }
         let keys = nested_once(&key_type, entries.iter().map(|(key, _)| key))?;
         let values = nested_once(&value_type, entries.iter().map(|(_, value)| value))?;
@@ -465,6 +516,10 @@ pub enum Scalar {
 }
 
 impl Scalar {
+    pub(crate) fn nesting(&self) -> usize {
+        self.cached_nesting().unwrap_or(0)
+    }
+
     fn cached_nesting(&self) -> Option<usize> {
         match self {
             Self::Array(a) => Some(a.nesting),

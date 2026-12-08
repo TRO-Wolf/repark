@@ -1,4 +1,7 @@
 use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use repark_error::Error;
 
 use crate::logical::DataType;
 
@@ -72,7 +75,7 @@ impl Metadata {
 #[derive(Debug, Clone)]
 pub struct Field {
     name: String,
-    data_type: DataType,
+    data_type: Arc<DataType>,
     nullable: bool,
     metadata: Metadata,
     id: Option<FieldId>,
@@ -83,16 +86,32 @@ impl Field {
     pub fn new(name: impl Into<String>, data_type: DataType, nullable: bool) -> Self {
         Self {
             name: name.into(),
-            data_type,
+            data_type: Arc::new(data_type),
             nullable,
             metadata: Metadata::new(),
             id: None,
         }
     }
 
-    #[must_use]
-    pub fn with_metadata(mut self, metadata: Metadata) -> Self {
+    pub fn with_metadata(mut self, metadata: Metadata) -> Result<Self, Error> {
+        let found = match metadata.get(COMMENT_KEY) {
+            None | Some(MetadataValue::Null | MetadataValue::String(_)) => None,
+            Some(MetadataValue::Boolean(_)) => Some("BOOLEAN"),
+            Some(MetadataValue::Long(_)) => Some("BIGINT"),
+            Some(MetadataValue::Double(_)) => Some("DOUBLE"),
+            Some(MetadataValue::Metadata(_)) => Some("METADATA"),
+            Some(MetadataValue::Array(_)) => Some("ARRAY"),
+        };
+        if let Some(found) = found {
+            return Err(crate::failure::mismatch("STRING", found));
+        }
         self.metadata = metadata;
+        Ok(self)
+    }
+
+    #[must_use]
+    pub fn with_metadata_of(mut self, field: &Field) -> Self {
+        self.metadata = field.metadata.clone();
         self
     }
 
@@ -110,18 +129,12 @@ impl Field {
         self
     }
 
-    pub(crate) fn with_type(&self, data_type: DataType) -> Self {
-        Self {
-            name: self.name.clone(),
-            data_type,
-            nullable: self.nullable,
-            metadata: self.metadata.clone(),
-            id: self.id,
-        }
+    pub(crate) fn shared_type(&self) -> &Arc<DataType> {
+        &self.data_type
     }
 
-    pub(crate) fn data_type_mut(&mut self) -> &mut DataType {
-        &mut self.data_type
+    pub(crate) fn take_type(&mut self) -> Arc<DataType> {
+        std::mem::replace(&mut self.data_type, DataType::placeholder())
     }
 
     #[must_use]

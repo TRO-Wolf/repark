@@ -176,25 +176,24 @@ fn limit_attaches_above_the_set_operation() {
 }
 
 #[test]
-fn a_statement_that_is_not_a_query_waits_for_the_hook() {
+fn a_statement_that_is_not_a_query_is_a_command_or_names_the_grammar_left_outside() {
     for text in [
         "EXPLAIN DELETE FROM t WHERE a = 1",
         "DROP TABLE t",
         "SHOW TABLES",
         "CREATE TABLE t (a INT)",
     ] {
-        let refused = crate::parse::parse_statement(text, &ParseOptions::default())
-            .map(|_| ())
-            .map_err(|error| (error.condition(), error.message()));
-        let Err((condition, message)) = refused else {
-            panic!("{text}: parsed");
-        };
-        assert_eq!(condition, Condition::InternalError, "{text}");
-        assert!(
-            message.contains(crate::parse::STATEMENT_HOOK),
-            "{text}: {message}"
-        );
+        let parsed = crate::parse::parse_statement(text, &ParseOptions::default());
+        assert!(parsed.is_ok(), "{text}: {:?}", parsed.err());
     }
+    let refused = crate::parse::parse_statement("BEGIN SELECT 1; END", &ParseOptions::default())
+        .map(|_| ())
+        .map_err(|error| (error.condition(), error.message()));
+    let Err((condition, message)) = refused else {
+        panic!("a script parsed");
+    };
+    assert_eq!(condition, Condition::InternalError);
+    assert!(message.contains(crate::parse::OUTSIDE_GRAMMAR), "{message}");
 }
 
 #[test]
