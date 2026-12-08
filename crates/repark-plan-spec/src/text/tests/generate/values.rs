@@ -149,7 +149,9 @@ impl Gen {
                 let mut fields = Vec::new();
                 for _ in 0..=self.below(2) {
                     let mut field = Field::new(self.word(), self.data_type(depth + 1), self.flip());
-                    field = field.with_metadata(self.metadata());
+                    field = field
+                        .with_metadata(self.metadata())
+                        .expect("a string comment");
                     if self.field_ids && self.flip() {
                         field = field.with_id(FieldId::new(self.small()));
                     }
@@ -190,7 +192,7 @@ impl Gen {
                         metadata: self.metadata(),
                     })
                     .collect();
-                WrittenType::structure(fields)
+                WrittenType::structure(fields).expect("a struct")
             }
         };
         let tag = match &value {

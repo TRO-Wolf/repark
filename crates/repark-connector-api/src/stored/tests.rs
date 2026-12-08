@@ -11,10 +11,10 @@ use crate::describe::{
 use crate::name::RelationName;
 
 fn round_trip(relation: &Relation) {
-    let text = print_value(relation);
+    let text = print_value(relation).expect("a stored text");
     let back: Relation = read_value(&text).unwrap();
     assert_eq!(&back, relation, "{text}");
-    assert_eq!(print_value(&back), text);
+    assert_eq!(print_value(&back).expect("a stored text"), text);
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn a_table_and_a_view_read_back_equal() {
     round_trip(&Relation::View(view));
     let travel = TimeTravel::Timestamp(-5);
     assert_eq!(
-        read_value::<TimeTravel>(&print_value(&travel)).unwrap(),
+        read_value::<TimeTravel>(&print_value(&travel).expect("a stored text")).unwrap(),
         travel
     );
 }
@@ -55,7 +55,7 @@ fn printed_broken(change: impl FnOnce(&mut TableDescription)) -> String {
     let mut table = iceberg_table();
     change(&mut table);
     assert!(table.check().is_err());
-    print_value(&Relation::Table(table))
+    print_value(&Relation::Table(table)).expect("a stored text")
 }
 
 #[test]
@@ -66,8 +66,8 @@ fn a_damaged_text_is_refused() {
         Capability::Update(RowMode::CopyOnWrite),
     ])
     .unwrap();
-    let mixed = print_value(&Relation::Table(mixed));
-    let text = print_value(&Relation::Table(iceberg_table()));
+    let mixed = print_value(&Relation::Table(mixed)).expect("a stored text");
+    let text = print_value(&Relation::Table(iceberg_table())).expect("a stored text");
     let damaged = [
         text.replacen("(table", "(relation", 1),
         text.replacen(":identity", ":identiti", 1),

@@ -135,8 +135,7 @@ impl Statement {
         Self { origin, kind }
     }
 
-    #[must_use]
-    pub fn to_text(&self) -> String {
+    pub fn to_text(&self) -> Result<String, Error> {
         crate::text::print_value(self)
     }
 

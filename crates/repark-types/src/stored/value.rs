@@ -12,6 +12,8 @@ use crate::literal::{
 };
 use crate::logical::{CharLength, DEFAULT_TIME_PRECISION, DataType, DecimalType, TimePrecision};
 
+const TYPE_LEVEL_BYTES: usize = 8;
+
 enum Put<'a> {
     Value(&'a Scalar),
     Entry(&'a Scalar, &'a Scalar),
@@ -44,10 +46,18 @@ fn float_text(value: f32) -> String {
 }
 
 fn write_char(value: &Scalar, text: &CharValue, w: &mut Writer) {
+    w.reserve(text.padded_bytes());
+    if w.is_over() {
+        return;
+    }
+    let Ok(shown) = text.text() else {
+        w.reserve(usize::MAX);
+        return;
+    };
     let padded = matches!(value.data_type(), DataType::Char(_));
     w.open(if padded { "char" } else { "varchar" });
     w.atom(text.length().get().to_string());
-    w.string(&text.text());
+    w.string(&shown);
     w.close();
 }
 
@@ -433,10 +443,30 @@ fn read_tree(r: &mut Reader, root: Frame) -> Result<Scalar, Error> {
     }
 }
 
+fn floor(value: &Scalar) -> usize {
+    let mut bytes = 0usize;
+    let mut pending = vec![value];
+    while let Some(node) = pending.pop() {
+        bytes = bytes.saturating_add(TYPE_LEVEL_BYTES.saturating_mul(node.nesting()));
+        if let Scalar::Array(array) = node {
+            pending.extend(array.elements());
+        } else if let Scalar::Struct(structure) = node {
+            pending.extend(structure.values());
+        } else if let Scalar::Map(map) = node {
+            pending.extend(map.entries().iter().flat_map(|(k, v)| [k, v]));
+        }
+    }
+    bytes
+}
+
 impl Text for Scalar {
     fn write(&self, w: &mut Writer) {
+        w.reserve(floor(self));
         let mut steps = vec![Put::Value(self)];
         while let Some(step) = steps.pop() {
+            if w.is_over() {
+                return;
+            }
             match step {
                 Put::Value(value) => put(value, &mut steps, w),
                 Put::Entry(key, value) => {

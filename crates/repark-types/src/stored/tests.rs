@@ -35,11 +35,15 @@ fn stored_types_round_trip() {
     let mut generator = Gen::new(5);
     for _ in 0..EACH {
         let data_type = generator.data_type(0);
-        let first = print_value(&data_type);
-        assert_eq!(first, print_value(&data_type), "a second print differs");
+        let first = print_value(&data_type).expect("a stored text");
+        assert_eq!(
+            first,
+            print_value(&data_type).expect("a stored text"),
+            "a second print differs"
+        );
         let back: DataType = read_back(&first);
         assert!(back.equals_exact(&data_type), "read back unequal:\n{first}");
-        assert_eq!(print_value(&back), first);
+        assert_eq!(print_value(&back).expect("a stored text"), first);
     }
     assert_eq!(generator.types.len(), 26, "{:?}", generator.types);
     assert_eq!(generator.ranges.len(), 13, "{:?}", generator.ranges);
@@ -50,12 +54,16 @@ fn stored_values_round_trip() {
     let mut generator = Gen::new(9);
     for _ in 0..EACH {
         let value = generator.scalar(0);
-        let first = print_value(&value);
-        assert_eq!(first, print_value(&value), "a second print differs");
+        let first = print_value(&value).expect("a stored text");
+        assert_eq!(
+            first,
+            print_value(&value).expect("a stored text"),
+            "a second print differs"
+        );
         let back: Scalar = read_back(&first);
         assert!(back.is_identical(&value), "read back unequal:\n{first}");
         assert!(back.data_type().equals_exact(&value.data_type()), "{first}");
-        assert_eq!(print_value(&back), first);
+        assert_eq!(print_value(&back).expect("a stored text"), first);
     }
     assert_eq!(generator.values.len(), 22, "{:?}", generator.values);
     assert_eq!(generator.ranges.len(), 13, "{:?}", generator.ranges);
@@ -67,17 +75,29 @@ fn fields_schemas_metadata_and_collations_round_trip() {
     for _ in 0..2_000 {
         let inner = generator.data_type(1);
         let field = generator.field(inner);
-        let back: Field = read_back(&print_value(&field));
+        let back: Field = read_back(&print_value(&field).expect("a stored text"));
         assert!(back.equals_exact(&field));
         let schema = Schema::new(vec![field.clone(), generator.field(DataType::Date)]);
-        assert!(read_back::<Schema>(&print_value(&schema)).equals_exact(&schema));
+        assert!(
+            read_back::<Schema>(&print_value(&schema).expect("a stored text"))
+                .equals_exact(&schema)
+        );
         let metadata = generator.metadata(0);
-        assert_eq!(read_back::<Metadata>(&print_value(&metadata)), metadata);
+        assert_eq!(
+            read_back::<Metadata>(&print_value(&metadata).expect("a stored text")),
+            metadata
+        );
         let value = MetadataValue::Metadata(metadata);
-        assert_eq!(read_back::<MetadataValue>(&print_value(&value)), value);
+        assert_eq!(
+            read_back::<MetadataValue>(&print_value(&value).expect("a stored text")),
+            value
+        );
     }
     let collation = Collation::from_name("UNICODE_CI").expect("collation");
-    assert_eq!(print_value(&collation), "\"UNICODE_CI\"\n");
+    assert_eq!(
+        print_value(&collation).expect("a stored text"),
+        "\"UNICODE_CI\"\n"
+    );
     assert_eq!(read_back::<Collation>("\"UNICODE_CI\""), collation);
     assert!(read_value::<Collation>("\"NO_SUCH\"").is_err());
 }
@@ -89,7 +109,7 @@ fn known_forms_print_as_before() {
         .with_id(crate::columns::FieldId::new(3));
     let data_type = DataType::Struct(vec![field, Field::new("d", DataType::Date, false)]);
     let text = "(struct (field \"a b\" int true :metadata [(entry \"comment\" \"c\")] :id 3) (field \"d\" date false))\n";
-    assert_eq!(print_value(&data_type), text);
+    assert_eq!(print_value(&data_type).expect("a stored text"), text);
     let value = Scalar::Array(
         ArrayValue::new(
             DataType::Long,
@@ -99,7 +119,7 @@ fn known_forms_print_as_before() {
         .expect("array"),
     );
     assert_eq!(
-        print_value(&value),
+        print_value(&value).expect("a stored text"),
         "(array (array long true) [(long 1) (null long)])\n"
     );
     let metadata = Metadata::new().with(
@@ -107,7 +127,7 @@ fn known_forms_print_as_before() {
         MetadataValue::Array(vec![MetadataValue::Double(-0.0), MetadataValue::Null]),
     );
     assert_eq!(
-        print_value(&metadata),
+        print_value(&metadata).expect("a stored text"),
         "[(entry \"k\" (array [(double -0.0) null]))]\n"
     );
     assert!(read_value::<Scalar>("(char 5 \"ab\")").is_err());
@@ -121,7 +141,7 @@ fn mutated<T: Text>(text: &str, g: &mut Gen, same: impl Fn(&T, &T) -> bool) -> (
         let changed = hostile::mutate(text, g);
         match read_value::<T>(&changed) {
             Ok(value) => {
-                let again: T = read_back(&print_value(&value));
+                let again: T = read_back(&print_value(&value).expect("a stored text"));
                 assert!(same(&again, &value), "{changed}");
                 counts.0 += 1;
             }
@@ -137,11 +157,11 @@ fn hostile_type_and_value_texts_never_panic() {
     let mut generator = Gen::new(41);
     let mut totals = [0usize; 4];
     for _ in 0..EACH {
-        let text = print_value(&generator.data_type(0));
+        let text = print_value(&generator.data_type(0)).expect("a stored text");
         let (read, refused) = mutated::<DataType>(&text, &mut generator, DataType::equals_exact);
         totals[0] += read;
         totals[1] += refused;
-        let text = print_value(&generator.scalar(0));
+        let text = print_value(&generator.scalar(0)).expect("a stored text");
         let (read, refused) = mutated::<Scalar>(&text, &mut generator, Scalar::is_identical);
         totals[2] += read;
         totals[3] += refused;
@@ -174,11 +194,11 @@ fn a_type_at_the_bound_reads_back_on_a_small_stack() {
     on_small_stack(|| {
         for kind in 0..3 {
             let at = chain(MAX_NESTING, kind);
-            let back: DataType = read_back(&print_value(&at));
+            let back: DataType = read_back(&print_value(&at).expect("a stored text"));
             assert!(back.equals_exact(&at));
             assert_eq!(back.nesting(), MAX_NESTING);
             drop(back);
-            let past = print_value(&chain(MAX_NESTING + 1, kind));
+            let past = print_value(&chain(MAX_NESTING + 1, kind)).expect("a stored text");
             assert!(read_value::<DataType>(&past).is_err());
         }
     });
@@ -190,10 +210,10 @@ fn a_value_at_the_bound_reads_back_on_a_small_stack() {
         let element = chain(MAX_NESTING - 1, 0);
         let nulls = vec![Scalar::Null(element.clone())];
         let value = Scalar::Array(ArrayValue::new(element, true, nulls).expect("at the bound"));
-        let back: Scalar = read_back(&print_value(&value));
+        let back: Scalar = read_back(&print_value(&value).expect("a stored text"));
         assert!(back.is_identical(&value));
         drop(back);
-        let past = print_value(&chain(MAX_NESTING, 0));
+        let past = print_value(&chain(MAX_NESTING, 0)).expect("a stored text");
         let text = format!("(array (array {} true) [])", past.trim_end());
         assert!(read_value::<Scalar>(&text).is_err());
     });

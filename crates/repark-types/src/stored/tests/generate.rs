@@ -236,7 +236,9 @@ impl Gen {
 
     pub(super) fn field(&mut self, data_type: DataType) -> Field {
         let mut field = Field::new(self.word(), data_type, self.flip());
-        field = field.with_metadata(self.metadata(0));
+        field = field
+            .with_metadata(self.metadata(0))
+            .expect("a string comment");
         if self.flip() {
             field = field.with_id(FieldId::new(
                 i32::try_from(self.below(2000)).expect("id") - 5,
@@ -422,7 +424,12 @@ impl Gen {
             key = self.scalar(depth + 1);
         }
         let value = self.scalar(depth + 1);
-        let entries = if self.below(4) == 0 {
+        let refused = key
+            .data_type()
+            .distinct_parts()
+            .into_iter()
+            .any(|part| matches!(part, DataType::Map { .. } | DataType::Variant));
+        let entries = if self.below(4) == 0 || refused {
             Vec::new()
         } else {
             vec![(key.clone(), value.clone())]
@@ -439,8 +446,8 @@ impl Gen {
             .map(|value| {
                 let field = self.field(value.data_type());
                 let nullable = field.nullable() || value.is_null();
-                let plain = Field::new(field.name(), value.data_type(), nullable)
-                    .with_metadata(field.metadata().clone());
+                let plain =
+                    Field::new(field.name(), value.data_type(), nullable).with_metadata_of(&field);
                 match field.id() {
                     Some(id) => plain.with_id(id),
                     None => plain,

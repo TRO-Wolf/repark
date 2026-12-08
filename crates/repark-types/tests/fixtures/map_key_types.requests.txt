@@ -1,0 +1,276 @@
+cell	mkt.map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(map(1, 2), 1) AS r
+end
+cell	mkt.array_map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(map(1, 2)), 1) AS r
+end
+cell	mkt.struct_map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('a', map(1, 2)), 1) AS r
+end
+cell	mkt.array_array_map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(array(map(1, 2))), 1) AS r
+end
+cell	mkt.struct_array_map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('a', array(map(1, 2))), 1) AS r
+end
+cell	mkt.variant
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(parse_json('1'), 1) AS r
+end
+cell	mkt.variant_null
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST(NULL AS VARIANT), 1) AS r
+end
+cell	mkt.array_variant
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(parse_json('1')), 1) AS r
+end
+cell	mkt.array_variant_null
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(CAST(NULL AS VARIANT)), 1) AS r
+end
+cell	mkt.struct_variant
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('v', parse_json('1')), 1) AS r
+end
+cell	mkt.array_struct_variant
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(named_struct('v', CAST(NULL AS VARIANT))), 1) AS r
+end
+cell	mkt.map_from_arrays
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map_from_arrays(array(map(1, 2)), array(1)) AS r
+end
+cell	mkt.map_from_entries
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map_from_entries(array(struct(map(1, 2), 1))) AS r
+end
+cell	mkt.transform_keys
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT transform_keys(map(1, 1), (k, v) -> map(k, v)) AS r
+end
+cell	mkt.map_concat_null
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map_concat(CAST(NULL AS MAP<MAP<INT, INT>, INT>), CAST(NULL AS MAP<MAP<INT, INT>, INT>)) AS r
+end
+cell	mkt.int
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1, 1) AS r
+end
+cell	mkt.array_int
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(1), 1) AS r
+end
+cell	mkt.struct_int
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('a', 1), 1) AS r
+end
+cell	mkt.array_array
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(array(1)), 1) AS r
+end
+cell	mkt.calendar
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(make_interval(1, 2, 0, 3), 1) AS r
+end
+cell	mkt.day_time
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(INTERVAL '1' DAY, 1) AS r
+end
+cell	mkt.year_month
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(INTERVAL '1' YEAR, 1) AS r
+end
+cell	mkt.binary
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(X'01', 1) AS r
+end
+cell	mkt.char
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST('a' AS CHAR(3)), 1) AS r
+end
+cell	mkt.varchar
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST('a' AS VARCHAR(3)), 1) AS r
+end
+cell	mkt.lcase
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map('a' COLLATE UTF8_LCASE, 1) AS r
+end
+cell	mkt.unicode
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map('a' COLLATE UNICODE, 1) AS r
+end
+cell	mkt.time
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(TIME '01:02:03', 1) AS r
+end
+cell	mkt.date
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(DATE '2020-01-02', 1) AS r
+end
+cell	mkt.timestamp
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(TIMESTAMP '2020-01-02 03:04:05', 1) AS r
+end
+cell	mkt.ntz
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(TIMESTAMP_NTZ '2020-01-02 03:04:05', 1) AS r
+end
+cell	mkt.byte
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1Y, 1) AS r
+end
+cell	mkt.short
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1S, 1) AS r
+end
+cell	mkt.long
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1L, 1) AS r
+end
+cell	mkt.boolean
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(true, 1) AS r
+end
+cell	mkt.decimal
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1.5BD, 1) AS r
+end
+cell	mkt.double
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1.5D, 1) AS r
+end
+cell	mkt.float
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST(1.5D AS FLOAT), 1) AS r
+end
+cell	mkt.string
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map('a', 1) AS r
+end
+cell	mkt.null_key
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(NULL, 1) AS r
+end
+cell	mkt.array_binary
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(X'01'), 1) AS r
+end
+cell	mkt.map_as_value
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1, map(1, 2)) AS r
+end
+cell	mkt.empty_cast_map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(map() AS MAP<MAP<INT, INT>, INT>) AS r
+end
+cell	mkt.empty_cast_variant
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(map() AS MAP<ARRAY<VARIANT>, INT>) AS r
+end
+cell	mkt.null_cast_map
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(NULL AS MAP<MAP<INT, INT>, INT>) AS r
+end
+cell	mkt.null_cast_variant
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT CAST(NULL AS MAP<VARIANT, INT>) AS r
+end

@@ -255,7 +255,7 @@ fn recollated_at(data_type: &DataType, collation: Collation, depth: Depth) -> Da
                         inner(field.data_type()),
                         field.nullable(),
                     )
-                    .with_metadata(field.metadata().clone())
+                    .with_metadata_of(field)
                 })
                 .collect(),
         ),

@@ -213,7 +213,7 @@ impl Parser<'_> {
     fn complex_type(&mut self, start: usize) -> Result<WrittenType, Error> {
         let keyword = self.bump().kind;
         if keyword == TokenKind::Keyword(Keyword::Struct) && self.eat(TokenKind::AngleNotEqual) {
-            return Ok(WrittenType::structure(Vec::new()));
+            return WrittenType::structure(Vec::new());
         }
         if self.kind() != TokenKind::Less {
             return Ok(self.incomplete(start, keyword));
@@ -325,7 +325,7 @@ impl Parser<'_> {
         self.struct_depth += 1;
         let fields = self.struct_fields();
         self.struct_depth -= 1;
-        Ok(WrittenType::structure(fields?))
+        WrittenType::structure(fields?)
     }
 
     fn struct_fields(&mut self) -> Result<Vec<WrittenField>, Error> {

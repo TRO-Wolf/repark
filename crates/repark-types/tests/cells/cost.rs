@@ -68,6 +68,37 @@ fn run_char() {
     assert!(value.is_identical(&value.clone()));
 }
 
+fn run_store(depth: usize) {
+    let (_, value) = chain(depth, false);
+    match repark_error::text::print_value(&value) {
+        Ok(text) => println!("STORED {}", text.len()),
+        Err(error) => println!("REFUSED {}", error.condition().name()),
+    }
+}
+
+fn run_char_paths(path: &str) {
+    let length = CharLength::new(u64::from(MAX_CHAR_LENGTH)).expect("length");
+    let key = || Scalar::Char(CharValue::char("a", length).expect("char"));
+    let refused = match path {
+        "text" => CharValue::char("a", length)
+            .expect("char")
+            .text()
+            .map(|_| ())
+            .err(),
+        "store" => repark_error::text::print_value(&key()).map(|_| ()).err(),
+        _ => MapValue::new(
+            DataType::char(u64::from(MAX_CHAR_LENGTH)).expect("type"),
+            DataType::Integer,
+            true,
+            vec![(key(), Scalar::Integer(1)), (key(), Scalar::Integer(2))],
+        )
+        .map(|_| ())
+        .err(),
+    };
+    let name = refused.map_or("BUILT", |error| error.condition().name());
+    println!("REFUSED {name}");
+}
+
 #[test]
 fn cost_probe() {
     let Ok(spec) = std::env::var(PROBE) else {
@@ -79,12 +110,14 @@ fn cost_probe() {
         Some(("struct", depth)) => run_chain(depth.parse().expect("depth"), true),
         Some(("map", entries)) => run_map(entries.parse().expect("entries")),
         Some(("char", _)) => run_char(),
+        Some(("store", depth)) => run_store(depth.parse().expect("depth")),
+        Some(("char_path", path)) => run_char_paths(path),
         other => panic!("unknown probe {other:?}"),
     }
     println!("COST {} {}", started.elapsed().as_micros(), peak_kb());
 }
 
-fn measure(spec: &str) -> (f64, u64) {
+fn measure_with(spec: &str) -> (f64, u64, String) {
     let output = Command::new(std::env::current_exe().expect("the test binary"))
         .args([
             "cost::cost_probe",
@@ -106,7 +139,59 @@ fn measure(spec: &str) -> (f64, u64) {
         .map(|p| p.parse::<u64>().expect("a number"));
     let micros = parts.next().unwrap_or(u64::MAX);
     let kb = parts.next().unwrap_or(u64::MAX);
-    (Duration::from_micros(micros).as_secs_f64(), kb)
+    let said = text
+        .lines()
+        .find_map(|line| {
+            ["STORED ", "REFUSED "]
+                .iter()
+                .find_map(|tag| line.find(tag).and_then(|at| line.get(at..)))
+        })
+        .unwrap_or_default()
+        .to_string();
+    (Duration::from_micros(micros).as_secs_f64(), kb, said)
+}
+
+fn measure(spec: &str) -> (f64, u64) {
+    let (seconds, kb, _) = measure_with(spec);
+    (seconds, kb)
+}
+
+#[test]
+fn a_value_chain_at_the_parser_limit_stores_and_one_at_16000_levels_is_refused_at_once() {
+    let (seconds, kb, said) = measure_with("store:1900");
+    eprintln!(
+        "store 1,900 levels: {seconds:.3} s, peak {} MB, {said}",
+        kb / MB
+    );
+    assert!(said.starts_with("STORED "), "{said}");
+    assert!(seconds < 5.0 && kb < 200 * MB, "{seconds} s, {kb} kB");
+    let (seconds, kb, said) = measure_with("store:16000");
+    eprintln!(
+        "store 16,000 levels: {seconds:.3} s, peak {} MB, {said}",
+        kb / MB
+    );
+    assert_eq!(said, "REFUSED INTERNAL_ERROR");
+    assert!(seconds < 1.0 && kb < 50 * MB, "{seconds} s, {kb} kB");
+}
+
+#[test]
+fn a_char_of_the_largest_length_is_refused_before_it_is_padded() {
+    for (path, condition) in [
+        ("text", "REPARK_SCALAR_TEXT_TOO_LONG"),
+        ("store", "INTERNAL_ERROR"),
+        ("key", "REPARK_SCALAR_TEXT_TOO_LONG"),
+    ] {
+        let (seconds, kb, said) = measure_with(&format!("char_path:{path}"));
+        eprintln!(
+            "CHAR(2147483647) {path}: {seconds:.3} s, peak {} MB, {said}",
+            kb / MB
+        );
+        assert_eq!(said, format!("REFUSED {condition}"));
+        assert!(
+            seconds < 1.0 && kb < 50 * MB,
+            "{path}: {seconds} s, {kb} kB"
+        );
+    }
 }
 
 #[test]

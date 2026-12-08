@@ -114,6 +114,15 @@ pub(super) const DATATYPE_MISMATCH_INVALID_ORDERING_TYPE: Entry = Entry {
     family: Family::Analysis,
 };
 
+pub(super) const DATATYPE_MISMATCH_INVALID_MAP_KEY_TYPE: Entry = Entry {
+    name: "DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE",
+    sql_state: Some("42K09"),
+    message: DATATYPE_MISMATCH,
+    sub_message: Some(&["The key of map cannot be/contain <keyType>."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
 pub(super) const DATATYPE_MISMATCH_NULL_TYPE: Entry = Entry {
     name: "DATATYPE_MISMATCH.NULL_TYPE",
     sql_state: Some("42K09"),

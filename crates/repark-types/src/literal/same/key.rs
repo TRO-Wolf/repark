@@ -5,7 +5,8 @@ use repark_error::{Condition, Error};
 
 use super::super::{MapValue, Scalar, jdk_float, text};
 use crate::collate::Collation;
-use crate::failure::refuse;
+use crate::failure::{refuse, text_too_long};
+use crate::logical::DataType;
 
 pub(in crate::literal) struct SortedKeys {
     pub(in crate::literal) keys: Vec<(Vec<u8>, usize)>,
@@ -35,7 +36,7 @@ fn string_key(out: &mut Vec<u8>, text: &str, collation: Collation) -> Option<Col
     (!collation.is_binary_base()).then_some(collation)
 }
 
-fn encode(value: &Scalar) -> (Vec<u8>, Option<Collation>) {
+fn encode(value: &Scalar, exact_floats: bool) -> (Vec<u8>, Option<Collation>) {
     let mut out = Vec::new();
     let mut open = None;
     let mut pending = vec![value];
@@ -47,6 +48,8 @@ fn encode(value: &Scalar) -> (Vec<u8>, Option<Collation>) {
             Scalar::Short(v) => (2, i128::from(*v)),
             Scalar::Integer(v) | Scalar::Date(v) => (2, i128::from(*v)),
             Scalar::Long(v) | Scalar::Timestamp(v) | Scalar::TimestampNtz(v) => (2, i128::from(*v)),
+            Scalar::Float(v) if exact_floats => (3, i128::from(v.to_bits())),
+            Scalar::Double(v) if exact_floats => (3, i128::from(v.to_bits())),
             Scalar::Float(v) => (3, i128::from(super::f32_key(*v))),
             Scalar::Double(v) => (3, i128::from(super::f64_key(*v))),
             Scalar::Decimal(v) => (4, v.unscaled),
@@ -106,6 +109,10 @@ fn encode(value: &Scalar) -> (Vec<u8>, Option<Collation>) {
     (out, open)
 }
 
+pub(in crate::literal) fn exact_key(value: &Scalar) -> Vec<u8> {
+    encode(value, true).0
+}
+
 pub(in crate::literal) fn sorted_keys(map: &MapValue) -> SortedKeys {
     let mut open = None;
     let mut keys: Vec<(Vec<u8>, usize)> = map
@@ -113,7 +120,7 @@ pub(in crate::literal) fn sorted_keys(map: &MapValue) -> SortedKeys {
         .iter()
         .enumerate()
         .map(|(index, (key, _))| {
-            let (bytes, found) = encode(key);
+            let (bytes, found) = encode(key, false);
             if let Some(found) = found {
                 open.get_or_insert(found);
             }
@@ -160,7 +167,7 @@ fn calendar_text(months: i32, days: i32, micros: i64) -> String {
     out
 }
 
-pub(in crate::literal) fn key_text(value: &Scalar) -> String {
+pub(in crate::literal) fn key_text(value: &Scalar) -> Result<String, Error> {
     let mut out = String::new();
     let mut pending = vec![Piece::Value(value)];
     while let Some(piece) = pending.pop() {
@@ -216,7 +223,11 @@ pub(in crate::literal) fn key_text(value: &Scalar) -> String {
                 continue;
             }
             Scalar::Char(v) => {
-                out.push_str(&v.text());
+                let bytes = out.len().saturating_add(v.padded_bytes());
+                if bytes > repark_error::text::MAX_TEXT_BYTES {
+                    return Err(text_too_long(&DataType::Char(v.length()).sql(), bytes));
+                }
+                out.push_str(&v.text()?);
                 continue;
             }
             Scalar::Binary(v) => {
@@ -249,7 +260,7 @@ pub(in crate::literal) fn key_text(value: &Scalar) -> String {
         }
         pending.push(Piece::Text("["));
     }
-    out
+    Ok(out)
 }
 
 pub(in crate::literal) fn check_keys(entries: &[(Scalar, Scalar)]) -> Result<(), Error> {
@@ -258,12 +269,12 @@ pub(in crate::literal) fn check_keys(entries: &[(Scalar, Scalar)]) -> Result<(),
         if key.is_null() {
             return Err(refuse(Condition::NullMapKey, &[]));
         }
-        let (bytes, _) = encode(key);
+        let (bytes, _) = encode(key, false);
         if !seen.insert(bytes) {
             return Err(refuse(
                 Condition::DuplicatedMapKey,
                 &[
-                    ("key", key_text(key)),
+                    ("key", key_text(key)?),
                     (
                         "mapKeyDedupPolicy",
                         "\"spark.sql.mapKeyDedupPolicy\"".to_string(),

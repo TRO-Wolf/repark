@@ -242,8 +242,8 @@ fn char_and_varchar_values_store_as_spark_stores() {
                 let Json::Str(stored) = parse_json(table.cell(row, "stored")) else {
                     panic!("stored")
                 };
-                v.text() == stored
-                    && v.text().chars().count().to_string() == table.cell(row, "length")
+                let text = v.text().expect("a short text");
+                text == stored && text.chars().count().to_string() == table.cell(row, "length")
             }
             ("error", Err(e)) => e.condition().name() == table.cell(row, "stored"),
             _ => false,

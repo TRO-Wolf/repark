@@ -287,7 +287,7 @@ fn deepest_statement(make: fn(usize) -> String) -> usize {
 fn statement_round_trip(text: String) {
     on_small_stack(move || {
         let statement = crate::parse_statement(&text, &ParseOptions::default()).expect("parses");
-        let printed = statement.to_text();
+        let printed = statement.to_text().expect("a stored text");
         let back = Statement::from_text(&printed).expect("reads back");
         assert!(back == statement, "read back unequal");
         let copy = statement.clone();

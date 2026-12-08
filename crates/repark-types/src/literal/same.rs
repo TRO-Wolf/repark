@@ -87,7 +87,7 @@ fn reach(data_type: &DataType) -> (bool, bool, bool, bool) {
     (map, calendar, variant, collated)
 }
 
-fn comparable(a: &Scalar, b: &Scalar, mode: Mode) -> Result<(), Error> {
+fn comparable(a: &Scalar, b: &Scalar, mode: Mode) -> Result<bool, Error> {
     let (left, right) = (a.data_type(), b.data_type());
     if !left.equals_structurally(&right, true) {
         if mode == Mode::Grouping {
@@ -119,10 +119,10 @@ fn comparable(a: &Scalar, b: &Scalar, mode: Mode) -> Result<(), Error> {
                 &[("dataType", "PhysicalCalendarIntervalType".to_string())],
             ));
         }
-        return Ok(());
+        return Ok(!collated);
     }
     if !(map || calendar || variant) {
-        return Ok(());
+        return Ok(false);
     }
     let operator = if mode == Mode::Sql { "`=`" } else { "`<=>`" };
     Err(refuse(
@@ -135,7 +135,7 @@ fn comparable(a: &Scalar, b: &Scalar, mode: Mode) -> Result<(), Error> {
     ))
 }
 
-fn f64_key(v: f64) -> u64 {
+pub(super) fn f64_key(v: f64) -> u64 {
     if v.is_nan() {
         f64::NAN.to_bits()
     } else if v.to_bits() << 1 == 0 {
@@ -145,7 +145,7 @@ fn f64_key(v: f64) -> u64 {
     }
 }
 
-fn f32_key(v: f32) -> u32 {
+pub(super) fn f32_key(v: f32) -> u32 {
     if v.is_nan() {
         f32::NAN.to_bits()
     } else if v.to_bits() << 1 == 0 {
@@ -167,7 +167,12 @@ fn chars(a: &CharValue, b: &CharValue) -> bool {
     a.content() == b.content() && a.length == b.length && a.padded == b.padded
 }
 
-fn maps<'a>(x: &'a MapValue, y: &'a MapValue, pending: &mut Vec<(&'a Scalar, &'a Scalar)>) -> Step {
+fn maps<'a>(
+    x: &'a MapValue,
+    y: &'a MapValue,
+    pending: &mut Vec<(&'a Scalar, &'a Scalar)>,
+    exact_keys: bool,
+) -> Step {
     let (left, right) = (key::sorted_keys(x), key::sorted_keys(y));
     let open = left.open.or(right.open);
     let same_keys = left.keys.len() == right.keys.len()
@@ -177,6 +182,9 @@ fn maps<'a>(x: &'a MapValue, y: &'a MapValue, pending: &mut Vec<(&'a Scalar, &'a
     }
     for ((_, i), (_, j)) in left.keys.iter().zip(&right.keys) {
         if let (Some(a), Some(b)) = (x.entries.get(*i), y.entries.get(*j)) {
+            if exact_keys && key::exact_key(&a.0) != key::exact_key(&b.0) {
+                return Step::Differ;
+            }
             pending.push((&a.1, &b.1));
         }
     }
@@ -187,6 +195,7 @@ fn pair<'a>(
     left: &'a Scalar,
     right: &'a Scalar,
     pending: &mut Vec<(&'a Scalar, &'a Scalar)>,
+    exact_keys: bool,
 ) -> Step {
     let same = match (left, right) {
         (Scalar::Null(_), Scalar::Null(_)) => true,
@@ -215,7 +224,7 @@ fn pair<'a>(
             pending.extend(x.values.iter().zip(&y.values));
             x.values.len() == y.values.len()
         }
-        (Scalar::Map(x), Scalar::Map(y)) => return maps(x, y, pending),
+        (Scalar::Map(x), Scalar::Map(y)) => return maps(x, y, pending, exact_keys),
         (
             Scalar::Null(_)
             | Scalar::Boolean(_)
@@ -246,9 +255,10 @@ fn pair<'a>(
 }
 
 fn compare(a: &Scalar, b: &Scalar, mode: Mode) -> Equality {
-    if let Err(error) = comparable(a, b, mode) {
-        return Equality::NotComparable(error);
-    }
+    let exact_keys = match comparable(a, b, mode) {
+        Ok(stable) => stable,
+        Err(error) => return Equality::NotComparable(error),
+    };
     let (left_null, right_null) = (a.is_null(), b.is_null());
     if left_null || right_null {
         return match mode {
@@ -260,7 +270,7 @@ fn compare(a: &Scalar, b: &Scalar, mode: Mode) -> Equality {
     let mut pending = vec![(a, b)];
     let mut open = None;
     while let Some((x, y)) = pending.pop() {
-        match pair(x, y, &mut pending) {
+        match pair(x, y, &mut pending, exact_keys) {
             Step::Same => {}
             Step::Differ => return Equality::Unequal,
             Step::Open(collation) => {
@@ -316,7 +326,7 @@ fn identical_pair<'a>(
             | Scalar::Map(_)
             | Scalar::Struct(_),
             _,
-        ) => matches!(pair(a, b, pending), Step::Same),
+        ) => matches!(pair(a, b, pending, false), Step::Same),
     }
 }
 

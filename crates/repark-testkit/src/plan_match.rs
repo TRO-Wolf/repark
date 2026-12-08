@@ -249,15 +249,23 @@ pub fn same_printed_ignoring_positions(expected: &str, found: &str) -> Result<()
     compare(&tokens(expected)?, &tokens(found)?, Positions::Ignored)
 }
 
+fn printed<T: Text>(value: &T) -> Result<String, PlanDifference> {
+    print_value(value).map_err(|e| PlanDifference {
+        path: String::new(),
+        expected: "a plan that prints".to_string(),
+        found: format!("a plan it cannot print: {}", e.message()),
+    })
+}
+
 pub fn same_plan<T: Text>(expected: &T, found: &T) -> Result<(), PlanDifference> {
-    same_printed(&print_value(expected), &print_value(found))
+    same_printed(&printed(expected)?, &printed(found)?)
 }
 
 pub fn same_plan_ignoring_positions<T: Text>(
     expected: &T,
     found: &T,
 ) -> Result<(), PlanDifference> {
-    same_printed_ignoring_positions(&print_value(expected), &print_value(found))
+    same_printed_ignoring_positions(&printed(expected)?, &printed(found)?)
 }
 
 #[cfg(test)]

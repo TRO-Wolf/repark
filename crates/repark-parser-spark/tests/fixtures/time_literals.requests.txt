@@ -1,0 +1,562 @@
+cell	tl.ts.t_time.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' T12:00:00' AS r
+end
+cell	tl.ts.t_time.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\tT12:00:00' AS r
+end
+cell	tl.ts.t_short.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' T12:00' AS r
+end
+cell	tl.ts.t_short.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\tT12:00' AS r
+end
+cell	tl.ts.t_zone.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' T12:00:00 UTC' AS r
+end
+cell	tl.ts.t_zone.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\tT12:00:00 UTC' AS r
+end
+cell	tl.ts.t_frac.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' T12:00:00.123456' AS r
+end
+cell	tl.ts.t_frac.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\tT12:00:00.123456' AS r
+end
+cell	tl.ts.minus_date.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' -2020-01-01' AS r
+end
+cell	tl.ts.minus_date.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t-2020-01-01' AS r
+end
+cell	tl.ts.plus_date.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' +2020-01-01' AS r
+end
+cell	tl.ts.plus_date.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t+2020-01-01' AS r
+end
+cell	tl.ts.plus_stamp.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' +2020-01-01 12:00' AS r
+end
+cell	tl.ts.plus_stamp.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t+2020-01-01 12:00' AS r
+end
+cell	tl.ts.t_sep.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00' AS r
+end
+cell	tl.ts.t_sep.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t2020-01-01T12:00:00' AS r
+end
+cell	tl.ts.t_sep_z.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00Z' AS r
+end
+cell	tl.ts.t_sep_z.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t2020-01-01T12:00:00Z' AS r
+end
+cell	tl.ts.zone_blank.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' 2020-01-01 12:00:00 UTC ' AS r
+end
+cell	tl.ts.zone_blank.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t2020-01-01 12:00:00 UTC ' AS r
+end
+cell	tl.ts.zone_offset.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00+05:00' AS r
+end
+cell	tl.ts.zone_offset.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t2020-01-01T12:00:00+05:00' AS r
+end
+cell	tl.ts.minus_t.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' -T12:00' AS r
+end
+cell	tl.ts.minus_t.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t-T12:00' AS r
+end
+cell	tl.ts.plus_t.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP ' +T12:00' AS r
+end
+cell	tl.ts.plus_t.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '\t+T12:00' AS r
+end
+cell	tl.ts_ntz_setting.t_time.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP ' T12:00:00' AS r
+end
+cell	tl.ts_ntz_setting.t_time.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP '\nT12:00:00' AS r
+end
+cell	tl.ts_ntz_setting.t_zone.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP ' T12:00:00 UTC' AS r
+end
+cell	tl.ts_ntz_setting.t_zone.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP '\nT12:00:00 UTC' AS r
+end
+cell	tl.ts_ntz_setting.t_sep.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00' AS r
+end
+cell	tl.ts_ntz_setting.t_sep.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP '\n2020-01-01T12:00:00' AS r
+end
+cell	tl.ts_ntz_setting.zone_blank.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP ' 2020-01-01 12:00:00 UTC ' AS r
+end
+cell	tl.ts_ntz_setting.zone_blank.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+question	SELECT TIMESTAMP '\n2020-01-01 12:00:00 UTC ' AS r
+end
+cell	tl.ltz.t_time.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\nT12:00:00' AS r
+end
+cell	tl.ltz.t_time.cr
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\rT12:00:00' AS r
+end
+cell	tl.ltz.t_time.vt
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ 'T12:00:00' AS r
+end
+cell	tl.ltz.t_short.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\nT12:00' AS r
+end
+cell	tl.ltz.t_short.cr
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\rT12:00' AS r
+end
+cell	tl.ltz.t_short.vt
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ 'T12:00' AS r
+end
+cell	tl.ltz.t_sep.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\n2020-01-01T12:00:00' AS r
+end
+cell	tl.ltz.t_sep.cr
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\r2020-01-01T12:00:00' AS r
+end
+cell	tl.ltz.t_sep.vt
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '2020-01-01T12:00:00' AS r
+end
+cell	tl.ltz.minus_date.nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\n-2020-01-01' AS r
+end
+cell	tl.ltz.minus_date.cr
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '\r-2020-01-01' AS r
+end
+cell	tl.ltz.minus_date.vt
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_LTZ '-2020-01-01' AS r
+end
+cell	tl.ntz.t_time.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ ' T12:00:00' AS r
+end
+cell	tl.ntz.t_time.two
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ '  T12:00:00' AS r
+end
+cell	tl.ntz.t_zone.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ ' T12:00:00 UTC' AS r
+end
+cell	tl.ntz.t_zone.two
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ '  T12:00:00 UTC' AS r
+end
+cell	tl.ntz.t_sep.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ ' 2020-01-01T12:00:00' AS r
+end
+cell	tl.ntz.t_sep.two
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ '  2020-01-01T12:00:00' AS r
+end
+cell	tl.ntz.plus_date.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ ' +2020-01-01' AS r
+end
+cell	tl.ntz.plus_date.two
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP_NTZ '  +2020-01-01' AS r
+end
+cell	tl.time.t_time.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' T12:00:00' AS r
+end
+cell	tl.time.t_time.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\tT12:00:00' AS r
+end
+cell	tl.time.t_short.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' T12:00' AS r
+end
+cell	tl.time.t_short.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\tT12:00' AS r
+end
+cell	tl.time.t_pm.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' T01:00 PM' AS r
+end
+cell	tl.time.t_pm.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\tT01:00 PM' AS r
+end
+cell	tl.time.t_am.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' T01:02:03 am' AS r
+end
+cell	tl.time.t_am.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\tT01:02:03 am' AS r
+end
+cell	tl.time.colon.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' 12:00:00' AS r
+end
+cell	tl.time.colon.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\t12:00:00' AS r
+end
+cell	tl.time.pm.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' 01:00 PM' AS r
+end
+cell	tl.time.pm.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\t01:00 PM' AS r
+end
+cell	tl.time.t_frac.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' T12:00:00.5' AS r
+end
+cell	tl.time.t_frac.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\tT12:00:00.5' AS r
+end
+cell	tl.time.minus_t.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' -T12:00' AS r
+end
+cell	tl.time.minus_t.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\t-T12:00' AS r
+end
+cell	tl.time.t_zone.sp
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' T12:00 UTC' AS r
+end
+cell	tl.time.t_zone.tab
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\tT12:00 UTC' AS r
+end
+cell	tl.time.t_time.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T12:00:00' AS r
+end
+cell	tl.time.t_short.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T12:00' AS r
+end
+cell	tl.time.t_pm.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T01:00 PM' AS r
+end
+cell	tl.time.t_am.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T01:02:03 am' AS r
+end
+cell	tl.time.colon.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '12:00:00' AS r
+end
+cell	tl.time.pm.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 PM' AS r
+end
+cell	tl.time.t_frac.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T12:00:00.5' AS r
+end
+cell	tl.time.minus_t.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '-T12:00' AS r
+end
+cell	tl.time.t_zone.none
+kind	rows
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T12:00 UTC' AS r
+end
+cell	tl.date.t_time.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE ' T12:00:00' AS r
+end
+cell	tl.date.t_time.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE '\tT12:00:00' AS r
+end
+cell	tl.date.minus_date.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE ' -2020-01-01' AS r
+end
+cell	tl.date.minus_date.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE '\t-2020-01-01' AS r
+end
+cell	tl.date.plus_date.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE ' +2020-01-01' AS r
+end
+cell	tl.date.plus_date.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE '\t+2020-01-01' AS r
+end
+cell	tl.date.t_sep.sp
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE ' 2020-01-01T12:00' AS r
+end
+cell	tl.date.t_sep.tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT DATE '\t2020-01-01T12:00' AS r
+end
+cell	tl.ts.minus_date.none
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '-2020-01-01' AS r
+end
+cell	tl.ts.plus_date.none
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '+2020-01-01' AS r
+end
+cell	tl.ts.t_sep.none
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '2020-01-01T12:00:00' AS r
+end
+cell	tl.ts.t_sep_z.none
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '2020-01-01T12:00:00Z' AS r
+end
+cell	tl.ts.zone_offset.none
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+question	SELECT TIMESTAMP '2020-01-01T12:00:00+05:00' AS r
+end
+cell	tl.trail.time.pm_tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 PM\t' AS r
+end
+cell	tl.trail.time.pm_nl
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 PM\n' AS r
+end
+cell	tl.trail.time.pm_space
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 PM ' AS r
+end
+cell	tl.trail.time.t_pm_tab
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T01:00 PM\t' AS r
+end
+cell	tl.trail.time.tab_end
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00\t' AS r
+end
+cell	tl.trail.time.am_cr
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 AM\r' AS r
+end
+cell	tl.trail.time.lead_pm
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME ' 01:00 PM' AS r
+end
+cell	tl.trail.time.tab_pm_space
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '\t01:00 PM ' AS r
+end
+cell	tl.trail.time.pm_two_spaces
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 PM  ' AS r
+end
+cell	tl.trail.time.t_tab_end
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME 'T12:00\t' AS r
+end
+cell	tl.trail.time.pm_vt
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIME '01:00 PM' AS r
+end
+cell	tl.trail.ts.tab_end
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIMESTAMP '2020-01-01 12:00:00\t' AS r
+end
+cell	tl.trail.ts.zone_tab_end
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIMESTAMP '2020-01-01 12:00:00 UTC\t' AS r
+end
+cell	tl.trail.ts.zone_nl_end
+kind	rows
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.timeType.enabled	true
+question	SELECT TIMESTAMP '2020-01-01 12:00:00 UTC\n' AS r
+end

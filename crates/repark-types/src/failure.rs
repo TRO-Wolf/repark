@@ -43,6 +43,17 @@ pub(crate) fn mismatch(expected: &str, found: &str) -> Error {
     )
 }
 
+pub(crate) fn text_too_long(type_sql: &str, bytes: usize) -> Error {
+    refuse(
+        Condition::ReparkScalarTextTooLong,
+        &[
+            ("type", type_sql.to_string()),
+            ("bytes", bytes.to_string()),
+            ("limit", repark_error::text::MAX_TEXT_BYTES.to_string()),
+        ],
+    )
+}
+
 pub(crate) fn undecided(collation: &str) -> Error {
     refuse(
         Condition::ReparkCollationEqualityUndecided,

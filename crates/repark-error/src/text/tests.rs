@@ -33,7 +33,7 @@ pub(super) fn on_small_stack(work: impl FnOnce() + Send + 'static) {
 #[test]
 fn strings_round_trip_every_escape() {
     let value = "q\"b\\n\nt\tr\rc\u{1}\u{7f}z é 🦀".to_string();
-    let text = print_value(&value);
+    let text = print_value(&value).expect("a stored text");
     assert_eq!(text, "\"q\\\"b\\\\n\\nt\\tr\\rc\\u{1}\\u{7f}z é 🦀\"\n");
     assert_eq!(read_value::<String>(&text).expect("read"), value);
     for bad in [
@@ -52,7 +52,10 @@ fn strings_round_trip_every_escape() {
 #[test]
 fn primitives_round_trip() {
     let list: Vec<Option<i64>> = vec![Some(i64::MIN), None, Some(7)];
-    assert_eq!(print_value(&list), "[-9223372036854775808 - 7]\n");
+    assert_eq!(
+        print_value(&list).expect("a stored text"),
+        "[-9223372036854775808 - 7]\n"
+    );
     assert_eq!(
         read_value::<Vec<Option<i64>>>("[-9223372036854775808 - 7]").expect("read"),
         list
@@ -63,7 +66,7 @@ fn primitives_round_trip() {
         f64::INFINITY,
         f64::from_bits(0x7ff8_0000_0000_0003),
     ] {
-        let back = read_value::<f64>(&print_value(&number)).expect("read");
+        let back = read_value::<f64>(&print_value(&number).expect("a stored text")).expect("read");
         assert_eq!(back.to_bits(), number.to_bits());
     }
     assert_eq!(read_value::<char>("\"x\"").expect("read"), 'x');
@@ -80,7 +83,7 @@ fn a_span_prints_as_one_word() {
         line: 2,
         column: 1,
     };
-    assert_eq!(print_value(&span), "@3-9/2:1\n");
+    assert_eq!(print_value(&span).expect("a stored text"), "@3-9/2:1\n");
     assert_eq!(read_value::<Span>("@3-9/2:1").expect("read"), span);
     for bad in ["@3-9/2", "3-9/2:1", "@x-9/2:1", "@3-9/2:1:0"] {
         assert!(read_value::<Span>(bad).is_err(), "read {bad}");
@@ -148,11 +151,13 @@ impl Text for Deep {
 #[test]
 fn writing_and_reading_at_the_bound_fit_a_small_stack() {
     on_small_stack(|| {
-        let text = print_value(&Deep(MAX_DEPTH));
+        let text = print_value(&Deep(MAX_DEPTH)).expect("a stored text");
         assert_eq!(text.trim_end().len(), 2 * MAX_DEPTH + 1);
         assert!(!text.trim_end().contains('\n'));
         assert_eq!(read_value::<Deep>(&text).expect("read").0, MAX_DEPTH);
-        assert!(read_value::<Deep>(&print_value(&Deep(MAX_DEPTH + 1))).is_err());
+        assert!(
+            read_value::<Deep>(&print_value(&Deep(MAX_DEPTH + 1)).expect("a stored text")).is_err()
+        );
     });
 }
 
@@ -169,7 +174,7 @@ fn a_long_group_breaks_at_its_labels() {
     w.atom("b");
     w.close();
     w.close();
-    let text = w.finish();
+    let text = w.finish().expect("a stored text");
     let lines: Vec<&str> = text.lines().collect();
     assert_eq!(lines.len(), 5, "{text}");
     assert_eq!(lines[0], "(Node");

@@ -9,7 +9,7 @@ use repark_error::{Condition, Error};
 
 use crate::collate::Collation;
 use crate::columns::Field;
-use crate::failure::{MAX_NESTING, out_of_range, refuse, too_deep};
+use crate::failure::{MAX_NESTING, out_of_range, refuse, text_too_long, too_deep};
 use crate::logical::{
     CharLength, DataType, DayTimeField, DayTimeRange, DecimalType, TimePrecision, YearMonthField,
     YearMonthRange,
@@ -99,17 +99,27 @@ impl CharValue {
         })
     }
 
-    #[must_use]
-    pub fn text(&self) -> Cow<'_, str> {
+    pub(crate) fn padded_bytes(&self) -> usize {
         if !self.padded {
-            return Cow::Borrowed(&self.text);
+            return self.text.len();
         }
         let width = usize::try_from(self.length.get()).unwrap_or(usize::MAX);
         let count = self.text.chars().count();
-        let mut padded = String::with_capacity(self.text.len() + width.saturating_sub(count));
+        self.text.len().saturating_add(width.saturating_sub(count))
+    }
+
+    pub fn text(&self) -> Result<Cow<'_, str>, Error> {
+        if !self.padded {
+            return Ok(Cow::Borrowed(&self.text));
+        }
+        let bytes = self.padded_bytes();
+        if bytes > repark_error::text::MAX_TEXT_BYTES {
+            return Err(text_too_long(&DataType::Char(self.length).sql(), bytes));
+        }
+        let mut padded = String::with_capacity(bytes);
         padded.push_str(&self.text);
-        padded.extend(std::iter::repeat_n(' ', width.saturating_sub(count)));
-        Cow::Owned(padded)
+        padded.extend(std::iter::repeat_n(' ', bytes - self.text.len()));
+        Ok(Cow::Owned(padded))
     }
 
     #[must_use]
@@ -392,18 +402,51 @@ impl ArrayValue {
     }
 }
 
+fn check_key_type(key_type: &DataType, entries: &[(Scalar, Scalar)]) -> Result<(), Error> {
+    let refused = key_type
+        .distinct_parts()
+        .into_iter()
+        .any(|part| matches!(part, DataType::Map { .. } | DataType::Variant));
+    if !refused || entries.is_empty() {
+        return Ok(());
+    }
+    let arguments: Vec<String> = entries
+        .iter()
+        .flat_map(|(key, value)| [key.sql(), value.sql()])
+        .collect();
+    Err(refuse(
+        Condition::DatatypeMismatchInvalidMapKeyType,
+        &[
+            ("sqlExpr", format!("\"map({})\"", arguments.join(", "))),
+            ("keyType", format!("\"{}\"", key_type.sql())),
+        ],
+    ))
+}
+
+fn normalize_key(key: &mut Scalar) {
+    if let Scalar::Float(v) = key {
+        *v = f32::from_bits(same::f32_key(*v));
+    } else if let Scalar::Double(v) = key {
+        *v = f64::from_bits(same::f64_key(*v));
+    }
+}
+
 impl MapValue {
     pub fn new(
         key_type: DataType,
         value_type: DataType,
         value_contains_null: bool,
-        entries: Vec<(Scalar, Scalar)>,
+        mut entries: Vec<(Scalar, Scalar)>,
     ) -> Result<Self, Error> {
+        check_key_type(&key_type, &entries)?;
         for (key, value) in &entries {
             check_slot(&key_type, true, key)?;
             check_slot(&value_type, value_contains_null, value)?;
         }
         same::check_keys(&entries)?;
+        for (key, _) in &mut entries {
+            normalize_key(key);
+        }
         let keys = nested_once(&key_type, entries.iter().map(|(key, _)| key))?;
         let values = nested_once(&value_type, entries.iter().map(|(_, value)| value))?;
         Ok(Self {
@@ -473,6 +516,10 @@ pub enum Scalar {
 }
 
 impl Scalar {
+    pub(crate) fn nesting(&self) -> usize {
+        self.cached_nesting().unwrap_or(0)
+    }
+
     fn cached_nesting(&self) -> Option<usize> {
         match self {
             Self::Array(a) => Some(a.nesting),

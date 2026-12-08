@@ -221,7 +221,7 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
     match row.entry.as_str() {
         "expr" => parse_expression(text, options).map(|expr| {
             let shape = shape::of_expr(&expr);
-            let back = repark_plan_spec::Expr::from_text(&expr.to_text());
+            let back = repark_plan_spec::Expr::from_text(&expr.to_text().expect("a stored text"));
             if back.as_ref() != Ok(&expr) {
                 return (format!("ROUND-TRIP {}", shape.text), shape.spans);
             }
@@ -230,7 +230,9 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
         "plan" => parse_statement(text, options).map(|statement| {
             super::plan::partition_text(text, &row.setting);
             let shape = super::plan::of_statement(&statement);
-            let back = repark_plan_spec::Statement::from_text(&statement.to_text());
+            let back = repark_plan_spec::Statement::from_text(
+                &statement.to_text().expect("a stored text"),
+            );
             if back.as_ref() != Ok(&statement) {
                 return (format!("ROUND-TRIP {}", shape.text), shape.spans);
             }

@@ -134,7 +134,7 @@ pub fn parse_ddl(text: &str, options: &ParseOptions) -> Result<WrittenType, Erro
         Err(error) => error,
     };
     match parse_table_schema(text, options) {
-        Ok(fields) => Ok(WrittenType::structure(fields)),
+        Ok(fields) => WrittenType::structure(fields),
         Err(_) if first.condition() != Condition::InternalError => Err(first),
         Err(_) => Err(refuse::schema_parse_error(text, &first)),
     }

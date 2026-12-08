@@ -226,6 +226,17 @@ pub(crate) fn missing_input(parser: &Parser<'_>, start: usize, input: &str) -> E
     )
 }
 
+pub(crate) fn unknown_zone(parser: &Parser<'_>, start: usize, zone: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::ReparkDatetimeZoneUnknown,
+        &[
+            ("literal", parser.source_from(start).to_string()),
+            ("zone", zone.to_string()),
+        ],
+    )
+}
+
 pub(crate) fn schema_parse_error(text: &str, first: &Error) -> Error {
     bare(
         Condition::InvalidSchemaParseError,

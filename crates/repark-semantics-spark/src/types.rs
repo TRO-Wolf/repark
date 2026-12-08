@@ -178,7 +178,7 @@ fn written_at(written: &DataType, depth: Depth) -> DataType {
                         inner(field.data_type()),
                         field.nullable(),
                     )
-                    .with_metadata(field.metadata().clone())
+                    .with_metadata_of(field)
                 })
                 .collect(),
         ),

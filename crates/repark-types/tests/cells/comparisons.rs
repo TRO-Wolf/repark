@@ -520,3 +520,196 @@ fn collation_names_and_their_proposals_equal_spark() {
     }
     report("collation names", table.rows.len(), &failures);
 }
+
+const KEY_REQUESTS: &str = include_str!("../fixtures/map_keys.requests.txt");
+const KEY_ANSWERS: &str = include_str!("../fixtures/map_keys.answers.txt");
+const KEY_TYPE_REQUESTS: &str = include_str!("../fixtures/map_key_types.requests.txt");
+const KEY_TYPE_ANSWERS: &str = include_str!("../fixtures/map_key_types.answers.txt");
+
+fn built_as_spark(id: &str, answer: &Answer) -> Result<(), String> {
+    let read = |text: &String| read_value::<Scalar>(text).expect("a stored value");
+    let row: Vec<Scalar> = answer.row.iter().map(read).collect();
+    let (keys, held) = match row.as_slice() {
+        [k1, k2, m] => (vec![k1.clone(), k2.clone()], m),
+        [k1, m] => (vec![k1.clone()], m),
+        _ => return Err(format!("{id}: row {:?}", answer.row)),
+    };
+    let build = |keys: &[Scalar], value: i32| {
+        let key_type = keys[0].data_type();
+        let entries = keys
+            .iter()
+            .zip(value..)
+            .map(|(key, value)| (key.clone(), Scalar::Integer(value)))
+            .collect();
+        repark_types::MapValue::new(key_type, repark_types::DataType::Integer, false, entries)
+    };
+    let ours = match build(&keys, 1) {
+        Err(error)
+            if error.condition() == Condition::DuplicatedMapKey && id.ends_with("last_win") =>
+        {
+            build(&keys[..1], 2).map_err(|e| e.message())?
+        }
+        other => other.map_err(|e| e.message())?,
+    };
+    if Scalar::Map(ours.clone()).is_identical(held) {
+        Ok(())
+    } else {
+        Err(format!(
+            "{id}: ours {} spark {}",
+            Scalar::Map(ours).sql(),
+            held.sql()
+        ))
+    }
+}
+
+fn refused_as_spark(
+    id: &str,
+    answer: &Answer,
+    cells: &BTreeMap<String, Answer>,
+) -> Result<(), String> {
+    let base = id.trim_end_matches(".exception");
+    let keys = ["k1", "k2"].map(|name| {
+        let given = &cells[&format!("{base}.last_win")];
+        let index = usize::from(name == "k2");
+        read_value::<Scalar>(&given.row[index]).expect("a stored key")
+    });
+    let entries = keys
+        .iter()
+        .zip(1..)
+        .map(|(key, value)| (key.clone(), Scalar::Integer(value)))
+        .collect();
+    let ours = repark_types::MapValue::new(
+        keys[0].data_type(),
+        repark_types::DataType::Integer,
+        false,
+        entries,
+    );
+    match ours {
+        Err(error)
+            if Some(error.condition().name()) == answer.condition.as_deref()
+                && error
+                    .message()
+                    .contains(&format!("map key {} was", answer.parameters["key"])) =>
+        {
+            Ok(())
+        }
+        other => Err(format!("{id}: ours {other:?} spark {:?}", answer.condition)),
+    }
+}
+
+#[test]
+fn maps_with_float_keys_build_and_group_as_spark() {
+    let cells = bound(KEY_REQUESTS, KEY_ANSWERS);
+    let mut failures = Vec::new();
+    let (mut groups, mut builds) = (0, 0);
+    for (id, answer) in &cells {
+        if id.rsplit('.').next() == Some("group") {
+            groups += 1;
+            let (a, b) = values(answer).expect("two values");
+            let ours = a.same_group(&b);
+            let theirs = spark(answer, true);
+            if !matches!(agrees(&ours, &theirs), Agreement::Same) {
+                failures.push(format!(
+                    "{id}: ours {ours:?} spark {theirs:?}: {} vs {}",
+                    a.sql(),
+                    b.sql()
+                ));
+            }
+            continue;
+        }
+        builds += 1;
+        let checked = if answer.outcome == "refused" {
+            refused_as_spark(id, answer, &cells)
+        } else {
+            built_as_spark(id, answer)
+        };
+        if let Err(failure) = checked {
+            failures.push(failure);
+        }
+    }
+    eprintln!("{groups} grouping cells, {builds} build cells");
+    assert_eq!((groups, builds), (244, 104));
+    report("maps with float keys", groups + builds, &failures);
+}
+
+fn refused_key_type(id: &str) -> Option<repark_types::DataType> {
+    use repark_types::{DataType, Field};
+    let map = DataType::map(DataType::Integer, DataType::Integer, false);
+    let variant_field =
+        |nullable| DataType::Struct(vec![Field::new("v", DataType::Variant, nullable)]);
+    Some(match id {
+        "mkt.map"
+        | "mkt.map_from_arrays"
+        | "mkt.map_from_entries"
+        | "mkt.transform_keys"
+        | "mkt.map_concat_null" => map,
+        "mkt.array_map" => DataType::array(map, false),
+        "mkt.struct_map" => DataType::Struct(vec![Field::new("a", map, false)]),
+        "mkt.array_array_map" => DataType::array(DataType::array(map, false), false),
+        "mkt.struct_array_map" => {
+            DataType::Struct(vec![Field::new("a", DataType::array(map, false), false)])
+        }
+        "mkt.variant" | "mkt.variant_null" => DataType::Variant,
+        "mkt.array_variant" | "mkt.array_variant_null" => DataType::array(DataType::Variant, true),
+        "mkt.struct_variant" => variant_field(false),
+        "mkt.array_struct_variant" => DataType::array(variant_field(true), true),
+        _ => return None,
+    })
+}
+
+#[test]
+fn map_key_types_spark_refuses_are_refused() {
+    let cells = bound(KEY_TYPE_REQUESTS, KEY_TYPE_ANSWERS);
+    let mut failures = Vec::new();
+    let mut refused = 0;
+    for (id, answer) in &cells {
+        let condition = answer.condition.as_deref();
+        if condition == Some("DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE") {
+            refused += 1;
+            let key_type = refused_key_type(id).expect("a key type for each refused cell");
+            let key = Scalar::Null(key_type.clone());
+            let ours = repark_types::MapValue::new(
+                key_type,
+                repark_types::DataType::Integer,
+                false,
+                vec![(key, Scalar::Integer(1))],
+            );
+            let error = ours.expect_err("a refused key type");
+            let mine = error
+                .parameters()
+                .find(|(name, _)| *name == "keyType")
+                .map(|(_, value)| value.to_string());
+            if error.condition().name() != "DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE"
+                || mine.as_deref() != answer.parameters.get("keyType").map(String::as_str)
+            {
+                failures.push(format!("{id}: ours {} {mine:?}", error.condition().name()));
+            }
+            continue;
+        }
+        if condition == Some("NULL_MAP_KEY") {
+            let ours = repark_types::MapValue::new(
+                repark_types::DataType::Integer,
+                repark_types::DataType::Integer,
+                false,
+                vec![(
+                    Scalar::Null(repark_types::DataType::Integer),
+                    Scalar::Integer(1),
+                )],
+            );
+            assert_eq!(
+                ours.expect_err("a null key").condition(),
+                Condition::NullMapKey
+            );
+            continue;
+        }
+        assert_eq!(answer.outcome, "answered", "{id}");
+        let [held] = answer.row.as_slice() else {
+            panic!("{id}: one value");
+        };
+        if let Err(error) = read_value::<Scalar>(held) {
+            failures.push(format!("{id}: {}", error.message()));
+        }
+    }
+    assert_eq!((refused, cells.len()), (15, 46));
+    report("map key types", cells.len(), &failures);
+}

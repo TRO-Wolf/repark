@@ -633,6 +633,17 @@ pub(super) const INVALID_TIMEZONE: Entry = Entry {
     family: Family::DateTime,
 };
 
+pub(super) const REPARK_DATETIME_ZONE_UNKNOWN: Entry = Entry {
+    name: "REPARK_DATETIME_ZONE_UNKNOWN",
+    sql_state: Some("0A000"),
+    message: &[
+        "The literal <literal> is read in the session zone <zone>, which the zone rules the session supplied do not know.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
 pub(super) const REPARK_DATETIME_INPUT_MISSING: Entry = Entry {
     name: "REPARK_DATETIME_INPUT_MISSING",
     sql_state: Some("0A000"),

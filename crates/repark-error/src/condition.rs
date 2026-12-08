@@ -131,6 +131,7 @@ conditions! {
     RequiredParameterNotFound => function::REQUIRED_PARAMETER_NOT_FOUND,
     DatatypeMismatchDataDiffTypes => function::DATATYPE_MISMATCH_DATA_DIFF_TYPES,
     DatatypeMismatchInvalidOrderingType => function::DATATYPE_MISMATCH_INVALID_ORDERING_TYPE,
+    DatatypeMismatchInvalidMapKeyType => function::DATATYPE_MISMATCH_INVALID_MAP_KEY_TYPE,
     DatatypeMismatchNullType => function::DATATYPE_MISMATCH_NULL_TYPE,
     DatatypeMismatchArrayFunctionDiffTypes => function::DATATYPE_MISMATCH_ARRAY_FUNCTION_DIFF_TYPES,
     DatatypeMismatchBinaryOpWrongType => function::DATATYPE_MISMATCH_BINARY_OP_WRONG_TYPE,
@@ -142,6 +143,7 @@ conditions! {
     ReparkScalarOutOfRange => REPARK_SCALAR_OUT_OF_RANGE,
     ReparkScalarTypeMismatch => REPARK_SCALAR_TYPE_MISMATCH,
     ReparkCollationEqualityUndecided => REPARK_COLLATION_EQUALITY_UNDECIDED,
+    ReparkScalarTextTooLong => REPARK_SCALAR_TEXT_TOO_LONG,
     ReparkFunctionArgumentsTooMany => function::REPARK_FUNCTION_ARGUMENTS_TOO_MANY,
     ReparkFunctionInvalid => function::REPARK_FUNCTION_INVALID,
     UnsupportedFeatureCombinationQueryResultClauses => parsing::UNSUPPORTED_FEATURE_COMBINATION_QUERY_RESULT_CLAUSES,
@@ -190,6 +192,7 @@ conditions! {
     ReparkNotSupportedYet => analysis::REPARK_NOT_SUPPORTED_YET,
     InvalidTimezone => parsing::INVALID_TIMEZONE,
     ReparkDatetimeInputMissing => parsing::REPARK_DATETIME_INPUT_MISSING,
+    ReparkDatetimeZoneUnknown => parsing::REPARK_DATETIME_ZONE_UNKNOWN,
     DatatypeMismatchCastWithConfSuggestion => typing::DATATYPE_MISMATCH_CAST_WITH_CONF_SUGGESTION,
     DatatypeMismatchCastWithFuncSuggestion => typing::DATATYPE_MISMATCH_CAST_WITH_FUNC_SUGGESTION,
     IndeterminateCollationInExpression => typing::INDETERMINATE_COLLATION_IN_EXPRESSION,
@@ -741,6 +744,17 @@ const REPARK_SCALAR_OUT_OF_RANGE: Entry = Entry {
     name: "REPARK_SCALAR_OUT_OF_RANGE",
     sql_state: Some("22023"),
     message: &["The value <value> is not a value of the type <type>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::IllegalArgument,
+};
+
+const REPARK_SCALAR_TEXT_TOO_LONG: Entry = Entry {
+    name: "REPARK_SCALAR_TEXT_TOO_LONG",
+    sql_state: Some("54006"),
+    message: &[
+        "The text of a <type> value would be <bytes> bytes, longer than the limit of <limit> bytes.",
+    ],
     sub_message: None,
     unprinted: &[],
     family: Family::IllegalArgument,

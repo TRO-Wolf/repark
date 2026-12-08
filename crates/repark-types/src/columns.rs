@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use repark_error::Error;
+
 use crate::logical::DataType;
 
 mod tree;
@@ -91,9 +93,25 @@ impl Field {
         }
     }
 
-    #[must_use]
-    pub fn with_metadata(mut self, metadata: Metadata) -> Self {
+    pub fn with_metadata(mut self, metadata: Metadata) -> Result<Self, Error> {
+        let found = match metadata.get(COMMENT_KEY) {
+            None | Some(MetadataValue::Null | MetadataValue::String(_)) => None,
+            Some(MetadataValue::Boolean(_)) => Some("BOOLEAN"),
+            Some(MetadataValue::Long(_)) => Some("BIGINT"),
+            Some(MetadataValue::Double(_)) => Some("DOUBLE"),
+            Some(MetadataValue::Metadata(_)) => Some("METADATA"),
+            Some(MetadataValue::Array(_)) => Some("ARRAY"),
+        };
+        if let Some(found) = found {
+            return Err(crate::failure::mismatch("STRING", found));
+        }
         self.metadata = metadata;
+        Ok(self)
+    }
+
+    #[must_use]
+    pub fn with_metadata_of(mut self, field: &Field) -> Self {
+        self.metadata = field.metadata.clone();
         self
     }
 

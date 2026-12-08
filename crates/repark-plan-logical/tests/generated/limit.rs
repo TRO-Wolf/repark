@@ -150,7 +150,7 @@ fn at_the_limit(build: fn(usize) -> Statement) {
             "{}",
             error.message()
         );
-        let past_text = print_value(&past);
+        let past_text = print_value(&past).expect("a stored text");
         let refused = Statement::from_text(&past_text).unwrap_err();
         assert!(
             refused.message().contains("limit of 4096"),

@@ -1842,6 +1842,27 @@ message	[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve "min(m)" due to
 printed	[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] Cannot resolve "min(m)" due to data type mismatch: The `min` does not support ordering on type "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
 plan	yes
 end
+cell	invalid_map_key_type_map
+spark	4.1.2
+recorded	2026-12-08T03:48:48Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.preserveCharVarcharTypeInfo=true	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1	spark.sql.timeType.enabled=true
+door	sql
+statement	SELECT map(map(1, 2), 1) AS r
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"map(map(1, 2), 1)"
+context	fragment	7	23	1	7
+text	SELECT map(map(1, 2), 1) AS r
+fragment	map(map(1, 2), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(map(1, 2), 1) AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(map(1, 2), 1)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(map(1, 2), 1)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
 cell	null_type_array_contains
 spark	4.1.2
 recorded	2026-12-07T15:26:36Z

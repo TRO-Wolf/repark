@@ -204,6 +204,7 @@ fn columns_of(plan: &Plan) -> Vec<ColumnId> {
 
 pub fn print_value<T: text::Text>(value: &T) -> String {
     text::print_value(value)
+        .expect("a stored text")
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")

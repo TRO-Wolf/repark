@@ -540,7 +540,7 @@ fn replace_in(data_type: &DataType) -> DataType {
                 .map(|field| {
                     let data_type = replace_in(field.data_type());
                     repark_types::Field::new(field.name().to_string(), data_type, field.nullable())
-                        .with_metadata(field.metadata().clone())
+                        .with_metadata_of(field)
                 })
                 .collect(),
         ),

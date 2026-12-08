@@ -178,7 +178,7 @@ fn every_comparison_answers_and_keeps_its_laws_on_generated_pairs() {
             "grouping is not reflexive: {a:?}"
         );
         assert!(a.is_identical(&a.clone()));
-        let text = print_value(&a);
+        let text = print_value(&a).expect("a stored text");
         let back: Scalar = read_value(&text).expect("the stored form reads back");
         assert!(back.is_identical(&a), "{text}");
         let ab = check_pair(&a, &b);

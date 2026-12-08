@@ -66,7 +66,8 @@ fn every_broken_sibling_indents_by_its_depth() {
     let text = print_value(&Wide {
         fields: 4,
         comment: false,
-    });
+    })
+    .expect("a stored text");
     assert_eq!(text.lines().count(), 3, "{text}");
     assert_eq!(indents(&text), [4, 4], "{text}");
     assert!(
@@ -90,7 +91,7 @@ fn indentation_stops_at_sixty_four_columns() {
     for _ in 0..100 {
         w.close();
     }
-    let text = w.finish();
+    let text = w.finish().expect("a stored text");
     let deepest = indents(&text).into_iter().max().unwrap_or_default();
     assert_eq!(deepest, 64, "{text}");
     for (index, indent) in indents(&text).into_iter().enumerate() {
@@ -112,7 +113,7 @@ fn printed_size_is_linear_in_the_number_of_fields() {
                 fields,
                 comment: true,
             };
-            let text = print_value(&wide);
+            let text = print_value(&wide).expect("a stored text");
             let printed = started.elapsed();
             let back = read_value::<Wide>(&text).expect("read back");
             assert_eq!((back.fields, back.comment), (fields, true));
@@ -153,7 +154,8 @@ fn the_reader_holds_at_most_twice_its_text() {
         print_value(&Wide {
             fields: 2_000,
             comment: true,
-        }),
+        })
+        .expect("a stored text"),
         String::new(),
     ];
     for text in texts {

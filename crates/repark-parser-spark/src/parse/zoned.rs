@@ -101,9 +101,12 @@ impl Parser<'_> {
         supplied: Option<&'r SuppliedRules>,
     ) -> Result<Zone<'r>, Error> {
         let name = &self.options().session_zone;
-        match self.known(literal, supplied, name)? {
-            Some(zone) => Ok(zone),
-            None => Err(self.missing(literal, &format!("the zone rules of {}", zone_text(name)))),
+        match (self.known(literal, supplied, name)?, supplied) {
+            (Some(zone), _) => Ok(zone),
+            (None, Some(_)) => Err(refuse::unknown_zone(self, literal.start, &zone_text(name))),
+            (None, None) => {
+                Err(self.missing(literal, &format!("the zone rules of {}", zone_text(name))))
+            }
         }
     }
 

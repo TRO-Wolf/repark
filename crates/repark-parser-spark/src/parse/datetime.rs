@@ -24,12 +24,12 @@ pub(crate) fn java_trim(text: &str) -> &str {
     text.trim_matches(|c: char| c <= ' ')
 }
 
-fn trimmed(text: &str) -> &[u8] {
+fn trimmed(text: &str) -> (usize, &[u8]) {
     let bytes = text.as_bytes();
     let keep = |b: &u8| *b > b' ' && *b != 0x7f;
     let start = bytes.iter().position(keep).unwrap_or(bytes.len());
     let end = bytes.iter().rposition(keep).map_or(start, |at| at + 1);
-    bytes.get(start..end).unwrap_or_default()
+    (start, bytes.get(start..end).unwrap_or_default())
 }
 
 pub(crate) fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
@@ -55,7 +55,7 @@ fn valid_date(year: i64, month: i64, day: i64) -> bool {
 }
 
 pub(crate) fn parse_date(text: &str) -> Option<i32> {
-    let bytes = trimmed(text);
+    let (_, bytes) = trimmed(text);
     let digits_ok = |segment: usize, digits: usize| {
         (segment == 0 && (4..=7).contains(&digits)) || (segment != 0 && (1..=2).contains(&digits))
     };
@@ -103,6 +103,7 @@ pub(crate) fn parse_date(text: &str) -> Option<i32> {
 }
 
 struct Scan {
+    lead: usize,
     segments: [i64; 9],
     index: usize,
     value: i64,
@@ -135,7 +136,7 @@ impl Scan {
 
     fn separator(&mut self, bytes: &[u8], byte: u8) -> Option<()> {
         let index = self.index;
-        if self.at == 0 && byte == b'T' {
+        if self.lead + self.at == 0 && byte == b'T' {
             self.just_time = true;
             self.index += 3;
         } else if index < 2 {
@@ -183,11 +184,13 @@ impl Scan {
     }
 }
 
-fn segments_of(bytes: &[u8]) -> Option<([i64; 9], Option<String>, bool, bool)> {
+fn segments_of(text: &str) -> Option<([i64; 9], Option<String>, bool, bool)> {
+    let (lead, bytes) = trimmed(text);
     if bytes.is_empty() {
         return None;
     }
     let mut scan = Scan {
+        lead,
         segments: [1, 1, 1, 0, 0, 0, 0, 0, 0],
         index: 0,
         value: 0,
@@ -239,12 +242,11 @@ fn segments_of(bytes: &[u8]) -> Option<([i64; 9], Option<String>, bool, bool)> {
 }
 
 pub(crate) fn scanned_zone(text: &str) -> Option<String> {
-    segments_of(trimmed(text))
-        .and_then(|(_, zone, _, _)| zone.map(|zone| java_trim(&zone).to_string()))
+    segments_of(text).and_then(|(_, zone, _, _)| zone.map(|zone| java_trim(&zone).to_string()))
 }
 
 pub(crate) fn parse_timestamp(text: &str) -> Option<Stamp> {
-    let (segments, zone, just_time, _) = segments_of(trimmed(text))?;
+    let (segments, zone, just_time, _) = segments_of(text)?;
     let [year, month, day, hour, minute, second, micros, _, _] = segments;
     if !(0..24).contains(&hour) || !(0..60).contains(&minute) || !(0..60).contains(&second) {
         return None;
@@ -267,7 +269,7 @@ pub(crate) fn parse_timestamp(text: &str) -> Option<Stamp> {
 }
 
 pub(crate) fn parse_time(text: &str) -> Option<i64> {
-    let trimmed_right = text.trim_end_matches(|c: char| c <= ' ');
+    let trimmed_right = text.trim_end_matches(' ');
     let characters: Vec<char> = trimmed_right.chars().collect();
     let (mut am, mut pm) = (false, false);
     if characters.len() > 2
@@ -284,7 +286,7 @@ pub(crate) fn parse_time(text: &str) -> Option<i64> {
     } else {
         trimmed_right.to_string()
     };
-    let (segments, zone, just_time, _) = segments_of(trimmed(&body))?;
+    let (segments, zone, just_time, _) = segments_of(&body)?;
     if !just_time || zone.is_some() {
         return None;
     }

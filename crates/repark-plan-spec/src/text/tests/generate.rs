@@ -117,7 +117,7 @@ impl Gen {
     }
 
     fn note<T: Text>(&mut self, family: &'static str, value: T) -> T {
-        let tag = first_atom(&print_value(&value));
+        let tag = first_atom(&print_value(&value).expect("a stored text"));
         self.seen.entry(family).or_default().insert(tag);
         value
     }

@@ -109,7 +109,7 @@ impl Sink for Measure {
     fn text(&mut self, _value: &str) {}
 
     fn leaf<T: Text>(&mut self, value: &T) {
-        let inside = groups(&print_value(value));
+        let inside = print_value(value).map_or(0, |text| groups(&text));
         self.deepest = self.deepest.max(self.now + inside);
     }
 
@@ -161,7 +161,7 @@ impl Text for Statement {
 impl Statement {
     pub fn to_text(&self) -> Result<String, Error> {
         nesting(self)?;
-        Ok(print_value(self))
+        print_value(self)
     }
 
     pub fn from_text(text: &str) -> Result<Statement, Error> {

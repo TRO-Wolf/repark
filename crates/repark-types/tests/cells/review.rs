@@ -156,7 +156,9 @@ fn s1_6_metadata_numbers_compare_as_spark_metadata_does() {
     let table = Table::parse(METADATA);
     let typed = |metadata: Metadata| {
         DataType::Struct(vec![
-            Field::new("a", DataType::Integer, true).with_metadata(metadata),
+            Field::new("a", DataType::Integer, true)
+                .with_metadata(metadata)
+                .expect("no comment"),
         ])
     };
     let nan = || Metadata::new().with("x", MetadataValue::Double(f64::NAN));
@@ -205,7 +207,7 @@ fn s2_3_and_s3_5_exact_identity_is_bits_and_the_whole_type() {
     let (x, y) = (Scalar::Float(signalling), Scalar::Float(quiet));
     assert!(!x.is_identical(&y) && x != y);
     assert_eq!(x.equal_null_safe(&y), Equality::Equal);
-    let back: Scalar = read_value(&print_value(&x)).expect("read back");
+    let back: Scalar = read_value(&print_value(&x).expect("a stored text")).expect("read back");
     assert!(matches!(back, Scalar::Float(f) if f.to_bits() == 0x7f80_0001));
     let (d0, d1) = (Scalar::Double(0.0), Scalar::Double(-0.0));
     assert!(!d0.is_identical(&d1));
@@ -268,14 +270,14 @@ fn s3_3_the_stored_reader_reads_only_what_it_writes() {
         "true",
     ] {
         let value: Scalar = read_value(text).unwrap_or_else(|e| panic!("{text}: {e}"));
-        assert_eq!(print_value(&value).trim(), text);
+        assert_eq!(print_value(&value).expect("a stored text").trim(), text);
     }
     let schema: Schema = read_value(
         "[(field \"a\" int true :metadata [(entry \"a\" (long 1)) (entry \"b\" (double 1.0))])]",
     )
     .expect("schema");
     assert_eq!(
-        print_value(&schema).trim(),
+        print_value(&schema).expect("a stored text").trim(),
         "[(field \"a\" int true :metadata [(entry \"a\" (long 1)) (entry \"b\" (double 1.0))])]"
     );
 }

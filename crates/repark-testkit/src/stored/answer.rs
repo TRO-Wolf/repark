@@ -150,7 +150,9 @@ fn same_row(left: &[Scalar], right: &[Scalar]) -> bool {
 fn shown(values: &[Scalar]) -> String {
     values
         .iter()
-        .map(|value| print_value(value).trim_end().to_string())
+        .map(|value| {
+            print_value(value).map_or_else(|e| e.message(), |text| text.trim_end().to_string())
+        })
         .collect::<Vec<_>>()
         .join(" ")
 }
