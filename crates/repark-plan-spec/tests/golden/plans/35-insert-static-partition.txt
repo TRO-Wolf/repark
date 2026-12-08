@@ -1,0 +1,12 @@
+INSERT INTO mem.ns.static PARTITION (cat = 'q') SELECT 9, 'z'
+
+(Insert @0-60/1:0
+  :target (Table :name ["mem" "ns" "static"])
+  :columns []
+  :by_name false
+  :partition [(PartitionValue :column "cat" :value (Literal @43-45/1:43 :value "q"))]
+  :if_not_exists false
+  :mode Into
+  :source (Project @48-60/1:48
+    :input (OneRow @48-60/1:48)
+    :items [(Literal @55-55/1:55 :value (int 9)) (Literal @58-60/1:58 :value "z")]))

@@ -1,0 +1,27 @@
+SELECT * FROM emp e, LATERAL (SELECT e.sal * 2 AS dbl) t
+
+(Query @0-55/1:0
+  :query (Project @0-55/1:0
+    :input (Join @14-55/1:14
+      :left (Alias @14-18/1:14
+        :input (Table @14-16/1:14 :name ["emp"] :options [] :time_travel - :streaming false)
+        :name "e"
+        :columns []
+        :qualifier [])
+      :right (Alias @21-55/1:21
+        :input (Project @30-52/1:30
+          :input (OneRow @30-52/1:30)
+          :items [(Alias @37-52/1:37
+            :value (Binary @37-45/1:37
+              :op Multiply
+              :left (Column @37-41/1:37 :name ["e" "sal"] :plan_id - :metadata false)
+              :right (Literal @45-45/1:45 :value (int 2)))
+            :names ["dbl"]
+            :metadata [])])
+        :name "t"
+        :columns []
+        :qualifier [])
+      :kind Inner
+      :condition Absent
+      :lateral true)
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))

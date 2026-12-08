@@ -1,0 +1,16 @@
+INSERT INTO mem.ns.oracle REPLACE WHERE i < 2 SELECT 9, 'z'
+
+(Insert @0-58/1:0
+  :target (Table :name ["mem" "ns" "oracle"])
+  :columns []
+  :by_name false
+  :partition []
+  :if_not_exists false
+  :mode (ReplaceWhere
+    :condition (Binary @40-44/1:40
+      :op Lt
+      :left (Column @40-40/1:40 :name ["i"] :plan_id - :metadata false)
+      :right (Literal @44-44/1:44 :value (int 2))))
+  :source (Project @46-58/1:46
+    :input (OneRow @46-58/1:46)
+    :items [(Literal @53-53/1:53 :value (int 9)) (Literal @56-58/1:56 :value "z")]))

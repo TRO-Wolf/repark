@@ -1,0 +1,20 @@
+SELECT id, (SELECT max(budget) FROM dept) mb FROM emp
+
+(Query @0-52/1:0
+  :query (Project @0-52/1:0
+    :input (Table @50-52/1:50 :name ["emp"] :options [] :time_travel - :streaming false)
+    :items [(Column @7-8/1:7 :name ["id"] :plan_id - :metadata false)
+      (Alias @11-43/1:11
+        :value (ScalarSubquery @11-40/1:11
+          :query (Project @12-39/1:12
+            :input (Table @36-39/1:36 :name ["dept"] :options [] :time_travel - :streaming false)
+            :items [(Call @19-29/1:19
+              :name ["max"]
+              :args [(Column @23-28/1:23 :name ["budget"] :plan_id - :metadata false)]
+              :distinct false
+              :filter -
+              :nulls Unspecified
+              :within_group []
+              :scope Any)]))
+        :names ["mb"]
+        :metadata [])]))

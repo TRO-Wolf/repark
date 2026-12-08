@@ -1,0 +1,8 @@
+CREATE NAMESPACE IF NOT EXISTS lenient.ns
+
+(CreateNamespace @0-40/1:0
+  :name ["lenient" "ns"]
+  :if_not_exists true
+  :comment -
+  :location -
+  :properties [])

@@ -1,0 +1,3 @@
+ALTER TABLE mem.ns.t DROP COLUMN IF EXISTS v
+
+(AlterTable @0-43/1:0 :name ["mem" "ns" "t"] :action (DropColumns :columns [["v"]] :if_exists true))

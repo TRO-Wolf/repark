@@ -1,0 +1,15 @@
+SELECT NOT (s LIKE 'a%') AS v FROM rw_physical
+
+(Query @0-45/1:0
+  :query (Project @0-45/1:0
+    :input (Table @35-45/1:35 :name ["rw_physical"] :options [] :time_travel - :streaming false)
+    :items [(Alias @7-28/1:7
+      :value (Unary @7-23/1:7
+        :op Not
+        :operand (Like @12-22/1:12
+          :kind Like
+          :value (Column @12-12/1:12 :name ["s"] :plan_id - :metadata false)
+          :pattern (Literal @19-22/1:19 :value "a%")
+          :escape -))
+      :names ["v"]
+      :metadata [])]))

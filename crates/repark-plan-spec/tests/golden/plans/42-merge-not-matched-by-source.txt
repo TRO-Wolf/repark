@@ -1,0 +1,40 @@
+MERGE INTO sc.ns.mu t USING (SELECT 0 AS id) s ON t.id = s.id WHEN NOT MATCHED BY SOURCE AND t.id = 2 THEN UPDATE SET c = map()
+
+(Merge @0-126/1:0
+  :target (Alias @11-20/1:11
+    :input (Table @11-18/1:11 :name ["sc" "ns" "mu"] :options [] :time_travel - :streaming false)
+    :name "t"
+    :columns []
+    :qualifier [])
+  :source (Alias @28-45/1:28
+    :input (Project @29-42/1:29
+      :input (OneRow @29-42/1:29)
+      :items [(Alias @36-42/1:36
+        :value (Literal @36-36/1:36 :value (int 0))
+        :names ["id"]
+        :metadata [])])
+    :name "s"
+    :columns []
+    :qualifier [])
+  :condition (Binary @50-60/1:50
+    :op Eq
+    :left (Column @50-53/1:50 :name ["t" "id"] :plan_id - :metadata false)
+    :right (Column @57-60/1:57 :name ["s" "id"] :plan_id - :metadata false))
+  :clauses [(MergeClause @62-126/1:62
+    :when NotMatchedBySource
+    :condition (Binary @93-100/1:93
+      :op Eq
+      :left (Column @93-96/1:93 :name ["t" "id"] :plan_id - :metadata false)
+      :right (Literal @100-100/1:100 :value (int 2)))
+    :action (Update
+      :assignments [(Assignment @118-126/1:118
+        :target (Column @118-118/1:118 :name ["c"] :plan_id - :metadata false)
+        :value (Call @122-126/1:122
+          :name ["map"]
+          :args []
+          :distinct false
+          :filter -
+          :nulls Unspecified
+          :within_group []
+          :scope Any))]))]
+  :schema_evolution false)

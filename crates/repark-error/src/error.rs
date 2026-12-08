@@ -115,12 +115,17 @@ impl Error {
         let text = template::render(&self.condition.template(), |name| {
             self.parameter(name).map(str::to_string)
         });
-        format!(
-            "[{}] {} SQLSTATE: {}",
-            self.condition.name(),
-            text,
-            self.condition.sql_state()
-        )
+        let name = self.condition.name();
+        let prefix = if name.starts_with("_LEGACY_ERROR_") {
+            String::new()
+        } else {
+            format!("[{name}] ")
+        };
+        let state = self
+            .condition
+            .sql_state()
+            .map_or_else(String::new, |state| format!(" SQLSTATE: {state}"));
+        format!("{prefix}{text}{state}")
     }
 
     #[must_use]
@@ -160,6 +165,7 @@ impl Error {
                 | Family::Runtime
                 | Family::IllegalArgument
                 | Family::NoSuchElement
+                | Family::Spark
                 | Family::Internal,
                 Some(QueryContext::Fragment(fragment)),
             ) => match fragment.summary() {
@@ -174,6 +180,7 @@ impl Error {
                 | Family::Runtime
                 | Family::IllegalArgument
                 | Family::NoSuchElement
+                | Family::Spark
                 | Family::Internal,
                 Some(QueryContext::Position(_) | QueryContext::Command(_)) | None,
             ) => message,

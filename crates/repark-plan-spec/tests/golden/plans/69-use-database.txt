@@ -1,0 +1,3 @@
+USE DATABASE ns
+
+(Use @0-14/1:0 :kind Namespace :name ["ns"])

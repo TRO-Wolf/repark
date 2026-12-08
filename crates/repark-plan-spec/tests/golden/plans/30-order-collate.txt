@@ -1,0 +1,14 @@
+SELECT name FROM t ORDER BY name COLLATE UNICODE_CI
+
+(Query @0-50/1:0
+  :query (Sort @0-50/1:0
+    :input (Project @0-17/1:0
+      :input (Table @17-17/1:17 :name ["t"] :options [] :time_travel - :streaming false)
+      :items [(Column @7-10/1:7 :name ["name"] :plan_id - :metadata false)])
+    :order [(SortItem @28-50/1:28
+      :value (Collate @28-50/1:28
+        :value (Column @28-31/1:28 :name ["name"] :plan_id - :metadata false)
+        :collation ["UNICODE_CI"])
+      :direction -
+      :nulls -)]
+    :global true))

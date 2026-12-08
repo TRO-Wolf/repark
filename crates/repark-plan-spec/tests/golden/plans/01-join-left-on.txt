@@ -1,0 +1,15 @@
+SELECT * FROM l LEFT JOIN r ON l.id = r.k
+
+(Query @0-40/1:0
+  :query (Project @0-40/1:0
+    :input (Join @14-40/1:14
+      :left (Table @14-14/1:14 :name ["l"] :options [] :time_travel - :streaming false)
+      :right (Table @26-26/1:26 :name ["r"] :options [] :time_travel - :streaming false)
+      :kind LeftOuter
+      :condition (On
+        :condition (Binary @31-40/1:31
+          :op Eq
+          :left (Column @31-34/1:31 :name ["l" "id"] :plan_id - :metadata false)
+          :right (Column @38-40/1:38 :name ["r" "k"] :plan_id - :metadata false)))
+      :lateral false)
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
