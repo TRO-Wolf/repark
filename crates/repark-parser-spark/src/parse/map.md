@@ -1,7 +1,6 @@
 # map — repark-parser-spark/src/parse
 
-The grammar's notes for the next unit. The crate's contract and its file table are in
-[../../map.md](../../map.md). Measured on Spark 4.1.2 on 2026-12-07; the fixture cells hold the provenance.
+The grammar's notes for the next unit. The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md) and its file table is in [../../map.md](../../map.md). Measured on Spark 4.1.2 on 2026-12-07; the fixture cells hold the provenance.
 
 **The parser (P1 and P2)** is recursive descent: `expression` (`AND`/`OR`, built as Spark's balanced trees),
 `boolean_operand` (`NOT`, `EXISTS`, then a value and its predicate), `value_expression` (precedence climbing

@@ -1,7 +1,7 @@
 # map — repark-parser-spark/src/parse/command
 
 The command grammar's notes (unit P5): DDL and every other statement that is not a query or a row change. The
-crate's contract is [../../../map.md](../../../map.md); the other grammars' notes are in [../map.md](../map.md).
+crate's contract is [../../../CONTRACT.md](../../../CONTRACT.md); the other grammars' notes are in [../map.md](../map.md).
 Measured on Spark 4.1.2 with Iceberg 1.11.0's SQL extension on 2026-12-07; the fixture rows hold the provenance.
 
 ## Measured (whole corpus, ANSI on and off)

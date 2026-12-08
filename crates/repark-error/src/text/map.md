@@ -1,6 +1,6 @@
 # map — repark-error/src/text
 
-Notes on the stored text form's machinery. The crate's contract is in [../../map.md](../../map.md).
+Notes on the stored text form's machinery. The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md).
 
 **The stored text form (unit T1).** Moved here from the plan spec, byte for byte; its grammar is in
 [the plan spec's notes](../../../repark-plan-spec/map.md#notes-for-the-next-unit) ("The printed form"). A value prints

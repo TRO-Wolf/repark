@@ -1,6 +1,6 @@
 # map — repark-error/src/condition
 
-The condition table's notes. The crate's contract and the rest of its notes are in [../../map.md](../../map.md).
+The condition table's notes. The crate's contract is in [../../CONTRACT.md](../../CONTRACT.md) and the rest of its notes are in [../../map.md](../../map.md).
 
 | File | Holds |
 |---|---|

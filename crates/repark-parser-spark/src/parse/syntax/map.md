@@ -1,7 +1,7 @@
 # map — repark-parser-spark/src/parse/syntax
 
 The notes of unit P6: how a refused statement's error is made equal to Spark's in full (condition, parameters,
-rendered message, query context). The crate's contract is [../../../map.md](../../../map.md); the grammar's notes
+rendered message, query context). The crate's contract is [../../../CONTRACT.md](../../../CONTRACT.md); the grammar's notes
 are in [../map.md](../map.md). Measured on Spark 4.1.2 (ANTLR runtime 4.13.1) on 2026-12-08.
 
 | File | Holds |
