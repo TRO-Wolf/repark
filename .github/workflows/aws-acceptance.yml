@@ -2,8 +2,6 @@
 # GitHub-hosted runner; it is never a required check and puts no secrets in tier 1.
 # `environment: aws-acceptance` supplies human approval and the main-only deployment policy. The
 # in-file ref guard and IAM subject do not establish that branch boundary.
-# Mint credentials only after checkout, tool setup, dependency sync, and the native build. Mask the
-# account ID so tracebacks cannot expose ARNs in the public log.
 # Run only the acceptance module. Refuse placeholder buckets before signing requests. A missing
 # TABLE_BUCKET_ARN skips the S3 Tables leg.
 # docs/tier2-aws.md owns operator inputs and setup. Local checks cannot prove environment approval,
@@ -48,6 +46,8 @@ on:
           - "1"
           - "2"
           - "3"
+          - "6"
+          - "9"
         default: "1"
       catalog:
         description: "catalog the flat-matrix or ctas-failure cells run on"
@@ -65,20 +65,85 @@ on:
         description: "run with page selection off and no shared caches — the before half of a pair on one head"
         type: boolean
         default: false
+      published_version:
+        description: "a released version (X.Y.Z, the workspace version of this commit) whose wheel the legs install from the package index instead of a build; empty builds a release wheel"
+        type: string
+        required: false
+        default: ""
+      published_sha256:
+        description: "the SHA-256 of that version's manylinux x86_64 wheel; required with published_version, which is refused without it"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: aws-acceptance-${{ github.workflow }}
-  cancel-in-progress: false  # never cancel a live-AWS run mid-commit; runs serialize instead
+  group: ${{ (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure') && format('aws-acceptance-{0}-{1}', inputs.leg, inputs.catalog) || format('aws-acceptance-{0}', github.workflow) }}
+  cancel-in-progress: false
 
 jobs:
   build:
     name: build the native wheel (no credentials)
-    if: github.event_name == 'schedule' || inputs.leg == 'acceptance'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'schedule' || (inputs.published_version == '' && (inputs.leg == 'acceptance' || inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure'))
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: refuse non-default-branch refs (defence in depth; the branch gate is the environment)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "tier-2 runs against merged code only; refusing ref '${GITHUB_REF}'" >&2
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        id: wheel-cache
+        with:
+          path: wheel/
+          key: aws-wheel-v1-${{ runner.os }}-${{ runner.arch }}-release-${{ hashFiles('.github/workflows/aws-acceptance.yml', 'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml', 'crates/**', 'python/repark/pyproject.toml', 'python/repark/README.md', 'python/repark/src/**') }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        with:
+          toolchain: "1.96.0"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        with:
+          prefix-key: "v1-df54-r196-aws-release"
+          shared-key: "aws-release"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        with:
+          version: "0.9.5"
+          python-version: "3.12"
+          enable-cache: true
+      - name: build the release wheel
+        if: steps.wheel-cache.outputs.cache-hit != 'true'
+        run: (cd python/repark && uvx maturin@1.14.1 build --release --out ../../wheel)
+      - name: put the lock beside the wheel
+        run: cp uv.lock wheel/uv.lock
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: acceptance-wheel
+          path: wheel/
+          if-no-files-found: error
+          retention-days: 1
+
+  fetch-published:
+    name: fetch the published wheel (no credentials)
+    if: github.event_name == 'workflow_dispatch' && inputs.published_version != '' && (inputs.leg == 'acceptance' || inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -93,19 +158,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
-        with:
-          toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
-        with:
-          version: "0.9.5"
-          python-version: "3.12"
-          enable-cache: true
-      - name: sync + build the wheel
+      - name: fetch the published wheel of the workspace version
+        env:
+          PUBLISHED_VERSION: ${{ inputs.published_version }}
+          PUBLISHED_SHA256: ${{ inputs.published_sha256 }}
         run: |
-          uv sync --locked --extra record --no-install-package repark
-          (cd python/repark && uvx maturin@1.14.1 build --release --out ../../wheel)
+          python3 scripts/aws_acceptance_published_wheel.py "${PUBLISHED_VERSION}" --sha256 "${PUBLISHED_SHA256}" --dest wheel
           cp uv.lock wheel/uv.lock
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -116,8 +174,8 @@ jobs:
 
   acceptance-dbt:
     name: tier-2 live AWS acceptance + dbt gold (Glue + S3 Tables, scratch-only)
-    needs: build
-    if: github.event_name == 'schedule' || inputs.leg == 'acceptance'
+    needs: [build, fetch-published]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.leg == 'acceptance') && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: aws-acceptance
@@ -149,6 +207,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.ivy2.5.2
+          key: ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: acceptance-wheel
@@ -256,8 +318,8 @@ jobs:
 
   integrity-u:
     name: tier-2 integrity leg U (commit-unknown drills, scratch-only)
-    needs: build
-    if: github.event_name == 'schedule' || inputs.leg == 'acceptance'
+    needs: [build, fetch-published]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.leg == 'acceptance') && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: aws-acceptance
@@ -289,6 +351,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.ivy2.5.2
+          key: ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: acceptance-wheel
@@ -381,8 +447,8 @@ jobs:
 
   integrity-x:
     name: tier-2 integrity leg X (cross-release, scratch-only)
-    needs: build
-    if: github.event_name == 'schedule' || inputs.leg == 'acceptance'
+    needs: [build, fetch-published]
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || inputs.leg == 'acceptance') && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     environment: aws-acceptance
@@ -414,6 +480,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.ivy2.5.2
+          key: ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: acceptance-wheel
@@ -510,51 +580,10 @@ jobs:
           TABLE_BUCKET_ARN: ${{ secrets.TABLE_BUCKET_ARN }}
         run: .venv/bin/python scripts/aws_acceptance_cleanup.py --run-prefix "${RUN_PREFIX}" --execute
 
-  flat-matrix-build:
-    name: build the native wheel for the flat-matrix and CTAS-failure cells (no credentials)
-    if: github.event_name == 'workflow_dispatch' && (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure')
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    steps:
-      - name: refuse non-default-branch refs (defence in depth; the branch gate is the environment)
-        if: github.ref != 'refs/heads/main'
-        run: |
-          echo "tier-2 runs against merged code only; refusing ref '${GITHUB_REF}'" >&2
-          exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
-        with:
-          toolchain: "1.96.0"
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
-        with:
-          version: "0.9.5"
-          python-version: "3.12"
-          enable-cache: true
-      - name: sync + build the wheel
-        run: |
-          uv sync --locked --extra record --no-install-package repark
-          (cd python/repark && uvx maturin@1.14.1 build --release --out ../../wheel)
-          cp uv.lock wheel/uv.lock
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: acceptance-wheel
-          path: wheel/
-          if-no-files-found: error
-          retention-days: 1
-
-
   flat-matrix:
     name: flat-matrix and CTAS-failure cells (dispatch only, scratch-only)
-    needs: flat-matrix-build
-    if: github.event_name == 'workflow_dispatch' && (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure')
+    needs: [build, fetch-published]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && (inputs.leg == 'flat-matrix' || inputs.leg == 'ctas-failure') && (needs.build.result == 'success' || needs.fetch-published.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     environment: aws-acceptance
@@ -565,7 +594,7 @@ jobs:
       fail-fast: false
       max-parallel: ${{ fromJSON(inputs.parallel || '1') }}
       matrix:
-        group: ${{ fromJSON(inputs.leg == 'flat-matrix' && inputs.group == 'all' && '["floatkeys","J1","J2","J3a","J3b","J4a","J4b","J5a","J5b"]' || format('["{0}"]', inputs.group)) }}
+        group: ${{ fromJSON(inputs.leg == 'flat-matrix' && inputs.group == 'all' && '["J4b","J5a","J1","J4a","J3a","J2","J3b","floatkeys","J5b"]' || format('["{0}"]', inputs.group)) }}
     env:
       REPARK_ACCEPT_RUN_ID: ${{ github.run_id }}
       REPARK_ACCEPT_RUN_ATTEMPT: ${{ github.run_attempt }}
@@ -591,6 +620,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: ~/.ivy2.5.2
+          key: ivy-${{ runner.os }}-${{ hashFiles('python/repark/tests/_oracle_pins.py') }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: acceptance-wheel
@@ -718,7 +751,8 @@ jobs:
         env:
           REPARK_ACCEPT_WAREHOUSE: ${{ vars.REPARK_ACCEPT_WAREHOUSE }}
           TABLE_BUCKET_ARN: ${{ secrets.TABLE_BUCKET_ARN }}
-        run: .venv/bin/python scripts/aws_acceptance_cleanup.py --older-than-hours 24 --execute
+          ORPHAN_SWEEP: ${{ vars.AWS_ACCEPTANCE_ORPHAN_SWEEP || 'report' }}
+        run: .venv/bin/python scripts/aws_acceptance_cleanup.py --older-than-hours 24 --execute --orphans "${ORPHAN_SWEEP}"
 
   ice-read-perf-bench:
     name: ICE-READ-PERF bench (S3 Tables + Glue, dispatch-only, scratch-only)
@@ -746,6 +780,10 @@ jobs:
         with:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v1-df54-r196-bench"
+          shared-key: "bench"
+          add-rust-environment-hash-key: false
       - name: build the bench (before any credential exists)
         run: cargo bench --locked -p repark-spark --bench ice_read_perf --no-run
       - name: refuse a missing warehouse or table bucket before signing any request

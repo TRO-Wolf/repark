@@ -229,3 +229,66 @@ def test_g5_cells_run_both_halves_on_a_local_catalog(tmp_path: Path) -> None:
     print("\n".join(lines))
     assert [json.loads(line)["cell"] for line in lines] == list(failures)
     assert failures == {cell: [] for cell in failures}
+
+
+class SeedSession:
+    def __init__(self, fail_on: str = "") -> None:
+        self.fail_on = fail_on
+        self.statements: list[str] = []
+
+    def sql(self, text: str) -> SeedSession:
+        self.statements.append(text)
+        if self.fail_on and text.startswith(self.fail_on):
+            raise RuntimeError("TABLE_OR_VIEW_ALREADY_EXISTS or a failed write")
+        return self
+
+    def collect(self) -> list[tuple[int]]:
+        return [(1,)]
+
+
+class SeedDrop:
+    def __init__(self, leave: bool = False) -> None:
+        self.leave = leave
+        self.calls: list[list[str]] = []
+
+    def __call__(self, names: list[str]) -> list[str]:
+        self.calls.append(names)
+        return list(names) if self.leave else []
+
+
+SEED_NAME = "testing_r5a1_fm_shared_j4b_v2_cow_t"
+
+
+def test_a_shared_seed_is_made_once_per_engine_and_layout() -> None:
+    session, drop = SeedSession(), SeedDrop()
+    shard = fm.ShardTables("testing_r5a1_fm_", "J4b", drop)
+    assert shard.seed("t", session, "cat", "v2-cow") == SEED_NAME
+    assert shard.seed("t", session, "cat", "v2-cow") == SEED_NAME
+    kinds = [text.split()[0] for text in session.statements]
+    assert kinds == ["CREATE", "INSERT", "SELECT"]
+    assert shard.seeded_snapshots == {("t", "v2-cow"): 1}
+    shard.drop_seeds()
+    shard.drop_seeds()
+    assert drop.calls == [[SEED_NAME]] and shard.left == []
+
+
+def test_a_seed_whose_insert_fails_is_dropped_and_fails_the_shard_once_with_its_cause() -> None:
+    session, drop = SeedSession(fail_on="INSERT INTO"), SeedDrop()
+    shard = fm.ShardTables("testing_r5a1_fm_", "J4b", drop)
+    cause = "RuntimeError: TABLE_OR_VIEW_ALREADY_EXISTS or a failed write"
+    with pytest.raises(fm.SeedUnavailableError, match=cause):
+        shard.seed("t", session, "cat", "v2-cow")
+    assert drop.calls == [[SEED_NAME]]
+    made = len(session.statements)
+    with pytest.raises(fm.SeedUnavailableError, match=SEED_NAME):
+        shard.seed("t", session, "cat", "v2-cow")
+    assert len(session.statements) == made and drop.calls == [[SEED_NAME]]
+    assert list(shard.failed) == [("t", "v2-cow")] and shard.seeds == {}
+
+
+def test_a_seed_the_drop_leaves_is_kept_for_the_final_assertion() -> None:
+    session, drop = SeedSession(), SeedDrop(leave=True)
+    shard = fm.ShardTables("testing_r5a1_fm_", "J4b", drop)
+    shard.seed("t", session, "cat", "v2-cow")
+    shard.drop_seeds()
+    assert shard.left == [SEED_NAME]

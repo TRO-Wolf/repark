@@ -327,6 +327,45 @@ def target_for(combo: Combo) -> str:
     return "t"
 
 
+ORACLE_ROLE: dict[str, str] = {"t": "o", "t2": "o2", "t3": "o3", "u": "uo"}
+FLOAT_ROLES: tuple[str, ...] = ("t", "u", "o", "uo")
+
+
+def live_oracle(cell: Cell) -> bool:
+    return cell.is_float or class_a_key(cell) is None
+
+
+def shares_seed(cell: Cell) -> bool:
+    return cell.combo is not None and cell.combo.is_read
+
+
+def harness_roles(cell: Cell, shared: bool) -> tuple[str, ...]:
+    if cell.combo is None:
+        return FLOAT_ROLES
+    mine = [] if shared and shares_seed(cell) else ["t"]
+    if target_for(cell.combo) == "t2":
+        mine.append("t2")
+    oracle = [ORACLE_ROLE[role] for role in mine] if live_oracle(cell) else []
+    return (*mine, *oracle)
+
+
+def owned_roles(cell: Cell, shared: bool) -> tuple[str, ...]:
+    roles = harness_roles(cell, shared)
+    if cell.combo is None or target_for(cell.combo) != "t3":
+        return roles
+    return (*roles, "t3", "o3") if live_oracle(cell) else (*roles, "t3")
+
+
+def shared_seeds(cells: tuple[Cell, ...]) -> set[tuple[str, str]]:
+    seeds: set[tuple[str, str]] = set()
+    for cell in cells:
+        if cell.combo is not None and shares_seed(cell):
+            seeds.add(("t", cell.combo.layout))
+            if live_oracle(cell):
+                seeds.add(("o", cell.combo.layout))
+    return seeds
+
+
 def committed_ids(combo: Combo, entry: dict[str, Any]) -> list[int]:
     if combo.is_read or target_for(combo) != "t":
         return [int(value) for value in entry["ids"] or []]

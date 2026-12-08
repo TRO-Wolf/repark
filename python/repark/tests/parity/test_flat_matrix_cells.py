@@ -35,12 +35,17 @@ from _flat_matrix_cells import (
     expected_for,
     float_cells,
     grade_against_truth,
+    harness_roles,
     http_status,
+    live_oracle,
     load_expected,
     matrix_cells,
     oracle_truth_label,
+    owned_roles,
     passes,
     seed_doubles,
+    shared_seeds,
+    shares_seed,
     stage_create_status_holds,
     state_for,
     target_for,
@@ -66,6 +71,28 @@ EXPECTED_GROUP_CELLS = {
     "J5a": 112,
     "J5b": 28,
 }
+
+ALL_SHARDS = ("floatkeys", "J1", "J2", "J3a", "J3b", "J4a", "J4b", "J5a", "J5b")
+EXPECTED_SHARD_TABLES = {
+    "pilot": (30, 48, 2),
+    "floatkeys": (28, 112, 0),
+    "p15": (30, 48, 2),
+    "J1": (168, 224, 0),
+    "J2": (112, 168, 0),
+    "J3a": (140, 169, 1),
+    "J3b": (56, 112, 0),
+    "J4a": (112, 113, 1),
+    "J4b": (112, 226, 2),
+    "J5a": (112, 224, 0),
+    "J5b": (28, 56, 0),
+}
+
+
+def _shard_tables(group: str) -> tuple[int, int, int]:
+    cells = cells_for_group(group)
+    seeds = shared_seeds(cells)
+    made = sum(len(harness_roles(cell, True)) for cell in cells)
+    return len(cells), made + len(seeds), len(seeds)
 
 
 def test_predicate_count_is_the_design_28() -> None:
@@ -664,3 +691,57 @@ def test_the_stage_create_status_rule_requires_no_status_today() -> None:
 def test_commit_deltas_are_graded_on_glue_only() -> None:
     assert commits_graded("glue")
     assert not commits_graded("s3tables")
+
+
+@pytest.mark.parametrize("shared", [True, False])
+def test_a_second_table_is_made_only_for_a_cell_that_writes_into_it(shared: bool) -> None:
+    for cell in universe():
+        roles = harness_roles(cell, shared)
+        writes_t2 = cell.combo is not None and target_for(cell.combo) == "t2"
+        if cell.combo is None:
+            assert roles == ("t", "u", "o", "uo"), cell.cell_id
+            continue
+        assert ("t2" in roles) is writes_t2, cell.cell_id
+        assert ("o2" in roles) is (writes_t2 and live_oracle(cell)), cell.cell_id
+        assert not {"o", "o2"} & set(roles) or live_oracle(cell), cell.cell_id
+
+
+def test_only_the_read_cells_share_the_seeded_table() -> None:
+    reads = [cell for cell in matrix_cells() if shares_seed(cell)]
+    assert len(reads) == 140
+    assert {cell.combo.seat for cell in reads if cell.combo} == {"select"}
+    for cell in matrix_cells():
+        assert ("t" in harness_roles(cell, True)) is not shares_seed(cell), cell.cell_id
+        assert "t" in harness_roles(cell, False), cell.cell_id
+        assert "t" not in owned_roles(cell, True) or not shares_seed(cell), cell.cell_id
+
+
+def test_a_cell_drops_what_it_made_and_the_table_its_statement_creates() -> None:
+    for cell in universe():
+        for shared in (True, False):
+            made, owned = harness_roles(cell, shared), owned_roles(cell, shared)
+            assert owned[: len(made)] == made, cell.cell_id
+            extra = owned[len(made) :]
+            writes_t3 = cell.combo is not None and target_for(cell.combo) == "t3"
+            assert extra == (("t3", "o3") if live_oracle(cell) else ("t3",)) * writes_t3
+
+
+@pytest.mark.parametrize("group", sorted(EXPECTED_SHARD_TABLES))
+def test_each_shard_makes_the_pinned_number_of_tables(group: str) -> None:
+    assert _shard_tables(group) == EXPECTED_SHARD_TABLES[group]
+    assert _shard_tables(group)[0] == EXPECTED_GROUP_CELLS[group]
+
+
+def test_the_full_matrix_makes_1404_tables_where_it_made_2632() -> None:
+    totals = [sum(_shard_tables(group)[index] for group in ALL_SHARDS) for index in (0, 1, 2)]
+    assert totals == [868, 1404, 4]
+    unshared = sum(4 if cell.is_float else 2 + 2 * live_oracle(cell) for cell in universe())
+    assert unshared == 2632
+    unused_second = sum(
+        1 + live_oracle(cell)
+        for cell in matrix_cells()
+        if cell.combo is not None and target_for(cell.combo) != "t2"
+    )
+    shared_reads = sum(1 + live_oracle(cell) for cell in matrix_cells() if shares_seed(cell))
+    assert (unused_second, shared_reads) == (1036, 196)
+    assert unshared - unused_second - shared_reads + totals[2] == totals[1]
