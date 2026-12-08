@@ -187,6 +187,41 @@ path = "crates/repark-bridge-datafusion"
 layer = "support"
 status = "delivered"
 
+[components.repark-fn-numeric]
+path = "crates/repark-fn-numeric"
+layer = "execution"
+status = "delivered"
+
+[components.repark-fn-string]
+path = "crates/repark-fn-string"
+layer = "execution"
+status = "delivered"
+
+[components.repark-fn-datetime]
+path = "crates/repark-fn-datetime"
+layer = "execution"
+status = "delivered"
+
+[components.repark-fn-nested]
+path = "crates/repark-fn-nested"
+layer = "execution"
+status = "delivered"
+
+[components.repark-fn-semi]
+path = "crates/repark-fn-semi"
+layer = "execution"
+status = "delivered"
+
+[components.repark-fn-cast]
+path = "crates/repark-fn-cast"
+layer = "execution"
+status = "delivered"
+
+[components.repark-fn-aggregate]
+path = "crates/repark-fn-aggregate"
+layer = "execution"
+status = "delivered"
+
 [components.repark-cdc]
 path = "crates/repark-cdc"
 status = "planned"

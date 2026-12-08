@@ -1,0 +1,30 @@
+cell	edge.from_json.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT from_json(s, 'a INT') FROM VALUES ('{"a": 1}'), ('not json'), ('{"a": "x"}'), ('<a>1</a>'), ('1,2'), ('x,y'), (NULL) AS t(s)
+end
+cell	edge.from_json.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT from_json(s, 'a INT') FROM VALUES ('{"a": 1}'), ('not json'), ('{"a": "x"}'), ('<a>1</a>'), ('1,2'), ('x,y'), (NULL) AS t(s)
+end
+cell	edge.from_xml.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT from_xml(s, 'a INT') FROM VALUES ('{"a": 1}'), ('not json'), ('{"a": "x"}'), ('<a>1</a>'), ('1,2'), ('x,y'), (NULL) AS t(s)
+end
+cell	edge.from_xml.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT from_xml(s, 'a INT') FROM VALUES ('{"a": 1}'), ('not json'), ('{"a": "x"}'), ('<a>1</a>'), ('1,2'), ('x,y'), (NULL) AS t(s)
+end
+cell	edge.from_csv.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT from_csv(s, 'a INT, b INT') FROM VALUES ('{"a": 1}'), ('not json'), ('{"a": "x"}'), ('<a>1</a>'), ('1,2'), ('x,y'), (NULL) AS t(s)
+end
+cell	edge.from_csv.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT from_csv(s, 'a INT, b INT') FROM VALUES ('{"a": 1}'), ('not json'), ('{"a": "x"}'), ('<a>1</a>'), ('1,2'), ('x,y'), (NULL) AS t(s)
+end

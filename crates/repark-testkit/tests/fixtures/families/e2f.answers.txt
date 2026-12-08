@@ -1,0 +1,1420 @@
+cell	edge.stddev_samp.1.ansi
+request	26d97a295a736f1defe025dcf3eb3771714d4322f1f1f7ed410e7740562f0dc3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(stddev_samp(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -912974671)
+literal	NAMED_STRUCT('h', -912974671)
+digest	f3720d84927d86c6f8939ed4b74a349017cca5b87583cc9c371e15f58647592e
+end
+cell	edge.stddev_samp.1.legacy
+request	5cb4a0bdacb089192617f51e78b627aca625d7de3e95fbf6a39c4d7dda4c4099
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(stddev_samp(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -912974671)
+literal	NAMED_STRUCT('h', -912974671)
+digest	bf86bf52c2d20d4d243d61193c6c158426016673703d520307767fb8345b50c9
+end
+cell	edge.stddev_pop.1.ansi
+request	fa523584919e40a6aae7f21e2c6384803292407e191c9a24e3c7cd0f9ce7088f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(stddev_pop(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -814381425)
+literal	NAMED_STRUCT('h', -814381425)
+digest	e5c967c5fc39e7ff8e37969e911b36a12997a322a433f891a9f18d686c792663
+end
+cell	edge.stddev_pop.1.legacy
+request	8e9b5eba99ae7a010cc8e0ecb8f2ffc8582320f9315de75adbee155d43bee2f8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(stddev_pop(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -814381425)
+literal	NAMED_STRUCT('h', -814381425)
+digest	f30aa994af65c539389fee0c36189f0df0a68963e4ab1ec8aeccc7915aa4155e
+end
+cell	edge.variance.1.ansi
+request	6539a6b63f10c243a2797bce3ff792f6c4f04dae5f1ad7442a152c406b9ad14e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(variance(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1668082280)
+literal	NAMED_STRUCT('h', -1668082280)
+digest	6e02d01c17848725db330719b91e923df8be4def148f69922eb6e6fe124755ab
+end
+cell	edge.variance.1.legacy
+request	747a5cba011b99f132066910971bd3d1ee9adf72ed1a72c12c4485fa88b2c53b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(variance(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1668082280)
+literal	NAMED_STRUCT('h', -1668082280)
+digest	0eb1836ddf977cd73d2207241ea61dbd52f610e320f17b96af66988ed6fb4fa7
+end
+cell	edge.var_samp.1.ansi
+request	5536e090174869e220b054d20fca44ae444026da0ae5740aa789c5a0a416dcc3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(var_samp(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1668082280)
+literal	NAMED_STRUCT('h', -1668082280)
+digest	96c8825695f446b50bcc7f155ed156c356dc936dd844918d9ba25b8bacca333a
+end
+cell	edge.var_samp.1.legacy
+request	6384855609a71fad1caa9d94a905d4d9923f75eccf72f4a740c39a9b6ddfab24
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(var_samp(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1668082280)
+literal	NAMED_STRUCT('h', -1668082280)
+digest	6fbdcc84140dfa08f361e9fa067d1b8142fa0f8e8f690626d396c7b7b88ce47c
+end
+cell	edge.var_pop.1.ansi
+request	79b3439534e20578cc3e89a7c1d6b60ccf43672c1a4a5947cf86cf6f558a4237
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(var_pop(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 549072474)
+literal	NAMED_STRUCT('h', 549072474)
+digest	f936f2f2b9dbdad9bd3945f344c9b3051f23e869e27d9fa3f2f067b8f622e422
+end
+cell	edge.var_pop.1.legacy
+request	1650a13188796deed80bf2499cb38717a5acca51f23e7274f563b11e1c1e4133
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(var_pop(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 549072474)
+literal	NAMED_STRUCT('h', 549072474)
+digest	f0bd4786e2edb3fcabc3d302866d1477746bb09e289ad791ac676aad15681ddb
+end
+cell	edge.array_agg.1.ansi
+request	33cbf672a3b11825291336b2c67fd4271fe2fdf645a71214312aecd45f69e3df
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(array_agg(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1306443052)
+literal	NAMED_STRUCT('h', -1306443052)
+digest	766adad317539fdc272cf8c5aa5012dfff7d1271554ffe7e2dbfd43e5041dfa7
+end
+cell	edge.array_agg.1.legacy
+request	6f2bf110a69acd05584e47175fbd8bc9fc1556707385225579036dab6f251704
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(array_agg(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1306443052)
+literal	NAMED_STRUCT('h', -1306443052)
+digest	4362b236eb91599c923e038332b7f254092d946ad90b5786d9914373e06e3e6a
+end
+cell	edge.collect_set.1.ansi
+request	8d0d305ac150eca3063e0fd96b00ab4eda57a14e771033f123bbbc8090acc39f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(collect_set(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 1907066679)
+literal	NAMED_STRUCT('h', 1907066679)
+digest	d98761643fd34e18bc3d1bfb93397376da87e26dda1b055863f060eacf24bec5
+end
+cell	edge.collect_set.1.legacy
+request	1f8b74233fca2df841c8d65c30aad8c89781f75cc4fcbbd2604583215f0e1b80
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(collect_set(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 1907066679)
+literal	NAMED_STRUCT('h', 1907066679)
+digest	cdcefe6c081bd514a26d476efec94151b2ed2daa952d15c0bbbaade980eb2540
+end
+cell	edge.first_value.1.ansi
+request	bc51760fa4632839b1bc40d2dfa53c8796baa0acad714c27253e81196503c532
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(first_value(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	a1cac9974d782d19bb14f31c90a4ece0fe0d16b2e725fcd37e09eb0a1d9ea5c3
+end
+cell	edge.first_value.1.legacy
+request	88f4067e58e49727cb07954a0e32214bad1d83b1f4d0ec0ad74430331d67b5e6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(first_value(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	5bef184316fada9894572e9d2ce4918a9c0d99ae0edf9db100ea9f7606805d41
+end
+cell	edge.last.1.ansi
+request	7767bf77446d614beff245200f19cf90075dd15690c15d6d3caae252fccbdab1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(last(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	bcbacc5226c61f6ae3f39ba00ba9a3f061453877f3cff3b8248641f3ac3e147e
+end
+cell	edge.last.1.legacy
+request	6bb422e35af3f3336143225965f6eb7d914aeab2685bd6a563a6795360cf391d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(last(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	c4d6b50623ad8a1acb32d8f4cf81a0df544d12c5a511631b2dc2aad9d5134baa
+end
+cell	edge.last_value.1.ansi
+request	6f1bac787d8c45fc994541679a2e0f2d5a24d38d8c4552b9c8da05890b9f723c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(last_value(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	ae5a68113ae3e7f338a83df08233a1517ca3dcf3f9513708212eb429d81442b7
+end
+cell	edge.last_value.1.legacy
+request	4af530a08d31f1811653e5f07c2585fafe0cc7bbe0b07a680e7c3c2d50d7e0d3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(last_value(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	3c702c56aefe8ce1e3c16ca7a3cdb8c657cde8b702cc857b4469d00ea969061c
+end
+cell	edge.any_value.1.ansi
+request	29bc56a8079571912236850f9e8039f58b6b922473b08d7988b59a2832786736
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(any_value(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	317b28abb483058da1adffb979acd17730d678d178b4312c464e7d172301762c
+end
+cell	edge.any_value.1.legacy
+request	2acca4a0c7076999caf26a5d03225b1519b21106aa9949b1a63ec6d9bcce557d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(any_value(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	6500e83f886cc842e623f0719d179fe6078de9f467554fa7e4875899fc04581b
+end
+cell	edge.count_if.1.ansi
+request	8b85a404d8d5fdfa7609b7f74fb3c10e515e9e063da40084f8dadbb04c6c8105
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(count_if(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1712319331)
+literal	NAMED_STRUCT('h', -1712319331)
+digest	6f25cef9794e0aa40f0dbaf6b7b75ea1f4abfd1ee24149f98278ef93fea75bea
+end
+cell	edge.count_if.1.legacy
+request	bc4bc9a6b0db0cfdde26f07fc46ab837845fd5a254ef9c18338416fd09881d8c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(count_if(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1712319331)
+literal	NAMED_STRUCT('h', -1712319331)
+digest	b93ce67d566fd826910f006b940cd49350dc9a9aad02ba34a573c3b268e5075c
+end
+cell	edge.bool_and.1.ansi
+request	000f5aa6aadf3737ba6acda077b5d7c07829fd81ad2123859f1daf739644dcda
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bool_and(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	13aa394a8c826d304e093ec119ec600a86b7a80cbeb0adff361b671f37c0dcc9
+end
+cell	edge.bool_and.1.legacy
+request	7d17324ede2c30238ff008f59969fc9aa9a7950a6800ce4966b76271c1ee0bcf
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bool_and(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	2cf575308b6618062e4b480e2a904da5a6764a4aaa42e4ed205c5e0f7f36e454
+end
+cell	edge.bool_or.1.ansi
+request	e7b9691e434e75f5a67a1e45f95bd43d37a2ab5c77ca9d9db289749afdd0dffd
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bool_or(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -559580957)
+literal	NAMED_STRUCT('h', -559580957)
+digest	766c201cb9876735d38878265c196bfbb2110898570c196130fc9e6738e778fe
+end
+cell	edge.bool_or.1.legacy
+request	514822d743d22ef46564a1918f9d281f0d081dfe2e25e0c0b061bb6f5e9ce227
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bool_or(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -559580957)
+literal	NAMED_STRUCT('h', -559580957)
+digest	061b49b9bb990da912d4557e21adda5fff509f685fce2d2089eaac4d6fb91f88
+end
+cell	edge.every.1.ansi
+request	2a08cf0a15b97ad3ffd22f725c15bc00f399b79b61127d6a588eb6774c7f7f19
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(every(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	936ddb677d8c1c030cb863413a20336be2f9e4fbba15303e1b13ca19bca96376
+end
+cell	edge.every.1.legacy
+request	31e6613080eabdbc87a5b0265843cdabdfd9c86b8ddb294ac526e9a02b47b774
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(every(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	465660697f3143d5f1c1df5fcfbf423a94a9266611738c58543b1fbea329dec2
+end
+cell	edge.some.1.ansi
+request	8ea846063937d6d0504f958e2c2da00d3c37462d9529a57cf9f7a31ec8957bea
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(some(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -559580957)
+literal	NAMED_STRUCT('h', -559580957)
+digest	4230c0cb32191c9ea2ab5de0c1750f19d1749405d6e1eb159ae97d4a09b50649
+end
+cell	edge.some.1.legacy
+request	dc0f352147e5bf0683d389bf87f71d6a0eb7ea432fa6f967d416dd45b49eb293
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(some(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -559580957)
+literal	NAMED_STRUCT('h', -559580957)
+digest	5d2f0f9965a064b2bdd12784c67340d617eec9d6861bf8d6428c1a531ddb7bbd
+end
+cell	edge.any.1.ansi
+request	00fa4230b57417ecc230b905674911429e836b95ee37b3ffa820f6560c3679af
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(any(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -559580957)
+literal	NAMED_STRUCT('h', -559580957)
+digest	6bf098c920f93f273911a55219e4c95a6e3ecb7f774df2f18b3b9d1c12234896
+end
+cell	edge.any.1.legacy
+request	77ae020d5267286914da87c6ae84c1260db7ca1cf8e38a9ad0bff3ec82ff3d03
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(any(a0)) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -559580957)
+literal	NAMED_STRUCT('h', -559580957)
+digest	1801feff180f3ef6a4cdaa7396f5910862adad22aeb926241d50e71a09684ebf
+end
+cell	edge.max_by.2.ansi
+request	25739736c4cf919ab2c319f60874f8c242bb53a9d9281dfca630bdc0ba653f76
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(max_by(a0, a1)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	9ce2cfa5deaa5d5b327b5cb54034ef91c3670cbb6c5c245d86a2adeb15beeb44
+end
+cell	edge.max_by.2.legacy
+request	0e92db387ccfd21b3d9de760c6eecf29efbdc066f16de346a86d6bc61ae4ca4f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(max_by(a0, a1)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	8f80d31ee08d3469448a2a33adcc9b3a36916c34b91133fe5a2912956c74a2c9
+end
+cell	edge.min_by.2.ansi
+request	cf7b49ffa889c51a6fdca77ea93550998cea8ea00dd42381b6989eb88080abc0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(min_by(a0, a1)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	3eda052ea08d4b4682d38407a6bbd3558fe9ca719bede3cc557d316dba3f81f0
+end
+cell	edge.min_by.2.legacy
+request	59a72129dceae3de36afdd575e68fa34358bf4748609454f1ef67fffb750d7f2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(min_by(a0, a1)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0L AS BIGINT)), (CAST(-1L AS BIGINT)), (CAST(9223372036854775807L AS BIGINT)), (CAST(-9223372036854775808L AS BIGINT)), (CAST(1000000000000L AS BIGINT)), (CAST(NULL AS BIGINT))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 42)
+literal	NAMED_STRUCT('h', 42)
+digest	456d19b667605f8b3b00dbaeb650f06eb365daba1094f04cfa78419f4b389236
+end
+cell	edge.median.1.ansi
+request	8a273e5ec1e37d6eb7060c18655717b594885d50ef3f03f657137f442e84570f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(median(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1537739192)
+literal	NAMED_STRUCT('h', -1537739192)
+digest	e86749f14100888149c516a2e06f30b14a0cef98f3c41b316df82f907123d069
+end
+cell	edge.median.1.legacy
+request	1cf22f849d6ffbd49a64b6934825e284e4a8a249296b8e2eed55149c326c9864
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(median(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1537739192)
+literal	NAMED_STRUCT('h', -1537739192)
+digest	c16aa594542e5bda399d4e74e3624b49ad77f9c8e9ef2830bd7b4de825cd3f14
+end
+cell	edge.mode.1.ansi
+request	dab0827adf8ee4178b3d407530af4fdba2f1fb5c92b34d2419baca2ea53f3f7c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(mode(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 751823303)
+literal	NAMED_STRUCT('h', 751823303)
+digest	d8fde3befdd07bd8b40726cdf78348a6643792a0d8ec98a5bd8b8ec321decfb9
+end
+cell	edge.mode.1.legacy
+request	05898915e02fd628861acda5618aa426824943ed8b1578f4e7940c80c4fc7f88
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(mode(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 751823303)
+literal	NAMED_STRUCT('h', 751823303)
+digest	de92fefa5eebba914fbc0945b4dffe27865241f7a5653b2692169733120dc11d
+end
+cell	edge.kurtosis.1.ansi
+request	d352ae3a50078d5f2776659f3b76dd6f32d0c999bba88c92c37abf5f100586c1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(kurtosis(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 644129440)
+literal	NAMED_STRUCT('h', 644129440)
+digest	dd948d8fb7c6e27d6f86194ce58e994ffd0d995ee2cbc982b1bb84e5ff405ec3
+end
+cell	edge.kurtosis.1.legacy
+request	2f1944ce1cfd5e38b947b5d88effcfbb40fb86148bfcaeaa0b1adec3074b73bf
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(kurtosis(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 644129440)
+literal	NAMED_STRUCT('h', 644129440)
+digest	505972d4776ee36c3f3f1a8f423434cacb9ac39ad39188be0163dccb6c634cd2
+end
+cell	edge.skewness.1.ansi
+request	7968d2cb74a26931abbbcd52ed537e7f9688ee9d444beb4eaeda9d6129999bc5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(skewness(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 954303406)
+literal	NAMED_STRUCT('h', 954303406)
+digest	95942e1c6c36cbad2858e11eeac2cc1736ee57fe43846307c28b3059d10996c4
+end
+cell	edge.skewness.1.legacy
+request	1556d4751d0492fadacb71bed5cfd90372b3acfb1dfdf9908400b0dc8ac7dd08
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:09:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(skewness(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 954303406)
+literal	NAMED_STRUCT('h', 954303406)
+digest	a2fedaece7bff5f03684e07fdb8e220f1cc6e9cfe6d6b24e149c94113d8a8bc8
+end
+cell	edge.corr.2.ansi
+request	9e0b09d9d7a073912df669609a2859e43b16d1fd870bdc5f5bb8c7be3f96c8d4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(corr(a0, a1)) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1281358385)
+literal	NAMED_STRUCT('h', -1281358385)
+digest	5bb78efa6f62665147bc042edac7109275a3c09122e7eacd49317b965d32f6af
+end
+cell	edge.corr.2.legacy
+request	a2997aa819c10a084924f39e3e7c1344b576f5177672c5fffb9ab48d169a9bde
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(corr(a0, a1)) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1281358385)
+literal	NAMED_STRUCT('h', -1281358385)
+digest	64d0c231158defbd2cf82b0052e1f8479f6afd8a3f9cbc9cbe556d3bb28caaa7
+end
+cell	edge.covar_pop.2.ansi
+request	83c08439c0d5b4afbb02ede00698a5514438f29ea0ad96e1c4c06463033674f1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(covar_pop(a0, a1)) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1281358385)
+literal	NAMED_STRUCT('h', -1281358385)
+digest	ce00877e6aa5b32c79f0654aa271c6aff212d49f2726416b649754675e77f183
+end
+cell	edge.covar_pop.2.legacy
+request	949480bf454911fc6afb970521867ff551887ff7cca3bad51e332d8cbd51fe1c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(covar_pop(a0, a1)) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1281358385)
+literal	NAMED_STRUCT('h', -1281358385)
+digest	7d1d493f71605475d0791471b947d60268721c42fdf14e5c38629207d2f5190f
+end
+cell	edge.covar_samp.2.ansi
+request	18da91dd0a60bd1830f1ddaf0038648555d6f4eb989e9c4613b19d05a0218dfa
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(covar_samp(a0, a1)) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1281358385)
+literal	NAMED_STRUCT('h', -1281358385)
+digest	d4b4dd7bccc0d53435b0b8629b9d8333c479253de7e20c13d62ce1383622fd1d
+end
+cell	edge.covar_samp.2.legacy
+request	3f5eb87690f540483f64c48adaab1405aa93c1b08d8047add2ae9f25592dff70
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(covar_samp(a0, a1)) AS h FROM (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t0(a0) CROSS JOIN (VALUES (CAST(0D AS DOUBLE)), (CAST(-1D AS DOUBLE)), (CAST(1D AS DOUBLE)), (CAST(0.5D AS DOUBLE)), (CAST(CAST('NaN' AS DOUBLE) AS DOUBLE)), (CAST(CAST('Infinity' AS DOUBLE) AS DOUBLE)), (CAST(1.0E308D AS DOUBLE)), (CAST(-1.0E308D AS DOUBLE)), (CAST(NULL AS DOUBLE))) AS t1(a1)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1281358385)
+literal	NAMED_STRUCT('h', -1281358385)
+digest	287fd135f958709dcf65bbe0c41d7ac4400adec81225a2018446a9a03743a01f
+end
+cell	edge.bit_and.1.ansi
+request	4f5115ef64dd02e82a6bd40e5e67cc82da55bc83fd633335e7136029e3e96d92
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bit_and(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	c1632ddb7148e9de3a8405b9113d84dda152033f3aed448ecd2c4c340de5f645
+end
+cell	edge.bit_and.1.legacy
+request	d5fa71dfb7585335f551f73da99816809601bb8c0958a32b9b00d3a2df481063
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bit_and(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 933211791)
+literal	NAMED_STRUCT('h', 933211791)
+digest	793e0b54fbb6f296dafd3b1311b742e118187e199b9e999051891c1cd5918f82
+end
+cell	edge.bit_or.1.ansi
+request	32e7aefe71ec78949bf8f23936cffcb6bb299d6253ff7c0caa6ba3fbaf9f8811
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bit_or(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1604776387)
+literal	NAMED_STRUCT('h', -1604776387)
+digest	a0355779a7ff38ef64aedc1479f1f5bb11099ef2dd9a22bba5322f65e1757f24
+end
+cell	edge.bit_or.1.legacy
+request	f9b69d5025eb8cb902c577b6fc2f2b5af6af9601f268e3a26a0798e617655c7d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bit_or(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1604776387)
+literal	NAMED_STRUCT('h', -1604776387)
+digest	98ffad47357390e9a0993d7012e61a656350fa2fceea560e7d2151b39388e440
+end
+cell	edge.bit_xor.1.ansi
+request	4c413ba8358118f796c3c24632ba9f049c4e0a8b6bbb5164704a30ac5bd3cd89
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bit_xor(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1540204797)
+literal	NAMED_STRUCT('h', -1540204797)
+digest	d7419ab83bc8bb4a12e9674eb64f5fb426d6850413616c2fdc83f25345638432
+end
+cell	edge.bit_xor.1.legacy
+request	9c47fa4b90fa698e438dbf5f2e93aad8f7ccdcb766e1d70fa09a578bac94072b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(bit_xor(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1540204797)
+literal	NAMED_STRUCT('h', -1540204797)
+digest	2abdeb6b4082e31ea14937d5b0099de30246fef50ff7913b7bd62755aaa1a40f
+end
+cell	edge.approx_count_distinct.1.ansi
+request	0e011b8eef051c10fdbfb289d5f5d4b5b822e0e671822de9554144562a5cfc5c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(approx_count_distinct(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1131184084)
+literal	NAMED_STRUCT('h', -1131184084)
+digest	e8062b00999a1a672ba2a92c77d07bbfcc654ec01f4869aea53ed77cb4b855a8
+end
+cell	edge.approx_count_distinct.1.legacy
+request	764099874b77d22dc8f8d79eb92407e7b73cda32fbe96e9527a0e87bb84d31eb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(approx_count_distinct(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int -1131184084)
+literal	NAMED_STRUCT('h', -1131184084)
+digest	643009b6d4b12d3834f0a370002a407c80f4b34797bfeb6e61f33570ee00c09f
+end
+cell	edge.try_sum.1.ansi
+request	24db7bf0660d6e79a9a18803356306f52b8375896fdce21013d258b97c5acca6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(try_sum(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 1963775158)
+literal	NAMED_STRUCT('h', 1963775158)
+digest	404459868d7266cb6f9cc297944f063527c50ce7a5fac359d2a9785e4bd56c2c
+end
+cell	edge.try_sum.1.legacy
+request	c441526cc038d8677ed11db972e990a35bf2d963240673262caf1c5ed992e3a0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(try_sum(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 1963775158)
+literal	NAMED_STRUCT('h', 1963775158)
+digest	22e7ed4c04508b89e4bbdfb454d5477fc1837e595e95c30e5636fabc06e8edc8
+end
+cell	edge.try_avg.1.ansi
+request	26b38522c786bac6295d9eb30e722ec20f933bab4611c64e6ad4c896c364de45
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(try_avg(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 287975682)
+literal	NAMED_STRUCT('h', 287975682)
+digest	ba087468de535a66332f45b67918d5854fbfd4a07bb5f05c5357e76bd4f9b717
+end
+cell	edge.try_avg.1.legacy
+request	67901315addc940b947fc5b06893a1303c1c2f19056ef829e2faf4ba3db50b75
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT hash(try_avg(a0)) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "h" int false)
+printed	int	int	INT
+order	sorted
+row	(int 287975682)
+literal	NAMED_STRUCT('h', 287975682)
+digest	ac1f621a88189f707e21dd49b83e6c6f5857a10a7bd5b922ee83a748fa229f7d
+end
+cell	edge.random.0.ansi
+request	a4423ff3da89c78423e7585b66022936032fd4f1d4c51588ce8d674901a3fe8a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(random())) AS h FROM (VALUES (1)) AS t(x)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max(hash(rand()))"
+context	fragment	26	39	1	26
+fragment	hash(random())
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(random())) AS h FROM (VALUES (1)) AS t(x)...\n                          ^^^^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(rand()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+shown	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(rand()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 26
+digest	ada2c9bc4aeb0c4d5c41f8726e77e7d377b9001308524cc40efe644ce5939324
+end
+cell	edge.random.0.legacy
+request	08b8f44fcfd8e353396f2a9921df3045f45278ad437e1033674892b3732d6997
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(random())) AS h FROM (VALUES (1)) AS t(x)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max(hash(rand()))"
+context	fragment	26	39	1	26
+fragment	hash(random())
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(random())) AS h FROM (VALUES (1)) AS t(x)...\n                          ^^^^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(rand()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+shown	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(rand()))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 26
+digest	c3e900545828be064247152cb3e117fb1a23f7afdc891efb9f3e69c0ad82b85f
+end
+cell	edge.random.1.ansi
+request	47e76f7e2fa5a4bd03f78f511bb999ab501352e14dab28905ad4adda9d6d8a1d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(random(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	SEED_EXPRESSION_IS_UNFOLDABLE
+sqlstate	42K08
+template	The seed expression <seedExpr> of the expression <exprWithSeed> must be foldable.
+parameter	exprWithSeed	"rand(a0)"
+parameter	seedExpr	"a0"
+context	fragment	31	40	1	31
+fragment	random(a0)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(random(a0))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^\n
+message	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "rand(a0)" must be foldable. SQLSTATE: 42K08
+shown	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "rand(a0)" must be foldable. SQLSTATE: 42K08; line 1 pos 31
+digest	27379aaf194f3ee0ab8ea6cccabb08f1f761cbfdc65e2ca7851aba5622273b89
+end
+cell	edge.random.1.legacy
+request	b09f9a41ed884bf494d94ee6c569b6d787f26bb3c811ab52076ff7c43a875700
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:10:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(random(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	SEED_EXPRESSION_IS_UNFOLDABLE
+sqlstate	42K08
+template	The seed expression <seedExpr> of the expression <exprWithSeed> must be foldable.
+parameter	exprWithSeed	"rand(a0)"
+parameter	seedExpr	"a0"
+context	fragment	31	40	1	31
+fragment	random(a0)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(random(a0))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^\n
+message	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "rand(a0)" must be foldable. SQLSTATE: 42K08
+shown	[SEED_EXPRESSION_IS_UNFOLDABLE] The seed expression "a0" of the expression "rand(a0)" must be foldable. SQLSTATE: 42K08; line 1 pos 31
+digest	235deb484de6bcdc59a5d49815297baac2d3955bc35cfc1123b2c17491fd7832
+end

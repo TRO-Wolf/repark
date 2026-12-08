@@ -1,0 +1,247 @@
+use repark_function_api::{
+    AggregateShape, Expect, Failure, Frame, Kind, Nullable, ResultType, Signature, WindowShape,
+    WithinGroup,
+};
+use repark_types::DataType;
+
+use crate::build::{Entry, counts, data, each, entry, function, one};
+use crate::rules::{
+    any_value_rule, approx_count_distinct_rule, avg_rule, count_rule, extremum_rule, first_rule,
+    lag_rule, last_rule, sum_rule,
+};
+
+fn aggregate() -> Kind {
+    Kind::Aggregate(AggregateShape {
+        distinct: true,
+        filter: true,
+        ignore_nulls: false,
+        within_group: WithinGroup::Forbidden,
+    })
+}
+
+fn window() -> Kind {
+    Kind::Window(WindowShape {
+        ignore_nulls: false,
+        order_required: true,
+        frame: Frame::Fixed,
+    })
+}
+
+fn statistic(name: &'static str) -> Entry {
+    entry(
+        name,
+        one(&["expr"]),
+        data(
+            each(vec![Expect::Exact(DataType::Double)]),
+            ResultType::Fixed(DataType::Double),
+            Nullable::Always,
+        ),
+    )
+    .kind(aggregate())
+}
+
+fn typed(
+    name: &'static str,
+    expected: Vec<Expect>,
+    result: ResultType,
+    nullable: Nullable,
+) -> Entry {
+    let names = ["expr", "other"];
+    entry(
+        name,
+        one(names.get(..expected.len()).unwrap_or(&names)),
+        data(each(expected), result, nullable),
+    )
+    .kind(aggregate())
+}
+
+fn boolean(name: &'static str) -> Entry {
+    typed(
+        name,
+        vec![Expect::Exact(DataType::Boolean)],
+        ResultType::Fixed(DataType::Boolean),
+        Nullable::Always,
+    )
+}
+
+fn paired(name: &'static str) -> Entry {
+    typed(
+        name,
+        vec![
+            Expect::Exact(DataType::Double),
+            Expect::Exact(DataType::Double),
+        ],
+        ResultType::Fixed(DataType::Double),
+        Nullable::Always,
+    )
+}
+
+fn ranking(name: &'static str, shown: &'static str, result: DataType) -> Entry {
+    let entry = entry(
+        name,
+        one(&[]),
+        data(each(vec![]), ResultType::Fixed(result), Nullable::Never),
+    )
+    .kind(window());
+    if shown == name {
+        entry
+    } else {
+        entry.shown(shown)
+    }
+}
+
+pub(crate) fn more_entries() -> Vec<Entry> {
+    vec![
+        entry(
+            "max_by",
+            one(&["x", "y"]),
+            function("max_by", crate::rules::by_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "min_by",
+            one(&["x", "y"]),
+            function("min_by", crate::rules::by_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "median",
+            one(&["col"]),
+            function("median", crate::rules::median_rule, None),
+        )
+        .kind(aggregate()),
+        ranking("rank", "RANK", DataType::Integer),
+        ranking("dense_rank", "DENSE_RANK", DataType::Integer),
+        ranking("percent_rank", "PERCENT_RANK", DataType::Double),
+        ranking("cume_dist", "cume_dist", DataType::Double),
+        entry(
+            "ntile",
+            counts(&["buckets"], 1),
+            function("ntile", crate::rules::ntile_rule, None),
+        )
+        .kind(window()),
+        entry(
+            "lead",
+            counts(&["input", "offset", "default"], 1),
+            function("lead", lag_rule, None),
+        )
+        .kind(window()),
+        statistic("variance").aliases(&["var_samp"]),
+        statistic("var_pop"),
+        statistic("stddev_pop"),
+        statistic("kurtosis"),
+        statistic("skewness"),
+        paired("corr"),
+        paired("covar_pop"),
+        paired("covar_samp"),
+        boolean("bool_and").aliases(&["every"]),
+        boolean("bool_or").aliases(&["any", "some"]),
+        typed(
+            "count_if",
+            vec![Expect::Exact(DataType::Boolean)],
+            ResultType::Fixed(DataType::Long),
+            Nullable::Never,
+        ),
+        entry(
+            "approx_count_distinct",
+            counts(&["expr", "relativeSD"], 1),
+            function("approx_count_distinct", approx_count_distinct_rule, None),
+        )
+        .kind(aggregate()),
+        typed(
+            "bit_and",
+            vec![Expect::Integral],
+            ResultType::Argument(0),
+            Nullable::Always,
+        ),
+        typed(
+            "bit_or",
+            vec![Expect::Integral],
+            ResultType::Argument(0),
+            Nullable::Always,
+        ),
+        typed(
+            "bit_xor",
+            vec![Expect::Integral],
+            ResultType::Argument(0),
+            Nullable::Always,
+        ),
+        entry(
+            "last",
+            counts(&["expr", "isIgnoreNull"], 1),
+            function("last", last_rule, None),
+        )
+        .aliases(&["last_value"])
+        .kind(aggregate()),
+        entry(
+            "any_value",
+            counts(&["expr", "isIgnoreNull"], 1),
+            function("any_value", any_value_rule, None),
+        )
+        .kind(aggregate()),
+    ]
+}
+
+pub(crate) fn entries() -> Vec<Entry> {
+    vec![
+        entry("sum", one(&["expr"]), function("sum", sum_rule, None))
+            .kind(aggregate())
+            .fails(Failure::WITH_ANSI),
+        entry("avg", one(&["expr"]), function("avg", avg_rule, None))
+            .aliases(&["mean"])
+            .kind(aggregate())
+            .fails(Failure::WITH_ANSI),
+        entry(
+            "count",
+            vec![Signature::repeated(&[], 0)],
+            function("count", count_rule, None),
+        )
+        .kind(aggregate()),
+        entry("min", one(&["expr"]), function("min", extremum_rule, None)).kind(aggregate()),
+        entry("max", one(&["expr"]), function("max", extremum_rule, None)).kind(aggregate()),
+        entry(
+            "collect_list",
+            one(&["expr"]),
+            data(
+                crate::build::unchecked(),
+                ResultType::ArrayOf {
+                    argument: 0,
+                    contains_null: false,
+                },
+                Nullable::Never,
+            ),
+        )
+        .aliases(&["array_agg"])
+        .kind(aggregate()),
+        entry(
+            "collect_set",
+            one(&["expr"]),
+            function("collect_set", crate::rules::collect_set_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "first",
+            counts(&["expr", "isIgnoreNull"], 1),
+            function("first", first_rule, None),
+        )
+        .aliases(&["first_value"])
+        .kind(aggregate()),
+        statistic("stddev").aliases(&["std", "stddev_samp"]),
+        entry(
+            "lag",
+            counts(&["input", "offset", "default"], 1),
+            function("lag", lag_rule, None),
+        )
+        .kind(window()),
+        entry(
+            "row_number",
+            one(&[]),
+            data(
+                each(vec![]),
+                ResultType::Fixed(DataType::Integer),
+                Nullable::Never,
+            ),
+        )
+        .kind(window()),
+    ]
+}

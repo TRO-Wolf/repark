@@ -5242,6 +5242,69 @@ name = "repark-error"
 version = "1.5.10"
 
 [[package]]
+name = "repark-fn-aggregate"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-cast"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-datetime"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-nested"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-numeric"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-semi"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
+name = "repark-fn-string"
+version = "1.5.10"
+dependencies = [
+ "repark-error",
+ "repark-function-api",
+ "repark-types",
+]
+
+[[package]]
 name = "repark-function-api"
 version = "1.5.10"
 dependencies = [
@@ -5416,12 +5479,21 @@ dependencies = [
 name = "repark-testkit"
 version = "1.5.10"
 dependencies = [
+ "repark-analyzer",
  "repark-conf",
  "repark-connector-api",
  "repark-error",
+ "repark-fn-aggregate",
+ "repark-fn-cast",
+ "repark-fn-datetime",
+ "repark-fn-nested",
+ "repark-fn-numeric",
+ "repark-fn-semi",
+ "repark-fn-string",
  "repark-function-api",
  "repark-plan-logical",
  "repark-plan-spec",
+ "repark-semantics-spark",
  "repark-types",
 ]
 

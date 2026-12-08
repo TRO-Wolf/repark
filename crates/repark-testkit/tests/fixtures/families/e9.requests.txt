@@ -1,0 +1,20 @@
+cell	edge.map_from_arrays.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT map_from_arrays(k, v) FROM VALUES (array(1, 2), array('a', 'b')), (array(1, 1), array('a', 'b')), (array(1), array('a', 'b')), (array(CAST(NULL AS INT)), array('a')) AS t(k, v)
+end
+cell	edge.map_from_arrays.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT map_from_arrays(k, v) FROM VALUES (array(1, 2), array('a', 'b')), (array(1, 1), array('a', 'b')), (array(1), array('a', 'b')), (array(CAST(NULL AS INT)), array('a')) AS t(k, v)
+end
+cell	edge.map_from_arrays.ok.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT map_from_arrays(k, v) FROM VALUES (array(1, 2), array('a', 'b')) AS t(k, v)
+end
+cell	edge.map_from_arrays.ok.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT map_from_arrays(k, v) FROM VALUES (array(1, 2), array('a', 'b')) AS t(k, v)
+end

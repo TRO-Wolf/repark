@@ -29,6 +29,13 @@ ENGINE = (
     "repark-conf",
     "repark-connector-api",
     "repark-error",
+    "repark-fn-aggregate",
+    "repark-fn-cast",
+    "repark-fn-datetime",
+    "repark-fn-nested",
+    "repark-fn-numeric",
+    "repark-fn-semi",
+    "repark-fn-string",
     "repark-function-api",
     "repark-parser-spark",
     "repark-plan-logical",
@@ -231,11 +238,11 @@ def _lock() -> dict[str, set[str]]:
 
 
 def test_the_rule_gates_pass_on_the_tree() -> None:
-    assert datafusion_gate.findings(_REPO, _workspace(), _lock()) == ([], 11)
-    assert match_gate.findings(_REPO) == ([], 12)
+    assert datafusion_gate.findings(_REPO, _workspace(), _lock()) == ([], 18)
+    assert match_gate.findings(_REPO) == ([], 19)
     allow = (_REPO / state_gate.ALLOW_LIST).read_text(encoding="utf-8")
     assert allow == ""
-    assert state_gate.findings(_REPO, allow) == ([], 12)
+    assert state_gate.findings(_REPO, allow) == ([], 19)
     sizes, errors = size_gate.measure(_REPO)
     assert errors == []
     assert {size.crate for size in sizes} == set(ENGINE)
@@ -384,20 +391,20 @@ def test_ambient_state_fails(engine_root: Path, text: str, rule: str) -> None:
 )
 def test_what_the_state_gate_lets_pass(engine_root: Path, text: str) -> None:
     _seed(engine_root, "repark-conf", "src/snapshot.rs", text)
-    assert state_gate.findings(engine_root, "") == ([], 12)
+    assert state_gate.findings(engine_root, "") == ([], 19)
 
 
 def test_a_file_backed_test_module_is_not_product_state(engine_root: Path) -> None:
     _seed(engine_root, "repark-conf", "src/lib.rs", DENY + "#[cfg(test)]\nmod tests;\n")
     _seed(engine_root, "repark-conf", "src/tests.rs", "static LOCK: Mutex<()> = Mutex::new(());\n")
     _seed(engine_root, "repark-conf", "src/tests/inner.rs", "thread_local! {}\n")
-    assert state_gate.findings(engine_root, "") == ([], 12)
+    assert state_gate.findings(engine_root, "") == ([], 19)
 
 
 def test_the_state_allow_list(engine_root: Path) -> None:
     _seed(engine_root, "repark-conf", "src/snapshot.rs", "static mut COUNT: u32 = 0;\n")
     row = "crates/repark-conf/src/snapshot.rs\tstatic-mut\tseeded reason\n"
-    assert state_gate.findings(engine_root, row) == ([], 12)
+    assert state_gate.findings(engine_root, row) == ([], 19)
     stale = "crates/repark-conf/src/other.rs\tenv-read\tseeded reason\n"
     errors, _ = state_gate.findings(engine_root, row + stale)
     assert errors == [
@@ -483,7 +490,7 @@ def test_only_a_file_level_cfg_test_takes_the_whole_file(engine_root: Path) -> N
     ]
     whole = "#![cfg(test)]\nstatic CACHE: Mutex<u8> = Mutex::new(0);\n"
     _seed(engine_root, "repark-conf", "src/state.rs", whole)
-    assert state_gate.findings(engine_root, "") == ([], 12)
+    assert state_gate.findings(engine_root, "") == ([], 19)
 
 
 def test_a_function_pointer_type_is_not_a_method(engine_root: Path) -> None:
