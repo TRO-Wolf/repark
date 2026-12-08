@@ -1,7 +1,8 @@
 INSERT INTO audit_temp_cell SELECT 1 AS v
 
 (Insert @0-40/1:0
-  :target (Table :name ["audit_temp_cell"])
+  :target (Table
+    :table (Table @12-26/1:12 :name ["audit_temp_cell"] :options [] :time_travel - :streaming false))
   :columns []
   :by_name false
   :partition []

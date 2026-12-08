@@ -196,15 +196,31 @@ pub(crate) fn numeric_range(
     )
 }
 
-pub(crate) fn clock() -> Error {
-    Error::internal(
-        "a datetime literal that reads the clock needs the statement's start time, which the parser does not take",
+pub(crate) fn missing_input(parser: &Parser<'_>, start: usize, input: &str) -> Error {
+    parser.built_error(
+        start,
+        Condition::ReparkDatetimeInputMissing,
+        &[
+            ("literal", parser.source_from(start).to_string()),
+            ("input", input.to_string()),
+        ],
     )
 }
 
-pub(crate) fn zone_rules() -> Error {
-    Error::internal(
-        "a timestamp literal in a region time zone needs zone rules, which the parser does not hold",
+pub(crate) fn schema_parse_error(text: &str, first: &Error) -> Error {
+    bare(
+        Condition::InvalidSchemaParseError,
+        &[
+            ("inputSchema", format!("\"{text}\"")),
+            ("reason", first.message()),
+        ],
+    )
+}
+
+pub(crate) fn invalid_timezone(text: &str) -> Error {
+    bare(
+        Condition::InvalidTimezone,
+        &[("timeZone", text.to_string())],
     )
 }
 
@@ -219,6 +235,13 @@ pub(crate) fn statement_hook(parser: &Parser<'_>, start: usize) -> Error {
     let from = parser.token_at(start).span.start;
     Error::internal(format!(
         "the statement at character {from} is not a query and waits for the statement hook {STATEMENT_HOOK} (engine units P4 and P5)"
+    ))
+}
+
+pub(crate) fn hive_storage(parser: &Parser<'_>, start: usize) -> Error {
+    let from = parser.token_at(start).span.start;
+    Error::internal(format!(
+        "the Hive storage clause of the directory write at character {from} (ROW FORMAT, STORED AS) has no plan-spec node (engine unit P5)"
     ))
 }
 

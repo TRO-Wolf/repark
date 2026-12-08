@@ -16,6 +16,7 @@ the next unit"). Run it through the lane's Spark wrapper:
 | `values.py` | a Spark type or value in `repark-types`' stored text form; shortest float text with sign and NaN bits; `canonical_rows` |
 | `provenance.py` | `effective_settings` (only settings unlike Spark's default; the session zone always; places as `<warehouse>`), the answer's head |
 | `jvm.py` | reading Spark's JVM objects: types, internal values, the refusal's condition, parameters and context, Spark's own sort rule |
+| `binding.py` | the `binding` kind (unit A1): each projected item and filter of the analyzed plan, every column as its ordinal in the one relation read, each extraction a step |
 | `session.py` | starting Spark (the scoreboard's `start` and pin, the Iceberg jar checked against `_oracle_pins.py`), one cell per fresh session, catalog and warehouse, the asker of each kind |
 | `cli.py`, `__main__.py` | `record` (never overwrites silently), `check` (no Spark), `verify` (asks again, writes nothing) |
 
@@ -29,7 +30,11 @@ the next unit"). Run it through the lane's Spark wrapper:
 - **Values from the JVM, not from Python.** Rows are read as Spark's internal values (`executeCollect`), so a float,
   a decimal's scale, a collation, a CHAR length and a TIME precision are kept. The printed `literal` is Spark's own
   `Literal.sql` of the whole row, built on the JVM.
-- **Analysis alone.** `columns` runs `analyzer.executeAndCheck` on the parsed plan: no command runs, no job starts.
+- **Analysis alone.** `columns` and `binding` run `analyzer.executeAndCheck` on the parsed plan: no command runs,
+  no job starts. The relation `binding` numbers columns in is the first node under the `Project` and `Filter`
+  nodes (a `SubqueryAlias`), so a table, a view and an alias list read alike.
+- **A cell leaves no catalog behind.** The cleanup returns to `spark_catalog.default` first, since a setup may
+  run `USE` (unit A1: a `USE ice.ns` cell made the cleanup drop the Iceberg namespace and fail the run).
 - **A failure is the cell's.** A refused setup, a value the form cannot hold (a non-null variant or geometry) or a
   recorder error becomes `outcome unrecorded` with its reason; the run goes on.
 - **Rows order.** Kept when the analyzed plan is sorted by Spark's `isSemanticallySorted` rule, else sorted by the

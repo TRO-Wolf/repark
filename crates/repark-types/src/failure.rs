@@ -12,17 +12,6 @@ pub(crate) fn refuse(condition: Condition, parameters: &[(&str, String)]) -> Err
     .unwrap_or_else(Error::from)
 }
 
-pub(crate) fn quoted_type(text: &str) -> String {
-    format!("\"{text}\"")
-}
-
-pub(crate) fn syntax(near: &str) -> Error {
-    refuse(
-        Condition::ParseSyntaxError,
-        &[("error", near.to_string()), ("hint", String::new())],
-    )
-}
-
 pub(crate) fn too_deep() -> Error {
     refuse(
         Condition::ReparkTypeNestingTooDeep,

@@ -5,8 +5,8 @@ use std::path::PathBuf;
 
 use super::{Answer, AnswerSet};
 
-pub(super) const SETS: [&str; 7] = [
-    "grid", "analysis", "rows", "verdicts", "printed", "tables", "facts",
+pub(super) const SETS: [&str; 8] = [
+    "grid", "analysis", "rows", "verdicts", "printed", "tables", "facts", "binding",
 ];
 
 pub(super) fn fixture(name: &str) -> PathBuf {

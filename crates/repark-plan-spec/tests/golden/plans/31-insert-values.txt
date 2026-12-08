@@ -1,7 +1,12 @@
 INSERT INTO hd.dq.refused VALUES (4, "x")
 
 (Insert @0-40/1:0
-  :target (Table :name ["hd" "dq" "refused"])
+  :target (Table
+    :table (Table @12-24/1:12
+      :name ["hd" "dq" "refused"]
+      :options []
+      :time_travel -
+      :streaming false))
   :columns []
   :by_name false
   :partition []

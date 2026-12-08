@@ -1,5 +1,7 @@
 use crate::template;
 
+mod analysis;
+mod catalog;
 mod function;
 mod parsing;
 
@@ -13,6 +15,7 @@ pub enum Family {
     Runtime,
     IllegalArgument,
     NoSuchElement,
+    DateTime,
     Spark,
     Internal,
 }
@@ -160,6 +163,27 @@ conditions! {
     UnsupportedFeatureClauseWithPipeOperators => parsing::UNSUPPORTED_FEATURE_CLAUSE_WITH_PIPE_OPERATORS,
     UnsupportedFeaturePipeOperatorAggregateUnsupportedCase => parsing::UNSUPPORTED_FEATURE_PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE,
     ReparkPlanInvalid => REPARK_PLAN_INVALID,
+    RequiresSinglePartNamespace => catalog::REQUIRES_SINGLE_PART_NAMESPACE,
+    UnsupportedFeatureTimeTravel => catalog::UNSUPPORTED_FEATURE_TIME_TRAVEL,
+    ReparkTableVersionNotFound => catalog::REPARK_TABLE_VERSION_NOT_FOUND,
+    InvalidStatementOrClause => parsing::INVALID_STATEMENT_OR_CLAUSE,
+    ColumnAliasesNotAllowed => parsing::COLUMN_ALIASES_NOT_ALLOWED,
+    MergeWithoutWhen => parsing::MERGE_WITHOUT_WHEN,
+    NonLastMatchedClauseOmitCondition => parsing::NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION,
+    NonLastNotMatchedByTargetClauseOmitCondition => parsing::NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION,
+    NonLastNotMatchedBySourceClauseOmitCondition => parsing::NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION,
+    LegacyInsertedValueNumber => parsing::LEGACY_ERROR_TEMP_0006,
+    DuplicateKey => parsing::DUPLICATE_KEY,
+    RefDefaultValueIsNotAllowedInPartition => parsing::REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION,
+    LegacyPartitionNotLiteral => parsing::LEGACY_ERROR_TEMP_3222,
+    LegacyDirectoryPathTwice => parsing::LEGACY_ERROR_TEMP_0049,
+    LocalMustWithSchemaFile => parsing::LOCAL_MUST_WITH_SCHEMA_FILE,
+    InvalidExtractBaseFieldType => analysis::INVALID_EXTRACT_BASE_FIELD_TYPE,
+    CannotResolveStarExpand => analysis::CANNOT_RESOLVE_STAR_EXPAND,
+    LegacyErrorTemp1050 => analysis::LEGACY_ERROR_TEMP_1050,
+    ReparkNotSupportedYet => analysis::REPARK_NOT_SUPPORTED_YET,
+    InvalidTimezone => parsing::INVALID_TIMEZONE,
+    ReparkDatetimeInputMissing => parsing::REPARK_DATETIME_INPUT_MISSING,
 }
 
 struct Entry {

@@ -1,9 +1,14 @@
+use std::fmt;
+use std::hash::{Hash, Hasher};
+use std::sync::Arc;
+
 use repark_conf::Snapshot;
 use repark_conf::TimestampType;
 use repark_conf::keys::{
-    ANSI_DOUBLE_QUOTED_IDENTIFIERS, ANSI_ENABLED, ANSI_ENFORCE_RESERVED_KEYWORDS,
+    ANSI_DOUBLE_QUOTED_IDENTIFIERS, ANSI_ENABLED, ANSI_ENFORCE_RESERVED_KEYWORDS, CASE_SENSITIVE,
     ESCAPED_STRING_LITERALS, LEGACY_CONSECUTIVE_STRING_LITERALS, SESSION_TIME_ZONE, TIMESTAMP_TYPE,
 };
+use repark_types::{ZoneName, ZoneRules};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum StringLiterals {
@@ -20,7 +25,45 @@ pub struct LexOptions {
     pub string_literals: StringLiterals,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone)]
+pub struct SuppliedRules(Arc<dyn ZoneRules>);
+
+impl SuppliedRules {
+    #[must_use]
+    pub fn new(rules: Arc<dyn ZoneRules>) -> SuppliedRules {
+        SuppliedRules(rules)
+    }
+
+    #[must_use]
+    pub fn rules(&self) -> &dyn ZoneRules {
+        self.0.as_ref()
+    }
+}
+
+impl PartialEq for SuppliedRules {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Eq for SuppliedRules {}
+
+impl Hash for SuppliedRules {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        std::ptr::hash(Arc::as_ptr(&self.0).cast::<()>(), state);
+    }
+}
+
+impl fmt::Debug for SuppliedRules {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_tuple("SuppliedRules")
+            .field(&self.0)
+            .finish()
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 #[expect(
     clippy::struct_excessive_bools,
     reason = "one flag per Spark setting the grammar reads"
@@ -28,7 +71,9 @@ pub struct LexOptions {
 pub struct ParseOptions {
     pub words: LexOptions,
     pub timestamp_ntz: bool,
-    pub zone_offset_seconds: Option<i32>,
+    pub session_zone: ZoneName,
+    pub statement_start: Option<i64>,
+    pub zone_rules: Option<SuppliedRules>,
     pub exponent_as_decimal: bool,
     pub bang_as_not: bool,
     pub between_as_comparisons: bool,
@@ -46,6 +91,7 @@ pub struct ParseOptions {
     pub having_as_where: bool,
     pub pipe_syntax: bool,
     pub group_by_ordinal: bool,
+    pub case_sensitive: bool,
 }
 
 impl Default for ParseOptions {
@@ -53,7 +99,9 @@ impl Default for ParseOptions {
         ParseOptions {
             words: LexOptions::default(),
             timestamp_ntz: false,
-            zone_offset_seconds: Some(0),
+            session_zone: ZoneName::Offset(0),
+            statement_start: None,
+            zone_rules: None,
             exponent_as_decimal: false,
             bang_as_not: false,
             between_as_comparisons: false,
@@ -71,6 +119,7 @@ impl Default for ParseOptions {
             having_as_where: false,
             pipe_syntax: true,
             group_by_ordinal: true,
+            case_sensitive: false,
         }
     }
 }
@@ -99,41 +148,15 @@ impl ParseOptions {
         ParseOptions {
             words: LexOptions::from_snapshot(snapshot),
             timestamp_ntz: snapshot.get(&TIMESTAMP_TYPE) == TimestampType::TimestampNtz,
-            zone_offset_seconds: fixed_offset(&snapshot.get(&SESSION_TIME_ZONE)),
+            session_zone: session_zone(&snapshot.get(&SESSION_TIME_ZONE)),
+            case_sensitive: snapshot.get(&CASE_SENSITIVE),
             ..ParseOptions::default()
         }
     }
 }
 
-fn fixed_offset(zone: &str) -> Option<i32> {
-    let upper = zone.trim().to_ascii_uppercase();
-    let rest = ["UTC", "GMT", "UT", "Z"]
-        .iter()
-        .find_map(|prefix| upper.strip_prefix(prefix))
-        .unwrap_or(upper.as_str());
-    if rest.is_empty() {
-        return Some(0);
-    }
-    let (sign, digits) = match rest.as_bytes().first() {
-        Some(b'+') => (1, rest.get(1..)?),
-        Some(b'-') => (-1, rest.get(1..)?),
-        Some(_) | None => return None,
-    };
-    let fields: Vec<&str> = digits.split(':').collect();
-    let number = |text: &str| -> Option<i32> {
-        (!text.is_empty() && text.len() <= 2 && text.bytes().all(|b| b.is_ascii_digit()))
-            .then(|| text.parse().ok())
-            .flatten()
-    };
-    let (hours, minutes, seconds) = match fields.as_slice() {
-        [hours] if hours.len() == 4 => (number(hours.get(..2)?)?, number(hours.get(2..)?)?, 0),
-        [hours] => (number(hours)?, 0, 0),
-        [hours, minutes] => (number(hours)?, number(minutes)?, 0),
-        [hours, minutes, seconds] => (number(hours)?, number(minutes)?, number(seconds)?),
-        _ => return None,
-    };
-    (hours <= 18 && minutes < 60 && seconds < 60)
-        .then_some(sign * (hours * 3600 + minutes * 60 + seconds))
+fn session_zone(zone: &str) -> ZoneName {
+    ZoneName::read(zone).unwrap_or_else(|| ZoneName::Region(zone.to_string()))
 }
 
 #[cfg(test)]

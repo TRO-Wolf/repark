@@ -507,3 +507,139 @@ pub(super) const INVALID_SQL_SYNTAX_INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_M
         unprinted: &[],
         family: Family::Parse,
     };
+
+pub(super) const INVALID_STATEMENT_OR_CLAUSE: Entry = Entry {
+    name: "INVALID_STATEMENT_OR_CLAUSE",
+    sql_state: Some("42601"),
+    message: &["The statement or clause: <operation> is not valid."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const COLUMN_ALIASES_NOT_ALLOWED: Entry = Entry {
+    name: "COLUMN_ALIASES_NOT_ALLOWED",
+    sql_state: Some("42601"),
+    message: &["Column aliases are not allowed in <op>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const MERGE_WITHOUT_WHEN: Entry = Entry {
+    name: "MERGE_WITHOUT_WHEN",
+    sql_state: Some("42601"),
+    message: &["There must be at least one WHEN clause in a MERGE statement."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION: Entry = Entry {
+    name: "NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION",
+    sql_state: Some("42613"),
+    message: &[
+        "When there are more than one MATCHED clauses in a MERGE statement, only the last MATCHED clause can omit the condition.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION: Entry = Entry {
+    name: "NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION",
+    sql_state: Some("42613"),
+    message: &[
+        "When there are more than one NOT MATCHED [BY TARGET] clauses in a MERGE statement, only the last NOT MATCHED [BY TARGET] clause can omit the condition.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION: Entry = Entry {
+    name: "NON_LAST_NOT_MATCHED_BY_SOURCE_CLAUSE_OMIT_CONDITION",
+    sql_state: Some("42613"),
+    message: &[
+        "When there are more than one NOT MATCHED BY SOURCE clauses in a MERGE statement, only the last NOT MATCHED BY SOURCE clause can omit the condition.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_ERROR_TEMP_0006: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0006",
+    sql_state: None,
+    message: &["The number of inserted values cannot match the fields."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const DUPLICATE_KEY: Entry = Entry {
+    name: "DUPLICATE_KEY",
+    sql_state: Some("23505"),
+    message: &["Found duplicate keys <keyColumn>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION: Entry = Entry {
+    name: "REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION",
+    sql_state: Some("42601"),
+    message: &["References to DEFAULT column values are not allowed within the PARTITION clause."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LEGACY_ERROR_TEMP_3222: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_3222",
+    sql_state: None,
+    message: &["Only literals are allowed in the partition spec, but got <expr>"],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::IllegalArgument,
+};
+
+pub(super) const LEGACY_ERROR_TEMP_0049: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_0049",
+    sql_state: None,
+    message: &["Directory path and 'path' in OPTIONS should be specified one, but not both."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const LOCAL_MUST_WITH_SCHEMA_FILE: Entry = Entry {
+    name: "LOCAL_MUST_WITH_SCHEMA_FILE",
+    sql_state: Some("42601"),
+    message: &["LOCAL must be used together with the schema of `file`, but got: `<actualSchema>`."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};
+
+pub(super) const INVALID_TIMEZONE: Entry = Entry {
+    name: "INVALID_TIMEZONE",
+    sql_state: Some("22009"),
+    message: &[
+        "The timezone: <timeZone> is invalid. The timezone must be either a region-based zone ID or a zone offset. Region IDs must have the form 'area/city', such as 'America/Los_Angeles'. Zone offsets must be in the format '(+|-)HH', '(+|-)HH:mm’ or '(+|-)HH:mm:ss', e.g '-08' , '+01:00' or '-13:33:33', and must be in the range from -18:00 to +18:00. 'Z' and 'UTC' are accepted as synonyms for '+00:00'.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::DateTime,
+};
+
+pub(super) const REPARK_DATETIME_INPUT_MISSING: Entry = Entry {
+    name: "REPARK_DATETIME_INPUT_MISSING",
+    sql_state: Some("0A000"),
+    message: &[
+        "The literal <literal> needs <input>, which the session did not supply to the parser.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Parse,
+};

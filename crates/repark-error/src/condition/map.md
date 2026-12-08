@@ -5,8 +5,10 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 | File | Holds |
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
-| `parsing.rs` | The 50 entries only the Spark SQL parser raises (units P2 and P3). |
+| `parsing.rs` | The 62 entries only the Spark SQL parser raises (units P2, P3 and P4). |
 | `function.rs` | The 18 function entries of unit F5a. |
+| `catalog.rs` | The 3 catalog entries of unit F5b. |
+| `analysis.rs` | The 4 entries of unit A1. |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -41,9 +43,32 @@ named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell:
   `INCOMPATIBLE_JOIN_TYPES`, `INVALID_LATERAL_JOIN_TYPE`, `DUPLICATED_CTE_NAMES`,
   `MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS`, `NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE.WINDOW_CLAUSE`,
   `_LEGACY_ERROR_TEMP_0014`, `_0015`, `_0016`, `_0035`, `_0051`, `_0056`).
+- Unit P4 added the 12 conditions the row-change grammar raises, in `parsing.rs`, one cell each (`insert_into_if_not_exists`
+  to `local_directory_scheme`): `INVALID_STATEMENT_OR_CLAUSE`, `COLUMN_ALIASES_NOT_ALLOWED`, `MERGE_WITHOUT_WHEN`,
+  the three `NON_LAST_*_CLAUSE_OMIT_CONDITION`, `DUPLICATE_KEY`, `REF_DEFAULT_VALUE_IS_NOT_ALLOWED_IN_PARTITION`,
+  `LOCAL_MUST_WITH_SCHEMA_FILE`, `_LEGACY_ERROR_TEMP_0006`, `_0049` (`Family::Parse`) and `_3222`, which Spark raises
+  as an `IllegalArgumentException` with no position (`Family::IllegalArgument`).
 **Added by unit F4 (2026-12-07).** RePark's own: `REPARK_PLAN_INVALID` (`XX000`, family `Internal`), raised by
 `repark-plan-logical`'s validator with the invariant, the operator and the detail; a plan that fails it is a
 defect of the engine. It joins `INTERNAL_ERROR` in `internal_errors_are_their_own_family`.
+
+**Added by unit F5b (2026-12-07).** Spark's, one cell each: `REQUIRES_SINGLE_PART_NAMESPACE` (cell
+`requires_single_part_namespace`: a name whose first part is not a catalog falls to the session catalog) and
+`UNSUPPORTED_FEATURE.TIME_TRAVEL` (cell `time_travel_on_temporary_view`). RePark's own:
+`REPARK_TABLE_VERSION_NOT_FOUND` (family `IllegalArgument`, no SQLSTATE), for a snapshot, branch, tag or
+timestamp a table does not have, where Spark with Iceberg raises an unconverted `IllegalArgumentException` or
+`ValidationException`.
+
+**Added by unit A1 (2026-12-07).** Spark's, one cell each, measured through the recorder's `binding` kind:
+`INVALID_EXTRACT_BASE_FIELD_TYPE` (`invalid_extract_base_field_type`), `CANNOT_RESOLVE_STAR_EXPAND`
+(`cannot_resolve_star_expand`), `_LEGACY_ERROR_TEMP_1050` (`legacy_star_expand_of_an_array`, no SQLSTATE).
+RePark's own: `REPARK_NOT_SUPPORTED_YET` (`0A000`, `Analysis`), the analyzer's one fallback report, with the
+construct and the engine unit that adds it.
+**Added by unit P2b (2026-12-07).** Spark's: `INVALID_TIMEZONE` (`parsing.rs`, family `DateTime`, a new family:
+Spark's `SparkDateTimeException`, which PySpark raises as `pyspark.errors.exceptions.captured.DateTimeException`;
+cell `invalid_timezone`, a `TIMESTAMP` literal with an unreadable zone under `timestampType=TIMESTAMP_NTZ`). RePark's
+own: `REPARK_DATETIME_INPUT_MISSING` (`literal`, `input`; family `Parse`, SQLSTATE `0A000`), for a datetime literal the
+parser cannot fold because the session did not hand it the statement's start instant or the zone rules it needs.
 
 ## Adding a condition
 

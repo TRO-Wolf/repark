@@ -1,0 +1,48 @@
+cell	b.ci.0001
+kind	binding
+setting	spark.sql.caseSensitive	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT k FROM ice.ns.t
+end
+cell	b.ci.0004
+kind	binding
+setting	spark.sql.caseSensitive	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT st.y.z FROM ice.ns.t
+end
+cell	b.ci.0008
+kind	binding
+setting	spark.sql.caseSensitive	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT m['x'] FROM ice.ns.t
+end
+cell	b.ci.0012
+kind	binding
+setting	spark.sql.caseSensitive	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT st.w FROM ice.ns.t
+end
+cell	b.ci.0121
+kind	binding
+setting	spark.sql.caseSensitive	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT * FROM ice.ns.t
+end
+cell	g.ci.9291
+kind	binding
+setting	spark.sql.caseSensitive	false
+catalog	iceberg
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t_9291 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg
+question	SELECT * FROM ice.ns.t_9291 WHERE t_9291.k > 1
+end

@@ -165,6 +165,7 @@ impl Error {
                 | Family::Runtime
                 | Family::IllegalArgument
                 | Family::NoSuchElement
+                | Family::DateTime
                 | Family::Spark
                 | Family::Internal,
                 Some(QueryContext::Fragment(fragment)),
@@ -180,6 +181,7 @@ impl Error {
                 | Family::Runtime
                 | Family::IllegalArgument
                 | Family::NoSuchElement
+                | Family::DateTime
                 | Family::Spark
                 | Family::Internal,
                 Some(QueryContext::Position(_) | QueryContext::Command(_)) | None,

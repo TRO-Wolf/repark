@@ -1,17 +1,16 @@
 use repark_types::{
     CalendarIntervalValue, CharLength, CharValue, DataType, DayTimeField, DayTimeValue,
-    DecimalType, DecimalValue, ParseOptions, Scalar, TimeValue, YearMonthField, YearMonthValue,
-    parse_data_type,
+    DecimalType, DecimalValue, Scalar, TimeValue, YearMonthField, YearMonthValue,
 };
 
-use crate::support::{Json, Table, parse_json, report};
+use crate::support::{Json, Table, atom, parse_json, report};
 
 const CELLS: &str = include_str!("../fixtures/scalars.tsv");
 const CHARS: &str = include_str!("../fixtures/char_values.tsv");
 const EQUALITY: &str = include_str!("../fixtures/value_equality.tsv");
 
 fn ty(text: &str) -> DataType {
-    parse_data_type(text, ParseOptions::default()).unwrap_or_else(|e| panic!("{text}: {e}"))
+    atom(text)
 }
 
 fn interval_body(expr: &str) -> Option<(bool, Vec<String>, DataType)> {

@@ -5,12 +5,12 @@ use repark_function_api::{
     Frame, FunctionId, GeneratorShape, Kind, NamedRule, Nullable, Parameter, Place, Properties,
     Refusal, ResultType, RuleInput, Signature, Site, TypeRule, WindowShape, WithinGroup,
 };
-use repark_types::{DataType, ParseOptions, Scalar, parse_data_type};
+use repark_types::{DataType, Scalar};
 
-use crate::support::{Table, ty};
+use crate::support::{Table, read_type, ty};
 
 fn spark_type(sql: &str) -> DataType {
-    parse_data_type(sql, ParseOptions::default()).unwrap_or_else(|error| panic!("{sql}: {error}"))
+    read_type(sql).unwrap_or_else(|error| panic!("{error}"))
 }
 
 fn split_top(text: &str) -> Vec<String> {

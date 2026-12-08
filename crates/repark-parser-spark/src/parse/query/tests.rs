@@ -178,9 +178,9 @@ fn limit_attaches_above_the_set_operation() {
 #[test]
 fn a_statement_that_is_not_a_query_waits_for_the_hook() {
     for text in [
-        "INSERT INTO t VALUES (1)",
-        "WITH c AS (SELECT 1) INSERT INTO t SELECT * FROM c",
-        "FROM t INSERT INTO u SELECT *",
+        "EXPLAIN DELETE FROM t WHERE a = 1",
+        "DROP TABLE t",
+        "SHOW TABLES",
         "CREATE TABLE t (a INT)",
     ] {
         let refused = crate::parse::parse_statement(text, &ParseOptions::default())

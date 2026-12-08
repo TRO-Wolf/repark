@@ -3,9 +3,10 @@ use repark_plan_spec::{ExprKind, Parameter};
 use repark_types::{DataType, DecimalType, DecimalValue, Scalar, TimePrecision, TimeValue};
 
 use crate::keyword::Keyword;
-use crate::parse::datetime::{Stamp, parse_date, parse_time, parse_timestamp};
+use crate::parse::datetime::parse_time;
 use crate::parse::expression::node;
 use crate::parse::refuse;
+use crate::parse::zoned::Typed;
 use crate::parse::{Node, Parser};
 use crate::token::{Token, TokenKind};
 
@@ -320,16 +321,13 @@ impl Parser<'_> {
         let type_token = self.bump();
         let value = self.single_string()?;
         let shown = self.text_of(type_token).to_uppercase();
-        let invalid = |parser: &Self| refuse::typed_literal(parser, start, &shown, &value);
-        let options = *self.options();
+        let literal = Typed {
+            start,
+            shown: &shown,
+            value: &value,
+        };
         let scalar = if keyword == Keyword::Date {
-            match special_date(&value) {
-                Some(Special::Epoch) => Scalar::Date(0),
-                Some(Special::Clock) => return Err(refuse::clock()),
-                None => parse_date(&value)
-                    .map(Scalar::Date)
-                    .ok_or_else(|| invalid(self))?,
-            }
+            self.date_value(&literal)?
         } else if keyword == Keyword::Time {
             parse_time(&value)
                 .and_then(|nanos| {
@@ -338,20 +336,13 @@ impl Parser<'_> {
                         .and_then(|precision| TimeValue::new(nanos, precision).ok())
                 })
                 .map(Scalar::Time)
-                .ok_or_else(|| invalid(self))?
+                .ok_or_else(|| refuse::typed_literal(self, start, &shown, &value))?
         } else if keyword == Keyword::TimestampNtz {
-            self.timestamp_ntz(&value, invalid)?
-        } else if keyword == Keyword::Timestamp && options.timestamp_ntz {
-            let zoned = special_timestamp(&value).is_none()
-                && parse_timestamp(&value)
-                    .is_some_and(|stamp| stamp.zone.is_some() || stamp.region);
-            if zoned {
-                self.timestamp_ltz(&value, invalid)?
-            } else {
-                self.timestamp_ntz(&value, invalid)?
-            }
-        } else if keyword == Keyword::Timestamp || keyword == Keyword::TimestampLtz {
-            self.timestamp_ltz(&value, invalid)?
+            self.ntz_value(&literal)?
+        } else if keyword == Keyword::Timestamp {
+            self.timestamp_value(&literal)?
+        } else if keyword == Keyword::TimestampLtz {
+            self.ltz_value(&literal)?
         } else if keyword == Keyword::Interval {
             return self.typed_interval(start, &value);
         } else {
@@ -362,89 +353,6 @@ impl Parser<'_> {
         };
         Ok(self.literal(start, scalar))
     }
-
-    fn timestamp_ntz(
-        &self,
-        value: &str,
-        invalid: impl Fn(&Self) -> Error,
-    ) -> Result<Scalar, Error> {
-        match special_timestamp(value) {
-            Some(Special::Epoch) => return Ok(Scalar::TimestampNtz(0)),
-            Some(Special::Clock) => return Err(refuse::clock()),
-            None => {}
-        }
-        match parse_timestamp(value) {
-            Some(Stamp {
-                micros,
-                just_time: false,
-                ..
-            }) => Ok(Scalar::TimestampNtz(micros)),
-            Some(_) | None => Err(invalid(self)),
-        }
-    }
-
-    fn timestamp_ltz(
-        &self,
-        value: &str,
-        invalid: impl Fn(&Self) -> Error,
-    ) -> Result<Scalar, Error> {
-        match special_timestamp(value) {
-            Some(Special::Epoch) => return Ok(Scalar::Timestamp(0)),
-            Some(Special::Clock) => return Err(refuse::clock()),
-            None => {}
-        }
-        let Some(stamp) = parse_timestamp(value) else {
-            return Err(invalid(self));
-        };
-        if stamp.just_time {
-            return Err(refuse::clock());
-        }
-        let offset = match stamp.zone {
-            Some(Ok(seconds)) => seconds,
-            Some(Err(())) => return Err(invalid(self)),
-            None if stamp.region => return Err(refuse::zone_rules()),
-            None => match self.options().zone_offset_seconds {
-                Some(seconds) => seconds,
-                None => return Err(refuse::zone_rules()),
-            },
-        };
-        Ok(Scalar::Timestamp(
-            stamp.micros - i64::from(offset) * 1_000_000,
-        ))
-    }
-}
-
-enum Special {
-    Epoch,
-    Clock,
-}
-
-fn special_word(value: &str) -> Option<String> {
-    let trimmed = value.trim_matches(|c: char| c <= ' ');
-    let word: String = trimmed
-        .chars()
-        .take_while(char::is_ascii_alphabetic)
-        .collect::<String>()
-        .to_ascii_lowercase();
-    (!word.is_empty()).then_some(word)
-}
-
-fn special_date(value: &str) -> Option<Special> {
-    let trimmed = value.trim_matches(|c: char| c <= ' ').to_ascii_lowercase();
-    let word = special_word(value)?;
-    let rest = trimmed.get(word.len()..).unwrap_or_default();
-    if !rest.is_empty() && !rest.starts_with(' ') {
-        return None;
-    }
-    match word.as_str() {
-        "epoch" => Some(Special::Epoch),
-        "now" | "today" | "yesterday" | "tomorrow" => Some(Special::Clock),
-        _ => None,
-    }
-}
-
-fn special_timestamp(value: &str) -> Option<Special> {
-    special_date(value)
 }
 
 fn unhex(text: &str) -> Option<Vec<u8>> {

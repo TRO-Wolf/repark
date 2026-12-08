@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+from types import SimpleNamespace
+from typing import Any
+
+from repark_parity.recorder.binding import binding_lines, list_relation_ids, render
+from repark_parity.recorder.form import parse_requests
+
+
+def make_seq(items: list[Any]) -> SimpleNamespace:
+    return SimpleNamespace(size=lambda: len(items), apply=lambda at: items[at])
+
+
+def make_node(kind: str, children: list[Any], facts: dict[str, Any]) -> SimpleNamespace:
+    calls: dict[str, Any] = {
+        "getClass": lambda: SimpleNamespace(getSimpleName=lambda: kind),
+        "children": lambda: make_seq(children),
+        "child": lambda: children[0],
+    }
+    for name, value in facts.items():
+        calls[name] = lambda value=value: value
+    return SimpleNamespace(**calls)
+
+
+def make_attribute(number: int, name: str) -> SimpleNamespace:
+    return make_node(
+        "AttributeReference", [], {"exprId": SimpleNamespace(id=lambda: number), "name": name}
+    )
+
+
+def make_literal(sql: str) -> SimpleNamespace:
+    return make_node("Literal", [], {"sql": sql})
+
+
+def test_a_resolved_expression_renders_columns_by_ordinal_and_each_extraction() -> None:
+    columns = [11, 12, 13]
+    field = make_node("GetStructField", [make_attribute(12, "st")], {"ordinal": 1})
+    item = make_node("GetArrayItem", [make_attribute(13, "arr"), make_literal("0")], {})
+    value = make_node("GetMapValue", [field, make_literal("'x'")], {})
+    alias = make_node("Alias", [value], {})
+    added = make_node("Add", [make_attribute(11, "k"), make_literal("1")], {})
+    assert render(field, columns) == "(field (col 1) 1)"
+    assert render(item, columns) == "(item (col 2) (lit 0))"
+    assert render(alias, columns) == "(value (field (col 1) 1) (lit 'x'))"
+    assert render(make_attribute(99, "other"), columns) == "(attribute other)"
+    assert render(added, columns) == "(Add (col 0) (lit 1))"
+
+
+def test_the_relation_is_the_first_node_under_the_projections_and_filters() -> None:
+    output = make_seq([make_attribute(5, "k"), make_attribute(6, "v")])
+    relation = make_node("SubqueryAlias", [], {"output": output})
+    condition = make_node("IsNotNull", [make_attribute(6, "v")], {})
+    filtered = make_node("Filter", [relation], {"condition": condition})
+    schema = SimpleNamespace(fields=lambda: [])
+    items = make_seq([make_attribute(5, "k")])
+    project = make_node("Project", [filtered], {"projectList": items, "schema": schema})
+    assert list_relation_ids(project) == [5, 6]
+    assert binding_lines(project) == ["bound\t(col 0)", "where\t(IsNotNull (col 1))"]
+
+
+def test_a_binding_request_is_a_kind_of_its_own() -> None:
+    text = "cell\tb1\nkind\tbinding\ncatalog\ticeberg\nquestion\tSELECT k FROM ice.ns.t\nend\n"
+    assert parse_requests(text)[0]["kind"] == "binding"

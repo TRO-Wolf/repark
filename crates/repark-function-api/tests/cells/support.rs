@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 
-use repark_error::text::unescape;
+use repark_error::text::{print_value, read_value, unescape};
+use repark_parser_spark::{ParseOptions, parse_data_type};
 use repark_types::DataType;
 
 use crate::typetext::parse_type;
@@ -54,4 +55,10 @@ impl Columns {
                 .collect(),
         )
     }
+}
+
+pub fn read_type(text: &str) -> Result<DataType, String> {
+    let written = parse_data_type(text, &ParseOptions::default())
+        .map_err(|error| format!("{text}: {error}"))?;
+    read_value::<DataType>(&print_value(&written)).map_err(|error| format!("{text}: {error}"))
 }

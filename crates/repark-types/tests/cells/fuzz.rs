@@ -2,9 +2,8 @@ use std::panic::catch_unwind;
 
 use repark_types::{
     ArrayValue, CharLength, CharValue, Collation, DataType, DayTimeField, DayTimeRange,
-    DayTimeValue, DecimalType, DecimalValue, Field, GeographySrid, GeometrySrid, MapValue,
-    ParseOptions, Scalar, StructValue, TimePrecision, TimeValue, YearMonthField, YearMonthRange,
-    YearMonthValue, parse_data_type, parse_ddl, parse_table_schema,
+    DayTimeValue, DecimalType, DecimalValue, Field, GeographySrid, GeometrySrid, MapValue, Scalar,
+    StructValue, TimePrecision, TimeValue, YearMonthField, YearMonthRange, YearMonthValue,
 };
 
 const PIECES: [&str; 64] = [
@@ -227,20 +226,6 @@ fn one_value(random: &mut Random) -> usize {
     made
 }
 
-fn one_text(random: &mut Random) -> usize {
-    let text = random.text();
-    let options = ParseOptions::default();
-    let mut read = 0;
-    for result in [
-        parse_data_type(&text, options).map(|t| t.sql()),
-        parse_table_schema(&text, options).map(|s| s.to_struct().catalog_string()),
-        parse_ddl(&text, options).map(|t| t.simple_string()),
-    ] {
-        read += usize::from(result.is_ok());
-    }
-    read
-}
-
 #[test]
 fn generated_texts_and_values_never_panic() {
     let cases: usize = std::env::var("REPARK_FUZZ_CASES")
@@ -255,12 +240,11 @@ fn generated_texts_and_values_never_panic() {
         let mut random = Random(seed | 1);
         let mut accepted = 0usize;
         for _ in 0..cases {
-            accepted += one_text(&mut random);
             accepted += one_value(&mut random);
         }
         accepted
     });
     let accepted = outcome.expect("no panic on any generated input");
-    eprintln!("fuzz: {cases} texts and {cases} value rounds, {accepted} accepted");
+    eprintln!("fuzz: {cases} value rounds, {accepted} accepted");
     assert!(accepted > 0);
 }

@@ -528,11 +528,13 @@ impl Statement {
     }
 
     #[must_use]
-    pub fn insert(origin: Origin, table: Name, mode: InsertMode, source: Relation) -> Self {
+    pub fn insert(origin: Origin, table: Relation, mode: InsertMode, source: Relation) -> Self {
         Self::new(
             origin,
             StatementKind::Insert {
-                target: InsertTarget::Table { name: table },
+                target: InsertTarget::Table {
+                    table: Box::new(table),
+                },
                 columns: Vec::new(),
                 by_name: false,
                 partition: Vec::new(),

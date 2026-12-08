@@ -47,16 +47,16 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
 4. **The printed forms are Spark's.** For every type, the three forms equal what Spark 4.1.2 prints.
 5. **A scalar value is valid.** A decimal fits its precision; a `char` value has its length; an interval value
    is inside its fields. An invalid one cannot be constructed.
-6. **Equality is stated.** Whether two types, fields or scalar values are equal is defined here once (float
-   `NaN` and signed zero as Spark treats them; field ids and metadata in or out of a comparison by name of the
-   comparison), not left to derived equality by accident. A comparison this crate cannot decide, such as two
-   strings under a collation it does not implement, says so. It never answers as if the collation were binary.
+6. **Equality is stated.** There are four comparisons of values and each is named for what it answers: Spark's
+   `=`, Spark's `<=>`, grouping equality, and exact identity. Their rules are contract text in
+   [src/literal/map.md](src/literal/map.md). A comparison this crate cannot decide, or that Spark refuses to
+   make, says so through its type. It never answers as if a collation were binary or a map were a list.
 7. **Assignability is not here.** Which type may be stored into or cast to which is a dialect's rule table in
    `repark-semantics-spark`. This crate only says what a type is.
-8. **No input can crash it.** A type text, a schema and a value of any size end in a result or an error, never
-   in a panic or a stack overflow. Nesting has a stated bound, at least as deep as Spark 4.1.2 reads; inside the
-   bound every operation of this crate, dropping a value included, works on a thread's ordinary stack, and past
-   it the answer is an error.
+8. **No input can crash it or exhaust it.** A type text, a schema and a value of any size end in a result or an
+   error, never in a panic or a stack overflow. Nesting has a stated bound; inside it every operation works on a
+   thread's ordinary stack. Time and memory are linear in the size of what was written: no name, nesting depth,
+   width or declared length of ordinary size (under 100 kB of text) costs more than 1 GB or ten seconds.
 9. **Errors are the engine's.** What this crate refuses is a `repark-error` value with Spark's condition. It
    defines no error type of its own.
 
@@ -98,9 +98,9 @@ whose type signatures are data.
 | `src/collate.rs` | `Collation`: the 145 base names of `collations()`, the specifiers, the canonical name, decided equality. |
 | `src/columns.rs`, `src/columns/tree.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`; metadata values without recursion. |
 | `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. |
-| `src/read.rs`, `src/read/` | The reader (`parse_data_type`, `parse_table_schema`, `parse_ddl`); `lex.rs` tokens, `letters.rs` the measured letter table, `order.rs` which of two errors Spark reports. |
+| `src/zone.rs` | Zone rules as an interface (unit P2b): `ZoneRules`, `RegionRules`, `LocalOffsets`, `Zone`, `Resolved`, `ZoneName`, `SHORT_ZONE_IDS`. |
 | `src/compare.rs`, `src/fold.rs` | The named comparisons of invariant 6; Java's and `UTF8_LCASE`'s case rules. |
-| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` value equality, `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
+| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` value equality, `tree.rs` `Literal.sql` (`sql`, `sql_in` a session zone), `Clone`, `Drop`. |
 | `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
 | `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. |
 | `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
@@ -110,8 +110,7 @@ whose type signatures are data.
 **The cells.** One cell per line, tab separated, a header row first; every row carries `id`, `spark`
 (4.1.2), `settings` and `recorded_utc`; `\t`, `\n`, `\\` escaped, `\N` null, read by `tests/cells/support.rs`.
 A type is generator JSON (`{"a": t, "n"}` array, `{"k", "v", "n"}` map, `{"s": [...]}` struct). F2's files:
-`printed.tsv`, `readback.tsv`, `scalars.tsv`, `value_text.tsv`, `equality.tsv`. The fix round of 2026-12-07 added
-`reader_grid.tsv` (8,856 reader cells), `identifier_letters.tsv`, `letters.tsv`, `java_fold.tsv`, `lcase_keys.tsv`,
+`printed.tsv`, `scalars.tsv`, `value_text.tsv`, `equality.tsv`. The fix round of 2026-12-07 added `java_fold.tsv`, `lcase_keys.tsv`,
 `case_pairs.tsv`, `collated.tsv`, `named_struct.tsv`, `string_equality.tsv`, `interval_parts.tsv`; code points are decimal
 (the spell checker reads hex as words). Re-recording is F6's.
 
@@ -126,7 +125,7 @@ reads until the JVM stack overflows, and the edge moves with JIT warm-up (measur
 `parseDataType` arrays 750 cold to 8,000 warm, every depth from 9,000 to 16,000 failing, maps 3,000, structs 250 to 750, `parseTableSchema`
 arrays 6,000, `fromDDL` arrays 3,000). The bound is about twice the deepest text Spark was seen to read. A value
 carries its type at every level, so a value chain `n` deep holds about `n²/2` type nodes.
-The reader and the value constructors refuse past it; every operation (printers, comparisons, `Clone`, `Drop`,
+The value constructors refuse past it (the type grammar's bound is the parser's `DEPTH_LIMIT`); every operation (printers, comparisons, `Clone`, `Drop`,
 `Debug`, `Literal.sql`, value equality) uses an explicit stack, so a deeper type built in code is still safe.
 
 **Taking a type or a value apart.** `DataType`, `Scalar` and `MetadataValue` implement `Drop`, so Rust refuses to
@@ -141,17 +140,25 @@ collation this crate does not decide, never `false`. Decided: binary-identical s
 trimming spaces for `RTRIM`), `UTF8_BINARY`, and `UTF8_LCASE` by Spark's lowercase key (`İ` → `i̇`, `ς` → `σ`,
 else the simple lowercase), measured on every code point. `MapValue`'s duplicate-key check uses the same rule.
 
-**The reader** reads every type whatever the settings that refuse it at analysis; only `spark.sql.timestampType`
-changes what it reads. Its tokens equal the engine's Spark lexer on 7,221 type texts (kind, value, unclosed
-comment), `>>` and `>>>` after the last complex keyword included. Its own rules: no channels or spans, and strings
-unescaped as Spark's default. Which error wins follows Spark's parser as measured (`order.rs`, the reader grid): a
-dashed name's `INVALID_IDENTIFIER` where Spark raises it before the parse fails, then a syntax error, an unclosed
-comment only where Spark's lookahead reached it (end of input; a last extra token after a complete type, by the
-kind of that type and token), then the visitor's refusals; `PARSE_EMPTY_STATEMENT` when Java's `trim` leaves
-nothing. Measured but not followed: a later field named `struct -void` (2 cells).
+**The reader left in unit P2b.** `parse_data_type`, `parse_table_schema`, `parse_ddl`, their `ParseOptions` and
+`DefaultTimestamp`, `src/read.rs` and `src/read/` (with `fold::spark_upper`, `failure::syntax` and
+`failure::quoted_type`, which only it used) are gone; the one grammar for type texts is `repark-parser-spark`'s
+(`parse_data_type`, `parse_table_schema`, `parse_ddl`). The read-back cells, the reader grid, the identifier letters,
+the letter table and the reader's findings moved to that crate's `tests/types/`; its notes list each cell that does
+not agree. The tests that stay here build a fixture type from its `DataType::sql()` form by inverting the printer
+(`tests/cells/support.rs::atom`: the leaf whose printed form it is, nested forms split at their top-level commas); no
+reader of user-written type text is left in this crate.
 
-**Literal text.** `Scalar::sql` is `Literal.sql`: a collated string prints `'x' collate NAME`; `NAMED_STRUCT`
-prints field names raw. `TIMESTAMP` prints in UTC. Float text follows JDK 17. `VARIANT`, `GEOMETRY` and
+**Zone rules as an interface (unit P2b).** No time zone data, no clock. A session hands in `&dyn ZoneRules`; `region(id)`
+gives a `RegionRules` (`offset_at`, `local_offsets`: Java's `getOffset(Instant)` and valid offsets with the
+transition, in whole seconds) or `None`, Spark's unknown zone. `Zone::resolve` is Spark's rule: a gap moves forward by
+its length, an overlap takes the earlier offset unless the preferred one is valid; `instant` is `None` past the `i64`
+microsecond range. `ZoneName::read` is `getZoneId` without the availability check. A session's rules agree with Spark
+when they carry the JVM's tzdb and region ids and answer as Java does for every second; see the parser crate's notes.
+
+**Literal text.** `Scalar::sql` is `Literal.sql` under a UTC session zone; `Scalar::sql_in(zone)` prints a `TIMESTAMP`
+in the session zone's wall time as Spark does (an overlap prints one text for two instants, and Spark reads it back as
+the earlier). A collated string prints `'x' collate NAME`; `NAMED_STRUCT` prints field names raw. Float text follows JDK 17. `VARIANT`, `GEOMETRY` and
 `GEOGRAPHY` have only a typed `NULL`. An interval from parts refuses a part outside its fields, as Spark does.
 A `CHAR(n)` value is padded to `n` characters when built, so a huge `n` allocates that much.
 

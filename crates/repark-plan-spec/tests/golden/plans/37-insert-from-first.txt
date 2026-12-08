@@ -1,7 +1,7 @@
 FROM a INSERT OVERWRITE TABLE t SELECT id, 'z'
 
 (Insert @0-45/1:0
-  :target (Table :name ["t"])
+  :target (Table :table (Table @30-30/1:30 :name ["t"] :options [] :time_travel - :streaming false))
   :columns []
   :by_name false
   :partition []

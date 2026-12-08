@@ -1,7 +1,8 @@
 INSERT OVERWRITE ice.ns.t SELECT id, v FROM runs
 
 (Insert @0-47/1:0
-  :target (Table :name ["ice" "ns" "t"])
+  :target (Table
+    :table (Table @17-24/1:17 :name ["ice" "ns" "t"] :options [] :time_travel - :streaming false))
   :columns []
   :by_name false
   :partition []

@@ -5,7 +5,9 @@ mod refusal;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-pub use answer::{Answer, Column, Order, PrintedLiteral, PrintedType, Provenance, Row, Rows};
+pub use answer::{
+    Answer, Binding, Column, Order, PrintedLiteral, PrintedType, Provenance, Row, Rows,
+};
 pub use refusal::{Context, SparkError};
 
 use crate::failure::KitError;
@@ -19,6 +21,7 @@ pub enum Kind {
     Table,
     Printed,
     Facts,
+    Binding,
 }
 
 impl Kind {
@@ -30,6 +33,7 @@ impl Kind {
             "table" => Some(Self::Table),
             "printed" => Some(Self::Printed),
             "facts" => Some(Self::Facts),
+            "binding" => Some(Self::Binding),
             _ => None,
         }
     }
@@ -43,6 +47,7 @@ impl Kind {
             Self::Table => "table",
             Self::Printed => "printed",
             Self::Facts => "facts",
+            Self::Binding => "binding",
         }
     }
 }
@@ -68,7 +73,8 @@ impl Entry {
                 | Kind::Rows
                 | Kind::Table
                 | Kind::Printed
-                | Kind::Facts,
+                | Kind::Facts
+                | Kind::Binding,
                 _,
             ) => None,
         }

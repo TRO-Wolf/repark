@@ -1,9 +1,9 @@
 use super::*;
+use crate::collate::Collation;
 use crate::logical::{DayTimeField, YearMonthField};
-use crate::read::{ParseOptions, parse_data_type};
 
-fn parsed(text: &str) -> DataType {
-    parse_data_type(text, ParseOptions::default()).expect("type")
+fn collated(name: &str) -> DataType {
+    DataType::String(Collation::from_name(name).expect("collation"))
 }
 
 #[test]
@@ -69,8 +69,8 @@ fn field_sql_quotes_names_and_escapes_comments() {
 
 #[test]
 fn collated_strings_print_upper_case_only_in_sql() {
-    let collated = parsed("STRING COLLATE sr_ci_ai");
-    assert_eq!(collated.simple_string(), "string collate sr_CI_AI");
-    assert_eq!(collated.sql(), "STRING COLLATE SR_CI_AI");
-    assert_eq!(parsed("STRING COLLATE UTF8_BINARY").sql(), "STRING");
+    let serbian = collated("sr_ci_ai");
+    assert_eq!(serbian.simple_string(), "string collate sr_CI_AI");
+    assert_eq!(serbian.sql(), "STRING COLLATE SR_CI_AI");
+    assert_eq!(collated("UTF8_BINARY").sql(), "STRING");
 }

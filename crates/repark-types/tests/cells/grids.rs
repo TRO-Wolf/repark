@@ -1,80 +1,16 @@
 use repark_error::{Condition, Error};
 use repark_types::{
-    ArrayValue, Collation, DataType, DayTimeValue, Field, MapValue, ParseOptions, Scalar,
-    StructValue, YearMonthValue, parse_data_type, parse_ddl, parse_table_schema,
+    ArrayValue, Collation, DataType, DayTimeValue, Field, MapValue, Scalar, StructValue,
+    YearMonthValue,
 };
 
-use crate::support::{Table, report};
+use crate::support::{Table, atom, report};
 
-const READER: &str = include_str!("../fixtures/reader_grid.tsv");
-const LETTERS: &str = include_str!("../fixtures/identifier_letters.tsv");
 const COLLATED: &str = include_str!("../fixtures/collated.tsv");
 const NAMED: &str = include_str!("../fixtures/named_struct.tsv");
 const STRINGS: &str = include_str!("../fixtures/string_equality.tsv");
 const PAIRS: &str = include_str!("../fixtures/case_pairs.tsv");
 const INTERVALS: &str = include_str!("../fixtures/interval_parts.tsv");
-
-fn condition_text(error: &Error) -> String {
-    match error.condition() {
-        Condition::ReparkTypeIntegerOutOfRange => "PY:NumberFormatException".to_string(),
-        other => other.name().to_string(),
-    }
-}
-
-fn read(form: &str, text: &str) -> Result<DataType, Error> {
-    let options = ParseOptions::default();
-    match form {
-        "data_type" => parse_data_type(text, options),
-        "table_schema" => parse_table_schema(text, options).map(|s| s.to_struct()),
-        _ => parse_ddl(text, options),
-    }
-}
-
-fn shown(result: &Result<DataType, Error>) -> String {
-    match result {
-        Ok(t) => format!("{}\u{1f}{}", t.sql(), t.catalog_string()),
-        Err(e) => condition_text(e),
-    }
-}
-
-#[test]
-fn reader_grid_equals_spark_on_every_cell() {
-    let table = Table::parse(READER);
-    let mut failures = Vec::new();
-    for row in &table.rows {
-        let text = table.cell(row, "input");
-        let ours = shown(&read(table.cell(row, "form"), text));
-        if ours != table.cell(row, "result") {
-            failures.push(format!(
-                "{} {} {} {text:?} ours {ours} spark {}",
-                table.cell(row, "id"),
-                table.cell(row, "finding"),
-                table.cell(row, "form"),
-                table.cell(row, "result")
-            ));
-        }
-    }
-    report("reader grid", table.rows.len(), &failures);
-}
-
-#[test]
-fn identifier_letters_equal_spark_on_every_cell() {
-    let table = Table::parse(LETTERS);
-    let mut failures = Vec::new();
-    for row in &table.rows {
-        let code: u32 = table.cell(row, "code").parse().expect("code point");
-        let letter = char::from_u32(code).expect("char");
-        let ours = shown(&read("data_type", &format!("struct<a{letter}:int>")));
-        if ours != table.cell(row, "result") {
-            failures.push(format!(
-                "{} {code:x} ours {ours} spark {}",
-                table.cell(row, "id"),
-                table.cell(row, "result")
-            ));
-        }
-    }
-    report("identifier letters", table.rows.len(), &failures);
-}
 
 fn collation(name: &str) -> Collation {
     let parts: Vec<String> = name.split('.').map(str::to_string).collect();
@@ -333,7 +269,7 @@ fn day_time_parts(body: &str, end: usize) -> Option<[u64; 4]> {
 fn interval_from_text(expr: &str) -> Option<Result<Scalar, Error>> {
     let rest = expr.strip_prefix("INTERVAL '")?;
     let (body, units) = rest.split_once("' ")?;
-    let data_type = parse_data_type(&format!("INTERVAL {units}"), ParseOptions::default()).ok()?;
+    let data_type = atom(&format!("INTERVAL {units}"));
     let (negative, body) = match body.strip_prefix('-') {
         Some(b) => (true, b),
         None => (false, body),

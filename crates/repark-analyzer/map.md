@@ -83,3 +83,63 @@ tables and uses the same machinery.
 Spark's single-pass resolver; PostgreSQL's namespace flags; DuckDB's binder and its depth for correlated
 columns; Trino's scope chain; Sail's resolver, which writes Spark's lookup order out in Rust (read as a
 reference, not copied).
+
+## Notes for the next unit
+
+Not contract text. Unit A1, 2026-12-07: scopes and names over one relation. Spark's rows and the grid that
+measured them are `repark-semantics-spark`'s ([its notes](../repark-semantics-spark/map.md)).
+
+**Files.** `analyze.rs` (`Inputs`, `ViewBodies`, `analyze`, the binder's state), `reach.rs` (the structural
+check), `relation.rs` (the query, `FROM`, tables, views, alias lists), `expr.rs` (columns, paths, element
+access), `call.rs` (calls through the function lookup), `star.rs` (items and stars), `lookup.rs` (the walk of
+the order over the scope stack), `scope.rs`, `rules.rs` (the rule interfaces), `output.rs` (`Shape`),
+`prepass.rs`, `unsupported.rs` (the one fallback). Tests: `tests/toy/` (a made-up dialect, the pre-pass, the
+fallback names, a statement at the parser's depth limit on a 2 MiB thread).
+
+**The scope.** `ScopeStack` of `Scope`s, innermost last; a `Scope` is the `Entry`s one clause sees, in `FROM`
+order; an `Entry` holds every qualifier the relation answers to (the dialect's `qualifiers`), its columns
+(name, id, type, nullability, `Access`) and `Sees { qualified, unqualified }` (PostgreSQL's `p_rel_visible`,
+`p_cols_visible`). `Visible` columns are reached by name and by a star; `Hidden` (Iceberg's metadata columns,
+ids minted right after the schema's) only by the order's `Hidden*` steps and never by a star; `Unreachable`
+(A6's row identifier) by nothing. How each later unit extends it, with no rewrite:
+
+| Unit | Adds |
+|---|---|
+| A2 | `Dialect::coercion` (repark-function-api's `Coercion`) in place of `call.rs`'s probe; casts and `CASE`; a lambda pushes a scope of its variables; the literal functions; float and timestamp literal names |
+| A3 | joins as two entries in one scope; `USING` as a merged entry and `sees` flags on the sides; CTEs and derived tables as entries named by their alias; `ORDER BY`, `LIMIT`, aggregates, windows, generators, lateral column aliases |
+| A4 | a subquery pushes a scope; a column found at depth d is an outer reference of depth d (`lookup.rs` already walks every scope and reports the depth) |
+| A5 | `Dialect::precedence` and the suggestion list (today the scope's columns in order) |
+| A6 | row changes: the target entry with its `Unreachable` row identifier, per-clause `sees` for `MERGE`, metadata columns read when named |
+
+**Rule interfaces.** `Dialect` (4 methods: `names`, `identifiers`, `output`, `operators`); `NameRules` (8:
+`order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`, `literal_functions`,
+`lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (1: `name` over a `Shape`); `Operators` (3:
+`unary`, `binary`, `in_list`, the function each operator calls). The analyzer holds no Spark constant; a test runs it
+under a dialect that tries a field path before a qualifier and lets an alias keep the table's name.
+
+**Ids.** One `Ids` from 1: relations in `FROM` order, depth first (a view's body before the view); a table's
+schema columns in order, then its metadata columns; then each item that defines a column, left to right (a
+star over a struct defines one per field; a column reference and a plain star keep ids). Nothing iterates a map.
+A scan reads every schema column, as Spark's analyzed plan does; pruning is the optimizer's (invariant 9), so
+F4's hand-pruned golden plans (`24-between`) differ from ours only in the scan's columns and the ids after them.
+
+**The pre-pass and loading.** `refers(statement)` lists relation names and function names in the order
+written, each with its origin. The caller makes `connector_api::Reference`s, runs `Descriptions::requests`,
+loads, adds; for each view found it parses the view's text into `ViewBodies` and repeats under
+`Context::inside(view)` until nothing is new (the Spark dialect's grid test does exactly this).
+
+**Inputs.** The relation lookup, its `Context`, the parsed `ViewBodies`, the function lookup, the dialect, the
+settings snapshot, the session's variable names and the statement text (for positions); all borrowed, all data.
+
+**Errors.** The vocabulary is `repark-error`'s (Spark's condition names); A5 moves the choice per failure and
+each parameter's text behind `Dialect::precedence`. Unresolved: `UNRESOLVED_COLUMN.WITH_SUGGESTION` (or `WITHOUT` when the scope is empty); two
+candidates in one step: `AMBIGUOUS_REFERENCE`; a field step: `FIELD_NOT_FOUND` or
+`INVALID_EXTRACT_BASE_FIELD_TYPE`; a star: `CANNOT_RESOLVE_STAR_EXPAND` or `_LEGACY_ERROR_TEMP_1050`. Each
+carries the reference's position when the caller passes the text.
+
+**Fallback.** `unsupported.rs`: `REPARK_NOT_SUPPORTED_YET` with the construct and the unit that removes it.
+`reach.rs` reports the first construct in walk order before any name is bound; the binder reports what only
+binding can see (a call the lookup does not hold or that needs a conversion, an output name that needs a
+printing rule, a metadata column, a lateral alias, a literal function, a session variable, a view whose
+columns need a cast, a qualifier longer than the order's longest qualifier step). A
+later unit deletes a variant and the compiler lists every place that named it.

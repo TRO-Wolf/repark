@@ -53,6 +53,12 @@ fn nesting(kind: &str, depth: usize) -> String {
         "fields" => format!("f(a){}", ".b".repeat(depth)),
         "collate" => format!("a{}", " COLLATE UTF8_LCASE".repeat(depth)),
         "semi" => format!("a{}", ":b".repeat(depth)),
+        "map" => format!("type:{}INT{}", "MAP<INT, ".repeat(depth), ">".repeat(depth)),
+        "struct" => format!(
+            "type:{}INT{}",
+            "STRUCT<a: ".repeat(depth),
+            ">".repeat(depth)
+        ),
         _ => format!("type:{}INT{}", "ARRAY<".repeat(depth), ">".repeat(depth)),
     }
 }
@@ -85,6 +91,20 @@ fn deepest(kind: &str) -> usize {
         }
     }
     low
+}
+
+#[test]
+fn nested_maps_and_structs_stop_at_the_limit_on_a_two_mebibyte_stack() {
+    for (kind, floor) in [("map", 450), ("struct", 250)] {
+        let levels = deepest(kind);
+        println!("{kind}: {levels}");
+        assert!(levels >= floor, "{kind}: {levels} levels");
+        assert_eq!(
+            on_small_stack(nesting(kind, levels + 1)),
+            Err(Condition::FailedToParseTooComplex),
+            "{kind} past {levels}"
+        );
+    }
 }
 
 #[test]

@@ -72,3 +72,48 @@ owner's rule of 2026-12-05 requires. Reading is all it does; nothing is ported.
 ## Ideas this follows
 
 Spark 4.1.2 as measured; PostgreSQL's cast table, where 249 rows with a context each define every conversion.
+
+## Notes for the next unit
+
+Not contract text. Unit A1, 2026-12-07. The grid is `tests/fixtures/binding.requests.txt` and
+`binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`
+kind (analysis alone: each projected item and filter with every column as its ordinal in the one relation
+read, and each extraction as a step). `b.*` (2,890): a table `ice.ns.t` with columns named like the table,
+an alias, the namespace and the catalog, read ten ways (no alias; aliased `q`, `a`, `k`, `st`, `t`; a
+temporary view `t` with and without an alias; an alias list; `USE ice.ns` then `t`), 132 spellings in the
+`SELECT` list and 25 in `WHERE`, under both `spark.sql.caseSensitive` settings. `n.*` (210): output names of
+105 written items. `g.*` (16): the SELECT forms of the 337-cell grid's eight top-level cells. `x.*` (24):
+lateral aliases, literal functions, metadata columns, extraction refusals, filters, a duplicate alias name.
+
+**The rule table** (`names.rs`, each row with the cells that justify it; the tests check every cited cell):
+
+| Row | Spark | Cells |
+|---|---|---|
+| Order | `Qualified(3)`, `(2)`, `(1)`, `Bare`, then the same four over hidden columns | b.ci.0037, 0007, 0005, 0137; x.ci.0006, 0005 |
+| Qualifier match | the written parts are the last parts of the qualifier | b.ci.0007, 0085, 0097; b.cs.0085; g.ci.9291 |
+| A failed step | refuses (R4) | x.ci.0004, b.ci.0012 |
+| Qualifiers | unaliased table: catalog, namespace, name; temporary view: its name; aliased (also an alias list): the alias only (R6) | b.ci.0037, 0181, 0137, 0797, 0799, 0973; g.ci.9294 |
+| Steps | struct by name or text key: field; array of structs by name: every element's field; array: item; map: value (a dotted name is a key); other: `INVALID_EXTRACT_BASE_FIELD_TYPE` | b.ci.0003, 0008, 0009; n.ci.0016, 0014; x.ci.0003 |
+| Star | a relation's qualifier first, then a struct column | b.ci.0654, 0126, 0124, 0132 |
+| Literal functions | `current_date`, `current_timestamp`, `current_time`, `current_user`, `user`, `session_user`, `grouping__id` when no column binds | x.ci.0002 |
+| Lateral aliases | an earlier item's name when no column binds | x.ci.0001 |
+| Identifiers | `caseSensitive=false`: Java's `equalsIgnoreCase`, character by character; `true`: exact | every `b.cs` cell |
+| Operators | the registry name each operator calls (`+`, `=`, `negative`, `isnotnull`...) | F5a's `registry.tsv` |
+
+**Output names** (`output.rs`, `OUTPUT_CELLS`): an alias; a column as written (`withName`); a path by its last
+written part; a star by the declared names; an element as `input[key]` and a field by key as `input.key`, a
+path inside them printed in full (`st.y.z` for `st.y['z']`); an integer, decimal, string, null, boolean,
+date, binary or interval literal as Spark's pretty form. Calls and operators, casts, float, double and
+timestamp literals need a printing rule a later unit adds (measured: `(k + 1)`, `upper(s)`, `(k IN (1, 2))`,
+`k` for `CAST(k AS STRING)`, `1.0E10`).
+
+**Measured results.** Grid (`b`, `x`): 2,914 cells, 855 bound equal, 2,051 refused with Spark's condition, 8
+reported not supported yet (a lateral alias, a literal function, a metadata column, a non-boolean filter, each
+under both settings), 0 off. Output names (`n`): 79 equal (73 named, 6 refused with Spark's condition), 131
+reported for a later unit. The 337 cells: 8 bound in full, 329 with the outer statement bound and the
+subquery reported for A4, none bound differently.
+
+**The corpus** (`tests/grid/corpus.rs`, ignored; `REPARK_ANALYZER_CORPUS` names a file of the P0 corpus's
+70,201 accepted query texts, one per line, escaped): counted by what stops each, and its single-relation
+projection items by output-name class. The corpus records no catalog, so a statement that reads a table stops
+at the table's description; its count is the in-reach upper bound, not a bound count.

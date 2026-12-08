@@ -268,7 +268,8 @@ fn statement_defect(kind: &StatementKind) -> Option<&'static str> {
         | StatementKind::Explain { .. }
         | StatementKind::ExecuteImmediate { .. }
         | StatementKind::Write { .. }
-        | StatementKind::Parameterized { .. } => None,
+        | StatementKind::Parameterized { .. }
+        | StatementKind::With { .. } => None,
     }
 }
 

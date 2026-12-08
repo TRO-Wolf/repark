@@ -4,7 +4,6 @@ mod fuzz;
 mod grids;
 mod nesting;
 mod printed;
-mod readback;
 mod scalars;
 mod support;
 mod values;
