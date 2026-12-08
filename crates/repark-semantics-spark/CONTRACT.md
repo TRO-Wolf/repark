@@ -66,3 +66,22 @@ owner's rule of 2026-12-05 requires. Reading is all it does; nothing is ported.
 ## Ideas this follows
 
 Spark 4.1.2 as measured; PostgreSQL's cast table, where 249 rows with a context each define every conversion.
+
+## Open cards
+
+Rated by the rule in [the build plan](../../docs/engine/build-plan.md#two-gates-for-the-rule-tables). Each
+recorded difference is a named row in `tests/grid/typing/differences.rs` with its cells and both answers pinned.
+
+| Card | Kind | What |
+|---|---|---|
+| A2-S1-4 | refuses where Spark answers | `BETWEEN` over structs whose strings have different collations. |
+| A2-S2-1 | error text | Collations inside structs and arrays of structs: both refuse, with different conditions. |
+| A2-S2-2 | error text | Two failures in one `BETWEEN` or comparison: the other condition is reported. Belongs to unit A5. |
+| A2-S3-1 to S3-3 | tree shape, parameters, over-declared failure | As recorded in `differences.rs`. |
+| A2-C1 | accepts where Spark refuses | A string column inside an explicit `CAST` keeps default collation strength; Spark gives it implicit strength. Not in the corpus. |
+| A2-C2 | both directions | A string reference under a call that returns a non-string counts as implicit. Not in the corpus. |
+| A2-C5 | test gap | The excuse for S3-2 does not compare `dataType`. |
+| A2-C6 | test gap | The grid reports do not assert output names; a name change is caught only through refusal texts. |
+| A2-C7 | test gap | The trim setting compared with the wrong case sensitivity is caught by no test. |
+| A2-C8 | refuses by name | A qualified collation name is not yet supported. |
+| A2-C9 | cost | A long `||` chain costs quadratic time, bounded by the parser's limits. |

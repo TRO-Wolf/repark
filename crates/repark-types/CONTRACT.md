@@ -67,8 +67,8 @@ conversion needs; arrow-rs stays by the owner's ruling of 2026-12-06. Nothing el
 
 - **F2 (merge class: verifier):** for a generated set of type texts, nested ones included, the three printed
   forms equal Spark 4.1.2's. Every interval field range parses and prints without loss. An invalid scalar value
-  is refused. A type text nested as deep as Spark reads is read, and one past the bound is refused, both on an
-  ordinary stack.
+  is refused. A type text nested to the bound (256 levels, owner, unit DT1) is read, and one past it is refused, both on an
+  ordinary stack. Spark reads deeper texts; that is a recorded difference.
 - **T1:** the stored form of every type and value variant, nested, reads back equal over generated values and
   prints the same twice; a damaged or over-deep text is refused with an error and never a panic; the plan
   spec's printed form does not change by a byte.
@@ -105,3 +105,19 @@ right and this text is corrected.
 
 - `Literal.sql` of a `CHAR` or `VARCHAR` value: Spark 4.1.2 prints a malformed text (`'a  ')`). RePark prints
   valid SQL that reads back to the same value. The cell records both texts.
+- A type nested past 256 levels (owner, 2026-12-08, unit DT1): Spark 4.1.2 reads it until its JVM stack overflows
+  (every shape at 257 levels, arrays to 1,000 when warm). RePark refuses it with `REPARK_TYPE_NESTING_TOO_DEEP`.
+  The limit on plans and expressions is another constant and stays 4,096. Cells:
+  `repark-parser-spark/tests/types/nesting.rs::a_type_spark_reads_past_256_levels_is_refused_divergence`.
+
+## Open cards
+
+Rated by the rule in [the build plan](../../docs/engine/build-plan.md#two-gates-for-the-rule-tables). A card is
+closed before the switch of a statement kind that can reach it.
+
+| Card | Kind | What |
+|---|---|---|
+| DT1-C1 | refuses where Spark answers | The parser counts an empty `STRUCT< >` written with a space as a level; the stored form and `nesting()` do not. 256 arrays around it are refused. |
+| DT1-C2 | error text | A type, schema or NULL literal built in code past 256 levels is written to the stored form and then refused on read as `INTERNAL_ERROR`. |
+| DT1-C3 | other | A catalog schema past 256 levels is not checked at the catalog door: some statements bind it and others refuse it. No crash; at most 48 ms at 5,000 levels in a debug build. |
+| DT1-C5 | not measured | `from_json` with a schema string nested past 256 parses; whether analysis refuses it is not measured. |
