@@ -59,6 +59,7 @@ pub(crate) struct Binder<'a> {
     pub depth: usize,
     pub aliases: Vec<String>,
     pub expansions: usize,
+    pub fallbacks: Option<Vec<crate::sort::Fallback>>,
 }
 
 impl<'a> Binder<'a> {
@@ -77,6 +78,7 @@ impl<'a> Binder<'a> {
             depth: 0,
             aliases: Vec::new(),
             expansions: 0,
+            fallbacks: None,
         })
     }
 
@@ -93,6 +95,8 @@ impl<'a> Binder<'a> {
             names: self.inputs.dialect.names(),
             identifiers: self.inputs.dialect.identifiers(),
             case_sensitive: self.case_sensitive,
+            soft: self.fallbacks.is_some()
+                && self.inputs.dialect.sorts().on_failure() == crate::rules::OnFailure::FallThrough,
         }
     }
 

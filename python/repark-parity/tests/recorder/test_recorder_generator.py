@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from repark_parity.recorder import generator, statements
+from repark_parity.recorder import generator, sorting, statements
 from repark_parity.recorder.cli import main
 from repark_parity.recorder.form import parse_requests
 
@@ -160,3 +160,24 @@ def test_corpus_lines_are_read_once_each(tmp_path: Path) -> None:
     read = statements.corpus_statements(source)
     assert [s["question"] for s in read] == ["SELECT 1 UNION SELECT 2", "VALUES 1\t2"]
     assert all(s["shape"] == "corpus" and not s["setup"] for s in read)
+
+
+def test_the_sorted_family_draws_every_shape_once_per_statement_and_its_world(
+    tmp_path: Path,
+) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        assert (
+            main(["statements", "t", "1", "400", str(path), "--world", "--family", "sorted"]) == 0
+        )
+    assert first.read_bytes() == second.read_bytes()
+    drawn = sorting.draw_sorted(1, 400)
+    assert set(statements.tally(drawn)) == set(sorting.SORT_SHAPES)
+    keys = {repr((s["settings"], s["setup"], s["question"])) for s in drawn}
+    assert len(keys) == 400
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    assert len(requests) == 400 + 2 * len(sorting.SORT_VALUES)
+    text = " ".join(s["question"] for s in drawn)
+    for written in ("ORDER BY ALL", "SELECT DISTINCT", "SORT BY", "UNION", "ORDER BY 0"):
+        assert written in text
+    assert any(s["settings"] == [(sorting.ORDINAL_KEY, "false")] for s in drawn)

@@ -20,6 +20,7 @@ const PAIR: &str = "CREATE TEMPORARY VIEW p AS SELECT ";
 const NAMESPACE: &str = "CREATE NAMESPACE ice.ns";
 const HEADER: &str = "cell\tshape\tkind\tfield\tengine\tspark";
 const REWRITE: &str = "REPARK_REWRITE_DIFFERENCES";
+const ORDINAL: &str = "spark.sql.orderByOrdinal";
 
 pub struct Engine {
     functions: MemoryFunctions,
@@ -126,9 +127,15 @@ impl Engine {
         let provenance = answer.provenance();
         let case_sensitive = provenance.setting("spark.sql.caseSensitive") == Some("true");
         let ansi = provenance.setting("spark.sql.ansi.enabled") != Some("false");
+        let ordinal = provenance.setting(ORDINAL);
         let text = request.question();
         let bound = catch_unwind(AssertUnwindSafe(|| {
-            bind_in(&world, text, case_sensitive, ansi, &self.functions)
+            bind_in(
+                &world,
+                text,
+                (case_sensitive, ansi, ordinal),
+                &self.functions,
+            )
         }))
         .map_err(|_| "panic".to_string())?;
         match bound {
@@ -141,27 +148,29 @@ impl Engine {
     }
 }
 
-fn snapshot(case_sensitive: bool, ansi: bool) -> Snapshot {
+fn snapshot(case_sensitive: bool, ansi: bool, ordinal: Option<&str>) -> Snapshot {
     let mut settings = Settings::new();
     let word = |on: bool| if on { "true" } else { "false" };
     settings
         .set("spark.sql.caseSensitive", word(case_sensitive))
         .unwrap();
     settings.set("spark.sql.ansi.enabled", word(ansi)).unwrap();
+    if let Some(ordinal) = ordinal {
+        settings.set(ORDINAL, ordinal).unwrap();
+    }
     settings.snapshot()
 }
 
 fn bind_in(
     world: &World,
     text: &str,
-    case_sensitive: bool,
-    ansi: bool,
+    (case_sensitive, ansi, ordinal): (bool, bool, Option<&str>),
     functions: &MemoryFunctions,
 ) -> Result<Statement, Error> {
     let statement = parse(text)?;
     let context = world.context.clone().with_case_sensitive(case_sensitive);
     let loaded = loaded(world, &context, &statement);
-    let settings = snapshot(case_sensitive, ansi);
+    let settings = snapshot(case_sensitive, ansi, ordinal);
     let inputs = Inputs {
         relations: &loaded.descriptions,
         context: &context,
@@ -392,7 +401,7 @@ pub fn judge_all<'a>(engine: &Engine, answers: impl IntoIterator<Item = &'a Answ
     judged
 }
 
-fn lines<'a>(rows: impl Iterator<Item = &'a str>) -> String {
+pub fn lines<'a>(rows: impl Iterator<Item = &'a str>) -> String {
     let mut text = String::new();
     for row in rows {
         text.push_str(row);
@@ -401,7 +410,7 @@ fn lines<'a>(rows: impl Iterator<Item = &'a str>) -> String {
     text
 }
 
-fn compare_with_file(path: &Path, rows: &BTreeSet<String>) {
+pub fn compare_with_file(path: &Path, rows: &BTreeSet<String>) {
     let text = lines(std::iter::once(HEADER).chain(rows.iter().map(String::as_str)));
     if std::env::var_os(REWRITE).is_some() {
         std::fs::write(path, &text).unwrap();
@@ -421,7 +430,7 @@ fn compare_with_file(path: &Path, rows: &BTreeSet<String>) {
     );
 }
 
-fn world_cells(set: &AnswerSet) -> Vec<&Answer> {
+pub fn world_cells(set: &AnswerSet) -> Vec<&Answer> {
     set.answers()
         .iter()
         .filter(|answer| shape_of(answer.id()) == "world")

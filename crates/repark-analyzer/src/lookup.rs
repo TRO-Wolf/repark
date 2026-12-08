@@ -21,6 +21,7 @@ pub(crate) struct Lookup<'r> {
     pub names: &'r dyn NameRules,
     pub identifiers: &'r dyn Identifiers,
     pub case_sensitive: bool,
+    pub soft: bool,
 }
 
 impl Lookup<'_> {
@@ -98,11 +99,13 @@ impl Lookup<'_> {
                         Err(error) if error.condition() == Condition::ReparkNotSupportedYet => {
                             return Err(error);
                         }
+                        Err(_) if self.soft => return Ok(Found::Missing),
                         Err(error) => match self.names.on_failure() {
                             OnFailure::Refuse => return Err(error),
                             OnFailure::FallThrough => {}
                         },
                     },
+                    _ if self.soft => return Ok(Found::Missing),
                     _ => return Ok(Found::Ambiguous(found)),
                 }
             }

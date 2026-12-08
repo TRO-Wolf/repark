@@ -13,6 +13,7 @@ mod operators;
 mod output;
 mod relations;
 mod settings;
+mod sorts;
 mod types;
 
 pub use casts::{
@@ -34,4 +35,5 @@ pub use operators::{
 pub use output::{OUTPUT_CELLS, SPELLINGS, SparkOutputNames, Spelling};
 pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};
 pub use settings::{Modelled, SETTINGS, SettingRow};
+pub use sorts::{ORDER_BY_ORDINAL, SPARK_SORTS, SortTable, Unsortable};
 pub use types::SparkTypes;

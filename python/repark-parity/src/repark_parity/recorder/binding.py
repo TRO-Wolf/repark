@@ -5,7 +5,7 @@ from typing import Any
 from repark_parity.recorder.form import line
 from repark_parity.recorder.jvm import class_name, column_lines
 
-PASSED = ("Project", "Filter")
+PASSED = ("Project", "Filter", "Sort", "Distinct", "GlobalLimit", "LocalLimit", "Offset")
 UNWRAPPED = ("Alias",)
 STEPS = {"GetStructField": "field", "GetArrayStructFields": "fields"}
 LOOKUPS = {"GetArrayItem": "item", "GetMapValue": "value"}
@@ -18,6 +18,16 @@ def list_children(node: Any) -> list[Any]:
     return [children.apply(at) for at in range(children.size())]
 
 
+def list_chain(plan: Any) -> list[Any]:
+    """Return the nodes above the relation that the binding form walks through, top first."""
+    chain = []
+    node = plan
+    while class_name(node) in PASSED:
+        chain.append(node)
+        node = node.child()
+    return chain
+
+
 def list_relation_ids(plan: Any) -> list[int]:
     """Return the expression ids of the one relation a query reads, in its column order."""
     node = plan
@@ -25,6 +35,18 @@ def list_relation_ids(plan: Any) -> list[int]:
         node = node.child()
     output = node.output()
     return [int(output.apply(at).exprId().id()) for at in range(output.size())]
+
+
+def map_renamed_columns(chain: list[Any]) -> dict[int, Any]:
+    """Return each alias of a plain column in the chain's projections, by the alias's id."""
+    renamed: dict[int, Any] = {}
+    for node in chain:
+        if class_name(node) != "Project":
+            continue
+        for item in list_items(node):
+            if class_name(item) == "Alias" and class_name(item.child()) == "AttributeReference":
+                renamed[int(item.exprId().id())] = item.child()
+    return renamed
 
 
 def render_reference(expression: Any, columns: list[int]) -> str:
@@ -35,16 +57,19 @@ def render_reference(expression: Any, columns: list[int]) -> str:
     return f"(attribute {expression.name()})"
 
 
-def render(expression: Any, columns: list[int], depth: int = 0) -> str:
+def render(
+    expression: Any, columns: list[int], depth: int = 0, renamed: dict[int, Any] | None = None
+) -> str:
     """Return a resolved expression in the binding form: columns by ordinal, then each step."""
     if depth > MAX_DEPTH:
         return "(deep)"
     name = class_name(expression)
     if name == "AttributeReference":
-        return render_reference(expression, columns)
+        seen = (renamed or {}).get(int(expression.exprId().id()))
+        return render_reference(expression if seen is None else seen, columns)
     if name == "Literal":
         return f"(lit {expression.sql()})"
-    parts = [render(child, columns, depth + 1) for child in list_children(expression)]
+    parts = [render(child, columns, depth + 1, renamed) for child in list_children(expression)]
     if name in UNWRAPPED:
         return parts[0]
     if name in STEPS:
@@ -54,17 +79,36 @@ def render(expression: Any, columns: list[int], depth: int = 0) -> str:
     return "(" + " ".join([name, *parts]) + ")"
 
 
+def render_order(order: Any, columns: list[int], renamed: dict[int, Any]) -> str:
+    """Return one sort key as its direction, its null order and its resolved value."""
+    direction = str(order.direction().sql()).lower()
+    nulls = str(order.nullOrdering().sql()).lower().replace(" ", "_")
+    return f"(order {direction} {nulls} {render(order.child(), columns, 0, renamed)})"
+
+
 def binding_lines(analyzed: Any) -> list[str]:
-    """Return the output columns, then each projected item and each filter as Spark bound it."""
+    """Return the output columns, then each item, sort key and filter as Spark bound it."""
     columns = list_relation_ids(analyzed)
+    chain = list_chain(analyzed)
+    renamed = map_renamed_columns(chain)
     lines = list(column_lines(analyzed.schema()))
-    node = analyzed
-    while class_name(node) in PASSED:
-        if class_name(node) == "Project":
-            lines.extend(line("bound", render(item, columns)) for item in list_items(node))
-        else:
-            lines.append(line("where", render(node.condition(), columns)))
-        node = node.child()
+    bound: list[str] = []
+    filters: list[str] = []
+    for node in chain:
+        kind = class_name(node)
+        if kind == "Project":
+            bound.extend(render(item, columns, 0, renamed) for item in list_items(node))
+        elif kind == "Filter":
+            filters.append(render(node.condition(), columns, 0, renamed))
+        elif kind == "Sort":
+            orders = node.order()
+            bound.extend(
+                render_order(orders.apply(at), columns, renamed) for at in range(orders.size())
+            )
+        elif kind == "Distinct":
+            bound.append("(distinct)")
+    lines.extend(line("bound", text) for text in bound)
+    lines.extend(line("where", text) for text in filters)
     return lines
 
 

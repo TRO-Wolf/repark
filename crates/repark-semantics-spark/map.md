@@ -50,7 +50,7 @@ subquery reported for A4, none bound differently.
 
 **The corpus** (`tests/grid/corpus.rs`, ignored; `REPARK_ANALYZER_CORPUS` names a file of the P0 corpus's
 70,201 accepted query texts, one per line, escaped): counted by what stops each, and its single-relation
-projection items by output-name class. The corpus records no catalog, so a statement that reads a table stops
+projection items by output-name class. `REPARK_ANALYZER_CORPUS_STOP` (the stop to keep) and `REPARK_ANALYZER_CORPUS_PLANS` (a file for the plan of each statement bound in full) are read by the same test. The corpus records no catalog, so a statement that reads a table stops
 at the table's description; its count is the in-reach upper bound, not a bound count.
 
 **Unit A2, 2026-12-07: types.** Measured by the recorder's `typing` kind (analysis alone, both ANSI settings
@@ -71,7 +71,9 @@ design. A tuple whose Spark type RePark cannot hold (`IndeterminateStringType`) 
 | `src/operators.rs`, `src/operators/` | `OPERATORS` (one row per binary operator: family, accepted types, result, ordering, null safety, can fail per mode, cells); `declarations()`; `rules.rs` (Spark's steps in order: strings, decimal precision, boolean equality, division, implicit casts, ExpectsInputTypes' NULL); `datetime.rs` (date, timestamp, TIME and interval arithmetic: which kernel, which casts, its spelling); `lists.rs` (`IN`, `LIKE`, `concat`); `literals.rs` (`LITERAL_REWRITES`, `BOOLEAN_EQUALITY`); `failing.rs` (`FAILING`; `DATE` plus a day-time interval or an integral can fail in both modes: constant folding at the maximum date raises, `fail.118max`, `fail.119max`); `table.rs`, `steps.rs`; `LITERAL_FUNCTIONS` (`current_date` and kin, cited by `name.*`); `between()` |
 | `src/output.rs` | names and error text of calls, casts and `CASE`; `SPELLINGS` (a function Spark prints another way: `(IF(a, b, c))`) |
 | `src/relations.rs` | the relation rule table (unit A3a): `RelationTable`, `SPARK_RELATIONS`, `spark_error`, `LimitCheck`, `SetBan`, `SetMerge` and `merged` (Spark's set output type), `operator_name`, `holds` |
+| `src/sorts.rs` | `SPARK_SORTS`: where a sort key is looked up, that a failed or ambiguous lookup falls through, the default direction and null order, the ordinal setting and its condition, `ORDER BY ALL`, the types that cannot be sorted and the types `DISTINCT` refuses; each rule cites cells of the sorted set |
 | `tests/grid/composed.rs`, `tests/fixtures/composed.*` | the composed set: 4,189 cells (unit A3a); `REPARK_REWRITE_DIFFERENCES=1` rewrites `composed.differences.tsv`, `REPARK_COMPOSED_FRESH=<prefix>` compares a set recorded outside the repository. The composed grid compares the parameters of the thirteen relation conditions of unit ERR1 with Spark's stored answers (`differing_parameters`, field `parameters`); for every other condition it compares the name only. |
+| `tests/grid/sorted.rs`, `tests/fixtures/sorted.*` | the sorted set beside the composed set; `REPARK_SORTED_FRESH` names a fresh set |
 
 **Relation conditions, unit ERR1.** The relation rules' `limit` refusals carry Spark's `dataType` (for `DATA_TYPE`) and `v` (for `IS_NEGATIVE`). `operator_name` prints `EXCEPT ALL` and `INTERSECT ALL` for the ALL forms (Spark's `Except.nodeName` and `Intersect.nodeName` add " All"); `UNION ALL` stays `UNION`. `INCOMPATIBLE_COLUMN_TYPE`'s `hint` is `relations::ANSI_OFF_HINT` when ANSI is on and the column's two types have a common type with ANSI off (Spark's `TypeCoercionValidation.getHintForOperatorCoercion`). Spark asks this of every column of the operation; `TypeRules::set_column` sees one column, so a statement whose later column also has no common type with ANSI off gets the hint where Spark gives none (no stored cell has that shape).
 

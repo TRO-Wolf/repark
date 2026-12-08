@@ -16,6 +16,7 @@ pub enum Unsupported {
     Expansion,
     LimitValue,
     OrderBy,
+    PartitionOrder,
     Limit,
     Generator,
     TimeTravel,
@@ -59,6 +60,7 @@ impl Unsupported {
                 "common table expressions read more often than the binding budget".to_string()
             }
             Unsupported::OrderBy => "ORDER BY".to_string(),
+            Unsupported::PartitionOrder => "SORT BY, DISTRIBUTE BY or CLUSTER BY".to_string(),
             Unsupported::Limit => "LIMIT or OFFSET".to_string(),
             Unsupported::Generator => "a generator".to_string(),
             Unsupported::TimeTravel => "time travel".to_string(),
@@ -103,6 +105,7 @@ impl Unsupported {
             | Unsupported::Expansion
             | Unsupported::LimitValue
             | Unsupported::OrderBy
+            | Unsupported::PartitionOrder
             | Unsupported::Limit
             | Unsupported::Generator
             | Unsupported::Relation(_)

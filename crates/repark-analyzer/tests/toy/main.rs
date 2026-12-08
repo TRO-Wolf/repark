@@ -5,7 +5,7 @@ mod types;
 use repark_analyzer::{
     Between, Container, Dialect, Identifiers, Inputs, Interpretation, KeyKind, NameRules, Naming,
     OnFailure, Operators, OutputNames, QualifierMatch, RelationRules, Replaced, Rules, Shape,
-    StarTarget, Step, Unsupported, ViewBodies, analyze, refers,
+    SortRules, StarTarget, Step, Unsupported, ViewBodies, analyze, refers,
 };
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{Context, RelationName, TableDescription};
@@ -183,6 +183,10 @@ impl Dialect for Toy {
         &relations::ToyRelations
     }
 
+    fn sorts(&self) -> &dyn SortRules {
+        &relations::ToySorts
+    }
+
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
         let ansi = settings.get(&repark_conf::keys::ANSI_ENABLED);
         let mode = Mode::new(vec![Setting::Ansi(ansi)])
@@ -350,7 +354,11 @@ fn the_pre_pass_lists_tables_and_functions_in_the_order_written() {
 #[test]
 fn a_statement_outside_the_reach_names_its_first_construct() {
     let cases = [
-        ("SELECT k FROM ice.ns.t ORDER BY k", "ORDER BY", "A3"),
+        (
+            "SELECT k FROM ice.ns.t SORT BY k",
+            "SORT BY, DISTRIBUTE BY or CLUSTER BY",
+            "A3",
+        ),
         (
             "SELECT count(*) FROM ice.ns.t GROUP BY k",
             "GROUP BY or an aggregate",

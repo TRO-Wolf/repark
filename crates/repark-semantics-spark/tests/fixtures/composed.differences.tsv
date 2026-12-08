@@ -496,7 +496,6 @@ a3.k1837	corpus	refuses where Spark answers	outcome	not yet: the function histog
 a3.k1841	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
 a3.k1842	corpus	refuses where Spark answers	outcome	not yet: the function count	answered
 a3.k1843	corpus	refuses where Spark answers	outcome	not yet: the function mask	answered
-a3.k1846	corpus	error text	condition	not yet: ORDER BY	TABLE_OR_VIEW_NOT_FOUND
 a3.k1851	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
 a3.k1852	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k1854	corpus	error text	condition	not yet: the relation Function	TABLE_OR_VIEW_NOT_FOUND
@@ -872,7 +871,6 @@ a3.k2515	corpus	refuses where Spark answers	outcome	not yet: the function array	
 a3.k2518	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
 a3.k252	corpus	refuses where Spark answers	outcome	not yet: the function map	answered
 a3.k2523	corpus	refuses where Spark answers	outcome	not yet: the function degrees	answered
-a3.k2525	corpus	refuses where Spark answers	outcome	not yet: ORDER BY	answered
 a3.k2526	corpus	refuses where Spark answers	outcome	not yet: the function typeof	answered
 a3.k253	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3.k2530	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
@@ -1204,7 +1202,6 @@ a3.k560	corpus	refuses where Spark answers	outcome	not yet: the function radians
 a3.k562	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
 a3.k563	corpus	refuses where Spark answers	outcome	not yet: the function approx_count_distinct	answered
 a3.k565	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
-a3.k567	corpus	refuses where Spark answers	outcome	not yet: ORDER BY	answered
 a3.k569	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k57	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
 a3.k573	corpus	refuses where Spark answers	outcome	not yet: the function avg	answered
@@ -1260,7 +1257,6 @@ a3.k655	corpus	refuses where Spark answers	outcome	not yet: the function named_s
 a3.k657	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k658	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k659	corpus	refuses where Spark answers	outcome	not yet: the expression a star with EXCEPT or REPLACE	answered
-a3.k660	corpus	refuses where Spark answers	outcome	not yet: ORDER BY	answered
 a3.k661	corpus	refuses where Spark answers	outcome	not yet: the function try_make_interval	answered
 a3.k662	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k663	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
@@ -1418,7 +1414,6 @@ a3.k945	corpus	refuses where Spark answers	outcome	not yet: the function sum	ans
 a3.k946	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k947	corpus	refuses where Spark answers	outcome	not yet: the function count	answered
 a3.k948	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
-a3.k95	corpus	refuses where Spark answers	outcome	not yet: ORDER BY	answered
 a3.k950	corpus	refuses where Spark answers	outcome	not yet: the function avg	answered
 a3.k951	corpus	error text	condition	not yet: the function array	DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION
 a3.k952	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
