@@ -1,8 +1,8 @@
 use repark_error::{Condition, Error};
 use repark_plan_spec::{ExtensionType, WrittenField, WrittenType};
 use repark_types::{
-    COMMENT_KEY, Collation, DataType, DayTimeField, GeographySrid, GeometrySrid, Metadata,
-    MetadataValue, YearMonthField,
+    COMMENT_KEY, Collation, DataType, DayTimeField, GeographySrid, GeometrySrid, MAX_NESTING,
+    Metadata, MetadataValue, YearMonthField,
 };
 
 use crate::keyword::Keyword;
@@ -167,12 +167,25 @@ fn placeholder() -> WrittenType {
 impl Parser<'_> {
     pub(crate) fn data_type(&mut self) -> Result<WrittenType, Error> {
         let begin = self.at;
+        let outermost = self.type_levels == 0;
         let result = if self.enter(TYPE_WEIGHT) {
             self.data_type_inner()
         } else {
             Err(refuse::too_deep())
         };
         self.leave(TYPE_WEIGHT);
+        let result = if outermost {
+            let deepest = std::mem::take(&mut self.deepest_type);
+            result.and_then(|found| {
+                if deepest > MAX_NESTING {
+                    Err(refuse::type_too_deep())
+                } else {
+                    Ok(found)
+                }
+            })
+        } else {
+            result
+        };
         if result.is_ok() {
             self.last_type = Some((self.at, self.type_end(begin)));
         }
@@ -210,6 +223,15 @@ impl Parser<'_> {
         self.primitive_type(start)
     }
 
+    fn open_levels(&mut self, levels: usize) {
+        self.type_levels += levels;
+        self.deepest_type = self.deepest_type.max(self.type_levels);
+    }
+
+    fn close_levels(&mut self, levels: usize) {
+        self.type_levels = self.type_levels.saturating_sub(levels);
+    }
+
     fn complex_type(&mut self, start: usize) -> Result<WrittenType, Error> {
         let keyword = self.bump().kind;
         if keyword == TokenKind::Keyword(Keyword::Struct) && self.eat(TokenKind::AngleNotEqual) {
@@ -224,6 +246,7 @@ impl Parser<'_> {
         }
         let map = keyword == TokenKind::Keyword(Keyword::Map);
         let weight = if map { MAP_WEIGHT } else { STRUCT_WEIGHT };
+        self.open_levels(1);
         let built = if !self.enter(weight) {
             Err(refuse::too_deep())
         } else if map {
@@ -232,6 +255,7 @@ impl Parser<'_> {
             self.struct_type()
         };
         self.leave(weight);
+        self.close_levels(1);
         let built = built?;
         self.require(TokenKind::Greater)?;
         if !map {
@@ -300,12 +324,14 @@ impl Parser<'_> {
             levels += 1;
         }
         let weight = levels * TYPE_WEIGHT;
+        self.open_levels(levels);
         let element = if self.enter(weight) {
             self.data_type()
         } else {
             Err(refuse::too_deep())
         };
         self.leave(weight);
+        self.close_levels(levels);
         let mut built = element?;
         for _ in 0..levels {
             self.require(TokenKind::Greater)?;

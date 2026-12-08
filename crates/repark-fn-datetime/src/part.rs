@@ -194,6 +194,9 @@ pub(crate) fn date_part_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     if field.foldable && matches!(field.value, Some(Scalar::Null(_))) {
         return Ok(null_field());
     }
+    if field.foldable && field.value.is_none() {
+        return Err(not_yet("a field that is foldable but not a literal"));
+    }
     let Some(Scalar::String(text, _)) = field.value.as_ref().filter(|_| field.foldable) else {
         return Err(Refusal::new(
             Condition::NonFoldableArgument,

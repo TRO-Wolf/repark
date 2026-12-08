@@ -2,7 +2,7 @@ use std::time::{Duration, Instant};
 
 use repark_error::Condition;
 use repark_plan_spec::{BinaryOp, Expr, ExprKind, Name, UnaryOp};
-use repark_types::{DayTimeField, Scalar, YearMonthField};
+use repark_types::{DayTimeField, MAX_NESTING, Scalar, YearMonthField};
 
 use crate::options::ParseOptions;
 use crate::parse::{DEPTH_LIMIT, parse_data_type, parse_expression};
@@ -63,7 +63,7 @@ fn nesting(kind: &str, depth: usize) -> String {
     }
 }
 
-const SPARK_FIRST_FAILED: [(&str, usize); 14] = [
+const SPARK_FIRST_FAILED: [(&str, usize); 13] = [
     ("paren", 450),
     ("call", 450),
     ("case", 450),
@@ -72,7 +72,6 @@ const SPARK_FIRST_FAILED: [(&str, usize); 14] = [
     ("not", 1000),
     ("minus", 1000),
     ("plus", 1000),
-    ("array", 1000),
     ("colon_cast", 1000),
     ("subscripts", 1000),
     ("fields", 1000),
@@ -95,13 +94,13 @@ fn deepest(kind: &str) -> usize {
 
 #[test]
 fn nested_maps_and_structs_stop_at_the_limit_on_a_two_mebibyte_stack() {
-    for (kind, floor) in [("map", 450), ("struct", 250)] {
+    for kind in ["map", "struct", "array"] {
         let levels = deepest(kind);
         println!("{kind}: {levels}");
-        assert!(levels >= floor, "{kind}: {levels} levels");
+        assert_eq!(levels, MAX_NESTING, "{kind}: {levels} levels");
         assert_eq!(
             on_small_stack(nesting(kind, levels + 1)),
-            Err(Condition::FailedToParseTooComplex),
+            Err(Condition::ReparkTypeNestingTooDeep),
             "{kind} past {levels}"
         );
     }
@@ -127,6 +126,16 @@ fn nesting_at_the_limit_fits_a_two_mebibyte_stack() {
             "{kind} past {levels}"
         );
     }
+}
+
+#[test]
+fn a_statement_with_as_many_operators_as_the_plan_limit_parses() {
+    let terms: Vec<String> = (0..repark_error::stack::PLAN_NESTING_LIMIT)
+        .map(|term| format!("a = {term}"))
+        .collect();
+    let text = format!("SELECT a FROM t WHERE {}", terms.join(" OR "));
+    let parsed = crate::parse_statement(&text, &ParseOptions::default());
+    assert!(parsed.is_ok(), "{:?}", parsed.err());
 }
 
 #[test]

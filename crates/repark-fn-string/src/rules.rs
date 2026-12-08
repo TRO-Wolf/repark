@@ -275,16 +275,29 @@ fn two_strings(
     )
 }
 
+fn predicate(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    let mut bound = two_strings(input, DataType::Boolean, Nullable::Arguments)?;
+    let binary = input
+        .arguments
+        .iter()
+        .all(|argument| matches!(argument.data_type, DataType::Binary));
+    if binary && let repark_function_api::Output::Value { nullable, .. } = &mut bound.output {
+        *nullable = true;
+        bound.conversions = vec![Conversion::Keep; input.arguments.len()];
+    }
+    Ok(bound)
+}
+
 pub(crate) fn contains_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    two_strings(input, DataType::Boolean, Nullable::Arguments)
+    predicate(input)
 }
 
 pub(crate) fn startswith_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    two_strings(input, DataType::Boolean, Nullable::Arguments)
+    predicate(input)
 }
 
 pub(crate) fn endswith_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    two_strings(input, DataType::Boolean, Nullable::Arguments)
+    predicate(input)
 }
 
 pub(crate) fn split_part_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {

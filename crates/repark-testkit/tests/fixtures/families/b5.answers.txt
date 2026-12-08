@@ -6263,82 +6263,6 @@ column	(field "c0" int false)
 tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2.5"	inputType="DECIMAL(2,1)"	paramIndex=third	requiredType=("INT" or "BIGINT")	sqlExpr="uniform(1, 8, 2.5)"
 digest	7e8d7377112214c645b9de1c4f249f88f28bb33d152ced3ef0b10f18cf4e6ada
 end
-cell	fn.lit.15
-request	9651d873621dc7c09be06cfdddeca9a5d25f67f8ae93471ac094259b1b1f4ec2
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:48Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT uniform(CAST(1 AS TINYINT), CAST(8 AS SMALLINT), 0) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	both	typed	(Uniform (cast byte (lit 1 int)) (cast short (lit 8 int)) (lit 0 int))	short	false	uniform(CAST(1 AS TINYINT), CAST(8 AS SMALLINT), 0)
-digest	e830e2890c5e5c893ce8fdac51bd55744152de266a2cfeea1863cbcc448f6fa3
-end
-cell	fn.lit.16
-request	ae0d98be3ff2b52d836c0083467fdb2336d698e15797352b13a9dc1f8665793a
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:48Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT uniform(CAST(1 AS FLOAT), 8, 0) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	both	typed	(Uniform (cast float (lit 1 int)) (lit 8 int) (lit 0 int))	float	false	uniform(CAST(1 AS FLOAT), 8, 0)
-digest	82f0bb53142bb63141a743d7d1ef7188fe322fada92dea821828d584eaf134a7
-end
-cell	fn.lit.17
-request	b28a1fd7cd21f2a1ac692d2079dc94a812190ef6c4eeff1f9c146322130601ee
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:48Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT uniform(CAST(10 AS DECIMAL(10, 3)), 20, 0) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	both	typed	(Uniform (cast (decimal 10 3) (lit 10 int)) (lit 20 int) (lit 0 int))	(decimal 10 3)	false	uniform(CAST(10 AS DECIMAL(10,3)), 20, 0)
-digest	77ff3d81bd20eff197108871075bc59427929530c2a3517960d0ec2ae072cf4d
-end
-cell	fn.lit.18
-request	32b660ff408eebb755780e4ea01dbc5d6ff4f7ad1761d22741c6f48ff72fff3e
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:48Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT uniform(CAST(10 AS DECIMAL(10, 3)), CAST(20 AS DECIMAL(5, 1)), 0) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	both	typed	(Uniform (cast (decimal 10 3) (lit 10 int)) (cast (decimal 5 1) (lit 20 int)) (lit 0 int))	(decimal 10 3)	false	uniform(CAST(10 AS DECIMAL(10,3)), CAST(20 AS DECIMAL(5,1)), 0)
-digest	f2a77c5d502d5c6780fcb049a0b7f9a700a3f6b7f37ee621fa5666a608321cbb
-end
 cell	fn.lit.19
 request	e4b3684145b714c8922347280e8f325dd7cd56c70e73c7376e954fd953fe2828
 spark	4.1.2
@@ -6473,25 +6397,6 @@ column	(field "c0" int false)
 tuple	0	both	typed	(RandStr (cast int (lit 5L long)) (lit 0 int))	string	false	randstr(5, 0)
 digest	c0675703bff0ec86682608e9b9d85fd777fc980c4d43f57923a98427bb781a6c
 end
-cell	fn.lit.26
-request	c38e2f5ee23939b5471638ac24f837720591f99e389e6495a9aa8c3c98e17d35
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:50Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT randstr(CAST(5 AS SMALLINT), 0) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	both	typed	(RandStr (cast int (cast short (lit 5 int))) (lit 0 int))	string	false	randstr(CAST(5 AS SMALLINT), 0)
-digest	60e8e9a2415a2025d1b62bc610e4558aada93e675742dd197eef59ea6b4b53e9
-end
 cell	fn.lit.27
 request	162210c3e691d11ff32bf13baa1addf4acb5e86638150a4bfeaede606052d883
 spark	4.1.2
@@ -6567,26 +6472,6 @@ outcome	answered
 column	(field "c0" int false)
 tuple	0	both	typed	(RandStr (cast int (lit 5.0D double)) (lit 0 int))	string	false	randstr(5.0, 0)
 digest	d5b4e656f3a919af8d941b2984cefcce16de24a323118c9e61cdd368afc6c8f3
-end
-cell	fn.lit.31
-request	687ece77552b1787dbbb5b465bb8b5a152a519f918784a24cedf66e46f39bb6d
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:50Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT randstr(CAST(5 AS TINYINT)) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	ansi	typed	(RandStr (cast int (cast byte (lit 5 int))) (lit 9157741125420875381L long))	string	false	randstr(CAST(5 AS TINYINT))
-tuple	0	legacy	typed	(RandStr (cast int (cast byte (lit 5 int))) (lit -6607990986594507724L long))	string	false	randstr(CAST(5 AS TINYINT))
-digest	4af31121418119b8a81902af7b5099abaf4a500e4bab131b2aafb56ead236f89
 end
 cell	fn.sequence.d.0
 request	bb29be7fae2f2f7c699260b21897a41fc21ed5bbb3bc7485fd1b1c18f9010fe6

@@ -1,6 +1,6 @@
 use repark_error::{Condition, Error};
 
-pub const MAX_NESTING: usize = 16_384;
+pub const MAX_NESTING: usize = 256;
 
 pub(crate) fn refuse(condition: Condition, parameters: &[(&str, String)]) -> Error {
     Error::new(

@@ -1,6 +1,6 @@
 use repark_error::Condition;
 use repark_function_api::{
-    Bound, CommonKind, Conversion, Converted, Fill, Refusal, RuleInput, quoted_type,
+    Argument, Bound, CommonKind, Conversion, Converted, Fill, Refusal, RuleInput, quoted_type,
 };
 use repark_types::{DataType, DecimalType, MAX_DECIMAL_PRECISION};
 
@@ -78,6 +78,36 @@ fn decimal_of(data_type: &DataType) -> Option<(u32, u32)> {
         | DataType::Geometry(_)
         | DataType::Geography(_) => None,
     }
+}
+
+fn sized(argument: &Argument) -> Option<(u32, u32)> {
+    match argument
+        .value
+        .as_ref()
+        .and_then(repark_types::Scalar::minimum_decimal)
+    {
+        Some(decimal) => Some((u32::from(decimal.precision()), u32::from(decimal.scale()))),
+        None => decimal_of(&argument.data_type),
+    }
+}
+
+fn wrong_type(op: Op, actual: &DataType) -> Refusal {
+    let accepted = match op {
+        Op::Add | Op::Subtract => {
+            "(\"NUMERIC\" or \"INTERVAL DAY TO SECOND\" or \"INTERVAL YEAR TO MONTH\" or \"INTERVAL\")"
+        }
+        Op::Multiply | Op::Remainder | Op::Pmod => "\"NUMERIC\"",
+        Op::Divide => "(\"DOUBLE\" or \"DECIMAL\")",
+    };
+    Refusal::new(
+        Condition::DatatypeMismatchBinaryOpWrongType,
+        vec![
+            ("actualDataType", Fill::Text(quoted_type(&actual.sql()))),
+            ("inputType", Fill::Text(accepted.to_string())),
+            ("sqlExpr", op.call()),
+        ],
+    )
+    .with_conversions(vec![Conversion::Keep; 2])
 }
 
 fn bounded(precision: u32, scale: u32) -> Result<DataType, Refusal> {
@@ -185,8 +215,11 @@ pub(crate) fn arithmetic(input: &RuleInput<'_>, op: Op) -> Result<Bound, Refusal
             "a division whose string operand Spark converts twice, which one conversion cannot hold",
         ));
     }
+    if ansi && matches!(l, DataType::String(_)) && l == r {
+        return Err(wrong_type(op, l));
+    }
     let decimals = matches!(l, DataType::Decimal(_)) || matches!(r, DataType::Decimal(_));
-    if decimals && let (Some(a), Some(b)) = (decimal_of(l), decimal_of(r)) {
+    if decimals && let (Some(a), Some(b)) = (sized(left), sized(right)) {
         let to_decimal =
             |from: &DataType, (precision, scale): (u32, u32)| -> Result<Conversion, Refusal> {
                 if matches!(from, DataType::Decimal(_)) {
@@ -249,22 +282,7 @@ fn with_null(input: &RuleInput<'_>, op: Op, ansi: bool) -> Result<Bound, Refusal
         (&left.data_type, 0)
     };
     if matches!(other, DataType::String(_)) && ansi {
-        let accepted = match op {
-            Op::Add | Op::Subtract => {
-                "(\"NUMERIC\" or \"INTERVAL DAY TO SECOND\" or \"INTERVAL YEAR TO MONTH\" or \"INTERVAL\")"
-            }
-            Op::Multiply | Op::Remainder | Op::Pmod => "\"NUMERIC\"",
-            Op::Divide => "(\"DOUBLE\" or \"DECIMAL\")",
-        };
-        return Err(Refusal::new(
-            Condition::DatatypeMismatchBinaryOpWrongType,
-            vec![
-                ("actualDataType", Fill::Text(quoted_type(&other.sql()))),
-                ("inputType", Fill::Text(accepted.to_string())),
-                ("sqlExpr", op.call()),
-            ],
-        )
-        .with_conversions(vec![Conversion::Keep; 2]));
+        return Err(wrong_type(op, other));
     }
     if op == Op::Divide && !(at == 0 && matches!(other, DataType::Decimal(_))) {
         return Ok(Bound {

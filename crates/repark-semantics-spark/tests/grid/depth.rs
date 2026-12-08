@@ -228,7 +228,10 @@ fn output_names_survive_the_parser_limit_on_a_small_stack() {
         let shape = deep_shape(DEPTH_LIMIT);
         let named = SparkOutputNames.name(&shape).map_or(0, |name| name.len());
         let sql = SparkOutputNames.sql(&shape).map_or(0, |text| text.len());
-        let strength = usize::from(shape.strength() == Strength::Default);
+        let bound = repark_plan_logical::Expr::Literal(repark_types::Scalar::Null(
+            repark_types::DataType::Null,
+        ));
+        let strength = usize::from(shape.strength(&bound) == Strength::Default);
         let nullable = usize::from(SparkOperators.case_nullable(&[Some(true)], &[false], None));
         let spark = Spark;
         let mut settings = Settings::new();

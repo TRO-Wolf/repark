@@ -56,7 +56,7 @@ fn pool() -> Vec<DataType> {
                 .collect(),
         ),
         nested(40),
-        nested(2_000),
+        nested(MAX_NESTING),
     ]);
     types
 }

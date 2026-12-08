@@ -185,10 +185,10 @@ fn intervals(left: &DataType, right: &DataType) -> Option<DataType> {
 
 #[must_use]
 pub fn tightest(left: &DataType, right: &DataType, merge: Merge) -> Option<DataType> {
-    tightest_at(left, right, merge, Depth::START)
+    wider(left, right, Width::Tightest, merge)
 }
 
-fn tightest_at(left: &DataType, right: &DataType, merge: Merge, depth: Depth) -> Option<DataType> {
+fn tightest_leaf(left: &DataType, right: &DataType, merge: Merge) -> Option<DataType> {
     if left == right {
         return Some(left.clone());
     }
@@ -230,7 +230,7 @@ fn tightest_at(left: &DataType, right: &DataType, merge: Merge, depth: Depth) ->
         (DataType::Geometry(_), DataType::Geometry(_)) => {
             Some(DataType::Geometry(repark_types::GeometrySrid::any()))
         }
-        _ => complex(left, right, Width::Tightest, merge, depth),
+        _ => None,
     }
 }
 
@@ -317,31 +317,50 @@ fn promote_string(left: &DataType, right: &DataType, ansi: bool) -> Option<DataT
 
 #[must_use]
 pub fn wider(left: &DataType, right: &DataType, width: Width, merge: Merge) -> Option<DataType> {
-    wider_at(left, right, width, merge, Depth::START)
+    counted(left, right, width, merge).0
 }
 
-fn wider_at(
+fn counted(
+    left: &DataType,
+    right: &DataType,
+    width: Width,
+    merge: Merge,
+) -> (Option<DataType>, usize) {
+    let mut visits = 0;
+    let found = common_at(left, right, width, merge, Depth::START, &mut visits);
+    (found.map(|(found, _)| found), visits)
+}
+
+fn common_at(
     left: &DataType,
     right: &DataType,
     width: Width,
     merge: Merge,
     depth: Depth,
-) -> Option<DataType> {
-    if let Some(found) = tightest_at(left, right, merge, depth) {
-        return Some(found);
+    visits: &mut usize,
+) -> Option<(DataType, bool)> {
+    *visits += 1;
+    if std::ptr::eq(left, right) {
+        return Some((left.clone(), true));
     }
-    if width == Width::Tightest {
-        return None;
+    match (left, right) {
+        (DataType::Array { .. }, DataType::Array { .. })
+        | (DataType::Map { .. }, DataType::Map { .. })
+        | (DataType::Struct(_), DataType::Struct(_)) => {
+            complex(left, right, width, merge, depth, visits)
+        }
+        _ => leaf(left, right, width, merge).map(|found| (found, left == right)),
     }
-    for_decimal(left, right)
-        .or_else(|| {
-            if width == Width::Wider {
-                promote_string(left, right, merge.ansi)
-            } else {
-                None
-            }
-        })
-        .or_else(|| complex(left, right, width, merge, depth))
+}
+
+fn leaf(left: &DataType, right: &DataType, width: Width, merge: Merge) -> Option<DataType> {
+    tightest_leaf(left, right, merge).or_else(|| match width {
+        Width::Tightest => None,
+        Width::Wider => {
+            for_decimal(left, right).or_else(|| promote_string(left, right, merge.ansi))
+        }
+        Width::WiderWithoutStrings => for_decimal(left, right),
+    })
 }
 
 fn element(
@@ -350,10 +369,20 @@ fn element(
     width: Width,
     merge: Merge,
     depth: Depth,
-) -> Option<(DataType, bool)> {
-    let found = descend(depth, |next| wider_at(left, right, width, merge, next))?;
+    visits: &mut usize,
+) -> Option<(DataType, bool, bool)> {
+    let (found, same) = descend(depth, |next| {
+        common_at(left, right, width, merge, next, visits)
+    })?;
     let forced = force_nullable(left, &found) || force_nullable(right, &found);
-    Some((found, forced))
+    Some((found, same, forced))
+}
+
+fn same_facts(left: &Field, right: &Field) -> bool {
+    left.name() == right.name()
+        && left.nullable() == right.nullable()
+        && left.metadata() == right.metadata()
+        && left.id() == right.id()
 }
 
 fn complex(
@@ -362,8 +391,9 @@ fn complex(
     width: Width,
     merge: Merge,
     depth: Depth,
-) -> Option<DataType> {
-    match (left, right) {
+    visits: &mut usize,
+) -> Option<(DataType, bool)> {
+    let (found, same) = match (left, right) {
         (
             DataType::Array {
                 element: a,
@@ -374,8 +404,11 @@ fn complex(
                 contains_null: bn,
             },
         ) => {
-            let (found, forced) = element(a, b, width, merge, depth)?;
-            Some(DataType::array(found, *an || *bn || forced))
+            let (found, same, forced) = element(a, b, width, merge, depth, visits)?;
+            (
+                DataType::array(found, *an || *bn || forced),
+                same && an == bn,
+            )
         }
         (
             DataType::Map {
@@ -389,29 +422,40 @@ fn complex(
                 value_contains_null: bn,
             },
         ) => {
-            let (key, key_forced) = element(ka, kb, width, merge, depth)?;
+            let (key, key_same, key_forced) = element(ka, kb, width, merge, depth, visits)?;
             if key_forced {
                 return None;
             }
-            let (value, forced) = element(va, vb, width, merge, depth)?;
-            Some(DataType::map(key, value, *an || *bn || forced))
+            let (value, same, forced) = element(va, vb, width, merge, depth, visits)?;
+            (
+                DataType::map(key, value, *an || *bn || forced),
+                key_same && same && an == bn,
+            )
         }
         (DataType::Struct(a), DataType::Struct(b)) if a.len() == b.len() => {
             let mut fields = Vec::with_capacity(a.len());
+            let mut all_same = true;
             for (fa, fb) in a.iter().zip(b) {
                 if !merge.same_name(fa.name(), fb.name()) {
                     return None;
                 }
-                let (found, forced) = element(fa.data_type(), fb.data_type(), width, merge, depth)?;
+                let (found, same, forced) =
+                    element(fa.data_type(), fb.data_type(), width, merge, depth, visits)?;
+                all_same = all_same && same && same_facts(fa, fb);
                 fields.push(Field::new(
                     fa.name(),
                     found,
                     fa.nullable() || fb.nullable() || forced,
                 ));
             }
-            Some(DataType::Struct(fields))
+            (DataType::Struct(fields), all_same)
         }
-        _ => None,
+        _ => return None,
+    };
+    if same {
+        Some((left.clone(), true))
+    } else {
+        Some((found, false))
     }
 }
 
@@ -452,6 +496,10 @@ pub fn has_string(data_type: &DataType) -> bool {
 
 #[must_use]
 pub fn wider_common(types: &[DataType], width: Width, merge: Merge) -> Option<DataType> {
+    common_counted(types, width, merge).0
+}
+
+fn common_counted(types: &[DataType], width: Width, merge: Merge) -> (Option<DataType>, usize) {
     let ordered: Vec<&DataType> = if merge.ansi || width != Width::Wider {
         types.iter().collect()
     } else {
@@ -466,9 +514,16 @@ pub fn wider_common(types: &[DataType], width: Width, merge: Merge) -> Option<Da
             .chain(types.iter().filter(|t| !has_string(t)))
             .collect()
     };
+    let mut visits = 0;
     let mut current = DataType::Null;
     for next in ordered {
-        current = wider(&current, next, width, merge)?;
+        match common_at(&current, next, width, merge, Depth::START, &mut visits) {
+            Some((found, _)) => current = found,
+            None => return (None, visits),
+        }
     }
-    Some(current)
+    (Some(current), visits)
 }
+
+#[cfg(test)]
+mod tests;

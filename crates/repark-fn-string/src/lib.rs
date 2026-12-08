@@ -2,9 +2,7 @@
 #![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
 
 mod build;
-mod fails;
 mod joined;
-mod props;
 mod rules;
 mod table;
 
@@ -21,7 +19,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::more_entries())
         .chain(table::extra_entries())
     {
-        all.push(entry.measured().declare()?);
+        all.push(entry.declare()?);
     }
     Ok(all)
 }

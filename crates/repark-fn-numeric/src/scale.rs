@@ -101,7 +101,7 @@ fn from_text(text: &str, ansi: bool) -> Result<i32, Refusal> {
 
 pub(crate) fn read_scale(argument: &Argument, ansi: bool) -> Result<i32, Refusal> {
     let Some(value) = &argument.value else {
-        return Err(internal("a foldable scale"));
+        return Err(not_yet("a scale that is foldable but not a literal"));
     };
     match value {
         Scalar::Null(_) => Ok(0),

@@ -612,6 +612,39 @@ impl Scalar {
     }
 
     #[must_use]
+    pub fn minimum_decimal(&self) -> Option<DecimalType> {
+        let value = match self {
+            Self::Short(value) => i128::from(*value),
+            Self::Integer(value) => i128::from(*value),
+            Self::Long(value) => i128::from(*value),
+            Self::Null(_)
+            | Self::Boolean(_)
+            | Self::Byte(_)
+            | Self::Float(_)
+            | Self::Double(_)
+            | Self::Decimal(_)
+            | Self::String(..)
+            | Self::Char(_)
+            | Self::Binary(_)
+            | Self::Date(_)
+            | Self::Timestamp(_)
+            | Self::TimestampNtz(_)
+            | Self::Time(_)
+            | Self::CalendarInterval(_)
+            | Self::YearMonthInterval(_)
+            | Self::DayTimeInterval(_)
+            | Self::Array(_)
+            | Self::Map(_)
+            | Self::Struct(_) => return None,
+        };
+        let digits = value
+            .unsigned_abs()
+            .checked_ilog10()
+            .map_or(1, |power| power + 1);
+        DecimalType::new(digits, 0).ok()
+    }
+
+    #[must_use]
     pub fn data_type(&self) -> DataType {
         match self {
             Self::Null(t) => t.clone(),

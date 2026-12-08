@@ -2,9 +2,7 @@
 #![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
 
 mod build;
-mod fails;
 mod part;
-mod props;
 mod rules;
 mod table;
 mod time;
@@ -21,7 +19,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::interval_entries())
         .chain(table::made())
     {
-        all.push(entry.measured().declare()?);
+        all.push(entry.declare()?);
     }
     Ok(all)
 }

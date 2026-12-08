@@ -3,7 +3,7 @@ use repark_function_api::{
     Arguments, Bound, CommonKind, Conversion, Converted, DataRule, Expect, Fill, Nullable, Refusal,
     ResultType, RuleInput, Site, quoted_type, unexpected_input,
 };
-use repark_types::DataType;
+use repark_types::{DataType, Field};
 
 use crate::create::not_yet;
 use crate::rules::{internal, keep, value};
@@ -74,8 +74,29 @@ pub(crate) fn array_append_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
     let nullable = input.arguments.first().is_some_and(|a| a.nullable);
     Ok(Bound {
         conversions,
-        output: value(DataType::array(common, true), nullable),
+        output: value(as_nullable(&DataType::array(common, true)), nullable),
     })
+}
+
+fn as_nullable(data_type: &DataType) -> DataType {
+    if let DataType::Array { element, .. } = data_type {
+        return DataType::array(as_nullable(element), true);
+    }
+    if let DataType::Map { key, value, .. } = data_type {
+        return DataType::map(as_nullable(key), as_nullable(value), true);
+    }
+    if let DataType::Struct(fields) = data_type {
+        return DataType::Struct(
+            fields
+                .iter()
+                .map(|field| {
+                    Field::new(field.name(), as_nullable(field.data_type()), true)
+                        .with_metadata_of(field)
+                })
+                .collect(),
+        );
+    }
+    data_type.clone()
 }
 
 fn null_type(input: &RuleInput<'_>) -> Option<Refusal> {
@@ -311,7 +332,7 @@ pub(crate) fn array_insert_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
     Ok(Bound {
         conversions: vec![array_conversion, index, item_conversion],
         output: value(
-            DataType::array(common, true),
+            as_nullable(&DataType::array(common, true)),
             array.nullable || position.nullable,
         ),
     })

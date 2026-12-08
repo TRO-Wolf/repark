@@ -4,7 +4,7 @@ use repark_types::{
 };
 
 const SMALL_STACK: usize = 2 << 20;
-const VALUE_DEPTH: usize = 2_048;
+const VALUE_DEPTH: usize = MAX_NESTING;
 
 fn on_small_stack(work: impl FnOnce() + Send + 'static) {
     std::thread::Builder::new()

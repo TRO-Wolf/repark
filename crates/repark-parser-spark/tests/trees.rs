@@ -15,6 +15,7 @@ use std::path::Path;
 use trees::check::{Outcome, Row, compare, options_for};
 
 const FIXTURE: &str = include_str!("fixtures/trees.txt");
+const PAST_THE_TYPE_BOUND: [&str; 3] = ["c08188", "c09284", "c09305"];
 const QUERIES: &str = include_str!("fixtures/queries.txt");
 const CHANGES: &str = include_str!("fixtures/changes.txt");
 const COMMANDS: &str = include_str!("fixtures/commands.txt");
@@ -70,7 +71,17 @@ fn fixture() {
     let mut nodes = 0;
     for row in &rows {
         let options = options_for(&row.setting).expect("a known setting");
-        match compare(row, &options) {
+        let outcome = compare(row, &options);
+        if PAST_THE_TYPE_BOUND.contains(&row.id.as_str()) {
+            assert!(
+                matches!(&outcome, Outcome::OursRefuses { ours } if ours.contains("REPARK_TYPE_NESTING_TOO_DEEP")),
+                "{} {}",
+                row.id,
+                outcome.detail()
+            );
+            continue;
+        }
+        match outcome {
             Outcome::Same { nodes: counted, .. } => nodes += counted,
             Outcome::BothRefuse { .. } | Outcome::Extension => {}
             other => differing.push(format!(

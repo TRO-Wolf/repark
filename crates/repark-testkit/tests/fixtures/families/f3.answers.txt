@@ -1,0 +1,641 @@
+cell	f3.mod.collated
+request	a7522cf98b12c099162db48afb67d6aa545e30aa0d3d99ffae08217947e5a1b4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT mod({0}, '3') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" (string "UNICODE_CI") false)
+column	(field "c4" int false)
+column	(field "c5" (decimal 10 2) false)
+tuple	0	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="mod(c0, 3)"
+tuple	0	legacy	typed	(Remainder (cast double (col 0)) (cast double (lit '3' string)))	double	true	mod(c0, 3)
+tuple	1	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING COLLATE UTF8_LCASE"	right="STRING"	sqlExpr="mod(c1, 3)"
+tuple	1	legacy	typed	(Remainder (cast double (col 1)) (cast double (lit '3' string)))	double	true	mod(c1, 3)
+tuple	2	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="mod(c2, 3)"
+tuple	2	legacy	typed	(Remainder (cast double (col 2)) (cast double (lit '3' string)))	double	true	mod(c2, 3)
+tuple	3	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING COLLATE UNICODE_CI"	right="STRING"	sqlExpr="mod(c3, 3)"
+tuple	3	legacy	typed	(Remainder (cast double (col 3)) (cast double (lit '3' string)))	double	true	mod(c3, 3)
+tuple	4	ansi	typed	(Remainder (cast long (col 4)) (cast long (lit '3' string)))	long	true	mod(c4, 3)
+tuple	4	legacy	typed	(Remainder (cast double (col 4)) (cast double (lit '3' string)))	double	true	mod(c4, 3)
+tuple	5	both	typed	(Remainder (cast double (col 5)) (cast double (lit '3' string)))	double	true	mod(c5, 3)
+digest	4f7c7e9715f1c256578de187bc548a9206507c0ee8527b9a3c258ef61a6d5533
+end
+cell	f3.pmod.collated
+request	3c580ac7784c996a02904b514ff44f7f98e1038700e976c591b4139512d5008c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT pmod('7', {0}) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" (string "UNICODE_CI") false)
+column	(field "c4" int false)
+column	(field "c5" (decimal 10 2) false)
+tuple	0	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="pmod(7, c0)"
+tuple	0	legacy	typed	(Pmod (cast double (lit '7' string)) (cast double (col 0)))	double	true	pmod(7, c0)
+tuple	1	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING"	right="STRING COLLATE UTF8_LCASE"	sqlExpr="pmod(7, c1)"
+tuple	1	legacy	typed	(Pmod (cast double (lit '7' string)) (cast double (col 1)))	double	true	pmod(7, c1)
+tuple	2	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="pmod(7, c2)"
+tuple	2	legacy	typed	(Pmod (cast double (lit '7' string)) (cast double (col 2)))	double	true	pmod(7, c2)
+tuple	3	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING"	right="STRING COLLATE UNICODE_CI"	sqlExpr="pmod(7, c3)"
+tuple	3	legacy	typed	(Pmod (cast double (lit '7' string)) (cast double (col 3)))	double	true	pmod(7, c3)
+tuple	4	ansi	typed	(Pmod (cast long (lit '7' string)) (cast long (col 4)))	long	true	pmod(7, c4)
+tuple	4	legacy	typed	(Pmod (cast double (lit '7' string)) (cast double (col 4)))	double	true	pmod(7, c4)
+tuple	5	both	typed	(Pmod (cast double (lit '7' string)) (cast double (col 5)))	double	true	pmod(7, c5)
+digest	20b532d5201d67bf2a849c9a6d15e341dacafa9b6cbd5accc39d6f397727b531
+end
+cell	f3.try_add.collated
+request	e0006caa917b429e8371f6d25afd595ff60bdcbaf6e1eb46f5699869d31ed38f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_add({0}, '1') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" (string "UNICODE_CI") false)
+column	(field "c4" int false)
+column	(field "c5" (decimal 10 2) false)
+tuple	0	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH" or "INTERVAL")	sqlExpr="(c0 + 1)"
+tuple	0	legacy	typed	(TryAdd (TryEval (Add (cast double (col 0)) (cast double (lit '1' string)))))	double	true	try_add(c0, 1)
+tuple	1	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING COLLATE UTF8_LCASE"	right="STRING"	sqlExpr="(c1 + 1)"
+tuple	1	legacy	typed	(TryAdd (TryEval (Add (cast double (col 1)) (cast double (lit '1' string)))))	double	true	try_add(c1, 1)
+tuple	2	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH" or "INTERVAL")	sqlExpr="(c2 + 1)"
+tuple	2	legacy	typed	(TryAdd (TryEval (Add (cast double (col 2)) (cast double (lit '1' string)))))	double	true	try_add(c2, 1)
+tuple	3	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING COLLATE UNICODE_CI"	right="STRING"	sqlExpr="(c3 + 1)"
+tuple	3	legacy	typed	(TryAdd (TryEval (Add (cast double (col 3)) (cast double (lit '1' string)))))	double	true	try_add(c3, 1)
+tuple	4	ansi	typed	(TryAdd (TryEval (Add (cast long (col 4)) (cast long (lit '1' string)))))	long	true	try_add(c4, 1)
+tuple	4	legacy	typed	(TryAdd (TryEval (Add (cast double (col 4)) (cast double (lit '1' string)))))	double	true	try_add(c4, 1)
+tuple	5	both	typed	(TryAdd (TryEval (Add (cast double (col 5)) (cast double (lit '1' string)))))	double	true	try_add(c5, 1)
+digest	54b50cfd7a620bf9bd74e5b0ac99340d4e22abe9e968bcd066226a554804de3d
+end
+cell	f3.try_multiply.collated
+request	d4011df88624b5036ddabdca1cbb9e19cd18dc67d14e7d6deb732e7079c7580b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_multiply('2', {0}) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" (string "UNICODE_CI") false)
+column	(field "c4" int false)
+column	(field "c5" (decimal 10 2) false)
+tuple	0	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="(2 * c0)"
+tuple	0	legacy	typed	(TryMultiply (TryEval (Multiply (cast double (lit '2' string)) (cast double (col 0)))))	double	true	try_multiply(2, c0)
+tuple	1	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING"	right="STRING COLLATE UTF8_LCASE"	sqlExpr="(2 * c1)"
+tuple	1	legacy	typed	(TryMultiply (TryEval (Multiply (cast double (lit '2' string)) (cast double (col 1)))))	double	true	try_multiply(2, c1)
+tuple	2	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="(2 * c2)"
+tuple	2	legacy	typed	(TryMultiply (TryEval (Multiply (cast double (lit '2' string)) (cast double (col 2)))))	double	true	try_multiply(2, c2)
+tuple	3	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING"	right="STRING COLLATE UNICODE_CI"	sqlExpr="(2 * c3)"
+tuple	3	legacy	typed	(TryMultiply (TryEval (Multiply (cast double (lit '2' string)) (cast double (col 3)))))	double	true	try_multiply(2, c3)
+tuple	4	ansi	typed	(TryMultiply (TryEval (Multiply (cast long (lit '2' string)) (cast long (col 4)))))	long	true	try_multiply(2, c4)
+tuple	4	legacy	typed	(TryMultiply (TryEval (Multiply (cast double (lit '2' string)) (cast double (col 4)))))	double	true	try_multiply(2, c4)
+tuple	5	both	typed	(TryMultiply (TryEval (Multiply (cast double (lit '2' string)) (cast double (col 5)))))	double	true	try_multiply(2, c5)
+digest	5fad5e467aa273d2c2851fb0c649e25e79cbe3d49e826bf06e4d0447837bbcc6
+end
+cell	f3.try_mod.collated
+request	b833679b2ff0ad3b1ea75d7e18051c4e7338b4b6c2ddc7ac658255bfccf5cb32
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_mod({0}, 'x') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" (string "UNICODE_CI") false)
+column	(field "c4" int false)
+column	(field "c5" (decimal 10 2) false)
+tuple	0	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="(c0 % x)"
+tuple	0	legacy	typed	(TryMod (TryEval (Remainder (cast double (col 0)) (cast double (lit 'x' string)))))	double	true	try_mod(c0, x)
+tuple	1	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING COLLATE UTF8_LCASE"	right="STRING"	sqlExpr="(c1 % x)"
+tuple	1	legacy	typed	(TryMod (TryEval (Remainder (cast double (col 1)) (cast double (lit 'x' string)))))	double	true	try_mod(c1, x)
+tuple	2	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType="NUMERIC"	sqlExpr="(c2 % x)"
+tuple	2	legacy	typed	(TryMod (TryEval (Remainder (cast double (col 2)) (cast double (lit 'x' string)))))	double	true	try_mod(c2, x)
+tuple	3	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING COLLATE UNICODE_CI"	right="STRING"	sqlExpr="(c3 % x)"
+tuple	3	legacy	typed	(TryMod (TryEval (Remainder (cast double (col 3)) (cast double (lit 'x' string)))))	double	true	try_mod(c3, x)
+tuple	4	ansi	typed	(TryMod (TryEval (Remainder (cast long (col 4)) (cast long (lit 'x' string)))))	long	true	try_mod(c4, x)
+tuple	4	legacy	typed	(TryMod (TryEval (Remainder (cast double (col 4)) (cast double (lit 'x' string)))))	double	true	try_mod(c4, x)
+tuple	5	both	typed	(TryMod (TryEval (Remainder (cast double (col 5)) (cast double (lit 'x' string)))))	double	true	try_mod(c5, x)
+digest	f4c1f55c82e2b3c5606285c0168b183ec0daf91fb9c2d6d7c4833f9207fba3e6
+end
+cell	f3.try_subtract.collated
+request	97f53637f57fc88edac2f76a4b238f06544e0aace72f1a9ae10a3933e9661fd3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '5' AS c0, '5' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'x' COLLATE UNICODE_CI AS c3, 7 AS c4, CAST(1.25 AS DECIMAL(10,2)) AS c5
+question	SELECT try_subtract('1', {0}) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" (string "UNICODE_CI") false)
+column	(field "c4" int false)
+column	(field "c5" (decimal 10 2) false)
+tuple	0	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH" or "INTERVAL")	sqlExpr="(1 - c0)"
+tuple	0	legacy	typed	(TrySubtract (TryEval (Subtract (cast double (lit '1' string)) (cast double (col 0)))))	double	true	try_subtract(1, c0)
+tuple	1	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING"	right="STRING COLLATE UTF8_LCASE"	sqlExpr="(1 - c1)"
+tuple	1	legacy	typed	(TrySubtract (TryEval (Subtract (cast double (lit '1' string)) (cast double (col 1)))))	double	true	try_subtract(1, c1)
+tuple	2	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE	actualDataType="STRING"	inputType=("NUMERIC" or "INTERVAL DAY TO SECOND" or "INTERVAL YEAR TO MONTH" or "INTERVAL")	sqlExpr="(1 - c2)"
+tuple	2	legacy	typed	(TrySubtract (TryEval (Subtract (cast double (lit '1' string)) (cast double (col 2)))))	double	true	try_subtract(1, c2)
+tuple	3	ansi	refused	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="STRING"	right="STRING COLLATE UNICODE_CI"	sqlExpr="(1 - c3)"
+tuple	3	legacy	typed	(TrySubtract (TryEval (Subtract (cast double (lit '1' string)) (cast double (col 3)))))	double	true	try_subtract(1, c3)
+tuple	4	ansi	typed	(TrySubtract (TryEval (Subtract (cast long (lit '1' string)) (cast long (col 4)))))	long	true	try_subtract(1, c4)
+tuple	4	legacy	typed	(TrySubtract (TryEval (Subtract (cast double (lit '1' string)) (cast double (col 4)))))	double	true	try_subtract(1, c4)
+tuple	5	both	typed	(TrySubtract (TryEval (Subtract (cast double (lit '1' string)) (cast double (col 5)))))	double	true	try_subtract(1, c5)
+digest	dbb2dc998916ad71302a5969bdbddba0e0b4ddda7b817e17994081cd0e09ff5c
+end
+cell	f3.array_append.null
+request	61a16515a0e830ecf09e4d3a05775105711bad3e92165e638c7338af47ff85cf
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_append({0}, NULL) FROM p
+outcome	answered
+column	(field "c0" (array (array int false) false) false)
+column	(field "c1" (array (map string int false) false) false)
+column	(field "c2" (array (struct (field "a" int false)) false) false)
+column	(field "c3" (array (struct (field "a" (array int false) false)) false) false)
+column	(field "c4" (array (map int (array (struct (field "b" int false)) false) false) false) false)
+column	(field "c5" (array int false) false)
+column	(field "c6" (array (array int false) true) false)
+column	(field "c7" (array (array int true) true) true)
+column	(field "c8" (array (array int true) false) false)
+column	(field "c9" (array (map string (struct (field "x" (map string int false) false)) false) false) false)
+column	(field "c10" (array (array (array int false) false) false) false)
+column	(field "c11" (array (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) false) false)
+tuple	0	both	typed	(ArrayAppend (col 0) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_append(c0, NULL)
+tuple	1	both	typed	(ArrayAppend (col 1) (cast (map string int false) (lit NULL null)))	(array (map string int true) true)	false	array_append(c1, NULL)
+tuple	2	both	typed	(ArrayAppend (col 2) (cast (struct (field "a" int false)) (lit NULL null)))	(array (struct (field "a" int true)) true)	false	array_append(c2, NULL)
+tuple	3	both	typed	(ArrayAppend (col 3) (cast (struct (field "a" (array int false) false)) (lit NULL null)))	(array (struct (field "a" (array int true) true)) true)	false	array_append(c3, NULL)
+tuple	4	both	typed	(ArrayAppend (col 4) (cast (map int (array (struct (field "b" int false)) false) false) (lit NULL null)))	(array (map int (array (struct (field "b" int true)) true) true) true)	false	array_append(c4, NULL)
+tuple	5	both	typed	(ArrayAppend (col 5) (cast int (lit NULL null)))	(array int true)	false	array_append(c5, NULL)
+tuple	6	both	typed	(ArrayAppend (col 6) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_append(c6, NULL)
+tuple	7	both	typed	(ArrayAppend (col 7) (cast (array int true) (lit NULL null)))	(array (array int true) true)	true	array_append(c7, NULL)
+tuple	8	both	typed	(ArrayAppend (col 8) (cast (array int true) (lit NULL null)))	(array (array int true) true)	false	array_append(c8, NULL)
+tuple	9	both	typed	(ArrayAppend (col 9) (cast (map string (struct (field "x" (map string int false) false)) false) (lit NULL null)))	(array (map string (struct (field "x" (map string int true) true)) true) true)	false	array_append(c9, NULL)
+tuple	10	both	typed	(ArrayAppend (col 10) (cast (array (array int false) false) (lit NULL null)))	(array (array (array int true) true) true)	false	array_append(c10, NULL)
+tuple	11	both	typed	(ArrayAppend (col 11) (cast (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) (lit NULL null)))	(array (struct (field "a" int true) (field "b" (string "UTF8_LCASE") true)) true)	false	array_append(c11, NULL)
+digest	4c608c908ec98f314a7278ee280db4a5cdffbd7c5fd13e0a888ecd0b65840af4
+end
+cell	f3.array_prepend.null
+request	6ce2fe258bb2dbef1bedcfe4596df1e718a79a6bee0a5c2661373ed88730ab80
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_prepend({0}, NULL) FROM p
+outcome	answered
+column	(field "c0" (array (array int false) false) false)
+column	(field "c1" (array (map string int false) false) false)
+column	(field "c2" (array (struct (field "a" int false)) false) false)
+column	(field "c3" (array (struct (field "a" (array int false) false)) false) false)
+column	(field "c4" (array (map int (array (struct (field "b" int false)) false) false) false) false)
+column	(field "c5" (array int false) false)
+column	(field "c6" (array (array int false) true) false)
+column	(field "c7" (array (array int true) true) true)
+column	(field "c8" (array (array int true) false) false)
+column	(field "c9" (array (map string (struct (field "x" (map string int false) false)) false) false) false)
+column	(field "c10" (array (array (array int false) false) false) false)
+column	(field "c11" (array (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) false) false)
+tuple	0	both	typed	(ArrayPrepend (col 0) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_prepend(c0, NULL)
+tuple	1	both	typed	(ArrayPrepend (col 1) (cast (map string int false) (lit NULL null)))	(array (map string int true) true)	false	array_prepend(c1, NULL)
+tuple	2	both	typed	(ArrayPrepend (col 2) (cast (struct (field "a" int false)) (lit NULL null)))	(array (struct (field "a" int true)) true)	false	array_prepend(c2, NULL)
+tuple	3	both	typed	(ArrayPrepend (col 3) (cast (struct (field "a" (array int false) false)) (lit NULL null)))	(array (struct (field "a" (array int true) true)) true)	false	array_prepend(c3, NULL)
+tuple	4	both	typed	(ArrayPrepend (col 4) (cast (map int (array (struct (field "b" int false)) false) false) (lit NULL null)))	(array (map int (array (struct (field "b" int true)) true) true) true)	false	array_prepend(c4, NULL)
+tuple	5	both	typed	(ArrayPrepend (col 5) (cast int (lit NULL null)))	(array int true)	false	array_prepend(c5, NULL)
+tuple	6	both	typed	(ArrayPrepend (col 6) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_prepend(c6, NULL)
+tuple	7	both	typed	(ArrayPrepend (col 7) (cast (array int true) (lit NULL null)))	(array (array int true) true)	true	array_prepend(c7, NULL)
+tuple	8	both	typed	(ArrayPrepend (col 8) (cast (array int true) (lit NULL null)))	(array (array int true) true)	false	array_prepend(c8, NULL)
+tuple	9	both	typed	(ArrayPrepend (col 9) (cast (map string (struct (field "x" (map string int false) false)) false) (lit NULL null)))	(array (map string (struct (field "x" (map string int true) true)) true) true)	false	array_prepend(c9, NULL)
+tuple	10	both	typed	(ArrayPrepend (col 10) (cast (array (array int false) false) (lit NULL null)))	(array (array (array int true) true) true)	false	array_prepend(c10, NULL)
+tuple	11	both	typed	(ArrayPrepend (col 11) (cast (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) (lit NULL null)))	(array (struct (field "a" int true) (field "b" (string "UTF8_LCASE") true)) true)	false	array_prepend(c11, NULL)
+digest	46349506f6a20f7886556bd3fcf83d3491d67305693ffbfb1104060a89bffe0a
+end
+cell	f3.array_insert.first
+request	75b3e2f97b814cbc3e65e93bbebd9a2cdd839716d237497f246e77bf2b1143a4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_insert({0}, 1, NULL) FROM p
+outcome	answered
+column	(field "c0" (array (array int false) false) false)
+column	(field "c1" (array (map string int false) false) false)
+column	(field "c2" (array (struct (field "a" int false)) false) false)
+column	(field "c3" (array (struct (field "a" (array int false) false)) false) false)
+column	(field "c4" (array (map int (array (struct (field "b" int false)) false) false) false) false)
+column	(field "c5" (array int false) false)
+column	(field "c6" (array (array int false) true) false)
+column	(field "c7" (array (array int true) true) true)
+column	(field "c8" (array (array int true) false) false)
+column	(field "c9" (array (map string (struct (field "x" (map string int false) false)) false) false) false)
+column	(field "c10" (array (array (array int false) false) false) false)
+column	(field "c11" (array (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) false) false)
+tuple	0	both	typed	(ArrayInsert (col 0) (lit 1 int) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_insert(c0, 1, NULL)
+tuple	1	both	typed	(ArrayInsert (col 1) (lit 1 int) (cast (map string int false) (lit NULL null)))	(array (map string int true) true)	false	array_insert(c1, 1, NULL)
+tuple	2	both	typed	(ArrayInsert (col 2) (lit 1 int) (cast (struct (field "a" int false)) (lit NULL null)))	(array (struct (field "a" int true)) true)	false	array_insert(c2, 1, NULL)
+tuple	3	both	typed	(ArrayInsert (col 3) (lit 1 int) (cast (struct (field "a" (array int false) false)) (lit NULL null)))	(array (struct (field "a" (array int true) true)) true)	false	array_insert(c3, 1, NULL)
+tuple	4	both	typed	(ArrayInsert (col 4) (lit 1 int) (cast (map int (array (struct (field "b" int false)) false) false) (lit NULL null)))	(array (map int (array (struct (field "b" int true)) true) true) true)	false	array_insert(c4, 1, NULL)
+tuple	5	both	typed	(ArrayInsert (col 5) (lit 1 int) (cast int (lit NULL null)))	(array int true)	false	array_insert(c5, 1, NULL)
+tuple	6	both	typed	(ArrayInsert (col 6) (lit 1 int) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_insert(c6, 1, NULL)
+tuple	7	both	typed	(ArrayInsert (col 7) (lit 1 int) (cast (array int true) (lit NULL null)))	(array (array int true) true)	true	array_insert(c7, 1, NULL)
+tuple	8	both	typed	(ArrayInsert (col 8) (lit 1 int) (cast (array int true) (lit NULL null)))	(array (array int true) true)	false	array_insert(c8, 1, NULL)
+tuple	9	both	typed	(ArrayInsert (col 9) (lit 1 int) (cast (map string (struct (field "x" (map string int false) false)) false) (lit NULL null)))	(array (map string (struct (field "x" (map string int true) true)) true) true)	false	array_insert(c9, 1, NULL)
+tuple	10	both	typed	(ArrayInsert (col 10) (lit 1 int) (cast (array (array int false) false) (lit NULL null)))	(array (array (array int true) true) true)	false	array_insert(c10, 1, NULL)
+tuple	11	both	typed	(ArrayInsert (col 11) (lit 1 int) (cast (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) (lit NULL null)))	(array (struct (field "a" int true) (field "b" (string "UTF8_LCASE") true)) true)	false	array_insert(c11, 1, NULL)
+digest	2490745cc3653e062e168516a6b53b56ccf5f8750e315ca7189e9568886fba56
+end
+cell	f3.array_insert.last
+request	89f3a759fbf89f170bfd1afc0ec13475dd880f988ec7856421099396880c81fe
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_insert({0}, -1, NULL) FROM p
+outcome	answered
+column	(field "c0" (array (array int false) false) false)
+column	(field "c1" (array (map string int false) false) false)
+column	(field "c2" (array (struct (field "a" int false)) false) false)
+column	(field "c3" (array (struct (field "a" (array int false) false)) false) false)
+column	(field "c4" (array (map int (array (struct (field "b" int false)) false) false) false) false)
+column	(field "c5" (array int false) false)
+column	(field "c6" (array (array int false) true) false)
+column	(field "c7" (array (array int true) true) true)
+column	(field "c8" (array (array int true) false) false)
+column	(field "c9" (array (map string (struct (field "x" (map string int false) false)) false) false) false)
+column	(field "c10" (array (array (array int false) false) false) false)
+column	(field "c11" (array (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) false) false)
+tuple	0	both	typed	(ArrayInsert (col 0) (lit -1 int) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_insert(c0, -1, NULL)
+tuple	1	both	typed	(ArrayInsert (col 1) (lit -1 int) (cast (map string int false) (lit NULL null)))	(array (map string int true) true)	false	array_insert(c1, -1, NULL)
+tuple	2	both	typed	(ArrayInsert (col 2) (lit -1 int) (cast (struct (field "a" int false)) (lit NULL null)))	(array (struct (field "a" int true)) true)	false	array_insert(c2, -1, NULL)
+tuple	3	both	typed	(ArrayInsert (col 3) (lit -1 int) (cast (struct (field "a" (array int false) false)) (lit NULL null)))	(array (struct (field "a" (array int true) true)) true)	false	array_insert(c3, -1, NULL)
+tuple	4	both	typed	(ArrayInsert (col 4) (lit -1 int) (cast (map int (array (struct (field "b" int false)) false) false) (lit NULL null)))	(array (map int (array (struct (field "b" int true)) true) true) true)	false	array_insert(c4, -1, NULL)
+tuple	5	both	typed	(ArrayInsert (col 5) (lit -1 int) (cast int (lit NULL null)))	(array int true)	false	array_insert(c5, -1, NULL)
+tuple	6	both	typed	(ArrayInsert (col 6) (lit -1 int) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_insert(c6, -1, NULL)
+tuple	7	both	typed	(ArrayInsert (col 7) (lit -1 int) (cast (array int true) (lit NULL null)))	(array (array int true) true)	true	array_insert(c7, -1, NULL)
+tuple	8	both	typed	(ArrayInsert (col 8) (lit -1 int) (cast (array int true) (lit NULL null)))	(array (array int true) true)	false	array_insert(c8, -1, NULL)
+tuple	9	both	typed	(ArrayInsert (col 9) (lit -1 int) (cast (map string (struct (field "x" (map string int false) false)) false) (lit NULL null)))	(array (map string (struct (field "x" (map string int true) true)) true) true)	false	array_insert(c9, -1, NULL)
+tuple	10	both	typed	(ArrayInsert (col 10) (lit -1 int) (cast (array (array int false) false) (lit NULL null)))	(array (array (array int true) true) true)	false	array_insert(c10, -1, NULL)
+tuple	11	both	typed	(ArrayInsert (col 11) (lit -1 int) (cast (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) (lit NULL null)))	(array (struct (field "a" int true) (field "b" (string "UTF8_LCASE") true)) true)	false	array_insert(c11, -1, NULL)
+digest	270c75a37aafaee35d33b729dd8d6bb54c213fe22ab671179ed9abe047ea471a
+end
+cell	f3.array_insert.past
+request	6bfee31fe4f4c0af4c1e04ada8802e500409520dbf34a1c4b5807f418f74cc2a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(array(1)) AS c0, array(map('a', 1)) AS c1, array(named_struct('a', 1)) AS c2, array(named_struct('a', array(1))) AS c3, array(map(1, array(named_struct('b', 1)))) AS c4, array(1) AS c5, array(array(1), NULL) AS c6, CAST(NULL AS ARRAY<ARRAY<INT>>) AS c7, array(array(CAST(NULL AS INT))) AS c8, array(map('a', named_struct('x', map('k', 1)))) AS c9, array(array(array(1))) AS c10, array(named_struct('a', 1, 'b', 'x' COLLATE UTF8_LCASE)) AS c11
+question	SELECT array_insert({0}, 5, NULL) FROM p
+outcome	answered
+column	(field "c0" (array (array int false) false) false)
+column	(field "c1" (array (map string int false) false) false)
+column	(field "c2" (array (struct (field "a" int false)) false) false)
+column	(field "c3" (array (struct (field "a" (array int false) false)) false) false)
+column	(field "c4" (array (map int (array (struct (field "b" int false)) false) false) false) false)
+column	(field "c5" (array int false) false)
+column	(field "c6" (array (array int false) true) false)
+column	(field "c7" (array (array int true) true) true)
+column	(field "c8" (array (array int true) false) false)
+column	(field "c9" (array (map string (struct (field "x" (map string int false) false)) false) false) false)
+column	(field "c10" (array (array (array int false) false) false) false)
+column	(field "c11" (array (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) false) false)
+tuple	0	both	typed	(ArrayInsert (col 0) (lit 5 int) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_insert(c0, 5, NULL)
+tuple	1	both	typed	(ArrayInsert (col 1) (lit 5 int) (cast (map string int false) (lit NULL null)))	(array (map string int true) true)	false	array_insert(c1, 5, NULL)
+tuple	2	both	typed	(ArrayInsert (col 2) (lit 5 int) (cast (struct (field "a" int false)) (lit NULL null)))	(array (struct (field "a" int true)) true)	false	array_insert(c2, 5, NULL)
+tuple	3	both	typed	(ArrayInsert (col 3) (lit 5 int) (cast (struct (field "a" (array int false) false)) (lit NULL null)))	(array (struct (field "a" (array int true) true)) true)	false	array_insert(c3, 5, NULL)
+tuple	4	both	typed	(ArrayInsert (col 4) (lit 5 int) (cast (map int (array (struct (field "b" int false)) false) false) (lit NULL null)))	(array (map int (array (struct (field "b" int true)) true) true) true)	false	array_insert(c4, 5, NULL)
+tuple	5	both	typed	(ArrayInsert (col 5) (lit 5 int) (cast int (lit NULL null)))	(array int true)	false	array_insert(c5, 5, NULL)
+tuple	6	both	typed	(ArrayInsert (col 6) (lit 5 int) (cast (array int false) (lit NULL null)))	(array (array int true) true)	false	array_insert(c6, 5, NULL)
+tuple	7	both	typed	(ArrayInsert (col 7) (lit 5 int) (cast (array int true) (lit NULL null)))	(array (array int true) true)	true	array_insert(c7, 5, NULL)
+tuple	8	both	typed	(ArrayInsert (col 8) (lit 5 int) (cast (array int true) (lit NULL null)))	(array (array int true) true)	false	array_insert(c8, 5, NULL)
+tuple	9	both	typed	(ArrayInsert (col 9) (lit 5 int) (cast (map string (struct (field "x" (map string int false) false)) false) (lit NULL null)))	(array (map string (struct (field "x" (map string int true) true)) true) true)	false	array_insert(c9, 5, NULL)
+tuple	10	both	typed	(ArrayInsert (col 10) (lit 5 int) (cast (array (array int false) false) (lit NULL null)))	(array (array (array int true) true) true)	false	array_insert(c10, 5, NULL)
+tuple	11	both	typed	(ArrayInsert (col 11) (lit 5 int) (cast (struct (field "a" int false) (field "b" (string "UTF8_LCASE") false)) (lit NULL null)))	(array (struct (field "a" int true) (field "b" (string "UTF8_LCASE") true)) true)	false	array_insert(c11, 5, NULL)
+digest	2455b597cf3d6c96f999d799eef78d945b837faab98c6e30f68147faee49018b
+end
+cell	f3.mask.upper.two
+request	da01c4f2fd7e701d05bddf96f6cb0cdf115cec7a15651c9c1abfc2fb0a82276d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'é') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'é' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c0, é, x, n, NULL)
+tuple	1	both	typed	(Mask (col 1) (lit 'é' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'n' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'é' collate UTF8_LCASE, 'x' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)
+tuple	2	both	typed	(Mask (col 2) (lit 'é' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c2, é, x, n, NULL)
+tuple	3	both	typed	(Mask (col 3) (lit 'é' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c3, é, x, n, NULL)
+tuple	4	both	typed	(Mask (col 4) (lit 'é' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c4, é, x, n, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit 'é' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c5, é, x, n, NULL)
+digest	19430c0b9a7840d3f68a0acdf03a356ded224dbb0fd2b6c7b79374ca1c7baf6f
+end
+cell	f3.mask.upper.four
+request	1f479b1fbde989d40f7961987d2e80c5291c150ebdeb7a64c7305dae9ac60d16
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, '😀') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit '😀' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c0, 😀, x, n, NULL)
+tuple	1	both	typed	(Mask (col 1) (lit '😀' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'n' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, '😀' collate UTF8_LCASE, 'x' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)
+tuple	2	both	typed	(Mask (col 2) (lit '😀' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c2, 😀, x, n, NULL)
+tuple	3	both	typed	(Mask (col 3) (lit '😀' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c3, 😀, x, n, NULL)
+tuple	4	both	typed	(Mask (col 4) (lit '😀' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c4, 😀, x, n, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit '😀' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c5, 😀, x, n, NULL)
+digest	f628381bb752710899f8075836b80d721f2dbbb4d5ccdf663cbbeaa325523db2
+end
+cell	f3.mask.lower.two
+request	45e34ec6c4bfed587ab08ef42ad1f9bda022c9ea3a7e1b489b672a3024158a15
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'é') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'X' string) (lit 'é' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c0, X, é, n, NULL)
+tuple	1	both	typed	(Mask (col 1) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'é' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'n' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'X' collate UTF8_LCASE, 'é' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)
+tuple	2	both	typed	(Mask (col 2) (lit 'X' string) (lit 'é' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c2, X, é, n, NULL)
+tuple	3	both	typed	(Mask (col 3) (lit 'X' string) (lit 'é' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c3, X, é, n, NULL)
+tuple	4	both	typed	(Mask (col 4) (lit 'X' string) (lit 'é' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c4, X, é, n, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' string) (lit 'é' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c5, X, é, n, NULL)
+digest	7fc8a674ca3148eb4b48c21c12253fad60166cc49ff9730851a6499734e23d80
+end
+cell	f3.mask.lower.four
+request	397fa7b1fa251c4dc6388e1b68989144102da4c7a03c11604856479dca0a85fc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', '😀') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'X' string) (lit '😀' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c0, X, 😀, n, NULL)
+tuple	1	both	typed	(Mask (col 1) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit '😀' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'n' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'X' collate UTF8_LCASE, '😀' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)
+tuple	2	both	typed	(Mask (col 2) (lit 'X' string) (lit '😀' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c2, X, 😀, n, NULL)
+tuple	3	both	typed	(Mask (col 3) (lit 'X' string) (lit '😀' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c3, X, 😀, n, NULL)
+tuple	4	both	typed	(Mask (col 4) (lit 'X' string) (lit '😀' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c4, X, 😀, n, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' string) (lit '😀' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c5, X, 😀, n, NULL)
+digest	dbfc3f1a2d1230302d8d3b1d92d4e9531c880ab636a6dd45912de2a24fc40b8c
+end
+cell	f3.mask.digit.two
+request	8ffaa5cb8eef7d6170ed48b3b6e587879da5d25a226048766c95ae0dc22be75c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', 'é') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'X' string) (lit 'y' string) (lit 'é' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c0, X, y, é, NULL)
+tuple	1	both	typed	(Mask (col 1) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'y' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'é' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'X' collate UTF8_LCASE, 'y' collate UTF8_LCASE, 'é' collate UTF8_LCASE, NULL)
+tuple	2	both	typed	(Mask (col 2) (lit 'X' string) (lit 'y' string) (lit 'é' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c2, X, y, é, NULL)
+tuple	3	both	typed	(Mask (col 3) (lit 'X' string) (lit 'y' string) (lit 'é' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c3, X, y, é, NULL)
+tuple	4	both	typed	(Mask (col 4) (lit 'X' string) (lit 'y' string) (lit 'é' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c4, X, y, é, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' string) (lit 'y' string) (lit 'é' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c5, X, y, é, NULL)
+digest	87ae668a8867c0452864097af32d2ce4a799f4bd2a38ec28e9995d94e9d1bfe0
+end
+cell	f3.mask.digit.four
+request	4b7eb9ccb2ff1e287b45860dd0307b5e5b9707f7625a361f3974318be36fb598
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', '😀') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'X' string) (lit 'y' string) (lit '😀' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c0, X, y, 😀, NULL)
+tuple	1	both	typed	(Mask (col 1) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'y' collate UTF8_LCASE (string "UTF8_LCASE")) (lit '😀' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'X' collate UTF8_LCASE, 'y' collate UTF8_LCASE, '😀' collate UTF8_LCASE, NULL)
+tuple	2	both	typed	(Mask (col 2) (lit 'X' string) (lit 'y' string) (lit '😀' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c2, X, y, 😀, NULL)
+tuple	3	both	typed	(Mask (col 3) (lit 'X' string) (lit 'y' string) (lit '😀' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c3, X, y, 😀, NULL)
+tuple	4	both	typed	(Mask (col 4) (lit 'X' string) (lit 'y' string) (lit '😀' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c4, X, y, 😀, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' string) (lit 'y' string) (lit '😀' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c5, X, y, 😀, NULL)
+digest	639d9f48233883d92d401b9131496b22a304a456cb984630f17d2a0492ea021c
+end
+cell	f3.mask.other.two
+request	5c00caa24a880e542367fa0c9a1c5246dc5a3f66464d20a3fd3d74dc0cdd6d82
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', 'd', 'é') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit 'é' string))	string	true	mask(c0, X, y, d, é)
+tuple	1	both	typed	(Mask (col 1) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'y' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'd' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'é' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'X' collate UTF8_LCASE, 'y' collate UTF8_LCASE, 'd' collate UTF8_LCASE, 'é' collate UTF8_LCASE)
+tuple	2	both	typed	(Mask (col 2) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit 'é' string))	string	true	mask(c2, X, y, d, é)
+tuple	3	both	typed	(Mask (col 3) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit 'é' string))	string	true	mask(c3, X, y, d, é)
+tuple	4	both	typed	(Mask (col 4) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit 'é' string))	string	true	mask(c4, X, y, d, é)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit 'é' string))	string	true	mask(c5, X, y, d, é)
+digest	1317a22a4291688a07befcbc2e8624ae8af0907b0cd27530736f29f5449cddd4
+end
+cell	f3.mask.other.four
+request	d36a7b9500cde0205f996c2843d7660bb0d1f5c6c934450aca3fee7721753b6d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T16:03:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'AbC1-x' AS c0, 'AbC1-x' COLLATE UTF8_LCASE AS c1, CAST(NULL AS STRING) AS c2, 'X' AS c3, 'é' AS c4, 'XY' AS c5
+question	SELECT mask({0}, 'X', 'y', 'd', '😀') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" (string "UTF8_LCASE") false)
+column	(field "c2" string true)
+column	(field "c3" string false)
+column	(field "c4" string false)
+column	(field "c5" string false)
+tuple	0	both	typed	(Mask (col 0) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit '😀' string))	string	true	mask(c0, X, y, d, 😀)
+tuple	1	both	typed	(Mask (col 1) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'y' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'd' collate UTF8_LCASE (string "UTF8_LCASE")) (lit '😀' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c1, 'X' collate UTF8_LCASE, 'y' collate UTF8_LCASE, 'd' collate UTF8_LCASE, '😀' collate UTF8_LCASE)
+tuple	2	both	typed	(Mask (col 2) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit '😀' string))	string	true	mask(c2, X, y, d, 😀)
+tuple	3	both	typed	(Mask (col 3) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit '😀' string))	string	true	mask(c3, X, y, d, 😀)
+tuple	4	both	typed	(Mask (col 4) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit '😀' string))	string	true	mask(c4, X, y, d, 😀)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' string) (lit 'y' string) (lit 'd' string) (lit '😀' string))	string	true	mask(c5, X, y, d, 😀)
+digest	9d430482d4a83da7024dc643d89be606e19160e5aa56d437ce9ef1f1b6da44ce
+end

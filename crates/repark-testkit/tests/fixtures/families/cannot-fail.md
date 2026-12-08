@@ -1,10 +1,12 @@
-# Functions declared unable to fail
+# Candidates, not in force: functions measured unable to fail
 
-Each row is a function a family declares unable to fail in the modes it names. Every other declared function is
-declared able to fail in both modes. A row holds only where no executed edge of the function raises in that
-mode (the `failure` test checks the stored edges) and the Spark 4.1.2 evaluation of the expression and its
-helpers was read and has no raise path in that mode; the reason names the class and what its evaluation does.
-An implicit cast Spark inserts before the call is the coercion's, not the function's.
+These rows are candidates for a later stage, not claims: every declared function says it can fail in both modes
+until the optimizer and the kernels exist (owner, 2026-12-08), and no test reads this table. A row was measured
+where no executed edge of the function raised in that mode and the Spark 4.1.2 evaluation of the expression and
+its helpers was read with no raise path in that mode; the reason names the class and what its evaluation does.
+An implicit cast Spark inserts before the call is the coercion's, not the function's. The second review proved
+four rows false and they are removed: `date_trunc` and `months_between` (long overflow at the timestamp limits),
+`trunc` (date limits) and `corr` (DIVIDE_BY_ZERO under ANSI over a constant column).
 
 | function | ANSI | legacy | reason |
 |---|---|---|---|
@@ -37,7 +39,6 @@ An implicit cast Spark inserts before the call is the coercion's, not the functi
 | chr | cannot fail | cannot fail | Chr: the character of the value modulo 256, empty for a negative value; never raises |
 | coalesce | cannot fail | cannot fail | Coalesce: returns one of its evaluated arguments; its errors are analysis checks of the argument types |
 | contains | cannot fail | cannot fail | ContainsExpressionBuilder: a substring test of two strings under their collation; never raises |
-| corr | cannot fail | cannot fail | Corr: DOUBLE moments; a division by zero gives NULL or NaN, never an exception |
 | cos | cannot fail | cannot fail | Cos: java.lang.Math over DOUBLE; an argument out of the domain gives NaN or infinity, never an exception |
 | cosh | cannot fail | cannot fail | Cosh: java.lang.Math over DOUBLE; an argument out of the domain gives NaN or infinity, never an exception |
 | cot | cannot fail | cannot fail | Cot: java.lang.Math over DOUBLE; an argument out of the domain gives NaN or infinity, never an exception |
@@ -50,7 +51,6 @@ An implicit cast Spark inserts before the call is the coercion's, not the functi
 | cume_dist | cannot fail | cannot fail | CumeDist: a counter over the ordered window frame; its errors are analysis checks |
 | curdate | cannot fail | cannot fail | CurDateExpressionBuilder: replaced by a literal of the query's start before evaluation; never raises |
 | current_timezone | cannot fail | cannot fail | CurrentTimeZone: replaced by a literal of the query's start before evaluation; never raises |
-| date_trunc | cannot fail | cannot fail | TruncTimestamp: truncates to a level; an unknown level gives NULL |
 | dayname | cannot fail | cannot fail | DayName: a field of a date read with DateTimeUtils from days since the epoch; never raises |
 | dayofmonth | cannot fail | cannot fail | DayOfMonth: a field of a date read with DateTimeUtils from days since the epoch; never raises |
 | dayofweek | cannot fail | cannot fail | DayOfWeek: a field of a date read with DateTimeUtils from days since the epoch; never raises |
@@ -105,7 +105,6 @@ An implicit cast Spark inserts before the call is the coercion's, not the functi
 | minute | cannot fail | cannot fail | MinuteExpressionBuilder: a field of a timestamp or a time read with DateTimeUtils; never raises |
 | month | cannot fail | cannot fail | Month: a field of a date read with DateTimeUtils from days since the epoch; never raises |
 | monthname | cannot fail | cannot fail | MonthName: a field of a date read with DateTimeUtils from days since the epoch; never raises |
-| months_between | cannot fail | cannot fail | MonthsBetween: a DOUBLE difference of two timestamps' months; never raises |
 | named_struct | cannot fail | cannot fail | CreateNamedStruct: a row of its evaluated values; its errors are analysis checks of the names |
 | ntile | cannot fail | cannot fail | NTile: a counter over the ordered window frame; its errors are analysis checks |
 | nvl | cannot fail | cannot fail | Nvl: returns one of its evaluated arguments; its errors are analysis checks of the argument types |
@@ -151,7 +150,6 @@ An implicit cast Spark inserts before the call is the coercion's, not the functi
 | tanh | cannot fail | cannot fail | Tanh: java.lang.Math over DOUBLE; an argument out of the domain gives NaN or infinity, never an exception |
 | translate | cannot fail | cannot fail | StringTranslate: replaces characters or substrings of a string; never raises |
 | trim | cannot fail | cannot fail | StringTrim: removes leading or trailing characters; never raises |
-| trunc | cannot fail | cannot fail | TruncDate: truncates to a level; an unknown level gives NULL |
 | try_add | cannot fail | cannot fail | TryAdd: TryEval runs the operator and returns NULL for any exception it raises |
 | try_divide | cannot fail | cannot fail | TryDivide: TryEval runs the operator and returns NULL for any exception it raises |
 | try_mod | cannot fail | cannot fail | TryMod: TryEval runs the operator and returns NULL for any exception it raises |

@@ -18,7 +18,7 @@ use crate::literals::number;
 
 pub const SETS: &[&str] = &[
     "b1a", "b1b", "b2", "b3", "b4", "b5", "b6", "b7", "p2a", "p2b", "p3a", "p3b", "p4a", "p4b",
-    "q1", "q2", "q3", "q4", "q5", "q6", "q7",
+    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "v2", "f2", "f3",
 ];
 
 pub fn sets() -> Vec<AnswerSet> {
@@ -88,6 +88,12 @@ pub fn written(part: &str) -> Option<Written_> {
     }
     if part == "NULL" {
         return Some(Written_::Null);
+    }
+    if part == "CAST(NULL AS INT)" {
+        return Some(Written_::Value(
+            Scalar::Null(DataType::Integer),
+            part.to_string(),
+        ));
     }
     if part == "true" || part == "false" {
         return Some(Written_::Value(
@@ -703,6 +709,7 @@ enum Outcome {
 }
 
 struct Case<'a> {
+    id: &'a str,
     name: &'a str,
     key: &'a str,
     display: &'a str,
@@ -723,6 +730,11 @@ fn outcome(lookup: &Assembled, case: &Case<'_>, answer: &Typed, found: &Ours) ->
         && judge(answer, primary, case.call, case.key, case.key, case.key).is_none()
     {
         return Outcome::Agrees;
+    }
+    let rest =
+        |typed: &Typed| judge(typed, found, case.call, case.display, &written, case.key).is_none();
+    if let Some(name) = crate::known::recorded(case.id, case.ansi, answer, found, &rest) {
+        return Outcome::Known(name);
     }
     match known(&written, &problem) {
         Some(reason) => Outcome::Known(reason),
@@ -815,6 +827,7 @@ pub fn run(lookup: &Assembled, families: &BTreeMap<String, String>, answers: &[A
                     continue;
                 }
                 let case = Case {
+                    id: answer.id(),
                     name: &name,
                     key: &key,
                     display: &display,
@@ -942,6 +955,8 @@ fn every_declared_function_equals_spark_on_its_cells_in_both_modes() {
         found.off.len(),
         found.cells
     );
+    let recorded = crate::known::recorded_problems(&found.known);
+    assert!(recorded.is_empty(), "{recorded:#?}");
 }
 
 #[test]
@@ -959,5 +974,19 @@ fn no_function_is_declared_without_cells() {
     assert!(
         unmeasured.is_empty(),
         "declared without cells: {unmeasured:?}"
+    );
+}
+
+#[test]
+fn no_cell_of_set_f3_is_refused_by_name_as_not_yet() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/families");
+    let set = AnswerSet::load(&root.join("f3.requests.txt"), &root.join("f3.answers.txt"))
+        .unwrap_or_else(|error| panic!("f3: {error:?}"));
+    let tally = run(&Assembled::new(), &declared_families(), set.answers());
+    let cells: usize = tally.cells.values().sum();
+    assert!(
+        cells > 0 && tally.not_yet == 0,
+        "set f3: {cells} cell-modes, {} refused by name as not yet",
+        tally.not_yet
     );
 }

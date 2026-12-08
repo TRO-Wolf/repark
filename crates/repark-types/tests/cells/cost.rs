@@ -2,8 +2,8 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use repark_types::{
-    ArrayValue, CharLength, CharValue, DataType, Equality, Field, MAX_CHAR_LENGTH, MapValue,
-    Scalar, StructValue,
+    ArrayValue, CharLength, CharValue, DataType, Equality, Field, MAX_CHAR_LENGTH, MAX_NESTING,
+    MapValue, Scalar, StructValue,
 };
 
 const PROBE: &str = "REPARK_TYPES_COST_PROBE";
@@ -69,7 +69,20 @@ fn run_char() {
 }
 
 fn run_store(depth: usize) {
-    let (_, value) = chain(depth, false);
+    let mut data_type = DataType::Integer;
+    let mut value = Scalar::Integer(1);
+    for _ in 0..depth {
+        match ArrayValue::new(data_type.clone(), false, vec![value]) {
+            Ok(built) => {
+                data_type = DataType::array(data_type, false);
+                value = Scalar::Array(built);
+            }
+            Err(error) => {
+                println!("REFUSED {}", error.condition().name());
+                return;
+            }
+        }
+    }
     match repark_error::text::print_value(&value) {
         Ok(text) => println!("STORED {}", text.len()),
         Err(error) => println!("REFUSED {}", error.condition().name()),
@@ -157,10 +170,10 @@ fn measure(spec: &str) -> (f64, u64) {
 }
 
 #[test]
-fn a_value_chain_at_the_parser_limit_stores_and_one_at_16000_levels_is_refused_at_once() {
-    let (seconds, kb, said) = measure_with("store:1900");
+fn a_value_chain_at_the_bound_stores_and_one_at_16000_levels_is_refused_at_once() {
+    let (seconds, kb, said) = measure_with(&format!("store:{MAX_NESTING}"));
     eprintln!(
-        "store 1,900 levels: {seconds:.3} s, peak {} MB, {said}",
+        "store {MAX_NESTING} levels: {seconds:.3} s, peak {} MB, {said}",
         kb / MB
     );
     assert!(said.starts_with("STORED "), "{said}");
@@ -170,7 +183,7 @@ fn a_value_chain_at_the_parser_limit_stores_and_one_at_16000_levels_is_refused_a
         "store 16,000 levels: {seconds:.3} s, peak {} MB, {said}",
         kb / MB
     );
-    assert_eq!(said, "REFUSED INTERNAL_ERROR");
+    assert_eq!(said, "REFUSED REPARK_TYPE_NESTING_TOO_DEEP");
     assert!(seconds < 1.0 && kb < 50 * MB, "{seconds} s, {kb} kB");
 }
 
@@ -195,9 +208,12 @@ fn a_char_of_the_largest_length_is_refused_before_it_is_padded() {
 }
 
 #[test]
-fn value_chains_of_5000_and_16000_levels_stay_under_100_mb_and_one_second() {
-    for spec in ["array:5000", "array:16000", "struct:5000", "struct:16000"] {
-        let (seconds, kb) = measure(spec);
+fn value_chains_at_the_bound_stay_under_100_mb_and_one_second() {
+    for spec in [
+        format!("array:{MAX_NESTING}"),
+        format!("struct:{MAX_NESTING}"),
+    ] {
+        let (seconds, kb) = measure(&spec);
         eprintln!("{spec}: {seconds:.3} s, peak {} MB", kb / MB);
         assert!(seconds < 1.0, "{spec} took {seconds} s");
         assert!(kb < 100 * MB, "{spec} peaked at {kb} kB");

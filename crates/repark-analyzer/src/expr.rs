@@ -275,11 +275,7 @@ impl Binder<'_> {
                     self.place(error, origin)
                 }
             })?;
-        let collation = if let DataType::String(found) = &target {
-            found.name()
-        } else {
-            name.clone()
-        };
+        let collation = name.clone();
         Ok(Typed {
             expr: Bound::Cast(repark_plan_logical::Cast {
                 input: Box::new(input.expr),

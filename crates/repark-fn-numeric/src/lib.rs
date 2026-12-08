@@ -4,9 +4,7 @@
 mod arith;
 mod build;
 mod common;
-mod fails;
 mod math;
-mod props;
 mod random;
 mod rules;
 mod scale;
@@ -24,7 +22,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(values::entries())
         .chain(values::more_entries())
     {
-        all.push(entry.measured().declare()?);
+        all.push(entry.declare()?);
     }
     Ok(all)
 }

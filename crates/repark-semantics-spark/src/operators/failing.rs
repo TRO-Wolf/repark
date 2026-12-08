@@ -9,12 +9,15 @@ pub struct FailingRow {
     pub right: &'static [Class],
     pub either_order: bool,
     pub fails: Fails,
+    pub digits: u32,
     pub cells: &'static [&'static str],
 }
 
 const YM: &[Class] = &[Class::YearMonth];
 const DT: &[Class] = &[Class::DayTime];
 const DATE: &[Class] = &[Class::Date];
+const TIME: &[Class] = &[Class::Time];
+const DECIMAL: &[Class] = &[Class::Decimal];
 const TIMESTAMPS: &[Class] = &[Class::Timestamp, Class::TimestampNtz];
 const INTEGRAL: &[Class] = &[Class::Byte, Class::Short, Class::Int, Class::Long];
 const STRINGS: &[Class] = &[Class::String];
@@ -34,6 +37,7 @@ const fn row(
         right,
         either_order,
         fails,
+        digits: 0,
         cells,
     }
 }
@@ -53,16 +57,24 @@ pub static FAILING: &[FailingRow] = &[
         &["fail.115", "fail.116"],
     ),
     row(ADD, TIMESTAMPS, DT, true, Fails::Always, &["fail.117"]),
-    row(ADD, DATE, DT, true, Fails::Never, &["fail.118"]),
-    row(ADD, DATE, INTEGRAL, true, Fails::Never, &["fail.119"]),
-    row(&["-"], DATE, DATE, false, Fails::Never, &["fail.120"]),
+    row(ADD, DATE, DT, true, Fails::Always, &["fail.118max"]),
+    row(ADD, DATE, INTEGRAL, true, Fails::Always, &["fail.119max"]),
+    row(&["-"], DATE, DATE, false, Fails::Always, &["fail.167"]),
     row(
         &["-"],
         TIMESTAMPS,
         TIMESTAMPS,
         false,
-        Fails::Never,
-        &["fail.121"],
+        Fails::Always,
+        &["fail.168", "fail.169", "fail.170"],
+    ),
+    row(
+        ADD,
+        TIME,
+        DT,
+        true,
+        Fails::Always,
+        &["fail.171", "fail.172", "fail.173"],
     ),
     row(
         &["+", "-", "*"],
@@ -96,6 +108,17 @@ pub static FAILING: &[FailingRow] = &[
         Fails::Never,
         &["fail.102"],
     ),
+    FailingRow {
+        digits: 35,
+        ..row(
+            &["negative"],
+            DECIMAL,
+            NONE,
+            false,
+            Fails::Always,
+            &["fail.174", "fail.175", "fail.176"],
+        )
+    },
     row(
         &["negative"],
         EXACT,
@@ -142,9 +165,16 @@ pub fn failing_row(name: &str, types: &[DataType]) -> Option<&'static FailingRow
         [left, right] => (class_of(left), Some(class_of(right))),
         _ => return None,
     };
-    FAILING
-        .iter()
-        .find(|row| row.functions.contains(&name) && holds(row, left, right))
+    FAILING.iter().find(|row| {
+        row.functions.contains(&name) && holds(row, left, right) && wide_enough(row, types)
+    })
+}
+
+fn wide_enough(row: &FailingRow, types: &[DataType]) -> bool {
+    row.digits == 0
+        || types.iter().any(|data_type| {
+            matches!(data_type, DataType::Decimal(decimal) if u32::from(decimal.precision()) >= row.digits)
+        })
 }
 
 #[must_use]

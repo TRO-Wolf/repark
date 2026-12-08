@@ -224,6 +224,16 @@ pub(crate) fn avg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     )
 }
 
+pub(crate) fn not_yet(construct: &str) -> Refusal {
+    Refusal::new(
+        Condition::ReparkNotSupportedYet,
+        vec![
+            ("construct", Fill::Text(construct.to_string())),
+            ("unit", Fill::Text("FN2".to_string())),
+        ],
+    )
+}
+
 pub(crate) fn approx_count_distinct_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     if let Some(error) = input.arguments.get(1) {
         let literal =
@@ -305,6 +315,9 @@ pub(crate) fn ntile_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
                 ("sqlExpr", Fill::Call),
             ],
         ));
+    }
+    if buckets.value.is_none() {
+        return Err(not_yet("a bucket count that is foldable but not a literal"));
     }
     let Some(Scalar::Integer(count)) = buckets.value else {
         return Err(repark_function_api::unexpected_input(

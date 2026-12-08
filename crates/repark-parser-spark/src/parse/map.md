@@ -30,7 +30,7 @@ charged no unit before T3. Since T3 each postfix step (`::`, `[ ]`, `.`, `COLLAT
 nested subscript's key now costs 1 instead of 2, which keeps it at 632 levels. Spark 4.1.2 in a fresh session first
 failed at 1,000 steps for all of them. A finer run for `:` (500 to 1,000 by 50) parsed 900 and failed at 950, so
 the table holds 900 for `:`, the deepest Spark was seen to parse. A warmed session parsed 1,000 subscript, `COLLATE`
-and `:` steps and 3,000 casts and fields (unit T3, `step0`).
+and `:` steps and 3,000 casts and fields (unit T3, `step0`). `tests.rs` parses a statement with `PLAN_NESTING_LIMIT` (4,096) `OR` terms (`a_statement_with_as_many_operators_as_the_plan_limit_parses`): the type bound does not touch the plan limit.
 
 **Settings that reach the grammar** (`ParseOptions`): `reserved_keywords` (ANSI and
 `enforceReservedKeywords`; also turns `CURRENT_DATE` and friends into builtin calls), `double_quoted_identifiers`
@@ -49,7 +49,12 @@ eager `VALUES` change no plan-spec tree). `from_snapshot` reads those `repark-co
 **The type grammar** lives here: the parser parses type tokens and builds `repark-types` values through
 their constructors, which own the limits (precision, length, SRID, interval ranges). `repark-types`' own text
 reader retired in unit P2b; `parse_ddl` is Spark's `DataType.fromDDL` (a data type, else a table schema; the first
-error when it is Spark's, else `INVALID_SCHEMA.PARSE_ERROR`).
+error when it is Spark's, else `INVALID_SCHEMA.PARSE_ERROR`). A type text nests at most `repark_types::MAX_NESTING`
+(256) array, map and struct levels. The parser counts the levels while it reads a type and checks the deepest once the
+outermost type is read, so a text that passes the `DEPTH_LIMIT` units first ends in `REPARK_TYPE_NESTING_TOO_DEEP`,
+and one deep enough to spend them still ends in `FAILED_TO_PARSE_TOO_COMPLEX`. `tests/fixtures/trees.txt` cells
+c08188, c09284 and c09305 (300, 400 and 450 arrays, Spark reads them) are refused on purpose (`tests/trees.rs`,
+`PAST_THE_TYPE_BOUND`).
 
 **Type texts read alone (unit P2b).** `parse_data_type`, `parse_table_schema` and `parse_ddl` follow Spark's error
 order as the retired types reader measured it (its 9,288 grid cells now run here). An unclosed comment wins where

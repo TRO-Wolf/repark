@@ -49,6 +49,15 @@ fn checked_offset(input: &RuleInput<'_>, lag: bool, name: &str) -> Result<Conver
     let Some(offset) = input.arguments.get(1) else {
         return Ok(Conversion::Keep);
     };
+    if lag
+        && offset.foldable
+        && offset.value.is_none()
+        && matches!(offset.data_type, DataType::String(_))
+    {
+        return Err(crate::rules::not_yet(
+            "a string offset that is foldable but not a literal",
+        ));
+    }
     if lag && offset.foldable && matches!(offset.value, Some(Scalar::String(..))) {
         return Err(Refusal::new(
             Condition::FailedFunctionCall,

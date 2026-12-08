@@ -90,10 +90,10 @@ dialect names in `Operators::between`) binds as `lower(v, a) AND upper(v, b)`, `
 each comparison on its own; a value with a per-row function in it is not yet (`between.rs`); the shared value
 is named as the dialect says in errors (a call with no arguments). A literal function written as a bare name
 is a call with no arguments. `x COLLATE c` is an `Explicit` cast to the type `TypeRules::collate` names
-(shape `Collate`). Before a call's rule and before `CASE`'s common type, `TypeRules::collated` may cast
+(shape `Collate`; the shape keeps the collation name as written, `collate(c1, utf8_lcase)`, the type carries the canonical one). Before a call's rule and before `CASE`'s common type, `TypeRules::collated` may cast
 arguments to one collation, given each argument's `Strength`, SQL's collation derivation over the written shape
-(`Shape::strength`: `COLLATE` explicit; a column, field or alias implicit; a literal or a cast default; a call
-or `CASE` its strongest argument, a call with none default).
+(`Shape::strength`: `COLLATE` explicit; a literal or a cast default; a call
+or `CASE` its strongest argument, a call with none default; a column, field, element, outer reference or variable is implicit only when its type holds a string; a reference of any other type, and a cast of one to a string (explicit or implicit), is default. `Shape::strength` reads the bound argument for that (`references_text`, a loop)).
 
 **Errors.** The vocabulary is `repark-error`'s (Spark's condition names); A5 moves the choice per failure and
 each parameter's text behind `Dialect::precedence`. Unresolved: `UNRESOLVED_COLUMN.WITH_SUGGESTION` (or `WITHOUT` when the scope is empty); two

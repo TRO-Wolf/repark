@@ -1,4 +1,5 @@
 use repark_function_api::FunctionId;
+use repark_plan_logical::Expr;
 use repark_types::{DataType, Scalar};
 
 use crate::rules::{CastForm, Strength};
@@ -53,9 +54,87 @@ pub enum ShapeKind {
     Collate,
 }
 
+fn holds_string(data_type: &DataType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(found) = pending.pop() {
+        match found {
+            DataType::String(_) | DataType::Char(_) | DataType::Varchar(_) => return true,
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Map { key, value, .. } => {
+                pending.push(key);
+                pending.push(value);
+            }
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Variant
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => {}
+        }
+    }
+    false
+}
+
+fn references_text(bound: &Expr) -> bool {
+    let mut pending = vec![bound];
+    while let Some(expr) = pending.pop() {
+        match expr {
+            Expr::Column(_)
+            | Expr::Outer(_)
+            | Expr::Variable(_)
+            | Expr::Field(_)
+            | Expr::Element(_)
+                if holds_string(&expr.data_type()) =>
+            {
+                return true;
+            }
+            Expr::Cast(cast) if holds_string(&cast.input.data_type()) => pending.push(&cast.input),
+            Expr::Call(call) => pending.extend(call.arguments.iter()),
+            Expr::Case(case) => {
+                pending.extend(case.branches.iter().map(|when| &when.value));
+                pending.extend(case.otherwise.as_deref());
+            }
+            Expr::Column(_)
+            | Expr::Outer(_)
+            | Expr::Variable(_)
+            | Expr::Field(_)
+            | Expr::Element(_)
+            | Expr::Cast(_)
+            | Expr::Literal(_)
+            | Expr::Lambda(_)
+            | Expr::Subquery(_) => {}
+        }
+    }
+    false
+}
+
 impl Shape {
     #[must_use]
-    pub fn strength(&self) -> Strength {
+    pub fn strength(&self, bound: &Expr) -> Strength {
+        match self.written_strength() {
+            Strength::Implicit if !references_text(bound) => Strength::Default,
+            found @ (Strength::Default | Strength::Implicit | Strength::Explicit) => found,
+        }
+    }
+
+    fn written_strength(&self) -> Strength {
         let mut strongest = Strength::Default;
         let mut pending = vec![self];
         while let Some(shape) = pending.pop() {
