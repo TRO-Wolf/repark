@@ -141,10 +141,41 @@ def command_verify(args: argparse.Namespace) -> int:
     return 1 if changed or missing else 0
 
 
+def command_generate(args: argparse.Namespace) -> int:
+    """Write a requests file of calls drawn from a seed, or of the stored corpus forms."""
+    from repark_parity.recorder import generator
+
+    declared = generator.read_declared(args.fixtures / "declared.tsv")
+    if args.command == "generate":
+        calls = generator.draw_calls(args.seed, args.count, declared)
+        cells = [(f"{args.set}.s{args.seed}.d{at}", call) for at, call in enumerate(calls)]
+    else:
+        calls = generator.form_calls(args.fixtures / "corpus-forms.tsv", declared)
+        cells = [(f"{args.set}.f{at}", call) for at, call in enumerate(calls)]
+    args.requests.write_text(generator.requests_text(cells), encoding="utf-8")
+    print(" ".join(f"{key}={value}" for key, value in generator.tally(calls).items()))
+    return 0
+
+
+def add_generators(commands: argparse._SubParsersAction) -> None:
+    """Add the generate and forms commands, which write requests and never start Spark."""
+    from repark_parity.recorder.generator import FIXTURES
+
+    for name in ("generate", "forms"):
+        sub = commands.add_parser(name)
+        sub.add_argument("set", help="the set name that starts every cell id")
+        if name == "generate":
+            sub.add_argument("seed", type=int)
+            sub.add_argument("count", type=int)
+        sub.add_argument("requests", type=Path)
+        sub.add_argument("--fixtures", type=Path, default=FIXTURES)
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run one recorder command."""
     parser = argparse.ArgumentParser(prog="python -m repark_parity.recorder")
     commands = parser.add_subparsers(dest="command", required=True)
+    add_generators(commands)
     for name in ("record", "check", "verify"):
         sub = commands.add_parser(name)
         sub.add_argument("requests", type=Path)
@@ -157,5 +188,11 @@ def main(argv: list[str] | None = None) -> int:
                 "--replace", action="store_true", help="write changed answers in place"
             )
     args = parser.parse_args(argv)
-    handlers = {"record": command_record, "check": command_check, "verify": command_verify}
+    handlers = {
+        "record": command_record,
+        "check": command_check,
+        "verify": command_verify,
+        "generate": command_generate,
+        "forms": command_generate,
+    }
     return handlers[args.command](args)

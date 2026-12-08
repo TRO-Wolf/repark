@@ -24,7 +24,7 @@ Not contract text.
 | `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8); unit A1 added `binding` (6 cells of its grid). |
 | `tests/families/main.rs` | FN1 | The `families` test target's module list. |
 | `tests/families/assembled.rs` | FN1 | The assembled lookup of every built-in (test support); a placed but undeclared name is refused as not yet supported, naming its family. |
-| `tests/families/cells.rs` | FN1 | Compares every declaration with its recorded Spark cells in both modes: type, nullability, leaf conversions, display, refusal and parameters, and the counts per stored set. `SETS` holds `v2`, `f2` and `f3`; the main test also checks that each recorded difference holds exactly its pinned count, and a test asserts that set `f3` holds cells and that none is refused by name as not yet; `CAST(NULL AS INT)` is read. |
+| `tests/families/cells.rs` | FN1 | Compares every declaration with its recorded Spark cells in both modes: type, nullability, leaf conversions, display, refusal and parameters, and the counts per stored set. `SETS` holds `v2`, `f2` and `f3`; the main test also checks that each recorded difference holds exactly its pinned count, and a test asserts that set `f3` holds cells and that none is refused by name as not yet; `Tally::not_yet_by` counts not-yet cell-modes per function; `CAST(NULL AS INT)` is read; `split_call` lives in `arguments.rs`. |
 | `tests/families/known.rs` | FN1 | The named classes the declaration shape cannot hold, each with its reason, and `KNOWN_EXACT`, the printing-only classes; `RECORDED`, the named known differences (name, kind, field excused, cells, both answers pinned, cell-mode count). |
 | `tests/families/literals.rs` | FN1 | Reads the literal arguments the recorded questions write, a `BD` decimal literal among them. |
 | `tests/families/failure.rs` | FN1 | No declaration claims less than able to fail in both modes; the executed edges are read. |
@@ -35,6 +35,9 @@ Not contract text.
 | `tests/families/printing.rs` | FN1 | Spark's double text (`java_double`) and the printing-only comparison of two refusals (`collation_printing`). |
 | `tests/families/properties.rs` | FN1 | No declaration claims foldable or null-intolerant; a declared deterministic function is deterministic on Spark (`properties.tsv`). |
 | `tests/families/shapes.rs` | FN1 | Every aggregate and window declaration's shape against the clauses Spark accepts (IGNORE NULLS, RESPECT NULLS, DISTINCT, FILTER, WITHIN GROUP, OVER). |
+| `tests/families/arguments.rs` | GEN1 | Reads the argument texts: typed literals (Y, S, L, F, D, BD suffixes; dates and timestamps as days and microseconds; TIME; ANSI intervals; `X''`; `\uXXXX`), `CAST(NULL AS T)`, `coalesce(value)` as foldable, `array`, `map`, `named_struct` containers; printed as a refusal prints them; `split_call`, `split_arguments`. |
+| `tests/families/declared.rs` | GEN1 | `declared.tsv` equals the assembled lookup both ways: per name its id, family, kind, argument counts (`N+` if repeated) and lambda positions. |
+| `tests/families/generated.rs` | GEN1 | `GENERATED` (`g1`, `c1`) and `judge_set`: the first tuple of each cell, both modes; a row per differing cell and mode (`both` if the modes agree) with field `accepts`, `refuses`, `condition`, `parameters`, `type`, `nullability`, `conversion`, `name` or `not-yet`. Tests: rows equal `differences.tsv`, not-yet counts `not-yet.tsv` (`REPARK_REWRITE_DIFFERENCES=1` rewrites both); `REPARK_FRESH_SET` compares a set. An unread cell or a crash fails. |
 | `tests/fixtures/families/placement.tsv` | FN1 | The placement of the 529 registry names. |
 | `tests/fixtures/families/` `b1a`, `b1b`, `b2`–`b7` `.requests.txt` (8 files) | FN1 | Typing questions over the population view; `b5` holds no `fn.lit.13`, `fn.lit.15`–`18`, `26` or `31` (`uniform` and `randstr` over `CAST` literals, unread). |
 | `tests/fixtures/families/` `b1a`, `b1b`, `b2`–`b7` `.answers.txt` (8 files) | FN1 | Spark 4.1.2's typing answers, both modes. |
@@ -50,6 +53,11 @@ Not contract text.
 | `tests/fixtures/families/` `v2.requests.txt`, `v2.answers.txt` | FN1 | 51 cells of the second review (verify2 populations n1 to n4), copied verbatim; each tests a fixed rule or a recorded difference. |
 | `tests/fixtures/families/` `f2.requests.txt`, `f2.answers.txt` | FN1 | 5 cells recorded on Spark 4.1.2 in the fix round: `round` and `bround` with a `DEL` in the scale string, `ntile(CAST(NULL AS INT))`. |
 | `tests/fixtures/families/` `f3.requests.txt`, `f3.answers.txt` | FN1 | 19 typing cells: six arithmetic functions over two strings of different collation, `array_append`, `array_prepend` and `array_insert` with `NULL` over nested containers, `mask` with two- and four-byte one-character replacements; Spark 4.1.2's typing answers, both modes. |
+| `tests/fixtures/families/declared.tsv` | GEN1 | The declared names, read by the generator. |
+| `tests/fixtures/families/corpus-forms.tsv` | GEN1 | The 1,337 whole-call forms (function, corpus count, argument shapes) covering 99% of the 7,246 corpus calls no stored cell covered, most used first. |
+| `tests/fixtures/families/` `g1.requests.txt`, `g1.answers.txt`, `c1.requests.txt`, `c1.answers.txt` | GEN1 | `g1`: 4,000 calls, seed 1; `c1`: one call per corpus form; Spark 4.1.2 typing answers, both modes. |
+| `tests/fixtures/families/differences.tsv` | GEN1 | Every differing cell of `g1` and `c1`: set, cell, mode, function, field, engine's and Spark's answer. |
+| `tests/fixtures/families/not-yet.tsv` | GEN1 | Not-yet cell-modes per set and function, every set. |
 
 **The stored form.** UTF-8, one fact per line: a key, a tab, fields escaped by `repark_error::text::escape`. A cell is
 `cell ID` .. `end`. A type, field or value is one field in `repark-types`' stored text form. A request: `kind K`,
@@ -76,6 +84,8 @@ entry `unary`, `binary` or `ternary`; `column FIELD` per population column, then
 **A unit adds a cell in three steps.** 1. A block in its `<set>.requests.txt`. 2. Through the kit's Spark wrapper:
 `PYTHONPATH=python/repark-parity/src python -m repark_parity.recorder record <set>.requests.txt <set>.answers.txt`.
 3. In a test: `AnswerSet::load(&requests, &answers)?.get("id")?.rows()?`.
+
+**Generated sets.** `generate g1 1 4000 <dir>/g1.requests.txt` and `forms c1 <dir>/c1.requests.txt` write requests through `PYTHONPATH=python/repark-parity/src python -m repark_parity.recorder`; record them as any set. Fresh seed, nothing stored: `S=2; D=<a directory outside the repository>`; `generate fresh $S 4000 $D/s$S.requests.txt`, record it as in step 2, then `REPARK_FRESH_SET=$D/s$S cargo test -p repark-testkit --test families a_fresh_set -- --nocapture` writes `$D/s$S.differences.tsv` and `$D/s$S.groups.tsv`.
 
 **What the digest protects against.** `digest` is SHA-256 over the answer's lines before it; `request` is SHA-256 over
 the request block. The reader checks both every time, so an answer, its provenance or its copy of the request edited by

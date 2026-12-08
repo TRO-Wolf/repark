@@ -1,0 +1,1338 @@
+function	count	arguments
+convert_timezone	325	string|lit|notnull	string|lit|notnull	timestamp_ntz|lit|notnull
+to_timestamp	311	string|lit|notnull
+to_timestamp	247	string|lit|notnull	string|lit|notnull
+to_utc_timestamp	179	timestamp_ntz|lit|notnull	string|lit|notnull
+make_timestamp	172	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	string|lit|notnull
+to_unix_timestamp	162	string|lit|notnull	string|lit|notnull
+make_timestamp	160	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+from_utc_timestamp	155	timestamp_ntz|lit|notnull	string|lit|notnull
+hour	150	timestamp|lit|notnull
+unix_timestamp	121	string|lit|notnull
+unix_micros	105	timestamp|lit|notnull
+if	95	boolean|non|null	int|lit|notnull	int|lit|notnull
+array	83	int|lit|notnull	int|lit|notnull	int|lit|notnull
+double	80	string|lit|notnull
+named_struct	80	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull
+try_to_date	72	string|lit|notnull	string|lit|notnull
+try_to_timestamp	67	string|lit|notnull	string|lit|notnull
+to_date	66	string|lit|notnull	string|lit|notnull
+unix_timestamp	62	string|lit|notnull	string|lit|notnull
+length	60	string|lit|notnull
+time_diff	58	string|lit|notnull	time|lit|notnull	time|lit|notnull
+unhex	57	string|lit|notnull
+smallint	53	string|lit|notnull
+to_timestamp_ntz	52	string|lit|notnull	string|lit|notnull
+time_trunc	50	string|lit|notnull	time|lit|notnull
+if	48	boolean|non|notnull	int|lit|notnull	int|lit|notnull
+array	47	int|lit|notnull	int|non|null	int|lit|notnull	int|lit|notnull
+date_format	47	string|lit|notnull	string|lit|notnull
+array	45	int|lit|notnull	int|lit|notnull
+parse_url	45	string|lit|notnull	string|lit|notnull
+timestamp_micros	45	long|lit|notnull
+boolean	43	string|lit|notnull
+map	36	string|lit|notnull	int|lit|notnull
+date	35	string|lit|notnull
+make_dt_interval	35	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+to_date	34	string|lit|notnull
+array	32	int|lit|notnull
+int	31	string|lit|notnull
+make_date	30	int|lit|notnull	int|lit|notnull	int|lit|notnull
+regexp_extract	30	string|lit|notnull	string|lit|notnull	int|lit|notnull
+float	29	string|lit|notnull
+from_json	29	string|lit|notnull	string|lit|notnull
+map	29	string|lit|notnull	string|lit|notnull
+binary	28	string|lit|notnull
+make_time	26	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+regexp_extract_all	26	string|lit|notnull	string|lit|notnull	int|lit|notnull
+timestamp	26	string|lit|notnull
+to_binary	24	string|lit|notnull	string|lit|notnull
+parse_url	23	string|lit|notnull	string|lit|notnull	string|lit|notnull
+try_to_binary	23	string|lit|notnull	string|lit|notnull
+hour	22	string|lit|notnull
+minute	22	string|lit|notnull
+date_part	21	string|lit|notnull	void|lit|null
+minute	21	string|non|null
+second	21	string|lit|notnull
+second	21	string|non|null
+timestamp_millis	21	long|lit|notnull
+unix_timestamp	21	timestamp|lit|notnull
+chr	20	int|lit|notnull
+extract	20	string|lit|notnull	time|lit|notnull
+regexp_substr	20	string|lit|notnull	string|lit|notnull
+timestamp_seconds	19	long|lit|notnull
+to_number	19	string|lit|notnull	string|lit|notnull
+encode	18	string|lit|notnull	string|lit|notnull
+from_csv	18	string|lit|notnull	string|lit|notnull
+make_dt_interval	18	int|lit|notnull
+substring	18	string|lit|notnull	int|lit|notnull	int|lit|notnull
+int	17	int|lit|notnull
+make_timestamp_ntz	17	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+smallint	17	int|lit|notnull
+split	17	string|lit|notnull	string|lit|notnull
+unbase64	17	string|lit|notnull
+unix_millis	17	timestamp|lit|notnull
+unix_seconds	17	timestamp|lit|notnull
+extract	15	string|lit|notnull	string|lit|notnull
+named_struct	15	string|lit|notnull	int|lit|notnull
+regexp_count	15	string|lit|notnull	string|lit|notnull
+to_unix_timestamp	15	timestamp|lit|notnull
+unix_timestamp	15	timestamp|lit|notnull	string|lit|notnull
+luhn_check	14	string|lit|notnull
+regexp_like	14	string|lit|notnull	string|lit|notnull
+convert_timezone	13	string|lit|notnull	string|lit|notnull	timestamp_ntz|non|notnull
+date_part	13	string|lit|notnull	string|lit|notnull
+make_dt_interval	13	int|lit|notnull	int|lit|notnull
+make_dt_interval	13	int|lit|notnull	int|non|null
+make_dt_interval	13	int|lit|notnull	int|lit|notnull	int|non|null
+make_dt_interval	13	int|non|null	int|non|null	int|non|null	double|non|null
+make_ym_interval	13	int|lit|notnull	int|lit|notnull
+map	13	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull
+split	13	string|lit|notnull	string|lit|notnull	int|lit|notnull
+substring	13	string|lit|notnull	int|lit|notnull
+to_timestamp_ltz	13	string|lit|notnull	string|lit|notnull
+array	12	struct<int,int>|non|notnull
+date_format	12	timestamp|lit|notnull	string|lit|notnull
+date_part	12	string|lit|notnull	timestamp|lit|notnull
+double	12	decimal|lit|notnull
+json_object_keys	12	string|lit|notnull
+make_dt_interval	12	int|lit|notnull	int|non|notnull
+make_dt_interval	12	int|lit|notnull	int|lit|notnull	int|non|notnull
+make_dt_interval	12	int|lit|notnull	int|lit|notnull	int|lit|notnull	double|lit|notnull
+make_dt_interval	12	int|lit|notnull	int|lit|notnull	int|lit|notnull	double|non|notnull
+make_timestamp	12	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+map	12	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull
+split_part	12	string|lit|notnull	string|lit|notnull	int|lit|notnull
+string	12	string|lit|notnull
+typeof	12	int|lit|notnull
+map	11	string|lit|notnull	struct<int,int>|non|notnull
+to_unix_timestamp	11	string|lit|notnull
+ascii	10	string|lit|notnull
+extract	10	string|lit|notnull	date|lit|notnull
+try_parse_url	10	string|lit|notnull	string|lit|notnull	string|lit|notnull
+array	9	timestamp|lit|notnull
+bigint	9	long|lit|notnull
+date_trunc	9	string|lit|notnull	string|lit|notnull
+from_xml	9	string|lit|notnull	string|lit|notnull
+json_array_length	9	string|lit|notnull
+lpad	9	binary|non|null	int|lit|notnull	binary|non|null
+named_struct	9	string|lit|notnull	string|lit|notnull
+repeat	9	string|lit|notnull	int|lit|notnull
+replace	9	string|lit|notnull	string|lit|notnull	string|lit|notnull
+rpad	9	binary|non|null	int|lit|notnull	binary|non|null
+bround	8	int|lit|notnull	int|lit|notnull
+date_part	8	string|lit|notnull	dt:day-day|lit|notnull
+format_string	8	string|lit|notnull	string|lit|notnull
+from_unixtime	8	int|lit|notnull
+log	8	int|lit|notnull	int|lit|notnull
+make_dt_interval	8	int|lit|notnull	int|lit|notnull	int|lit|notnull
+make_interval	8	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+md5	8	string|lit|notnull
+named_struct	8	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull
+regexp_replace	8	string|lit|notnull	string|lit|notnull	string|lit|notnull	int|lit|notnull
+to_time	8	string|lit|notnull
+to_time	8	string|lit|notnull	string|lit|notnull
+to_timestamp_ntz	8	string|lit|notnull
+to_unix_timestamp	8	timestamp_ntz|lit|notnull
+try_divide	8	int|lit|notnull	int|lit|notnull
+try_make_timestamp	8	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+unix_timestamp	8	timestamp_ntz|lit|notnull
+array	7	string|lit|notnull	string|lit|notnull
+bigint	7	int|lit|notnull
+bround	7	byte|lit|notnull	int|lit|notnull
+bround	7	long|lit|notnull	int|lit|notnull
+bround	7	short|lit|notnull	int|lit|notnull
+exp	7	decimal|lit|notnull
+extract	7	string|lit|notnull	dt:day-second|lit|notnull
+from_unixtime	7	long|lit|notnull
+getbit	7	long|lit|notnull	int|lit|notnull
+make_dt_interval	7	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+map	7	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull
+named_struct	7	string|lit|notnull	int|lit|notnull	string|lit|notnull	string|lit|notnull
+named_struct	7	string|lit|notnull	string|lit|notnull	string|lit|notnull	int|lit|notnull
+named_struct	7	string|lit|notnull	struct<int,int>|non|notnull	string|lit|notnull	int|lit|notnull
+named_struct	7	string|lit|notnull	timestamp|lit|notnull	string|lit|notnull	int|lit|notnull
+power	7	double|non|null	double|non|null
+regexp_extract_all	7	string|lit|notnull	string|lit|notnull
+regexp_instr	7	string|lit|notnull	string|lit|notnull
+round	7	byte|lit|notnull	int|lit|notnull
+round	7	int|lit|notnull	int|lit|notnull
+round	7	long|lit|notnull	int|lit|notnull
+round	7	short|lit|notnull	int|lit|notnull
+to_timestamp_ltz	7	string|lit|notnull
+try_to_binary	7	string|lit|notnull
+typeof	7	long|lit|notnull
+bit_count	6	long|lit|notnull
+conv	6	string|lit|notnull	int|lit|notnull	int|lit|notnull
+date_part	6	string|lit|notnull	dt:day-second|lit|notnull
+dayofweek	6	string|lit|notnull
+from_csv	6	string|lit|notnull	string|lit|notnull	map<string,string>|non|notnull
+from_json	6	string|lit|notnull	string|lit|notnull	map<string,string>|non|notnull
+from_unixtime	6	int|lit|notnull	string|lit|notnull
+hex	6	string|lit|notnull
+left	6	string|lit|notnull	int|lit|notnull
+map	6	string|lit|notnull	timestamp|lit|notnull
+map	6	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|non|null
+named_struct	6	string|lit|notnull	timestamp|lit|notnull
+nvl	6	string|lit|notnull	double|lit|notnull
+pmod	6	int|lit|notnull	int|lit|notnull
+right	6	string|lit|notnull	int|lit|notnull
+timestamp_seconds	6	int|lit|notnull
+trim	6	string|lit|notnull	string|lit|notnull
+try_add	6	dt:day-day|lit|notnull	dt:day-day|lit|notnull
+try_to_timestamp	6	string|lit|notnull
+weekday	6	string|lit|notnull
+acosh	5	double|non|null
+aes_decrypt	5	binary|non|null	string|lit|notnull
+array	5	int|lit|notnull	int|non|null	int|lit|notnull
+array	5	int|lit|notnull	int|lit|notnull	int|lit|notnull	void|lit|null
+atanh	5	double|non|null
+base64	5	string|lit|notnull
+bin	5	int|lit|notnull
+current_time	5	int|lit|notnull
+date_trunc	5	string|lit|notnull	date|lit|notnull
+dayofmonth	5	string|lit|notnull
+decimal	5	int|lit|notnull
+decode	5	binary|lit|notnull	string|lit|notnull
+from_unixtime	5	long|lit|notnull	string|lit|notnull
+from_utc_timestamp	5	string|lit|notnull	string|lit|notnull
+initcap	5	string|lit|notnull
+log	5	decimal|lit|notnull
+lpad	5	string|lit|notnull	int|lit|notnull	string|lit|notnull
+make_timestamp	5	date|non|notnull	time|non|null	string|lit|notnull
+map	5	int|lit|notnull	string|lit|notnull
+mod	5	int|lit|notnull	int|lit|notnull
+month	5	string|lit|notnull
+month	5	timestamp|non|null
+named_struct	5	string|lit|notnull	date|lit|notnull
+named_struct	5	string|lit|notnull	timestamp_ntz|lit|notnull
+next_day	5	string|lit|notnull	string|lit|notnull
+rpad	5	binary|non|null	int|lit|notnull
+rpad	5	string|lit|notnull	int|lit|notnull	string|lit|notnull
+to_date	5	timestamp|lit|notnull
+to_utc_timestamp	5	string|lit|notnull	string|lit|notnull
+try_add	5	date|lit|notnull	dt:hour-hour|lit|notnull
+try_make_interval	5	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+try_make_timestamp_ltz	5	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+try_make_timestamp_ntz	5	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+try_to_time	5	string|lit|notnull
+try_url_decode	5	string|lit|notnull
+typeof	5	decimal|lit|notnull
+upper	5	string|lit|notnull
+url_decode	5	string|lit|notnull
+width_bucket	5	decimal|lit|notnull	decimal|lit|notnull	decimal|lit|notnull	int|lit|notnull
+year	5	string|lit|notnull
+abs	4	string|lit|notnull
+array	4	int|non|null	int|lit|notnull	int|lit|notnull
+array	4	string|lit|notnull	string|lit|notnull	string|lit|notnull
+asinh	4	double|non|null
+atan2	4	int|lit|notnull	int|lit|notnull
+bigint	4	string|lit|notnull
+bit_count	4	int|lit|notnull
+ceil	4	int|lit|notnull
+coalesce	4	string|non|null	string|lit|notnull
+contains	4	string|lit|notnull	string|lit|notnull
+cosh	4	double|non|null
+cot	4	int|lit|notnull
+csc	4	int|lit|notnull
+date	4	timestamp|lit|notnull
+date_add	4	string|lit|notnull	int|lit|notnull
+date_from_unix_date	4	int|lit|notnull
+date_part	4	string|lit|notnull	ym:year-month|lit|notnull
+dayofyear	4	string|lit|notnull
+elt	4	int|lit|notnull	string|lit|notnull	string|lit|notnull
+endswith	4	binary|lit|notnull	binary|lit|notnull
+float	4	decimal|lit|notnull
+format_string	4	string|lit|notnull
+from_utc_timestamp	4	timestamp|lit|notnull	string|lit|notnull
+from_xml	4	string|lit|notnull	string|lit|notnull	map<string,string>|non|notnull
+hypot	4	double|non|null	double|non|null
+if	4	boolean|non|null	boolean|lit|notnull	boolean|lit|notnull
+ln	4	decimal|lit|notnull
+ltrim	4	string|lit|notnull
+make_time	4	int|lit|notnull	int|lit|notnull	int|lit|notnull
+map	4	struct<int,int>|non|notnull	int|lit|notnull
+named_struct	4	string|lit|notnull	struct<int,int>|non|notnull
+named_struct	4	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|non|null
+named_struct	4	string|lit|notnull	int|lit|notnull	string|lit|notnull	string|non|notnull
+named_struct	4	string|lit|notnull	timestamp_ntz|lit|notnull	string|lit|notnull	int|lit|notnull
+overlay	4	string|lit|notnull	string|lit|notnull	int|lit|notnull	int|lit|notnull
+regexp_extract	4	string|lit|notnull	string|lit|notnull
+regexp_instr	4	string|lit|notnull	string|lit|notnull	int|lit|notnull
+rtrim	4	string|lit|notnull
+sec	4	int|lit|notnull
+shuffle	4	array<int>|non|notnull	int|lit|notnull
+sinh	4	double|non|null
+tanh	4	double|non|null
+timestamp_micros	4	int|lit|notnull
+timestamp_micros	4	string|lit|notnull
+timestamp_millis	4	string|lit|notnull
+timestamp_seconds	4	string|lit|notnull
+to_binary	4	string|lit|notnull
+to_unix_timestamp	4	date|lit|notnull
+to_utc_timestamp	4	timestamp|lit|notnull	string|lit|notnull
+translate	4	string|lit|notnull	string|lit|notnull	string|lit|notnull
+trim	4	string|lit|notnull
+try_add	4	int|lit|notnull	int|lit|notnull
+try_multiply	4	int|lit|notnull	int|lit|notnull
+try_subtract	4	int|lit|notnull	int|lit|notnull
+try_to_number	4	string|lit|notnull	string|lit|notnull
+try_to_time	4	string|lit|notnull	string|lit|notnull
+uniform	4	long|lit|notnull	long|lit|notnull	int|lit|notnull
+unix_date	4	date|lit|notnull
+unix_timestamp	4	date|lit|notnull
+url_encode	4	string|lit|notnull
+abs	3	decimal|lit|notnull
+abs	3	int|lit|notnull
+aes_encrypt	3	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull
+array	3	date|lit|notnull
+array	3	double|non|null
+array	3	string|lit|notnull
+array	3	struct<timestamp_ntz>|non|notnull
+array	3	timestamp_ntz|lit|notnull
+array	3	boolean|lit|notnull	boolean|lit|notnull
+array	3	int|lit|notnull	byte|non|notnull
+array	3	int|lit|notnull	int|non|null
+array_join	3	array<double>|non|notnull	string|lit|notnull
+assert_true	3	boolean|lit|notnull
+bit_count	3	short|lit|notnull
+bit_length	3	string|lit|notnull
+boolean	3	int|lit|notnull
+btrim	3	binary|non|notnull	binary|non|notnull
+coalesce	3	int|lit|notnull	byte|non|notnull
+csc	3	double|non|null
+date_format	3	timestamp_ntz|lit|notnull	string|lit|notnull
+endswith	3	string|lit|notnull	string|lit|notnull
+extract	3	string|lit|notnull	void|lit|null
+extract	3	string|lit|notnull	ym:year-month|lit|notnull
+floor	3	int|lit|notnull
+format_string	3	string|lit|notnull	int|lit|notnull	int|lit|notnull
+format_string	3	string|lit|notnull	string|lit|notnull	string|non|null
+getbit	3	int|lit|notnull	int|lit|notnull
+greatest	3	int|lit|notnull	byte|non|notnull
+is_valid_utf8	3	string|lit|notnull
+ln	3	double|lit|notnull
+log	3	int|lit|notnull
+lower	3	string|lit|notnull
+ltrim	3	string|lit|notnull	string|lit|notnull
+make_interval	3	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+make_timestamp	3	date|lit|notnull	time|lit|notnull
+make_timestamp_ltz	3	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+make_timestamp_ltz	3	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+make_timestamp_ntz	3	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+make_valid_utf8	3	string|lit|notnull
+map	3	int|lit|notnull	int|lit|notnull
+map	3	string|lit|notnull	timestamp|non|notnull
+map	3	int|lit|notnull	dt:day-day|lit|notnull	int|lit|notnull	dt:day-day|lit|notnull
+mask	3	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull
+mask	3	string|lit|notnull	void|lit|null	void|lit|null	void|lit|null	void|lit|null
+mod	3	decimal|non|notnull	decimal|lit|notnull
+monthname	3	string|lit|notnull
+months_between	3	string|lit|notnull	string|lit|notnull
+named_struct	3	string|lit|notnull	int|lit|notnull	string|lit|notnull	long|non|null
+named_struct	3	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull
+named_struct	3	string|lit|notnull	binary|non|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	binary|non|notnull
+octet_length	3	string|lit|notnull
+pmod	3	decimal|non|null	int|non|notnull
+raise_error	3	string|lit|notnull
+replace	3	string|lit|notnull	string|lit|notnull
+reverse	3	string|lit|notnull
+round	3	double|lit|notnull	int|lit|notnull
+rtrim	3	string|lit|notnull	string|lit|notnull
+sha2	3	string|lit|notnull	int|lit|notnull
+startswith	3	binary|lit|notnull	binary|lit|notnull
+startswith	3	string|lit|notnull	string|lit|notnull
+timestamp_millis	3	int|lit|notnull
+to_binary	3	string|lit|notnull	string|non|notnull
+to_json	3	struct<double>|non|notnull
+to_xml	3	struct<binary,int,binary>|non|notnull
+try_make_timestamp	3	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+try_parse_url	3	string|lit|notnull	string|lit|notnull
+try_to_binary	3	string|lit|notnull	string|non|notnull
+try_to_date	3	string|lit|notnull
+try_validate_utf8	3	string|lit|notnull
+typeof	3	byte|lit|notnull
+typeof	3	double|lit|notnull
+typeof	3	short|lit|notnull
+typeof	3	timestamp_ntz|lit|notnull
+unix_date	3	date|non|null
+validate_utf8	3	string|lit|notnull
+width_bucket	3	double|non|notnull	double|non|notnull	double|non|notnull	int|lit|notnull
+aes_encrypt	2	string|lit|notnull	string|lit|notnull
+aes_encrypt	2	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull	binary|non|null	string|lit|notnull
+array	2	array<timestamp_ntz>|non|notnull
+array	2	boolean|lit|notnull
+array	2	string|non|null
+array	2	struct<date>|non|notnull
+array	2	struct<string,int>|non|notnull
+array	2	struct<string>|non|notnull
+array	2	struct<timestamp>|non|notnull
+array	2	decimal|lit|notnull	decimal|lit|notnull
+array	2	int|lit|notnull	void|lit|null
+array	2	decimal|lit|notnull	decimal|lit|notnull	double|non|null
+array	2	double|non|null	double|non|null	double|non|null
+array	2	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+array	2	int|lit|notnull	int|lit|notnull	void|lit|null	int|lit|notnull
+array	2	string|lit|notnull	string|lit|notnull	string|lit|notnull	void|lit|null
+array_append	2	array<string>|non|notnull	string|non|null
+array_insert	2	array<int>|non|notnull	int|lit|notnull	string|lit|notnull
+array_join	2	array<float>|non|notnull	string|lit|notnull
+array_prepend	2	array<string>|non|notnull	string|non|null
+array_repeat	2	int|lit|notnull	int|lit|notnull
+base64	2	binary|lit|notnull
+bin	2	boolean|lit|notnull
+bit_count	2	boolean|lit|notnull
+bit_count	2	string|lit|notnull
+boolean	2	boolean|lit|notnull
+bround	2	double|non|null	int|non|null
+bround	2	float|non|null	int|non|null
+btrim	2	string|lit|notnull
+btrim	2	binary|non|null	binary|non|null
+ceil	2	decimal|lit|notnull
+ceil	2	double|lit|notnull
+ceil	2	long|lit|notnull
+ceil	2	int|lit|notnull	int|lit|notnull
+coalesce	2	boolean|non|null	boolean|lit|notnull
+concat_ws	2	string|lit|notnull	int|lit|notnull	int|lit|notnull	void|lit|null	int|lit|notnull
+contains	2	binary|lit|notnull	binary|lit|notnull
+csc	2	double|lit|notnull
+date_add	2	date|lit|notnull	int|lit|notnull
+date_add	2	string|lit|notnull	string|lit|notnull
+date_format	2	date|lit|notnull	string|lit|notnull
+date_format	2	timestamp|non|notnull	string|lit|notnull
+date_part	2	string|lit|notnull	ym:year-year|lit|notnull
+date_sub	2	date|lit|notnull	int|lit|notnull
+date_sub	2	date|lit|notnull	string|lit|notnull
+date_sub	2	string|lit|notnull	int|lit|notnull
+datediff	2	date|non|null	date|lit|notnull
+datediff	2	string|lit|notnull	string|lit|notnull
+dayname	2	string|lit|notnull
+decimal	2	string|lit|notnull
+decode	2	int|lit|notnull	int|lit|notnull	string|lit|notnull
+decode	2	int|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	string|lit|notnull
+double	2	int|lit|notnull
+elt	2	int|lit|notnull	string|lit|notnull	void|lit|null
+floor	2	decimal|lit|notnull
+floor	2	int|lit|notnull	int|lit|notnull
+format_number	2	double|lit|notnull	int|lit|notnull
+format_string	2	string|lit|notnull	int|lit|notnull
+format_string	2	string|lit|notnull	void|lit|null
+format_string	2	string|lit|notnull	string|lit|notnull	string|lit|notnull
+format_string	2	string|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+format_string	2	string|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+from_utc_timestamp	2	string|non|null	string|lit|notnull
+get	2	int|lit|notnull	int|lit|notnull
+get	2	string|lit|notnull	int|lit|notnull
+get	2	void|lit|null	int|lit|notnull
+getbit	2	long|lit|notnull	int|non|notnull
+if	2	boolean|non|null	boolean|lit|notnull	void|lit|null
+instr	2	string|lit|notnull	string|lit|notnull
+is_valid_utf8	2	binary|lit|notnull
+isnan	2	string|lit|notnull
+json_array_length	2	int|lit|notnull
+left	2	string|lit|notnull	string|lit|notnull
+length	2	binary|lit|notnull
+ln	2	double|non|null
+locate	2	string|lit|notnull	string|lit|notnull	int|lit|notnull
+log	2	decimal|lit|notnull	double|lit|notnull
+lpad	2	string|lit|notnull	int|lit|notnull
+luhn_check	2	long|lit|notnull
+make_dt_interval	2	int|lit|notnull	int|lit|notnull	int|lit|notnull	float|non|notnull
+make_timestamp	2	date|lit|notnull	time|lit|notnull	string|lit|notnull
+make_timestamp_ltz	2	date|non|notnull	time|non|null	string|lit|notnull
+make_valid_utf8	2	binary|lit|notnull
+map	2	string|lit|notnull	boolean|lit|notnull
+map	2	string|lit|notnull	date|lit|notnull
+map	2	string|lit|notnull	date|non|notnull
+map	2	string|lit|notnull	dt:day-minute|lit|notnull
+map	2	string|lit|notnull	timestamp_ntz|lit|notnull
+map	2	string|lit|notnull	ym:year-month|lit|notnull
+map	2	decimal|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull
+map_contains_key	2	map<decimal,string>|non|notnull	int|lit|notnull
+map_contains_key	2	map<int,string>|non|notnull	decimal|lit|notnull
+map_contains_key	2	map<int,string>|non|notnull	int|lit|notnull
+mask	2	string|lit|notnull	void|lit|null	string|lit|notnull	string|lit|notnull	string|lit|notnull
+mask	2	string|lit|notnull	void|lit|null	void|lit|null	string|lit|notnull	string|lit|notnull
+mask	2	string|lit|notnull	void|lit|null	void|lit|null	void|lit|null	string|lit|notnull
+mask	2	void|lit|null	void|lit|null	string|lit|notnull	string|lit|notnull	string|lit|notnull
+mask	2	void|lit|null	void|lit|null	void|lit|null	string|lit|notnull	string|lit|notnull
+mask	2	void|lit|null	void|lit|null	void|lit|null	void|lit|null	string|lit|notnull
+months_between	2	timestamp|non|null	timestamp|lit|notnull	boolean|lit|notnull
+named_struct	2	string|lit|notnull	struct<timestamp_ntz>|non|notnull
+named_struct	2	string|lit|notnull	dt:hour-hour|lit|notnull	string|lit|notnull	dt:minute-minute|lit|notnull
+named_struct	2	string|lit|notnull	int|lit|notnull	string|lit|notnull	double|non|null
+named_struct	2	string|lit|notnull	int|lit|notnull	string|lit|notnull	void|non|null
+named_struct	2	string|lit|notnull	timestamp|non|null	string|lit|notnull	int|lit|notnull
+named_struct	2	string|lit|notnull	ym:year-year|lit|notnull	string|lit|notnull	ym:month-month|lit|notnull
+next_day	2	void|lit|null	string|lit|notnull
+nvl	2	boolean|non|null	boolean|lit|notnull
+nvl	2	int|lit|notnull	double|lit|notnull
+nvl	2	string|lit|notnull	int|lit|notnull
+nvl	2	string|lit|notnull	string|lit|notnull
+nvl	2	void|lit|null	double|lit|notnull
+nvl	2	void|lit|null	string|lit|notnull
+nvl	2	void|lit|null	void|lit|null
+overlay	2	string|lit|notnull	string|lit|notnull	int|lit|notnull
+pmod	2	binary|non|notnull	decimal|non|notnull
+pmod	2	binary|non|notnull	decimal|non|null
+pmod	2	byte|non|notnull	decimal|non|notnull
+pmod	2	byte|non|notnull	decimal|non|null
+pmod	2	date|non|null	decimal|non|notnull
+pmod	2	decimal|non|notnull	binary|non|notnull
+pmod	2	decimal|non|notnull	boolean|non|notnull
+pmod	2	decimal|non|notnull	byte|non|notnull
+pmod	2	decimal|non|notnull	date|non|null
+pmod	2	decimal|non|notnull	double|non|notnull
+pmod	2	decimal|non|notnull	float|non|notnull
+pmod	2	decimal|non|notnull	long|non|notnull
+pmod	2	decimal|non|notnull	short|non|notnull
+pmod	2	decimal|non|notnull	string|non|notnull
+pmod	2	decimal|non|notnull	timestamp|non|null
+pmod	2	decimal|non|null	binary|non|notnull
+pmod	2	decimal|non|null	boolean|non|notnull
+pmod	2	decimal|non|null	byte|non|notnull
+pmod	2	decimal|non|null	date|non|null
+pmod	2	decimal|non|null	decimal|non|notnull
+pmod	2	decimal|non|null	double|non|notnull
+pmod	2	decimal|non|null	float|non|notnull
+pmod	2	decimal|non|null	long|non|notnull
+pmod	2	decimal|non|null	short|non|notnull
+pmod	2	decimal|non|null	string|non|notnull
+pmod	2	decimal|non|null	timestamp|non|null
+pmod	2	double|non|notnull	decimal|non|notnull
+pmod	2	double|non|notnull	decimal|non|null
+pmod	2	float|non|notnull	decimal|non|notnull
+pmod	2	float|non|notnull	decimal|non|null
+pmod	2	int|non|notnull	decimal|non|null
+pmod	2	long|non|notnull	decimal|non|notnull
+pmod	2	long|non|notnull	decimal|non|null
+pmod	2	short|non|notnull	decimal|non|notnull
+pmod	2	short|non|notnull	decimal|non|null
+pmod	2	timestamp|non|null	decimal|non|notnull
+power	2	int|lit|notnull	int|lit|notnull
+quarter	2	string|lit|notnull
+quote	2	string|lit|notnull
+randn	2	long|non|null
+randstr	2	float|lit|notnull	int|lit|notnull
+regexp_replace	2	string|lit|notnull	string|lit|notnull	string|lit|notnull
+right	2	string|lit|notnull	string|lit|notnull
+rint	2	boolean|lit|notnull
+rint	2	double|lit|notnull
+round	2	double|lit|notnull
+rpad	2	string|lit|notnull	int|lit|notnull
+schema_of_csv	2	string|lit|notnull	map<string,string>|non|notnull
+schema_of_json	2	string|lit|notnull	map<string,string>|non|notnull
+sha1	2	binary|lit|notnull
+sha1	2	string|lit|notnull
+shiftleft	2	int|lit|notnull	int|lit|notnull
+shiftleft	2	int|non|notnull	int|lit|notnull
+shiftleft	2	long|non|notnull	int|lit|notnull
+shiftleft	2	short|non|notnull	int|lit|notnull
+signum	2	int|lit|notnull
+size	2	map<void,void>|non|notnull
+split	2	string|lit|notnull	void|lit|null
+split	2	void|lit|null	string|lit|notnull
+substring_index	2	string|lit|notnull	string|lit|notnull	int|lit|notnull
+timestamp_micros	2	double|non|null
+timestamp_seconds	2	decimal|lit|notnull
+timestamp_seconds	2	double|lit|notnull
+to_csv	2	struct<dt:hour-hour,dt:minute-minute>|non|notnull
+to_csv	2	struct<ym:year-year,ym:month-month>|non|notnull
+to_json	2	array<map<string,int>>|non|notnull
+to_json	2	map<string,dt:day-minute>|non|notnull
+to_json	2	map<string,ym:year-month>|non|notnull
+to_json	2	struct<int,int>|non|notnull
+try_add	2	long|lit|notnull	int|lit|notnull
+try_divide	2	dt:day-day|lit|notnull	int|lit|notnull
+try_divide	2	dt:second-second|lit|notnull	int|lit|notnull
+try_divide	2	ym:year-year|lit|notnull	int|lit|notnull
+try_element_at	2	map<string,int>|non|notnull	string|lit|notnull
+try_element_at	2	map<string,string>|non|notnull	string|lit|notnull
+try_make_interval	2
+try_make_interval	2	int|lit|notnull	int|lit|notnull
+try_make_timestamp_ltz	2	date|non|notnull	time|non|null	string|lit|notnull
+try_mod	2	int|lit|notnull	int|lit|notnull
+try_multiply	2	dt:second-second|lit|notnull	int|lit|notnull
+try_multiply	2	long|lit|notnull	int|lit|notnull
+try_multiply	2	ym:year-year|lit|notnull	int|lit|notnull
+try_subtract	2	long|lit|notnull	int|lit|notnull
+try_validate_utf8	2	binary|lit|notnull
+typeof	2	binary|lit|notnull
+typeof	2	boolean|lit|notnull
+typeof	2	date|lit|notnull
+typeof	2	dt:day-day|lit|notnull
+typeof	2	string|lit|notnull
+typeof	2	time|non|null
+typeof	2	timestamp|lit|notnull
+uniform	2	decimal|non|null	decimal|non|null	int|lit|notnull
+unix_millis	2	timestamp_ntz|lit|notnull
+unix_seconds	2	timestamp_ntz|lit|notnull
+validate_utf8	2	binary|lit|notnull
+weekofyear	2	string|lit|notnull
+width_bucket	2	decimal|lit|notnull	decimal|lit|notnull	decimal|lit|notnull	decimal|lit|notnull
+year	2	timestamp|lit|notnull
+zeroifnull	2	int|lit|notnull
+abs	1	dt:day-second|lit|notnull
+abs	1	long|lit|notnull
+abs	1	ym:year-year|lit|notnull
+acos	1	int|lit|notnull
+acosh	1	int|lit|notnull
+add_months	1	date|non|null	int|lit|notnull
+add_months	1	string|lit|notnull	int|lit|notnull
+aes_decrypt	1	binary|non|notnull	string|lit|notnull	string|lit|notnull
+aes_decrypt	1	binary|non|null	string|lit|notnull	string|lit|notnull
+aes_decrypt	1	binary|non|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull
+aes_encrypt	1	string|lit|notnull	string|lit|notnull	string|lit|notnull	string|lit|notnull	binary|non|null
+array	1	array<date>|non|notnull
+array	1	array<timestamp>|non|notnull
+array	1	struct<int,int,int>|non|notnull
+array	1	struct<struct<int,int>,int>|non|notnull
+array	1	timestamp|non|null
+array	1	timestamp_ntz|non|null
+array	1	byte|lit|notnull	byte|lit|notnull
+array	1	date|lit|notnull	date|lit|notnull
+array	1	double|lit|notnull	double|lit|notnull
+array	1	double|non|null	double|non|null
+array	1	dt:day-day|lit|notnull	dt:hour-minute|lit|notnull
+array	1	float|non|notnull	float|non|notnull
+array	1	float|non|null	float|non|null
+array	1	int|non|null	int|lit|notnull
+array	1	long|lit|notnull	long|lit|notnull
+array	1	map<void,void>|non|notnull	map<string,int>|non|notnull
+array	1	short|lit|notnull	short|lit|notnull
+array	1	struct<int,int>|non|notnull	struct<int,int>|non|notnull
+array	1	struct<int,string>|non|notnull	struct<int,string>|non|null
+array	1	timestamp|lit|notnull	timestamp|lit|notnull
+array	1	ym:month-month|lit|notnull	dt:day-day|lit|notnull
+array	1	ym:year-year|lit|notnull	ym:month-month|lit|notnull
+array	1	array<int>|non|notnull	void|lit|null	array<int>|non|notnull
+array	1	binary|lit|notnull	binary|lit|notnull	binary|non|notnull
+array	1	int|lit|notnull	void|lit|null	int|lit|notnull
+array	1	double|lit|notnull	void|lit|null	double|lit|notnull	void|lit|null
+array	1	string|lit|notnull	void|lit|null	string|lit|notnull	void|lit|null
+array	1	decimal|lit|notnull	decimal|lit|notnull	decimal|lit|notnull	double|non|null	double|non|null
+array	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+array_append	1	array<string>|non|null	string|lit|notnull
+array_append	1	array<string>|non|null	string|non|null
+array_append	1	array<void>|non|notnull	int|lit|notnull
+array_compact	1	array<double>|non|notnull
+array_compact	1	array<void>|non|notnull
+array_contains	1	array<array<int>>|non|notnull	array<int>|non|notnull
+array_contains	1	array<decimal>|non|notnull	decimal|lit|notnull
+array_contains	1	array<int>|non|notnull	double|non|null
+array_contains	1	array<int>|non|notnull	string|lit|notnull
+array_contains	1	array<string:UTF8_LCASE>|non|notnull	string:UTF8_LCASE|non|notnull
+array_contains	1	array<void>|non|notnull	int|lit|notnull
+array_distinct	1	array<double>|non|notnull
+array_insert	1	array<int>|non|notnull	int|lit|notnull	boolean|lit|notnull
+array_insert	1	array<int>|non|notnull	int|lit|notnull	byte|non|notnull
+array_insert	1	array<int>|non|notnull	int|lit|notnull	int|non|null
+array_insert	1	array<int>|non|notnull	int|non|null	int|lit|notnull
+array_join	1	array<boolean>|non|notnull	string|lit|notnull
+array_join	1	array<byte>|non|notnull	string|lit|notnull
+array_join	1	array<date>|non|notnull	string|lit|notnull
+array_join	1	array<decimal>|non|notnull	string|lit|notnull
+array_join	1	array<double>|non|notnull	string|non|null
+array_join	1	array<double>|non|null	string|lit|notnull
+array_join	1	array<short>|non|notnull	string|lit|notnull
+array_join	1	array<timestamp>|non|notnull	string|lit|notnull
+array_join	1	array<double>|non|notnull	string|lit|notnull	string|lit|notnull
+array_position	1	array<string:UTF8_LCASE>|non|notnull	string:UTF8_LCASE|non|notnull
+array_prepend	1	array<string>|non|notnull	string|lit|notnull
+array_prepend	1	array<string>|non|null	string|lit|notnull
+array_prepend	1	array<string>|non|null	string|non|null
+array_prepend	1	array<void>|non|notnull	int|lit|notnull
+array_repeat	1	string|lit|notnull	int|lit|notnull
+array_size	1	array<boolean>|non|notnull
+array_size	1	array<void>|non|notnull
+array_sort	1	array<int>|non|notnull	array<int>|non|notnull
+array_sort	1	array<int>|non|notnull	int|lit|notnull
+array_sort	1	array<int>|non|notnull	map<string,int>|non|notnull
+array_union	1	array<double>|non|notnull	array<double>|non|notnull
+arrays_overlap	1	array<int>|non|notnull	array<int>|non|null
+asin	1	int|lit|notnull
+asinh	1	int|lit|notnull
+assert_true	1	boolean|non|null
+assert_true	1	boolean|lit|notnull	string|lit|notnull
+atan	1	int|lit|notnull
+atan2	1	float|non|null	float|non|null
+atanh	1	int|lit|notnull
+bin	1	decimal|lit|notnull
+bin	1	long|lit|notnull
+bit_length	1	int|lit|notnull
+bround	1	double|non|notnull	decimal|lit|notnull
+btrim	1	string|lit|notnull	string|lit|notnull
+cbrt	1	double|non|null
+ceil	1	decimal|lit|notnull	string|lit|notnull
+ceil	1	decimal|lit|notnull	void|lit|null
+coalesce	1	double|non|null	int|non|null
+coalesce	1	dt:day-day|lit|notnull	dt:hour-minute|lit|notnull
+coalesce	1	dt:day-second|non|null	dt:day-second|non|notnull
+coalesce	1	int|lit|notnull	double|non|null
+coalesce	1	int|lit|notnull	string|lit|notnull
+coalesce	1	int|non|null	int|lit|notnull
+coalesce	1	long|non|null	int|lit|notnull
+coalesce	1	map<void,void>|non|notnull	map<string,int>|non|notnull
+coalesce	1	string|lit|notnull	double|non|null
+coalesce	1	string|non|null	double|lit|notnull
+coalesce	1	ym:month-month|lit|notnull	dt:day-day|lit|notnull
+coalesce	1	ym:year-year|lit|notnull	ym:month-month|lit|notnull
+coalesce	1	void|lit|null	double|non|null	string|lit|notnull
+coalesce	1	void|lit|null	int|lit|notnull	double|non|null
+concat_ws	1	string|lit|notnull	string|lit|notnull
+concat_ws	1	string|lit|notnull	double|non|null	string|lit|notnull
+concat_ws	1	string|lit|notnull	string|lit|notnull	string|lit|notnull
+concat_ws	1	void|lit|null	int|lit|notnull	int|lit|notnull	void|lit|null	int|lit|notnull
+concat_ws	1	string|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	string|lit|notnull	boolean|lit|notnull	boolean|lit|notnull	date|non|notnull
+contains	1	binary|lit|notnull	int|lit|notnull
+contains	1	binary|lit|notnull	void|lit|null
+contains	1	boolean|lit|notnull	boolean|lit|notnull
+contains	1	boolean|lit|notnull	string|lit|notnull
+contains	1	int|lit|notnull	string|lit|notnull
+contains	1	string|lit|notnull	void|lit|null
+contains	1	void|lit|null	string|lit|notnull
+contains	1	void|lit|null	void|lit|null
+conv	1	int|lit|notnull	int|lit|notnull	int|lit|notnull
+conv	1	string|lit|notnull	decimal|lit|notnull	int|lit|notnull
+convert_timezone	1	string|lit|notnull	timestamp_ntz|lit|notnull
+cos	1	int|lit|notnull
+cosh	1	int|lit|notnull
+cot	1	double|non|null
+crc32	1	binary|lit|notnull
+crc32	1	string|lit|notnull
+date	1	date|lit|notnull
+date_add	1	date|lit|notnull	void|lit|null
+date_add	1	date|non|notnull	int|lit|notnull
+date_add	1	string|lit|notnull	byte|lit|notnull
+date_add	1	string|lit|notnull	decimal|lit|notnull
+date_add	1	string|lit|notnull	double|lit|notnull
+date_add	1	string|lit|notnull	long|lit|notnull
+date_add	1	string|lit|notnull	short|lit|notnull
+date_add	1	timestamp|lit|notnull	int|lit|notnull
+date_add	1	timestamp_ntz|lit|notnull	int|lit|notnull
+date_add	1	void|lit|null	int|lit|notnull
+date_format	1	long|non|notnull	string|lit|notnull
+date_format	1	void|lit|null	string|lit|notnull
+date_part	1	string|lit|notnull	ym:month-month|lit|notnull
+date_part	1	void|lit|null	dt:day-second|lit|notnull
+date_part	1	void|lit|null	ym:year-month|lit|notnull
+date_sub	1	date|lit|notnull	void|lit|null
+date_sub	1	date|non|null	int|lit|notnull
+date_sub	1	string|lit|notnull	byte|lit|notnull
+date_sub	1	string|lit|notnull	decimal|lit|notnull
+date_sub	1	string|lit|notnull	double|lit|notnull
+date_sub	1	string|lit|notnull	long|lit|notnull
+date_sub	1	string|lit|notnull	short|lit|notnull
+date_sub	1	timestamp|lit|notnull	int|lit|notnull
+date_sub	1	timestamp_ntz|lit|notnull	int|lit|notnull
+date_sub	1	void|lit|null	int|lit|notnull
+date_trunc	1	string|lit|notnull	timestamp|lit|notnull
+date_trunc	1	string|lit|notnull	timestamp_ntz|lit|notnull
+datediff	1	date|non|notnull	date|lit|notnull
+datediff	1	timestamp|non|null	date|lit|notnull
+dayofmonth	1	timestamp|lit|notnull
+dayofweek	1	timestamp|lit|notnull
+dayofweek	1	timestamp_ntz|lit|notnull
+dayofyear	1	timestamp|lit|notnull
+dayofyear	1	timestamp_ntz|lit|notnull
+decode	1	void|lit|null	int|lit|notnull	string|lit|notnull	void|lit|null	string|lit|notnull	int|lit|notnull	string|lit|notnull
+decode	1	int|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull	int|lit|notnull	string|lit|notnull
+decode	1	void|lit|null	int|lit|notnull	string|lit|notnull	void|lit|null	string|lit|notnull	int|lit|notnull	string|lit|notnull	void|lit|null	string|lit|notnull
+degrees	1	double|non|null
+element_at	1	map<string,int>|non|null	string|lit|notnull
+element_at	1	map<void,void>|non|notnull	string|lit|notnull
+elt	1	int|lit|notnull	binary|lit|notnull	binary|lit|notnull
+elt	1	void|lit|null	string|lit|notnull	string|lit|notnull
+elt	1	void|lit|null	string|lit|notnull	void|lit|null
+endswith	1	binary|lit|notnull	void|lit|null
+endswith	1	string|lit|notnull	void|lit|null
+endswith	1	void|lit|null	string|lit|notnull
+endswith	1	void|lit|null	void|lit|null
+exists	1	array<int>|non|notnull	array<boolean>|non|notnull
+exists	1	array<int>|non|notnull	int|lit|notnull
+exists	1	array<int>|non|notnull	map<string,boolean>|non|notnull
+exp	1	double|non|null
+exp	1	int|lit|notnull
+expm1	1	int|lit|notnull
+extract	1	string|lit|notnull	dt:day-day|lit|notnull
+extract	1	string|lit|notnull	dt:hour-hour|lit|notnull
+extract	1	string|lit|notnull	dt:minute-minute|lit|notnull
+extract	1	string|lit|notnull	dt:second-second|lit|notnull
+extract	1	string|lit|notnull	timestamp|lit|notnull
+extract	1	string|lit|notnull	timestamp_ntz|lit|notnull
+extract	1	string|lit|notnull	timestamp_ntz|non|null
+extract	1	string|lit|notnull	ym:month-month|lit|notnull
+extract	1	string|lit|notnull	ym:year-year|lit|notnull
+factorial	1	int|lit|notnull
+filter	1	array<int>|non|notnull	array<boolean>|non|notnull
+filter	1	array<int>|non|notnull	int|lit|notnull
+filter	1	array<int>|non|notnull	map<string,string>|non|notnull
+find_in_set	1	string|lit|notnull	string|lit|notnull
+float	1	int|lit|notnull
+floor	1	long|lit|notnull
+floor	1	decimal|lit|notnull	string|lit|notnull
+floor	1	decimal|lit|notnull	void|lit|null
+forall	1	array<int>|non|notnull	array<boolean>|non|notnull
+forall	1	array<int>|non|notnull	int|lit|notnull
+forall	1	array<int>|non|notnull	map<string,boolean>|non|notnull
+format_string	1	string|lit|notnull	int|lit|notnull	string|lit|notnull
+from_csv	1	string|lit|notnull	int|lit|notnull
+from_csv	1	string|lit|notnull	string|non|notnull
+from_csv	1	string|lit|notnull	string|lit|notnull	map<string,int>|non|notnull
+from_csv	1	string|lit|notnull	string|lit|notnull	struct<string>|non|notnull
+from_json	1	string|lit|notnull	int|lit|notnull
+from_json	1	string|lit|notnull	string|non|notnull
+from_json	1	string|lit|notnull	string|lit|notnull	map<string,int>|non|notnull
+from_json	1	string|lit|notnull	string|lit|notnull	struct<string>|non|notnull
+from_unixtime	1	decimal|lit|notnull
+from_utc_timestamp	1	date|lit|notnull	string|lit|notnull
+from_utc_timestamp	1	long|non|notnull	string|lit|notnull
+from_utc_timestamp	1	timestamp|non|null	string|lit|notnull
+from_utc_timestamp	1	timestamp_ntz|non|null	string|lit|notnull
+from_utc_timestamp	1	void|lit|null	string|lit|notnull
+from_xml	1	string|lit|notnull	int|lit|notnull
+from_xml	1	string|lit|notnull	string|non|notnull
+from_xml	1	string|lit|notnull	string|lit|notnull	map<string,int>|non|notnull
+from_xml	1	string|lit|notnull	string|lit|notnull	struct<string>|non|notnull
+get	1	void|lit|null	void|lit|null
+getbit	1	long|non|null	int|non|notnull
+greatest	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+hex	1	binary|lit|notnull
+hex	1	int|lit|notnull
+hypot	1	double|non|null	double|non|notnull
+hypot	1	int|lit|notnull	int|lit|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	date|non|null
+if	1	boolean|lit|notnull	binary|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	binary|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	boolean|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	date|non|null
+if	1	boolean|lit|notnull	boolean|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	boolean|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	byte|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	date|non|null
+if	1	boolean|lit|notnull	byte|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	byte|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	date|non|null	binary|non|notnull
+if	1	boolean|lit|notnull	date|non|null	boolean|non|notnull
+if	1	boolean|lit|notnull	date|non|null	byte|non|notnull
+if	1	boolean|lit|notnull	date|non|null	date|non|null
+if	1	boolean|lit|notnull	date|non|null	decimal|non|notnull
+if	1	boolean|lit|notnull	date|non|null	double|non|notnull
+if	1	boolean|lit|notnull	date|non|null	float|non|notnull
+if	1	boolean|lit|notnull	date|non|null	int|non|notnull
+if	1	boolean|lit|notnull	date|non|null	long|non|notnull
+if	1	boolean|lit|notnull	date|non|null	short|non|notnull
+if	1	boolean|lit|notnull	date|non|null	string|non|notnull
+if	1	boolean|lit|notnull	date|non|null	timestamp|non|null
+if	1	boolean|lit|notnull	decimal|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	date|non|null
+if	1	boolean|lit|notnull	decimal|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	decimal|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	double|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	date|non|null
+if	1	boolean|lit|notnull	double|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	double|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	float|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	date|non|null
+if	1	boolean|lit|notnull	float|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	float|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	int|lit|notnull	string|lit|notnull
+if	1	boolean|lit|notnull	int|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	date|non|null
+if	1	boolean|lit|notnull	int|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	int|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	long|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	date|non|null
+if	1	boolean|lit|notnull	long|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	long|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	map<void,void>|non|notnull	map<string,int>|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	date|non|null
+if	1	boolean|lit|notnull	short|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	short|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	string|non|notnull	binary|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	boolean|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	byte|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	date|non|null
+if	1	boolean|lit|notnull	string|non|notnull	decimal|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	double|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	float|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	int|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	long|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	short|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	string|non|notnull
+if	1	boolean|lit|notnull	string|non|notnull	timestamp|non|null
+if	1	boolean|lit|notnull	timestamp|non|null	binary|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	boolean|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	byte|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	date|non|null
+if	1	boolean|lit|notnull	timestamp|non|null	decimal|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	double|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	float|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	int|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	long|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	short|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	string|non|notnull
+if	1	boolean|lit|notnull	timestamp|non|null	timestamp|non|null
+if	1	boolean|non|notnull	double|non|null	int|lit|notnull
+if	1	boolean|non|notnull	int|lit|notnull	double|non|null
+if	1	boolean|non|null	double|lit|notnull	string|non|null
+is_valid_utf8	1	string|non|null
+isnan	1	int|lit|notnull
+json_object_keys	1	int|lit|notnull
+last_day	1	string|lit|notnull
+least	1	string:UTF8_LCASE|non|notnull	string:UTF8_LCASE|non|notnull	string:UTF8_LCASE|non|notnull
+least	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+left	1	string|lit|notnull	void|lit|null
+left	1	void|lit|null	int|lit|notnull
+length	1	decimal|lit|notnull
+length	1	int|lit|notnull
+levenshtein	1	string|lit|notnull	string|lit|notnull
+ln	1	int|lit|notnull
+log	1	double|non|null	int|lit|notnull
+log10	1	int|lit|notnull
+log1p	1	int|lit|notnull
+log2	1	int|lit|notnull
+lpad	1	string|lit|notnull	string|lit|notnull
+lpad	1	binary|lit|notnull	int|lit|notnull	binary|lit|notnull
+lpad	1	binary|lit|notnull	int|lit|notnull	string|lit|notnull
+lpad	1	string|lit|notnull	int|lit|notnull	binary|lit|notnull
+ltrim	1	void|lit|null	string|lit|notnull
+luhn_check	1	decimal|lit|notnull
+make_dt_interval	1	int|lit|notnull	void|lit|null
+make_dt_interval	1	short|non|notnull	byte|non|notnull
+make_dt_interval	1	int|lit|notnull	int|lit|notnull	void|lit|null
+make_dt_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|non|notnull
+make_dt_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	long|lit|notnull
+make_dt_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	long|non|notnull
+make_dt_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	short|non|notnull
+make_dt_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	void|lit|null
+make_dt_interval	1	void|lit|null	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+make_interval	1	int|lit|notnull
+make_interval	1	int|lit|notnull	int|lit|notnull
+make_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull
+make_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+make_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+make_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	long|lit|notnull
+make_time	1	int|lit|notnull	int|lit|notnull	void|lit|null
+make_time	1	int|lit|notnull	void|lit|null	decimal|lit|notnull
+make_time	1	int|non|null	int|lit|notnull	decimal|lit|notnull
+make_time	1	void|lit|null	int|lit|notnull	decimal|lit|notnull
+make_timestamp	1	date|lit|notnull	void|lit|null
+make_timestamp	1	date|non|notnull	time|non|null
+make_timestamp	1	void|lit|null	time|lit|notnull
+make_timestamp	1	void|lit|null	void|lit|null
+make_timestamp	1	date|lit|notnull	time|lit|notnull	void|lit|null
+make_timestamp	1	date|lit|notnull	timestamp|lit|notnull	string|lit|notnull
+make_timestamp	1	date|lit|notnull	timestamp_ntz|lit|notnull	string|lit|notnull
+make_timestamp	1	date|lit|notnull	void|lit|null	string|lit|notnull
+make_timestamp	1	date|lit|notnull	void|lit|null	void|lit|null
+make_timestamp	1	timestamp|lit|notnull	time|lit|notnull	string|lit|notnull
+make_timestamp	1	timestamp_ntz|lit|notnull	time|lit|notnull	string|lit|notnull
+make_timestamp	1	void|lit|null	time|lit|notnull	string|lit|notnull
+make_timestamp	1	void|lit|null	time|lit|notnull	void|lit|null
+make_timestamp	1	void|lit|null	void|lit|null	string|lit|notnull
+make_timestamp	1	void|lit|null	void|lit|null	void|lit|null
+make_timestamp	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	void|lit|null
+make_timestamp	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull	string|lit|notnull
+make_timestamp_ltz	1	date|lit|notnull	time|lit|notnull
+make_timestamp_ltz	1	date|lit|notnull	timestamp_ntz|lit|notnull
+make_timestamp_ltz	1	date|lit|notnull	void|lit|null
+make_timestamp_ltz	1	date|non|notnull	time|non|null
+make_timestamp_ltz	1	timestamp_ntz|lit|notnull	time|lit|notnull
+make_timestamp_ltz	1	void|lit|null	time|lit|notnull
+make_timestamp_ltz	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull	string|lit|notnull
+make_timestamp_ltz	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	string|lit|notnull
+make_timestamp_ntz	1	date|lit|notnull	string|lit|notnull
+make_timestamp_ntz	1	date|lit|notnull	time|lit|notnull
+make_timestamp_ntz	1	date|lit|notnull	void|lit|null
+make_timestamp_ntz	1	date|non|notnull	time|non|null
+make_timestamp_ntz	1	timestamp_ntz|lit|notnull	time|lit|notnull
+make_timestamp_ntz	1	void|lit|null	time|lit|notnull
+make_ym_interval	1	int|lit|notnull
+map	1	string|lit|notnull	long|lit|notnull
+map	1	string|lit|notnull	long|non|notnull
+map	1	string|lit|notnull	struct<int,int,int>|non|notnull
+map	1	string|lit|notnull	struct<string,int>|non|notnull
+map	1	string|lit|notnull	timestamp|non|null
+map	1	string|lit|notnull	timestamp_ntz|non|notnull
+map	1	string|lit|notnull	timestamp_ntz|non|null
+map	1	struct<int,int>|non|notnull	struct<int,int>|non|notnull
+map	1	void|lit|null	int|lit|notnull
+map	1	string|lit|notnull	int|lit|notnull	string|lit|notnull
+map	1	array<double>|non|notnull	int|lit|notnull	array<double>|non|notnull	int|lit|notnull
+map	1	int|lit|notnull	dt:second-second|lit|notnull	int|lit|notnull	dt:second-second|lit|notnull
+map	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+map	1	int|lit|notnull	ym:month-month|lit|notnull	int|lit|notnull	ym:month-month|lit|notnull
+map	1	int|lit|notnull	ym:year-year|lit|notnull	int|lit|notnull	ym:month-month|lit|notnull
+map	1	string|lit|notnull	array<int>|non|notnull	string|lit|notnull	array<int>|non|notnull
+map	1	string|lit|notnull	double|non|notnull	string|lit|notnull	double|non|notnull
+map	1	struct<timestamp_ntz,int>|non|notnull	int|lit|notnull	struct<timestamp_ntz,int>|non|notnull	int|lit|notnull
+map_contains_key	1	map<string,string>|non|notnull	int|lit|notnull
+mask	1	void|lit|null	void|lit|null	void|lit|null	void|lit|null	void|lit|null
+md5	1	binary|lit|notnull
+minute	1	timestamp|non|null
+mod	1	decimal|lit|notnull	int|lit|notnull
+mod	1	int|lit|notnull	void|lit|null
+mod	1	void|lit|null	int|lit|notnull
+mod	1	void|lit|null	void|lit|null
+month	1	date|non|null
+month	1	timestamp|lit|notnull
+month	1	timestamp_ntz|lit|notnull
+months_between	1	date|lit|notnull	date|lit|notnull
+months_between	1	timestamp|lit|notnull	timestamp|lit|notnull
+months_between	1	string|lit|notnull	string|lit|notnull	boolean|lit|notnull
+months_between	1	timestamp_ntz|non|null	timestamp_ntz|lit|notnull	boolean|lit|notnull
+named_struct	1	string|lit|notnull	struct<date>|non|notnull
+named_struct	1	string|lit|notnull	struct<int,struct<int,int>>|non|notnull
+named_struct	1	string|lit|notnull	struct<string>|non|notnull
+named_struct	1	string|lit|notnull	struct<timestamp>|non|notnull
+named_struct	1	string|lit|notnull	void|lit|null
+named_struct	1	string|lit|notnull	boolean|lit|notnull	string|lit|notnull	boolean|lit|notnull
+named_struct	1	string|lit|notnull	boolean|lit|notnull	string|lit|notnull	int|lit|notnull
+named_struct	1	string|lit|notnull	double|non|null	string|lit|notnull	double|non|null
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	array<int>|non|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	binary|lit|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	boolean|lit|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	date|non|null
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	double|lit|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	double|non|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	long|non|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	string|non|null
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	struct<int,int>|non|notnull
+named_struct	1	string|lit|notnull	int|lit|notnull	string|lit|notnull	void|lit|null
+named_struct	1	string|lit|notnull	int|non|null	string|lit|notnull	int|lit|notnull
+named_struct	1	string|lit|notnull	string|lit|notnull	string|lit|notnull	date|lit|notnull
+named_struct	1	string|lit|notnull	struct<int,int,int>|non|notnull	string|lit|notnull	int|lit|notnull
+named_struct	1	string|lit|notnull	struct<int>|non|notnull	string|lit|notnull	int|lit|notnull
+named_struct	1	string|lit|notnull	timestamp|lit|notnull	string|lit|notnull	timestamp|lit|notnull
+named_struct	1	string|lit|notnull	timestamp_ntz|non|notnull	string|lit|notnull	int|lit|notnull
+named_struct	1	string|lit|notnull	timestamp_ntz|non|null	string|lit|notnull	int|lit|notnull
+next_day	1	timestamp|lit|notnull	string|lit|notnull
+next_day	1	timestamp_ntz|lit|notnull	string|lit|notnull
+nvl	1	int|non|null	int|lit|notnull
+nvl2	1	boolean|non|null	int|lit|notnull	int|lit|notnull
+nvl2	1	int|non|null	int|lit|notnull	int|lit|notnull
+nvl2	1	long|lit|notnull	int|lit|notnull	int|lit|notnull
+nvl2	1	string|lit|notnull	int|lit|notnull	double|lit|notnull
+nvl2	1	string|lit|notnull	int|lit|notnull	int|lit|notnull
+nvl2	1	string|lit|notnull	string|lit|notnull	string|lit|notnull
+nvl2	1	string|non|null	string|non|null	double|lit|notnull
+nvl2	1	void|lit|null	int|lit|notnull	double|lit|notnull
+nvl2	1	void|lit|null	string|lit|notnull	string|lit|notnull
+nvl2	1	void|lit|null	void|lit|null	void|lit|null
+octet_length	1	int|lit|notnull
+pmod	1	binary|non|notnull	string|lit|notnull
+pmod	1	boolean|non|notnull	string|lit|notnull
+pmod	1	byte|non|notnull	string|lit|notnull
+pmod	1	date|non|null	string|lit|notnull
+pmod	1	decimal|non|notnull	string|lit|notnull
+pmod	1	double|lit|notnull	double|lit|notnull
+pmod	1	double|non|notnull	string|lit|notnull
+pmod	1	float|non|notnull	string|lit|notnull
+pmod	1	int|lit|notnull	void|lit|null
+pmod	1	int|non|notnull	string|lit|notnull
+pmod	1	long|non|notnull	string|lit|notnull
+pmod	1	short|non|notnull	string|lit|notnull
+pmod	1	string|lit|notnull	binary|non|notnull
+pmod	1	string|lit|notnull	boolean|non|notnull
+pmod	1	string|lit|notnull	byte|non|notnull
+pmod	1	string|lit|notnull	date|non|null
+pmod	1	string|lit|notnull	double|non|notnull
+pmod	1	string|lit|notnull	float|non|notnull
+pmod	1	string|lit|notnull	int|lit|notnull
+pmod	1	string|lit|notnull	long|non|notnull
+pmod	1	string|lit|notnull	short|non|notnull
+pmod	1	string|lit|notnull	string|lit|notnull
+pmod	1	string|lit|notnull	timestamp|non|null
+pmod	1	timestamp|non|null	string|lit|notnull
+pmod	1	void|lit|null	int|lit|notnull
+pmod	1	void|lit|null	void|lit|null
+power	1	decimal|lit|notnull	decimal|lit|notnull
+power	1	float|non|notnull	float|non|notnull
+radians	1	int|lit|notnull
+raise_error	1	int|lit|notnull
+raise_error	1	string|lit|notnull	map<void,void>|non|notnull
+raise_error	1	string|lit|notnull	string|lit|notnull
+rand	1	decimal|lit|notnull
+rand	1	string|lit|notnull
+randn	1	long|lit|notnull
+randstr	1	decimal|non|null	int|lit|notnull
+randstr	1	short|lit|notnull	int|lit|notnull
+regexp_count	1	string|lit|notnull	void|lit|null
+regexp_count	1	void|lit|null	string|lit|notnull
+regexp_extract	1	string|lit|notnull	string|lit|notnull	int|non|null
+regexp_extract_all	1	string|lit|notnull	string|non|null
+regexp_extract_all	1	string|non|null	string|lit|notnull
+regexp_extract_all	1	string|lit|notnull	string|lit|notnull	array<int>|non|notnull
+regexp_extract_all	1	string|lit|notnull	string|lit|notnull	int|non|null
+regexp_instr	1	string|lit|notnull	void|lit|null
+regexp_instr	1	void|lit|null	string|lit|notnull
+regexp_instr	1	string|lit|notnull	string|lit|notnull	int|non|null
+regexp_replace	1	string|lit|notnull	string|lit|notnull	string|lit|notnull	void|lit|null
+regexp_substr	1	string|lit|notnull	string|non|null
+regexp_substr	1	string|lit|notnull	void|lit|null
+regexp_substr	1	void|lit|null	string|lit|notnull
+reverse	1	array<void>|non|notnull
+reverse	1	int|lit|notnull
+right	1	string|lit|notnull	void|lit|null
+right	1	void|lit|null	int|lit|notnull
+rint	1	double|non|null
+round	1	double|lit|notnull	int|non|notnull
+rpad	1	string|lit|notnull	string|lit|notnull
+rpad	1	binary|lit|notnull	int|lit|notnull	string|lit|notnull
+rpad	1	string|lit|notnull	int|lit|notnull	binary|lit|notnull
+rtrim	1	void|lit|null	string|lit|notnull
+schema_of_csv	1	int|lit|notnull
+schema_of_csv	1	string|lit|notnull	string|lit|notnull
+schema_of_xml	1	int|lit|notnull
+sec	1	double|lit|notnull
+sec	1	double|non|null
+sequence	1	byte|non|notnull	byte|non|notnull
+sequence	1	decimal|lit|notnull	int|lit|notnull
+sequence	1	int|lit|notnull	void|lit|null
+sequence	1	long|non|notnull	long|non|notnull
+sequence	1	timestamp|lit|notnull	timestamp|lit|notnull	ym:month-month|lit|notnull
+sha2	1	binary|lit|notnull	int|lit|notnull
+shiftright	1	int|lit|notnull	int|lit|notnull
+shiftrightunsigned	1	int|lit|notnull	int|lit|notnull
+signum	1	dt:day-day|lit|notnull
+signum	1	dt:day-second|lit|notnull
+signum	1	dt:hour-hour|lit|notnull
+signum	1	ym:month-month|lit|notnull
+signum	1	ym:year-month|lit|notnull
+signum	1	ym:year-year|lit|notnull
+sin	1	int|lit|notnull
+sinh	1	int|lit|notnull
+size	1	map<int,int>|non|notnull
+sort_array	1	array<string>|non|notnull	boolean|non|null
+sort_array	1	array<string>|non|notnull	string|lit|notnull
+soundex	1	string|lit|notnull
+split	1	int|lit|notnull	string|lit|notnull
+split	1	string|lit|notnull	string|lit|notnull	void|lit|null
+split	1	string|non|notnull	string|lit|notnull	int|lit|notnull
+split_part	1	string|lit|notnull	string|lit|notnull	string|lit|notnull
+split_part	1	void|lit|null	string|lit|notnull	int|lit|notnull
+sqrt	1	int|lit|notnull
+sqrt	1	string|lit|notnull
+startswith	1	binary|lit|notnull	void|lit|null
+startswith	1	string|lit|notnull	void|lit|null
+startswith	1	void|lit|null	string|lit|notnull
+startswith	1	void|lit|null	void|lit|null
+tan	1	int|lit|notnull
+tanh	1	int|lit|notnull
+time_diff	1	string|lit|notnull	time|lit|notnull	void|lit|null
+time_diff	1	string|lit|notnull	void|lit|null	time|lit|notnull
+time_diff	1	string|lit|notnull	void|lit|null	void|lit|null
+time_diff	1	void|lit|null	time|lit|notnull	time|lit|notnull
+time_diff	1	void|lit|null	time|lit|notnull	void|lit|null
+time_diff	1	void|lit|null	void|lit|null	time|lit|notnull
+time_diff	1	void|lit|null	void|lit|null	void|lit|null
+time_trunc	1	string|lit|notnull	void|lit|null
+time_trunc	1	void|lit|null	time|lit|notnull
+time_trunc	1	void|lit|null	void|lit|null
+timestamp_micros	1	boolean|lit|notnull
+timestamp_micros	1	long|non|null
+timestamp_micros	1	string|non|null
+timestamp_micros	1	timestamp|lit|notnull
+timestamp_millis	1	boolean|lit|notnull
+timestamp_millis	1	timestamp|lit|notnull
+timestamp_seconds	1	boolean|lit|notnull
+timestamp_seconds	1	timestamp|lit|notnull
+tinyint	1	int|lit|notnull
+to_binary	1	string|lit|notnull	int|lit|notnull
+to_binary	1	string|lit|notnull	void|lit|null
+to_binary	1	string|non|notnull	string|lit|notnull
+to_binary	1	void|lit|null	string|lit|notnull
+to_binary	1	void|lit|null	string|non|null
+to_binary	1	void|lit|null	void|lit|null
+to_csv	1	int|lit|notnull
+to_csv	1	struct<int,binary>|non|notnull
+to_csv	1	struct<int,calendar_interval>|non|notnull
+to_csv	1	struct<int,dt:day-day>|non|notnull
+to_csv	1	struct<int,int>|non|notnull
+to_csv	1	struct<int,ym:year-year>|non|notnull
+to_csv	1	struct<int,int>|non|notnull	map<string,int>|non|notnull
+to_csv	1	struct<int,int>|non|notnull	struct<string>|non|notnull
+to_csv	1	struct<timestamp>|non|notnull	map<string,string>|non|notnull
+to_date	1	date|lit|notnull
+to_date	1	timestamp_ntz|lit|notnull
+to_json	1	array<array<date>>|non|notnull
+to_json	1	array<array<timestamp>>|non|notnull
+to_json	1	array<array<timestamp_ntz>>|non|notnull
+to_json	1	array<date>|non|notnull
+to_json	1	array<struct<date>>|non|notnull
+to_json	1	array<struct<int,int>>|non|notnull
+to_json	1	array<struct<timestamp>>|non|notnull
+to_json	1	array<struct<timestamp_ntz>>|non|notnull
+to_json	1	array<timestamp>|non|notnull
+to_json	1	array<timestamp_ntz>|non|notnull
+to_json	1	map<string,date>|non|notnull
+to_json	1	map<string,struct<int,int>>|non|notnull
+to_json	1	map<string,timestamp>|non|notnull
+to_json	1	map<string,timestamp_ntz>|non|notnull
+to_json	1	map<struct<int,int>,struct<int,int>>|non|notnull
+to_json	1	struct<calendar_interval>|non|null
+to_json	1	struct<date>|non|notnull
+to_json	1	struct<double,double>|non|notnull
+to_json	1	struct<dt:day-day>|non|null
+to_json	1	struct<float>|non|notnull
+to_json	1	struct<struct<date>>|non|notnull
+to_json	1	struct<struct<timestamp>>|non|notnull
+to_json	1	struct<struct<timestamp_ntz>>|non|notnull
+to_json	1	struct<timestamp>|non|notnull
+to_json	1	struct<timestamp_ntz>|non|notnull
+to_json	1	struct<ym:year-year>|non|null
+to_json	1	struct<int,int>|non|notnull	map<string,int>|non|notnull
+to_json	1	struct<int,int>|non|notnull	struct<string>|non|notnull
+to_json	1	struct<timestamp>|non|notnull	map<string,string>|non|notnull
+to_timestamp	1	int|lit|notnull
+to_timestamp_ltz	1	date|lit|notnull
+to_timestamp_ltz	1	timestamp|lit|notnull
+to_timestamp_ltz	1	timestamp_ntz|lit|notnull
+to_timestamp_ntz	1	date|lit|notnull
+to_timestamp_ntz	1	timestamp|lit|notnull
+to_timestamp_ntz	1	timestamp_ntz|lit|notnull
+to_utc_timestamp	1	date|lit|notnull	string|lit|notnull
+to_utc_timestamp	1	long|non|notnull	string|lit|notnull
+to_utc_timestamp	1	void|lit|null	string|lit|notnull
+to_xml	1	array<struct<int,int>>|non|notnull
+to_xml	1	int|lit|notnull
+to_xml	1	struct<int,int>|non|notnull	map<string,int>|non|notnull
+to_xml	1	struct<int,int>|non|notnull	map<string,string>|non|notnull
+to_xml	1	struct<int,int>|non|notnull	struct<string>|non|notnull
+to_xml	1	struct<timestamp>|non|notnull	map<string,string>|non|notnull
+transform	1	array<int>|non|notnull	array<string>|non|notnull
+transform	1	array<int>|non|notnull	int|lit|notnull
+transform	1	array<int>|non|notnull	map<string,string>|non|notnull
+trim	1	binary|non|notnull	binary|non|notnull
+trim	1	void|lit|null	string|lit|notnull
+trunc	1	date|non|notnull	string|lit|notnull
+trunc	1	string|lit|notnull	string|lit|notnull
+try_add	1	byte|non|null	byte|non|null
+try_add	1	date|lit|notnull	dt:day-day|lit|notnull
+try_add	1	date|lit|notnull	dt:day-second|lit|notnull
+try_add	1	date|lit|notnull	dt:second-second|lit|notnull
+try_add	1	date|lit|notnull	int|lit|notnull
+try_add	1	date|lit|notnull	ym:month-month|lit|notnull
+try_add	1	date|lit|notnull	ym:year-year|lit|notnull
+try_add	1	dt:second-second|lit|notnull	date|lit|notnull
+try_add	1	dt:second-second|lit|notnull	dt:second-second|lit|notnull
+try_add	1	dt:second-second|lit|notnull	timestamp_ntz|lit|notnull
+try_add	1	int|lit|notnull	date|lit|notnull
+try_add	1	int|lit|notnull	int|non|notnull
+try_add	1	int|lit|notnull	string|lit|notnull
+try_add	1	long|lit|notnull	long|non|notnull
+try_add	1	timestamp|lit|notnull	dt:hour-hour|lit|notnull
+try_add	1	timestamp|lit|notnull	ym:year-year|lit|notnull
+try_add	1	timestamp_ntz|lit|notnull	dt:second-second|lit|notnull
+try_add	1	ym:month-month|lit|notnull	ym:month-month|lit|notnull
+try_add	1	ym:year-year|lit|notnull	date|lit|notnull
+try_add	1	ym:year-year|lit|notnull	dt:second-second|lit|notnull
+try_add	1	ym:year-year|lit|notnull	timestamp|lit|notnull
+try_add	1	ym:year-year|lit|notnull	ym:year-year|lit|notnull
+try_divide	1	dt:day-day|lit|notnull	decimal|lit|notnull
+try_divide	1	int|lit|notnull	decimal|lit|notnull
+try_divide	1	int|lit|notnull	int|non|notnull
+try_divide	1	int|lit|notnull	string|lit|notnull
+try_divide	1	int|non|null	int|non|null
+try_divide	1	long|lit|notnull	long|non|notnull
+try_divide	1	ym:month-month|lit|notnull	decimal|lit|notnull
+try_make_interval	1	int|lit|notnull
+try_make_interval	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull
+try_make_timestamp	1	date|lit|notnull	time|lit|notnull
+try_make_timestamp	1	date|non|notnull	time|non|null
+try_make_timestamp	1	void|lit|null	void|lit|null
+try_make_timestamp	1	date|lit|notnull	timestamp_ntz|lit|notnull	string|lit|notnull
+try_make_timestamp	1	date|non|notnull	time|non|null	string|lit|notnull
+try_make_timestamp	1	timestamp|lit|notnull	time|lit|notnull	string|lit|notnull
+try_make_timestamp	1	void|lit|null	void|lit|null	void|lit|null
+try_make_timestamp	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	string|lit|notnull
+try_make_timestamp_ltz	1	date|lit|notnull	timestamp_ntz|lit|notnull
+try_make_timestamp_ltz	1	date|lit|notnull	void|lit|null
+try_make_timestamp_ltz	1	date|non|notnull	time|non|null
+try_make_timestamp_ltz	1	timestamp_ntz|lit|notnull	time|lit|notnull
+try_make_timestamp_ltz	1	void|lit|null	time|lit|notnull
+try_make_timestamp_ltz	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+try_make_timestamp_ltz	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	string|lit|notnull
+try_make_timestamp_ntz	1	date|lit|notnull	double|lit|notnull
+try_make_timestamp_ntz	1	date|lit|notnull	time|lit|notnull
+try_make_timestamp_ntz	1	date|lit|notnull	void|lit|null
+try_make_timestamp_ntz	1	date|non|notnull	time|non|null
+try_make_timestamp_ntz	1	string|lit|notnull	time|lit|notnull
+try_make_timestamp_ntz	1	void|lit|null	time|lit|notnull
+try_make_timestamp_ntz	1	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	int|lit|notnull	decimal|lit|notnull
+try_mod	1	decimal|non|null	int|non|null
