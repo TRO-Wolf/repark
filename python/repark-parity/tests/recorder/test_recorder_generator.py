@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from repark_parity.recorder import generator
+from repark_parity.recorder.cli import main
+from repark_parity.recorder.form import parse_requests
+
+DECLARED = generator.read_declared(generator.FIXTURES / "declared.tsv")
+
+
+def draw_text(seed: int, count: int) -> str:
+    calls = generator.draw_calls(seed, count, DECLARED)
+    return generator.requests_text([(f"t.s{seed}.d{at}", call) for at, call in enumerate(calls)])
+
+
+def questions(text: str) -> list[str]:
+    return [request["question"] for request in parse_requests(text)]
+
+
+def test_one_seed_and_count_write_the_same_bytes_twice(tmp_path: Path) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    assert main(["generate", "t", "7", "400", str(first)]) == 0
+    assert main(["generate", "t", "7", "400", str(second)]) == 0
+    assert first.read_bytes() == second.read_bytes()
+    assert first.read_text(encoding="utf-8") == draw_text(7, 400)
+
+
+def test_two_seeds_draw_different_calls() -> None:
+    one, two = questions(draw_text(1, 400)), questions(draw_text(2, 400))
+    assert sorted(one) != sorted(two)
+    assert sum(1 for left, right in zip(one, two, strict=True) if left != right) > 300
+
+
+def test_every_declared_name_and_count_is_drawn_in_4000_calls() -> None:
+    calls = generator.draw_calls(1, 4000, DECLARED)
+    drawn = {(call["name"], len(call["arguments"])) for call in calls}
+    wanted = {(row["name"], count) for row in DECLARED for count in row["counts"]}
+    assert wanted <= drawn
+    assert len(wanted) < 4000
+
+
+def test_a_request_names_its_seed_and_draw_and_parses_in_the_stored_form() -> None:
+    requests = parse_requests(draw_text(3, 50))
+    assert [request["id"] for request in requests] == [f"t.s3.d{at}" for at in range(50)]
+    assert all(request["kind"] == "typing" and request["entry"] == "unary" for request in requests)
+    assert all(request["question"].endswith(" FROM p") for request in requests)
+
+
+def test_every_kind_and_every_type_is_drawn() -> None:
+    calls = generator.draw_calls(1, 4000, DECLARED)
+    counts = generator.tally(calls)
+    assert all(counts.get(kind, 0) > 100 for kind in generator.KINDS)
+    assert counts["all-literal calls"] > 100
+    drawn = {argument["type"] for call in calls for argument in call["arguments"]}
+    assert set(generator.TYPES) <= drawn
+
+
+def test_every_type_name_builds_a_value_and_a_null() -> None:
+    for name in generator.TYPES:
+        shape = generator.shape_of(name)
+        assert shape["value"]
+        assert generator.kinds_of(name)[:1] == ["column?"]
+    assert generator.shape_of("array<int?>")["value"] == "array(CAST(NULL AS INT))"
+    assert generator.shape_of("struct<int,string>")["sql"] == "STRUCT<a: INT, b: STRING>"
+    assert generator.shape_of("decimal(38,38)")["literal"] == "0." + "1234567890" * 3 + "12345678BD"
+    assert generator.shape_of("dt:day-second")["literal"] == "INTERVAL '1 01:01:01' DAY TO SECOND"
+
+
+def test_a_nullable_column_keeps_its_type_through_a_second_branch() -> None:
+    call = generator.Call(
+        name="array_contains",
+        kind="scalar",
+        arguments=[
+            generator.Argument(type="array<int>", kind="column?", text=""),
+            generator.Argument(type="int", kind="column", text=""),
+        ],
+    )
+    lines = generator.request_for("t.0", call)
+    assert lines[3] == (
+        "setup\tCREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, 1 AS c1 UNION ALL SELECT NULL, 1"
+    )
+    assert lines[4] == "question\tSELECT array_contains(c0, c1) FROM p"
+
+
+def test_every_corpus_form_builds_one_request(tmp_path: Path) -> None:
+    out = tmp_path / "forms.txt"
+    assert main(["forms", "c", str(out)]) == 0
+    requests = parse_requests(out.read_text(encoding="utf-8"))
+    forms = (generator.FIXTURES / "corpus-forms.tsv").read_text(encoding="utf-8").splitlines()
+    assert len(requests) == len(forms) - 1 == 1337
+    assert requests[0]["question"] == (
+        "SELECT convert_timezone('1', '1', TIMESTAMP_NTZ '2024-01-31 10:00:00') FROM p"
+    )
+
+
+def test_an_unknown_type_name_is_refused() -> None:
+    with pytest.raises(generator.GeneratorError):
+        generator.shape_of("array<nothing>")
+
+
+def test_a_call_with_a_time_argument_enables_the_time_type() -> None:
+    call = generator.Call(
+        name="hour",
+        kind="scalar",
+        arguments=[generator.Argument(type="time", kind="literal", text="TIME '10:00:00'")],
+    )
+    lines = generator.request_for("t.1", call)
+    assert lines[3] == "setting\tspark.sql.timeType.enabled\ttrue"
+    assert lines[5] == "question\tSELECT hour(TIME '10:00:00') FROM p"

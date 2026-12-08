@@ -12,6 +12,7 @@ use repark_semantics_spark::Spark;
 use repark_testkit::stored::{Answer, AnswerSet, Typed, Typing};
 use repark_types::{DataType, Scalar};
 
+use crate::arguments::split_call;
 use crate::assembled::{Assembled, FAMILIES, family};
 use crate::known::known;
 use crate::literals::number;
@@ -43,43 +44,7 @@ pub enum Written_ {
     Int(i32),
     Value(Scalar, String),
     Lambda(bool),
-}
-
-pub fn split_call(question: &str) -> Option<(String, Vec<String>)> {
-    let body = question.strip_prefix("SELECT ")?.strip_suffix(" FROM p")?;
-    let body = body.split(" OVER (").next()?;
-    let open = body.find('(')?;
-    let name = body[..open].trim().to_string();
-    let inner = body[open + 1..].strip_suffix(')')?;
-    let mut parts = Vec::new();
-    let mut depth = 0;
-    let mut quoted = false;
-    let mut current = String::new();
-    for character in inner.chars() {
-        match character {
-            '\'' => {
-                quoted = !quoted;
-                current.push(character);
-            }
-            '(' if !quoted => {
-                depth += 1;
-                current.push(character);
-            }
-            ')' if !quoted => {
-                depth -= 1;
-                current.push(character);
-            }
-            ',' if !quoted && depth == 0 => {
-                parts.push(current.trim().to_string());
-                current.clear();
-            }
-            _ => current.push(character),
-        }
-    }
-    if !current.trim().is_empty() {
-        parts.push(current.trim().to_string());
-    }
-    Some((name, parts))
+    Foldable(DataType, bool, String),
 }
 
 pub fn written(part: &str) -> Option<Written_> {
@@ -189,6 +154,14 @@ pub fn call_for(typing: &Typing, parts: &[Written_], tuple: &[usize]) -> Call {
             }
             Written_::Value(value, text) => {
                 call.arguments.push(Argument::constant(value.clone()));
+                call.texts.push(text.clone());
+                call.pretty.push(text.clone());
+                call.leaves.push(None);
+            }
+            Written_::Foldable(data_type, nullable, text) => {
+                let mut argument = Argument::column(data_type.clone(), *nullable);
+                argument.foldable = true;
+                call.arguments.push(argument);
                 call.texts.push(text.clone());
                 call.pretty.push(text.clone());
                 call.leaves.push(None);
@@ -699,6 +672,7 @@ pub struct Tally {
     pub unknown: usize,
     pub metadata: usize,
     pub not_yet: usize,
+    pub not_yet_by: BTreeMap<String, usize>,
     pub known: BTreeMap<&'static str, usize>,
 }
 
@@ -742,7 +716,7 @@ fn outcome(lookup: &Assembled, case: &Case<'_>, answer: &Typed, found: &Ours) ->
     }
 }
 
-fn shown_and_key(lookup: &Assembled, name: &str) -> (String, String) {
+pub fn shown_and_key(lookup: &Assembled, name: &str) -> (String, String) {
     let candidates = lookup.candidates(&name.to_lowercase());
     let Some(first) = candidates.first() else {
         return (name.to_string(), String::new());
@@ -793,6 +767,7 @@ pub fn run(lookup: &Assembled, families: &BTreeMap<String, String>, answers: &[A
                 }
                 let call = call_for(typing, &parts, &tuple.tuple);
                 let Some(mut found) = ours(lookup, &name, &call, ansi, ntz) else {
+                    *tally.not_yet_by.entry(name.to_lowercase()).or_default() += 1;
                     continue;
                 };
                 if windowed && let Ours::Bound { conversions, .. } = &mut found {
@@ -817,6 +792,7 @@ pub fn run(lookup: &Assembled, families: &BTreeMap<String, String>, answers: &[A
                     && error.condition() == repark_error::Condition::ReparkNotSupportedYet
                 {
                     tally.not_yet += 1;
+                    *tally.not_yet_by.entry(key.clone()).or_default() += 1;
                     continue;
                 }
                 if let (Typed::Typed { .. }, Ours::Refused(error)) = (&tuple.answer, &found)

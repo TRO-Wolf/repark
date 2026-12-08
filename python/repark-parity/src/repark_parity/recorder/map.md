@@ -18,8 +18,9 @@ the next unit"). Run it through the lane's Spark wrapper:
 | `jvm.py` | reading Spark's JVM objects: types, internal values, the refusal's condition, parameters and context, Spark's own sort rule |
 | `binding.py` | the `binding` kind (unit A1): each projected item and filter of the analyzed plan, every column as its ordinal in the one relation read, each extraction a step |
 | `typing_kind.py` | the `typing` kind (unit A2): a template over the columns of a population view `p`, answered for every tuple (`unary`, `binary`, `ternary`) under both ANSI settings, once when they agree; the analyzed item with casts typed, or the refusal's condition and parameters, or `unheld` |
+| `generator.py` | the seeded generator (unit GEN1): a SplitMix64 stream, so a seed and a count give the same bytes on every Python; per argument a kind (`column?` nullable column, `column`, `literal`, `null`, `foldable` = `coalesce(value)`), then a type of that kind (46 grid types and 28 nested types the stored cells use; a type name grammar `array<T>`, `map<K,V>`, `struct<[name ]T,...>`, `T?` a NULL member, `decimal(p,s)`, `string:COLLATION`, `ym:` and `dt:` intervals), then for a literal an ordinary value or an edge; the first draws take every declared name and argument count once; `form_calls` builds the stored corpus forms through the same `request_for`; a call with a TIME argument sets `spark.sql.timeType.enabled`; a nullable column keeps its type through `UNION ALL SELECT NULL` |
 | `session.py` | starting Spark (the scoreboard's `start` and pin, the Iceberg jar checked against `_oracle_pins.py`), one cell per fresh session, catalog and warehouse, the asker of each kind |
-| `cli.py`, `__main__.py` | `record` (never overwrites silently), `check` (no Spark), `verify` (asks again, writes nothing) |
+| `cli.py`, `__main__.py` | `record` (never overwrites silently), `check` (no Spark), `verify` (asks again, writes nothing), `generate SET SEED COUNT OUT` and `forms SET OUT` (write requests; no Spark) |
 
 ## Invariants and reasons
 
@@ -44,6 +45,9 @@ the next unit"). Run it through the lane's Spark wrapper:
   recorder error becomes `outcome unrecorded` with its reason; the run goes on.
 - **Rows order.** Kept when the analyzed plan is sorted by Spark's `isSemanticallySorted` rule, else sorted by the
   stored text of each row.
+- **The generator reads `declared.tsv` and `corpus-forms.tsv`, never Rust.** Their default directory is
+  `crates/repark-testkit/tests/fixtures/families`, found from the module's own path (`--fixtures` names another).
+  A cell id states its set, seed and draw: `g1.s1.d42`; a corpus form's id is `c1.f<row>`.
 
 ## Pointers
 

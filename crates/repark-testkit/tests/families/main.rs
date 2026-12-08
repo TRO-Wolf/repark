@@ -1,7 +1,10 @@
+mod arguments;
 mod assembled;
 mod cells;
+mod declared;
 mod failure;
 mod forms;
+mod generated;
 mod known;
 mod literals;
 mod lookup;

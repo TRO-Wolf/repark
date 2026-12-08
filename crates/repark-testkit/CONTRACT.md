@@ -21,6 +21,10 @@ tests of thirty units read alike.
   PySpark; it asks Spark and writes answers in the stored form. This crate defines that form and reads it.
 - **The differential runner:** the same statement through the new front and through today's path, compared.
 - **In-memory implementations** of the function lookup and of a catalog, for tests.
+- **Generated cells.** The recorder's generator draws function calls from a seed and from the stored corpus
+  forms. Every generated cell where the engine differs from Spark is a stored row with both answers, and the
+  count of cells refused as not supported yet is stored for every set, so a change in either direction fails a
+  test.
 - **Verification modes:** run a suite with the validator after every pass, or with every plan serialized and
   loaded back before it is used.
 
