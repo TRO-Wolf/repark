@@ -3923,3 +3923,320 @@ message	[INVALID_PARAMETER_VALUE.BOOLEAN] The value of parameter(s) `ignoreNulls
 printed	[INVALID_PARAMETER_VALUE.BOOLEAN] The value of parameter(s) `ignoreNulls` in `lag` is invalid: expects a boolean literal, but got "true". SQLSTATE: 22023; line 1 pos 7
 plan	no
 end
+cell	assignment_arity_mismatch_derived
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT * FROM (SELECT 1 AS k, 'a' AS s) AS r(x)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	ASSIGNMENT_ARITY_MISMATCH
+sqlstate	42802
+template	The number of columns or variables assigned or aliased: <numTarget> does not match the number of source expressions: <numExpr>.
+parameter	numExpr	1
+parameter	numTarget	2
+context	fragment	14	46	1	14
+text	SELECT * FROM (SELECT 1 AS k, 'a' AS s) AS r(x)
+fragment	(SELECT 1 AS k, 'a' AS s) AS r(x)
+summary	== SQL (line 1, position 15) ==\nSELECT * FROM (SELECT 1 AS k, 'a' AS s) AS r(x)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[ASSIGNMENT_ARITY_MISMATCH] The number of columns or variables assigned or aliased: 2 does not match the number of source expressions: 1. SQLSTATE: 42802
+printed	[ASSIGNMENT_ARITY_MISMATCH] The number of columns or variables assigned or aliased: 2 does not match the number of source expressions: 1. SQLSTATE: 42802; line 1 pos 14
+plan	no
+end
+cell	inline_table_num_columns_mismatch
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT * FROM VALUES (abs(1), 2), (3) AS v(x, y)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
+sqlstate	42000
+template	Invalid inline table. Inline table expected <expectedNumCols> columns but found <actualNumCols> columns in row <rowIndex>.
+parameter	actualNumCols	1
+parameter	expectedNumCols	2
+parameter	rowIndex	1
+context	fragment	14	47	1	14
+text	SELECT * FROM VALUES (abs(1), 2), (3) AS v(x, y)
+fragment	VALUES (abs(1), 2), (3) AS v(x, y)
+summary	== SQL (line 1, position 15) ==\nSELECT * FROM VALUES (abs(1), 2), (3) AS v(x, y)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH] Invalid inline table. Inline table expected 2 columns but found 1 columns in row 1. SQLSTATE: 42000
+printed	[INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH] Invalid inline table. Inline table expected 2 columns but found 1 columns in row 1. SQLSTATE: 42000; line 1 pos 14
+plan	no
+end
+cell	inline_table_cannot_evaluate
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT * FROM VALUES (rand())
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
+sqlstate	42000
+template	Invalid inline table. Cannot evaluate the expression <expr> in inline table definition.
+parameter	expr	"rand()"
+context	fragment	22	27	1	22
+text	SELECT * FROM VALUES (rand())
+fragment	rand()
+summary	== SQL (line 1, position 23) ==\nSELECT * FROM VALUES (rand())\n                      ^^^^^^\n
+message	[INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE] Invalid inline table. Cannot evaluate the expression "rand()" in inline table definition. SQLSTATE: 42000
+printed	[INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE] Invalid inline table. Cannot evaluate the expression "rand()" in inline table definition. SQLSTATE: 42000; line 1 pos 22
+plan	no
+end
+cell	inline_table_incompatible_types
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT * FROM VALUES ('' COLLATE UTF8_BINARY_RTRIM), (CAST(NULL AS INT))
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
+sqlstate	42000
+template	Invalid inline table. Found incompatible types in the column <colName> for inline table.
+parameter	colName	`col1`
+context	fragment	14	71	1	14
+text	SELECT * FROM VALUES ('' COLLATE UTF8_BINARY_RTRIM), (CAST(NULL AS INT))
+fragment	VALUES ('' COLLATE UTF8_BINARY_RTRIM), (CAST(NULL AS INT))
+summary	== SQL (line 1, position 15) ==\nSELECT * FROM VALUES ('' COLLATE UTF8_BINARY_RTRIM), (CAST(NULL AS INT))\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE] Invalid inline table. Found incompatible types in the column `col1` for inline table. SQLSTATE: 42000
+printed	[INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE] Invalid inline table. Found incompatible types in the column `col1` for inline table. SQLSTATE: 42000; line 1 pos 14
+plan	no
+end
+cell	limit_like_is_unfoldable
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, b FROM q LIMIT 1 OFFSET a
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+sqlstate	42K0E
+template	The limit like expression <expr> is invalid. The <name> expression must evaluate to a constant value.
+parameter	expr	"a"
+parameter	name	offset
+context	fragment	7	7	1	7
+text	SELECT a, b FROM q LIMIT 1 OFFSET a
+fragment	a
+summary	== SQL (line 1, position 8) ==\nSELECT a, b FROM q LIMIT 1 OFFSET a\n       ^\n
+message	[INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE] The limit like expression "a" is invalid. The offset expression must evaluate to a constant value. SQLSTATE: 42K0E
+printed	[INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE] The limit like expression "a" is invalid. The offset expression must evaluate to a constant value. SQLSTATE: 42K0E; line 1 pos 7
+plan	yes
+end
+cell	limit_like_data_type
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM p WHERE a > 0 LIMIT NULL OFFSET 1
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
+sqlstate	42K0E
+template	The limit like expression <expr> is invalid. The <name> expression must be integer type, but got <dataType>.
+parameter	dataType	"VOID"
+parameter	expr	"NULL"
+parameter	name	limit
+context	fragment	34	37	1	34
+text	SELECT * FROM p WHERE a > 0 LIMIT NULL OFFSET 1
+fragment	NULL
+summary	== SQL (line 1, position 35) ==\n...LECT * FROM p WHERE a > 0 LIMIT NULL OFFSET 1\n                                   ^^^^\n
+message	[INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE] The limit like expression "NULL" is invalid. The limit expression must be integer type, but got "VOID". SQLSTATE: 42K0E
+printed	[INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE] The limit like expression "NULL" is invalid. The limit expression must be integer type, but got "VOID". SQLSTATE: 42K0E; line 1 pos 34
+plan	yes
+end
+cell	limit_like_is_null
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM p WHERE a > 0 LIMIT 1 OFFSET CAST(NULL AS INT)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
+sqlstate	42K0E
+template	The limit like expression <expr> is invalid. The evaluated <name> expression must not be null.
+parameter	expr	"CAST(NULL AS INT)"
+parameter	name	offset
+context	fragment	43	59	1	43
+text	SELECT * FROM p WHERE a > 0 LIMIT 1 OFFSET CAST(NULL AS INT)
+fragment	CAST(NULL AS INT)
+summary	== SQL (line 1, position 44) ==\n...OM p WHERE a > 0 LIMIT 1 OFFSET CAST(NULL AS INT)\n                                   ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL] The limit like expression "CAST(NULL AS INT)" is invalid. The evaluated offset expression must not be null. SQLSTATE: 42K0E
+printed	[INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL] The limit like expression "CAST(NULL AS INT)" is invalid. The evaluated offset expression must not be null. SQLSTATE: 42K0E; line 1 pos 43
+plan	yes
+end
+cell	limit_like_is_negative
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, b FROM q LIMIT 1 OFFSET -1
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
+sqlstate	42K0E
+template	The limit like expression <expr> is invalid. The <name> expression must be equal to or greater than 0, but got <v>.
+parameter	expr	"-1"
+parameter	name	offset
+parameter	v	-1
+context	fragment	34	35	1	34
+text	SELECT a, b FROM q LIMIT 1 OFFSET -1
+fragment	-1
+summary	== SQL (line 1, position 35) ==\n...LECT a, b FROM q LIMIT 1 OFFSET -1\n                                   ^^\n
+message	[INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE] The limit like expression "-1" is invalid. The offset expression must be equal to or greater than 0, but got -1. SQLSTATE: 42K0E
+printed	[INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE] The limit like expression "-1" is invalid. The offset expression must be equal to or greater than 0, but got -1. SQLSTATE: 42K0E; line 1 pos 34
+plan	yes
+end
+cell	sum_of_limit_and_offset
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM p WHERE a > 0 LIMIT 1 OFFSET 2147483647
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
+sqlstate	22003
+template	The sum of the LIMIT clause and the OFFSET clause must not be greater than the maximum 32-bit integer value (2,147,483,647) but found limit = <limit>, offset = <offset>.
+parameter	limit	1
+parameter	offset	2147483647
+context	fragment	28	52	1	28
+text	SELECT * FROM p WHERE a > 0 LIMIT 1 OFFSET 2147483647
+fragment	LIMIT 1 OFFSET 2147483647
+summary	== SQL (line 1, position 29) ==\nSELECT * FROM p WHERE a > 0 LIMIT 1 OFFSET 2147483647\n                            ^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT] The sum of the LIMIT clause and the OFFSET clause must not be greater than the maximum 32-bit integer value (2,147,483,647) but found limit = 1, offset = 2147483647. SQLSTATE: 22003
+printed	[SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT] The sum of the LIMIT clause and the OFFSET clause must not be greater than the maximum 32-bit integer value (2,147,483,647) but found limit = 1, offset = 2147483647. SQLSTATE: 22003; line 1 pos 28
+plan	yes
+end
+cell	set_num_columns_mismatch
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT INTERVAL '1' MONTH AS a, named_struct('a', CAST(NULL AS INT)) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, b FROM p UNION ALL SELECT a FROM q
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	NUM_COLUMNS_MISMATCH
+sqlstate	42826
+template	<operator> can only be performed on inputs with the same number of columns, but the first input has <firstNumColumns> columns and the <invalidOrdinalNum> input has <invalidNumColumns> columns.
+parameter	firstNumColumns	2
+parameter	invalidNumColumns	1
+parameter	invalidOrdinalNum	second
+parameter	operator	UNION
+context	fragment	0	43	1	0
+text	SELECT a, b FROM p UNION ALL SELECT a FROM q
+fragment	SELECT a, b FROM p UNION ALL SELECT a FROM q
+summary	== SQL (line 1, position 1) ==\nSELECT a, b FROM p UNION ALL SELECT a FROM q\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[NUM_COLUMNS_MISMATCH] UNION can only be performed on inputs with the same number of columns, but the first input has 2 columns and the second input has 1 columns. SQLSTATE: 42826
+printed	[NUM_COLUMNS_MISMATCH] UNION can only be performed on inputs with the same number of columns, but the first input has 2 columns and the second input has 1 columns. SQLSTATE: 42826; line 1 pos 0
+plan	yes
+end
+cell	set_incompatible_column_type
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT array(CAST(NULL AS INT)) AS a, INTERVAL '1 1' DAY TO HOUR AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM q MINUS SELECT b FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INCOMPATIBLE_COLUMN_TYPE
+sqlstate	42825
+template	<operator> can only be performed on tables with compatible column types. The <columnOrdinalNumber> column of the <tableOrdinalNumber> table is <dataType1> type which is not compatible with <dataType2> at the same column of the first table.<hint>.
+parameter	columnOrdinalNumber	first
+parameter	dataType1	"INTERVAL DAY TO HOUR"
+parameter	dataType2	"ARRAY<INT>"
+parameter	hint	
+parameter	operator	EXCEPT
+parameter	tableOrdinalNumber	second
+context	fragment	0	36	1	0
+text	SELECT a FROM q MINUS SELECT b FROM p
+fragment	SELECT a FROM q MINUS SELECT b FROM p
+summary	== SQL (line 1, position 1) ==\nSELECT a FROM q MINUS SELECT b FROM p\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INCOMPATIBLE_COLUMN_TYPE] EXCEPT can only be performed on tables with compatible column types. The first column of the second table is "INTERVAL DAY TO HOUR" type which is not compatible with "ARRAY<INT>" at the same column of the first table.. SQLSTATE: 42825
+printed	[INCOMPATIBLE_COLUMN_TYPE] EXCEPT can only be performed on tables with compatible column types. The first column of the second table is "INTERVAL DAY TO HOUR" type which is not compatible with "ARRAY<INT>" at the same column of the first table.. SQLSTATE: 42825; line 1 pos 0
+plan	yes
+end
+cell	set_operation_on_map_type
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT NULL AS m MINUS ALL SELECT map('a', CAST(1 AS INT)) AS m
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
+sqlstate	0A000
+template	The feature is not supported: Cannot have MAP type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column <colName> is <dataType>.
+parameter	colName	`m`
+parameter	dataType	"MAP<STRING, INT>"
+context	fragment	0	62	1	0
+text	SELECT NULL AS m MINUS ALL SELECT map('a', CAST(1 AS INT)) AS m
+fragment	SELECT NULL AS m MINUS ALL SELECT map('a', CAST(1 AS INT)) AS m
+summary	== SQL (line 1, position 1) ==\nSELECT NULL AS m MINUS ALL SELECT map('a', CAST(1 AS INT)) AS m\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE] The feature is not supported: Cannot have MAP type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column `m` is "MAP<STRING, INT>". SQLSTATE: 0A000
+printed	[UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE] The feature is not supported: Cannot have MAP type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column `m` is "MAP<STRING, INT>". SQLSTATE: 0A000; line 1 pos 0
+plan	yes
+end
+cell	set_operation_on_variant_type
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT parse_json('1') AS a, parse_json('1') AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM q MINUS ALL SELECT b FROM q
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
+sqlstate	0A000
+template	The feature is not supported: Cannot have VARIANT type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column <colName> is <dataType>.
+parameter	colName	`a`
+parameter	dataType	"VARIANT"
+context	fragment	0	40	1	0
+text	SELECT a FROM q MINUS ALL SELECT b FROM q
+fragment	SELECT a FROM q MINUS ALL SELECT b FROM q
+summary	== SQL (line 1, position 1) ==\nSELECT a FROM q MINUS ALL SELECT b FROM q\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE] The feature is not supported: Cannot have VARIANT type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column `a` is "VARIANT". SQLSTATE: 0A000
+printed	[UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE] The feature is not supported: Cannot have VARIANT type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column `a` is "VARIANT". SQLSTATE: 0A000; line 1 pos 0
+plan	yes
+end
+cell	input_size_not_one_mask
+spark	4.1.2
+recorded	2026-12-08T21:09:16Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT mask('abc', 'X', '', 'n')
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Length of <exprName> should be 1.
+parameter	exprName	lowerChar
+parameter	sqlExpr	"mask(abc, X, , n, NULL)"
+context	fragment	7	31	1	7
+text	SELECT mask('abc', 'X', '', 'n')
+fragment	mask('abc', 'X', '', 'n')
+summary	== SQL (line 1, position 8) ==\nSELECT mask('abc', 'X', '', 'n')\n       ^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE] Cannot resolve "mask(abc, X, , n, NULL)" due to data type mismatch: Length of lowerChar should be 1. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE] Cannot resolve "mask(abc, X, , n, NULL)" due to data type mismatch: Length of lowerChar should be 1. SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end

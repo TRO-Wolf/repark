@@ -189,6 +189,42 @@ fn engine_refusal(error: &Error) -> String {
     error.condition().name().to_string()
 }
 
+const PARAMETERS_COMPARED: [Condition; 13] = [
+    Condition::AssignmentArityMismatch,
+    Condition::InvalidInlineTableNumColumnsMismatch,
+    Condition::InvalidInlineTableCannotEvaluateExpressionInInlineTable,
+    Condition::InvalidInlineTableIncompatibleTypesInInlineTable,
+    Condition::InvalidLimitLikeExpressionIsUnfoldable,
+    Condition::InvalidLimitLikeExpressionDataType,
+    Condition::InvalidLimitLikeExpressionIsNull,
+    Condition::InvalidLimitLikeExpressionIsNegative,
+    Condition::SumOfLimitAndOffsetExceedsMaxInt,
+    Condition::NumColumnsMismatch,
+    Condition::IncompatibleColumnType,
+    Condition::UnsupportedFeatureSetOperationOnMapType,
+    Condition::UnsupportedFeatureSetOperationOnVariantType,
+];
+
+fn differing_parameters(error: &Error, answer: &Answer) -> Option<(String, String)> {
+    if !PARAMETERS_COMPARED.contains(&error.condition()) {
+        return None;
+    }
+    let mut mine: Vec<String> = error
+        .parameters()
+        .map(|(name, value)| format!("{name}={}", value.replace('\n', "\\n")))
+        .collect();
+    let mut spark: Vec<String> = answer
+        .error()
+        .ok()?
+        .parameters()
+        .iter()
+        .map(|(name, value)| format!("{name}={}", value.replace('\n', "\\n")))
+        .collect();
+    mine.sort();
+    spark.sort();
+    (mine != spark).then(|| (mine.join("; "), spark.join("; ")))
+}
+
 type Columns = Vec<(String, DataType, bool)>;
 
 fn full_type(data_type: &DataType) -> String {
@@ -335,10 +371,12 @@ pub fn judge_all<'a>(engine: &Engine, answers: impl IntoIterator<Item = &'a Answ
             )),
             (Err(error), true) => {
                 let found = engine_refusal(error);
-                if found == spark_condition {
-                    counts[1] += 1;
-                } else {
+                if found != spark_condition {
                     rows.push(("error text", "condition", found, spark_condition));
+                } else if let Some((mine, spark)) = differing_parameters(error, answer) {
+                    rows.push(("error text", "parameters", mine, spark));
+                } else {
+                    counts[1] += 1;
                 }
             }
         }
@@ -487,7 +525,7 @@ fn every_relation_rule_cites_a_composed_cell_that_agrees() {
     }
     let disagreeing: Vec<&String> = rows
         .iter()
-        .filter(|row| !row.contains("\tnot yet: the error "))
+        .filter(|row| !row.contains("\tnot yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_"))
         .collect();
     assert!(disagreeing.is_empty(), "{disagreeing:#?}");
 }

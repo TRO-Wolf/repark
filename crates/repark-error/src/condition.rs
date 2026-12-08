@@ -5,6 +5,7 @@ mod catalog;
 mod command;
 mod function;
 mod parsing;
+mod relation;
 mod typing;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -246,6 +247,20 @@ conditions! {
     UnsupportedDefaultValueWithSuggestion => command::UNSUPPORTED_DEFAULT_VALUE_WITH_SUGGESTION,
     UnsupportedFeatureObjectLevelCollations => command::UNSUPPORTED_FEATURE_OBJECT_LEVEL_COLLATIONS,
     InvalidSqlSyntaxCreateTempTableUsingProvider => command::INVALID_SQL_SYNTAX_CREATE_TEMP_TABLE_USING_PROVIDER,
+    AssignmentArityMismatch => relation::ASSIGNMENT_ARITY_MISMATCH,
+    InvalidInlineTableNumColumnsMismatch => relation::INVALID_INLINE_TABLE_NUM_COLUMNS_MISMATCH,
+    InvalidInlineTableCannotEvaluateExpressionInInlineTable => relation::INVALID_INLINE_TABLE_CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE,
+    InvalidInlineTableIncompatibleTypesInInlineTable => relation::INVALID_INLINE_TABLE_INCOMPATIBLE_TYPES_IN_INLINE_TABLE,
+    InvalidLimitLikeExpressionIsUnfoldable => relation::INVALID_LIMIT_LIKE_EXPRESSION_IS_UNFOLDABLE,
+    InvalidLimitLikeExpressionDataType => relation::INVALID_LIMIT_LIKE_EXPRESSION_DATA_TYPE,
+    InvalidLimitLikeExpressionIsNull => relation::INVALID_LIMIT_LIKE_EXPRESSION_IS_NULL,
+    InvalidLimitLikeExpressionIsNegative => relation::INVALID_LIMIT_LIKE_EXPRESSION_IS_NEGATIVE,
+    SumOfLimitAndOffsetExceedsMaxInt => relation::SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT,
+    NumColumnsMismatch => relation::NUM_COLUMNS_MISMATCH,
+    IncompatibleColumnType => relation::INCOMPATIBLE_COLUMN_TYPE,
+    UnsupportedFeatureSetOperationOnMapType => relation::UNSUPPORTED_FEATURE_SET_OPERATION_ON_MAP_TYPE,
+    UnsupportedFeatureSetOperationOnVariantType => relation::UNSUPPORTED_FEATURE_SET_OPERATION_ON_VARIANT_TYPE,
+    DatatypeMismatchInputSizeNotOne => function::DATATYPE_MISMATCH_INPUT_SIZE_NOT_ONE,
 }
 
 struct Entry {

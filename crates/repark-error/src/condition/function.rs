@@ -243,6 +243,15 @@ pub(super) const DATATYPE_MISMATCH_VALUE_OUT_OF_RANGE: Entry = Entry {
     family: Family::Analysis,
 };
 
+pub(super) const DATATYPE_MISMATCH_INPUT_SIZE_NOT_ONE: Entry = Entry {
+    name: "DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE",
+    sql_state: Some("42K09"),
+    message: DATATYPE_MISMATCH,
+    sub_message: Some(&["Length of <exprName> should be 1."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
 pub(super) const REPARK_FUNCTION_ARGUMENTS_TOO_MANY: Entry = Entry {
     name: "REPARK_FUNCTION_ARGUMENTS_TOO_MANY",
     sql_state: Some("54023"),

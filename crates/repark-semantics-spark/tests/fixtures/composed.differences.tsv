@@ -410,7 +410,6 @@ a3.k1706	corpus	refuses where Spark answers	outcome	not yet: the function array	
 a3.k1707	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_estimate	answered
 a3.k1708	corpus	refuses where Spark answers	outcome	not yet: the function covar_pop	answered
 a3.k1709	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3.k1710	corpus	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
 a3.k1713	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3.k1714	corpus	refuses where Spark answers	outcome	not yet: the function radians	answered
 a3.k1716	corpus	refuses where Spark answers	outcome	not yet: the function kll_sketch_agg_double	answered
@@ -548,7 +547,6 @@ a3.k1919	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k1920	corpus	refuses where Spark answers	outcome	not yet: the function mean	answered
 a3.k1922	corpus	refuses where Spark answers	outcome	not yet: the function split	answered
 a3.k1926	corpus	error text	condition	not yet: a join	TABLE_OR_VIEW_NOT_FOUND
-a3.k1927	corpus	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
 a3.k1928	corpus	error text	condition	not yet: the function map	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k193	corpus	error text	condition	not yet: the function named_struct	INCOMPATIBLE_COLUMN_TYPE
 a3.k1930	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
@@ -611,7 +609,6 @@ a3.k2039	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k2041	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k2043	corpus	refuses where Spark answers	outcome	not yet: the function try_divide	answered
 a3.k2045	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_agg	answered
-a3.k2046	corpus	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
 a3.k205	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k2052	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_agg	answered
 a3.k2056	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
@@ -730,7 +727,6 @@ a3.k2263	corpus	refuses where Spark answers	outcome	not yet: the function mask	a
 a3.k2264	corpus	refuses where Spark answers	outcome	not yet: the function radians	answered
 a3.k2265	corpus	refuses where Spark answers	outcome	not yet: the function typeof	answered
 a3.k2266	corpus	error text	condition	not yet: the function named_struct	INCOMPATIBLE_COLUMN_TYPE
-a3.k2267	corpus	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
 a3.k2268	corpus	error text	condition	not yet: the function theta_intersection	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3.k2269	corpus	refuses where Spark answers	outcome	not yet: the function count	answered
 a3.k227	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
@@ -770,7 +766,6 @@ a3.k232	corpus	error text	condition	not yet: a window	DATATYPE_MISMATCH.SPECIFIE
 a3.k2321	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
 a3.k2323	corpus	refuses where Spark answers	outcome	not yet: the function bit_or	answered
 a3.k2325	corpus	error text	condition	not yet: the function bitmap_or_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3.k2330	corpus	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
 a3.k2333	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
 a3.k2336	corpus	refuses where Spark answers	outcome	not yet: a generator	answered
 a3.k2339	corpus	refuses where Spark answers	outcome	not yet: the expression Alias	answered
@@ -1091,7 +1086,6 @@ a3.k360	corpus	refuses where Spark answers	outcome	not yet: the function percent
 a3.k361	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3.k362	corpus	refuses where Spark answers	outcome	not yet: the function ARRAY	answered
 a3.k363	corpus	refuses where Spark answers	outcome	not yet: the function radians	answered
-a3.k364	corpus	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
 a3.k366	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k369	corpus	refuses where Spark answers	outcome	not yet: the function LENGTH	answered
 a3.k372	corpus	refuses where Spark answers	outcome	not yet: the function coalesce	answered
@@ -1192,9 +1186,7 @@ a3.k533	corpus	refuses where Spark answers	outcome	not yet: the function mask	an
 a3.k535	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
 a3.k537	corpus	refuses where Spark answers	outcome	not yet: the function substring	answered
 a3.k538	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3.k539	corpus	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
 a3.k540	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3.k542	corpus	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
 a3.k543	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
 a3.k546	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
 a3.k547	corpus	error text	condition	not yet: the function randstr	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -1461,28 +1453,23 @@ a3.s1.cte1032	cte	refuses where Spark answers	outcome	not yet: a recursive commo
 a3.s1.cte1059	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte1074	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte1083	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte1095	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.cte1141	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte144	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte238	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte25	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte256	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.cte266	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte274	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte31	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte391	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte400	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte472	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.cte479	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte486	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte505	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.cte54	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte545	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte554	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte569	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte59	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte62	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte629	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.cte635	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte662	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte678	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -1490,551 +1477,87 @@ a3.s1.cte683	cte	refuses where Spark answers	outcome	not yet: a recursive common
 a3.s1.cte733	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte749	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte757	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte770	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.cte771	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.cte78	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.cte79	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.cte835	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte858	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte875	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte898	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.s1.cte946	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.cte978	cte	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.derived1073	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.derived1122	derived	refuses where Spark answers	outcome	not yet: the metadata column _partition	answered
-a3.s1.derived145	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.derived147	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.derived170	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.derived208	derived	refuses where Spark answers	outcome	not yet: the metadata column _partition	answered
 a3.s1.derived338	derived	refuses where Spark answers	outcome	not yet: the metadata column _file	answered
-a3.s1.derived439	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.derived447	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.derived610	derived	refuses where Spark answers	outcome	not yet: the metadata column _file	answered
-a3.s1.derived864	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.derived924	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
 a3.s1.derived944	derived	refuses where Spark answers	outcome	not yet: the metadata column _pos	answered
-a3.s1.derived960	derived	error text	condition	not yet: the error ASSIGNMENT_ARITY_MISMATCH	ASSIGNMENT_ARITY_MISMATCH
-a3.s1.inline1031	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline1033	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1036	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1042	inline	error text	condition	not yet: the function rand	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
 a3.s1.inline1050	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline106	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline1065	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1104	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline1119	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline1145	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline1181	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1182	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1183	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1198	inline	error text	condition	not yet: the function uuid	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3.s1.inline1199	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline12	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline131	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline136	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline148	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline161	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline18	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline188	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline192	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
 a3.s1.inline212	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline215	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline218	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline24	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline240	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline241	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline243	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline247	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline251	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline27	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline276	inline	error text	condition	not yet: the function uuid	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
 a3.s1.inline278	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline287	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline29	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline292	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline301	inline	error text	condition	not yet: the function parse_json	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline315	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline34	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline341	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline342	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline351	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline36	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline363	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline374	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline378	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
 a3.s1.inline388	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline401	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline404	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline41	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline427	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline435	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline442	inline	refuses where Spark answers	outcome	not yet: the function named_struct	answered
 a3.s1.inline455	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline456	inline	error text	condition	not yet: the function uuid	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3.s1.inline485	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline506	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline514	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline532	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline562	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline564	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline567	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline578	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline617	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline621	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline622	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline625	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline631	inline	error text	condition	not yet: the function parse_json	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline647	inline	error text	condition	not yet: the function rand	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
 a3.s1.inline681	inline	error text	condition	not yet: the function uuid	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3.s1.inline708	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline718	inline	refuses where Spark answers	outcome	not yet: the function array	answered
 a3.s1.inline720	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline734	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline752	inline	error text	condition	not yet: the function rand	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3.s1.inline764	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
 a3.s1.inline785	inline	error text	condition	not yet: the function array	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline799	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline807	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline812	inline	error text	condition	not yet: the function rand	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
 a3.s1.inline827	inline	refuses where Spark answers	outcome	not yet: the function named_struct	answered
-a3.s1.inline828	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline832	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline854	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline859	inline	error text	condition	not yet: the function parse_json	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline873	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline880	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline883	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline884	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline902	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline908	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
 a3.s1.inline914	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline916	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline930	inline	error text	condition	not yet: the function named_struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline943	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH	INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH
-a3.s1.inline95	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.inline951	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline959	inline	error text	condition	not yet: the function map	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline963	inline	error text	condition	not yet: the function uuid	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3.s1.inline964	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline970	inline	error text	condition	not yet: the function rand	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
 a3.s1.inline981	inline	error text	condition	not yet: the function rand	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3.s1.inline985	inline	error text	condition	not yet: the error INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
-a3.s1.limit0	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1002	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1013	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1025	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit1034	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1039	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit1049	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit1089	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit1103	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit1106	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit1110	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit1116	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit1117	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1142	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit1143	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1155	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit1163	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit1172	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1176	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit1184	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit1193	limit	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
-a3.s1.limit1197	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit124	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit127	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit13	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit135	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit15	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit155	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit160	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit180	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit183	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit186	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit190	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit197	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit200	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 a3.s1.limit221	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit233	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit236	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit242	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit254	limit	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
-a3.s1.limit290	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit297	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit298	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit306	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit32	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit325	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 a3.s1.limit330	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit348	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit350	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
 a3.s1.limit353	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit365	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit373	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit38	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 a3.s1.limit383	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit399	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit403	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit411	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit416	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit434	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit44	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit451	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit454	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit470	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit477	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit480	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit513	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit521	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit534	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit560	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit572	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit574	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit593	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit596	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit60	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit603	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit640	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit641	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit645	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit66	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit673	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit676	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit679	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit682	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit710	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit714	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit729	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit740	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit761	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit772	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit776	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit817	limit	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
-a3.s1.limit819	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit823	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit853	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit857	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit889	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
 a3.s1.limit905	limit	error text	condition	not yet: the function rand	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit909	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit920	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL	INVALID_LIMIT_LIKE_EXPRESSION.IS_NULL
-a3.s1.limit922	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE	INVALID_LIMIT_LIKE_EXPRESSION.IS_NEGATIVE
-a3.s1.limit926	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit929	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit955	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit971	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
 a3.s1.limit973	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.limit976	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.limit979	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-a3.s1.limit990	limit	error text	condition	not yet: the error INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE	INVALID_LIMIT_LIKE_EXPRESSION.DATA_TYPE
-a3.s1.set10	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set100	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1000	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1004	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1006	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1011	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1016	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1018	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1021	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1024	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1026	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1027	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1028	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1038	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1040	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1044	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1047	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1055	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1056	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1057	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1060	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1062	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1068	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set107	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set108	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1080	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1081	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1084	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1085	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1088	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set109	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1097	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1098	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set11	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1102	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1108	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1115	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set112	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1120	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1121	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1123	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1124	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1126	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1127	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1128	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1133	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1135	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1136	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1137	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1139	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set114	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1144	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1146	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1149	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set115	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1153	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1162	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1164	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1165	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1167	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set117	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set1170	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1179	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1186	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set1187	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set119	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
 a3.s1.set1192	set	column	types	STRUCT<A: INT>	STRUCT<A: INT NOT NULL>
-a3.s1.set120	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set121	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set125	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set126	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set133	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set137	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set14	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set146	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set153	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set156	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set158	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set16	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set162	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set172	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set174	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set175	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set184	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set187	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set191	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set199	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set2	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set20	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set204	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set206	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set207	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set209	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set210	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set211	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set213	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set222	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set223	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set224	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set225	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set230	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set232	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set235	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set244	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set252	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set255	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set258	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set26	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set269	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set273	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set277	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set284	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set285	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set288	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set291	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set295	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set302	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set307	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set310	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set312	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set316	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set317	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set318	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set319	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set320	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set322	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set326	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set334	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set335	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set336	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set337	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set357	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set362	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set364	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set369	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set37	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set371	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set380	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set382	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set384	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set390	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set392	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set393	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set397	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set409	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set410	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set413	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set414	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set417	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set418	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set419	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set42	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set422	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set425	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set440	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set443	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set446	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set453	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set460	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set465	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set467	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set468	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set469	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set47	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set473	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set48	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set482	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set483	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set484	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set487	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set488	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set492	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set5	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set503	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set504	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set510	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set515	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set517	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set518	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set522	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set537	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set539	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set541	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set546	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set549	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set550	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set57	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set579	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set582	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set584	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set590	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set592	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set594	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set595	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set597	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set599	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set600	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set604	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set608	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set616	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set619	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set627	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set637	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set639	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set642	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set643	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set659	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set661	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set664	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set667	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set668	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set669	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set675	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set680	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set685	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set687	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set688	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set689	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set69	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set690	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set695	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set697	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set7	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set702	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set704	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set706	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set707	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set71	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set716	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set723	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set727	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set739	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set743	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set753	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set756	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set758	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set759	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set763	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set766	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set769	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set773	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set777	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set780	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set781	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set791	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set794	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set798	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set80	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set801	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set803	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set805	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set810	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set815	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set82	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set822	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set824	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set826	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set83	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set831	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set834	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set839	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set84	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set841	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set843	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set845	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set849	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set865	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set871	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set872	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set876	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set877	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set879	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set882	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set885	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set890	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set892	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set900	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set911	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set912	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set915	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set917	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set918	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set921	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set923	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set927	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set933	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set934	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set935	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set938	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set940	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set941	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set945	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set947	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set949	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set950	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set952	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set953	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set954	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set961	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set962	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set965	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set966	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set967	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set969	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set98	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
-a3.s1.set982	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INCOMPATIBLE_COLUMN_TYPE
-a3.s1.set993	set	error text	condition	not yet: the error INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-a3.s1.set997	set	error text	condition	not yet: the error NUM_COLUMNS_MISMATCH	NUM_COLUMNS_MISMATCH
+a3.s1.set285	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set312	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set37	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set410	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set492	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set69	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set773	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set969	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+a3.s1.set993	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 f2.s2.set226	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
 f2.s2.set826	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
 f3.s3.set730	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
@@ -2044,19 +1567,15 @@ x4.s9.limitai60	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or 
 x4.s9.limitai61	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitai65	limitai	error text	condition	not yet: the expression Parameter	UNBOUND_SQL_PARAMETER
 x4.s9.limitai66	limitai	error text	condition	not yet: the expression Parameter	UNBOUND_SQL_PARAMETER
-x4.s9.limitai68	limitai	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
 x4.s9.limitai71	limitai	error text	condition	not yet: a subquery	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 x4.s9.limitai72	limitai	refuses where Spark answers	outcome	not yet: the function abs	answered
-x4.s9.limitai74	limitai	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
 x4.s9.limitni59	limitni	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitni60	limitni	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitni61	limitni	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitni65	limitni	error text	condition	not yet: the expression Parameter	UNBOUND_SQL_PARAMETER
 x4.s9.limitni66	limitni	error text	condition	not yet: the expression Parameter	UNBOUND_SQL_PARAMETER
-x4.s9.limitni68	limitni	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
 x4.s9.limitni71	limitni	error text	condition	not yet: a subquery	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 x4.s9.limitni72	limitni	refuses where Spark answers	outcome	not yet: the function abs	answered
-x4.s9.limitni74	limitni	error text	condition	not yet: the error SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT	SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT
 x4.s9.setai102	setai	column	types	ARRAY<INT> elements nullable	ARRAY<INT> elements not null
 x4.s9.setni102	setni	column	types	ARRAY<INT> elements nullable	ARRAY<INT> elements not null
 x5.s9.chain11	chain	refuses where Spark answers	outcome	not yet: common table expressions read more often than the binding budget	answered

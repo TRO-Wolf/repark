@@ -103,11 +103,6 @@ pub const EXCUSES: &[(&str, &str, usize)] = &[
     ),
     (
         "common.",
-        "not yet: the error INCOMPATIBLE_COLUMN_TYPE, which the condition table does not hold",
-        3128,
-    ),
-    (
-        "common.",
         "not yet: array, whose rule here is a test's own",
         4418,
     ),

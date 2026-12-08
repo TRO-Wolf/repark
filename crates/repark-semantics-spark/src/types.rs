@@ -443,6 +443,13 @@ impl TypeRules for SparkTypes {
     ) -> Result<DataType, Error> {
         let (width, refusal) = crate::relations::SPARK_RELATIONS.set_common.rule;
         wider_common(types, width, self.merge(mode)).ok_or_else(|| {
+            let hint = if ansi_of(mode)
+                && wider_common(types, width, Merge::new(false, self.case_sensitive)).is_some()
+            {
+                crate::relations::ANSI_OFF_HINT
+            } else {
+                ""
+            };
             let printed = |at: usize| {
                 types
                     .get(at)
@@ -459,7 +466,7 @@ impl TypeRules for SparkTypes {
                     ("tableOrdinalNumber", "second".to_string()),
                     ("dataType1", printed(1)),
                     ("dataType2", printed(0)),
-                    ("hint", String::new()),
+                    ("hint", hint.to_string()),
                 ],
             )
         })

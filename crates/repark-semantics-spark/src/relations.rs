@@ -4,6 +4,7 @@ use repark_analyzer::{
 };
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
+use repark_function_api::quoted_type;
 use repark_types::{DataType, Field, Scalar};
 
 use crate::common::Width;
@@ -170,12 +171,16 @@ pub static SPARK_RELATIONS: RelationTable = RelationTable {
 
 #[must_use]
 pub fn operator_name(operation: SetOperation) -> &'static str {
-    match operation.operator {
-        SetOperator::Union => "UNION",
-        SetOperator::Intersect => "INTERSECT",
-        SetOperator::Except => "EXCEPT",
+    match (operation.operator, operation.distinct) {
+        (SetOperator::Union, _) => "UNION",
+        (SetOperator::Intersect, true) => "INTERSECT",
+        (SetOperator::Intersect, false) => "INTERSECT ALL",
+        (SetOperator::Except, true) => "EXCEPT",
+        (SetOperator::Except, false) => "EXCEPT ALL",
     }
 }
+
+pub const ANSI_OFF_HINT: &str = "\nTo fix the error, you might need to add explicit type casts. If necessary set spark.sql.ansi.enabled to false to bypass this error.";
 
 #[must_use]
 pub fn holds(data_type: &DataType, ban: SetBan) -> bool {
@@ -345,10 +350,18 @@ impl RelationRules for RelationTable {
                         "an expression in an error",
                     )));
                 };
-                return Err(spark_error(
-                    condition,
-                    &[("name", name.to_string()), ("expr", format!("\"{sql}\""))],
-                ));
+                let mut parameters =
+                    vec![("name", name.to_string()), ("expr", format!("\"{sql}\""))];
+                match (check, value.value) {
+                    (LimitCheck::NotInteger, _) => {
+                        parameters.push(("dataType", quoted_type(&value.data_type.sql())));
+                    }
+                    (LimitCheck::Negative, Some(Scalar::Integer(found))) => {
+                        parameters.push(("v", found.to_string()));
+                    }
+                    _ => {}
+                }
+                return Err(spark_error(condition, &parameters));
             }
         }
         Ok(match value.value {

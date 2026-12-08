@@ -6,11 +6,12 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
 | `parsing.rs` | The 65 entries only the Spark SQL parser raises (units P2, P3 and P4). |
-| `function.rs` | The 18 function entries of unit F5a, `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` of unit F2's fix round 3, and the 6 of the FN1 fix round (UNSUPPORTED_INPUT_TYPE, VALUE_OUT_OF_RANGE, _LEGACY_ERROR_TEMP_1035, _LEGACY_ERROR_TEMP_1104, FAILED_FUNCTION_CALL, INVALID_PARAMETER_VALUE.BOOLEAN). |
+| `function.rs` | The 18 function entries of unit F5a, `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` of unit F2's fix round 3, and the 6 of the FN1 fix round (UNSUPPORTED_INPUT_TYPE, VALUE_OUT_OF_RANGE, _LEGACY_ERROR_TEMP_1035, _LEGACY_ERROR_TEMP_1104, FAILED_FUNCTION_CALL, INVALID_PARAMETER_VALUE.BOOLEAN) and `DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE` of unit ERR1. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `command.rs` | The 39 entries of unit P5's command grammar. |
 | `analysis.rs` | The 4 entries of unit A1. |
 | `typing.rs` | The 7 entries of unit A2. |
+| `relation.rs` | The 13 relation entries of unit ERR1 (alias arity, inline tables, `LIMIT`/`OFFSET`, set operations). |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -80,6 +81,8 @@ statement in the cell: `DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION` (`cast_with
 (`geospatial_disabled`), `DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES` (`create_map_value_diff_types`).
 
 **Added by the F2 fix round 3.** Spark's: `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` (cell `invalid_map_key_type_map`). RePark's own: `REPARK_SCALAR_TEXT_TOO_LONG` and `REPARK_DATETIME_ZONE_UNKNOWN`.
+
+**Added by unit ERR1 (2026-12-08), one cell each, recorded live through the Spark wrapper with the statement in the cell:** `ASSIGNMENT_ARITY_MISMATCH` (`assignment_arity_mismatch_derived`), `INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH` (`inline_table_num_columns_mismatch`), `.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE` (`inline_table_cannot_evaluate`), `.INCOMPATIBLE_TYPES_IN_INLINE_TABLE` (`inline_table_incompatible_types`), `INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE`, `.DATA_TYPE`, `.IS_NULL`, `.IS_NEGATIVE` (`limit_like_*`), `SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT` (`sum_of_limit_and_offset`), `NUM_COLUMNS_MISMATCH` (`set_num_columns_mismatch`), `INCOMPATIBLE_COLUMN_TYPE` (`set_incompatible_column_type`), `UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE`, `.SET_OPERATION_ON_VARIANT_TYPE` (`set_operation_on_*`), all in `relation.rs`; `DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE` (`input_size_not_one_mask`) in `function.rs`. All are `Family::Analysis`. Spark raises the three `INVALID_INLINE_TABLE` conditions from its parser as a `ParseException` when the parser evaluates the inline table eagerly (every value resolved at parse time: all 26 `NUM_COLUMNS_MISMATCH` cells and 24 of 66 `INCOMPATIBLE_TYPES_IN_INLINE_TABLE` cells of the composed set), and from the analyzer as an `AnalysisException` otherwise; the cells are the analyzer's form (`VALUES (abs(1), 2), (3)`). A door that must raise the parser's class needs a family per raise site; no door is wired to the new analyzer yet.
 
 ## Adding a condition
 
