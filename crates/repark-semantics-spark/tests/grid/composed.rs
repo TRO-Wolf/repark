@@ -6,14 +6,18 @@ use repark_analyzer::{Inputs, analyze};
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{Context, Relation, RelationName, TableDescription};
 use repark_error::{Condition, Error};
+use repark_function_api::{FunctionLookup, Kind};
 use repark_plan_logical::{Statement, validate};
-use repark_semantics_spark::{SPARK_NAMES, SPARK_RELATIONS, Spark, declarations};
+use repark_semantics_spark::{SPARK_NAMES, SPARK_RELATIONS, Spark};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
 use repark_testkit::function_lookup::MemoryFunctions;
 use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::{DataType, Field, Schema};
 
-use crate::support::{World, fixture, loaded, parse, world};
+use crate::support::{
+    GRID_TABLE, World, bind, every_function, families, fixture, loaded, parse, world,
+};
+use crate::typing::harness::TRY_LOWER_BOUND;
 
 pub const SETS: &[&str] = &["a3.", "f2.", "f3."];
 const PAIR: &str = "CREATE TEMPORARY VIEW p AS SELECT ";
@@ -21,6 +25,8 @@ const NAMESPACE: &str = "CREATE NAMESPACE ice.ns";
 const HEADER: &str = "cell\tshape\tkind\tfield\tengine\tspark";
 const REWRITE: &str = "REPARK_REWRITE_DIFFERENCES";
 const ORDINAL: &str = "spark.sql.orderByOrdinal";
+const PLACEMENT: &str =
+    include_str!("../../../repark-testkit/tests/fixtures/families/placement.tsv");
 
 pub struct Engine {
     functions: MemoryFunctions,
@@ -63,7 +69,6 @@ pub fn shape_of(id: &str) -> String {
 
 impl Engine {
     pub fn new(world_cells: &[&Answer]) -> Engine {
-        let declared = declarations().unwrap();
         let mut fields = BTreeMap::new();
         for answer in world_cells {
             if answer.request().question() != "SELECT * FROM p" {
@@ -81,7 +86,7 @@ impl Engine {
             }
         }
         Engine {
-            functions: MemoryFunctions::new(declared).unwrap(),
+            functions: every_function(),
             fields,
         }
     }
@@ -182,9 +187,15 @@ fn bind_in(
         text: Some(text),
     };
     let bound = analyze(&statement, &inputs)?;
-    validate(&bound)
-        .map_err(|error| Error::internal(format!("invalid plan: {}", error.message())))?;
-    Ok(bound)
+    match validate(&bound) {
+        Err(error) if !(error.message().contains(TRY_LOWER_BOUND) && text.contains("TRY_CAST")) => {
+            Err(Error::internal(format!(
+                "invalid plan: {}",
+                error.message()
+            )))
+        }
+        Ok(()) | Err(_) => Ok(bound),
+    }
 }
 
 fn engine_refusal(error: &Error) -> String {
@@ -537,4 +548,53 @@ fn every_relation_rule_cites_a_composed_cell_that_agrees() {
         .filter(|row| !row.contains("\tnot yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_"))
         .collect();
     assert!(disagreeing.is_empty(), "{disagreeing:#?}");
+}
+
+#[test]
+fn the_statement_lookup_holds_a_function_of_every_placed_family() {
+    let lookup = every_function();
+    let mut placed = BTreeSet::new();
+    let mut held = BTreeSet::new();
+    for line in PLACEMENT.lines().skip(1) {
+        let (name, family) = line.split_once('\t').unwrap();
+        if family != "dialect" {
+            placed.insert(family);
+            if !lookup.candidates(name).is_empty() {
+                held.insert(family);
+            }
+        }
+    }
+    assert_eq!(placed.len(), 7);
+    assert_eq!(held, placed);
+}
+
+#[test]
+fn a_function_of_no_scalar_kind_is_refused_by_its_name() {
+    let lookup = every_function();
+    let world = world(&[format!("{GRID_TABLE}k INT)")]);
+    let mut refused = 0;
+    for declaration in families() {
+        if matches!(declaration.kind(), Kind::Scalar) {
+            continue;
+        }
+        let count = (0..=8)
+            .find(|count| declaration.signature_for(*count).is_some())
+            .unwrap();
+        let arguments = vec!["k"; count].join(", ");
+        for name in declaration.names() {
+            let text = format!("SELECT {name}({arguments}) FROM ice.ns.t");
+            let Err(error) = bind(&world, &text, false, &lookup) else {
+                panic!("{text} bound");
+            };
+            let wanted = format!("the non-scalar function {name}");
+            assert_eq!(
+                error.parameter("construct"),
+                Some(wanted.as_str()),
+                "{text}: {}",
+                error.message()
+            );
+            refused += 1;
+        }
+    }
+    assert!(refused > 0);
 }

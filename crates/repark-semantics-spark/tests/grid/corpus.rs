@@ -8,12 +8,12 @@ use repark_error::text::unescape;
 use repark_plan_spec::{
     Expr, ExprKind, Relation, RelationKind, Statement, StatementKind, Visit, Walk,
 };
-use repark_semantics_spark::{Spark, declarations};
+use repark_semantics_spark::Spark;
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
-use repark_testkit::function_lookup::{MemoryFunctions, suite_declarations};
+use repark_testkit::function_lookup::MemoryFunctions;
 use repark_types::Scalar;
 
-use crate::support::{parse, snapshot};
+use crate::support::{every_function, parse, snapshot};
 
 fn single_relation(query: &Relation) -> Option<&[Expr]> {
     let RelationKind::Project { input, items } = &query.kind else {
@@ -121,7 +121,7 @@ fn outcome(
             let construct = error.parameter("construct").unwrap_or("?");
             let construct = construct.split(", which").next().unwrap_or(construct);
             let construct = if construct.starts_with("the function ") {
-                "a function the sample lookup does not hold"
+                "a function the lookup does not hold"
             } else {
                 construct
             };
@@ -151,9 +151,7 @@ fn the_corpus_queries_counted_by_what_stops_them() {
     let mut catalog = MemoryCatalog::new();
     catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
     catalog.catalog("ice", Style::Iceberg, &[&["ns"]]);
-    let mut declared = suite_declarations().unwrap();
-    declared.extend(declarations().unwrap());
-    let lookup = MemoryFunctions::new(declared).unwrap();
+    let lookup = every_function();
     let mut outcomes: BTreeMap<String, usize> = BTreeMap::new();
     let mut names: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut kept: Vec<String> = Vec::new();
