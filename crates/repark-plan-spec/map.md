@@ -100,7 +100,7 @@ required `origin` and no `Default`. Everything else is a field.
 
 | Family | Kinds |
 |---|---|
-| `StatementKind` (35) | Query, Insert, MultiInsert, Delete, Update, Merge, CreateTable, CreateView, CreateNamespace, CreateFunction, CreateVariable, Drop, AlterTable (26 actions, the Iceberg ones among them), AlterView (5), AlterNamespace (4), Describe (4 targets), Show (11), Use, SetConfig, Reset, SetVariable, Cache, Uncache, ClearCache, IsCached, ObjectExists, Refresh, Analyze, Truncate, Repair, Call, Explain, ExecuteImmediate, Write, Parameterized |
+| `StatementKind` (36) | Query, With, Insert, MultiInsert, Delete, Update, Merge, CreateTable, CreateView, CreateNamespace, CreateFunction, CreateVariable, Drop, AlterTable (26 actions, the Iceberg ones among them), AlterView (5), AlterNamespace (4), Describe (4 targets), Show (11), Use, SetConfig, Reset, SetVariable, Cache, Uncache, ClearCache, IsCached, ObjectExists, Refresh, Analyze, Truncate, Repair, Call, Explain, ExecuteImmediate, Write, Parameterized |
 | `RelationKind` (48) | Table, Source, Values, OneRow, Range, Cached, Function, Project, Filter, Join, AsOfJoin, Aggregate, Pivot, Unpivot, Sort, Limit, Offset, Tail, SetOperation, Distinct, Alias, With, WindowDefinitions, Sample, Generate, Hint, Repartition, WithColumns, RenameColumns, DropColumns, ToColumns, ToSchema, Statistic, NaFunction, ShowText, Observe, ParseData, Transpose, Parameterized, Command, MapPartitions, GroupMap, CoGroupMap, ApplyWithState, InlineTableFunction, InlineDataSource, WithWatermark, PipeOperator |
 | `ExprKind` (30) | Column, Regex, Star, Literal, Parameter, Unary (12 ops), Binary (20 ops), InList, InSubquery, Exists, ScalarSubquery, Like, LikeMulti, Cast, Call, NamedArgument, Alias, Case, Lambda, LambdaVariable, Window, Extract, UpdateField, GroupingSet, TableArgument, Collate, SemiStructured, InlineFunction, PipeExpression, PipeOrdinal |
 | Clause items (6) | SortItem, Assignment, MergeClause, ColumnDef, Cte, NamedWindow |
@@ -138,14 +138,13 @@ required `origin` and no `Default`. Everything else is a field.
   Connect's plugin hooks and `ml_relation`, and the Connect commands that register functions, drive streaming or
   act on the session (stage S7, S8).
 
-**Added by unit P3** (the Spark SQL query grammar), each the way the neighbouring kinds are written:
-`GroupingSet.given` (Spark's `GROUP BY a, b GROUPING SETS (..)` keeps `a, b` beside the sets, which changes the
-grouping columns; `CUBE`, `ROLLUP` and the plain form leave it empty), `Cte.max_level` (`WITH RECURSIVE ..
-MAX RECURSION LEVEL n`), `Star.replace` (Spark's star with replacements, which pipe `|> SET` builds),
-`ExprKind::PipeExpression` (the marker Spark puts on each pipe `SELECT`, `EXTEND`, `SET` and `AGGREGATE` item
-for the analyzer's aggregate check), `ExprKind::PipeOrdinal` (a pipe `AGGREGATE` ordinal that names an input
-column) and `RelationKind::PipeOperator` (the boundary under a pipe `WHERE` or result clause). The parser's
-trees moved the golden spans to Spark's origins and the print digest was re-pinned.
+**Added by unit P3** (queries): `GroupingSet.given` (`GROUP BY a, b GROUPING SETS (..)` keeps `a, b`, which
+changes the grouping columns), `Cte.max_level` (`MAX RECURSION LEVEL n`), `Star.replace` (pipe `|> SET`),
+`ExprKind::PipeExpression` (Spark's marker on each pipe `SELECT`, `EXTEND`, `SET`, `AGGREGATE` item),
+`ExprKind::PipeOrdinal` (a pipe `AGGREGATE` ordinal) and `RelationKind::PipeOperator` (the boundary under a pipe
+`WHERE`). **By unit P4** (row changes): `InsertTarget::Table { table }` is a table relation, with the span and
+`WITH (..)` options Spark's builder gives it; `StatementKind::With` holds the CTEs before a row change (Spark's
+`UnresolvedWith` over it). Each re-pinned the print digest.
 
 **The printed form.** A node prints as `(Kind ORIGIN [#PLAN_ID] :field VALUE ...)`, every field named, in
 declaration order. `ORIGIN` is `@START-STOP/LINE:COLUMN` (character offsets, the stop inclusive) or `@call

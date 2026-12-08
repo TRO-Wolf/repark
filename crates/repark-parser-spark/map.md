@@ -100,17 +100,21 @@ Rust engine reviewed keeps its parser in a crate of its own.
 | `src/token.rs` | `TokenKind` (closed, 56 kinds, one of them `Keyword`), `Channel`, `Token`. |
 | `src/keyword.rs`, `src/keyword/table.rs` | `Keyword` (closed, 397), `Reservation`; the table of spellings and facts. |
 | `src/lexer.rs`, `src/lexer/letters.rs` | `tokenize`, `Lexed`; the letter ranges measured on Spark's JVM. |
-| `src/options.rs` | `LexOptions`, `StringLiterals`, `ParseOptions` (every setting the grammar reads), built from a settings snapshot. |
+| `src/options.rs` | `LexOptions`, `StringLiterals`, `ParseOptions` (every setting the grammar reads, the session zone, the statement's start instant, `SuppliedRules`), built from a settings snapshot. |
 | `src/value.rs` | `string_value`, `identifier_value`. |
-| `src/parse.rs` | The eight entry points, `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors. |
+| `src/parse.rs` | The nine entry points (`parse_ddl` is Spark's `DataType.fromDDL`), `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors. |
 | `src/parse/expression.rs`, `call.rs` | Boolean, predicate and value expressions; primaries, parentheses, lambdas, calls. |
 | `src/parse/special.rs`, `postfix.rs`, `window.rs` | `CASE`, `CAST`, `TRIM` and the other special forms; `COLLATE`, `::`, `:`, `[ ]`, `.`; window specs and sort items. |
-| `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader). |
+| `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs`, `zoned.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader); `zoned.rs` folds the datetime literals that read the clock or a zone's rules. |
 | `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the statement hook and the one door to the types crate's errors. |
 | `src/parse/query.rs`, `select.rs`, `relation.rs`, `relation/`, `pipe.rs`, `settle.rs` | Queries: `WITH`, set operations, result clauses, subqueries; the query specification; the `FROM` clause (`function.rs`: table functions, `pivot.rs`: `PIVOT`, `UNPIVOT`); the pipe operators; origins Spark's builder does not set. |
+| `src/parse/change.rs`, `change/merge.rs` | Row changes: `WITH` or `FROM` before them, every `INSERT` form, `DELETE`, `UPDATE`; `MERGE` and its clauses. |
 | `tests/tokens.rs`, `tests/fixtures/tokens.txt` | 2,401 texts with Spark's token streams and values; the whole-corpus and 200,000-text fuzz checks run ignored, given `REPARK_LEXER_CORPUS`. |
-| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt` | 11,118 expression rows and 7,198 query rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
+| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt`, `changes.txt` | 11,118 expression rows, 7,198 query rows and 4,419 row-change rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
 | `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
+| `tests/trees/zones.rs`, `tests/fixtures/zone_rules.txt` | The test zone-rules lookup: Java's `ZoneRules` algorithm over the transitions and recurring rules dumped from Spark's JVM (52 zones, the short-id table, provenance line). |
+| `tests/trees/datetimes.rs`, `tests/fixtures/datetimes.txt`, `printing.txt` | 27,827 datetime literal cells (special values, zone ids, every gap and overlap of 16 zones in 8 years) with Spark's tree and clock window; 5,160 timestamps printed under region session zones; purity and refusal tests. |
+| `tests/types.rs`, `tests/types/`, `tests/fixtures/readback.tsv`, `reader_grid.tsv`, `identifier_letters.tsv`, `letters.tsv` | The type-text cells and regression tests moved from `repark-types` in unit P2b, run against this crate's readers. |
 
 ## Notes for the next unit
 
@@ -126,6 +130,38 @@ unclosed comment is the parser's to raise. Upper-casing is Java's per code point
 **The grammar's notes** (the layout of the expression and query grammars, the depth limit and its table, the
 plan limit, the settings that reach the grammar, the type grammar, the statement hook, and what surprised in
 Spark's builders) are in [src/parse/map.md](src/parse/map.md).
+
+**Datetime literals with a clock and zone rules (unit P2b).** Measured on Spark 4.1.2, Zulu 17.0.15, tzdb 2025a.
+The options carry `session_zone` (a `repark_types::ZoneName`, read from `spark.sql.session.timeZone` by Spark's
+`getZoneId`), `statement_start` (microseconds since 1970-01-01T00:00Z, the session's one clock read) and
+`zone_rules` (`SuppliedRules`, an `Arc<dyn ZoneRules>` compared and hashed by pointer). Absence is a value: a literal
+that needs a missing input is refused with `REPARK_DATETIME_INPUT_MISSING`, naming the literal and the input; one that
+is invalid anyway stays `INVALID_TYPED_LITERAL`. A fixed-offset session zone needs no rules.
+
+- What reads what: `'now'`, `'today'`, `'tomorrow'`, `'yesterday'` (any case, Java-trimmed, a zone suffix checked and
+  then ignored, never after `now`) read the clock and the session zone; a time-only `TIMESTAMP` reads the clock and
+  its own or the session zone; a region zone in a literal, or a region session zone under an LTZ timestamp, reads the
+  rules; `TIMESTAMP_NTZ` with a region suffix asks the rules only whether the region exists. `epoch`, `DATE` without a
+  special word and `TIME` read nothing.
+- Spark reads its clock once per literal (400 statements of 20 `'now'`s: all 20 values distinct and increasing). The
+  parser has one instant per statement and gives the n-th clock-reading literal, in parse order, `instant + n`
+  microseconds; checkpoints and rewinds restore the count.
+- Gaps move forward by their length; overlaps take the earlier offset; `today` prefers the offset in force at the
+  instant (Java's `ZonedDateTime.with`). Under `timestampType=TIMESTAMP_NTZ`, a `TIMESTAMP` literal with a zone Spark
+  cannot read is `INVALID_TIMEZONE` (no context); everywhere else a bad zone is `INVALID_TYPED_LITERAL`.
+- What a session's rules must guarantee: the JVM's tzdb version and region ids, case-sensitive and with aliases;
+  `offset_at` equal to Java's `getOffset(Instant)` and `local_offsets` equal to its valid offsets and transition, for
+  every second from local mean time to the recurring rules. The interface and its reasons are in the types crate's
+  notes.
+- The corpus comparison gives the parser the start of the clock window the oracle recorded around each parse and
+  accepts a timestamp value within that window's width; nothing else is masked.
+- Sail (read, nothing ported): `crates/sail-sql-analyzer/src/literal/datetime.rs` keeps a timestamp literal's zone as
+  text (`TimestampValue.timezone`) and resolves it after parsing; its parser folds no special value.
+
+**The type-text reader** is this crate's alone since unit P2b: `parse_data_type`, `parse_table_schema` and `parse_ddl`.
+The types crate's reader and its options left; its read-back cells (5,721), reader grid (9,288), identifier letters
+(3,253), letter table and findings run here (`tests/types/`), all equal to Spark, with the round trip "print a type,
+read it back". The grammar fixes that took are in `src/parse/map.md` ("Type texts read alone").
 
 **Not done.** The contract credits Apache Spark in the repository's `NOTICE` file when grammar-derived code
 lands; units P2 and P3 stayed inside their crates, so the `NOTICE` entry is still owed.

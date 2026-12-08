@@ -275,7 +275,32 @@ enum Body {
     Type(PrintedType),
     Literal(PrintedLiteral),
     Facts(Vec<(String, String)>),
+    Binding(Binding),
     Nothing,
+}
+
+#[derive(Clone, Debug)]
+pub struct Binding {
+    columns: Vec<Column>,
+    bound: Vec<String>,
+    filters: Vec<String>,
+}
+
+impl Binding {
+    #[must_use]
+    pub fn columns(&self) -> &[Column] {
+        &self.columns
+    }
+
+    #[must_use]
+    pub fn bound(&self) -> &[String] {
+        &self.bound
+    }
+
+    #[must_use]
+    pub fn filters(&self) -> &[String] {
+        &self.filters
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -353,8 +378,32 @@ fn parse_printed(cursor: &mut Cursor<'_>, data_type: DataType) -> Result<Printed
 fn parse_body(cursor: &mut Cursor<'_>, request: &Request, refused: bool) -> Result<Body, KitError> {
     match (request.kind(), refused) {
         (Kind::Table, _) | (Kind::Rows, false) => parse_rows(cursor).map(Body::Rows),
-        (Kind::Verdict | Kind::Columns | Kind::Rows | Kind::Printed | Kind::Facts, true) => {
-            Ok(Body::Nothing)
+        (
+            Kind::Verdict
+            | Kind::Columns
+            | Kind::Rows
+            | Kind::Printed
+            | Kind::Facts
+            | Kind::Binding,
+            true,
+        ) => Ok(Body::Nothing),
+        (Kind::Binding, false) => {
+            let columns = parse_columns(cursor)?;
+            let bound = cursor
+                .many("bound", 1)?
+                .into_iter()
+                .map(<[String]>::concat)
+                .collect();
+            let filters = cursor
+                .many("where", 1)?
+                .into_iter()
+                .map(<[String]>::concat)
+                .collect();
+            Ok(Body::Binding(Binding {
+                columns,
+                bound,
+                filters,
+            }))
         }
         (Kind::Verdict, false) => {
             let tree: Vec<String> = cursor
@@ -499,6 +548,9 @@ impl Answer {
         if let (Outcome::Answered, Body::Columns(columns)) = (&self.outcome, &self.body) {
             return Ok(columns);
         }
+        if let (Outcome::Answered, Body::Binding(binding)) = (&self.outcome, &self.body) {
+            return Ok(&binding.columns);
+        }
         self.rows()
             .map(Rows::columns)
             .map_err(|_| self.fail("columns"))
@@ -525,6 +577,13 @@ impl Answer {
             return Ok(printed);
         }
         Err(self.fail("printed literal"))
+    }
+
+    pub fn binding(&self) -> Result<&Binding, KitError> {
+        if let (Outcome::Answered, Body::Binding(binding)) = (&self.outcome, &self.body) {
+            return Ok(binding);
+        }
+        Err(self.fail("binding"))
     }
 
     pub fn facts(&self) -> Result<&[(String, String)], KitError> {

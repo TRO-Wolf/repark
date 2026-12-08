@@ -1,0 +1,148 @@
+use std::sync::Arc;
+
+use repark_error::{Condition, Error, Fragment, QueryContext};
+use repark_plan_spec::Origin;
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Unsupported {
+    Statement(&'static str),
+    RowChange(&'static str),
+    Relation(&'static str),
+    Join,
+    Aggregate,
+    Window,
+    SetOperation,
+    CommonTableExpression,
+    OrderBy,
+    Limit,
+    Generator,
+    InlineTable,
+    DerivedTable,
+    TimeTravel,
+    RelationOptions,
+    Subquery,
+    OuterReference,
+    Lambda,
+    Expression(&'static str),
+    UnknownFunction(String),
+    CallForm(&'static str),
+    FunctionKind(String),
+    Conversion(String),
+    OutputName(&'static str),
+    MetadataColumn(String),
+    DataFrameReference,
+    ArrayOfStructField,
+    ViewSchema(String),
+    ColumnAliases,
+    LongQualifier,
+    LateralAlias,
+    LiteralFunction(String),
+    SessionVariable(String),
+}
+
+impl Unsupported {
+    #[must_use]
+    pub fn construct(&self) -> String {
+        match self {
+            Unsupported::Statement(kind) => format!("the statement {kind}"),
+            Unsupported::RowChange(kind) => format!("the row change {kind}"),
+            Unsupported::Relation(kind) => format!("the relation {kind}"),
+            Unsupported::Join => "a join".to_string(),
+            Unsupported::Aggregate => "GROUP BY or an aggregate".to_string(),
+            Unsupported::Window => "a window".to_string(),
+            Unsupported::SetOperation => "a set operation".to_string(),
+            Unsupported::CommonTableExpression => "a common table expression".to_string(),
+            Unsupported::OrderBy => "ORDER BY".to_string(),
+            Unsupported::Limit => "LIMIT or OFFSET".to_string(),
+            Unsupported::Generator => "a generator".to_string(),
+            Unsupported::InlineTable => "an inline table".to_string(),
+            Unsupported::DerivedTable => "a derived table".to_string(),
+            Unsupported::TimeTravel => "time travel".to_string(),
+            Unsupported::RelationOptions => "relation options".to_string(),
+            Unsupported::Subquery => "a subquery".to_string(),
+            Unsupported::OuterReference => "an outer reference".to_string(),
+            Unsupported::Lambda => "a lambda".to_string(),
+            Unsupported::Expression(kind) => format!("the expression {kind}"),
+            Unsupported::UnknownFunction(name) => {
+                format!("the function {name}, which the function lookup does not hold")
+            }
+            Unsupported::CallForm(form) => format!("a call with {form}"),
+            Unsupported::FunctionKind(name) => format!("the non-scalar function {name}"),
+            Unsupported::Conversion(what) => format!("a type conversion for {what}"),
+            Unsupported::OutputName(kind) => format!("the output name of {kind}"),
+            Unsupported::MetadataColumn(name) => format!("the metadata column {name}"),
+            Unsupported::DataFrameReference => "a DataFrame column reference".to_string(),
+            Unsupported::ArrayOfStructField => "a field of an array of structs".to_string(),
+            Unsupported::ViewSchema(name) => format!("the view {name}, whose columns need a cast"),
+            Unsupported::ColumnAliases => "a column alias list of another length".to_string(),
+            Unsupported::LongQualifier => "a qualifier longer than the lookup order".to_string(),
+            Unsupported::LateralAlias => "a lateral column alias".to_string(),
+            Unsupported::LiteralFunction(name) => format!("the literal function {name}"),
+            Unsupported::SessionVariable(name) => format!("the session variable {name}"),
+        }
+    }
+
+    #[must_use]
+    pub fn unit(&self) -> &'static str {
+        match self {
+            Unsupported::Statement(_) => "S5",
+            Unsupported::RowChange(_) | Unsupported::MetadataColumn(_) => "A6",
+            Unsupported::Join
+            | Unsupported::Aggregate
+            | Unsupported::Window
+            | Unsupported::SetOperation
+            | Unsupported::CommonTableExpression
+            | Unsupported::OrderBy
+            | Unsupported::Limit
+            | Unsupported::Generator
+            | Unsupported::InlineTable
+            | Unsupported::DerivedTable
+            | Unsupported::Relation(_)
+            | Unsupported::TimeTravel
+            | Unsupported::RelationOptions
+            | Unsupported::FunctionKind(_)
+            | Unsupported::CallForm(_)
+            | Unsupported::ArrayOfStructField
+            | Unsupported::LongQualifier
+            | Unsupported::LateralAlias => "A3",
+            Unsupported::Subquery | Unsupported::OuterReference => "A4",
+            Unsupported::Lambda
+            | Unsupported::Expression(_)
+            | Unsupported::UnknownFunction(_)
+            | Unsupported::Conversion(_)
+            | Unsupported::OutputName(_)
+            | Unsupported::ViewSchema(_)
+            | Unsupported::ColumnAliases
+            | Unsupported::LiteralFunction(_)
+            | Unsupported::SessionVariable(_) => "A2",
+            Unsupported::DataFrameReference => "B3",
+        }
+    }
+}
+
+#[must_use]
+pub fn placed(error: Error, origin: &Origin, text: Option<&str>) -> Error {
+    match (origin.span(), text) {
+        (Some(span), Some(text)) if error.context().is_none() => {
+            error.with_context(QueryContext::Fragment(Fragment {
+                object: None,
+                text: Arc::from(text),
+                span,
+            }))
+        }
+        (Some(_) | None, Some(_) | None) => error,
+    }
+}
+
+#[must_use]
+pub fn not_supported_yet(what: &Unsupported, origin: &Origin, text: Option<&str>) -> Error {
+    let error = Error::new(
+        Condition::ReparkNotSupportedYet,
+        [
+            ("construct", what.construct()),
+            ("unit", what.unit().to_string()),
+        ],
+    )
+    .unwrap_or_else(Error::from);
+    placed(error, origin, text)
+}

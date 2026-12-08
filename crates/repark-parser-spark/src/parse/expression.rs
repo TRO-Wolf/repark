@@ -506,7 +506,10 @@ impl Parser<'_> {
             if self.kind() != TokenKind::LeftParen {
                 return Err(self.syntax_error());
             }
-            if self.in_list_is_query(1) && !self.typed_row_at(0, true) {
+            if self.in_list_is_query(1)
+                && !self.typed_row_at(0, true)
+                && !self.in_list_reads_as_expressions()?
+            {
                 let built = self.in_subquery(from, *value)?;
                 return Ok(wrap(self, built));
             }
@@ -720,6 +723,60 @@ impl Parser<'_> {
 
     pub(crate) fn starts_query(&self, ahead: usize) -> bool {
         self.query_at(ahead, true)
+    }
+
+    fn in_list_reads_as_expressions(&mut self) -> Result<bool, Error> {
+        let continues = matches!(
+            self.kind_at(2),
+            TokenKind::Plus
+                | TokenKind::Minus
+                | TokenKind::LeftParen
+                | TokenKind::Slash
+                | TokenKind::Percent
+                | TokenKind::Concat
+                | TokenKind::Ampersand
+                | TokenKind::Pipe
+                | TokenKind::Caret
+                | TokenKind::Equal
+                | TokenKind::Less
+                | TokenKind::Greater
+                | TokenKind::LessEqual
+                | TokenKind::GreaterEqual
+                | TokenKind::DoubleColon
+        );
+        if self.speculating || !self.is_at(1, Keyword::Select) || !continues {
+            return Ok(false);
+        }
+        let close = self.at + self.matching(0);
+        let saved = (
+            self.at,
+            self.positional,
+            self.deferred.clone(),
+            self.pipes,
+            self.clock_reads,
+        );
+        let reserved = self.options.words.reserved_keywords;
+        self.options.words.reserved_keywords = false;
+        self.speculating = true;
+        self.bump();
+        let mut fits = self.expression().is_ok();
+        while fits && self.eat(TokenKind::Comma) {
+            fits = self.expression().is_ok();
+        }
+        fits = fits && self.kind() == TokenKind::RightParen && self.at == close;
+        self.speculating = false;
+        self.options.words.reserved_keywords = reserved;
+        (
+            self.at,
+            self.positional,
+            self.deferred,
+            self.pipes,
+            self.clock_reads,
+        ) = saved;
+        if fits && reserved {
+            return Err(self.syntax_error_at(self.token_at(self.at + 1)));
+        }
+        Ok(fits)
     }
 
     pub(crate) fn in_list_is_query(&self, ahead: usize) -> bool {

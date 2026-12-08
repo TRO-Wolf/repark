@@ -90,7 +90,7 @@ impl Parser<'_> {
             let start = self.at;
             let value = self.unescaped_string()?;
             self.expect(TokenKind::RightParen)?;
-            let options = *self.options();
+            let options = self.options().clone();
             return crate::parse::parse_multipart_identifier(&value, &options).map_err(|error| {
                 if error.condition() == Condition::ParseSyntaxError {
                     self.error_from(start, Condition::ParseSyntaxError, &parameters(&error))
@@ -102,7 +102,8 @@ impl Parser<'_> {
         let token = self.token();
         let word = self.word()?;
         let plain = |c: char| c.is_ascii_alphanumeric() || c == '_';
-        if token.kind == TokenKind::Identifier && !word.chars().all(plain) {
+        let unquoted = matches!(token.kind, TokenKind::Identifier | TokenKind::Keyword(_));
+        if unquoted && !word.chars().all(plain) {
             return Err(self.error_at(token, Condition::InvalidIdentifier, &[("ident", word)]));
         }
         Ok(vec![word])
@@ -124,6 +125,7 @@ impl Parser<'_> {
     pub(crate) fn error_capturing_identifier(&mut self) -> Result<Vec<String>, Error> {
         let start = self.at;
         let parts = self.identifier_parts()?;
+        self.note_last_minus();
         if self.kind() == TokenKind::Minus && self.is_word_at(1) {
             let minus = self.token();
             while self.kind() == TokenKind::Minus && self.is_word_at(1) {
@@ -131,9 +133,66 @@ impl Parser<'_> {
                 self.word()?;
             }
             let shown = self.source_from(start).to_string();
+            if self.type_entry != super::datatype::TypeEntry::Off
+                && let Some(after) = self.integer_list_end(self.at)
+                && self.token_at(after).kind != TokenKind::End
+            {
+                self.at = after;
+                return Err(self.syntax_error());
+            }
             return Err(self.error_at(minus, Condition::InvalidIdentifier, &[("ident", shown)]));
         }
         Ok(parts)
+    }
+
+    fn integer_list_end(&self, from: usize) -> Option<usize> {
+        if self.token_at(from).kind != TokenKind::LeftParen {
+            return None;
+        }
+        let mut at = from;
+        loop {
+            if self.token_at(at + 1).kind != TokenKind::Integer {
+                return None;
+            }
+            at += 2;
+            let next = self.token_at(at).kind;
+            if next == TokenKind::RightParen {
+                return Some(at + 1);
+            }
+            if next != TokenKind::Comma {
+                return None;
+            }
+        }
+    }
+
+    fn note_last_minus(&mut self) {
+        if self.kind() == TokenKind::Minus && self.kind_at(1) == TokenKind::End {
+            self.peek_end();
+        }
+    }
+
+    pub(crate) fn field_name(&mut self) -> Result<String, Error> {
+        let start = self.at;
+        let mut parts = self.identifier_parts()?;
+        self.note_last_minus();
+        if self.kind() == TokenKind::Minus && self.is_word_at(1) {
+            let minus = self.token();
+            while self.kind() == TokenKind::Minus && self.is_word_at(1) {
+                self.bump();
+                self.word()?;
+            }
+            let shown = self.source_from(start).to_string();
+            let error = self.error_at(minus, Condition::InvalidIdentifier, &[("ident", shown)]);
+            self.note_dashed(error);
+        }
+        if parts.len() > 1 {
+            return Err(self.built_error(
+                start,
+                Condition::IdentifierTooManyNameParts,
+                &[("identifier", quoted(&parts)), ("limit", "1".to_string())],
+            ));
+        }
+        Ok(parts.pop().unwrap_or_default())
     }
 
     pub(crate) fn single_name(&mut self) -> Result<String, Error> {

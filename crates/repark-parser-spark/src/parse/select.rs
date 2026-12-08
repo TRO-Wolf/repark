@@ -26,6 +26,8 @@ pub(crate) struct Specification {
     pub(crate) windows: Option<(usize, usize, Vec<NamedWindow>)>,
 }
 
+const WHERE_WEIGHT: usize = 5;
+
 pub(crate) struct Lateral {
     origin: Origin,
     outer: bool,
@@ -257,7 +259,13 @@ impl Parser<'_> {
             spec.laterals.push(lateral);
         }
         if self.eat_keyword(Keyword::Where) {
-            spec.filter = Some(*self.expression()?);
+            let filter = if self.enter(WHERE_WEIGHT) {
+                self.expression()
+            } else {
+                Err(refuse::too_deep())
+            };
+            self.leave(WHERE_WEIGHT);
+            spec.filter = Some(*filter?);
         }
         if self.is(Keyword::Group) && self.is_at(1, Keyword::By) {
             let start = self.at;
@@ -305,6 +313,25 @@ impl Parser<'_> {
         Ok(self.assemble(origin, *spec, from))
     }
 
+    pub(crate) fn select_body(&mut self, from: &Relation) -> Result<Box<Relation>, Error> {
+        if (self.is(Keyword::Map) || self.is(Keyword::Reduce)) && self.transform_follows(0) {
+            return Err(refuse::transform(self, self.at));
+        }
+        if self.is(Keyword::Select)
+            && self.is_at(1, Keyword::Transform)
+            && self.transform_follows(2)
+        {
+            return Err(refuse::transform(self, self.at));
+        }
+        let body_start = self.at;
+        let mut spec = Box::new(Self::empty_specification());
+        self.select_clause(&mut spec)?;
+        self.specification_tail(&mut spec)?;
+        let part = self.organization_part()?;
+        let built = self.assemble(self.origin_from(body_start), *spec, Box::new(from.clone()));
+        Ok(self.organize(built, part))
+    }
+
     pub(crate) fn parse_from_statement(&mut self, top: bool) -> Result<Box<Relation>, Error> {
         let start = self.at;
         let from = self.parse_from_clause()?;
@@ -313,17 +340,7 @@ impl Parser<'_> {
         }
         let mut selects: Vec<Box<Relation>> = Vec::new();
         while self.is(Keyword::Select) {
-            if self.is_at(1, Keyword::Transform) && self.transform_follows(2) {
-                return Err(refuse::transform(self, self.at));
-            }
-            let body_start = self.at;
-            let mut spec = Box::new(Self::empty_specification());
-            self.select_clause(&mut spec)?;
-            self.specification_tail(&mut spec)?;
-            let part = self.organization_part()?;
-            let built = self.assemble(self.origin_from(body_start), *spec, from.clone());
-            let organized = self.organize(built, part);
-            selects.push(organized);
+            selects.push(self.select_body(&from)?);
         }
         if (self.is(Keyword::Map) || self.is(Keyword::Reduce)) && self.transform_follows(0) {
             return Err(refuse::transform(self, self.at));
@@ -677,6 +694,7 @@ impl Parser<'_> {
     fn grouping_set(&mut self) -> Result<Vec<Expr>, Error> {
         if self.kind() == TokenKind::LeftParen {
             let saved = self.at;
+            let reads = self.clock_reads;
             self.bump();
             if self.eat(TokenKind::RightParen) {
                 return Ok(Vec::new());
@@ -691,6 +709,7 @@ impl Parser<'_> {
                 return Ok(set);
             }
             self.at = saved;
+            self.clock_reads = reads;
         }
         Ok(vec![*self.expression()?])
     }

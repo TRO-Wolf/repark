@@ -1,0 +1,164 @@
+use repark_plan_logical::{Plan, Statement};
+use repark_semantics_spark::{OUTPUT_CELLS, SPARK_NAMES};
+
+use crate::support::{GRID_TABLE, answers, bind, functions, is_not_yet, world};
+use crate::{Tally, judge};
+
+fn cell(question: &str, case_sensitive: bool) -> String {
+    let set = answers();
+    let wanted = if case_sensitive { "b.cs." } else { "b.ci." };
+    set.answers()
+        .iter()
+        .find(|answer| answer.id().starts_with(wanted) && answer.request().question() == question)
+        .map_or_else(
+            || panic!("no recorded cell asks {question}"),
+            |answer| answer.id().to_string(),
+        )
+}
+
+fn tally(ids: &[String]) -> Tally {
+    let set = answers();
+    let mut tally = Tally::default();
+    for id in ids {
+        judge(set.get(id).unwrap(), &mut tally, false);
+    }
+    assert!(tally.off.is_empty(), "{}", tally.off.join("\n"));
+    tally
+}
+
+fn agrees(ids: &[String]) {
+    let tally = tally(ids);
+    assert!(tally.not_yet.is_empty(), "{:?}", tally.not_yet);
+    assert_eq!(tally.equal + tally.refused_equal, ids.len());
+}
+
+#[test]
+fn r3_a_qualifier_matches_the_last_parts_of_the_full_name() {
+    agrees(&[
+        cell("SELECT t.k FROM ice.ns.t", false),
+        cell("SELECT ns.t.k FROM ice.ns.t", false),
+        cell("SELECT t.k FROM t", false),
+    ]);
+}
+
+#[test]
+fn r5_a_trailing_path_is_never_offered_to_a_qualifier() {
+    agrees(&[
+        cell("SELECT st.t.k FROM ice.ns.t", false),
+        cell("SELECT a.t.k FROM ice.ns.t", false),
+        cell("SELECT st.x FROM ice.ns.t AS st", false),
+    ]);
+}
+
+#[test]
+fn r6_an_alias_hides_the_table_name() {
+    agrees(&[
+        cell("SELECT ice.ns.t.k FROM ice.ns.t AS q", false),
+        cell("SELECT t.k FROM ice.ns.t AS q", false),
+        "g.ci.9294".to_string(),
+        "g.ci.9298".to_string(),
+    ]);
+}
+
+#[test]
+fn a_case_sensitive_setting_compares_names_exactly() {
+    agrees(&[
+        cell("SELECT T.k FROM ice.ns.t", true),
+        cell("SELECT K FROM ice.ns.t", true),
+        cell("SELECT ICE.NS.T.k FROM ice.ns.t", true),
+        cell("SELECT T.k FROM ice.ns.t", false),
+    ]);
+}
+
+#[test]
+fn a_star_never_expands_hidden_columns() {
+    agrees(&[
+        cell("SELECT * FROM ice.ns.t", false),
+        cell("SELECT t.* FROM ice.ns.t", false),
+    ]);
+    let setup = vec![
+        "CREATE NAMESPACE ice.ns".to_string(),
+        format!("{GRID_TABLE}k INT) USING iceberg"),
+    ];
+    let world = world(&setup);
+    let found = bind(&world, "SELECT _file FROM ice.ns.t", false, &functions());
+    assert!(
+        found.as_ref().err().is_some_and(is_not_yet),
+        "{:?}",
+        found.err()
+    );
+}
+
+fn scan_ids(statement: &Statement) -> Vec<u64> {
+    let Statement::Query(query) = statement else {
+        panic!("a query");
+    };
+    let Plan::Project(project) = &query.input else {
+        panic!("a projection");
+    };
+    let mut input = project.input.as_ref();
+    while let Plan::Filter(filter) = input {
+        input = filter.input.as_ref();
+    }
+    let Plan::Scan(scan) = input else {
+        panic!("a scan");
+    };
+    scan.columns
+        .iter()
+        .map(|read| read.column.id.get())
+        .collect()
+}
+
+#[test]
+fn ids_are_minted_in_column_order_and_the_plan_is_the_same_twice() {
+    let setup = vec![
+        "CREATE NAMESPACE ice.ns".to_string(),
+        format!("{GRID_TABLE}k INT) USING iceberg"),
+    ];
+    let world = world(&setup);
+    let lookup = functions();
+    let text = "SELECT st.y, *, m['x'] AS mx, st.x FROM ice.ns.t WHERE k > 1";
+    let first = bind(&world, text, false, &lookup).unwrap();
+    let second = bind(&world, text, false, &lookup).unwrap();
+    assert_eq!(scan_ids(&first), (1..=10).collect::<Vec<u64>>());
+    assert_eq!(first.to_text().unwrap(), second.to_text().unwrap());
+    let Statement::Query(query) = &first else {
+        panic!("a query");
+    };
+    let ids: Vec<u64> = query.columns.iter().map(|column| column.id.get()).collect();
+    assert_eq!(ids, vec![16, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18]);
+}
+
+#[test]
+fn every_rule_row_cites_a_recorded_cell_that_agrees() {
+    let mut ids: Vec<String> = Vec::new();
+    for cells in [
+        SPARK_NAMES.literal_functions.cells,
+        SPARK_NAMES.lateral_aliases.cells,
+        SPARK_NAMES.order.cells,
+        SPARK_NAMES.qualifier_match.cells,
+        SPARK_NAMES.on_failure.cells,
+        SPARK_NAMES.qualifiers.cells,
+        SPARK_NAMES.steps.cells,
+        SPARK_NAMES.star.cells,
+    ] {
+        ids.extend(cells.iter().map(|id| (*id).to_string()));
+    }
+    ids.extend(OUTPUT_CELLS.iter().map(|(_, id)| (*id).to_string()));
+    let found = tally(&ids);
+    let reported: Vec<&String> = found.not_yet.keys().collect();
+    assert_eq!(
+        reported,
+        [
+            "a lateral column alias",
+            "the literal function current_date",
+            "the metadata column _file"
+        ]
+    );
+    let mut lists = vec![
+        SPARK_NAMES.literal_functions.cells,
+        SPARK_NAMES.lateral_aliases.cells,
+    ];
+    lists.push(SPARK_NAMES.order.cells);
+    assert!(lists.iter().all(|cells| !cells.is_empty()));
+}

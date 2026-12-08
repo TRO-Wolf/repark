@@ -87,7 +87,7 @@ Not contract text.
 | `src/plan_match.rs` | F6a | `same_plan` (everything) and `same_plan_ignoring_positions` (only `@START-STOP/LINE:COLUMN` spans) over any `Text` value; `same_printed*` over printed text. `PlanDifference::path()` names the first difference, as `Query.query/Filter.condition/Binary.right`, or a `[i]` list element. |
 | `src/source.rs` | F6a | `Source::new(text).at("x")`, `nth`, `after`, `all`: a plan-spec `Origin` from a fragment of the statement, in characters. |
 | `src/failure.rs` | F6a | `KitError`: every reader, runner and helper failure, a message that names the cell or the case. |
-| `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8). |
+| `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8); unit A1 added `binding` (6 cells of its grid). |
 
 **The stored form.** UTF-8, one fact per line: a key, a tab, fields escaped by `repark_error::text::escape`. A cell is
 `cell ID` .. `end`. A type, field or value is one field in `repark-types`' stored text form. A request: `kind K`,
@@ -101,7 +101,10 @@ Not contract text.
 alone, `column FIELD` + `printed SIMPLE CATALOG SQL`. `rows`: the query run, columns, `order kept|sorted` (Spark's own
 golden rule on the analyzed plan), `row V...` + `literal` (Spark's `Literal.sql` of the row). `table`: the change run,
 then the table read, rows sorted, after a refusal too. `printed`: `type T` or `value V` + `literal`, with
-`printed SIMPLE CATALOG SQL NAME`. `facts`: `fact NAME VALUE` (`setting KEY` today). A refusal: `python`, `java`,
+`printed SIMPLE CATALOG SQL NAME`. `facts`: `fact NAME VALUE` (`setting KEY` today). `binding` (unit A1): the
+analyzer alone, `columns`' lines, then `bound E` per projected item and `where E` per filter, each column as
+`(col N)`, its ordinal in the one relation read, each extraction a step (`field`, `fields`, `item`, `value`);
+read by `Answer::binding()` (`Binding`: `columns`, `bound`, `filters`). A refusal: `python`, `java`,
 `condition`, `sqlstate`, `template`, `parameter`*, `context fragment|position`, `object`, `fragment`, `summary`,
 `message`, `shown`. `unrecorded` with a `reason` is a failure the recorder kept; a test that reads it gets an error.
 
@@ -123,3 +126,4 @@ each takes `--only ID,ID`. Golden files: a test passes `golden::bless_list(std::
 **Measured, not followed (cards).** `Scalar::sql` differs from Spark's `Literal.sql` in three cells, kept by name in
 `PRINTED_UNLIKE_SPARK`: Spark appends `typeName.substring(6)` to a CHAR or VARCHAR value (`'ab  ')`, `'ab'r(5)`), and
 prints a TIMESTAMP in the session zone where `repark-types` prints UTC (`rows.session_zone`).
+| `src/catalog_lookup.rs` (`fixture.rs`, `suite.rs`, `tests.rs` beside it; cells in `tests/fixtures/catalog_lookup.tsv`) | F5b | `MemoryCatalog`, an in-memory set of catalogs that implements both `Catalog` (ready futures) and `RelationLookup`: `Style::Session` folds names when case-insensitive and takes one namespace part (`REQUIRES_SINGLE_PART_NAMESPACE`), `Style::Iceberg` is exact and reads `branch_`, `tag_`, `snapshot_id_` name parts; snapshots with commit times, branches, tags, `commit` for a new snapshot, temporaries. `suite_catalog()` is the suite's fixture (`spark_catalog.default.t`, `.sdb.t`, view `pv`; `ice.ns.t` at two snapshots with branch `b` and tag `tg`, `mor`, `mixed`, `t3`, `sorted`, `ice.other.t`; temporary `t`, `tv`, global `gv`). `run_suite(&dyn RelationLookup)`, 60 cases, each citing its Spark 4.1.2 cell (154 cells recorded 2026-12-07, checked by `every_case_cites_what_spark_answered`); a found table is also scanned and validated with its field ids. The suite passes over the catalog and over a `Descriptions` loaded from it; a view body loads in a next round under `Context::inside` (measured: `pv` reads the table `t`, never a later temporary `t`). |

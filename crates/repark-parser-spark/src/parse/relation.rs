@@ -76,6 +76,10 @@ struct SampleSpec {
 }
 
 impl Parser<'_> {
+    pub(crate) fn as_names_columns(&self) -> bool {
+        self.is(Keyword::As) && self.kind_at(1) == TokenKind::LeftParen && self.is_strict_word_at(0)
+    }
+
     pub(crate) fn is_strict_word_at(&self, ahead: usize) -> bool {
         if let TokenKind::Keyword(keyword) = self.kind_at(ahead)
             && keyword.is_strict_non_reserved(&self.options().words)
@@ -419,8 +423,13 @@ impl Parser<'_> {
     }
 
     pub(crate) fn table_reference(&mut self) -> Result<Box<Relation>, Error> {
+        let clause = self.is_identifier_clause_table();
+        self.identifier_reference(clause)
+    }
+
+    pub(crate) fn identifier_reference(&mut self, clause: bool) -> Result<Box<Relation>, Error> {
         let start = self.at;
-        let name = if self.is_identifier_clause_table() {
+        let name = if clause {
             self.bump();
             self.bump();
             let target = self.expression()?;
@@ -478,8 +487,19 @@ impl Parser<'_> {
         Ok(table)
     }
 
-    fn relation_options(&mut self, mut table: Box<Relation>) -> Result<Box<Relation>, Error> {
+    pub(crate) fn relation_options(
+        &mut self,
+        mut table: Box<Relation>,
+    ) -> Result<Box<Relation>, Error> {
         self.expect_keyword(Keyword::With)?;
+        let properties = self.property_list()?;
+        if let RelationKind::Table { options, .. } = &mut table.kind {
+            *options = properties;
+        }
+        Ok(table)
+    }
+
+    pub(crate) fn property_list(&mut self) -> Result<Vec<Property>, Error> {
         self.expect(TokenKind::LeftParen)?;
         let mut properties = Vec::new();
         loop {
@@ -521,10 +541,7 @@ impl Parser<'_> {
             }
         }
         self.expect(TokenKind::RightParen)?;
-        if let RelationKind::Table { options, .. } = &mut table.kind {
-            *options = properties;
-        }
-        Ok(table)
+        Ok(properties)
     }
 
     fn table_alias(
@@ -549,7 +566,7 @@ impl Parser<'_> {
     }
 
     fn alias_words(&mut self) -> Result<Option<(String, Vec<String>)>, Error> {
-        let name = if self.as_is_name(true) {
+        let name = if self.as_is_name(true) || self.as_names_columns() {
             self.identifier()?
         } else if self.is(Keyword::As) {
             self.bump();

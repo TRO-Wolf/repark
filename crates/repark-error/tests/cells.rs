@@ -123,6 +123,7 @@ fn python_class(family: Family) -> &'static str {
         Family::Runtime => "pyspark.errors.exceptions.captured.SparkRuntimeException",
         Family::IllegalArgument => "pyspark.errors.exceptions.captured.IllegalArgumentException",
         Family::NoSuchElement => "pyspark.errors.exceptions.captured.SparkNoSuchElementException",
+        Family::DateTime => "pyspark.errors.exceptions.captured.DateTimeException",
         Family::Spark | Family::Internal => "py4j.protocol.Py4JJavaError",
     }
 }
@@ -130,7 +131,7 @@ fn python_class(family: Family) -> &'static str {
 #[test]
 fn every_cell_renders_the_text_spark_printed() {
     let cells = read_cells();
-    assert_eq!(cells.len(), 123);
+    assert_eq!(cells.len(), 141);
     for cell in &cells {
         let error = build(cell);
         let condition = error.condition();

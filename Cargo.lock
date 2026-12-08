@@ -5121,8 +5121,10 @@ dependencies = [
  "repark-connector-api",
  "repark-error",
  "repark-function-api",
+ "repark-parser-spark",
  "repark-plan-logical",
  "repark-plan-spec",
+ "repark-testkit",
  "repark-types",
 ]
 
@@ -5244,6 +5246,7 @@ name = "repark-function-api"
 version = "1.5.10"
 dependencies = [
  "repark-error",
+ "repark-parser-spark",
  "repark-types",
 ]
 
@@ -5347,9 +5350,13 @@ version = "1.5.10"
 dependencies = [
  "repark-analyzer",
  "repark-conf",
+ "repark-connector-api",
  "repark-error",
  "repark-function-api",
+ "repark-parser-spark",
+ "repark-plan-logical",
  "repark-plan-spec",
+ "repark-testkit",
  "repark-types",
 ]
 

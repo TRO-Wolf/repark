@@ -358,3 +358,28 @@ fn signed_zero_and_nan_are_kept_apart() {
     assert!(rows.matches(&[swapped]).is_err());
     assert!(matches!(values[0], Scalar::Double(nan) if nan.is_nan()));
 }
+
+#[test]
+fn a_binding_answer_holds_each_name_as_spark_bound_it() {
+    let set = load("binding");
+    let star = set.get("b.ci.0121").unwrap();
+    assert_eq!(star.request().kind(), Kind::Binding);
+    let binding = star.binding().unwrap();
+    assert_eq!(binding.columns().len(), 10);
+    assert_eq!(binding.bound().len(), 10);
+    assert_eq!(binding.bound()[5], "(col 5)");
+    assert_eq!(star.columns().unwrap().len(), 10);
+    let path = set.get("b.ci.0004").unwrap().binding().unwrap();
+    assert_eq!(path.bound(), ["(field (field (col 5) 1) 0)"]);
+    assert_eq!(path.columns()[0].name(), "z");
+    let map = set.get("b.ci.0008").unwrap().binding().unwrap();
+    assert_eq!(map.bound(), ["(value (col 6) (lit 'x'))"]);
+    let filtered = set.get("g.ci.9291").unwrap().binding().unwrap();
+    assert_eq!(filtered.filters(), ["(GreaterThan (col 1) (lit 1))"]);
+    let refused = set.get("b.ci.0012").unwrap();
+    assert_eq!(
+        refused.error().unwrap().condition(),
+        Some(Condition::FieldNotFound)
+    );
+    assert!(refused.binding().is_err());
+}

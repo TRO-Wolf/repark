@@ -7,7 +7,10 @@ use repark_parser_spark::{
     parse_table_schema,
 };
 
+use repark_types::{Scalar, ZoneName};
+
 use super::shape::{self, quote};
+use super::zones;
 
 pub struct Row {
     pub id: String,
@@ -15,6 +18,7 @@ pub struct Row {
     pub entry: String,
     pub text: String,
     pub spark: Result<(String, String), (String, String, String, String)>,
+    pub window: Option<(i64, i64)>,
 }
 
 #[derive(Debug)]
@@ -102,14 +106,29 @@ impl Row {
             entry: get(2),
             text: get(3),
             spark,
+            window: None,
         }
     }
 }
 
 pub fn options_for(setting: &str) -> Option<ParseOptions> {
-    let mut options = ParseOptions::default();
+    let mut options = ParseOptions {
+        zone_rules: Some(zones::supplied()),
+        ..ParseOptions::default()
+    };
+    if let Some(rest) = setting.strip_prefix("tz=") {
+        let rest = rest.split('#').next()?;
+        let (zone, ntz) = match rest.strip_suffix(";ntz") {
+            Some(zone) => (zone, true),
+            None => (rest, false),
+        };
+        options.session_zone = ZoneName::read(zone)?;
+        options.timestamp_ntz = ntz;
+        return Some(options);
+    }
     match setting {
-        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" => {}
+        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" | "keeppart" | "nullpart" => {}
+        "casesens" => options.case_sensitive = true,
         "noordinal" => options.group_by_ordinal = false,
         "reserved" => options.words.reserved_keywords = true,
         "dq" => options.words.double_quoted_identifiers = true,
@@ -126,7 +145,7 @@ pub fn options_for(setting: &str) -> Option<ParseOptions> {
         "charasstring" => options.char_varchar_as_string = true,
         "trimcoll" => options.trim_collations = false,
         "namedargs" => options.named_arguments = false,
-        "zone" => options.zone_offset_seconds = None,
+        "zone" => options.session_zone = ZoneName::Region("America/Los_Angeles".to_string()),
         "setops" => options.legacy_set_operations = true,
         "relprec" => options.ansi_relation_precedence = true,
         "havingwhere" => options.having_as_where = true,
@@ -177,6 +196,7 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
             (shape.text, shape.spans)
         }),
         "plan" => parse_statement(text, options).map(|statement| {
+            super::plan::partition_text(text, &row.setting);
             let shape = super::plan::of_statement(&statement);
             let back = repark_plan_spec::Statement::from_text(&statement.to_text());
             if back.as_ref() != Ok(&statement) {
@@ -216,27 +236,6 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
     }
 }
 
-pub fn types_reader_agrees(row: &Row, options: &ParseOptions) -> Option<bool> {
-    if row.entry != "type" {
-        return None;
-    }
-    let reader = repark_types::ParseOptions {
-        default_timestamp: if options.timestamp_ntz {
-            repark_types::DefaultTimestamp::Ntz
-        } else {
-            repark_types::DefaultTimestamp::Ltz
-        },
-    };
-    let theirs = repark_types::parse_data_type(&row.text, reader)
-        .map(|data_type| shape::data_type(&data_type));
-    let ours = parse_data_type(&row.text, options).map(|written| shape::written(&written));
-    Some(match (theirs, ours) {
-        (Ok(theirs), Ok(ours)) => theirs == ours,
-        (Err(theirs), Err(ours)) => theirs.condition() == ours.condition(),
-        (Ok(_) | Err(_), Ok(_) | Err(_)) => false,
-    })
-}
-
 fn outside(error: &repark_error::Error) -> Option<Outcome> {
     if error.condition() != Condition::InternalError {
         return None;
@@ -246,6 +245,7 @@ fn outside(error: &repark_error::Error) -> Option<Outcome> {
         return Some(Outcome::StatementHook);
     }
     for (needle, label) in [
+        ("Hive storage clause", "hive-storage"),
         ("script transform", "transform"),
         ("pipe operator", "pipe"),
         ("streaming relation", "stream"),
@@ -281,10 +281,81 @@ fn seeds(spark: &str, ours: &str) -> String {
     out
 }
 
+fn ntz_micros(text: &str) -> Option<i64> {
+    let options = ParseOptions::default();
+    let expr =
+        repark_parser_spark::parse_expression(&format!("TIMESTAMP_NTZ '{text}'"), &options).ok()?;
+    if let repark_plan_spec::ExprKind::Literal {
+        value: Scalar::TimestampNtz(micros),
+    } = &expr.kind
+    {
+        Some(*micros)
+    } else {
+        None
+    }
+}
+
+fn instants(shape: &str) -> (String, Vec<i64>) {
+    let mut skeleton = String::new();
+    let mut values = Vec::new();
+    let mut rest = shape;
+    while let Some(character) = rest.chars().next() {
+        if let Some(after) = rest.strip_prefix('#') {
+            let length = after
+                .char_indices()
+                .take_while(|(at, c)| c.is_ascii_digit() || (*at == 0 && *c == '-'))
+                .count();
+            if let Ok(value) = after[..length].parse::<i64>() {
+                values.push(value);
+                skeleton.push('#');
+                rest = &after[length..];
+                continue;
+            }
+        }
+        if let Some(after) = rest.strip_prefix("TIMESTAMP_NTZ '")
+            && let Some(end) = after.find('\'')
+            && let Some(value) = ntz_micros(&after[..end])
+        {
+            values.push(value);
+            skeleton.push_str("TIMESTAMP_NTZ ?");
+            rest = &after[end + 1..];
+            continue;
+        }
+        skeleton.push(character);
+        rest = &rest[character.len_utf8()..];
+    }
+    (skeleton, values)
+}
+
+fn within(spark: &str, ours: &str, slack: i64) -> bool {
+    let (spark_skeleton, spark_values) = instants(spark);
+    let (our_skeleton, our_values) = instants(ours);
+    spark_skeleton == our_skeleton
+        && spark_values.len() == our_values.len()
+        && spark_values
+            .iter()
+            .zip(&our_values)
+            .all(|(spark, ours)| (spark - ours).abs() <= slack)
+}
+
+fn clocked(row: &Row, options: &ParseOptions) -> (ParseOptions, i64) {
+    let mut timed = options.clone();
+    let slack = match row.window {
+        Some((before, after)) => {
+            timed.statement_start = Some(before);
+            after - before
+        }
+        None => 0,
+    };
+    (timed, slack)
+}
+
 pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     if row.entry == "plan" && row.text.contains("${") {
         return Outcome::OutsideUnit("variable-substitution");
     }
+    let (timed, slack) = clocked(row, options);
+    let options = &timed;
     let result = ours(row, options);
     if let Err(error) = &result
         && let Some(outcome) = outside(error)
@@ -294,7 +365,10 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     match (&row.spark, result) {
         (Ok((spark, spans)), Ok((shape, our_spans))) => {
             let spark = seeds(&ordinals(spark), &shape);
-            if spark != shape {
+            if row.setting == "eager" && spark.contains("(?LocalRelation") {
+                return Outcome::OutsideUnit("eager-values");
+            }
+            if spark != shape && !(row.window.is_some() && within(&spark, &shape, slack)) {
                 return Outcome::ShapeDiffers { spark, ours: shape };
             }
             let theirs: Vec<&str> = spans.split(' ').filter(|span| !span.is_empty()).collect();
@@ -369,13 +443,12 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
             }
         }
         (Ok(_), Err(error)) => {
-            let message = error.message();
-            if error.condition() == Condition::InternalError
-                && (message.contains("clock") || message.contains("zone rules"))
-            {
+            if error.condition() == Condition::ReparkDatetimeInputMissing {
                 return Outcome::Clock;
             }
-            Outcome::OursRefuses { ours: message }
+            Outcome::OursRefuses {
+                ours: error.message(),
+            }
         }
     }
 }

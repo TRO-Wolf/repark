@@ -127,7 +127,10 @@ fn repark_conditions_are_named_as_repark_own() {
             "REPARK_COLLATION_EQUALITY_UNDECIDED",
             "REPARK_FUNCTION_ARGUMENTS_TOO_MANY",
             "REPARK_FUNCTION_INVALID",
-            "REPARK_PLAN_INVALID"
+            "REPARK_PLAN_INVALID",
+            "REPARK_TABLE_VERSION_NOT_FOUND",
+            "REPARK_NOT_SUPPORTED_YET",
+            "REPARK_DATETIME_INPUT_MISSING"
         ]
     );
     assert_eq!(

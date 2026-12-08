@@ -94,7 +94,7 @@ flags that the planner reads; RisingWave's single signature table read by both t
 | `src/signature.rs` | `ResolvedSignature` and its checks. |
 | `src/lookup.rs`, `src/lookup/named.rs` | `FunctionLookup` and Spark's name, count and named-argument resolution. |
 | `src/stored.rs`, `src/stored/tests.rs` | Unit F4: the stored form of `Origin`, `FunctionId`, `Setting`, `Mode`, `Column`, `Output` and `ResolvedSignature` on `repark_error::text`, and the `Deep` leaf impls of the id, the mode and the signature. |
-| `tests/cells/`, `tests/fixtures/` | The registry (529 rows), the sample (6,540 cells), the cast nullability (146), the failures (114). |
+| `tests/cells/`, `tests/fixtures/` | The registry (529 rows), the sample (6,540 cells), the cast nullability (146), the failures (114). Type texts in the cells are read with the Spark parser's reader (`support.rs::read_type`, a test-only edge to `repark-parser-spark`, unit P2b). |
 
 ## Notes for the next unit
 
@@ -165,3 +165,8 @@ takes one name. Spark also resolves a qualified function name (`system.builtin.a
 unit that binds calls (A3) decides whether the lookup takes name parts or the analyzer strips a known prefix,
 and measures it. The stored form of the id, the mode and the resolved signature is added with the logical plan
 (F4), on the shared machinery of unit T1.
+
+**Type texts in the tests (unit P2b).** `repark-types` no longer reads type texts; the cells read a Spark type text
+with `repark_parser_spark::parse_data_type` (a dev-dependency, invisible to the product graph) and turn the parser's
+written type into a `DataType` through the stored form (`print_value`, then `read_value`), so the tests name no plan
+spec type. The edge adds one line to `Cargo.lock`.

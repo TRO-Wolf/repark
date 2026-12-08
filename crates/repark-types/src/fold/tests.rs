@@ -61,10 +61,3 @@ fn java_compares_utf16_lengths_first() {
     assert!(!equals_ignore_case("\u{10400}", "ab"));
     assert!(!equals_ignore_case("a", "ab"));
 }
-
-#[test]
-fn spark_upper_folds_the_two_letters_that_reach_ascii() {
-    assert_eq!(spark_upper("\u{131}nt"), "INT");
-    assert_eq!(spark_upper("a\u{17f}"), "AS");
-    assert_eq!(spark_upper("\u{e9}"), "\u{e9}");
-}

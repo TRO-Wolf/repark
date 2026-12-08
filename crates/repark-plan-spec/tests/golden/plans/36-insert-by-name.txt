@@ -1,7 +1,8 @@
 INSERT INTO ice.ns.t BY NAME SELECT v, id FROM runs
 
 (Insert @0-50/1:0
-  :target (Table :name ["ice" "ns" "t"])
+  :target (Table
+    :table (Table @12-19/1:12 :name ["ice" "ns" "t"] :options [] :time_travel - :streaming false))
   :columns []
   :by_name true
   :partition []

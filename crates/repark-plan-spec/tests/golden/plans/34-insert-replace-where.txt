@@ -1,7 +1,12 @@
 INSERT INTO mem.ns.oracle REPLACE WHERE i < 2 SELECT 9, 'z'
 
 (Insert @0-58/1:0
-  :target (Table :name ["mem" "ns" "oracle"])
+  :target (Table
+    :table (Table @12-24/1:12
+      :name ["mem" "ns" "oracle"]
+      :options []
+      :time_travel -
+      :streaming false))
   :columns []
   :by_name false
   :partition []

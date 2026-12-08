@@ -9,6 +9,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+from repark_parity.recorder.binding import binding_lines
 from repark_parity.recorder.form import Request, line, request_lines, seal
 from repark_parity.recorder.jvm import (
     column_lines,
@@ -152,20 +153,32 @@ def ask_verdict(session: Any, request: Request) -> list[str]:
     return [line("outcome", "answered"), *(line("tree", PLAN_ID.sub("#x", raw)) for raw in shown)]
 
 
-def ask_columns(session: Any, request: Request) -> list[str]:
-    """Ask Spark's analyzer, with nothing executed, for the output columns or its refusal."""
+def _analyzed(session: Any, text: str) -> Any:
     jsession = session._jsparkSession
     jvm = session._jvm
+    parsed = jsession.sessionState().sqlParser().parsePlan(text)
+    tracker = jvm.org.apache.spark.sql.catalyst.QueryPlanningTracker(jvm.scala.Option.apply(None))
+    return jsession.sessionState().analyzer().executeAndCheck(parsed, tracker)
+
+
+def ask_columns(session: Any, request: Request) -> list[str]:
+    """Ask Spark's analyzer, with nothing executed, for the output columns or its refusal."""
     text = request["question"]
     try:
-        parsed = jsession.sessionState().sqlParser().parsePlan(text)
-        tracker = jvm.org.apache.spark.sql.catalyst.QueryPlanningTracker(
-            jvm.scala.Option.apply(None)
-        )
-        analyzed = jsession.sessionState().analyzer().executeAndCheck(parsed, tracker)
+        analyzed = _analyzed(session, text)
     except Exception as exc:
         return _refused(exc, text)
     return [line("outcome", "answered"), *column_lines(analyzed.schema())]
+
+
+def ask_binding(session: Any, request: Request) -> list[str]:
+    """Ask Spark's analyzer, with nothing executed, what each name bound to, or its refusal."""
+    text = request["question"]
+    try:
+        analyzed = _analyzed(session, text)
+    except Exception as exc:
+        return _refused(exc, text)
+    return [line("outcome", "answered"), *binding_lines(analyzed)]
 
 
 def ask_rows(session: Any, request: Request) -> list[str]:
@@ -245,10 +258,12 @@ ASKERS: dict[str, Callable[[Any, Request], list[str]]] = {
     "table": ask_table,
     "printed": ask_printed,
     "facts": ask_facts,
+    "binding": ask_binding,
 }
 
 
 def _clean(session: Any) -> None:
+    session.sql("USE spark_catalog.default").collect()
     for item in session.catalog.listTables("default"):
         if item.isTemporary:
             continue

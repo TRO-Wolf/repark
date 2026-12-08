@@ -327,11 +327,8 @@ pub fn learned() -> Standin {
             .iter()
             .map(|d| print_type(&columns.0[d.trim_start_matches("c:")].0))
             .collect();
-        let common = repark_types::parse_data_type(
-            cell.parameters["actualDataType"].trim_matches('"'),
-            repark_types::ParseOptions::default(),
-        )
-        .unwrap();
+        let common =
+            crate::support::read_type(cell.parameters["actualDataType"].trim_matches('"')).unwrap();
         standin.borrow_mut().learn_common(
             (types, "Arithmetic".to_string(), cell.ansi),
             Some(print_type(&common)),

@@ -170,6 +170,7 @@ impl Parser<'_> {
         let mut values = Vec::new();
         let mut items = Vec::new();
         let saved = self.at;
+        let reads = self.clock_reads;
         if self.eat(TokenKind::LeftParen) {
             let ok = if sorted {
                 self.sort_items().map(|found| items = found)
@@ -180,6 +181,7 @@ impl Parser<'_> {
                 return Ok((values, items));
             }
             self.at = saved;
+            self.clock_reads = reads;
             values.clear();
             items.clear();
         }

@@ -190,20 +190,19 @@ repark-parity slice.
 - `check_crate_dag.sh` + `check_crate_dag.py` — the crate **dependency-policy** guard; the `.sh`
   pipes `crate_metadata.py`'s output to the `.py`, the **SSOT** for crate structure: `TIERS`,
   `ROLES`, the engine ring map `ENGINE_RINGS` and `ALLOWED_EDGES` (every internal edge, its kinds,
-  why). A forbidden edge cannot be legalized by writing it down; every
-  observed edge is declared with a permitted kind and a stale row reds; no door → door product
+  why). A forbidden edge is not legalized by writing it down; every
+  observed edge is declared with a permitted kind, a stale row reds; no door → door product
   edge, nothing depends on the bindings, the foundation depends on nothing, a capability never
-  depends on a door; no product edge points at a strictly higher tier. **Engine rings (unit F0):**
-  a product edge goes to a lower ring, or to the same ring when declared; only rings 2 and 3 and
-  `repark-testkit` may depend on `repark-plan-spec` (rule 1); the test kit is a `dev` dependency
-  only; an edge between an engine and a shipping crate fails unless declared (none is);
-  rule 12: the longest non-`dev` engine chain is at most ten crates; no engine crate name has a
-  `BANNED_NAME_PARTS` part. A ring row
-  with no workspace member fails, so `--engine-packages [crate …]` (`-p` arguments) and
-  `--engine-excludes` are the one list the Makefile, CI and the other gates read. Rows for crates
-  not yet in the workspace are audited, not inspected; `repark-iceberg`'s catalog half speaks
-  `datafusion::error::Result` by choice; the binding's non-edges are review's. Tests:
-  `test_engine_gates.py`.
+  depends on a door; no product edge points at a higher tier. **Engine rings (unit F0):**
+  a product edge goes to a lower ring, or the same ring when declared; only rings 2 and 3 and
+  `repark-testkit` may depend on `repark-plan-spec` (rule 1); the kit is a `dev` dependency
+  only; an engine to shipping crate edge fails unless declared (none is);
+  rule 12: the longest non-`dev` engine chain is ten crates at most; no engine crate name has a
+  `BANNED_NAME_PARTS` part. A ring row with no workspace member fails, so `--engine-packages
+  [crate …]` (`-p` arguments) and `--engine-excludes` are the one list the Makefile, CI and gates
+  read. Rows for crates not in the workspace are audited, not inspected; `repark-iceberg`'s
+  catalog half speaks `datafusion::error::Result` by choice; the binding's non-edges are review's.
+  A1 added the analyzer's and dialect's `dev` edges. Tests: `test_engine_gates.py`.
 - `crate_metadata.py` — prints the `cargo metadata --no-deps` JSON `check_crate_dag.py` reads, from
   the manifests with stdlib `tomllib` (members, renames, inheritance, kinds, `optional`, `[target]`
   tables, in cargo's order); equal to cargo's on main and 11 seeds, so no toolchain is needed (CI speed packet 2).

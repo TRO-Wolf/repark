@@ -324,7 +324,7 @@ value_enum! {
 
 value_enum! {
     pub enum InsertTarget {
-        Table { name: Name },
+        Table { table: Box<Relation> },
         Directory { local: bool, path: Option<String>, format: Option<String>, options: Vec<Property> },
     }
 }

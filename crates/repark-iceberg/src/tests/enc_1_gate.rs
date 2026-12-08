@@ -26,6 +26,7 @@ const PRIMITIVES: &[(&str, &[&str])] = &[
             "repark-iceberg/src/catalog/session_tables/mod.rs",
             "repark-iceberg/src/write/sink_offsets/append_fence.rs",
             "repark-iceberg/src/write/staged_publish.rs",
+            "repark-testkit/src/catalog_lookup.rs",
         ],
     ),
     ("Table>::builder()", &[]),

@@ -10,8 +10,8 @@ pub mod keys;
 mod literal;
 mod logical;
 mod print;
-mod read;
 mod stored;
+mod zone;
 
 pub use collate::Collation;
 pub use columns::{COMMENT_KEY, Field, FieldId, Metadata, MetadataValue, Schema};
@@ -26,4 +26,4 @@ pub use logical::{
     MAX_DECIMAL_PRECISION, MAX_TIME_PRECISION, TimePrecision, YearMonthField, YearMonthRange,
 };
 pub use print::{DEFAULT_MAX_TO_STRING_FIELDS, quote_if_needed};
-pub use read::{DefaultTimestamp, ParseOptions, parse_data_type, parse_ddl, parse_table_schema};
+pub use zone::{LocalOffsets, RegionRules, Resolved, SHORT_ZONE_IDS, Zone, ZoneName, ZoneRules};

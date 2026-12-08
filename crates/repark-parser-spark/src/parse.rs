@@ -9,6 +9,7 @@ use crate::options::ParseOptions;
 use crate::token::{Token, TokenKind};
 
 mod call;
+mod change;
 mod datatype;
 mod datetime;
 mod expression;
@@ -25,6 +26,7 @@ mod select;
 mod settle;
 mod special;
 mod window;
+mod zoned;
 
 pub use refuse::STATEMENT_HOOK;
 
@@ -50,6 +52,12 @@ pub(crate) struct Parser<'a> {
     columns_seen: usize,
     pipes: usize,
     named_depth: usize,
+    speculating: bool,
+    clock_reads: i64,
+    type_entry: datatype::TypeEntry,
+    last_type: Option<(usize, datatype::TypeEnd)>,
+    dashed: Option<datatype::Dashed>,
+    struct_depth: usize,
 }
 
 pub fn parse_expression(text: &str, options: &ParseOptions) -> Result<Expr, Error> {
@@ -94,6 +102,7 @@ fn retrying<T>(
 
 pub fn parse_data_type(text: &str, options: &ParseOptions) -> Result<WrittenType, Error> {
     Parser::run(text, options, |parser| {
+        parser.type_entry = datatype::TypeEntry::Reading;
         let parsed = parser.data_type()?;
         parser.finish()?;
         Ok(parsed)
@@ -102,10 +111,23 @@ pub fn parse_data_type(text: &str, options: &ParseOptions) -> Result<WrittenType
 
 pub fn parse_table_schema(text: &str, options: &ParseOptions) -> Result<Vec<WrittenField>, Error> {
     Parser::run(text, options, |parser| {
+        parser.type_entry = datatype::TypeEntry::Reading;
         let fields = parser.column_list()?;
         parser.finish()?;
         Ok(fields)
     })
+}
+
+pub fn parse_ddl(text: &str, options: &ParseOptions) -> Result<WrittenType, Error> {
+    let first = match parse_data_type(text, options) {
+        Ok(written) => return Ok(written),
+        Err(error) => error,
+    };
+    match parse_table_schema(text, options) {
+        Ok(fields) => Ok(WrittenType::structure(fields)),
+        Err(_) if first.condition() != Condition::InternalError => Err(first),
+        Err(_) => Err(refuse::schema_parse_error(text, &first)),
+    }
 }
 
 pub fn parse_multipart_identifier(
@@ -143,7 +165,7 @@ impl<'a> Parser<'a> {
             tokens: lexed.visible().copied().collect(),
             at: 0,
             depth: 0,
-            options: *options,
+            options: options.clone(),
             positional: 0,
             deferred: None,
             operator_words_are_columns: false,
@@ -156,17 +178,67 @@ impl<'a> Parser<'a> {
             columns_seen: 0,
             pipes: 0,
             named_depth: 0,
+            speculating: false,
+            clock_reads: 0,
+            type_entry: datatype::TypeEntry::Off,
+            last_type: None,
+            dashed: None,
+            struct_depth: 0,
         };
         parser.closes = closes(&parser.tokens);
         if parser.tokens.len() <= 1 && lexed.unclosed_comment().is_none() {
             let end = parser.token();
-            return Err(parser.error_at(end, Condition::ParseEmptyStatement, &[]));
+            return Err(parser.empty_or_syntax(end));
         }
         let result = body(&mut parser);
+        let end = parser.token_at(parser.tokens.len().saturating_sub(1));
+        let empty = parser.error_at(end, Condition::ParseEmptyStatement, &[]);
+        let peeked = parser.type_entry == datatype::TypeEntry::Peeked;
+        if let Some(dashed) = parser.dashed.take() {
+            let wins = match &result {
+                Ok(_) => true,
+                Err(error) => {
+                    error.condition() == Condition::ParseSyntaxError
+                        && dashed.wins(parser.failed_index(error))
+                }
+            };
+            if wins {
+                return Err(dashed.error);
+            }
+        }
         match (result, lexed.unclosed_comment(), parser.deferred) {
             (Ok(_), Some(error), _) => Err(error.clone()),
             (Ok(_), None, Some(error)) => Err(error),
+            (Err(error), Some(unclosed), _) if failed_at(&error, end) || peeked => {
+                Err(unclosed.clone())
+            }
+            (Err(error), _, _)
+                if error.condition() == Condition::ParseSyntaxError
+                    && self::datetime::java_trim(text).is_empty() =>
+            {
+                Err(empty)
+            }
             (result, _, _) => result,
+        }
+    }
+
+    fn failed_index(&self, error: &Error) -> usize {
+        let Some(QueryContext::Position(position)) = error.context() else {
+            return usize::MAX;
+        };
+        self.tokens
+            .iter()
+            .position(|token| {
+                token.span.line == position.line && token.span.column == position.column
+            })
+            .unwrap_or(usize::MAX)
+    }
+
+    fn empty_or_syntax(&self, end: Token) -> Error {
+        if self::datetime::java_trim(self.text).is_empty() {
+            self.error_at(end, Condition::ParseEmptyStatement, &[])
+        } else {
+            self.syntax_error_at(end)
         }
     }
 
@@ -200,6 +272,12 @@ impl<'a> Parser<'a> {
         let token = self.token();
         if self.kind_at(1) != TokenKind::End {
             return Err(self.syntax_error());
+        }
+        if let Some((at, end)) = self.last_type
+            && at == self.at
+            && datatype::peeks_past(end, token.kind, self.text_of(token))
+        {
+            self.peek_end();
         }
         let shown = format!("'{}'", self.text_of(token));
         let hint = format!(": extra input {shown}");
@@ -380,6 +458,15 @@ impl<'a> Parser<'a> {
             &[("error", shown), ("hint", String::new())],
         )
     }
+}
+
+fn failed_at(error: &Error, end: Token) -> bool {
+    error.condition() == Condition::ParseSyntaxError
+        && matches!(
+            error.context(),
+            Some(QueryContext::Position(position))
+                if position.line == end.span.line && position.column == end.span.column
+        )
 }
 
 fn closes(tokens: &[Token]) -> Vec<usize> {

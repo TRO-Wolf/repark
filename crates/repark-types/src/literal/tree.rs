@@ -2,6 +2,7 @@ use std::fmt;
 
 use super::{ArrayValue, MapValue, Scalar, StructValue, jdk_float, text};
 use crate::logical::DataType;
+use crate::zone::Zone;
 
 enum Step<'a> {
     Visit(&'a Scalar),
@@ -149,7 +150,7 @@ impl Scalar {
         }
     }
 
-    fn expand<'a>(&'a self, out: &mut Vec<Piece<'a>>) {
+    fn expand<'a>(&'a self, out: &mut Vec<Piece<'a>>, zone: Zone<'_>) {
         let leaf = match self {
             Self::Null(t) => Self::null_text(t),
             Self::Boolean(v) => v.to_string(),
@@ -167,7 +168,7 @@ impl Scalar {
             Self::Char(c) => text::string_literal(&c.text),
             Self::Binary(b) => text::binary_literal(b),
             Self::Date(d) => format!("DATE '{}'", text::date_text(i64::from(*d))),
-            Self::Timestamp(t) => format!("TIMESTAMP '{}'", text::timestamp_text(*t)),
+            Self::Timestamp(t) => format!("TIMESTAMP '{}'", text::timestamp_in(*t, zone)),
             Self::TimestampNtz(t) => format!("TIMESTAMP_NTZ '{}'", text::timestamp_text(*t)),
             Self::Time(t) => format!("TIME '{}'", text::time_text(t.nanos)),
             Self::CalendarInterval(c) => format!(
@@ -216,6 +217,11 @@ impl Scalar {
 
     #[must_use]
     pub fn sql(&self) -> String {
+        self.sql_in(Zone::UTC)
+    }
+
+    #[must_use]
+    pub fn sql_in(&self, zone: Zone<'_>) -> String {
         let mut written = String::new();
         let mut stack = vec![Piece::Value(self)];
         let mut parts = Vec::new();
@@ -224,7 +230,7 @@ impl Scalar {
                 Piece::Text(part) => written.push_str(&part),
                 Piece::Fixed(part) => written.push_str(part),
                 Piece::Value(value) => {
-                    value.expand(&mut parts);
+                    value.expand(&mut parts, zone);
                     stack.extend(parts.drain(..).rev());
                 }
             }
