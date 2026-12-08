@@ -165,6 +165,15 @@ pub(super) const DATATYPE_MISMATCH_NON_FOLDABLE_INPUT: Entry = Entry {
     family: Family::Analysis,
 };
 
+pub(super) const DATATYPE_MISMATCH_UNSUPPORTED_INPUT_TYPE: Entry = Entry {
+    name: "DATATYPE_MISMATCH.UNSUPPORTED_INPUT_TYPE",
+    sql_state: Some("42K09"),
+    message: DATATYPE_MISMATCH,
+    sub_message: Some(&["The input of <functionName> can't be <dataType> type data."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
 pub(super) const NON_FOLDABLE_ARGUMENT: Entry = Entry {
     name: "NON_FOLDABLE_ARGUMENT",
     sql_state: Some("42K08"),
@@ -181,6 +190,55 @@ pub(super) const LEGACY_ERROR_TEMP_1210: Entry = Entry {
     sql_state: None,
     message: &["The second argument in <funcName> should be a boolean literal."],
     sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const INVALID_PARAMETER_VALUE_BOOLEAN: Entry = Entry {
+    name: "INVALID_PARAMETER_VALUE.BOOLEAN",
+    sql_state: Some("22023"),
+    message: &["The value of parameter(s) <parameter> in <functionName> is invalid:"],
+    sub_message: Some(&["expects a boolean literal, but got <invalidValue>."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const LEGACY_ERROR_TEMP_1035: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_1035",
+    sql_state: None,
+    message: &["Cannot specify window frame for <prettyName> function."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const LEGACY_ERROR_TEMP_1104: Entry = Entry {
+    name: "_LEGACY_ERROR_TEMP_1104",
+    sql_state: None,
+    message: &["The second argument should be a double literal."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const FAILED_FUNCTION_CALL: Entry = Entry {
+    name: "FAILED_FUNCTION_CALL",
+    sql_state: Some("38000"),
+    message: &[
+        "Failed preparing of the function <funcName> for call. Please, double check function's arguments.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const DATATYPE_MISMATCH_VALUE_OUT_OF_RANGE: Entry = Entry {
+    name: "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE",
+    sql_state: Some("42K09"),
+    message: DATATYPE_MISMATCH,
+    sub_message: Some(&[
+        "The <exprName> must be between <valueRange> (current value = <currentValue>).",
+    ]),
     unprinted: &[],
     family: Family::Analysis,
 };

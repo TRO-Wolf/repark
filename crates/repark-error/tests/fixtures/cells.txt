@@ -3782,3 +3782,144 @@ message	[DATATYPE_CANNOT_ORDER] Type PhysicalCalendarIntervalType does not suppo
 printed	[DATATYPE_CANNOT_ORDER] Type PhysicalCalendarIntervalType does not support ordered operations. SQLSTATE: 0A000
 plan	no
 end
+cell	collect_set_map_input
+spark	4.1.2
+recorded	2026-12-08T09:46:46Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT collect_set(map(1, 1)) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.UNSUPPORTED_INPUT_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The input of <functionName> can't be <dataType> type data.
+parameter	dataType	"MAP" or "COLLATED STRING"
+parameter	functionName	`collect_set`
+parameter	sqlExpr	"collect_set(map(1, 1))"
+context	fragment	7	28	1	7
+text	SELECT collect_set(map(1, 1)) FROM range(1)
+fragment	collect_set(map(1, 1))
+summary	== SQL (line 1, position 8) ==\nSELECT collect_set(map(1, 1)) FROM range(1)\n       ^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.UNSUPPORTED_INPUT_TYPE] Cannot resolve "collect_set(map(1, 1))" due to data type mismatch: The input of `collect_set` can't be "MAP" or "COLLATED STRING" type data. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.UNSUPPORTED_INPUT_TYPE] Cannot resolve "collect_set(map(1, 1))" due to data type mismatch: The input of `collect_set` can't be "MAP" or "COLLATED STRING" type data. SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	round_scale_cast_overflow
+spark	4.1.2
+recorded	2026-12-08T09:46:46Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT round(CAST(1.5 AS DECIMAL(2,1)), 3000000000L)
+python	pyspark.errors.exceptions.captured.ArithmeticException
+java	org.apache.spark.SparkArithmeticException
+condition	CAST_OVERFLOW
+sqlstate	22003
+template	The value <value> of the type <sourceType> cannot be cast to <targetType> due to an overflow. Use `try_cast` to tolerate overflow and return NULL instead.
+parameter	ansiConfig	"spark.sql.ansi.enabled"
+parameter	sourceType	"BIGINT"
+parameter	targetType	"INT"
+parameter	value	3000000000L
+message	[CAST_OVERFLOW] The value 3000000000L of the type "BIGINT" cannot be cast to "INT" due to an overflow. Use `try_cast` to tolerate overflow and return NULL instead. SQLSTATE: 22003
+printed	[CAST_OVERFLOW] The value 3000000000L of the type "BIGINT" cannot be cast to "INT" due to an overflow. Use `try_cast` to tolerate overflow and return NULL instead. SQLSTATE: 22003
+plan	no
+end
+cell	lag_offset_not_int_frame
+spark	4.1.2
+recorded	2026-12-08T09:46:46Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT lag(id, 1L) OVER (ORDER BY id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1035
+sqlstate	
+template	Cannot specify window frame for <prettyName> function.
+parameter	prettyName	lag
+message	Cannot specify window frame for lag function.
+printed	Cannot specify window frame for lag function.
+plan	no
+end
+cell	approx_count_distinct_error_not_double
+spark	4.1.2
+recorded	2026-12-08T09:46:46Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT approx_count_distinct(id, '0.05') FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1104
+sqlstate	
+template	The second argument should be a double literal.
+context	fragment	7	39	1	7
+text	SELECT approx_count_distinct(id, '0.05') FROM range(1)
+fragment	approx_count_distinct(id, '0.05')
+summary	== SQL (line 1, position 8) ==\nSELECT approx_count_distinct(id, '0.05') FROM range(1)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	The second argument should be a double literal.
+printed	The second argument should be a double literal.; line 1 pos 7
+plan	no
+end
+cell	lag_offset_string_literal
+spark	4.1.2
+recorded	2026-12-08T09:46:46Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT lag(id, '1') OVER (ORDER BY id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	FAILED_FUNCTION_CALL
+sqlstate	38000
+template	Failed preparing of the function <funcName> for call. Please, double check function's arguments.
+parameter	funcName	`lag`
+context	fragment	7	37	1	7
+text	SELECT lag(id, '1') OVER (ORDER BY id) FROM range(1)
+fragment	lag(id, '1') OVER (ORDER BY id)
+summary	== SQL (line 1, position 8) ==\nSELECT lag(id, '1') OVER (ORDER BY id) FROM range(1)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[FAILED_FUNCTION_CALL] Failed preparing of the function `lag` for call. Please, double check function's arguments. SQLSTATE: 38000
+printed	[FAILED_FUNCTION_CALL] Failed preparing of the function `lag` for call. Please, double check function's arguments. SQLSTATE: 38000; line 1 pos 7
+plan	no
+end
+cell	ntile_buckets_out_of_range
+spark	4.1.2
+recorded	2026-12-08T09:46:46Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT ntile(0) OVER (ORDER BY id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The <exprName> must be between <valueRange> (current value = <currentValue>).
+parameter	currentValue	0
+parameter	exprName	buckets
+parameter	sqlExpr	"ntile(0)"
+parameter	valueRange	(0, 2147483647]
+context	fragment	7	33	1	7
+text	SELECT ntile(0) OVER (ORDER BY id) FROM range(1)
+fragment	ntile(0) OVER (ORDER BY id)
+summary	== SQL (line 1, position 8) ==\nSELECT ntile(0) OVER (ORDER BY id) FROM range(1)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE] Cannot resolve "ntile(0)" due to data type mismatch: The buckets must be between (0, 2147483647] (current value = 0). SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE] Cannot resolve "ntile(0)" due to data type mismatch: The buckets must be between (0, 2147483647] (current value = 0). SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end
+cell	lag_ignore_nulls_not_boolean
+spark	4.1.2
+recorded	2026-12-08T09:57:34Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT lag(id, 1, NULL, 'true') OVER (ORDER BY id) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_PARAMETER_VALUE.BOOLEAN
+sqlstate	22023
+template	The value of parameter(s) <parameter> in <functionName> is invalid: expects a boolean literal, but got <invalidValue>.
+parameter	functionName	`lag`
+parameter	invalidValue	"true"
+parameter	parameter	`ignoreNulls`
+context	fragment	7	49	1	7
+text	SELECT lag(id, 1, NULL, 'true') OVER (ORDER BY id) FROM range(1)
+fragment	lag(id, 1, NULL, 'true') OVER (ORDER BY id)
+summary	== SQL (line 1, position 8) ==\nSELECT lag(id, 1, NULL, 'true') OVER (ORDER BY id) FROM range(1)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_PARAMETER_VALUE.BOOLEAN] The value of parameter(s) `ignoreNulls` in `lag` is invalid: expects a boolean literal, but got "true". SQLSTATE: 22023
+printed	[INVALID_PARAMETER_VALUE.BOOLEAN] The value of parameter(s) `ignoreNulls` in `lag` is invalid: expects a boolean literal, but got "true". SQLSTATE: 22023; line 1 pos 7
+plan	no
+end

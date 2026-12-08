@@ -1,0 +1,70 @@
+cell	edge.uniform.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*), max(u) FROM (SELECT uniform(1, 2147483647, 7) AS u FROM range(50))
+end
+cell	edge.uniform.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*), max(u) FROM (SELECT uniform(1, 2147483647, 7) AS u FROM range(50))
+end
+cell	edge.uniform.d.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*), max(u) FROM (SELECT uniform(-1.5D, 1.5D, 7) AS u FROM range(50))
+end
+cell	edge.uniform.d.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*), max(u) FROM (SELECT uniform(-1.5D, 1.5D, 7) AS u FROM range(50))
+end
+cell	edge.randstr.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*), max(length(s)) FROM (SELECT randstr(10, 7) AS s FROM range(50))
+end
+cell	edge.randstr.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*), max(length(s)) FROM (SELECT randstr(10, 7) AS s FROM range(50))
+end
+cell	edge.randstr.neg.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT randstr(-1, 7)
+end
+cell	edge.randstr.neg.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT randstr(-1, 7)
+end
+cell	edge.to_number.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT to_number(s, '999') FROM VALUES ('12'), ('abc'), ('1000'), (NULL) AS t(s)
+end
+cell	edge.to_number.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT to_number(s, '999') FROM VALUES ('12'), ('abc'), ('1000'), (NULL) AS t(s)
+end
+cell	edge.to_number.ok.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT to_number(s, '999') FROM VALUES ('12'), (NULL) AS t(s)
+end
+cell	edge.to_number.ok.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT to_number(s, '999') FROM VALUES ('12'), (NULL) AS t(s)
+end
+cell	edge.try_to_number.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT try_to_number(s, '999') FROM VALUES ('12'), ('abc'), ('1000'), (NULL) AS t(s)
+end
+cell	edge.try_to_number.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT try_to_number(s, '999') FROM VALUES ('12'), ('abc'), ('1000'), (NULL) AS t(s)
+end

@@ -1,0 +1,2084 @@
+cell	d1.coll.0
+request	d6d0067eca32e1a7089bc63931dcc03bce85ca588c380ca2f19c813919cdfb17
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', {0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ConcatWs (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (col 0))	(string "UTF8_LCASE")	false	concat_ws(',' collate UTF8_LCASE, c0)
+tuple	1	both	typed	(ConcatWs (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (col 1))	(string "UTF8_LCASE")	false	concat_ws(',' collate UTF8_LCASE, c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c3)"
+tuple	4	both	typed	(ConcatWs (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (col 4))	(string "UTF8_LCASE")	false	concat_ws(',' collate UTF8_LCASE, c4)
+tuple	5	both	typed	(ConcatWs (lit ',' collate UNICODE_CI (string "UNICODE_CI")) (col 5))	(string "UNICODE_CI")	false	concat_ws(',' collate UNICODE_CI, c5)
+tuple	6	both	typed	(ConcatWs (lit ',' collate UNICODE_CI (string "UNICODE_CI")) (col 6))	(string "UNICODE_CI")	false	concat_ws(',' collate UNICODE_CI, c6)
+tuple	7	both	typed	(ConcatWs (lit ',' string) (col 7))	string	false	concat_ws(,, c7)
+tuple	8	both	typed	(ConcatWs (lit ',' string) (col 8))	string	false	concat_ws(,, c8)
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(',' collate UTF8_LCASE, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c10)"
+tuple	11	both	typed	(ConcatWs (lit ',' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")) (col 11))	(string "UTF8_BINARY_RTRIM")	false	concat_ws(',' collate UTF8_BINARY_RTRIM, c11)
+digest	80193807c6f720f99cbdfb64cc12a80366ecb2628581f37fe23d1292841b785c
+end
+cell	d1.coll.1
+request	d891605b8a1c415de974cb349d9b9dbb3500c993cf581d0dadf75268f1fed807
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', {0}, c7) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	unheld	Spark type IndeterminateStringType
+tuple	1	both	unheld	Spark type IndeterminateStringType
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c2, c7)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c3, c7)"
+tuple	4	both	unheld	Spark type IndeterminateStringType
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	unheld	Spark type IndeterminateStringType
+tuple	7	both	typed	(ConcatWs (lit ',' string) (col 7) (col 7))	string	false	concat_ws(,, c7, c7)
+tuple	8	both	typed	(ConcatWs (lit ',' string) (col 8) (col 7))	string	false	concat_ws(,, c8, c7)
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE NULL>>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(',' collate null, c9, c7)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=second	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c10, c7)"
+tuple	11	both	unheld	Spark type IndeterminateStringType
+digest	66a33247305e2b153194b5c318c2f25eb46ccc964085ab5bdba603bc8f5deae1
+end
+cell	d1.coll.2
+request	7aecaf804e788753174c45bc5373eae10396935bbe9eec1ce40b70f804323ef7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', c0, {0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ConcatWs (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (col 0) (col 0))	(string "UTF8_LCASE")	false	concat_ws(',' collate UTF8_LCASE, c0, c0)
+tuple	1	both	typed	(ConcatWs (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (col 0) (col 1))	(string "UTF8_LCASE")	false	concat_ws(',' collate UTF8_LCASE, c0, c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c0, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c0, c3)"
+tuple	4	both	typed	(ConcatWs (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (col 0) (col 4))	(string "UTF8_LCASE")	false	concat_ws(',' collate UTF8_LCASE, c0, c4)
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	unheld	Spark type IndeterminateStringType
+tuple	7	both	unheld	Spark type IndeterminateStringType
+tuple	8	both	unheld	Spark type IndeterminateStringType
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(',' collate UTF8_LCASE, c0, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c0, c10)"
+tuple	11	both	unheld	Spark type IndeterminateStringType
+digest	5dba71ad43dad37248f537e19b2a7af1f7f6f714027de20ef15d96b03019b30f
+end
+cell	d1.coll.3
+request	01eb03a43b6f97c25dd5740943927e03425a31103fd81194c4306a0722448c85
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws(',', c6, {0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	unheld	Spark type IndeterminateStringType
+tuple	1	both	unheld	Spark type IndeterminateStringType
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c6, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c6, c3)"
+tuple	4	both	unheld	Spark type IndeterminateStringType
+tuple	5	both	typed	(ConcatWs (lit ',' collate UNICODE_CI (string "UNICODE_CI")) (col 6) (col 5))	(string "UNICODE_CI")	false	concat_ws(',' collate UNICODE_CI, c6, c5)
+tuple	6	both	typed	(ConcatWs (lit ',' collate UNICODE_CI (string "UNICODE_CI")) (col 6) (col 6))	(string "UNICODE_CI")	false	concat_ws(',' collate UNICODE_CI, c6, c6)
+tuple	7	both	unheld	Spark type IndeterminateStringType
+tuple	8	both	unheld	Spark type IndeterminateStringType
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE NULL>>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(',' collate null, c6, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=third	requiredType=("ARRAY<STRING>" or "STRING")	sqlExpr="concat_ws(,, c6, c10)"
+tuple	11	both	unheld	Spark type IndeterminateStringType
+digest	7626b4f508cadd4b641cc036d945fb46ec1a48208dff892637787b89bbc93cde
+end
+cell	d1.coll.4
+request	6a23e281c8d222c6f72633c2f6ccf3b37cea366cb5d23e38f12116f87481a695
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws({0}, c8) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c0, c8)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c1, c8)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c2, c8)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c3, c8)"
+tuple	4	both	unheld	Spark type IndeterminateStringType
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c6, c8)"
+tuple	7	both	typed	(ConcatWs (col 7) (col 8))	string	false	concat_ws(c7, c8)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c8, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE NULL>>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c9, c8)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c10, c8)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c11, c8)"
+digest	16f1098001aed7231d9eba77e638600c1d1ffd7a4ea3074a734ed3cf36f6a782
+end
+cell	d1.coll.5
+request	89a3ad75400e5ee1ca201247838a4c80956c037efc759c557ec8d6a85b1aad4c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT concat_ws({0}, c0) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c0, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c1, c0)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c2, c0)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c3, c0)"
+tuple	4	both	typed	(ConcatWs (col 4) (col 0))	(string "UTF8_LCASE")	false	concat_ws(c4, c0)
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c6, c0)"
+tuple	7	both	unheld	Spark type IndeterminateStringType
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c8, c0)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c9, c0)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c10, c0)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="concat_ws(c11, c0)"
+digest	3fe62d86be86a43465d6855224cfbb3a99dccde53e767ae6a72ef06587c4a7f9
+end
+cell	d1.coll.6
+request	2f8ec5724b775d2e19d72f8d6e02ffb275cc6c027c016abbdca88ac2333060df
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_join({0}, ',') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayJoin (col 0) (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	false	array_join(c0, ',' collate UTF8_LCASE)
+tuple	1	both	typed	(ArrayJoin (col 1) (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	array_join(c1, ',' collate UTF8_LCASE)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c2, ,)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c3, ,)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c4, ',' collate UTF8_LCASE)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c5, ',' collate UNICODE_CI)"
+tuple	6	both	typed	(ArrayJoin (col 6) (lit ',' collate UNICODE_CI (string "UNICODE_CI")))	(string "UNICODE_CI")	false	array_join(c6, ',' collate UNICODE_CI)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c7, ,)"
+tuple	8	both	typed	(ArrayJoin (col 8) (lit ',' string))	string	false	array_join(c8, ,)
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c9, ',' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c10, ,)"
+tuple	11	both	typed	(ArrayJoin (col 11) (lit ',' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")))	(string "UTF8_BINARY_RTRIM")	false	array_join(c11, ',' collate UTF8_BINARY_RTRIM)
+digest	b8c44bde23735b6e80c000c7679b32587b69a72a3bf90d81c9e5e6c3dcb1e1c2
+end
+cell	d1.coll.7
+request	d8f7adff73114c1ac1709c7afc3f5a3c13f9baa1aba14c8f7836669f2bd310bb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_join({0}, ',', 'x') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayJoin (col 0) (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	false	array_join(c0, ',' collate UTF8_LCASE, 'x' collate UTF8_LCASE)
+tuple	1	both	typed	(ArrayJoin (col 1) (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	array_join(c1, ',' collate UTF8_LCASE, 'x' collate UTF8_LCASE)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c2, ,, x)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c3, ,, x)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c4, ',' collate UTF8_LCASE, 'x' collate UTF8_LCASE)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c5, ',' collate UNICODE_CI, 'x' collate UNICODE_CI)"
+tuple	6	both	typed	(ArrayJoin (col 6) (lit ',' collate UNICODE_CI (string "UNICODE_CI")) (lit 'x' collate UNICODE_CI (string "UNICODE_CI")))	(string "UNICODE_CI")	false	array_join(c6, ',' collate UNICODE_CI, 'x' collate UNICODE_CI)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c7, ,, x)"
+tuple	8	both	typed	(ArrayJoin (col 8) (lit ',' string) (lit 'x' string))	string	false	array_join(c8, ,, x)
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c9, ',' collate UTF8_LCASE, 'x' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY<STRING>"	sqlExpr="array_join(c10, ,, x)"
+tuple	11	both	typed	(ArrayJoin (col 11) (lit ',' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")) (lit 'x' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")))	(string "UTF8_BINARY_RTRIM")	false	array_join(c11, ',' collate UTF8_BINARY_RTRIM, 'x' collate UTF8_BINARY_RTRIM)
+digest	5372361fac250e77989b985f75aefd1cd1d0871104f30804cec215065f1e373d
+end
+cell	d1.coll.8
+request	64044e92d9f15e69827d36fcdb5852ed2c84d63b86a749913fe1df7f3d4d3b02
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT element_at({0}, 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ElementAt (col 0) (lit 1 int))	(string "UTF8_LCASE")	true	element_at(c0, 1)
+tuple	1	both	typed	(ElementAt (col 1) (lit 1 int))	(string "UTF8_LCASE")	true	element_at(c1, 1)
+tuple	2	both	refused	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES	dataType="MAP"	functionName=`element_at`	leftType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	rightType="INT"	sqlExpr="element_at(c2, 1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType=("ARRAY" or "MAP")	sqlExpr="element_at(c3, 1)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType=("ARRAY" or "MAP")	sqlExpr="element_at(c4, 1)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType=("ARRAY" or "MAP")	sqlExpr="element_at(c5, 1)"
+tuple	6	both	typed	(ElementAt (col 6) (lit 1 int))	(string "UNICODE_CI")	true	element_at(c6, 1)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType=("ARRAY" or "MAP")	sqlExpr="element_at(c7, 1)"
+tuple	8	both	typed	(ElementAt (col 8) (lit 1 int))	string	true	element_at(c8, 1)
+tuple	9	both	typed	(ElementAt (col 9) (lit 1 int))	(array (string "UTF8_LCASE") false)	true	element_at(c9, 1)
+tuple	10	both	typed	(ElementAt (col 10) (lit 1 int))	(string "UTF8_LCASE")	true	element_at(c10, 1)
+tuple	11	both	typed	(ElementAt (col 11) (lit 1 int))	(string "UTF8_BINARY_RTRIM")	true	element_at(c11, 1)
+digest	2bd08997d7824bc4d9624c2712bc135914bfad9ee2c1be3815dd538dbbee4eff
+end
+cell	d1.coll.9
+request	18086fc839a1144b2812026ac3fb9b383c7039c5aa68f116c94e625d2ba7c0dc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT get({0}, 0) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(Get (col 0) (lit 0 int))	(string "UTF8_LCASE")	true	get(c0, 0)
+tuple	1	both	typed	(Get (col 1) (lit 0 int))	(string "UTF8_LCASE")	true	get(c1, 0)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="get(c2, 0)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="get(c3, 0)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="get(c4, 0)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="get(c5, 0)"
+tuple	6	both	typed	(Get (col 6) (lit 0 int))	(string "UNICODE_CI")	true	get(c6, 0)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="get(c7, 0)"
+tuple	8	both	typed	(Get (col 8) (lit 0 int))	string	true	get(c8, 0)
+tuple	9	both	typed	(Get (col 9) (lit 0 int))	(array (string "UTF8_LCASE") false)	true	get(c9, 0)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="get(c10, 0)"
+tuple	11	both	typed	(Get (col 11) (lit 0 int))	(string "UTF8_BINARY_RTRIM")	true	get(c11, 0)
+digest	72ab0461e7af37e3580ec0b1c9d8df1010d9a09b32ff6af89937cd5123064b15
+end
+cell	d1.coll.10
+request	a2741287c831155725f6119213b85e271fcc80e3314a6ddd24156febd854c7be
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_max({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayMax (col 0))	(string "UTF8_LCASE")	true	array_max(c0)
+tuple	1	both	typed	(ArrayMax (col 1))	(string "UTF8_LCASE")	true	array_max(c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_max(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_max(c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_max(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_max(c5)"
+tuple	6	both	typed	(ArrayMax (col 6))	(string "UNICODE_CI")	true	array_max(c6)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_max(c7)"
+tuple	8	both	typed	(ArrayMax (col 8))	string	true	array_max(c8)
+tuple	9	both	typed	(ArrayMax (col 9))	(array (string "UTF8_LCASE") false)	true	array_max(c9)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_max(c10)"
+tuple	11	both	typed	(ArrayMax (col 11))	(string "UTF8_BINARY_RTRIM")	true	array_max(c11)
+digest	443a6ec603696aee02dee048ea4ced21854117441951b5e0d7effe4e9f8f3af7
+end
+cell	d1.coll.11
+request	db07ed5cb7deed14450dd7ee5832178108099e1221bd950baa891ae85c147b87
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_min({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayMin (col 0))	(string "UTF8_LCASE")	true	array_min(c0)
+tuple	1	both	typed	(ArrayMin (col 1))	(string "UTF8_LCASE")	true	array_min(c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_min(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_min(c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_min(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_min(c5)"
+tuple	6	both	typed	(ArrayMin (col 6))	(string "UNICODE_CI")	true	array_min(c6)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_min(c7)"
+tuple	8	both	typed	(ArrayMin (col 8))	string	true	array_min(c8)
+tuple	9	both	typed	(ArrayMin (col 9))	(array (string "UTF8_LCASE") false)	true	array_min(c9)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_min(c10)"
+tuple	11	both	typed	(ArrayMin (col 11))	(string "UTF8_BINARY_RTRIM")	true	array_min(c11)
+digest	879921d831c0484ba422b9e8d39d04319ca9d40e21d7e6432518cf15f0b0b272
+end
+cell	d1.coll.12
+request	f77ff0b253fc063c5d280bc2fc27279841c80012bc62fb87cb2b2e1327e66a57
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT reverse({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(Reverse (col 0))	(array (string "UTF8_LCASE") false)	false	reverse(c0)
+tuple	1	both	typed	(Reverse (col 1))	(array (string "UTF8_LCASE") true)	true	reverse(c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "ARRAY")	sqlExpr="reverse(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType=("STRING" or "ARRAY")	sqlExpr="reverse(c3)"
+tuple	4	both	typed	(Reverse (col 4))	(string "UTF8_LCASE")	false	reverse(c4)
+tuple	5	both	typed	(Reverse (col 5))	(string "UNICODE_CI")	false	reverse(c5)
+tuple	6	both	typed	(Reverse (col 6))	(array (string "UNICODE_CI") false)	false	reverse(c6)
+tuple	7	both	typed	(Reverse (col 7))	string	false	reverse(c7)
+tuple	8	both	typed	(Reverse (col 8))	(array string false)	false	reverse(c8)
+tuple	9	both	typed	(Reverse (col 9))	(array (array (string "UTF8_LCASE") false) false)	false	reverse(c9)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "ARRAY")	sqlExpr="reverse(c10)"
+tuple	11	both	typed	(Reverse (col 11))	(array (string "UTF8_BINARY_RTRIM") false)	false	reverse(c11)
+digest	99bebe0b28764cb50e72fb2cfbb2b11a54b78e840f90346fc9bac1f03c2cb1e3
+end
+cell	d1.coll.13
+request	be6c0fddf0d4b723c7ebf0ccbd4a94b2f97596b9a047bbf300c206c2e2260426
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_distinct({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayDistinct (col 0))	(array (string "UTF8_LCASE") false)	false	array_distinct(c0)
+tuple	1	both	typed	(ArrayDistinct (col 1))	(array (string "UTF8_LCASE") true)	true	array_distinct(c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_distinct(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_distinct(c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_distinct(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_distinct(c5)"
+tuple	6	both	typed	(ArrayDistinct (col 6))	(array (string "UNICODE_CI") false)	false	array_distinct(c6)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_distinct(c7)"
+tuple	8	both	typed	(ArrayDistinct (col 8))	(array string false)	false	array_distinct(c8)
+tuple	9	both	typed	(ArrayDistinct (col 9))	(array (array (string "UTF8_LCASE") false) false)	false	array_distinct(c9)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_distinct(c10)"
+tuple	11	both	typed	(ArrayDistinct (col 11))	(array (string "UTF8_BINARY_RTRIM") false)	false	array_distinct(c11)
+digest	0b53f45821625e3e16dd7e3d67d2669cd55c6c759860072cf0c79a2d9e8ae20c
+end
+cell	d1.coll.14
+request	71670c2f539db05218c6504a3bb3d532e772e59d7cebad435916ac32aed83044
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT sort_array({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(SortArray (col 0) (lit true boolean))	(array (string "UTF8_LCASE") false)	false	sort_array(c0, true)
+tuple	1	both	typed	(SortArray (col 1) (lit true boolean))	(array (string "UTF8_LCASE") true)	true	sort_array(c1, true)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="sort_array(c2, true)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="sort_array(c3, true)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="sort_array(c4, true)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="sort_array(c5, true)"
+tuple	6	both	typed	(SortArray (col 6) (lit true boolean))	(array (string "UNICODE_CI") false)	false	sort_array(c6, true)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="sort_array(c7, true)"
+tuple	8	both	typed	(SortArray (col 8) (lit true boolean))	(array string false)	false	sort_array(c8, true)
+tuple	9	both	typed	(SortArray (col 9) (lit true boolean))	(array (array (string "UTF8_LCASE") false) false)	false	sort_array(c9, true)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="sort_array(c10, true)"
+tuple	11	both	typed	(SortArray (col 11) (lit true boolean))	(array (string "UTF8_BINARY_RTRIM") false)	false	sort_array(c11, true)
+digest	a8f92a85d1f7c1a65c4b689566e1592b7948d002a1c3bce81838ae0c1335ab05
+end
+cell	d1.coll.15
+request	b542dc2b023be9040bb7044544c09e8f0bf94dafd61d14c67c431b6c956c5c4d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_compact({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayCompact (col 0))	(array (string "UTF8_LCASE") false)	false	array_compact(c0)
+tuple	1	both	typed	(ArrayCompact (col 1))	(array (string "UTF8_LCASE") false)	true	array_compact(c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_compact(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_compact(c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_compact(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_compact(c5)"
+tuple	6	both	typed	(ArrayCompact (col 6))	(array (string "UNICODE_CI") false)	false	array_compact(c6)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_compact(c7)"
+tuple	8	both	typed	(ArrayCompact (col 8))	(array string false)	false	array_compact(c8)
+tuple	9	both	typed	(ArrayCompact (col 9))	(array (array (string "UTF8_LCASE") false) false)	false	array_compact(c9)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_compact(c10)"
+tuple	11	both	typed	(ArrayCompact (col 11))	(array (string "UTF8_BINARY_RTRIM") false)	false	array_compact(c11)
+digest	c22b2bc494a1026e73fb7acfd58d0b473e1d616bf6cc3de9e839e366b7a0de75
+end
+cell	d1.coll.16
+request	bb775ff9c9cd7361d0c754cb1650ca0fe134a9bc6db1763cad4ad09e1b9b9533
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT slice({0}, 1, 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(Slice (col 0) (lit 1 int) (lit 1 int))	(array (string "UTF8_LCASE") false)	false	slice(c0, 1, 1)
+tuple	1	both	typed	(Slice (col 1) (lit 1 int) (lit 1 int))	(array (string "UTF8_LCASE") true)	true	slice(c1, 1, 1)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="slice(c2, 1, 1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="slice(c3, 1, 1)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="slice(c4, 1, 1)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="slice(c5, 1, 1)"
+tuple	6	both	typed	(Slice (col 6) (lit 1 int) (lit 1 int))	(array (string "UNICODE_CI") false)	false	slice(c6, 1, 1)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="slice(c7, 1, 1)"
+tuple	8	both	typed	(Slice (col 8) (lit 1 int) (lit 1 int))	(array string false)	false	slice(c8, 1, 1)
+tuple	9	both	typed	(Slice (col 9) (lit 1 int) (lit 1 int))	(array (array (string "UTF8_LCASE") false) false)	false	slice(c9, 1, 1)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="slice(c10, 1, 1)"
+tuple	11	both	typed	(Slice (col 11) (lit 1 int) (lit 1 int))	(array (string "UTF8_BINARY_RTRIM") false)	false	slice(c11, 1, 1)
+digest	e45207e84820832945d126713f7ef6728291ff4b1020eb2df8a5b6109681a2db
+end
+cell	d1.coll.17
+request	e37e014ef1fe13738010e575b23eab09abffd904df71e9f3a4881977157ccde8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_append({0}, 'y') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayAppend (col 0) (lit 'y' collate UTF8_LCASE (string "UTF8_LCASE")))	(array (string "UTF8_LCASE") true)	false	array_append(c0, 'y' collate UTF8_LCASE)
+tuple	1	both	typed	(ArrayAppend (col 1) (lit 'y' collate UTF8_LCASE (string "UTF8_LCASE")))	(array (string "UTF8_LCASE") true)	true	array_append(c1, 'y' collate UTF8_LCASE)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_append(c2, y)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_append(c3, y)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_append(c4, 'y' collate UTF8_LCASE)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_append(c5, 'y' collate UNICODE_CI)"
+tuple	6	both	typed	(ArrayAppend (col 6) (lit 'y' collate UNICODE_CI (string "UNICODE_CI")))	(array (string "UNICODE_CI") true)	false	array_append(c6, 'y' collate UNICODE_CI)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_append(c7, y)"
+tuple	8	both	typed	(ArrayAppend (col 8) (lit 'y' string))	(array string true)	false	array_append(c8, y)
+tuple	9	both	refused	DATATYPE_MISMATCH.ARRAY_FUNCTION_DIFF_TYPES	dataType="ARRAY"	functionName=`array_append`	leftType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	rightType="STRING COLLATE UTF8_LCASE"	sqlExpr="array_append(c9, 'y' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_append(c10, y)"
+tuple	11	both	typed	(ArrayAppend (col 11) (lit 'y' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")))	(array (string "UTF8_BINARY_RTRIM") true)	false	array_append(c11, 'y' collate UTF8_BINARY_RTRIM)
+digest	cc04d78694cd32462ee7249a8c3221ad3a66dce8ecde2157b408c2dd8bcc78a9
+end
+cell	d1.coll.18
+request	08a603acfdff4c72b66f4aa320b0e2696dc77cc2a5912c0e9071daba42ff3a26
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_union({0}, c8) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	unheld	Spark type IndeterminateStringType
+tuple	1	both	unheld	Spark type IndeterminateStringType
+tuple	2	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	rightType="ARRAY<STRING>"	sqlExpr="array_union(c2, c8)"
+tuple	3	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	rightType="ARRAY<STRING>"	sqlExpr="array_union(c3, c8)"
+tuple	4	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="STRING COLLATE NULL"	rightType="ARRAY<STRING COLLATE NULL>"	sqlExpr="array_union(c4, c8)"
+tuple	5	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="STRING COLLATE NULL"	rightType="ARRAY<STRING COLLATE NULL>"	sqlExpr="array_union(c5, c8)"
+tuple	6	both	unheld	Spark type IndeterminateStringType
+tuple	7	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="STRING"	rightType="ARRAY<STRING>"	sqlExpr="array_union(c7, c8)"
+tuple	8	both	typed	(ArrayUnion (col 8) (col 8))	(array string false)	false	array_union(c8, c8)
+tuple	9	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="ARRAY<ARRAY<STRING COLLATE NULL>>"	rightType="ARRAY<STRING COLLATE NULL>"	sqlExpr="array_union(c9, c8)"
+tuple	10	both	refused	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES	arrayType="ARRAY"	functionName=`array_union`	leftType="MAP<INT, STRING COLLATE UTF8_LCASE>"	rightType="ARRAY<STRING>"	sqlExpr="array_union(c10, c8)"
+tuple	11	both	unheld	Spark type IndeterminateStringType
+digest	e421358fdec89cec89911e714a9358d88b9ccee848d8e87fadd7ab432dd6f258
+end
+cell	d1.coll.19
+request	b72a58562100ff40196bf20e028f840c0c5e118c264b766f4974359e305953a2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_contains({0}, 'x') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayContains (col 0) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")))	boolean	false	array_contains(c0, 'x' collate UTF8_LCASE)
+tuple	1	both	typed	(ArrayContains (col 1) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")))	boolean	true	array_contains(c1, 'x' collate UTF8_LCASE)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_contains(c2, x)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_contains(c3, x)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_contains(c4, 'x' collate UTF8_LCASE)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_contains(c5, 'x' collate UNICODE_CI)"
+tuple	6	both	typed	(ArrayContains (col 6) (lit 'x' collate UNICODE_CI (string "UNICODE_CI")))	boolean	false	array_contains(c6, 'x' collate UNICODE_CI)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_contains(c7, x)"
+tuple	8	both	typed	(ArrayContains (col 8) (lit 'x' string))	boolean	false	array_contains(c8, x)
+tuple	9	both	refused	DATATYPE_MISMATCH.ARRAY_FUNCTION_DIFF_TYPES	dataType="ARRAY"	functionName=`array_contains`	leftType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	rightType="STRING COLLATE UTF8_LCASE"	sqlExpr="array_contains(c9, 'x' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_contains(c10, x)"
+tuple	11	both	typed	(ArrayContains (col 11) (lit 'x' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")))	boolean	false	array_contains(c11, 'x' collate UTF8_BINARY_RTRIM)
+digest	091da30546374c7e546d7f00ab77ecc9415326e0b04f3a758e59ee49d7977cb4
+end
+cell	d1.coll.20
+request	0e94968a11fc1c3b5b77089a6deeb889883012fbb403490a29b16eb3be238393
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT array_position({0}, 'x') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(ArrayPosition (col 0) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")))	long	false	array_position(c0, 'x' collate UTF8_LCASE)
+tuple	1	both	typed	(ArrayPosition (col 1) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")))	long	true	array_position(c1, 'x' collate UTF8_LCASE)
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_position(c2, x)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_position(c3, x)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_position(c4, 'x' collate UTF8_LCASE)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_position(c5, 'x' collate UNICODE_CI)"
+tuple	6	both	typed	(ArrayPosition (col 6) (lit 'x' collate UNICODE_CI (string "UNICODE_CI")))	long	false	array_position(c6, 'x' collate UNICODE_CI)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_position(c7, x)"
+tuple	8	both	typed	(ArrayPosition (col 8) (lit 'x' string))	long	false	array_position(c8, x)
+tuple	9	both	refused	DATATYPE_MISMATCH.ARRAY_FUNCTION_DIFF_TYPES	dataType="ARRAY"	functionName=`array_position`	leftType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	rightType="STRING COLLATE UTF8_LCASE"	sqlExpr="array_position(c9, 'x' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="array_position(c10, x)"
+tuple	11	both	typed	(ArrayPosition (col 11) (lit 'x' collate UTF8_BINARY_RTRIM (string "UTF8_BINARY_RTRIM")))	long	false	array_position(c11, 'x' collate UTF8_BINARY_RTRIM)
+digest	977581a6de2689142b7b0f1a420e98c610824bcb337fc8fa50b123cf439d9f0a
+end
+cell	d1.coll.21
+request	8366443235a7c03f6100a43727bb1e8ac7dd2aa08248b9d19f3935d0517ef029
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT map_keys({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c1)"
+tuple	2	both	typed	(MapKeys (col 2))	(array (string "UTF8_LCASE") true)	false	map_keys(c2)
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c9)"
+tuple	10	both	typed	(MapKeys (col 10))	(array int true)	false	map_keys(c10)
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_keys(c11)"
+digest	c206e381733334822ee2c708d10ad6c13164c45a87fb596bd5f28593932d7e4f
+end
+cell	d1.coll.22
+request	9835a706d423c0eeb68a249a8fdd47423243806f44a254f59384263a6c43d827
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT map_values({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c1)"
+tuple	2	both	typed	(MapValues (col 2))	(array (string "UTF8_LCASE") true)	false	map_values(c2)
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="STRING"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c9)"
+tuple	10	both	typed	(MapValues (col 10))	(array (string "UTF8_LCASE") true)	false	map_values(c10)
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_values(c11)"
+digest	ab1b223dba05f7fada8745c4245684b14882a410679bd08ba86a4f4241b50ce1
+end
+cell	d1.coll.23
+request	d341925ef7950f5eb496b702c66c2b6d1830049a7d2e781e7f4fc4d9aac49ef1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT split({0}, ',') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c0, ,, -1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c1, ,, -1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c2, ,, -1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c3, ,, -1)"
+tuple	4	both	typed	(StringSplit (col 4) (lit ',' string) (lit -1 int))	(array (string "UTF8_LCASE") false)	false	split(c4, ,, -1)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c5, ,, -1)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c6, ,, -1)"
+tuple	7	both	typed	(StringSplit (col 7) (lit ',' string) (lit -1 int))	(array string false)	false	split(c7, ,, -1)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c8, ,, -1)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c9, ,, -1)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c10, ,, -1)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="split(c11, ,, -1)"
+digest	ef3a78f6afa9f9a69e2035a9b607523f42c8d685df945a84606ef7e243cf856d
+end
+cell	d1.coll.24
+request	b2c21b73475fcdbbf7f48c976d73683bf312d8737306062eeb34306eb14760e9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT split_part({0}, ',', 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c0, ',' collate UTF8_LCASE, 1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c1, ',' collate UTF8_LCASE, 1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c2, ,, 1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c3, ,, 1)"
+tuple	4	both	typed	(SplitPart (col 4) (lit ',' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 1 int))	(string "UTF8_LCASE")	true	split_part(c4, ',' collate UTF8_LCASE, 1)
+tuple	5	both	typed	(SplitPart (col 5) (lit ',' collate UNICODE_CI (string "UNICODE_CI")) (lit 1 int))	(string "UNICODE_CI")	true	split_part(c5, ',' collate UNICODE_CI, 1)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c6, ',' collate UNICODE_CI, 1)"
+tuple	7	both	typed	(SplitPart (col 7) (lit ',' string) (lit 1 int))	string	true	split_part(c7, ,, 1)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c8, ,, 1)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c9, ',' collate UTF8_LCASE, 1)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c10, ,, 1)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="split_part(c11, ',' collate UTF8_BINARY_RTRIM, 1)"
+digest	3fd4ed6071c790cf47fee24454f4ef8d3075841c6139631250ed3e38e9886a8f
+end
+cell	d1.coll.25
+request	9005b5dbaf16b41161d37f0803b146dfe08535dc1057533a1a42a8dcff1acfc9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT upper({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c3)"
+tuple	4	both	typed	(Upper (col 4))	(string "UTF8_LCASE")	false	upper(c4)
+tuple	5	both	typed	(Upper (col 5))	(string "UNICODE_CI")	false	upper(c5)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c6)"
+tuple	7	both	typed	(Upper (col 7))	string	false	upper(c7)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="upper(c11)"
+digest	b51eb6b95d7175c48cf19d1f6fff03faa4e2c3993190252ce19f1964c30197cf
+end
+cell	d1.coll.26
+request	5416676e45ca8a860e56f0de9e31e5d6decc860ec91cbecdfbeb7fec04b0cd33
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT lower({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c3)"
+tuple	4	both	typed	(Lower (col 4))	(string "UTF8_LCASE")	false	lower(c4)
+tuple	5	both	typed	(Lower (col 5))	(string "UNICODE_CI")	false	lower(c5)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c6)"
+tuple	7	both	typed	(Lower (col 7))	string	false	lower(c7)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="lower(c11)"
+digest	a66ae549eb8c993f1ea92ffebdb453a48629815a0e307b54c074c07073216854
+end
+cell	d1.coll.27
+request	acd37bed985b76eccf7eb2cc9b566fb3d4afd13d958cc38f3f4f9730651489d6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT initcap({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c3)"
+tuple	4	both	typed	(InitCap (col 4))	(string "UTF8_LCASE")	false	initcap(c4)
+tuple	5	both	typed	(InitCap (col 5))	(string "UNICODE_CI")	false	initcap(c5)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c6)"
+tuple	7	both	typed	(InitCap (col 7))	string	false	initcap(c7)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="initcap(c11)"
+digest	57e7ab8402091465f2266264f8dfe1e8672f101d03821771e11d4f5a2c89e07b
+end
+cell	d1.coll.28
+request	0fbc0aabc0270fdbd03e4862c3660380abc1cb4f603a22d4ff8ab287ee524d96
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT trim({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c3)"
+tuple	4	both	typed	(StringTrim (col 4))	(string "UTF8_LCASE")	false	trim(c4)
+tuple	5	both	typed	(StringTrim (col 5))	(string "UNICODE_CI")	false	trim(c5)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c6)"
+tuple	7	both	typed	(StringTrim (col 7))	string	false	trim(c7)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="trim(c11)"
+digest	32264ad8378638b637effb81c05384bb5e888e2549936d4b6e38a6ef30500318
+end
+cell	d1.coll.29
+request	36f4550fa6758ed4ca478a2d330fa32ab275c2251e07ab5cc407df825f9766c2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT lpad({0}, 3) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c0, 3, ' ' collate UTF8_LCASE)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c1, 3, ' ' collate UTF8_LCASE)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c2, 3,  )"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c3, 3,  )"
+tuple	4	both	typed	(StringLPad (col 4) (lit 3 int) (lit ' ' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	false	lpad(c4, 3, ' ' collate UTF8_LCASE)
+tuple	5	both	typed	(StringLPad (col 5) (lit 3 int) (lit ' ' collate UNICODE_CI (string "UNICODE_CI")))	(string "UNICODE_CI")	false	lpad(c5, 3, ' ' collate UNICODE_CI)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c6, 3, ' ' collate UNICODE_CI)"
+tuple	7	both	typed	(StringLPad (col 7) (lit 3 int) (lit ' ' string))	string	false	lpad(c7, 3,  )
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c8, 3,  )"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c9, 3, ' ' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c10, 3,  )"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="lpad(c11, 3, ' ' collate UTF8_BINARY_RTRIM)"
+digest	6dccc2208d87f402fc7c9bd090a012fe37ec0fdc4426998bdc56e4e70cf453a2
+end
+cell	d1.coll.30
+request	82d52c091862d7dbf1e67c9ec5a7f5b2d56e4d4842161881e13eeb81bbe05aa4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT rpad({0}, 3, 'z') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c0, 3, 'z' collate UTF8_LCASE)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c1, 3, 'z' collate UTF8_LCASE)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c2, 3, z)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c3, 3, z)"
+tuple	4	both	typed	(StringRPad (col 4) (lit 3 int) (lit 'z' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	false	rpad(c4, 3, 'z' collate UTF8_LCASE)
+tuple	5	both	typed	(StringRPad (col 5) (lit 3 int) (lit 'z' collate UNICODE_CI (string "UNICODE_CI")))	(string "UNICODE_CI")	false	rpad(c5, 3, 'z' collate UNICODE_CI)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c6, 3, 'z' collate UNICODE_CI)"
+tuple	7	both	typed	(StringRPad (col 7) (lit 3 int) (lit 'z' string))	string	false	rpad(c7, 3, z)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c8, 3, z)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c9, 3, 'z' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c10, 3, z)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="rpad(c11, 3, 'z' collate UTF8_BINARY_RTRIM)"
+digest	d69081af525842118a0e90d7ec8f59bb91604911f5c2f79f7351fe2678fee0ac
+end
+cell	d1.coll.31
+request	a0182c8ad4628db2fa4bba1ca59aac5c6bc065f454fdb097eb3fe0ff008cc28d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT repeat({0}, 2) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c0, 2)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c1, 2)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c2, 2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c3, 2)"
+tuple	4	both	typed	(StringRepeat (col 4) (lit 2 int))	(string "UTF8_LCASE")	false	repeat(c4, 2)
+tuple	5	both	typed	(StringRepeat (col 5) (lit 2 int))	(string "UNICODE_CI")	false	repeat(c5, 2)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c6, 2)"
+tuple	7	both	typed	(StringRepeat (col 7) (lit 2 int))	string	false	repeat(c7, 2)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c8, 2)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c9, 2)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c10, 2)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="repeat(c11, 2)"
+digest	0fb7effc3078496c87550c495a796289bba12253a9ea753d5c2964b9fd8346a8
+end
+cell	d1.coll.32
+request	63f967a8466a0cd2afa618051579e112893470e7582a42e00a97fba664fedf41
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT substring({0}, 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c0, 1, 2147483647)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c1, 1, 2147483647)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c2, 1, 2147483647)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c3, 1, 2147483647)"
+tuple	4	both	typed	(Substring (col 4) (lit 1 int) (lit 2147483647 int))	(string "UTF8_LCASE")	false	substring(c4, 1, 2147483647)
+tuple	5	both	typed	(Substring (col 5) (lit 1 int) (lit 2147483647 int))	(string "UNICODE_CI")	false	substring(c5, 1, 2147483647)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c6, 1, 2147483647)"
+tuple	7	both	typed	(Substring (col 7) (lit 1 int) (lit 2147483647 int))	string	false	substring(c7, 1, 2147483647)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c8, 1, 2147483647)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c9, 1, 2147483647)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c10, 1, 2147483647)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="substring(c11, 1, 2147483647)"
+digest	cd036fc066fec2562d8b88967e91f397720cd40ac110f6c8039e10e62f4faac1
+end
+cell	d1.coll.33
+request	30524fd341359c4796b9dc954237e5bf00177c477a7a640dae7538de53643692
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT left({0}, 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c0, 1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c1, 1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c2, 1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c3, 1)"
+tuple	4	both	typed	(Left (col 4) (lit 1 int))	(string "UTF8_LCASE")	false	left(c4, 1)
+tuple	5	both	typed	(Left (col 5) (lit 1 int))	(string "UNICODE_CI")	false	left(c5, 1)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c6, 1)"
+tuple	7	both	typed	(Left (col 7) (lit 1 int))	string	false	left(c7, 1)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c8, 1)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c9, 1)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c10, 1)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="left(c11, 1)"
+digest	0b78a826911bf6c22896dd5c5784ec7ae8285231919cb7774794f02ac924e165
+end
+cell	d1.coll.34
+request	a47f3ae248ec19dec5ad4b1d9be46088478621e5c12ce81a66cc2d9df5fd7b4a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT right({0}, 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c0, 1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c1, 1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c2, 1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c3, 1)"
+tuple	4	both	typed	(Right (col 4) (lit 1 int))	(string "UTF8_LCASE")	true	right(c4, 1)
+tuple	5	both	typed	(Right (col 5) (lit 1 int))	(string "UNICODE_CI")	true	right(c5, 1)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c6, 1)"
+tuple	7	both	typed	(Right (col 7) (lit 1 int))	string	true	right(c7, 1)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c8, 1)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c9, 1)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c10, 1)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="right(c11, 1)"
+digest	87cd968772a56547bbc06c519aa57ea6caab7e7c8e9014b8195662cfe8042392
+end
+cell	d1.coll.35
+request	0588cd0aea455f9675cc116c38e9f7ec55c416310b3e124ffdd4beb2da3ef8dd
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT replace({0}, 'a') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c0, 'a' collate UTF8_LCASE, '' collate UTF8_LCASE)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c1, 'a' collate UTF8_LCASE, '' collate UTF8_LCASE)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c2, a, )"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c3, a, )"
+tuple	4	both	typed	(StringReplace (col 4) (lit 'a' collate UTF8_LCASE (string "UTF8_LCASE")) (lit '' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	false	replace(c4, 'a' collate UTF8_LCASE, '' collate UTF8_LCASE)
+tuple	5	both	typed	(StringReplace (col 5) (lit 'a' collate UNICODE_CI (string "UNICODE_CI")) (lit '' collate UNICODE_CI (string "UNICODE_CI")))	(string "UNICODE_CI")	false	replace(c5, 'a' collate UNICODE_CI, '' collate UNICODE_CI)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c6, 'a' collate UNICODE_CI, '' collate UNICODE_CI)"
+tuple	7	both	typed	(StringReplace (col 7) (lit 'a' string) (lit '' string))	string	false	replace(c7, a, )
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c8, a, )"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c9, 'a' collate UTF8_LCASE, '' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c10, a, )"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="replace(c11, 'a' collate UTF8_BINARY_RTRIM, '' collate UTF8_BINARY_RTRIM)"
+digest	f3792270975ae446f10bbf5e81e447f973fb14913659e58117df1092adbaca76
+end
+cell	d1.coll.36
+request	96528c0d1ff073e29e707acd61e7a6c5d7c33338733b0376e468ac9c3047e255
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT translate({0}, 'a', 'b') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c0, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c1, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c2, a, b)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c3, a, b)"
+tuple	4	both	typed	(StringTranslate (col 4) (lit 'a' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'b' collate UTF8_LCASE (string "UTF8_LCASE")))	(string "UTF8_LCASE")	false	translate(c4, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE)
+tuple	5	both	typed	(StringTranslate (col 5) (lit 'a' collate UNICODE_CI (string "UNICODE_CI")) (lit 'b' collate UNICODE_CI (string "UNICODE_CI")))	(string "UNICODE_CI")	false	translate(c5, 'a' collate UNICODE_CI, 'b' collate UNICODE_CI)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c6, 'a' collate UNICODE_CI, 'b' collate UNICODE_CI)"
+tuple	7	both	typed	(StringTranslate (col 7) (lit 'a' string) (lit 'b' string))	string	false	translate(c7, a, b)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c8, a, b)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c9, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c10, a, b)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="translate(c11, 'a' collate UTF8_BINARY_RTRIM, 'b' collate UTF8_BINARY_RTRIM)"
+digest	0b62efc5582be2044bd0fc938a5e980b36680991e221f6de28f991e8615ca71d
+end
+cell	d1.coll.37
+request	b3b36b90651abde6df9e746ad868964ddc2f4ecb3a9b946b20540a443fe1c44c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT regexp_replace({0}, 'a', 'b') FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c0, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE, 1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c1, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE, 1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c2, a, b, 1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c3, a, b, 1)"
+tuple	4	both	typed	(RegExpReplace (col 4) (lit 'a' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'b' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 1 int))	(string "UTF8_LCASE")	false	regexp_replace(c4, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE, 1)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c5, 'a' collate UNICODE_CI, 'b' collate UNICODE_CI, 1)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c6, 'a' collate UNICODE_CI, 'b' collate UNICODE_CI, 1)"
+tuple	7	both	typed	(RegExpReplace (col 7) (lit 'a' string) (lit 'b' string) (lit 1 int))	string	false	regexp_replace(c7, a, b, 1)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c8, a, b, 1)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c9, 'a' collate UTF8_LCASE, 'b' collate UTF8_LCASE, 1)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c10, a, b, 1)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_replace(c11, 'a' collate UTF8_BINARY_RTRIM, 'b' collate UTF8_BINARY_RTRIM, 1)"
+digest	f36ca1253171e9b0204c4a7335902efcc5f806162628c61a05f7a98fb3e6e538
+end
+cell	d1.coll.38
+request	87003f11c2766fae177a723407c5e7ed4fceeb958d90ef7e2e85f093b6a7889c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT regexp_extract({0}, 'a', 0) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c0, a, 0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c1, a, 0)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c2, a, 0)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c3, a, 0)"
+tuple	4	both	typed	(RegExpExtract (col 4) (lit 'a' string) (lit 0 int))	(string "UTF8_LCASE")	false	regexp_extract(c4, a, 0)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c5, a, 0)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c6, a, 0)"
+tuple	7	both	typed	(RegExpExtract (col 7) (lit 'a' string) (lit 0 int))	string	false	regexp_extract(c7, a, 0)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c8, a, 0)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c9, a, 0)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c10, a, 0)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="regexp_extract(c11, a, 0)"
+digest	b6de0c024f93524bc4b7622d4c726b4c35614fbacc3af1b567eecd52b0be3522
+end
+cell	d1.coll.39
+request	34122524a0433a29cfb678a8f65cf03d151e6f464579c90499652ec8b9769e1e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT format_string('%s', {0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(FormatString (lit '%s' string) (col 0))	string	false	format_string(%s, c0)
+tuple	1	both	typed	(FormatString (lit '%s' string) (col 1))	string	false	format_string(%s, c1)
+tuple	2	both	typed	(FormatString (lit '%s' string) (col 2))	string	false	format_string(%s, c2)
+tuple	3	both	typed	(FormatString (lit '%s' string) (col 3))	string	false	format_string(%s, c3)
+tuple	4	both	typed	(FormatString (lit '%s' string) (col 4))	string	false	format_string(%s, c4)
+tuple	5	both	typed	(FormatString (lit '%s' string) (col 5))	string	false	format_string(%s, c5)
+tuple	6	both	typed	(FormatString (lit '%s' string) (col 6))	string	false	format_string(%s, c6)
+tuple	7	both	typed	(FormatString (lit '%s' string) (col 7))	string	false	format_string(%s, c7)
+tuple	8	both	typed	(FormatString (lit '%s' string) (col 8))	string	false	format_string(%s, c8)
+tuple	9	both	typed	(FormatString (lit '%s' string) (col 9))	string	false	format_string(%s, c9)
+tuple	10	both	typed	(FormatString (lit '%s' string) (col 10))	string	false	format_string(%s, c10)
+tuple	11	both	typed	(FormatString (lit '%s' string) (col 11))	string	false	format_string(%s, c11)
+digest	d2544cf472a7f09791b3880904898fbd70a0b7b4c2700bc407836e2fe234dcad
+end
+cell	d1.coll.40
+request	165e3d29d77825709aa49e75c7e1b38f028a73b7726364ab77ba3f38c94a04a3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT elt(1, {0}, c7) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0","c7"	inputType="ARRAY<STRING COLLATE NULL>","STRING COLLATE NULL"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c0, c7)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1","c7"	inputType="ARRAY<STRING COLLATE NULL>","STRING COLLATE NULL"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c1, c7)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2","c7"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>","STRING"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c2, c7)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3","c7"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>","STRING"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c3, c7)"
+tuple	4	both	unheld	Spark type IndeterminateStringType
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6","c7"	inputType="ARRAY<STRING COLLATE NULL>","STRING COLLATE NULL"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c6, c7)"
+tuple	7	both	typed	(Elt (lit 1 int) (col 7) (col 7))	string	true	elt(1, c7, c7)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8","c7"	inputType="ARRAY<STRING>","STRING"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c8, c7)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9","c7"	inputType="ARRAY<ARRAY<STRING COLLATE NULL>>","STRING COLLATE NULL"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c9, c7)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10","c7"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>","STRING"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c10, c7)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11","c7"	inputType="ARRAY<STRING COLLATE NULL>","STRING COLLATE NULL"	paramIndex=second...	requiredType="STRING" or "BINARY"	sqlExpr="elt(1, c11, c7)"
+digest	f3643353db2542ec6fa4621b4494d9ab0bdfa434ce9dddb1cabd831c8b96e8c1
+end
+cell	d1.coll.41
+request	20726c7291859dd3a3208a76bcef236fbaed34483c178be77e4d61a3980c2d99
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT coalesce({0}, c7) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c0, c7)"
+tuple	1	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c1, c7)"
+tuple	2	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>" or "STRING")	functionName=`coalesce`	sqlExpr="coalesce(c2, c7)"
+tuple	3	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>" or "STRING")	functionName=`coalesce`	sqlExpr="coalesce(c3, c7)"
+tuple	4	both	unheld	Spark type IndeterminateStringType
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c6, c7)"
+tuple	7	both	typed	(Coalesce (col 7) (col 7))	string	false	coalesce(c7, c7)
+tuple	8	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING>" or "STRING")	functionName=`coalesce`	sqlExpr="coalesce(c8, c7)"
+tuple	9	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<ARRAY<STRING COLLATE NULL>>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c9, c7)"
+tuple	10	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("MAP<INT, STRING COLLATE UTF8_LCASE>" or "STRING")	functionName=`coalesce`	sqlExpr="coalesce(c10, c7)"
+tuple	11	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c11, c7)"
+digest	b59eb8f0e8447640229b2c80873cc3b33bde29e740e38aa84155dd7a9fd8a8a1
+end
+cell	d1.coll.42
+request	c7e12863271178e07feb88e369b7971ae058b16dd1243aff25793bdbeb696110
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT nvl({0}, c4) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE UTF8_LCASE>" or "STRING COLLATE UTF8_LCASE")	functionName=`coalesce`	sqlExpr="coalesce(c0, c4)"
+tuple	1	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE UTF8_LCASE>" or "STRING COLLATE UTF8_LCASE")	functionName=`coalesce`	sqlExpr="coalesce(c1, c4)"
+tuple	2	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>" or "STRING COLLATE UTF8_LCASE")	functionName=`coalesce`	sqlExpr="coalesce(c2, c4)"
+tuple	3	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>" or "STRING COLLATE UTF8_LCASE")	functionName=`coalesce`	sqlExpr="coalesce(c3, c4)"
+tuple	4	both	typed	(Nvl (Coalesce (col 4) (col 4)))	(string "UTF8_LCASE")	false	nvl(c4, c4)
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c6, c4)"
+tuple	7	both	unheld	Spark type IndeterminateStringType
+tuple	8	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c8, c4)"
+tuple	9	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>" or "STRING COLLATE UTF8_LCASE")	functionName=`coalesce`	sqlExpr="coalesce(c9, c4)"
+tuple	10	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("MAP<INT, STRING COLLATE UTF8_LCASE>" or "STRING COLLATE UTF8_LCASE")	functionName=`coalesce`	sqlExpr="coalesce(c10, c4)"
+tuple	11	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=("ARRAY<STRING COLLATE NULL>" or "STRING COLLATE NULL")	functionName=`coalesce`	sqlExpr="coalesce(c11, c4)"
+digest	c6f8fbbbc2e40989cc8dd2f42a99de6d42705c4938d34f947f06581d4ca8d863
+end
+cell	d1.coll.43
+request	34efde08ca1b932925fb002850d732db4cfe5f15b36fa7e21a147a208ce781f1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT greatest({0}, c4) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["ARRAY<STRING COLLATE UTF8_LCASE>", "STRING COLLATE UTF8_LCASE"]	functionName=`greatest`	sqlExpr="greatest(c0, c4)"
+tuple	1	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["ARRAY<STRING COLLATE UTF8_LCASE>", "STRING COLLATE UTF8_LCASE"]	functionName=`greatest`	sqlExpr="greatest(c1, c4)"
+tuple	2	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>", "STRING COLLATE UTF8_LCASE"]	functionName=`greatest`	sqlExpr="greatest(c2, c4)"
+tuple	3	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>", "STRING COLLATE UTF8_LCASE"]	functionName=`greatest`	sqlExpr="greatest(c3, c4)"
+tuple	4	both	typed	(Greatest (col 4) (col 4))	(string "UTF8_LCASE")	false	greatest(c4, c4)
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["ARRAY<STRING COLLATE NULL>", "STRING COLLATE NULL"]	functionName=`greatest`	sqlExpr="greatest(c6, c4)"
+tuple	7	both	unheld	Spark type IndeterminateStringType
+tuple	8	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["ARRAY<STRING COLLATE NULL>", "STRING COLLATE NULL"]	functionName=`greatest`	sqlExpr="greatest(c8, c4)"
+tuple	9	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>", "STRING COLLATE UTF8_LCASE"]	functionName=`greatest`	sqlExpr="greatest(c9, c4)"
+tuple	10	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["MAP<INT, STRING COLLATE UTF8_LCASE>", "STRING COLLATE UTF8_LCASE"]	functionName=`greatest`	sqlExpr="greatest(c10, c4)"
+tuple	11	both	refused	DATATYPE_MISMATCH.DATA_DIFF_TYPES	dataType=["ARRAY<STRING COLLATE NULL>", "STRING COLLATE NULL"]	functionName=`greatest`	sqlExpr="greatest(c11, c4)"
+digest	75d28f6a3eda02b14abfbfe80fd1c493f5194a2c54c37abd6a273e6e6877774f
+end
+cell	d1.coll.44
+request	b5be4c9f839675c684bb6db6d601e6354527eb82024bed8bf2347b00abb338b3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT to_json({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	typed	(StructsToJson (col 0))	string	true	to_json(c0)
+tuple	1	both	typed	(StructsToJson (col 1))	string	true	to_json(c1)
+tuple	2	both	typed	(StructsToJson (col 2))	string	true	to_json(c2)
+tuple	3	both	typed	(StructsToJson (col 3))	string	true	to_json(c3)
+tuple	4	both	refused	DATATYPE_MISMATCH.INVALID_JSON_SCHEMA	schema="STRING COLLATE UTF8_LCASE"	sqlExpr="to_json(c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.INVALID_JSON_SCHEMA	schema="STRING COLLATE UNICODE_CI"	sqlExpr="to_json(c5)"
+tuple	6	both	typed	(StructsToJson (col 6))	string	true	to_json(c6)
+tuple	7	both	refused	DATATYPE_MISMATCH.INVALID_JSON_SCHEMA	schema="STRING"	sqlExpr="to_json(c7)"
+tuple	8	both	typed	(StructsToJson (col 8))	string	true	to_json(c8)
+tuple	9	both	typed	(StructsToJson (col 9))	string	true	to_json(c9)
+tuple	10	both	typed	(StructsToJson (col 10))	string	true	to_json(c10)
+tuple	11	both	typed	(StructsToJson (col 11))	string	true	to_json(c11)
+digest	1772d287eefde87166d883ce65af8cc97529b92e0a2121f1e573823deb2fb2f2
+end
+cell	d1.coll.45
+request	b6aeb7693c1c069a1b2cf0ce83bb657c0f1b5b9d69e0379c0efeb0e3ef0e66f6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT collect_list({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") false) false)	false	collect_list(c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") false) false)	false	collect_list(c0)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") true) false)	false	collect_list(c1)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") true) false)	false	collect_list(c1)
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)	false	collect_list(c2)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)	false	collect_list(c2)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (struct (field "a" (string "UTF8_LCASE") false)) false)	false	collect_list(c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (struct (field "a" (string "UTF8_LCASE") false)) false)	false	collect_list(c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") false)	false	collect_list(c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") false)	false	collect_list(c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UNICODE_CI") false)	false	collect_list(c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UNICODE_CI") false)	false	collect_list(c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UNICODE_CI") false) false)	false	collect_list(c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UNICODE_CI") false) false)	false	collect_list(c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array string false)	false	collect_list(c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array string false)	false	collect_list(c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array string false) false)	false	collect_list(c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array string false) false)	false	collect_list(c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (array (string "UTF8_LCASE") false) false) false)	false	collect_list(c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (array (string "UTF8_LCASE") false) false) false)	false	collect_list(c9)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (map int (string "UTF8_LCASE") false) false)	false	collect_list(c10)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (map int (string "UTF8_LCASE") false) false)	false	collect_list(c10)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_BINARY_RTRIM") false) false)	false	collect_list(c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_BINARY_RTRIM") false) false)	false	collect_list(c11)
+digest	f24b80c7bc02c1f5bce323b720cd4cf40a797ab139b0dc4319f1f618a15248b7
+end
+cell	d1.coll.46
+request	b9b61e495160ca3884e5a90e3b791abcefe4feb06393301a162cc201972cf7e9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT first({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") false)	true	first(c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") false)	true	first(c0)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") true)	true	first(c1)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") true)	true	first(c1)
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(map (string "UTF8_LCASE") (string "UTF8_LCASE") false)	true	first(c2)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(map (string "UTF8_LCASE") (string "UTF8_LCASE") false)	true	first(c2)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(struct (field "a" (string "UTF8_LCASE") false))	true	first(c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(struct (field "a" (string "UTF8_LCASE") false))	true	first(c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(string "UTF8_LCASE")	true	first(c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(string "UTF8_LCASE")	true	first(c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(string "UNICODE_CI")	true	first(c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(string "UNICODE_CI")	true	first(c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UNICODE_CI") false)	true	first(c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UNICODE_CI") false)	true	first(c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	string	true	first(c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	string	true	first(c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array string false)	true	first(c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array string false)	true	first(c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") false) false)	true	first(c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") false) false)	true	first(c9)
+tuple	10	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(map int (string "UTF8_LCASE") false)	true	first(c10)
+tuple	10	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(map int (string "UTF8_LCASE") false)	true	first(c10)
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_BINARY_RTRIM") false)	true	first(c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_BINARY_RTRIM") false)	true	first(c11)
+digest	f0d27e9dd5a584bde2a60409953c20d60b29a9cf59a9b32cd3d3e8a74d167a2f
+end
+cell	d1.coll.47
+request	e935160c3d0f6c1af1fe4cee26f39f74f2ea3c7e26b14a848c9a8ea9af0a6007
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT max({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") false)	true	max(c0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") false)	true	max(c0)
+tuple	1	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") true)	true	max(c1)
+tuple	1	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_LCASE") true)	true	max(c1)
+tuple	2	both	refused	DATATYPE_MISMATCH.INVALID_ORDERING_TYPE	dataType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	functionName=`max`	sqlExpr="max(c2)"
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(struct (field "a" (string "UTF8_LCASE") false))	true	max(c3)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(struct (field "a" (string "UTF8_LCASE") false))	true	max(c3)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(string "UTF8_LCASE")	true	max(c4)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(string "UTF8_LCASE")	true	max(c4)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(string "UNICODE_CI")	true	max(c5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(string "UNICODE_CI")	true	max(c5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UNICODE_CI") false)	true	max(c6)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UNICODE_CI") false)	true	max(c6)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	string	true	max(c7)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	string	true	max(c7)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array string false)	true	max(c8)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array string false)	true	max(c8)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") false) false)	true	max(c9)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (array (string "UTF8_LCASE") false) false)	true	max(c9)
+tuple	10	both	refused	DATATYPE_MISMATCH.INVALID_ORDERING_TYPE	dataType="MAP<INT, STRING COLLATE UTF8_LCASE>"	functionName=`max`	sqlExpr="max(c10)"
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_BINARY_RTRIM") false)	true	max(c11)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi (array (string "UTF8_LCASE") false) (attribute)))))	(array (string "UTF8_BINARY_RTRIM") false)	true	max(c11)
+digest	f2d96569a1513de27c6990d1c768230683a2392651a9d73836c20d64a66d1fea
+end
+cell	d1.coll.48
+request	6b12dea624bab5b31ee6a8674a1c677341d28398f30bd7bb53754871d39f9895
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT mask({0}) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c0, 'X' collate UTF8_LCASE, 'x' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c1, 'X' collate UTF8_LCASE, 'x' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c2, X, x, n, NULL)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c3, X, x, n, NULL)"
+tuple	4	both	typed	(Mask (col 4) (lit 'X' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'x' collate UTF8_LCASE (string "UTF8_LCASE")) (lit 'n' collate UTF8_LCASE (string "UTF8_LCASE")) (lit CAST(NULL AS STRING COLLATE UTF8_LCASE) (string "UTF8_LCASE")))	(string "UTF8_LCASE")	true	mask(c4, 'X' collate UTF8_LCASE, 'x' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)
+tuple	5	both	typed	(Mask (col 5) (lit 'X' collate UNICODE_CI (string "UNICODE_CI")) (lit 'x' collate UNICODE_CI (string "UNICODE_CI")) (lit 'n' collate UNICODE_CI (string "UNICODE_CI")) (lit CAST(NULL AS STRING COLLATE UNICODE_CI) (string "UNICODE_CI")))	(string "UNICODE_CI")	true	mask(c5, 'X' collate UNICODE_CI, 'x' collate UNICODE_CI, 'n' collate UNICODE_CI, NULL)
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE UNICODE_CI>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c6, 'X' collate UNICODE_CI, 'x' collate UNICODE_CI, 'n' collate UNICODE_CI, NULL)"
+tuple	7	both	typed	(Mask (col 7) (lit 'X' string) (lit 'x' string) (lit 'n' string) (lit CAST(NULL AS STRING) string))	string	true	mask(c7, X, x, n, NULL)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c8, X, x, n, NULL)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE UTF8_LCASE>>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c9, 'X' collate UTF8_LCASE, 'x' collate UTF8_LCASE, 'n' collate UTF8_LCASE, NULL)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c10, X, x, n, NULL)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE UTF8_BINARY_RTRIM>"	paramIndex=first	requiredType="STRING"	sqlExpr="mask(c11, 'X' collate UTF8_BINARY_RTRIM, 'x' collate UTF8_BINARY_RTRIM, 'n' collate UTF8_BINARY_RTRIM, NULL)"
+digest	c050661a6cf4bed2012437289ac3fca23ae1093b6436ae378fa9836fced685bf
+end
+cell	d1.coll.49
+request	e257c17c3ae794492b7d7dc4f0c233b41fc5e192d5277db2f37c02f00b90de5e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:28:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array('x' COLLATE UTF8_LCASE) AS c0, CAST(NULL AS ARRAY<STRING COLLATE UTF8_LCASE>) AS c1, map('k' COLLATE UTF8_LCASE, 'v' COLLATE UTF8_LCASE) AS c2, named_struct('a', 'x' COLLATE UTF8_LCASE) AS c3, 'x' COLLATE UTF8_LCASE AS c4, 'x' COLLATE UNICODE_CI AS c5, array('x' COLLATE UNICODE_CI) AS c6, 'x' AS c7, array('x') AS c8, array(array('x' COLLATE UTF8_LCASE)) AS c9, map(1, 'v' COLLATE UTF8_LCASE) AS c10, array('x' COLLATE UTF8_BINARY_RTRIM) AS c11
+question	SELECT overlay({0}, c7, 1) FROM p
+outcome	answered
+column	(field "c0" (array (string "UTF8_LCASE") false) false)
+column	(field "c1" (array (string "UTF8_LCASE") true) true)
+column	(field "c2" (map (string "UTF8_LCASE") (string "UTF8_LCASE") false) false)
+column	(field "c3" (struct (field "a" (string "UTF8_LCASE") false)) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" (string "UNICODE_CI") false)
+column	(field "c6" (array (string "UNICODE_CI") false) false)
+column	(field "c7" string false)
+column	(field "c8" (array string false) false)
+column	(field "c9" (array (array (string "UTF8_LCASE") false) false) false)
+column	(field "c10" (map int (string "UTF8_LCASE") false) false)
+column	(field "c11" (array (string "UTF8_BINARY_RTRIM") false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c0, c7, 1, -1)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c1, c7, 1, -1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="MAP<STRING COLLATE UTF8_LCASE, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c2, c7, 1, -1)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="STRUCT<a: STRING COLLATE UTF8_LCASE NOT NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c3, c7, 1, -1)"
+tuple	4	both	unheld	Spark type IndeterminateStringType
+tuple	5	both	unheld	Spark type IndeterminateStringType
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c6, c7, 1, -1)"
+tuple	7	both	typed	(Overlay (col 7) (col 7) (lit 1 int) (lit -1 int))	string	false	overlay(c7, c7, 1, -1)
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c8, c7, 1, -1)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="ARRAY<ARRAY<STRING COLLATE NULL>>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c9, c7, 1, -1)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="MAP<INT, STRING COLLATE UTF8_LCASE>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c10, c7, 1, -1)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="ARRAY<STRING COLLATE NULL>"	paramIndex=first	requiredType=("STRING" or "BINARY")	sqlExpr="overlay(c11, c7, 1, -1)"
+digest	4c5edccb26ac0bad1cd2e21247ef5a8fe31dea5c64ad431a0bb66d81bcb52ef5
+end

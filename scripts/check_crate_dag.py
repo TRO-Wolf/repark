@@ -137,6 +137,13 @@ ENGINE_RINGS: dict[str, int | str] = {
     "repark-semantics-spark": 3,
     "repark-testkit": SUPPORT,
     "repark-bridge-datafusion": SUPPORT,
+    "repark-fn-numeric": 5,
+    "repark-fn-string": 5,
+    "repark-fn-datetime": 5,
+    "repark-fn-nested": 5,
+    "repark-fn-semi": 5,
+    "repark-fn-cast": 5,
+    "repark-fn-aggregate": 5,
 }
 
 PLAN_SPEC = "repark-plan-spec"
@@ -157,6 +164,11 @@ FUNCTIONS = "reads what a function declares: type rule, nulls, determinism, can-
 CONNECTORS = "reads catalogs and tables through the connector contract"
 BRIDGED = "the bridge translates this crate's values for DataFusion during the migration"
 KIT = "the test kit's plan builders, matchers and Spark recorder speak this crate's types"
+DECLARES = "declares its functions in the shape repark-function-api defines"
+ASSEMBLED = (
+    "DEV-ONLY: the test kit assembles the lookup of every built-in from the family tables and "
+    "compares each declaration with its cells recorded from Spark"
+)
 
 # The explicit edge table: (source, target) -> (permitted kinds, why the edge exists). EVERY
 # internal edge must appear here, so adding a dependency is a two-file change — the manifest
@@ -444,6 +456,44 @@ ALLOWED_EDGES: dict[tuple[str, str], tuple[frozenset[str], str]] = {
     ("repark-bridge-datafusion", "repark-types"): (NORMAL, BRIDGED),
     ("repark-bridge-datafusion", "repark-conf"): (NORMAL, BRIDGED),
     ("repark-bridge-datafusion", "repark-error"): (NORMAL, BRIDGED),
+    ("repark-fn-numeric", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-numeric", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-numeric", "repark-error"): (NORMAL, RAISES),
+    ("repark-fn-string", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-string", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-string", "repark-error"): (NORMAL, RAISES),
+    ("repark-fn-datetime", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-datetime", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-datetime", "repark-error"): (NORMAL, RAISES),
+    ("repark-fn-nested", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-nested", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-nested", "repark-error"): (NORMAL, RAISES),
+    ("repark-fn-semi", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-semi", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-semi", "repark-error"): (NORMAL, RAISES),
+    ("repark-fn-cast", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-cast", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-cast", "repark-error"): (NORMAL, RAISES),
+    ("repark-fn-aggregate", "repark-function-api"): (NORMAL, DECLARES),
+    ("repark-fn-aggregate", "repark-types"): (NORMAL, TYPED),
+    ("repark-fn-aggregate", "repark-error"): (NORMAL, RAISES),
+    ("repark-testkit", "repark-fn-numeric"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-fn-string"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-fn-datetime"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-fn-nested"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-fn-semi"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-fn-cast"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-fn-aggregate"): (frozenset({"dev"}), ASSEMBLED),
+    ("repark-testkit", "repark-analyzer"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the family cells pass through the analyzer's collation and chained-cast steps "
+        "before a declaration binds, as a call does",
+    ),
+    ("repark-testkit", "repark-semantics-spark"): (
+        frozenset({"dev"}),
+        "DEV-ONLY: the family cells are compared through the dialect's coercion, the one the "
+        "analyzer asks when it binds a call",
+    ),
 }
 
 

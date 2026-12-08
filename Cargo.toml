@@ -37,6 +37,13 @@ members = [
   "crates/repark-semantics-spark",
   "crates/repark-testkit",
   "crates/repark-bridge-datafusion",
+  "crates/repark-fn-numeric",
+  "crates/repark-fn-string",
+  "crates/repark-fn-datetime",
+  "crates/repark-fn-nested",
+  "crates/repark-fn-semi",
+  "crates/repark-fn-cast",
+  "crates/repark-fn-aggregate",
 ]
 
 [workspace.package]
@@ -179,6 +186,13 @@ repark-analyzer = { path = "crates/repark-analyzer", default-features = false }
 repark-semantics-spark = { path = "crates/repark-semantics-spark", default-features = false }
 repark-testkit = { path = "crates/repark-testkit", default-features = false }
 repark-bridge-datafusion = { path = "crates/repark-bridge-datafusion", default-features = false }
+repark-fn-numeric = { path = "crates/repark-fn-numeric", default-features = false }
+repark-fn-string = { path = "crates/repark-fn-string", default-features = false }
+repark-fn-datetime = { path = "crates/repark-fn-datetime", default-features = false }
+repark-fn-nested = { path = "crates/repark-fn-nested", default-features = false }
+repark-fn-semi = { path = "crates/repark-fn-semi", default-features = false }
+repark-fn-cast = { path = "crates/repark-fn-cast", default-features = false }
+repark-fn-aggregate = { path = "crates/repark-fn-aggregate", default-features = false }
 
 # -------------------------------------------------------------------------------------------
 # The owned iceberg-rust fork: the whole iceberg* family is sourced from the owned fork, whose

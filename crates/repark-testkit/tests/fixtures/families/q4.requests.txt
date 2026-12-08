@@ -1,0 +1,432 @@
+cell	d1.nulls.0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, 1) FROM p
+end
+cell	d1.nulls.1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, -1) FROM p
+end
+cell	d1.nulls.2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, 0) FROM p
+end
+cell	d1.nulls.3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, 5) FROM p
+end
+cell	d1.nulls.4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, c7) FROM p
+end
+cell	d1.nulls.5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, c14) FROM p
+end
+cell	d1.nulls.6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT element_at({0}, NULL) FROM p
+end
+cell	d1.nulls.7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT try_element_at({0}, 1) FROM p
+end
+cell	d1.nulls.8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT try_element_at({0}, 5) FROM p
+end
+cell	d1.nulls.9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT try_element_at({0}, c7) FROM p
+end
+cell	d1.nulls.10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT get({0}, 0) FROM p
+end
+cell	d1.nulls.11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT get({0}, 5) FROM p
+end
+cell	d1.nulls.12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT get({0}, c7) FROM p
+end
+cell	d1.nulls.13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_max({0}) FROM p
+end
+cell	d1.nulls.14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_min({0}) FROM p
+end
+cell	d1.nulls.15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT size({0}) FROM p
+end
+cell	d1.nulls.16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_size({0}) FROM p
+end
+cell	d1.nulls.17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT reverse({0}) FROM p
+end
+cell	d1.nulls.18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT slice({0}, 1, 1) FROM p
+end
+cell	d1.nulls.19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_compact({0}) FROM p
+end
+cell	d1.nulls.20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_append({0}, 1) FROM p
+end
+cell	d1.nulls.21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_prepend({0}, 1) FROM p
+end
+cell	d1.nulls.22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_insert({0}, 1, 1) FROM p
+end
+cell	d1.nulls.23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_repeat({0}, 2) FROM p
+end
+cell	d1.nulls.24
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_repeat({0}, c7) FROM p
+end
+cell	d1.nulls.25
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT map_keys({0}) FROM p
+end
+cell	d1.nulls.26
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT map_values({0}) FROM p
+end
+cell	d1.nulls.27
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT map_entries({0}) FROM p
+end
+cell	d1.nulls.28
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT explode({0}) FROM p
+end
+cell	d1.nulls.29
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT explode_outer({0}) FROM p
+end
+cell	d1.nulls.30
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT posexplode({0}) FROM p
+end
+cell	d1.nulls.31
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT posexplode_outer({0}) FROM p
+end
+cell	d1.nulls.32
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT transform({0}, x -> x) FROM p
+end
+cell	d1.nulls.33
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT filter({0}, x -> x IS NOT NULL) FROM p
+end
+cell	d1.nulls.34
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT exists({0}, x -> x IS NOT NULL) FROM p
+end
+cell	d1.nulls.35
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT forall({0}, x -> x IS NOT NULL) FROM p
+end
+cell	d1.nulls.36
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_join({0}, ',') FROM p
+end
+cell	d1.nulls.37
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_join({0}, ',', 'n') FROM p
+end
+cell	d1.nulls.38
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT concat_ws(',', {0}) FROM p
+end
+cell	d1.nulls.39
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_distinct({0}) FROM p
+end
+cell	d1.nulls.40
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT sort_array({0}) FROM p
+end
+cell	d1.nulls.41
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_sort({0}) FROM p
+end
+cell	d1.nulls.42
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT shuffle({0}) FROM p
+end
+cell	d1.nulls.43
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_union({0}, {0}) FROM p
+end
+cell	d1.nulls.44
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_intersect({0}, {0}) FROM p
+end
+cell	d1.nulls.45
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_except({0}, {0}) FROM p
+end
+cell	d1.nulls.46
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT arrays_overlap({0}, {0}) FROM p
+end
+cell	d1.nulls.47
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_contains({0}, 1) FROM p
+end
+cell	d1.nulls.48
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_position({0}, 1) FROM p
+end
+cell	d1.nulls.49
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array_remove({0}, 1) FROM p
+end
+cell	d1.nulls.50
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT map_contains_key({0}, 'a') FROM p
+end
+cell	d1.nulls.51
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT map_from_arrays({0}, {0}) FROM p
+end
+cell	d1.nulls.52
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT array({0}) FROM p
+end
+cell	d1.nulls.53
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT map('k', {0}) FROM p
+end
+cell	d1.nulls.54
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT named_struct('a', {0}) FROM p
+end
+cell	d1.nulls.55
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT coalesce({0}, {0}) FROM p
+end
+cell	d1.nulls.56
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT nvl({0}, {0}) FROM p
+end
+cell	d1.nulls.57
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT nvl2({0}, {0}, {0}) FROM p
+end
+cell	d1.nulls.58
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT if(NULL, {0}, {0}) FROM p
+end
+cell	d1.nulls.59
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT greatest({0}, {0}) FROM p
+end
+cell	d1.nulls.60
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT to_json({0}) FROM p
+end
+cell	d1.nulls.61
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT collect_list({0}) FROM p
+end
+cell	d1.nulls.62
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT collect_set({0}) FROM p
+end
+cell	d1.nulls.63
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT first({0}) FROM p
+end
+cell	d1.nulls.64
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT max({0}) FROM p
+end
+cell	d1.nulls.65
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT any_value({0}) FROM p
+end
+cell	d1.nulls.66
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT lag({0}) OVER (ORDER BY c7) FROM p
+end
+cell	d1.nulls.67
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT lead({0}, 1, {0}) OVER (ORDER BY c7) FROM p
+end
+cell	d1.nulls.68
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT typeof({0}) FROM p
+end
+cell	d1.nulls.69
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT split({0}, ',') FROM p
+end
+cell	d1.nulls.70
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT split_part({0}, ',', 1) FROM p
+end
+cell	d1.nulls.71
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT array(1) AS c0, array(CAST(NULL AS INT)) AS c1, map('a', 1) AS c2, map('a', CAST(NULL AS INT)) AS c3, named_struct('a', 1) AS c4, array(array(1)) AS c5, array('x') AS c6, 1 AS c7, 'x,y' AS c8, CAST(NULL AS ARRAY<INT>) AS c9, CAST(NULL AS MAP<STRING, INT>) AS c10, array(named_struct('a', 1)) AS c11, map(1, 'x') AS c12, array(1, 2) AS c13, CAST(NULL AS INT) AS c14
+question	SELECT sequence(1, {0}) FROM p
+end

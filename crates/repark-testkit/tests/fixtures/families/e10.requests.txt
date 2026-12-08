@@ -1,0 +1,40 @@
+cell	edge.aes_encrypt.badkey.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT aes_encrypt('Spark', 'short')
+end
+cell	edge.aes_encrypt.badkey.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT aes_encrypt('Spark', 'short')
+end
+cell	edge.aes_encrypt.ok.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT length(aes_encrypt('Spark', '0000111122223333', 'GCM'))
+end
+cell	edge.aes_encrypt.ok.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT length(aes_encrypt('Spark', '0000111122223333', 'GCM'))
+end
+cell	edge.aes_decrypt.bad.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT aes_decrypt(unhex('00'), '0000111122223333', 'GCM')
+end
+cell	edge.aes_decrypt.bad.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT aes_decrypt(unhex('00'), '0000111122223333', 'GCM')
+end
+cell	edge.aes_decrypt.ok.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT CAST(aes_decrypt(aes_encrypt('Spark', '0000111122223333', 'GCM'), '0000111122223333', 'GCM') AS STRING)
+end
+cell	edge.aes_decrypt.ok.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT CAST(aes_decrypt(aes_encrypt('Spark', '0000111122223333', 'GCM'), '0000111122223333', 'GCM') AS STRING)
+end

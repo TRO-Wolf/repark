@@ -45,8 +45,8 @@ rule to the 64 remaining banner files. Ledger:
 ### Engine crates
 
 RePark's own query engine grows beside the crates above (owner, 2026-12-06; layout of record
-[../docs/engine/architecture.md](../docs/engine/architecture.md)). Each of these twelve crates holds its
-contract as its `map.md` and a `src/lib.rs` with crate attributes only, until its first unit. None of them
+[../docs/engine/architecture.md](../docs/engine/architecture.md)). Each of these nineteen crates holds its
+contract in its `CONTRACT.md` and a `src/lib.rs` with crate attributes only, until its first unit. None of them
 depends on a crate above and no crate above depends on one of them; their rings and edges are
 `ENGINE_RINGS` and `ALLOWED_EDGES` in [`../scripts/check_crate_dag.py`](../scripts/check_crate_dag.py), and
 `make engine-check` runs their fmt, clippy and tests.
@@ -65,6 +65,13 @@ depends on a crate above and no crate above depends on one of them; their rings 
 | [repark-semantics-spark](repark-semantics-spark/map.md) | 3 analysis | A1 |
 | [repark-testkit](repark-testkit/map.md) | beside the rings | F6 |
 | [repark-bridge-datafusion](repark-bridge-datafusion/map.md) | beside the rings | B1 |
+| [repark-fn-numeric](repark-fn-numeric/map.md) | 5 execution | FN1 |
+| [repark-fn-string](repark-fn-string/map.md) | 5 execution | FN1 |
+| [repark-fn-datetime](repark-fn-datetime/map.md) | 5 execution | FN1 |
+| [repark-fn-nested](repark-fn-nested/map.md) | 5 execution | FN1 |
+| [repark-fn-semi](repark-fn-semi/map.md) | 5 execution | FN1 |
+| [repark-fn-cast](repark-fn-cast/map.md) | 5 execution | FN1 |
+| [repark-fn-aggregate](repark-fn-aggregate/map.md) | 5 execution | FN1 |
 
 DAG: `repark-core → {repark-iceberg, repark-common}`, `repark-iceberg → repark-common`,
 `repark-connect → repark-common` (C-1; C-2 adds `repark-core → repark-connect` and its

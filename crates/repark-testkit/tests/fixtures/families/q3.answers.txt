@@ -1,0 +1,1377 @@
+cell	d1.round.0
+request	5b9bcdef618d5022ec5d42f723d87fabf2eb6f7475a57e5530baf27ebe9d74fb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 2.5D) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit 2.5D double)))	(decimal 3 1)	true	round(c0, 2.5)
+tuple	1	both	typed	(Round (col 1) (cast int (lit 2.5D double)))	(decimal 11 2)	true	round(c1, 2.5)
+tuple	2	both	typed	(Round (col 2) (cast int (lit 2.5D double)))	(decimal 4 2)	true	round(c2, 2.5)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 2.5D double)))	int	true	round(c3, 2.5)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 2.5D double)))	double	true	round(c4, 2.5)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 2.5D double)))	double	true	round(c5, 2.5)
+tuple	6	both	typed	(Round (col 6) (cast int (lit 2.5D double)))	(decimal 38 0)	true	round(c6, 2.5)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 2.5D double)))	long	true	round(c7, 2.5)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 2.5D double)))	float	true	round(c8, 2.5)
+tuple	9	both	typed	(Round (col 9) (cast int (lit 2.5D double)))	(decimal 3 2)	true	round(c9, 2.5)
+digest	ef302226ba863af038fdafa231653de15ed819102cd622f721672752c78daae3
+end
+cell	d1.round.1
+request	fe358cea55aebb25c7fc1f7a08b106d7a5a046e4dd33f8ddc6d1458a455368d7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -2.5D) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit -2.5D double)))	(decimal 3 0)	true	round(c0, -2.5)
+tuple	1	both	typed	(Round (col 1) (cast int (lit -2.5D double)))	(decimal 9 0)	true	round(c1, -2.5)
+tuple	2	both	typed	(Round (col 2) (cast int (lit -2.5D double)))	(decimal 3 0)	true	round(c2, -2.5)
+tuple	3	both	typed	(Round (col 3) (cast int (lit -2.5D double)))	int	true	round(c3, -2.5)
+tuple	4	both	typed	(Round (col 4) (cast int (lit -2.5D double)))	double	true	round(c4, -2.5)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit -2.5D double)))	double	true	round(c5, -2.5)
+tuple	6	both	typed	(Round (col 6) (cast int (lit -2.5D double)))	(decimal 38 0)	true	round(c6, -2.5)
+tuple	7	both	typed	(Round (col 7) (cast int (lit -2.5D double)))	long	true	round(c7, -2.5)
+tuple	8	both	typed	(Round (col 8) (cast int (lit -2.5D double)))	float	true	round(c8, -2.5)
+tuple	9	both	typed	(Round (col 9) (cast int (lit -2.5D double)))	(decimal 3 0)	true	round(c9, -2.5)
+digest	5c3b765f99e801d4e47dee4a30e90c941ad0a185194cb7cdf7d93f6c80d9008b
+end
+cell	d1.round.2
+request	47dc8a94ef3da01b468a539807f021b0876ed5c104b5f40cb0ba60ec1bbbb839
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 1e10D) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=1.0E10D
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit 1.0E10D double)))	(decimal 3 1)	true	round(c0, 1.0E10)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=1.0E10D
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit 1.0E10D double)))	(decimal 11 2)	true	round(c1, 1.0E10)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=1.0E10D
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit 1.0E10D double)))	(decimal 38 37)	true	round(c2, 1.0E10)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 1.0E10D double)))	int	true	round(c3, 1.0E10)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 1.0E10D double)))	double	true	round(c4, 1.0E10)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 1.0E10D double)))	double	true	round(c5, 1.0E10)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=1.0E10D
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit 1.0E10D double)))	(decimal 38 0)	true	round(c6, 1.0E10)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 1.0E10D double)))	long	true	round(c7, 1.0E10)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 1.0E10D double)))	float	true	round(c8, 1.0E10)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=1.0E10D
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit 1.0E10D double)))	(decimal 6 5)	true	round(c9, 1.0E10)
+digest	3537ad814bc216b017a8eda9420f2d3edf27622d2a17a6aee6dd6219e24473b3
+end
+cell	d1.round.3
+request	201211c8f8ccac2e34e7c0f01445afabcd369bf03624913c239ab529d3a0ba37
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -1e10D) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=-1.0E10D
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit -1.0E10D double)))	(decimal 2 0)	true	round(c0, -1.0E10)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=-1.0E10D
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit -1.0E10D double)))	(decimal 9 0)	true	round(c1, -1.0E10)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=-1.0E10D
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit -1.0E10D double)))	(decimal 2 0)	true	round(c2, -1.0E10)
+tuple	3	both	typed	(Round (col 3) (cast int (lit -1.0E10D double)))	int	true	round(c3, -1.0E10)
+tuple	4	both	typed	(Round (col 4) (cast int (lit -1.0E10D double)))	double	true	round(c4, -1.0E10)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit -1.0E10D double)))	double	true	round(c5, -1.0E10)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=-1.0E10D
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit -1.0E10D double)))	(decimal 38 0)	true	round(c6, -1.0E10)
+tuple	7	both	typed	(Round (col 7) (cast int (lit -1.0E10D double)))	long	true	round(c7, -1.0E10)
+tuple	8	both	typed	(Round (col 8) (cast int (lit -1.0E10D double)))	float	true	round(c8, -1.0E10)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DOUBLE"	targetType="INT"	value=-1.0E10D
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit -1.0E10D double)))	(decimal 1 0)	true	round(c9, -1.0E10)
+digest	ccdfd65566d5a4bf9e7993095e7aa5b559367a65c8ab9b2b12b38747c5a917fd
+end
+cell	d1.round.4
+request	6533993a0dca72ec807f548433a96d14e7d712af3e6530133de391c0efb6b929
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 1.5) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit 1.5BD (decimal 2 1))))	(decimal 3 1)	true	round(c0, 1.5)
+tuple	1	both	typed	(Round (col 1) (cast int (lit 1.5BD (decimal 2 1))))	(decimal 10 1)	true	round(c1, 1.5)
+tuple	2	both	typed	(Round (col 2) (cast int (lit 1.5BD (decimal 2 1))))	(decimal 3 1)	true	round(c2, 1.5)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 1.5BD (decimal 2 1))))	int	true	round(c3, 1.5)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 1.5BD (decimal 2 1))))	double	true	round(c4, 1.5)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 1.5BD (decimal 2 1))))	double	true	round(c5, 1.5)
+tuple	6	both	typed	(Round (col 6) (cast int (lit 1.5BD (decimal 2 1))))	(decimal 38 0)	true	round(c6, 1.5)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 1.5BD (decimal 2 1))))	long	true	round(c7, 1.5)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 1.5BD (decimal 2 1))))	float	true	round(c8, 1.5)
+tuple	9	both	typed	(Round (col 9) (cast int (lit 1.5BD (decimal 2 1))))	(decimal 2 1)	true	round(c9, 1.5)
+digest	17142f5fcf325a2d843346450121f6ec61ceeb533bbf9b9af3811fdf45ea33a1
+end
+cell	d1.round.5
+request	91b87a2475d6498dc4f54f41eee114614732187310db0a72c57e9351c94af62c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 99999999999.5) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DECIMAL(12,1)"	targetType="INT"	value=99999999999.5BD
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit 99999999999.5BD (decimal 12 1))))	(decimal 3 1)	true	round(c0, 99999999999.5)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DECIMAL(12,1)"	targetType="INT"	value=99999999999.5BD
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit 99999999999.5BD (decimal 12 1))))	(decimal 11 2)	true	round(c1, 99999999999.5)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DECIMAL(12,1)"	targetType="INT"	value=99999999999.5BD
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit 99999999999.5BD (decimal 12 1))))	(decimal 38 37)	true	round(c2, 99999999999.5)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 99999999999.5BD (decimal 12 1))))	int	true	round(c3, 99999999999.5)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 99999999999.5BD (decimal 12 1))))	double	true	round(c4, 99999999999.5)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 99999999999.5BD (decimal 12 1))))	double	true	round(c5, 99999999999.5)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DECIMAL(12,1)"	targetType="INT"	value=99999999999.5BD
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit 99999999999.5BD (decimal 12 1))))	(decimal 38 0)	true	round(c6, 99999999999.5)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 99999999999.5BD (decimal 12 1))))	long	true	round(c7, 99999999999.5)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 99999999999.5BD (decimal 12 1))))	float	true	round(c8, 99999999999.5)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="DECIMAL(12,1)"	targetType="INT"	value=99999999999.5BD
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit 99999999999.5BD (decimal 12 1))))	(decimal 6 5)	true	round(c9, 99999999999.5)
+digest	c4c9de06fb1f72a50a43cd95f2223e722112994a60a826a026ec4a82a32fd368
+end
+cell	d1.round.6
+request	872011982ff58feaa26f47934d5e01ca6b6567a4cc040f0ea8e91c366e199132
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, '2') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '2' string)))	(decimal 3 1)	true	round(c0, 2)
+tuple	1	both	typed	(Round (col 1) (cast int (lit '2' string)))	(decimal 11 2)	true	round(c1, 2)
+tuple	2	both	typed	(Round (col 2) (cast int (lit '2' string)))	(decimal 4 2)	true	round(c2, 2)
+tuple	3	both	typed	(Round (col 3) (cast int (lit '2' string)))	int	true	round(c3, 2)
+tuple	4	both	typed	(Round (col 4) (cast int (lit '2' string)))	double	true	round(c4, 2)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit '2' string)))	double	true	round(c5, 2)
+tuple	6	both	typed	(Round (col 6) (cast int (lit '2' string)))	(decimal 38 0)	true	round(c6, 2)
+tuple	7	both	typed	(Round (col 7) (cast int (lit '2' string)))	long	true	round(c7, 2)
+tuple	8	both	typed	(Round (col 8) (cast int (lit '2' string)))	float	true	round(c8, 2)
+tuple	9	both	typed	(Round (col 9) (cast int (lit '2' string)))	(decimal 3 2)	true	round(c9, 2)
+digest	bc246d6b116b58878dfcff404cd9af02cefbe091924a9bcde3abea08a266a13e
+end
+cell	d1.round.7
+request	7542ffb90f29bcc3630263061320073f979b81a3328ee9f4a6bb3eb352be46f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, ' 3 ') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit ' 3 ' string)))	(decimal 3 1)	true	round(c0,  3 )
+tuple	1	both	typed	(Round (col 1) (cast int (lit ' 3 ' string)))	(decimal 11 2)	true	round(c1,  3 )
+tuple	2	both	typed	(Round (col 2) (cast int (lit ' 3 ' string)))	(decimal 5 3)	true	round(c2,  3 )
+tuple	3	both	typed	(Round (col 3) (cast int (lit ' 3 ' string)))	int	true	round(c3,  3 )
+tuple	4	both	typed	(Round (col 4) (cast int (lit ' 3 ' string)))	double	true	round(c4,  3 )
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit ' 3 ' string)))	double	true	round(c5,  3 )
+tuple	6	both	typed	(Round (col 6) (cast int (lit ' 3 ' string)))	(decimal 38 0)	true	round(c6,  3 )
+tuple	7	both	typed	(Round (col 7) (cast int (lit ' 3 ' string)))	long	true	round(c7,  3 )
+tuple	8	both	typed	(Round (col 8) (cast int (lit ' 3 ' string)))	float	true	round(c8,  3 )
+tuple	9	both	typed	(Round (col 9) (cast int (lit ' 3 ' string)))	(decimal 4 3)	true	round(c9,  3 )
+digest	e13a96c82243e9938f85399c568ce0a2369933096c9459ad107c39163fa64fdc
+end
+cell	d1.round.8
+request	843633a18e885d722bcd60a2c59d2b692389da216f0045fd8e53e6fcb45230b0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, '-1') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '-1' string)))	(decimal 2 0)	true	round(c0, -1)
+tuple	1	both	typed	(Round (col 1) (cast int (lit '-1' string)))	(decimal 9 0)	true	round(c1, -1)
+tuple	2	both	typed	(Round (col 2) (cast int (lit '-1' string)))	(decimal 2 0)	true	round(c2, -1)
+tuple	3	both	typed	(Round (col 3) (cast int (lit '-1' string)))	int	true	round(c3, -1)
+tuple	4	both	typed	(Round (col 4) (cast int (lit '-1' string)))	double	true	round(c4, -1)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit '-1' string)))	double	true	round(c5, -1)
+tuple	6	both	typed	(Round (col 6) (cast int (lit '-1' string)))	(decimal 38 0)	true	round(c6, -1)
+tuple	7	both	typed	(Round (col 7) (cast int (lit '-1' string)))	long	true	round(c7, -1)
+tuple	8	both	typed	(Round (col 8) (cast int (lit '-1' string)))	float	true	round(c8, -1)
+tuple	9	both	typed	(Round (col 9) (cast int (lit '-1' string)))	(decimal 2 0)	true	round(c9, -1)
+digest	bb1b0ddc99509cf2f162b2ee3ac9d0a6f8356dbc7c4d36172d5db3f58d9ae70b
+end
+cell	d1.round.9
+request	c1bfc04fa267aa84d91479058303c2a740dc259d01c9a09a408ad509689f25c9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, '2.7') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='2.7'	sourceType="STRING"	targetType="INT"
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit '2.7' string)))	(decimal 3 1)	true	round(c0, 2.7)
+tuple	1	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='2.7'	sourceType="STRING"	targetType="INT"
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit '2.7' string)))	(decimal 11 2)	true	round(c1, 2.7)
+tuple	2	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='2.7'	sourceType="STRING"	targetType="INT"
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit '2.7' string)))	(decimal 4 2)	true	round(c2, 2.7)
+tuple	3	both	typed	(Round (col 3) (cast int (lit '2.7' string)))	int	true	round(c3, 2.7)
+tuple	4	both	typed	(Round (col 4) (cast int (lit '2.7' string)))	double	true	round(c4, 2.7)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit '2.7' string)))	double	true	round(c5, 2.7)
+tuple	6	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='2.7'	sourceType="STRING"	targetType="INT"
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit '2.7' string)))	(decimal 38 0)	true	round(c6, 2.7)
+tuple	7	both	typed	(Round (col 7) (cast int (lit '2.7' string)))	long	true	round(c7, 2.7)
+tuple	8	both	typed	(Round (col 8) (cast int (lit '2.7' string)))	float	true	round(c8, 2.7)
+tuple	9	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='2.7'	sourceType="STRING"	targetType="INT"
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit '2.7' string)))	(decimal 3 2)	true	round(c9, 2.7)
+digest	e5873cf6dee5193e6736806b3724616ad1f34d121fe0cf1f8741cafc68abbbb6
+end
+cell	d1.round.10
+request	5cb6d811c4bd91fc9c8299216db3ba6c7a20f5b5315adcd51c0933ffe0885497
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 'x') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="INT"
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit 'x' string)))	(decimal 2 0)	true	round(c0, x)
+tuple	1	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="INT"
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit 'x' string)))	(decimal 9 0)	true	round(c1, x)
+tuple	2	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="INT"
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit 'x' string)))	(decimal 2 0)	true	round(c2, x)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 'x' string)))	int	true	round(c3, x)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 'x' string)))	double	true	round(c4, x)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 'x' string)))	double	true	round(c5, x)
+tuple	6	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="INT"
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit 'x' string)))	(decimal 38 0)	true	round(c6, x)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 'x' string)))	long	true	round(c7, x)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 'x' string)))	float	true	round(c8, x)
+tuple	9	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='x'	sourceType="STRING"	targetType="INT"
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit 'x' string)))	(decimal 1 0)	true	round(c9, x)
+digest	36dc0fb8e5af215d3f782a332f80afe539bbd4be0e283a2d00eca7a8602200e7
+end
+cell	d1.round.11
+request	2de8c864e1abfc4b9bab1f315fadfd704c379bf126b56903b0b6f25f3ffbcc19
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 3000000000L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	round(c0, 3000000000)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	round(c1, 3000000000)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	round(c2, 3000000000)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 3000000000L long)))	int	true	round(c3, 3000000000)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 3000000000L long)))	double	true	round(c4, 3000000000)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 3000000000L long)))	double	true	round(c5, 3000000000)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	round(c6, 3000000000)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 3000000000L long)))	long	true	round(c7, 3000000000)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 3000000000L long)))	float	true	round(c8, 3000000000)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	round(c9, 3000000000)
+digest	f082821bed5ac5c5de4525c0d7c978c1425dd39b61c713469f0cf1625207d4ef
+end
+cell	d1.round.12
+request	874c939bbaa89781761b23b4dd558d57d6f220cbcc9b1627b53c9687bb080ee2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -3000000000L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=-3000000000L
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit -3000000000L long)))	(decimal 3 1)	true	round(c0, -3000000000)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=-3000000000L
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit -3000000000L long)))	(decimal 11 2)	true	round(c1, -3000000000)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=-3000000000L
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit -3000000000L long)))	(decimal 38 37)	true	round(c2, -3000000000)
+tuple	3	both	typed	(Round (col 3) (cast int (lit -3000000000L long)))	int	true	round(c3, -3000000000)
+tuple	4	both	typed	(Round (col 4) (cast int (lit -3000000000L long)))	double	true	round(c4, -3000000000)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit -3000000000L long)))	double	true	round(c5, -3000000000)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=-3000000000L
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit -3000000000L long)))	(decimal 38 0)	true	round(c6, -3000000000)
+tuple	7	both	typed	(Round (col 7) (cast int (lit -3000000000L long)))	long	true	round(c7, -3000000000)
+tuple	8	both	typed	(Round (col 8) (cast int (lit -3000000000L long)))	float	true	round(c8, -3000000000)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=-3000000000L
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit -3000000000L long)))	(decimal 6 5)	true	round(c9, -3000000000)
+digest	1a7bb69483cf5b44ff3fcc9e2ef66c5ed4d74fd85ffbaebcda6406857333f056
+end
+cell	d1.round.13
+request	0a7ec0a123d327eeb6092df926af759090c8e00b03ed923f0d1bc55f2bbffbd3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 4294967298L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=4294967298L
+tuple	0	legacy	typed	(Round (col 0) (cast int (lit 4294967298L long)))	(decimal 3 1)	true	round(c0, 4294967298)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=4294967298L
+tuple	1	legacy	typed	(Round (col 1) (cast int (lit 4294967298L long)))	(decimal 11 2)	true	round(c1, 4294967298)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=4294967298L
+tuple	2	legacy	typed	(Round (col 2) (cast int (lit 4294967298L long)))	(decimal 4 2)	true	round(c2, 4294967298)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 4294967298L long)))	int	true	round(c3, 4294967298)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 4294967298L long)))	double	true	round(c4, 4294967298)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 4294967298L long)))	double	true	round(c5, 4294967298)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=4294967298L
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit 4294967298L long)))	(decimal 38 0)	true	round(c6, 4294967298)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 4294967298L long)))	long	true	round(c7, 4294967298)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 4294967298L long)))	float	true	round(c8, 4294967298)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=4294967298L
+tuple	9	legacy	typed	(Round (col 9) (cast int (lit 4294967298L long)))	(decimal 3 2)	true	round(c9, 4294967298)
+digest	38b24a3b08e34a3454110a30a7e2bc263850723824a04637a60233f6b798585a
+end
+cell	d1.round.14
+request	0e5ae2cdae6e74c1495eedc3f024af12969bca502be228d2508bb1172400a60f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 2L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit 2L long)))	(decimal 3 1)	true	round(c0, 2)
+tuple	1	both	typed	(Round (col 1) (cast int (lit 2L long)))	(decimal 11 2)	true	round(c1, 2)
+tuple	2	both	typed	(Round (col 2) (cast int (lit 2L long)))	(decimal 4 2)	true	round(c2, 2)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 2L long)))	int	true	round(c3, 2)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 2L long)))	double	true	round(c4, 2)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit 2L long)))	double	true	round(c5, 2)
+tuple	6	both	typed	(Round (col 6) (cast int (lit 2L long)))	(decimal 38 0)	true	round(c6, 2)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 2L long)))	long	true	round(c7, 2)
+tuple	8	both	typed	(Round (col 8) (cast int (lit 2L long)))	float	true	round(c8, 2)
+tuple	9	both	typed	(Round (col 9) (cast int (lit 2L long)))	(decimal 3 2)	true	round(c9, 2)
+digest	b8added381ad5338dc43da603b39ebfe4d6791959e7547ed90e2afa6d888ab8e
+end
+cell	d1.round.15
+request	3fbab8e49f2be833667df94b5edc64f32c5edef79e43c9bf81af4cf882e9aa11
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -2L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit -2L long)))	(decimal 3 0)	true	round(c0, -2)
+tuple	1	both	typed	(Round (col 1) (cast int (lit -2L long)))	(decimal 9 0)	true	round(c1, -2)
+tuple	2	both	typed	(Round (col 2) (cast int (lit -2L long)))	(decimal 3 0)	true	round(c2, -2)
+tuple	3	both	typed	(Round (col 3) (cast int (lit -2L long)))	int	true	round(c3, -2)
+tuple	4	both	typed	(Round (col 4) (cast int (lit -2L long)))	double	true	round(c4, -2)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit -2L long)))	double	true	round(c5, -2)
+tuple	6	both	typed	(Round (col 6) (cast int (lit -2L long)))	(decimal 38 0)	true	round(c6, -2)
+tuple	7	both	typed	(Round (col 7) (cast int (lit -2L long)))	long	true	round(c7, -2)
+tuple	8	both	typed	(Round (col 8) (cast int (lit -2L long)))	float	true	round(c8, -2)
+tuple	9	both	typed	(Round (col 9) (cast int (lit -2L long)))	(decimal 3 0)	true	round(c9, -2)
+digest	a57d675f64a9776695c9936647036c75ce0175516e95a97f6d380b494dc819f5
+end
+cell	d1.round.16
+request	0706b0679b6d12b65f928e2a544b3fe69f4610d0d492b73b5858f77ce0f9b21c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, 2147483647) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (lit 2147483647 int))	(decimal 3 1)	true	round(c0, 2147483647)
+tuple	1	both	typed	(Round (col 1) (lit 2147483647 int))	(decimal 11 2)	true	round(c1, 2147483647)
+tuple	2	both	typed	(Round (col 2) (lit 2147483647 int))	(decimal 38 37)	true	round(c2, 2147483647)
+tuple	3	both	typed	(Round (col 3) (lit 2147483647 int))	int	true	round(c3, 2147483647)
+tuple	4	both	typed	(Round (col 4) (lit 2147483647 int))	double	true	round(c4, 2147483647)
+tuple	5	both	typed	(Round (cast double (col 5)) (lit 2147483647 int))	double	true	round(c5, 2147483647)
+tuple	6	both	typed	(Round (col 6) (lit 2147483647 int))	(decimal 38 0)	true	round(c6, 2147483647)
+tuple	7	both	typed	(Round (col 7) (lit 2147483647 int))	long	true	round(c7, 2147483647)
+tuple	8	both	typed	(Round (col 8) (lit 2147483647 int))	float	true	round(c8, 2147483647)
+tuple	9	both	typed	(Round (col 9) (lit 2147483647 int))	(decimal 6 5)	true	round(c9, 2147483647)
+digest	179277aae97a751da57ab0e46db72b7ae9eec58c04f5c5ce1faeaf640fda09d8
+end
+cell	d1.round.17
+request	589e50881c5ee6143d9a440f7b720421a7d328ad7b8a29ac924ea9f3045e4ec6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -2147483648) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (lit -2147483648 int))	(decimal 2 0)	true	round(c0, -2147483648)
+tuple	1	both	typed	(Round (col 1) (lit -2147483648 int))	(decimal 9 0)	true	round(c1, -2147483648)
+tuple	2	both	typed	(Round (col 2) (lit -2147483648 int))	(decimal 2 0)	true	round(c2, -2147483648)
+tuple	3	both	typed	(Round (col 3) (lit -2147483648 int))	int	true	round(c3, -2147483648)
+tuple	4	both	typed	(Round (col 4) (lit -2147483648 int))	double	true	round(c4, -2147483648)
+tuple	5	both	typed	(Round (cast double (col 5)) (lit -2147483648 int))	double	true	round(c5, -2147483648)
+tuple	6	both	typed	(Round (col 6) (lit -2147483648 int))	(decimal 38 0)	true	round(c6, -2147483648)
+tuple	7	both	typed	(Round (col 7) (lit -2147483648 int))	long	true	round(c7, -2147483648)
+tuple	8	both	typed	(Round (col 8) (lit -2147483648 int))	float	true	round(c8, -2147483648)
+tuple	9	both	typed	(Round (col 9) (lit -2147483648 int))	(decimal 1 0)	true	round(c9, -2147483648)
+digest	7b10646c1f60c172181c597678de39704730d6305a1216fd2a8dd3388626b513
+end
+cell	d1.round.18
+request	419afac1aa04a245c7f20d63a58d5602c9372c746eda27f415c74ddc812d15d3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -2147483647) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (lit -2147483647 int))	(decimal 2 0)	true	round(c0, -2147483647)
+tuple	1	both	typed	(Round (col 1) (lit -2147483647 int))	(decimal 9 0)	true	round(c1, -2147483647)
+tuple	2	both	typed	(Round (col 2) (lit -2147483647 int))	(decimal 2 0)	true	round(c2, -2147483647)
+tuple	3	both	typed	(Round (col 3) (lit -2147483647 int))	int	true	round(c3, -2147483647)
+tuple	4	both	typed	(Round (col 4) (lit -2147483647 int))	double	true	round(c4, -2147483647)
+tuple	5	both	typed	(Round (cast double (col 5)) (lit -2147483647 int))	double	true	round(c5, -2147483647)
+tuple	6	both	typed	(Round (col 6) (lit -2147483647 int))	(decimal 38 0)	true	round(c6, -2147483647)
+tuple	7	both	typed	(Round (col 7) (lit -2147483647 int))	long	true	round(c7, -2147483647)
+tuple	8	both	typed	(Round (col 8) (lit -2147483647 int))	float	true	round(c8, -2147483647)
+tuple	9	both	typed	(Round (col 9) (lit -2147483647 int))	(decimal 1 0)	true	round(c9, -2147483647)
+digest	3aa7e45fecd51cd54dd6c6d610b1f00e7e431f1bc62db8e1d9c507caaba8afc4
+end
+cell	d1.round.19
+request	e617eb2e68da57b739b60faf52d5e0717a8add608abfd64dd9ca1d56a10e9a18
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, -40) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (lit -40 int))	(decimal 38 0)	true	round(c0, -40)
+tuple	1	both	typed	(Round (col 1) (lit -40 int))	(decimal 38 0)	true	round(c1, -40)
+tuple	2	both	typed	(Round (col 2) (lit -40 int))	(decimal 38 0)	true	round(c2, -40)
+tuple	3	both	typed	(Round (col 3) (lit -40 int))	int	true	round(c3, -40)
+tuple	4	both	typed	(Round (col 4) (lit -40 int))	double	true	round(c4, -40)
+tuple	5	both	typed	(Round (cast double (col 5)) (lit -40 int))	double	true	round(c5, -40)
+tuple	6	both	typed	(Round (col 6) (lit -40 int))	(decimal 38 0)	true	round(c6, -40)
+tuple	7	both	typed	(Round (col 7) (lit -40 int))	long	true	round(c7, -40)
+tuple	8	both	typed	(Round (col 8) (lit -40 int))	float	true	round(c8, -40)
+tuple	9	both	typed	(Round (col 9) (lit -40 int))	(decimal 38 0)	true	round(c9, -40)
+digest	7e2e62f019fe0737413937de9133a766fdcb318f060e133a322abd9314911fa5
+end
+cell	d1.round.20
+request	885f8933680ad8330ee82726c6ae8dd260f6f963382ad77b7c483d968aea5074
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT round({0}, NULL) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit NULL null)))	(decimal 2 0)	true	round(c0, NULL)
+tuple	1	both	typed	(Round (col 1) (cast int (lit NULL null)))	(decimal 9 0)	true	round(c1, NULL)
+tuple	2	both	typed	(Round (col 2) (cast int (lit NULL null)))	(decimal 2 0)	true	round(c2, NULL)
+tuple	3	both	typed	(Round (col 3) (cast int (lit NULL null)))	int	true	round(c3, NULL)
+tuple	4	both	typed	(Round (col 4) (cast int (lit NULL null)))	double	true	round(c4, NULL)
+tuple	5	both	typed	(Round (cast double (col 5)) (cast int (lit NULL null)))	double	true	round(c5, NULL)
+tuple	6	both	typed	(Round (col 6) (cast int (lit NULL null)))	(decimal 38 0)	true	round(c6, NULL)
+tuple	7	both	typed	(Round (col 7) (cast int (lit NULL null)))	long	true	round(c7, NULL)
+tuple	8	both	typed	(Round (col 8) (cast int (lit NULL null)))	float	true	round(c8, NULL)
+tuple	9	both	typed	(Round (col 9) (cast int (lit NULL null)))	(decimal 1 0)	true	round(c9, NULL)
+digest	50270e81ff9c5a54780ac73de91e32958f85c9672b992cf8a7d8098d3d31a5b9
+end
+cell	d1.round.21
+request	6e4f94247e3c8468046936f885c5167918d53357834ad1c06c3daa75fe53e244
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT bround({0}, 2.5D) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(BRound (col 0) (cast int (lit 2.5D double)))	(decimal 3 1)	true	bround(c0, 2.5)
+tuple	1	both	typed	(BRound (col 1) (cast int (lit 2.5D double)))	(decimal 11 2)	true	bround(c1, 2.5)
+tuple	2	both	typed	(BRound (col 2) (cast int (lit 2.5D double)))	(decimal 4 2)	true	bround(c2, 2.5)
+tuple	3	both	typed	(BRound (col 3) (cast int (lit 2.5D double)))	int	true	bround(c3, 2.5)
+tuple	4	both	typed	(BRound (col 4) (cast int (lit 2.5D double)))	double	true	bround(c4, 2.5)
+tuple	5	both	typed	(BRound (cast double (col 5)) (cast int (lit 2.5D double)))	double	true	bround(c5, 2.5)
+tuple	6	both	typed	(BRound (col 6) (cast int (lit 2.5D double)))	(decimal 38 0)	true	bround(c6, 2.5)
+tuple	7	both	typed	(BRound (col 7) (cast int (lit 2.5D double)))	long	true	bround(c7, 2.5)
+tuple	8	both	typed	(BRound (col 8) (cast int (lit 2.5D double)))	float	true	bround(c8, 2.5)
+tuple	9	both	typed	(BRound (col 9) (cast int (lit 2.5D double)))	(decimal 3 2)	true	bround(c9, 2.5)
+digest	99ddda8b3a24e656c2f5b3eb1ad497ca5d24aa22f348cc58828ff18b28c63e07
+end
+cell	d1.round.22
+request	77b32e292ed148af25114f7c09daf51571fb66d76a389bccca0f54fc76599c02
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT bround({0}, '1') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(BRound (col 0) (cast int (lit '1' string)))	(decimal 3 1)	true	bround(c0, 1)
+tuple	1	both	typed	(BRound (col 1) (cast int (lit '1' string)))	(decimal 10 1)	true	bround(c1, 1)
+tuple	2	both	typed	(BRound (col 2) (cast int (lit '1' string)))	(decimal 3 1)	true	bround(c2, 1)
+tuple	3	both	typed	(BRound (col 3) (cast int (lit '1' string)))	int	true	bround(c3, 1)
+tuple	4	both	typed	(BRound (col 4) (cast int (lit '1' string)))	double	true	bround(c4, 1)
+tuple	5	both	typed	(BRound (cast double (col 5)) (cast int (lit '1' string)))	double	true	bround(c5, 1)
+tuple	6	both	typed	(BRound (col 6) (cast int (lit '1' string)))	(decimal 38 0)	true	bround(c6, 1)
+tuple	7	both	typed	(BRound (col 7) (cast int (lit '1' string)))	long	true	bround(c7, 1)
+tuple	8	both	typed	(BRound (col 8) (cast int (lit '1' string)))	float	true	bround(c8, 1)
+tuple	9	both	typed	(BRound (col 9) (cast int (lit '1' string)))	(decimal 2 1)	true	bround(c9, 1)
+digest	81d2605d1c64409350287e3dde2c82df6ce66244e2c9e557af74b9675272880f
+end
+cell	d1.round.23
+request	f2c65dc58ef7f605c3731b913ba910fc5056cf5a9110741d272ec8e2c88d6047
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT bround({0}, 3000000000L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	0	legacy	typed	(BRound (col 0) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	bround(c0, 3000000000)
+tuple	1	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	1	legacy	typed	(BRound (col 1) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	bround(c1, 3000000000)
+tuple	2	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	2	legacy	typed	(BRound (col 2) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	bround(c2, 3000000000)
+tuple	3	both	typed	(BRound (col 3) (cast int (lit 3000000000L long)))	int	true	bround(c3, 3000000000)
+tuple	4	both	typed	(BRound (col 4) (cast int (lit 3000000000L long)))	double	true	bround(c4, 3000000000)
+tuple	5	both	typed	(BRound (cast double (col 5)) (cast int (lit 3000000000L long)))	double	true	bround(c5, 3000000000)
+tuple	6	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	6	legacy	typed	(BRound (col 6) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	bround(c6, 3000000000)
+tuple	7	both	typed	(BRound (col 7) (cast int (lit 3000000000L long)))	long	true	bround(c7, 3000000000)
+tuple	8	both	typed	(BRound (col 8) (cast int (lit 3000000000L long)))	float	true	bround(c8, 3000000000)
+tuple	9	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=3000000000L
+tuple	9	legacy	typed	(BRound (col 9) (cast int (lit 3000000000L long)))	(decimal 38 0)	true	bround(c9, 3000000000)
+digest	f118add2fa073ddde8021e29e58a13a45310422312e99dee5c8528681be00663
+end
+cell	d1.round.24
+request	79f3f1a17bcde2c04b96587959d6d6c5243caccd46805968dbbb04de89775d6e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT bround({0}, -2147483648) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(BRound (col 0) (lit -2147483648 int))	(decimal 2 0)	true	bround(c0, -2147483648)
+tuple	1	both	typed	(BRound (col 1) (lit -2147483648 int))	(decimal 9 0)	true	bround(c1, -2147483648)
+tuple	2	both	typed	(BRound (col 2) (lit -2147483648 int))	(decimal 2 0)	true	bround(c2, -2147483648)
+tuple	3	both	typed	(BRound (col 3) (lit -2147483648 int))	int	true	bround(c3, -2147483648)
+tuple	4	both	typed	(BRound (col 4) (lit -2147483648 int))	double	true	bround(c4, -2147483648)
+tuple	5	both	typed	(BRound (cast double (col 5)) (lit -2147483648 int))	double	true	bround(c5, -2147483648)
+tuple	6	both	typed	(BRound (col 6) (lit -2147483648 int))	(decimal 38 0)	true	bround(c6, -2147483648)
+tuple	7	both	typed	(BRound (col 7) (lit -2147483648 int))	long	true	bround(c7, -2147483648)
+tuple	8	both	typed	(BRound (col 8) (lit -2147483648 int))	float	true	bround(c8, -2147483648)
+tuple	9	both	typed	(BRound (col 9) (lit -2147483648 int))	(decimal 1 0)	true	bround(c9, -2147483648)
+digest	b702575747f5a012631f988828e90e8b077c2f8d4d5ad051d5fe19939fbc1249
+end
+cell	d1.round.25
+request	2b2f248a9604e9c2d56d309974d011142718f71f3f10c34896b5961c1701f3d5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT bround({0}, NULL) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(BRound (col 0) (cast int (lit NULL null)))	(decimal 2 0)	true	bround(c0, NULL)
+tuple	1	both	typed	(BRound (col 1) (cast int (lit NULL null)))	(decimal 9 0)	true	bround(c1, NULL)
+tuple	2	both	typed	(BRound (col 2) (cast int (lit NULL null)))	(decimal 2 0)	true	bround(c2, NULL)
+tuple	3	both	typed	(BRound (col 3) (cast int (lit NULL null)))	int	true	bround(c3, NULL)
+tuple	4	both	typed	(BRound (col 4) (cast int (lit NULL null)))	double	true	bround(c4, NULL)
+tuple	5	both	typed	(BRound (cast double (col 5)) (cast int (lit NULL null)))	double	true	bround(c5, NULL)
+tuple	6	both	typed	(BRound (col 6) (cast int (lit NULL null)))	(decimal 38 0)	true	bround(c6, NULL)
+tuple	7	both	typed	(BRound (col 7) (cast int (lit NULL null)))	long	true	bround(c7, NULL)
+tuple	8	both	typed	(BRound (col 8) (cast int (lit NULL null)))	float	true	bround(c8, NULL)
+tuple	9	both	typed	(BRound (col 9) (cast int (lit NULL null)))	(decimal 1 0)	true	bround(c9, NULL)
+digest	c802a3a788ea5495da475b5e5be77fccfafbf144057b673505e72ff88fd6906a
+end
+cell	d1.round.26
+request	aaeb2621ee587ba319a5a63e3a64c84524a596eebcd7f254d642d9034e87584a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT ceil({0}, -2147483648) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(RoundCeil (col 0) (lit -2147483648 int))	(decimal 2 0)	true	ceil(c0, -2147483648)
+tuple	1	both	typed	(RoundCeil (col 1) (lit -2147483648 int))	(decimal 9 0)	true	ceil(c1, -2147483648)
+tuple	2	both	typed	(RoundCeil (col 2) (lit -2147483648 int))	(decimal 2 0)	true	ceil(c2, -2147483648)
+tuple	3	both	typed	(RoundCeil (cast (decimal 10 0) (col 3)) (lit -2147483648 int))	(decimal 11 0)	true	ceil(c3, -2147483648)
+tuple	4	both	typed	(RoundCeil (cast (decimal 30 15) (col 4)) (lit -2147483648 int))	(decimal 16 0)	true	ceil(c4, -2147483648)
+tuple	5	both	typed	(RoundCeil (cast (decimal 38 18) (col 5)) (lit -2147483648 int))	(decimal 21 0)	true	ceil(c5, -2147483648)
+tuple	6	both	typed	(RoundCeil (col 6) (lit -2147483648 int))	(decimal 38 0)	true	ceil(c6, -2147483648)
+tuple	7	both	typed	(RoundCeil (cast (decimal 20 0) (col 7)) (lit -2147483648 int))	(decimal 21 0)	true	ceil(c7, -2147483648)
+tuple	8	both	typed	(RoundCeil (cast (decimal 14 7) (col 8)) (lit -2147483648 int))	(decimal 8 0)	true	ceil(c8, -2147483648)
+tuple	9	both	typed	(RoundCeil (col 9) (lit -2147483648 int))	(decimal 1 0)	true	ceil(c9, -2147483648)
+digest	9fda7e956dddbdba99bba0c6c2ccc2a6f1062d83cfb84f61e37e686d3c4a1ced
+end
+cell	d1.round.27
+request	0107e79a5b5231ab6c60c564bcec31ea0d602fb481e02f311fbde2d3bd0f08d5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT ceil({0}, 2147483647) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(RoundCeil (col 0) (lit 2147483647 int))	(decimal 3 1)	true	ceil(c0, 2147483647)
+tuple	1	both	typed	(RoundCeil (col 1) (lit 2147483647 int))	(decimal 11 2)	true	ceil(c1, 2147483647)
+tuple	2	both	typed	(RoundCeil (col 2) (lit 2147483647 int))	(decimal 38 37)	true	ceil(c2, 2147483647)
+tuple	3	both	typed	(RoundCeil (cast (decimal 10 0) (col 3)) (lit 2147483647 int))	(decimal 11 0)	true	ceil(c3, 2147483647)
+tuple	4	both	typed	(RoundCeil (cast (decimal 30 15) (col 4)) (lit 2147483647 int))	(decimal 31 15)	true	ceil(c4, 2147483647)
+tuple	5	both	typed	(RoundCeil (cast (decimal 38 18) (col 5)) (lit 2147483647 int))	(decimal 38 18)	true	ceil(c5, 2147483647)
+tuple	6	both	typed	(RoundCeil (col 6) (lit 2147483647 int))	(decimal 38 0)	true	ceil(c6, 2147483647)
+tuple	7	both	typed	(RoundCeil (cast (decimal 20 0) (col 7)) (lit 2147483647 int))	(decimal 21 0)	true	ceil(c7, 2147483647)
+tuple	8	both	typed	(RoundCeil (cast (decimal 14 7) (col 8)) (lit 2147483647 int))	(decimal 15 7)	true	ceil(c8, 2147483647)
+tuple	9	both	typed	(RoundCeil (col 9) (lit 2147483647 int))	(decimal 6 5)	true	ceil(c9, 2147483647)
+digest	958c9f67cd3e2637acd8208c97e952cbc4954eee034fb41d27ec8acd78f9af96
+end
+cell	d1.round.28
+request	a2962079768153f2c46a06037ea9c5505ce67871890b3f403c6215a6422ef855
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT ceil({0}, -2) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(RoundCeil (col 0) (lit -2 int))	(decimal 3 0)	true	ceil(c0, -2)
+tuple	1	both	typed	(RoundCeil (col 1) (lit -2 int))	(decimal 9 0)	true	ceil(c1, -2)
+tuple	2	both	typed	(RoundCeil (col 2) (lit -2 int))	(decimal 3 0)	true	ceil(c2, -2)
+tuple	3	both	typed	(RoundCeil (cast (decimal 10 0) (col 3)) (lit -2 int))	(decimal 11 0)	true	ceil(c3, -2)
+tuple	4	both	typed	(RoundCeil (cast (decimal 30 15) (col 4)) (lit -2 int))	(decimal 16 0)	true	ceil(c4, -2)
+tuple	5	both	typed	(RoundCeil (cast (decimal 38 18) (col 5)) (lit -2 int))	(decimal 21 0)	true	ceil(c5, -2)
+tuple	6	both	typed	(RoundCeil (col 6) (lit -2 int))	(decimal 38 0)	true	ceil(c6, -2)
+tuple	7	both	typed	(RoundCeil (cast (decimal 20 0) (col 7)) (lit -2 int))	(decimal 21 0)	true	ceil(c7, -2)
+tuple	8	both	typed	(RoundCeil (cast (decimal 14 7) (col 8)) (lit -2 int))	(decimal 8 0)	true	ceil(c8, -2)
+tuple	9	both	typed	(RoundCeil (col 9) (lit -2 int))	(decimal 3 0)	true	ceil(c9, -2)
+digest	8a8c3026e7a2357a19f07b845df098c7c2de073404a1cf282ead1b77ffa105df
+end
+cell	d1.round.29
+request	cd41c30e45fcd94237c5601e6681a9e7b9b30e31969f6f80d4eb36536ab54e8f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT floor({0}, -2147483648) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(RoundFloor (col 0) (lit -2147483648 int))	(decimal 2 0)	true	floor(c0, -2147483648)
+tuple	1	both	typed	(RoundFloor (col 1) (lit -2147483648 int))	(decimal 9 0)	true	floor(c1, -2147483648)
+tuple	2	both	typed	(RoundFloor (col 2) (lit -2147483648 int))	(decimal 2 0)	true	floor(c2, -2147483648)
+tuple	3	both	typed	(RoundFloor (cast (decimal 10 0) (col 3)) (lit -2147483648 int))	(decimal 11 0)	true	floor(c3, -2147483648)
+tuple	4	both	typed	(RoundFloor (cast (decimal 30 15) (col 4)) (lit -2147483648 int))	(decimal 16 0)	true	floor(c4, -2147483648)
+tuple	5	both	typed	(RoundFloor (cast (decimal 38 18) (col 5)) (lit -2147483648 int))	(decimal 21 0)	true	floor(c5, -2147483648)
+tuple	6	both	typed	(RoundFloor (col 6) (lit -2147483648 int))	(decimal 38 0)	true	floor(c6, -2147483648)
+tuple	7	both	typed	(RoundFloor (cast (decimal 20 0) (col 7)) (lit -2147483648 int))	(decimal 21 0)	true	floor(c7, -2147483648)
+tuple	8	both	typed	(RoundFloor (cast (decimal 14 7) (col 8)) (lit -2147483648 int))	(decimal 8 0)	true	floor(c8, -2147483648)
+tuple	9	both	typed	(RoundFloor (col 9) (lit -2147483648 int))	(decimal 1 0)	true	floor(c9, -2147483648)
+digest	6fb18fad804fc6bef3e7722b3c5a918a8747882531b98b5591d30089e05a2def
+end
+cell	d1.round.30
+request	833a9a380efc2f05f8de6e80d571a4aea565b4641bf2d234e1d272305476e9cf
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT floor({0}, 2147483647) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(RoundFloor (col 0) (lit 2147483647 int))	(decimal 3 1)	true	floor(c0, 2147483647)
+tuple	1	both	typed	(RoundFloor (col 1) (lit 2147483647 int))	(decimal 11 2)	true	floor(c1, 2147483647)
+tuple	2	both	typed	(RoundFloor (col 2) (lit 2147483647 int))	(decimal 38 37)	true	floor(c2, 2147483647)
+tuple	3	both	typed	(RoundFloor (cast (decimal 10 0) (col 3)) (lit 2147483647 int))	(decimal 11 0)	true	floor(c3, 2147483647)
+tuple	4	both	typed	(RoundFloor (cast (decimal 30 15) (col 4)) (lit 2147483647 int))	(decimal 31 15)	true	floor(c4, 2147483647)
+tuple	5	both	typed	(RoundFloor (cast (decimal 38 18) (col 5)) (lit 2147483647 int))	(decimal 38 18)	true	floor(c5, 2147483647)
+tuple	6	both	typed	(RoundFloor (col 6) (lit 2147483647 int))	(decimal 38 0)	true	floor(c6, 2147483647)
+tuple	7	both	typed	(RoundFloor (cast (decimal 20 0) (col 7)) (lit 2147483647 int))	(decimal 21 0)	true	floor(c7, 2147483647)
+tuple	8	both	typed	(RoundFloor (cast (decimal 14 7) (col 8)) (lit 2147483647 int))	(decimal 15 7)	true	floor(c8, 2147483647)
+tuple	9	both	typed	(RoundFloor (col 9) (lit 2147483647 int))	(decimal 6 5)	true	floor(c9, 2147483647)
+digest	3da6e9bf278b302f9ad148b1a890a0536874ef47f156c3a29cf1081928fe9757
+end
+cell	d1.round.31
+request	4c925c01433cd8acdaaa8b6dfad72ae2e944f0bf39b1ad610468f3c6c2ab4271
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT floor({0}, 2L) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	1	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	2	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	3	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	4	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	5	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	6	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	7	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	8	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	9	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+digest	93ee27bb2590ab82d6e359022eeccea840a33b5e906beafa3c8302d465653c16
+end
+cell	d1.round.32
+request	c13232203b40d462f0df5092905e8b51c8c8a68cb52910fbdbbda649e80e4858
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT ceil({0}, '1') FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	1	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	2	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	3	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	4	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	5	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	6	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	7	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	8	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	9	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+digest	a3542d69a3528b262d558f6640280c2f229550b090f3c8c2133dff3cf53bc286
+end
+cell	d1.round.33
+request	7826a48c3abdeb1fc9f39833b3186db55c75804b3768f30adfc9c207ec0fe98a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT ceil({0}, 1.5) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	1	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	2	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	3	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	4	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	5	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	6	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	7	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	8	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+tuple	9	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`ceil`	paramName=`scale`	paramType="INT"
+digest	1d69a42bbbcb261e8e8ac535b97e3d4957c1cefd68498b19b2d5da8b068010d5
+end
+cell	d1.round.34
+request	a7938aa8e3121addc7d5d05c487cf4dc246d4581c8de6122b311c6f5db0ceb4d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT floor({0}, NULL) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	1	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	2	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	3	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	4	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	5	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	6	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	7	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	8	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+tuple	9	both	refused	NON_FOLDABLE_ARGUMENT	funcName=`floor`	paramName=`scale`	paramType="INT"
+digest	f14c6df6d661017334cdf1a298b0051b1d9a410c6cc64056f5fd576087134205
+end
+cell	d1.round.35
+request	950cdba467f6219db087d1eabfc32044a9719d8089023938fe9f6543a96685d8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:26:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(1.5 AS DECIMAL(2,1)) AS c0, CAST(NULL AS DECIMAL(10,2)) AS c1, CAST(0.5 AS DECIMAL(38,37)) AS c2, 1 AS c3, 1.5D AS c4, '1.5' AS c5, CAST(0 AS DECIMAL(38,0)) AS c6, 1L AS c7, CAST(1 AS FLOAT) AS c8, CAST(NULL AS DECIMAL(5,5)) AS c9
+question	SELECT ceiling({0}, -2147483648) FROM p
+outcome	answered
+column	(field "c0" (decimal 2 1) false)
+column	(field "c1" (decimal 10 2) true)
+column	(field "c2" (decimal 38 37) false)
+column	(field "c3" int false)
+column	(field "c4" double false)
+column	(field "c5" string false)
+column	(field "c6" (decimal 38 0) false)
+column	(field "c7" long false)
+column	(field "c8" float false)
+column	(field "c9" (decimal 5 5) true)
+tuple	0	both	typed	(RoundCeil (col 0) (lit -2147483648 int))	(decimal 2 0)	true	ceiling(c0, -2147483648)
+tuple	1	both	typed	(RoundCeil (col 1) (lit -2147483648 int))	(decimal 9 0)	true	ceiling(c1, -2147483648)
+tuple	2	both	typed	(RoundCeil (col 2) (lit -2147483648 int))	(decimal 2 0)	true	ceiling(c2, -2147483648)
+tuple	3	both	typed	(RoundCeil (cast (decimal 10 0) (col 3)) (lit -2147483648 int))	(decimal 11 0)	true	ceiling(c3, -2147483648)
+tuple	4	both	typed	(RoundCeil (cast (decimal 30 15) (col 4)) (lit -2147483648 int))	(decimal 16 0)	true	ceiling(c4, -2147483648)
+tuple	5	both	typed	(RoundCeil (cast (decimal 38 18) (col 5)) (lit -2147483648 int))	(decimal 21 0)	true	ceiling(c5, -2147483648)
+tuple	6	both	typed	(RoundCeil (col 6) (lit -2147483648 int))	(decimal 38 0)	true	ceiling(c6, -2147483648)
+tuple	7	both	typed	(RoundCeil (cast (decimal 20 0) (col 7)) (lit -2147483648 int))	(decimal 21 0)	true	ceiling(c7, -2147483648)
+tuple	8	both	typed	(RoundCeil (cast (decimal 14 7) (col 8)) (lit -2147483648 int))	(decimal 8 0)	true	ceiling(c8, -2147483648)
+tuple	9	both	typed	(RoundCeil (col 9) (lit -2147483648 int))	(decimal 1 0)	true	ceiling(c9, -2147483648)
+digest	e1ec0e80b06ace254b475adefeb31921b21274645000ee8a0ff5fcf7169fade9
+end
