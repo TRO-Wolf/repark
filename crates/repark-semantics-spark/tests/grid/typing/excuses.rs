@@ -96,7 +96,16 @@ pub const EXCUSES: &[(&str, &str, usize)] = &[
         "known: plan-logical's validator compares a CASE value's struct field names with case, so the analyzer casts a value whose names differ only in case; Spark keeps the value as it is",
         12,
     ),
-    ("common.", "not yet: a set operation", 4418),
+    (
+        "common.",
+        "known: plan-logical's validator compares a set operation's struct field names with case, so the analyzer casts a side whose names differ only in case; Spark keeps the side as it is",
+        12,
+    ),
+    (
+        "common.",
+        "not yet: the error INCOMPATIBLE_COLUMN_TYPE, which the condition table does not hold",
+        3128,
+    ),
     (
         "common.",
         "not yet: array, whose rule here is a test's own",

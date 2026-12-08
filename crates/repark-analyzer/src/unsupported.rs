@@ -11,13 +11,13 @@ pub enum Unsupported {
     Join,
     Aggregate,
     Window,
-    SetOperation,
-    CommonTableExpression,
+    SetByName,
+    RecursiveCte,
+    Expansion,
+    LimitValue,
     OrderBy,
     Limit,
     Generator,
-    InlineTable,
-    DerivedTable,
     TimeTravel,
     RelationOptions,
     Subquery,
@@ -39,6 +39,7 @@ pub enum Unsupported {
     SessionVariable(String),
     Setting(String),
     CharColumn,
+    Condition(&'static str),
 }
 
 impl Unsupported {
@@ -51,13 +52,15 @@ impl Unsupported {
             Unsupported::Join => "a join".to_string(),
             Unsupported::Aggregate => "GROUP BY or an aggregate".to_string(),
             Unsupported::Window => "a window".to_string(),
-            Unsupported::SetOperation => "a set operation".to_string(),
-            Unsupported::CommonTableExpression => "a common table expression".to_string(),
+            Unsupported::SetByName => "a set operation by name".to_string(),
+            Unsupported::RecursiveCte => "a recursive common table expression".to_string(),
+            Unsupported::LimitValue => "a LIMIT or OFFSET value that is no literal".to_string(),
+            Unsupported::Expansion => {
+                "common table expressions read more often than the binding budget".to_string()
+            }
             Unsupported::OrderBy => "ORDER BY".to_string(),
             Unsupported::Limit => "LIMIT or OFFSET".to_string(),
             Unsupported::Generator => "a generator".to_string(),
-            Unsupported::InlineTable => "an inline table".to_string(),
-            Unsupported::DerivedTable => "a derived table".to_string(),
             Unsupported::TimeTravel => "time travel".to_string(),
             Unsupported::RelationOptions => "relation options".to_string(),
             Unsupported::Subquery => "a subquery".to_string(),
@@ -81,6 +84,9 @@ impl Unsupported {
             Unsupported::SessionVariable(name) => format!("the session variable {name}"),
             Unsupported::Setting(name) => format!("the setting {name}"),
             Unsupported::CharColumn => "a table with a CHAR or VARCHAR column".to_string(),
+            Unsupported::Condition(name) => {
+                format!("the error {name}, which the condition table does not hold")
+            }
         }
     }
 
@@ -92,13 +98,13 @@ impl Unsupported {
             Unsupported::Join
             | Unsupported::Aggregate
             | Unsupported::Window
-            | Unsupported::SetOperation
-            | Unsupported::CommonTableExpression
+            | Unsupported::SetByName
+            | Unsupported::RecursiveCte
+            | Unsupported::Expansion
+            | Unsupported::LimitValue
             | Unsupported::OrderBy
             | Unsupported::Limit
             | Unsupported::Generator
-            | Unsupported::InlineTable
-            | Unsupported::DerivedTable
             | Unsupported::Relation(_)
             | Unsupported::TimeTravel
             | Unsupported::RelationOptions
@@ -108,6 +114,7 @@ impl Unsupported {
             | Unsupported::LongQualifier
             | Unsupported::LateralAlias => "A3",
             Unsupported::Subquery | Unsupported::OuterReference => "A4",
+            Unsupported::Condition(_) => "A5",
             Unsupported::Lambda
             | Unsupported::Expression(_)
             | Unsupported::UnknownFunction(_)

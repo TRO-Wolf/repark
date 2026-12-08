@@ -3,7 +3,9 @@ use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{Context, RelationName, TableDescription};
 use repark_error::{Condition, Error, text};
 use repark_function_api::Declaration;
-use repark_plan_logical::{CastKind, ColumnId, Expr, Plan, ProjectItem, Statement, validate};
+use repark_plan_logical::{
+    CastKind, ColumnId, Expr, Plan, ProjectItem, SetKind, Statement, validate,
+};
 use repark_semantics_spark::{Spark, declarations};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
 use repark_testkit::function_lookup::MemoryFunctions;
@@ -197,10 +199,54 @@ pub fn bind_checked(
 
 fn columns_of(plan: &Plan) -> Vec<ColumnId> {
     let mut current = plan;
-    while let Plan::Filter(filter) = current {
-        current = &filter.input;
+    loop {
+        current = match current {
+            Plan::Filter(filter) => &filter.input,
+            Plan::Project(project) => &project.input,
+            Plan::Scan(_)
+            | Plan::Values(_)
+            | Plan::Join(_)
+            | Plan::DependentJoin(_)
+            | Plan::Aggregate(_)
+            | Plan::Window(_)
+            | Plan::Generate(_)
+            | Plan::Sort(_)
+            | Plan::Limit(_)
+            | Plan::SetOperation(_) => break,
+        };
     }
     current.shows().iter().map(|shown| shown.id).collect()
+}
+
+fn tree_of(plan: &Plan) -> Option<String> {
+    if let Plan::SetOperation(node) = plan {
+        let class = match node.kind {
+            SetKind::Union => "Union",
+            SetKind::Intersect => "Intersect",
+            SetKind::Except => "Except",
+        };
+        let mut parts = vec![class.to_string()];
+        for input in &node.inputs {
+            parts.push(tree_of(input)?);
+        }
+        let tree = format!("({})", parts.join(" "));
+        if node.distinct && node.kind == SetKind::Union {
+            return Some(format!("(Distinct {tree})"));
+        }
+        return Some(tree);
+    }
+    let Plan::Project(project) = plan else {
+        return None;
+    };
+    let columns = columns_of(&project.input);
+    let item = project.items.first()?;
+    Some(match item {
+        ProjectItem::Keep(reference) => columns
+            .iter()
+            .position(|id| *id == reference.id)
+            .map_or_else(|| "(attribute)".to_string(), |at| format!("(col {at})")),
+        ProjectItem::Define(definition) => render(&definition.value, &columns),
+    })
 }
 
 pub fn print_value<T: text::Text>(value: &T) -> String {
@@ -267,18 +313,7 @@ pub fn rendered(statement: &Statement) -> Option<Found> {
     let Statement::Query(query) = statement else {
         return None;
     };
-    let Plan::Project(project) = &query.input else {
-        return None;
-    };
-    let columns = columns_of(&project.input);
-    let item = project.items.first()?;
-    let tree = match item {
-        ProjectItem::Keep(reference) => columns
-            .iter()
-            .position(|id| *id == reference.id)
-            .map_or_else(|| "(attribute)".to_string(), |at| format!("(col {at})")),
-        ProjectItem::Define(definition) => render(&definition.value, &columns),
-    };
+    let tree = tree_of(&query.input)?;
     let shown = statement.output();
     let first = shown.first()?;
     Some(Found {
@@ -517,6 +552,8 @@ pub enum Outcome {
 
 pub const METADATA: &str =
     "a call's result type holds no field metadata (repark-function-api's signature)";
+pub const SET_RENAMED: &str = "plan-logical's validator compares a set operation's struct field names with case, so the analyzer casts a side whose names differ only in case; Spark keeps the side as it is";
+
 pub const CASE_RENAMED: &str = "plan-logical's validator compares a CASE value's struct field names with case, so the analyzer casts a value whose names differ only in case; Spark keeps the value as it is";
 
 fn stripped(node: Node) -> Node {
@@ -610,6 +647,15 @@ fn judge_typed(id: &str, spark: &Typed, statement: &Statement, validator: bool) 
         && mine.nullable == *nullable
     {
         return Outcome::Known(METADATA);
+    }
+    if !same
+        && print_value(data_type) == print_value(&mine.data_type)
+        && mine.nullable == *nullable
+        && mine.name == *name
+        && tree.starts_with("(Union ")
+        && without_casts(tree) == without_casts(&mine.tree)
+    {
+        return Outcome::Known(SET_RENAMED);
     }
     if !same {
         return Outcome::Off(format!(

@@ -2,7 +2,7 @@ use repark_conf::Snapshot;
 use repark_error::Error;
 use repark_function_api::{Argument, Coercion, FunctionId, Mode};
 use repark_plan_spec::{BinaryOp, LikeKind, UnaryOp};
-use repark_types::DataType;
+use repark_types::{DataType, Scalar};
 
 use crate::output::Shape;
 
@@ -31,6 +31,9 @@ pub enum RelationKind {
     Table,
     TemporaryView,
     View,
+    Derived,
+    CommonTable,
+    Inline,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -173,6 +176,76 @@ pub trait TypeRules {
         strengths: &[Strength],
         types: &[DataType],
     ) -> Result<Vec<Option<DataType>>, Error>;
+
+    fn inline_column(&self, types: &[DataType], name: &str, mode: &Mode)
+    -> Result<DataType, Error>;
+
+    fn set_column(
+        &self,
+        operation: SetOperation,
+        position: usize,
+        types: &[DataType],
+        mode: &Mode,
+    ) -> Result<DataType, Error>;
+
+    fn set_output(&self, operation: SetOperation, types: &[DataType]) -> Result<(), Error>;
+
+    fn set_merged(&self, operation: SetOperation, left: &DataType, right: &DataType) -> DataType;
+
+    fn set_resolved(&self, types: &[DataType]) -> bool;
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetOperator {
+    Union,
+    Intersect,
+    Except,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SetOperation {
+    pub operator: SetOperator,
+    pub distinct: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LimitClause {
+    Limit,
+    Offset,
+}
+
+pub struct LimitValue<'a> {
+    pub clause: LimitClause,
+    pub data_type: &'a DataType,
+    pub foldable: bool,
+    pub value: Option<&'a Scalar>,
+    pub sql: Option<&'a str>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RelationSource {
+    CommonTable,
+    Catalog,
+}
+
+pub trait RelationRules {
+    fn order(&self) -> &[RelationSource];
+
+    fn renamed(&self, kind: RelationKind, alias: &str, columns: usize, names: usize) -> Error;
+
+    fn inline_name(&self, position: usize) -> String;
+
+    fn inline_arity(&self, expected: usize, found: usize, row: usize) -> Error;
+
+    fn inline_value(&self, sql: &str) -> Error;
+
+    fn evaluated_late(&self, function: &str) -> bool;
+
+    fn limit(&self, value: &LimitValue<'_>) -> Result<Option<u64>, Error>;
+
+    fn limit_and_offset(&self, limit: u64, offset: u64) -> Result<(), Error>;
+
+    fn set_arity(&self, operation: SetOperation, first: usize, found: usize) -> Error;
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -237,6 +310,8 @@ pub trait Dialect {
     fn output(&self) -> &dyn OutputNames;
 
     fn operators(&self) -> &dyn Operators;
+
+    fn relations(&self) -> &dyn RelationRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

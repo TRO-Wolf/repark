@@ -85,3 +85,8 @@ recorded difference is a named row in `tests/grid/typing/differences.rs` with it
 | A2-C7 | test gap | The trim setting compared with the wrong case sensitivity is caught by no test. |
 | A2-C8 | refuses by name | A qualified collation name is not yet supported. |
 | A2-C9 | cost | A long `||` chain costs quadratic time, bounded by the parser's limits. |
+| A3a-S1 | error text | Thirteen Spark conditions that `repark-error` does not hold are refused by name with Spark's own condition name: the arity of an alias list, three of inline tables, four of `LIMIT`, the sum of `LIMIT` and `OFFSET`, the column count and column type of a set operation, and set operations over map and variant. About 490 cells of the composed set. Adding the conditions to `repark-error` makes these equal refusals with no change here. |
+| A3a-S2 | error text | Spark raises `INTERNAL_ERROR` for `INTERSECT` and `EXCEPT` of a collated string and an interval; the engine refuses by name. Nine cells. |
+| A3a-S3 | tree shape | A set side whose struct field names differ only in letter case is cast, because the logical plan's validator compares names exactly; Spark casts nothing. Type, nullability and name are equal. Twelve typing cells. |
+| A3a-S4 | test gap | The refusal of a value in an inline table that cannot be evaluated is reached by no function the declarations hold (`rand`, `uuid`). |
+| A3a-S5 | refuses where Spark answers | About 1,100 cells of the composed set call a function the dialect's declarations do not hold (`array`, `named_struct`, `count` and others); most are corpus statements. |

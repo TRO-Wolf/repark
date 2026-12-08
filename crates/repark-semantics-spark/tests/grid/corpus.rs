@@ -4,7 +4,9 @@ use repark_analyzer::{Inputs, ViewBodies, analyze};
 use repark_connector_api::Context;
 use repark_error::Condition;
 use repark_error::text::unescape;
-use repark_plan_spec::{Expr, ExprKind, Relation, RelationKind, Statement, StatementKind};
+use repark_plan_spec::{
+    Expr, ExprKind, Relation, RelationKind, Statement, StatementKind, Visit, Walk,
+};
 use repark_semantics_spark::{Spark, declarations};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
 use repark_testkit::function_lookup::{MemoryFunctions, suite_declarations};
@@ -28,6 +30,39 @@ fn single_relation(query: &Relation) -> Option<&[Expr]> {
         RelationKind::Table { .. } | RelationKind::OneRow {}
     )
     .then_some(items)
+}
+
+pub const COMPOSED: &[&str] = &[
+    "not yet: a derived table",
+    "not yet: a common table expression",
+    "not yet: an inline table",
+    "not yet: LIMIT or OFFSET",
+    "not yet: a set operation",
+];
+
+pub fn needs_no_table(statement: &Statement) -> bool {
+    let mut defined: Vec<String> = Vec::new();
+    let mut named: Vec<String> = Vec::new();
+    let mut other = false;
+    statement.walk(&mut |visit| match visit {
+        Visit::Cte(cte) => defined.push(cte.name.to_ascii_lowercase()),
+        Visit::Relation(relation) => {
+            if let RelationKind::Table { name, .. } = &relation.kind {
+                match name.parts() {
+                    Some([single]) => named.push(single.to_ascii_lowercase()),
+                    Some(_) | None => other = true,
+                }
+            }
+        }
+        Visit::Statement(_)
+        | Visit::Expr(_)
+        | Visit::SortItem(_)
+        | Visit::Assignment(_)
+        | Visit::MergeClause(_)
+        | Visit::ColumnDef(_)
+        | Visit::NamedWindow(_) => {}
+    });
+    !other && named.iter().all(|name| defined.contains(name))
 }
 
 fn class(item: &Expr) -> &'static str {
@@ -110,6 +145,8 @@ fn the_corpus_queries_counted_by_what_stops_them() {
     let lookup = MemoryFunctions::new(declared).unwrap();
     let mut outcomes: BTreeMap<String, usize> = BTreeMap::new();
     let mut names: BTreeMap<&'static str, usize> = BTreeMap::new();
+    let mut kept: Vec<String> = Vec::new();
+    let mut tableless: BTreeMap<String, usize> = BTreeMap::new();
     let mut total = 0;
     let mut timed = 0;
     let mut spent = std::time::Duration::ZERO;
@@ -136,6 +173,12 @@ fn the_corpus_queries_counted_by_what_stops_them() {
                     spent += begun.elapsed();
                     timed += 1;
                 }
+                if needs_no_table(&statement) {
+                    *tableless.entry(found.clone()).or_default() += 1;
+                    if COMPOSED.contains(&found.as_str()) {
+                        kept.push(line.to_string());
+                    }
+                }
                 found
             }
         };
@@ -154,5 +197,20 @@ fn the_corpus_queries_counted_by_what_stops_them() {
     }
     for (class, count) in names {
         eprintln!("output names\t{count}\t{class}");
+    }
+    for (key, count) in tableless {
+        eprintln!("needs no table\t{count}\t{key}");
+    }
+    eprintln!(
+        "needs no table and stops at a composed relation: {}",
+        kept.len()
+    );
+    if let Ok(out) = std::env::var("REPARK_ANALYZER_CORPUS_KEEP") {
+        let mut text = String::new();
+        for kept in &kept {
+            text.push_str(kept);
+            text.push('\n');
+        }
+        std::fs::write(out, text).unwrap();
     }
 }

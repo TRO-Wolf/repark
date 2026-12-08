@@ -1,3 +1,4 @@
+mod composed;
 mod corpus;
 mod depth;
 mod dml;

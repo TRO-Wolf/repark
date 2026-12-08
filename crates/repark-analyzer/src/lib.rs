@@ -4,7 +4,9 @@
 mod analyze;
 mod between;
 mod call;
+mod derived;
 mod expr;
+mod inline;
 mod lookup;
 mod output;
 mod prepass;
@@ -12,6 +14,7 @@ mod reach;
 mod relation;
 mod rules;
 mod scope;
+mod setop;
 mod star;
 mod unsupported;
 
@@ -20,8 +23,9 @@ pub use output::{Shape, ShapeKind};
 pub use prepass::{Refers, Written, refers, refers_in};
 pub use rules::{
     Between, Branches, CastForm, Collating, Container, Dialect, Identifiers, Interpretation,
-    KeyKind, NameRules, Naming, OnFailure, Operand, Operators, OutputNames, QualifierMatch,
-    RelationKind, Replaced, Rewrite, Rules, StarTarget, Step, Strength, TypeRules,
+    KeyKind, LimitClause, LimitValue, NameRules, Naming, OnFailure, Operand, Operators,
+    OutputNames, QualifierMatch, RelationKind, RelationRules, RelationSource, Replaced, Rewrite,
+    Rules, SetOperation, SetOperator, StarTarget, Step, Strength, TypeRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

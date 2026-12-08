@@ -246,9 +246,9 @@ def error_lines(exc: BaseException, text: str) -> list[str]:
     parameters = _call(exc, "getMessageParameters") or {}
     lines.extend(line("parameter", str(key), str(parameters[key])) for key in sorted(parameters))
     lines.extend(_context_lines(exc, origin, text))
-    message = _call(exc, "getMessage") or str(exc)
+    message = _call(exc, "getMessage") or _call(origin, "getMessage") or str(exc)
     lines.append(line("message", str(message)))
-    shown = _call(origin, "getSimpleMessage") or str(exc)
+    shown = _call(origin, "getSimpleMessage") or _call(origin, "getMessage") or str(exc)
     lines.append(line("shown", str(shown)))
     return lines
 

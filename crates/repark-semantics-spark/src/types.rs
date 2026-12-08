@@ -1,4 +1,4 @@
-use repark_analyzer::{Branches, CastForm, Collating, Operand, Strength, TypeRules};
+use repark_analyzer::{Branches, CastForm, Collating, Operand, SetOperation, Strength, TypeRules};
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
 use repark_function_api::{Argument, Expect, FunctionId, Mode, Origin, ordinal, quoted_type};
@@ -420,6 +420,76 @@ impl TypeRules for SparkTypes {
 
     fn collate(&self, input: &Operand<'_>, collation: &str) -> Result<DataType, Error> {
         crate::collation::collate(input, collation)
+    }
+
+    fn inline_column(
+        &self,
+        types: &[DataType],
+        name: &str,
+        _mode: &Mode,
+    ) -> Result<DataType, Error> {
+        let (width, refusal) = crate::relations::SPARK_RELATIONS.inline_common.rule;
+        wider_common(types, width, Merge::new(false, self.case_sensitive)).ok_or_else(|| {
+            crate::relations::spark_error(refusal, &[("colName", format!("`{name}`"))])
+        })
+    }
+
+    fn set_column(
+        &self,
+        operation: SetOperation,
+        position: usize,
+        types: &[DataType],
+        mode: &Mode,
+    ) -> Result<DataType, Error> {
+        let (width, refusal) = crate::relations::SPARK_RELATIONS.set_common.rule;
+        wider_common(types, width, self.merge(mode)).ok_or_else(|| {
+            let printed = |at: usize| {
+                types
+                    .get(at)
+                    .map_or_else(String::new, |found| quoted_type(&found.sql()))
+            };
+            crate::relations::spark_error(
+                refusal,
+                &[
+                    (
+                        "operator",
+                        crate::relations::operator_name(operation).to_string(),
+                    ),
+                    ("columnOrdinalNumber", ordinal(position)),
+                    ("tableOrdinalNumber", "second".to_string()),
+                    ("dataType1", printed(1)),
+                    ("dataType2", printed(0)),
+                    ("hint", String::new()),
+                ],
+            )
+        })
+    }
+
+    fn set_merged(&self, operation: SetOperation, left: &DataType, right: &DataType) -> DataType {
+        crate::relations::merged(operation, left, right)
+    }
+
+    fn set_resolved(&self, types: &[DataType]) -> bool {
+        let Some((first, rest)) = types.split_first() else {
+            return true;
+        };
+        rest.iter()
+            .all(|other| first.same_type(other, self.case_sensitive))
+    }
+
+    fn set_output(&self, operation: SetOperation, types: &[DataType]) -> Result<(), Error> {
+        if operation.operator == repark_analyzer::SetOperator::Union && !operation.distinct {
+            return Ok(());
+        }
+        for (ban, condition) in crate::relations::SPARK_RELATIONS.set_distinct.rule {
+            if types
+                .iter()
+                .any(|found| crate::relations::holds(found, *ban))
+            {
+                return Err(crate::relations::spark_error(condition, &[]));
+            }
+        }
+        Ok(())
     }
 
     fn collated(

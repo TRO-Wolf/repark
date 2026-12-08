@@ -14,11 +14,11 @@ Not contract text. Unit A1, 2026-12-07: scopes and names over one relation. Spar
 measured them are `repark-semantics-spark`'s ([its notes](../repark-semantics-spark/map.md)).
 
 **Files.** `analyze.rs` (`Inputs`, `ViewBodies`, `analyze`, the binder's state), `reach.rs` (the structural
-check), `relation.rs` (the query, `FROM`, tables, views, alias lists), `expr.rs` (columns, paths, element
+check), `relation.rs` (the query, `FROM`, tables, views, alias lists), `derived.rs` (derived tables, common table expressions, column alias lists), `inline.rs` (inline tables, `LIMIT` and `OFFSET`, `foldable` and `constant`), `setop.rs` (set operations), `expr.rs` (columns, paths, element
 access), `call.rs` (calls through the function lookup), `star.rs` (items and stars), `lookup.rs` (the walk of
 the order over the scope stack), `scope.rs`, `rules.rs` (the rule interfaces), `output.rs` (`Shape`),
 `prepass.rs`, `unsupported.rs` (the one fallback). Tests: `tests/toy/` (a made-up dialect, the pre-pass, the
-fallback names, a statement at the parser's depth limit on a 2 MiB thread).
+fallback names, a statement at the parser's depth limit on a 2 MiB thread), `tests/toy/relations.rs` (the made-up dialect's relation rules and their tests).
 
 **The scope.** `ScopeStack` of `Scope`s, innermost last; a `Scope` is the `Entry`s one clause sees, in `FROM`
 order; an `Entry` holds every qualifier the relation answers to (the dialect's `qualifiers`), its columns
@@ -30,19 +30,23 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 | Unit | Adds |
 |---|---|
 | A2 | Done: `Dialect::coercion` and `Dialect::types` in place of the probe; casts, `CASE`, `LIKE`, `BETWEEN`, `COLLATE`, element keys, the literal functions, float and timestamp literal names. Left: a lambda's scope |
-| A3 | joins as two entries in one scope; `USING` as a merged entry and `sees` flags on the sides; CTEs and derived tables as entries named by their alias; `ORDER BY`, `LIMIT`, aggregates, windows, generators, lateral column aliases |
+| A3 | Done (unit A3a): CTEs and derived tables as entries named by their alias. Left: joins, `USING`, `ORDER BY`, aggregates, windows, generators and lateral column aliases |
 | A4 | a subquery pushes a scope; a column found at depth d is an outer reference of depth d (`lookup.rs` already walks every scope and reports the depth) |
 | A5 | `Dialect::precedence` and the suggestion list (today the scope's columns in order) |
 | A6 | row changes: the target entry with its `Unreachable` row identifier, per-clause `sees` for `MERGE`, metadata columns read when named |
 
-**Rule interfaces.** `Dialect` (5 methods: `names`, `identifiers`, `output`, `operators`, and `rules`,
+**Rule interfaces.** `Dialect` (6 methods: `names`, `identifiers`, `output`, `operators`, `relations`, and `rules`,
 which reads the settings snapshot once per statement and gives the `Mode`, the `Coercion` and the
 `TypeRules` for it, or the `Unsupported::Setting` a value it does not model is refused with); `NameRules` (8:
 `order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`, `literal_functions`,
 `lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (2: `name`, and `sql`, the text an error
 quotes); `Operators` (7: `unary`, `binary`, `in_list`, `like`, `between`, `replaced`, a call the dialect
-types as another expression, and `case_nullable`); `TypeRules` (10: `written`, `cast`, `case`, `element`,
-`may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`); the coercion is function-api's
+types as another expression, and `case_nullable`); `TypeRules` (15: `written`, `cast`, `case`, `element`,
+`may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`, `inline_column`, `set_column`, `set_output`,
+`set_merged`, `set_resolved`); `RelationRules` (9: `order`, `renamed`, `inline_name`, `inline_arity`,
+`inline_value`, `evaluated_late`, `limit`, `limit_and_offset`, `set_arity`); `RelationKind` gains `Derived`,
+`CommonTable` and `Inline`; new types `RelationSource`, `LimitClause`, `LimitValue`, `SetOperator` and
+`SetOperation`; the coercion is function-api's
 `Coercion` (3). The analyzer holds no Spark constant; a test runs it under a dialect that tries a field
 path before a qualifier and lets an alias keep the table's name.
 

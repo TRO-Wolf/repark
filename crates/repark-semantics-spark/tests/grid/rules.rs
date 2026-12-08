@@ -145,6 +145,7 @@ fn every_rule_row_cites_a_recorded_cell_that_agrees() {
         ids.extend(cells.iter().map(|id| (*id).to_string()));
     }
     ids.extend(OUTPUT_CELLS.iter().map(|(_, id)| (*id).to_string()));
+    ids.retain(|id| !crate::composed::SETS.iter().any(|set| id.starts_with(set)));
     let found = tally(&ids);
     let reported: Vec<&String> = found.not_yet.keys().collect();
     assert_eq!(

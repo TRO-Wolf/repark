@@ -1,10 +1,11 @@
 mod deep;
+mod relations;
 mod types;
 
 use repark_analyzer::{
     Between, Container, Dialect, Identifiers, Inputs, Interpretation, KeyKind, NameRules, Naming,
-    OnFailure, Operators, OutputNames, QualifierMatch, Replaced, Rules, Shape, StarTarget, Step,
-    Unsupported, ViewBodies, analyze, refers,
+    OnFailure, Operators, OutputNames, QualifierMatch, RelationRules, Replaced, Rules, Shape,
+    StarTarget, Step, Unsupported, ViewBodies, analyze, refers,
 };
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{Context, RelationName, TableDescription};
@@ -17,7 +18,7 @@ use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
 use repark_testkit::function_lookup::MemoryFunctions;
 use repark_types::{DataType, Field, Schema};
 
-struct Toy;
+pub(crate) struct Toy;
 struct ToyNames;
 struct ToyIdentifiers;
 struct ToyOutput;
@@ -178,6 +179,10 @@ impl Dialect for Toy {
         &ToyOperators
     }
 
+    fn relations(&self) -> &dyn RelationRules {
+        &relations::ToyRelations
+    }
+
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
         let ansi = settings.get(&repark_conf::keys::ANSI_ENABLED);
         let mode = Mode::new(vec![Setting::Ansi(ansi)])
@@ -217,7 +222,7 @@ fn settings() -> Snapshot {
     settings.snapshot()
 }
 
-fn bind_with(
+pub(crate) fn bind_with(
     dialect: &(dyn Dialect + Sync),
     functions: &MemoryFunctions,
     text: &str,
@@ -362,8 +367,8 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A3",
         ),
         (
-            "WITH c AS (SELECT 1) SELECT * FROM c",
-            "a common table expression",
+            "WITH RECURSIVE c AS (SELECT 1) SELECT * FROM c",
+            "a recursive common table expression",
             "A3",
         ),
     ];

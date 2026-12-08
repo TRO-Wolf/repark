@@ -12,6 +12,7 @@ pub struct Cited<T: 'static> {
 pub enum Answer {
     Alias,
     FullName,
+    Generated(&'static str),
 }
 
 pub struct QualifierRow {
@@ -112,6 +113,16 @@ pub static SPARK_NAMES: NameTable = NameTable {
             qualified(RelationKind::TemporaryView, true, &[Answer::Alias]),
             qualified(RelationKind::View, false, &[Answer::FullName]),
             qualified(RelationKind::View, true, &[Answer::Alias]),
+            qualified(
+                RelationKind::Derived,
+                false,
+                &[Answer::Generated("__auto_generated_subquery_name")],
+            ),
+            qualified(RelationKind::Derived, true, &[Answer::Alias]),
+            qualified(RelationKind::CommonTable, false, &[Answer::FullName]),
+            qualified(RelationKind::CommonTable, true, &[Answer::Alias]),
+            qualified(RelationKind::Inline, false, &[]),
+            qualified(RelationKind::Inline, true, &[Answer::Alias]),
         ],
         cells: &[
             "b.ci.0037",
@@ -121,6 +132,11 @@ pub static SPARK_NAMES: NameTable = NameTable {
             "b.ci.0799",
             "b.ci.0973",
             "g.ci.9294",
+            "a3.s1.derived55",
+            "a3.s1.derived345",
+            "a3.s1.cte22",
+            "a3.s1.inline445",
+            "a3.s1.inline182",
         ],
     },
     steps: Cited {
@@ -180,6 +196,7 @@ impl NameRules for NameTable {
             .iter()
             .map(|answer| match (answer, naming.alias) {
                 (Answer::Alias, Some(alias)) => vec![alias.to_string()],
+                (Answer::Generated(name), Some(_) | None) => vec![(*name).to_string()],
                 (Answer::Alias, None) | (Answer::FullName, Some(_) | None) => naming.name.to_vec(),
             })
             .collect()
