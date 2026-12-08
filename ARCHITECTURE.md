@@ -9,14 +9,16 @@ change read [AGENTS.md](AGENTS.md).
 
 ## Component boundaries + dependency direction
 
-repark is one Cargo workspace of eleven crates layered on Apache DataFusion + Arrow + the owned
-`iceberg-rust` fork. Dependencies point **one way, down the tiers** — no cycles, no door-to-door
+repark is one Cargo workspace. The eleven crates that ship are layered on Apache DataFusion + Arrow +
+the owned `iceberg-rust` fork; twelve more are the skeletons of RePark's own engine
+([below](#the-engine-being-built)). Dependencies point **one way, down the tiers** — no cycles, no door-to-door
 edge, bindings reach inward only. Four more crates are **pre-declared** — tier, role and edges in
 `scripts/check_crate_dag.py`, `planned` rows in `repo-manifest.toml`, no directory until their first
 unit — `repark-cdc` and `repark-io` at tier 1, `repark-spark-dialect` and
-`repark-crawler` at tier 3 (layout of record:
-[task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md](task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md));
-the map below draws what is built.
+`repark-crawler` at tier 3 (planned in
+[task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md](task/roadmap/epic-term/crate-layout-1-8-2026-10-01.md);
+the engine layout of record of 2026-12-06 replaces all four except `repark-cdc`);
+the map below draws what ships.
 The 1.7 micro-batch change-data sink adds no crate: a `microbatch/` module in `repark-core`, a summary-stamping write adapter in `repark-iceberg`, and the deterministic identity kernel in `repark-common` ([task/roadmap/epic-term/microbatch-cdc-sink-plan-2026-10-04.md](task/roadmap/epic-term/microbatch-cdc-sink-plan-2026-10-04.md)).
 
 ```
@@ -205,6 +207,16 @@ The session *behind* the seam has the companion honesty entry: `ReparkSession` a
 policy, and its decomposition into named internal services is deferred and **driver-gated** — a
 second `ExecutionBackend` is one of the named triggers, which is why the two entries move together
 ([ADR-0005](docs/adr/0005-defer-session-decomposition.md)).
+
+## The engine being built
+
+RePark builds its own query engine side by side with what ships, with the goal of no DataFusion dependency
+at the end (owner, 2026-12-06). The layout of record, the rings and the twelve rules are in
+[docs/engine/architecture.md](docs/engine/architecture.md); the units of stages S0 to S2 are in
+[docs/engine/build-plan.md](docs/engine/build-plan.md). Twelve engine crates exist as skeletons, each holding
+only its contract in its `map.md`. No crate above depends on one of them and none of them depends on a crate
+above; their rings and edges are in `scripts/check_crate_dag.py`, and they have a CI job of their own
+(`make engine-check`).
 
 ## Onward
 

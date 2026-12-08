@@ -209,10 +209,37 @@ async fn stored(session: &ReparkSession) -> Vec<Option<i64>> {
         .collect()
 }
 
-#[tokio::test]
-async fn every_door_stores_the_instant_insert_stores_in_a_zoned_column() {
+fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
+    (0..len)
+        .filter(|index| index % parts.len() == part)
+        .collect()
+}
+
+fn owners(len: usize, parts: &[usize]) -> Vec<usize> {
+    let mut owners = vec![0; len];
+    for &part in parts {
+        for index in part_of(len, part, parts) {
+            owners[index] += 1;
+        }
+    }
+    owners
+}
+
+#[test]
+fn every_door_stores_the_instant_insert_stores_in_a_zoned_column() {
+    assert_eq!(
+        owners(ZONES.len(), ZONE_PARTS),
+        [1; ZONES.len()],
+        "zones in no part or in two"
+    );
+}
+
+async fn every_door_part(part: usize) {
     let mut wrong = Vec::new();
-    for zone in ZONES {
+    for zone in part_of(ZONES.len(), part, ZONE_PARTS)
+        .into_iter()
+        .map(|index| ZONES[index])
+    {
         let session = session(zone, true);
         let _warehouse = catalog(&session).await;
         source(&session).await;
@@ -254,6 +281,28 @@ async fn every_door_stores_the_instant_insert_stores_in_a_zoned_column() {
     }
     assert_eq!(wrong, Vec::<String>::new());
 }
+
+macro_rules! parts {
+    ($list:ident, $run:ident, $($name:ident = $part:literal),+ $(,)?) => {
+        const $list: &[usize] = &[$($part),+];
+        $(
+            #[tokio::test]
+            async fn $name() {
+                $run($part).await;
+            }
+        )+
+    };
+}
+
+parts!(
+    ZONE_PARTS,
+    every_door_part,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_0 = 0,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_1 = 1,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_2 = 2,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_3 = 3,
+    every_door_stores_the_instant_insert_stores_in_a_zoned_column_part_4 = 4,
+);
 
 const PAST_THE_RANGE: [(&str, &str); 3] = [
     ("DATE", "DATE '3000-01-01'"),

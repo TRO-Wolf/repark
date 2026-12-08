@@ -95,7 +95,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step of `PUBLISHING_PATTERNS`; `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
   dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The three leg jobs keep the nightly
-  and run only on the schedule or `leg == acceptance`, once a wheel job succeeded. The dispatch offers `leg` (choice,
+  and run only on the schedule or `leg == acceptance`, once a wheel job passed. The dispatch offers `leg` (choice,
   `acceptance` default) and `purpose`. The bench job runs only on its dispatch, behind
   `environment: aws-acceptance`, the ref guard, job-scoped `id-token: write`,
   `persist-credentials: false` and no `continue-on-error`. It uses the same action SHAs as
@@ -447,7 +447,8 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
   exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
   exact-baseline Rust and Python source gates remain wired.
-- `test_ci_path_filter.py` — **CI speed packet 3:** the table of `scripts/ci_path_filter.py` (a case per Rust-read path the guard derives, held equal to that set), fail-closed diffs over scratch repos, the guard on the tree, a seeded read and a dropped row, and each gate's table run against the real `ci.yml` / `smoke.yml` job graph.
+- `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph.
+- `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, engine gates pass on the tree, fail seeded.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
   pass, the gate is wired in `make ci` and ci.yml, and every map names it.
@@ -1094,4 +1095,4 @@ DIFFERENT rejected.
 
 `test_v3r_1_rulings.py` re-pins the OD-3b runbook needles on 2026-10-24: the owner's policy revision adds `s3tables:DeleteTable` under the namespace condition, so the test now asserts that sentence and the remaining `DeleteNamespace` / `DeleteTableBucket` refusal instead of the superseded "Still no `s3tables:DeleteTable`".
 
-[test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (CI packet 6A): seeded failures: an uncovered live module, a duplicate row, a split group, an unknown shard, drift, no native module in the source tree, no single Ivy warm step; pytest flags are not `uv run` flags.
+[test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (packet 6A): seeded: an uncovered live module, a duplicate row, a split group, an unknown shard, drift, no native module in the source tree, no single Ivy warm step; pytest flags are not `uv run` flags; the warm step's mirror fallback, digest.

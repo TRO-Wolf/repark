@@ -20,7 +20,6 @@
 #   ruff/taplo/typos/zizmor — uvx pins in ci/taplo/typos/zizmor.yml
 #   UV_VERSION              — setup-uv `version:` in every setup-uv job
 #   CARGO_DENY_VERSION      — taiki-e install-action tool: cargo-deny@… in cargo-deny.yml
-#   CARGO_AUDIT_VERSION     — cargo install pin in the rust-audit target + audit.yml
 REPO_ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 MATURIN := uvx maturin@1.14.1
 FACADE_PROFILE ?= ci
@@ -41,6 +40,11 @@ UV_VERSION := 0.9.5
 # home if your default JAVA_HOME is a different major: `make parity-live PARITY_LIVE_JAVA_HOME=...`.
 PARITY_LIVE_JAVA_HOME ?= $(JAVA_HOME)
 PARITY_LIVE_SHARDS ?= 0 1 2 3
+CLIPPY_LINTS := -D warnings -A clippy::disallowed_methods
+PANIC_BAN_LINTS := -D clippy::disallowed_methods -D clippy::unwrap_used -D clippy::expect_used \
+	-D clippy::panic -D clippy::todo -D clippy::unimplemented -D clippy::unreachable
+ENGINE_PACKAGES = $(or $(shell python3 scripts/check_crate_dag.py --engine-packages $(CRATE)),$(error scripts/check_crate_dag.py --engine-packages printed nothing))
+ENGINE_EXCLUDES = $(or $(shell python3 scripts/check_crate_dag.py --engine-excludes),$(error scripts/check_crate_dag.py --engine-excludes printed nothing))
 
 .PHONY: help
 help: ## List available targets
@@ -52,7 +56,7 @@ help: ## List available targets
 # ------------------------------------------------------------------------------------------------
 
 .PHONY: ci
-ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check-rust-file-size check-lib-py check-python-conventions check-docstring-presence check-example-coverage check-manifest check-ledgers check-ledger-grammar check-map-size check-docs-compaction check-docs-links check-owner-ruling check-model-ban check-parity-live-dual-wire check-matrix-test-liveness rust-check py-lint py-format-check py-lock-check toml-check spell-check ## Fast gate (lint + format + static checks); see preflight for the full CI surface
+ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check-rust-file-size check-lib-py check-python-conventions check-docstring-presence check-example-coverage check-manifest check-ledgers check-ledger-grammar check-map-size check-docs-compaction check-docs-links check-owner-ruling check-model-ban check-parity-live-dual-wire check-facade-shards check-engine-datafusion check-engine-match-arms check-engine-state check-engine-size rust-check py-lint py-format-check py-lock-check toml-check spell-check ## Fast gate (lint + format + static checks); see preflight for the full CI surface
 
 # `test` is the Rust workspace suite, and that is the whole of it — deliberately, not pending.
 # The Python suites are excluded because each needs something `cargo test` cannot give it:
@@ -63,7 +67,7 @@ ci: rust-fmt-check rust-clippy rust-panic-ban check-crate-dag check-lib-rs check
 test: rust-test ## Rust workspace suite only (facade: `make py-test-facade`, also in preflight; parity: `make py-test`)
 
 .PHONY: verify
-verify: ci test ## ci + rust-test — JVM-free, native-build-free (inner-loop)
+verify: ci test check-matrix-test-liveness ## ci + rust-test — JVM-free, native-build-free (inner-loop)
 
 .PHONY: preflight
 preflight: verify py-test-facade py-test-parity-cap py-test-dbt audit workflows-lint ## The pre-PR gate: verify + facade suite + CAP-1 parity mirror + dbt-adapter suite + security + workflow lint
@@ -95,7 +99,7 @@ rust-fmt-check: ## cargo fmt --check
 rust-clippy: ## clippy with -D warnings
 	# disallowed_methods list is active only in rust-panic-ban (lib/bin);
 	# keep the general gate inert for test unwrap (clippy folds the lint into `all`).
-	cargo clippy --locked --workspace --all-targets -- -D warnings -A clippy::disallowed_methods
+	cargo clippy --locked --workspace $(ENGINE_EXCLUDES) --all-targets -- $(CLIPPY_LINTS)
 
 .PHONY: rust-panic-ban
 rust-panic-ban: ## Panic ban + async cancel-safety ban (ci.yml's rust-lint job runs this same target)
@@ -104,29 +108,7 @@ rust-panic-ban: ## Panic ban + async cancel-safety ban (ci.yml's rust-lint job r
 	# rust-clippy target passes -A clippy::disallowed_methods on purpose). It enforces BOTH
 	# lists: unwrap/expect AND the tokio::spawn / spawn_blocking cancel-safety ban. Sanctioned
 	# escapes are per-call-site #[expect(clippy::disallowed_methods, reason=…)].
-	# repark-python (phase 3): EXCLUDED from the workspace invocation only because its second
-	# invocation below must drop -D expect_used for the five create_exception! macro sites —
-	# but disallowed_methods (and with it the tokio spawn/spawn_blocking cancel-safety ban)
-	# STAYS LIVE for the crate: the macro sites sit inside a module-scoped
-	# #![expect(clippy::disallowed_methods, reason=…)] (the narrowest escape that works —
-	# a per-call-site #[expect] cannot reach inside the macro expansion; provocations
-	# P-2/P-4/P-5 in task/p3c-binding-ledger.md).
-	cargo clippy --locked --workspace --lib --bins --exclude repark-python -- \
-		-D clippy::disallowed_methods \
-		-D clippy::unwrap_used \
-		-D clippy::expect_used \
-		-D clippy::panic \
-		-D clippy::todo \
-		-D clippy::unimplemented \
-		-D clippy::unreachable
-	cargo clippy --locked -p repark-python --lib -- \
-		-D clippy::disallowed_methods \
-		-D clippy::unwrap_used \
-		-D clippy::expect_used \
-		-D clippy::panic \
-		-D clippy::todo \
-		-D clippy::unimplemented \
-		-D clippy::unreachable
+	cargo clippy --locked --workspace $(ENGINE_EXCLUDES) --lib --bins -- $(PANIC_BAN_LINTS)
 
 .PHONY: check-crate-dag
 check-crate-dag: ## Crate dependency-policy guard (declared edges + kinds; no edge to a higher tier)
@@ -179,8 +161,6 @@ check-parity-live-dual-wire: ## Fail if make parity-live and parity-live.yml dri
 check-matrix-test-liveness: ## Fail if a matrix.rs Tested cite is missing from cargo test -- --list
 	@# SSOT: scripts/check_matrix_test_liveness.py — cargo test -- --list vs both door
 	@# matrices' Tested names. Fail-closed on a parse miss or a dead cite.
-	@# DUAL-WIRED: the `matrix test-name liveness` step in ci.yml's rust-test job mirrors
-	@# this target. Change one, change the other. In make ci / make preflight.
 	@./scripts/check_matrix_test_liveness.sh
 
 .PHONY: rust-check
@@ -191,8 +171,26 @@ rust-check: ## cargo check
 rust-test: ## cargo nextest run + doctests (workspace; see note above re: --all-features)
 	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
 		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
-	cargo nextest run --locked --workspace
-	cargo test --locked --workspace --doc
+	cargo nextest run --locked --workspace $(ENGINE_EXCLUDES)
+	python3 scripts/run_doctests.py
+
+.PHONY: engine-check
+engine-check: engine-fmt engine-clippy engine-test
+
+.PHONY: engine-fmt
+engine-fmt:
+	cargo fmt --check $(ENGINE_PACKAGES)
+
+.PHONY: engine-clippy
+engine-clippy:
+	cargo clippy --locked $(ENGINE_PACKAGES) --all-targets -- $(CLIPPY_LINTS)
+	cargo clippy --locked $(ENGINE_PACKAGES) --lib --bins -- $(PANIC_BAN_LINTS)
+
+.PHONY: engine-test
+engine-test:
+	@[ "$$(cargo-nextest --version 2>/dev/null | awk 'NR == 1 {print $$2}')" = "$(NEXTEST_VERSION)" ] \
+		|| cargo install cargo-nextest --locked --version $(NEXTEST_VERSION) --force
+	cargo nextest run --locked --no-tests=warn $(ENGINE_PACKAGES)
 
 .PHONY: rust-test-cluster
 rust-test-cluster: ## cargo test for repark-distributed with the cluster feature (Ballista executor)
@@ -410,6 +408,26 @@ check-ci-path-filter:
 
 ci: check-ci-path-filter
 
+.PHONY: check-facade-shards
+check-facade-shards:
+	python3 scripts/facade_shards.py check
+
+.PHONY: check-engine-datafusion
+check-engine-datafusion:
+	python3 scripts/check_engine_datafusion.py
+
+.PHONY: check-engine-match-arms
+check-engine-match-arms:
+	python3 scripts/check_engine_match_arms.py
+
+.PHONY: check-engine-state
+check-engine-state:
+	python3 scripts/check_engine_state.py
+
+.PHONY: check-engine-size
+check-engine-size:
+	python3 scripts/check_engine_size.py
+
 .PHONY: check-docs-compaction
 check-docs-compaction: ## Live-document guard: no closed campaign in STATUS, no merged unit on the slate, every workstream marked, byte ceilings (DL-4)
 	@# SSOT: scripts/check_docs_compaction.py over STATUS.md + briefs/next-sequence.md; the block
@@ -446,8 +464,6 @@ check-map-size: ## map.md size ceilings; exception rows are ceilings too, lowere
 
 .PHONY: rust-audit
 rust-audit: ## cargo audit — RustSec CVE scan (ignores in .cargo/audit.toml)
-	@# VERSION-enforcing, not presence-checking: `command -v` alone lets local run one version
-	@# while CI runs the pin, silently breaking local==CI.
 	@[ "$$(cargo-audit --version 2>/dev/null | awk '{print $$2}')" = "$(CARGO_AUDIT_VERSION)" ] \
 		|| cargo install cargo-audit --locked --version $(CARGO_AUDIT_VERSION) --force
 	cargo audit

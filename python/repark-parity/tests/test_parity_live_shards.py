@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import subprocess
 import sys
@@ -194,3 +195,109 @@ def test_the_ivy_cache_is_warmed_once_from_the_oracle_pins() -> None:
     assert late != unwarmed
     with pytest.raises(guard.ParseError, match="before the shard loop"):
         guard.parse_makefile(late)
+
+
+class _FakeRepositories:
+    def __init__(
+        self, jar: Path, payload: bytes | None, refused: tuple[str, ...], offline: str
+    ) -> None:
+        self.jar = jar
+        self.payload = payload
+        self.refused = refused
+        self.offline = offline
+        self.asked: list[str] = []
+
+    def __call__(self, gav: str, root: str) -> None:
+        self.asked.append(root)
+        if root in self.refused:
+            raise RuntimeError("unresolved dependency")
+        if self.payload is not None and root != self.offline:
+            self.jar.parent.mkdir(parents=True, exist_ok=True)
+            self.jar.write_bytes(self.payload)
+
+
+class _RecordedRuns:
+    def __init__(self) -> None:
+        self.calls: list[tuple[list[str], dict[str, str], bool]] = []
+
+    def __call__(self, command: list[str], *, check: bool, env: dict[str, str]) -> None:
+        self.calls.append((command, env, check))
+
+
+def _warm_fixture(
+    guard: ModuleType, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, answer: str
+) -> tuple[str, Path]:
+    gav = guard._oracle_gav()
+    pins = {
+        "ICEBERG_SPARK_RUNTIME_GAV": gav,
+        "ICEBERG_SPARK_RUNTIME_JAR_SHA256": hashlib.sha256(b"the pinned jar").hexdigest(),
+    }
+    monkeypatch.setattr(guard, "IVY_HOME", str(tmp_path))
+    monkeypatch.setattr(guard, "_oracle_pin", pins.__getitem__)
+    monkeypatch.setattr(guard, "_answer", lambda root, gav: answer)
+    monkeypatch.setattr(guard.time, "sleep", lambda seconds: None)
+    return gav, guard._ivy_jar(gav)
+
+
+def test_the_warm_step_falls_back_to_a_mirror_under_the_central_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    guard = _load_guard()
+    assert guard.CENTRAL_ROOT_ENV == "DEFAULT_ARTIFACT_REPOSITORY"
+    assert guard.ARTIFACT_ROOTS[0] == "https://repo1.maven.org/maven2/"
+    assert len(set(guard.ARTIFACT_ROOTS)) == len(guard.ARTIFACT_ROOTS) >= 2
+    assert all(root.startswith("https://") and root.endswith("/") for root in guard.ARTIFACT_ROOTS)
+    assert guard.UNREACHABLE_ROOT not in guard.ARTIFACT_ROOTS
+    pin = guard._oracle_pin("ICEBERG_SPARK_RUNTIME_JAR_SHA256")
+    assert len(pin) == 64 and int(pin, 16) >= 0
+    _gav, jar = _warm_fixture(guard, tmp_path, monkeypatch, "HTTP 429")
+    offline = guard.UNREACHABLE_ROOT
+    central_refuses = _FakeRepositories(jar, b"the pinned jar", (guard.ARTIFACT_ROOTS[0],), offline)
+    assert guard._warm_ivy(central_refuses) == 0
+    assert central_refuses.asked == [*guard.ARTIFACT_ROOTS[:2], offline]
+    captured = capsys.readouterr()
+    assert f"via {guard.ARTIFACT_ROOTS[0]} failed (HTTP 429 for the pom)" in captured.err
+    assert f"via {guard.ARTIFACT_ROOTS[1]}" in captured.out
+    assert "SHA-256 as pinned" in captured.out
+    assert "the cache alone resolves" in captured.out
+    the_cache_is_not_enough = _FakeRepositories(jar, None, (offline,), offline)
+    assert guard._warm_ivy(the_cache_is_not_enough) == 1
+    assert the_cache_is_not_enough.asked == [guard.ARTIFACT_ROOTS[0], offline]
+    assert "the cache alone does not resolve" in capsys.readouterr().err
+
+
+def test_the_warm_step_refuses_a_jar_that_is_not_the_pinned_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    guard = _load_guard()
+    _gav, jar = _warm_fixture(guard, tmp_path, monkeypatch, "HTTP 404")
+    offline = guard.UNREACHABLE_ROOT
+    another_jar = _FakeRepositories(jar, b"another jar", (), offline)
+    assert guard._warm_ivy(another_jar) == 1
+    assert another_jar.asked == [guard.ARTIFACT_ROOTS[0]]
+    assert f"the pin is {hashlib.sha256(b'the pinned jar').hexdigest()}" in capsys.readouterr().err
+    jar.unlink()
+    every_repository_refuses = _FakeRepositories(jar, None, guard.ARTIFACT_ROOTS, offline)
+    assert guard._warm_ivy(every_repository_refuses) == 1
+    assert every_repository_refuses.asked == list(guard.ARTIFACT_ROOTS) * guard.WARM_ATTEMPTS
+    assert f"over {len(guard.ARTIFACT_ROOTS)} repositories" in capsys.readouterr().err
+    resolves_nothing = _FakeRepositories(jar, None, (), offline)
+    assert guard._warm_ivy(resolves_nothing) == 1
+    assert resolves_nothing.asked == list(guard.ARTIFACT_ROOTS) * guard.WARM_ATTEMPTS
+    assert "left no" in capsys.readouterr().err
+
+
+def test_each_resolution_is_a_fresh_interpreter_with_the_repository_in_its_environment(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    guard = _load_guard()
+    runs = _RecordedRuns()
+    monkeypatch.setattr(guard.subprocess, "run", runs)
+    monkeypatch.setenv("KEPT_FROM_THE_CALLER", "yes")
+    guard._resolve_with_spark("group:artifact:1.0", "https://example.invalid/")
+    ((command, env, check),) = runs.calls
+    assert command == [sys.executable, "-c", guard.RESOLVE, "group:artifact:1.0"]
+    assert "spark.jars.packages" in guard.RESOLVE and "sys.argv[1]" in guard.RESOLVE
+    assert env[guard.CENTRAL_ROOT_ENV] == "https://example.invalid/"
+    assert env["KEPT_FROM_THE_CALLER"] == "yes"
+    assert check is True

@@ -12,11 +12,17 @@ SSOT is the comparison itself. Prose (AGENTS.md / Makefile comments) points here
 
 from __future__ import annotations
 
+import hashlib
+import http.client
 import importlib.util
+import os
 import re
+import subprocess
 import sys
 import time
+import urllib.parse
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -31,6 +37,18 @@ IVY_HOME = "~/.ivy2.5.2"
 IVY_KEY_INPUT = "hashFiles('python/repark/tests/_oracle_pins.py')"
 SOURCE_TREE_NATIVE = "native module in python/repark/src/repark"
 WARM_ATTEMPTS = 3
+CENTRAL_ROOT_ENV = "DEFAULT_ARTIFACT_REPOSITORY"
+ARTIFACT_ROOTS = (
+    "https://repo1.maven.org/maven2/",
+    "https://maven-central.storage-download.googleapis.com/maven2/",
+    "https://repository.apache.org/content/repositories/releases/",
+)
+UNREACHABLE_ROOT = "https://127.0.0.1:1/"
+RESOLVE = (
+    "import sys; from pyspark.sql import SparkSession; "
+    "SparkSession.builder.master('local[1]').config('spark.jars.packages', sys.argv[1])"
+    ".config('spark.ui.enabled', 'false').getOrCreate().stop()"
+)
 
 # Floor: both sides must carry these known-critical tokens (fail-closed against coordinated
 # drop); the comparison itself is still pairwise, not a substitute for it.
@@ -568,13 +586,17 @@ def _workflow_ivy(jobs: dict[str, str], live_steps: list[_WorkflowStep], live_bo
     return warm
 
 
-def _oracle_gav() -> str:
+def _oracle_pin(name: str) -> str:
     spec = importlib.util.spec_from_file_location("_oracle_pins", REPO_ROOT / ORACLE_PINS)
     _require(spec is not None and spec.loader is not None, f"{ORACLE_PINS}: cannot load")
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return str(module.ICEBERG_SPARK_RUNTIME_GAV)
+    return str(getattr(module, name))
+
+
+def _oracle_gav() -> str:
+    return _oracle_pin("ICEBERG_SPARK_RUNTIME_GAV")
 
 
 def _ivy_jar(gav: str) -> Path:
@@ -582,28 +604,74 @@ def _ivy_jar(gav: str) -> Path:
     return Path(IVY_HOME).expanduser() / "jars" / f"{group}_{artifact}-{version}.jar"
 
 
-def _warm_ivy() -> int:
-    from pyspark.sql import SparkSession
+def _answer(root: str, gav: str) -> str:
+    group, artifact, version = gav.split(":")
+    pom = f"{root}{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom"
+    address = urllib.parse.urlsplit(pom)
+    connection = http.client.HTTPSConnection(address.netloc, timeout=10)
+    try:
+        connection.request("HEAD", address.path)
+        return f"HTTP {connection.getresponse().status}"
+    except (OSError, http.client.HTTPException) as error:
+        return type(error).__name__
+    finally:
+        connection.close()
 
+
+def _resolve_with_spark(gav: str, root: str) -> None:
+    subprocess.run(
+        [sys.executable, "-c", RESOLVE, gav],
+        check=True,
+        env={**os.environ, CENTRAL_ROOT_ENV: root},
+    )
+
+
+def _warm_ivy(resolve: Callable[[str, str], None] = _resolve_with_spark) -> int:
     gav = _oracle_gav()
+    pinned = _oracle_pin("ICEBERG_SPARK_RUNTIME_JAR_SHA256")
+    jar = _ivy_jar(gav)
     for attempt in range(1, WARM_ATTEMPTS + 1):
-        try:
-            session = (
-                SparkSession.builder.master("local[1]")
-                .config("spark.jars.packages", gav)
-                .config("spark.ui.enabled", "false")
-                .getOrCreate()
+        for root in ARTIFACT_ROOTS:
+            try:
+                resolve(gav, root)
+            except Exception as error:
+                print(
+                    f"warm-ivy: attempt {attempt} via {root} failed "
+                    f"({_answer(root, gav)} for the pom): {error}",
+                    file=sys.stderr,
+                )
+                continue
+            if not jar.is_file():
+                print(f"warm-ivy: attempt {attempt} via {root} left no {jar}", file=sys.stderr)
+                continue
+            digest = hashlib.sha256(jar.read_bytes()).hexdigest()
+            if digest != pinned:
+                print(
+                    f"warm-ivy: FAIL, {jar} has SHA-256 {digest}, the pin is {pinned}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(
+                f"warm-ivy: {gav} resolved into {jar} via {root} "
+                f"(attempt {attempt}), SHA-256 as pinned"
             )
-            session.stop()
-        except Exception as error:
-            print(f"warm-ivy: attempt {attempt} failed: {error}", file=sys.stderr)
-            time.sleep(20 * attempt)
-            continue
-        if _ivy_jar(gav).is_file():
-            print(f"warm-ivy: {gav} resolved into {_ivy_jar(gav)} (attempt {attempt})")
+            try:
+                resolve(gav, UNREACHABLE_ROOT)
+            except Exception as error:
+                print(
+                    f"warm-ivy: FAIL, the cache alone does not resolve {gav}: {error}",
+                    file=sys.stderr,
+                )
+                return 1
+            print(f"warm-ivy: the cache alone resolves {gav}")
             return 0
-        print(f"warm-ivy: attempt {attempt} left no {_ivy_jar(gav)}", file=sys.stderr)
-    print(f"warm-ivy: FAIL, {gav} unresolved after {WARM_ATTEMPTS} attempts", file=sys.stderr)
+        if attempt < WARM_ATTEMPTS:
+            time.sleep(20 * attempt)
+    print(
+        f"warm-ivy: FAIL, {gav} unresolved after {WARM_ATTEMPTS} attempts "
+        f"over {len(ARTIFACT_ROOTS)} repositories",
+        file=sys.stderr,
+    )
     return 1
 
 

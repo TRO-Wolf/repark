@@ -127,6 +127,66 @@ path = "crates/repark-connect"
 layer = "table service"
 status = "delivered"
 
+[components.repark-error]
+path = "crates/repark-error"
+layer = "foundation"
+status = "delivered"
+
+[components.repark-types]
+path = "crates/repark-types"
+layer = "foundation"
+status = "delivered"
+
+[components.repark-conf]
+path = "crates/repark-conf"
+layer = "foundation"
+status = "delivered"
+
+[components.repark-plan-spec]
+path = "crates/repark-plan-spec"
+layer = "contracts"
+status = "delivered"
+
+[components.repark-plan-logical]
+path = "crates/repark-plan-logical"
+layer = "contracts"
+status = "delivered"
+
+[components.repark-function-api]
+path = "crates/repark-function-api"
+layer = "contracts"
+status = "delivered"
+
+[components.repark-connector-api]
+path = "crates/repark-connector-api"
+layer = "contracts"
+status = "delivered"
+
+[components.repark-parser-spark]
+path = "crates/repark-parser-spark"
+layer = "front ends"
+status = "delivered"
+
+[components.repark-analyzer]
+path = "crates/repark-analyzer"
+layer = "analysis"
+status = "delivered"
+
+[components.repark-semantics-spark]
+path = "crates/repark-semantics-spark"
+layer = "analysis"
+status = "delivered"
+
+[components.repark-testkit]
+path = "crates/repark-testkit"
+layer = "support"
+status = "delivered"
+
+[components.repark-bridge-datafusion]
+path = "crates/repark-bridge-datafusion"
+layer = "support"
+status = "delivered"
+
 [components.repark-cdc]
 path = "crates/repark-cdc"
 status = "planned"

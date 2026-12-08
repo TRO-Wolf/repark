@@ -35,6 +35,9 @@ Rules for new files:
   `_spark_python.py`, the five `_sql_harden_cutover_*.py` helpers,
   `facade_reader_writer_oracle.json` and `fixtures/` (each indexed under Contents below).
 - Test modules that import each other share a directory.
+- A new `test_*.py` file adds a row to `facade_shards.tsv`: path, CI shard,
+  seconds (`0` until measured). `scripts/facade_shards.py check` fails a file in no shard or in
+  two and names the lightest shard (CI speed packet 4).
 - A recorder (`_record_*.py`) runs from the repository root by its new path. One that imports a
   root helper puts this directory on `sys.path` itself (`Path(__file__).resolve().parents[1]`),
   or says `PYTHONPATH=python/repark/tests` in its usage block.
@@ -50,8 +53,15 @@ testing contract is [docs/testing.md](../../../docs/testing.md); the pre-pilot r
 ## Contents
 
 - [conftest.py](conftest.py) — shared fixtures; arms `REPARK_PANIC_FATAL=1` so a caught Rust panic fails the run.
+- [facade_shards.tsv](facade_shards.tsv) — the `smoke.yml` facade shard of every test file. `seconds` is the
+  file's summed test time on a CI runner, estimated from main runs 47731773369, 47739231854 and
+  47742742699: each old shard's pytest wall times four workers, its slowest-25 entries, and the
+  rest split by a local run's per-file times. Shards were filled longest-first.
 - [_live_parity.py](_live_parity.py) — the live PySpark oracle tier scenario registry.
 - [_oracle_pins.py](_oracle_pins.py) — pinned oracle-environment coordinates for record drivers.
+  The Iceberg runtime jar's SHA-256 sits beside its version: the nightly's Ivy warm step may take
+  the jar from a mirror when the central repository refuses a runner, and accepts only that digest.
+  A version bump changes both.
 - [_acceptance.py](_acceptance.py) — helpers for the real-AWS acceptance harness.
 - [_spark_python.py](_spark_python.py) — resolves the interpreter for the live-PySpark legs.
 - [_sql_harden_cutover_golden.py](_sql_harden_cutover_golden.py) — the cutover verdict per program, joining both engine halves.

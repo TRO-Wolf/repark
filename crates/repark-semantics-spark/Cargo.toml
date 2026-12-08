@@ -1,0 +1,20 @@
+[package]
+name = "repark-semantics-spark"
+description = "Spark's rules in one place: lookup order, coercion and cast tables, store assignment, output names, which error wins."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-analyzer.workspace = true
+repark-conf.workspace = true
+repark-error.workspace = true
+repark-function-api.workspace = true
+repark-plan-spec.workspace = true
+repark-types.workspace = true

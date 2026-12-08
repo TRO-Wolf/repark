@@ -668,9 +668,38 @@ mod tests {
         }
     }
 
-    #[tokio::test]
-    async fn text_partition_fallback_spills_fat_tail_under_session_pool() {
-        for pool in [128usize * 1024 * 1024, 512 * 1024 * 1024] {
+    const FAT_TAIL_POOLS: [usize; 2] = [128 * 1024 * 1024, 512 * 1024 * 1024];
+
+    fn part_of(len: usize, part: usize, parts: &[usize]) -> Vec<usize> {
+        (0..len)
+            .filter(|index| index % parts.len() == part)
+            .collect()
+    }
+
+    fn owners(len: usize, parts: &[usize]) -> Vec<usize> {
+        let mut owners = vec![0; len];
+        for &part in parts {
+            for index in part_of(len, part, parts) {
+                owners[index] += 1;
+            }
+        }
+        owners
+    }
+
+    #[test]
+    fn text_partition_fallback_spills_fat_tail_under_session_pool() {
+        assert_eq!(
+            owners(FAT_TAIL_POOLS.len(), FAT_TAIL_PARTS),
+            [1; FAT_TAIL_POOLS.len()],
+            "pools in no part or in two"
+        );
+    }
+
+    async fn fat_tail_part(part: usize) {
+        for pool in part_of(FAT_TAIL_POOLS.len(), part, FAT_TAIL_PARTS)
+            .into_iter()
+            .map(|index| FAT_TAIL_POOLS[index])
+        {
             let session = crate::ReparkSession::builder()
                 .memory_limit_bytes(pool)
                 .batch_size(1024)
@@ -713,6 +742,25 @@ mod tests {
             }
         }
     }
+
+    macro_rules! parts {
+        ($list:ident, $run:ident, $($name:ident = $part:literal),+ $(,)?) => {
+            const $list: &[usize] = &[$($part),+];
+            $(
+                #[tokio::test]
+                async fn $name() {
+                    $run($part).await;
+                }
+            )+
+        };
+    }
+
+    parts!(
+        FAT_TAIL_PARTS,
+        fat_tail_part,
+        text_partition_fallback_spills_fat_tail_under_session_pool_part_0 = 0,
+        text_partition_fallback_spills_fat_tail_under_session_pool_part_1 = 1,
+    );
 
     #[tokio::test]
     async fn text_partition_fallback_splits_pool_busting_batches() {

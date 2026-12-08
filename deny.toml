@@ -6,7 +6,6 @@
 
 [advisories]
 version = 2
-# `cargo audit` is the dedicated CVE gate; cargo-deny also checks here.
 yanked = "deny"
 # Any ignore here must name the advisory, the reason it is unreachable/acceptable, and the
 # revisit trigger — and be mirrored in .cargo/audit.toml (both gates scan the same tree).

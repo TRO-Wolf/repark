@@ -56,7 +56,7 @@ jobs:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-r196-wheel"
+          prefix-key: "v4-df54-r196-wheel"
           shared-key: "wheel"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
@@ -68,6 +68,26 @@ jobs:
           args: --out dist --profile ci
           working-directory: python/repark
           container: "off"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wheel-ci
+          path: python/repark/dist/repark-*.whl
+          retention-days: 1
+          if-no-files-found: error
+
+  import-smoke:
+    name: import smoke (built wheel)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: wheel-ci
+          path: python/repark/dist
       - name: import smoke test
         run: |
           python3 -m venv /tmp/wheeltest
@@ -75,12 +95,6 @@ jobs:
           WHEEL=$(ls python/repark/dist/repark-*.whl)
           /tmp/wheeltest/bin/pip install "$WHEEL"
           /tmp/wheeltest/bin/python -c "import repark; print('repark', repark.__version__)"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
-        with:
-          name: wheel-ci
-          path: python/repark/dist/repark-*.whl
-          retention-days: 1
-          if-no-files-found: error
 
   facade:
     name: facade shard ${{ matrix.shard }}
@@ -98,6 +112,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+        with:
+          version: "0.9.5"
+          enable-cache: true
+          prune-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: wheel-ci
@@ -106,15 +125,10 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
         run: |
-          python3 -m venv /tmp/wheeltest
-          /tmp/wheeltest/bin/pip install --upgrade pip
+          uv venv --python 3.12 /tmp/wheeltest
           WHEEL=$(ls "$PWD"/python/repark/dist/repark-*.whl)
-          /tmp/wheeltest/bin/pip install "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
-          FILES=$(find python/repark/tests -name 'test_*.py' | sort | awk -v s="$SHARD" '
-            /\/test_deep_subquery_expression_1\.py$/ { if (s == 4) print; next }
-            /\/test_deep_filter_chain_crash_1\.py$/ { if (s == 5) print; next }
-            /\/test_ice_tsns_type_planner_1\.py$/ { if (s == 6) print; next }
-            { n++; if (n % 4 == s) print }')
+          uv pip install --python /tmp/wheeltest/bin/python "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
+          FILES=$(python3 scripts/facade_shards.py files "$SHARD")
           /tmp/wheeltest/bin/python -m pytest $FILES -q -n 4 --dist loadgroup --maxschedchunk=8 --durations=25
 
   dbt:
@@ -129,19 +143,23 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+        with:
+          version: "0.9.5"
+          enable-cache: true
+          prune-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: wheel-ci
           path: python/repark/dist
       - name: install the built wheel
         run: |
-          python3 -m venv /tmp/wheeltest
-          /tmp/wheeltest/bin/pip install --upgrade pip
+          uv venv --python 3.12 /tmp/wheeltest
           WHEEL=$(ls "$PWD"/python/repark/dist/repark-*.whl)
-          /tmp/wheeltest/bin/pip install "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
+          uv pip install --python /tmp/wheeltest/bin/python "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
       - name: dbt-adapter tests against the built wheel
         run: |
-          /tmp/wheeltest/bin/pip install "dbt-core==1.9.11" "dbt-spark==1.9.3"
+          uv pip install --python /tmp/wheeltest/bin/python "dbt-core==1.9.11" "dbt-spark==1.9.3"
           /tmp/wheeltest/bin/python -m pytest python/dbt-repark/tests -q
 
   examples:
@@ -156,22 +174,26 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e
+        with:
+          version: "0.9.5"
+          enable-cache: true
+          prune-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: wheel-ci
           path: python/repark/dist
       - name: install the built wheel
         run: |
-          python3 -m venv /tmp/wheeltest
-          /tmp/wheeltest/bin/pip install --upgrade pip
+          uv venv --python 3.12 /tmp/wheeltest
           WHEEL=$(ls "$PWD"/python/repark/dist/repark-*.whl)
-          /tmp/wheeltest/bin/pip install "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
+          uv pip install --python /tmp/wheeltest/bin/python "repark[numpy,pandas,polars,ml-ext] @ file://$WHEEL" pytest pytest-xdist pytest-timeout ./python/repark-parity
       - name: example-coverage execute (require native)
         run: /tmp/wheeltest/bin/python -I scripts/check_example_coverage.py --require-execute
 
   smoke:
     name: build + import smoke (debug, host)
-    needs: [changes, build, facade, dbt, examples]
+    needs: [changes, build, import-smoke, facade, dbt, examples]
     if: always() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -180,6 +202,7 @@ jobs:
           PYTHON_WHEEL: ${{ needs.changes.outputs.python_wheel }}
           CHANGES: ${{ needs.changes.result }}
           BUILD: ${{ needs.build.result }}
+          IMPORT_SMOKE: ${{ needs.import-smoke.result }}
           FACADE: ${{ needs.facade.result }}
           DBT: ${{ needs.dbt.result }}
           EXAMPLES: ${{ needs.examples.result }}
@@ -196,10 +219,10 @@ jobs:
             echo "python_wheel=$PYTHON_WHEEL"
             exit 1
           fi
-          for result in "$BUILD" "$FACADE" "$DBT" "$EXAMPLES"; do
+          for result in "$BUILD" "$IMPORT_SMOKE" "$FACADE" "$DBT" "$EXAMPLES"; do
             if [ "$result" != "success" ]; then
-              echo "build=$BUILD facade=$FACADE dbt=$DBT examples=$EXAMPLES"
+              echo "build=$BUILD import-smoke=$IMPORT_SMOKE facade=$FACADE dbt=$DBT examples=$EXAMPLES"
               exit 1
             fi
           done
-          echo "build, facade, dbt and examples all succeeded"
+          echo "build, import smoke, facade, dbt and examples all succeeded"

@@ -31,10 +31,13 @@ def _load(name: str) -> ModuleType:
 ci_path_filter = _load("ci_path_filter")
 guard = _load("check_ci_path_filter")
 
-BOTH = {"rust": True, "python_wheel": True}
-RUST_ONLY = {"rust": True, "python_wheel": False}
-WHEEL_ONLY = {"rust": False, "python_wheel": True}
-NEITHER = {"rust": False, "python_wheel": False}
+ALL = {"rust": True, "python_wheel": True, "engine": True}
+BOTH = {"rust": True, "python_wheel": True, "engine": False}
+RUST_ONLY = {"rust": True, "python_wheel": False, "engine": False}
+WHEEL_ONLY = {"rust": False, "python_wheel": True, "engine": False}
+NEITHER = {"rust": False, "python_wheel": False, "engine": False}
+ENGINE_ONLY = {"rust": False, "python_wheel": False, "engine": True}
+RUST_AND_ENGINE = {"rust": True, "python_wheel": False, "engine": True}
 
 CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("pure-rs", ("crates/repark-core/src/session.rs",), BOTH),
@@ -54,18 +57,32 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("markdown-only", ("README.md", "docs/guide/sql.md", "task/lessons.md"), NEITHER),
     ("ledger-only", ("task/ledgers/staging/some-unit-1-ledger.md",), NEITHER),
     ("aws-acceptance-alone", (".github/workflows/aws-acceptance.yml",), NEITHER),
-    ("ci-yml-alone", (".github/workflows/ci.yml",), RUST_ONLY),
+    ("ci-yml-alone", (".github/workflows/ci.yml",), RUST_AND_ENGINE),
     ("smoke-yml-alone", (".github/workflows/smoke.yml",), BOTH),
-    ("cache-warm-alone", (".github/workflows/cache-warm.yml",), BOTH),
+    ("cache-warm-alone", (".github/workflows/cache-warm.yml",), ALL),
     ("parity-harness-test", ("python/repark-parity/tests/test_model_ban.py",), NEITHER),
     ("guard-script", ("scripts/check_model_ban.py",), NEITHER),
     ("example-coverage-script", ("scripts/check_example_coverage.py",), WHEEL_ONLY),
     ("liveness-script", ("scripts/check_matrix_test_liveness.py",), RUST_ONLY),
+    ("doctest-guard", ("scripts/run_doctests.py",), RUST_ONLY),
+    ("facade-shard-script", ("scripts/facade_shards.py",), WHEEL_ONLY),
+    ("facade-shard-table", ("python/repark/tests/facade_shards.tsv",), WHEEL_ONLY),
     ("dbt-adapter", ("python/dbt-repark/src/dbt/adapters/repark/impl.py",), WHEEL_ONLY),
-    ("classifier-itself", ("scripts/ci_path_filter.py",), BOTH),
-    ("unclassified-path", ("tools/new-thing.cfg",), BOTH),
-    ("workspace-manifest", ("Cargo.lock",), BOTH),
-    ("empty-diff", (), BOTH),
+    ("classifier-itself", ("scripts/ci_path_filter.py",), ALL),
+    ("unclassified-path", ("tools/new-thing.cfg",), ALL),
+    ("workspace-manifest", ("Cargo.lock",), ALL),
+    ("empty-diff", (), ALL),
+    ("engine-crate-source", ("crates/repark-types/src/lib.rs",), ENGINE_ONLY),
+    ("engine-crate-contract", ("crates/repark-analyzer/map.md",), ENGINE_ONLY),
+    (
+        "engine-and-old-crate",
+        ("crates/repark-types/src/lib.rs", "crates/repark-sql/src/lib.rs"),
+        ALL,
+    ),
+    ("root-manifest", ("Cargo.toml",), ALL),
+    ("lint-configuration", ("clippy.toml",), RUST_AND_ENGINE),
+    ("crate-graph-gate", ("scripts/check_crate_dag.py",), RUST_AND_ENGINE),
+    ("engine-documents", ("docs/engine/architecture.md", "docs/engine/map.md"), NEITHER),
 )
 
 INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
@@ -120,7 +137,7 @@ WHEEL_INVENTORY: tuple[tuple[str, dict[str, bool]], ...] = (
     ("scripts/check_parity_live_dual_wire.py", WHEEL_ONLY),
     (".github/workflows/parity-live.yml", WHEEL_ONLY),
     ("uv.lock", WHEEL_ONLY),
-    ("Makefile", BOTH),
+    ("Makefile", ALL),
     ("python/repark-parity/tests/test_ci_path_filter.py", NEITHER),
     ("python/repark-parity/record_ta_goldens.py", NEITHER),
 )
@@ -186,12 +203,12 @@ def test_inventory_table_is_the_tree_derived_read_set() -> None:
     assert derived == {path for path, _ in INVENTORY}
 
 
-def test_a_third_output_is_one_more_row(monkeypatch: pytest.MonkeyPatch) -> None:
-    engine = ci_path_filter.Job("engine", ("crates/repark-engine/**",))
-    monkeypatch.setattr(ci_path_filter, "JOBS", (*ci_path_filter.JOBS, engine))
-    assert ci_path_filter.classify(["crates/repark-engine/src/lib.rs"]) == {**BOTH, "engine": True}
-    assert ci_path_filter.classify(["task/wo/x/probe.py"]) == {**NEITHER, "engine": False}
-    assert ci_path_filter.classify(None) == {**BOTH, "engine": True}
+def test_a_fourth_output_is_one_more_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    server = ci_path_filter.Job("server", ("crates/repark-server/**",))
+    monkeypatch.setattr(ci_path_filter, "JOBS", (*ci_path_filter.JOBS, server))
+    assert ci_path_filter.classify(["crates/repark-server/src/lib.rs"]) == {**BOTH, "server": True}
+    assert ci_path_filter.classify(["task/wo/x/probe.py"]) == {**NEITHER, "server": False}
+    assert ci_path_filter.classify(None) == {**ALL, "server": True}
 
 
 @pytest.mark.parametrize("base", ["", "0" * 40, "1" * 40, "not-a-commit"])
@@ -200,7 +217,7 @@ def test_missing_or_unreachable_base_fails_closed(
 ) -> None:
     monkeypatch.chdir(repo)
     assert ci_path_filter.changed_paths(base, "HEAD") is None
-    assert ci_path_filter.classify(ci_path_filter.changed_paths(base, "HEAD")) == BOTH
+    assert ci_path_filter.classify(ci_path_filter.changed_paths(base, "HEAD")) == ALL
 
 
 def test_unreadable_diff_fails_closed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -272,7 +289,7 @@ def test_command_line_writes_github_outputs(repo: Path) -> None:
         check=True,
         cwd=repo,
     )
-    assert run.stdout.splitlines() == ["rust=false", "python_wheel=false"]
+    assert run.stdout.splitlines() == ["rust=false", "python_wheel=false", "engine=false"]
     missing = subprocess.run(
         [sys.executable, script, "--base", "", "--head", after],
         capture_output=True,
@@ -280,7 +297,7 @@ def test_command_line_writes_github_outputs(repo: Path) -> None:
         check=True,
         cwd=repo,
     )
-    assert missing.stdout.splitlines() == ["rust=true", "python_wheel=true"]
+    assert missing.stdout.splitlines() == ["rust=true", "python_wheel=true", "engine=true"]
 
 
 def test_guard_passes_on_the_tree() -> None:
@@ -290,10 +307,10 @@ def test_guard_passes_on_the_tree() -> None:
 
 
 def test_guard_fails_when_a_listed_read_leaves_the_filter(monkeypatch: pytest.MonkeyPatch) -> None:
-    rust, wheel = ci_path_filter.JOBS
+    rust, wheel, engine = ci_path_filter.JOBS
     dropped = "python/repark/tests/iceberg/test_v3_cow_dml.py"
-    narrowed = ci_path_filter.Job("rust", tuple(g for g in rust.reads if g != dropped))
-    monkeypatch.setattr(ci_path_filter, "JOBS", (narrowed, wheel))
+    narrowed = rust._replace(reads=tuple(g for g in rust.reads if g != dropped))
+    monkeypatch.setattr(ci_path_filter, "JOBS", (narrowed, wheel, engine))
     problems, _ = guard.findings(_REPO)
     assert len(problems) == 1
     assert "crates/repark-spark/tests/unit/v3_lineage.rs:" in problems[0]
@@ -418,9 +435,7 @@ def test_rust_gate_table_covers_every_combination() -> None:
     assert combos == {(c, o) for c in RESULTS for o in CLASSIFIER}
 
 
-@pytest.mark.parametrize(
-    ("gate", "job"), [("rust-lint-gate", "rust-lint"), ("rust-test-gate", "rust-test")]
-)
+@pytest.mark.parametrize(("gate", "job"), [("rust-lint-gate", "rust-lint")])
 def test_rust_gates_on_the_real_job_graph(gate: str, job: str) -> None:
     text = (_WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
     run_block = _job_block(text, job)
@@ -473,16 +488,17 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
     if_line = _field(build, "if")
     assert _field(build, "needs") == "changes"
     assert if_line == "needs.changes.outputs.python_wheel == 'true'"
-    for downstream in ("facade", "dbt", "examples"):
+    for downstream in ("import-smoke", "facade", "dbt", "examples"):
         block = _job_block(text, downstream)
         assert _field(block, "needs") == "build"
         assert re.search(r"(?m)^    if:", block) is None
     gate = _job_block(text, "smoke")
-    assert _field(gate, "needs") == "[changes, build, facade, dbt, examples]"
+    assert _field(gate, "needs") == "[changes, build, import-smoke, facade, dbt, examples]"
     assert _gate_env(gate) == {
         "PYTHON_WHEEL": "needs.changes.outputs.python_wheel",
         "CHANGES": "needs.changes.result",
         "BUILD": "needs.build.result",
+        "IMPORT_SMOKE": "needs.import-smoke.result",
         "FACADE": "needs.facade.result",
         "DBT": "needs.dbt.result",
         "EXAMPLES": "needs.examples.result",
@@ -496,8 +512,183 @@ def test_smoke_gate_on_the_real_job_graph() -> None:
             "CHANGES": changes,
             "PYTHON_WHEEL": output,
             "BUILD": built,
+            "IMPORT_SMOKE": "success" if downstream != "skipped" else "skipped",
             "FACADE": downstream,
             "DBT": "success" if downstream != "skipped" else "skipped",
             "EXAMPLES": "success" if downstream != "skipped" else "skipped",
         }
         assert _gate_passes(script, env) is expected, (changes, output, built, downstream)
+        if expected and output == "true":
+            assert not _gate_passes(script, {**env, "IMPORT_SMOKE": "failure"})
+
+
+check_crate_dag = _load("check_crate_dag")
+crate_metadata = _load("crate_metadata")
+run_doctests = _load("run_doctests")
+liveness = _load("check_matrix_test_liveness")
+
+ENGINE = tuple(check_crate_dag.engine_packages())
+OUTCOMES = ("success", "failure")
+
+
+def _test_gate_passes(changes: str, rust: str, run: str, engine: str, engine_run: str) -> bool:
+    if changes != "success" or engine not in ("true", "false") or rust not in ("true", "false"):
+        return False
+    engine_ok = engine == "false" or engine_run == "success"
+    return engine_ok and (rust == "false" or run == "success")
+
+
+def test_rust_test_gate_on_the_real_job_graph_with_the_engine_job() -> None:
+    text = (_WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+    gate = _job_block(text, "rust-test-gate")
+    engine = _job_block(text, "engine")
+    rust_if = _field(_job_block(text, "rust-test"), "if")
+    engine_if = _field(engine, "if")
+    assert rust_if == "needs.changes.outputs.rust == 'true'"
+    assert engine_if == "needs.changes.outputs.engine == 'true'"
+    assert _field(engine, "needs") == "changes"
+    assert _field(gate, "needs") == "[changes, rust-test, engine]"
+    assert _field(gate, "if") == "always()"
+    assert _gate_env(gate) == {
+        "RUST": "needs.changes.outputs.rust",
+        "CHANGES": "needs.changes.result",
+        "RUN": "needs.rust-test.result",
+        "ENGINE": "needs.changes.outputs.engine",
+        "ENGINE_RUN": "needs.engine.result",
+    }
+    script = _gate_script(gate)
+    for changes in RESULTS:
+        for rust in CLASSIFIER:
+            for engine_output in CLASSIFIER:
+                for rust_outcome in OUTCOMES:
+                    for engine_outcome in OUTCOMES:
+                        run = _run_job_result(changes, rust, rust_if, rust_outcome)
+                        engine_run = _run_job_result(
+                            changes, engine_output, engine_if, engine_outcome
+                        )
+                        env = {
+                            "CHANGES": changes,
+                            "RUST": rust,
+                            "RUN": run,
+                            "ENGINE": engine_output,
+                            "ENGINE_RUN": engine_run,
+                        }
+                        expected = _test_gate_passes(changes, rust, run, engine_output, engine_run)
+                        assert _gate_passes(script, env) is expected, env
+
+
+def test_rust_test_gate_fails_on_the_engine_job_and_passes_when_it_is_skipped() -> None:
+    script = _gate_script(
+        _job_block((_WORKFLOWS / "ci.yml").read_text(encoding="utf-8"), "rust-test-gate")
+    )
+    base = {"CHANGES": "success", "RUST": "false", "RUN": "skipped"}
+    assert not _gate_passes(script, {**base, "ENGINE": "true", "ENGINE_RUN": "failure"})
+    assert not _gate_passes(script, {**base, "ENGINE": "true", "ENGINE_RUN": "cancelled"})
+    assert _gate_passes(script, {**base, "ENGINE": "true", "ENGINE_RUN": "success"})
+    assert _gate_passes(script, {**base, "ENGINE": "false", "ENGINE_RUN": "skipped"})
+    rust = {"CHANGES": "success", "RUST": "true", "RUN": "success"}
+    assert _gate_passes(script, {**rust, "ENGINE": "false", "ENGINE_RUN": "skipped"})
+
+
+def test_the_engine_job_and_its_warm_job_spell_no_crate_name() -> None:
+    workflow = (_WORKFLOWS / "ci.yml").read_text(encoding="utf-8")
+    warm = (_WORKFLOWS / "cache-warm.yml").read_text(encoding="utf-8")
+    makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
+    engine = _job_block(workflow, "engine")
+    warm_engine = _job_block(warm, "warm-engine")
+    assert "name: engine crates (fmt + clippy + test)" in engine
+    assert [line.strip() for line in engine.splitlines() if "run:" in line] == [
+        "run: make engine-fmt",
+        "run: make engine-clippy",
+        "run: make engine-test",
+    ]
+    assert [line.strip() for line in warm_engine.splitlines() if "run:" in line] == [
+        "run: make engine-clippy",
+        "run: make engine-test",
+    ]
+    for block in (engine, warm_engine):
+        assert 'prefix-key: "v1-engine-r196"' in block
+        assert not any(name in block for name in ENGINE)
+    assert "save-if: ${{ github.ref == 'refs/heads/main' }}" in engine
+    start = makefile.index(".PHONY: engine-check")
+    targets = makefile[start : makefile.index(".PHONY: rust-test-cluster")]
+    assert not any(name in targets for name in ENGINE)
+    assert "$(shell python3 scripts/check_crate_dag.py --engine-packages $(CRATE))" in makefile
+    assert not any(name in makefile for name in ENGINE)
+
+
+def test_the_old_targets_run_over_the_workspace_minus_the_engine_crates() -> None:
+    makefile = (_REPO / "Makefile").read_text(encoding="utf-8")
+    warm = (_WORKFLOWS / "cache-warm.yml").read_text(encoding="utf-8")
+    assert "$(shell python3 scripts/check_crate_dag.py --engine-excludes)" in makefile
+    for recipe in (
+        "cargo clippy --locked --workspace $(ENGINE_EXCLUDES) --all-targets -- $(CLIPPY_LINTS)",
+        "cargo clippy --locked --workspace $(ENGINE_EXCLUDES) --lib --bins -- $(PANIC_BAN_LINTS)",
+        "cargo nextest run --locked --workspace $(ENGINE_EXCLUDES)",
+        "cargo clippy --locked $(ENGINE_PACKAGES) --all-targets -- $(CLIPPY_LINTS)",
+        "cargo clippy --locked $(ENGINE_PACKAGES) --lib --bins -- $(PANIC_BAN_LINTS)",
+    ):
+        assert f"\t{recipe}\n" in makefile, recipe
+    excludes = tuple(check_crate_dag.engine_exclude_arguments())
+    assert excludes == tuple(word for name in ENGINE for word in ("--exclude", name))
+    doctests = ("cargo", "test", "--locked", "--workspace", *excludes, "--doc")
+    assert doctests == run_doctests.DOCTEST_COMMAND
+    assert liveness.CARGO_LIST_CMD[: 4 + len(excludes)] == (
+        "cargo",
+        "test",
+        "--locked",
+        "--workspace",
+        *excludes,
+    )
+    test_block = _job_block(warm, "warm-test")
+    excluded = "$(python3 scripts/check_crate_dag.py --engine-excludes)"
+    assert f"run: cargo test --locked --workspace {excluded} --no-run" in test_block
+
+
+def test_the_engine_boundary_holds_on_the_tree() -> None:
+    assert guard.engine_boundary(_REPO, crate_metadata._metadata(_REPO)) == []
+
+
+def _depends(metadata: dict, source: str, target: str) -> dict:
+    packages = [
+        {**package, "dependencies": [*package["dependencies"], {"name": target, "kind": "dev"}]}
+        if package["name"] == source
+        else package
+        for package in metadata["packages"]
+    ]
+    return {"packages": packages}
+
+
+def test_an_old_crate_that_depends_on_an_engine_crate_fails_until_the_old_rows_read_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seeded = _depends(crate_metadata._metadata(_REPO), "repark-core", "repark-plan-logical")
+    problems = guard.engine_boundary(_REPO, seeded)
+    reached = sorted(problem.split("/")[1] for problem in problems)
+    assert reached == ["repark-error", "repark-function-api", "repark-plan-logical", "repark-types"]
+    assert all("repark-core depends on" in problem for problem in problems)
+    assert all("BUILT_BY_SHIPPING_CRATES" in problem for problem in problems)
+    assert ci_path_filter.classify(["crates/repark-plan-logical/src/lib.rs"]) == ENGINE_ONLY
+    built = {f"crates/{name}/**" for name in reached}
+    jobs = tuple(
+        job._replace(skips=tuple(glob for glob in job.skips if glob not in built))
+        for job in ci_path_filter.JOBS
+    )
+    monkeypatch.setattr(ci_path_filter, "JOBS", jobs)
+    assert guard.engine_boundary(_REPO, seeded) == []
+    assert ci_path_filter.classify(["crates/repark-plan-logical/src/lib.rs"]) == ALL
+
+
+def test_an_engine_crate_that_reads_outside_itself_must_run_the_engine_job(repo: Path) -> None:
+    _write(repo, "docs/notes/table.json", "{}\n")
+    _write(
+        repo,
+        "crates/repark-types/src/seeded.rs",
+        'const T: &str = include_str!("../../../docs/notes/table.json");\n',
+    )
+    _commit(repo, "seed")
+    problems, _ = guard.findings(repo)
+    assert problems == [
+        "crates/repark-types/src/seeded.rs:1: names '../../../docs/notes/table.json'; a change "
+        "to docs/notes/table.json would skip the engine job (scripts/ci_path_filter.py JOBS)"
+    ]

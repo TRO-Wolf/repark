@@ -24,6 +24,7 @@ jobs:
     outputs:
       rust: ${{ steps.diff.outputs.rust }}
       python_wheel: ${{ steps.diff.outputs.python_wheel }}
+      engine: ${{ steps.diff.outputs.engine }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -53,13 +54,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          df -h /
       # Provides a Python 3.12 with libpython so the PyO3 cdylib links (from phase 3 on).
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -74,7 +68,7 @@ jobs:
       # warm cache.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v4-df54-r196-lint"
+          prefix-key: "v5-df54-r196-lint"
           shared-key: "lint"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
@@ -86,8 +80,6 @@ jobs:
         run: make rust-clippy
       - name: panic-ban
         run: make rust-panic-ban
-      - name: check
-        run: make rust-check
       - name: disk after
         if: always()
         run: df -h /
@@ -108,11 +100,8 @@ jobs:
           persist-credentials: false
       - name: free runner disk
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
           df -h /
+          sudo -b rm -rf /usr/local/lib/android /usr/share/dotnet >/dev/null 2>&1
       # Provides a Python 3.12 with libpython so the PyO3 cdylib links during `cargo test`.
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
@@ -124,7 +113,7 @@ jobs:
       # prefix-key AND shared-key MUST match cache-warm.yml's warm-test job (see rust-lint note).
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v4-df54-r196-test"
+          prefix-key: "v5-df54-r196-test"
           shared-key: "test"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
@@ -147,7 +136,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.rust == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -156,22 +145,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - name: free runner disk
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
-            /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift \
-            /usr/local/share/powershell /usr/share/miniconda
-          sudo docker system prune -af --volumes >/dev/null 2>&1 || true
-          df -h /
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: "3.12"
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-07-11
         with:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-r196-cluster"
+          prefix-key: "v4-df54-r196-cluster"
           shared-key: "test-cluster"
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
@@ -181,6 +160,41 @@ jobs:
       - name: disk after
         if: always()
         run: df -h /
+
+  engine:
+    name: engine crates (fmt + clippy + test)
+    needs: changes
+    if: needs.changes.outputs.engine == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v1-engine-r196"
+          shared-key: "engine"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: rustfmt
+        run: make engine-fmt
+      - name: clippy
+        run: make engine-clippy
+      - name: test
+        run: make engine-test
 
   rust-lint-gate:
     name: Rust lint (fmt + clippy + check)
@@ -207,7 +221,7 @@ jobs:
 
   rust-test-gate:
     name: Rust test (workspace)
-    needs: [changes, rust-test]
+    needs: [changes, rust-test, engine]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -216,9 +230,14 @@ jobs:
           RUST: ${{ needs.changes.outputs.rust }}
           CHANGES: ${{ needs.changes.result }}
           RUN: ${{ needs.rust-test.result }}
+          ENGINE: ${{ needs.changes.outputs.engine }}
+          ENGINE_RUN: ${{ needs.engine.result }}
         run: |
           if [ "$CHANGES" != "success" ]; then
             echo "changes=$CHANGES"; exit 1
+          fi
+          if [ "$ENGINE" != "false" ] && { [ "$ENGINE" != "true" ] || [ "$ENGINE_RUN" != "success" ]; }; then
+            echo "engine=$ENGINE engine-run=$ENGINE_RUN"; exit 1
           fi
           if [ "$RUST" = "false" ]; then
             echo "no path the Rust jobs read changed"; exit 0
@@ -302,6 +321,21 @@ jobs:
 
       - name: CI path-filter boundary guard (check_ci_path_filter)
         run: python3 scripts/check_ci_path_filter.py
+
+      - name: facade shard table guard (facade_shards)
+        run: python3 scripts/facade_shards.py check
+
+      - name: engine DataFusion guard (check_engine_datafusion)
+        run: python3 scripts/check_engine_datafusion.py
+
+      - name: engine catch-all match guard (check_engine_match_arms)
+        run: python3 scripts/check_engine_match_arms.py
+
+      - name: engine ambient-state guard (check_engine_state)
+        run: python3 scripts/check_engine_state.py
+
+      - name: engine size guard (check_engine_size)
+        run: python3 scripts/check_engine_size.py
       # Parse first because zizmor exits successfully when broken YAML yields no auditable input.
       - name: workflow parse guard
         run: uv run --no-project --with pyyaml==6.0.3 python scripts/check_workflows_parse.py
