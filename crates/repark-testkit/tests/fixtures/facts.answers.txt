@@ -1,0 +1,135 @@
+cell	fact.spark.sql.ansi.enabled
+request	f69a9b58401559542e49bd551ae64d2afaa3fd5654591d8eca333e8517122abe
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.ansi.enabled
+outcome	answered
+fact	value	true
+digest	203ea88838ac624dc58183aac08fae0c4d3743acaf65d07032349ef67419d5be
+end
+cell	fact.spark.sql.session.timeZone
+request	d26c4278390e5cbd0994eb20ee0fdf45cd42b822ed69b54f8277ba4ebebce091
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.session.timeZone
+outcome	answered
+fact	value	UTC
+digest	300b664c4a584bf65bd5d58c7b97dc38790b7958ba9e9464f4bae5dca44a37d9
+end
+cell	fact.spark.sql.shuffle.partitions
+request	9f00816f27aee80c7d0ce76b630a33d5d03e7b27def8c1a67eeb00328297d511
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.shuffle.partitions
+outcome	answered
+fact	value	1
+digest	df9658dcfda5e271d0d0ce076de3af3eb428074794069a4875249f734c5d03ed
+end
+cell	fact.spark.sql.adaptive.enabled
+request	056bb1b6f8687c620cb341a818b22c72047c5f0a68ed3d6e9752f391711d2f62
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.adaptive.enabled
+outcome	answered
+fact	value	false
+digest	9ace71e516bf3dc3b14bc09b4665d9825ea0c1a23c44007a1b1fe8779a9afea5
+end
+cell	fact.spark.sql.legacy.timeParserPolicy
+request	3e2b6e751e8a4cfaafbf2d7cd808aba824bfa5325e1cb0fdd65177aa0717e3cb
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.legacy.timeParserPolicy
+outcome	answered
+fact	value	CORRECTED
+digest	2922783bf9f712ad4a34850b9a40aec3c26dd5425ff016bdd200187878c06c5f
+end
+cell	fact.spark.sql.caseSensitive
+request	db1d8100f6dcdaa7d905fcab1a0153b97275e4b39c006ea28e30339c3c06c1fb
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.caseSensitive
+outcome	answered
+fact	value	false
+digest	cae1bedf755a965708a7565aa57f7688d95631252e0321f1a3b202fb7141f5ee
+end
+cell	fact.spark.sql.storeAssignmentPolicy
+request	13c6ae7d26caff661182c2c6b659350e462854eb299ea0302ba8b245a0f41001
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.storeAssignmentPolicy
+outcome	answered
+fact	value	ANSI
+digest	a623efed2f7c5d57e4743a323bfa7f5f36f3f397075f3cbaa96a15828d96bfe9
+end
+cell	fact.spark.sql.no.such.key
+request	17c8c035081f705cd160f3cdc4914a9127fea7091ff970fc56c7de82df7463bc
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	facts
+question	setting spark.sql.no.such.key
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkNoSuchElementException
+java	org.apache.spark.SparkNoSuchElementException
+condition	SQL_CONF_NOT_FOUND
+sqlstate	42K0I
+template	The SQL config <sqlConf> cannot be found. Please verify that the config exists.
+parameter	sqlConf	"spark.sql.no.such.key"
+message	[SQL_CONF_NOT_FOUND] The SQL config "spark.sql.no.such.key" cannot be found. Please verify that the config exists. SQLSTATE: 42K0I
+shown	[SQL_CONF_NOT_FOUND] The SQL config "spark.sql.no.such.key" cannot be found. Please verify that the config exists. SQLSTATE: 42K0I
+digest	e4af781f59695116d7da3fa952b6b51f2f8d9feb8f5958af575dfb158bd5cda1
+end

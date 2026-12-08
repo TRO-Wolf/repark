@@ -25,6 +25,9 @@ memory. Schemas, scalar values and the table that maps each logical type to an A
 - **The printed forms.** The three texts Spark gives a type: the simple string, the catalog string and the SQL
   form. One printer each. Reading a type a user wrote, in DDL or in a cast, is the parser's job: there is one
   grammar, in `repark-parser-spark`, and the reader this crate was first built with leaves it in unit P2b.
+- **Zone rules as an interface** (unit P2b). The trait through which a caller supplies a region time zone's
+  offsets. This crate ships no time zone data: the session hands the rules in, the parser folds timestamp
+  literals with them, and the printers print a timestamp in a region zone with them.
 - **The stored form** of a type, a field, a schema, metadata and a scalar value: lossless, read back equal, and
   built on the stored-text machinery of `repark-error`. Every crate that stores a plan or a signature uses it.
 - **The Arrow mapping.** For each logical type, the Arrow type that carries it, in both directions, and a second
@@ -99,6 +102,7 @@ whose type signatures are data.
 | `src/compare.rs`, `src/fold.rs` | The named comparisons of invariant 6; Java's and `UTF8_LCASE`'s case rules. |
 | `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` value equality, `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
 | `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
+| `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. |
 | `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
 
 ## Notes for the next unit
@@ -150,6 +154,31 @@ nothing. Measured but not followed: a later field named `struct -void` (2 cells)
 prints field names raw. `TIMESTAMP` prints in UTC. Float text follows JDK 17. `VARIANT`, `GEOMETRY` and
 `GEOGRAPHY` have only a typed `NULL`. An interval from parts refuses a part outside its fields, as Spark does.
 A `CHAR(n)` value is padded to `n` characters when built, so a huge `n` allocates that much.
+
+**Depth-safe leaves (unit T3b).** `stored.rs` gives `DataType`, `Scalar`, `Metadata`, `MetadataValue`, `Field`,
+`Schema` and `Collation` `repark_error::deep_leaf!` impls. They are safe at any depth by their own explicit
+stacks, so the impl calls their own `Clone`, comparison and `Debug`. This is what lets a plan node hold them
+([repark-error's stack notes](../repark-error/src/stack/map.md)).
+
+**The stored form (unit T1).** The plan spec's text for types and values, moved here unchanged and built on
+`repark_error::text` (its map has the public items and an example). Public items added: `Text` for `DataType`,
+`Field`, `Schema`, `Metadata`, `MetadataValue`, `Collation` and `Scalar`; nothing else.
+
+| Kind | Form |
+|---|---|
+| Type | `int`, `(decimal P S)`, `(string "COLLATION")`, `(char N)`, `(day_time hour second)`, `(array T NULLABLE)`, `(map K V NULLABLE)`, `(struct FIELD ...)`, `(geometry SRID or -)` |
+| Field | `(field "name" T NULLABLE [:metadata [(entry "k" V) ...]] [:id N])` |
+| Schema | `[FIELD ...]`, new in T1: nothing printed one before |
+| Metadata value | `null`, `true`, `(long N)`, `(double D)`, `"s"`, `(metadata [...])`, `(array [...])` |
+| Value | `(int 1)`, `"s"` or `(string "s" "COLLATION")`, `(char N "padded")`, `(binary "hex")`, `(null T)`, `(array T [V ...])`, `(map T [(entry K V) ...])`, `(struct T [V ...])` |
+
+- Writing, reading and dropping use explicit stacks, as every other operation here. The reader refuses a type,
+  a value or metadata nested past `MAX_NESTING` (a `REPARK_TYPE_NESTING_TOO_DEEP` cause under the reader's
+  error), so a type at the bound reads back on a 2 MiB stack.
+- A `CHAR(n)` value whose text is shorter than `n` is refused on read, so a read length never sizes the padding.
+  The printer always writes the padded text, so no printed form is lost.
+- The round trip compares `equals_exact` (field ids, metadata, nullability) for types and `equals_exact` plus
+  the type's `equals_exact` for values.
 
 **Arrow.** No conversion lives here (invariant 3: unit F2b). `keys.rs` names the field metadata keys only.
 

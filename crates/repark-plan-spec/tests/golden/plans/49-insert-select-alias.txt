@@ -10,6 +10,6 @@ INSERT INTO audit_temp_cell SELECT 1 AS v
   :source (Project @28-40/1:28
     :input (OneRow @28-40/1:28)
     :items [(Alias @35-40/1:35
-      :value (Literal @35-35/1:35 :value (int 1))
-      :names ["v"]
-      :metadata [])]))
+        :value (Literal @35-35/1:35 :value (int 1))
+        :names ["v"]
+        :metadata [])]))

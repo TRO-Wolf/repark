@@ -288,15 +288,21 @@ node_kinds! {
         },
         InlineDataSource { name: String, command: Payload, version: String },
         WithWatermark { input: Box<Relation>, event_time: String, delay: String },
+        PipeOperator { input: Box<Relation> },
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub struct Relation {
     pub origin: Origin,
     pub plan_id: Option<i64>,
     pub kind: RelationKind,
 }
+
+repark_error::deep_struct!(Relation {
+    origin,
+    plan_id,
+    kind
+});
 
 impl Relation {
     #[must_use]
@@ -325,6 +331,8 @@ impl Relation {
 }
 
 impl Text for Relation {
+    const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
+
     fn write(&self, w: &mut Writer) {
         self.kind.write_node(w, &self.origin, self.plan_id);
     }
@@ -340,8 +348,8 @@ impl Text for Relation {
 }
 
 impl Walk for Relation {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         f(Visit::Relation(self));
-        self.kind.walk(f);
+        pending.push(&self.kind);
     }
 }

@@ -9,4 +9,4 @@ SELECT * FROM VALUES (9, 1.7) AS v(id, c)
       :name "v"
       :columns ["id" "c"]
       :qualifier [])
-    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [] :replace [])]))

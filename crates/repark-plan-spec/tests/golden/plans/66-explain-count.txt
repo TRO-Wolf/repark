@@ -10,10 +10,10 @@ EXPLAIN SELECT count(*) FROM scan_perf.w.t
         :time_travel -
         :streaming false)
       :items [(Call @15-22/1:15
-        :name ["count"]
-        :args [(Literal @21-21/1:21 :value (int 1))]
-        :distinct false
-        :filter -
-        :nulls Unspecified
-        :within_group []
-        :scope Any)])))
+          :name ["count"]
+          :args [(Literal @21-21/1:21 :value (int 1))]
+          :distinct false
+          :filter -
+          :nulls Unspecified
+          :within_group []
+          :scope Any)])))

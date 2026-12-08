@@ -4,16 +4,16 @@ SELECT sum(v) FILTER (WHERE k > 0) AS s FROM v_ok
   :query (Project @0-48/1:0
     :input (Table @45-48/1:45 :name ["v_ok"] :options [] :time_travel - :streaming false)
     :items [(Alias @7-38/1:7
-      :value (Call @7-33/1:7
-        :name ["sum"]
-        :args [(Column @11-11/1:11 :name ["v"] :plan_id - :metadata false)]
-        :distinct false
-        :filter (Binary @28-32/1:28
-          :op Gt
-          :left (Column @28-28/1:28 :name ["k"] :plan_id - :metadata false)
-          :right (Literal @32-32/1:32 :value (int 0)))
-        :nulls Unspecified
-        :within_group []
-        :scope Any)
-      :names ["s"]
-      :metadata [])]))
+        :value (Call @7-33/1:7
+          :name ["sum"]
+          :args [(Column @11-11/1:11 :name ["v"] :plan_id - :metadata false)]
+          :distinct false
+          :filter (Binary @28-32/1:28
+            :op Gt
+            :left (Column @28-28/1:28 :name ["k"] :plan_id - :metadata false)
+            :right (Literal @32-32/1:32 :value (int 0)))
+          :nulls Unspecified
+          :within_group []
+          :scope Any)
+        :names ["s"]
+        :metadata [])]))

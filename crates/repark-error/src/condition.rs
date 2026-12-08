@@ -1,5 +1,8 @@
 use crate::template;
 
+mod function;
+mod parsing;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Family {
     Analysis,
@@ -14,55 +17,149 @@ pub enum Family {
     Internal,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
-pub enum Condition {
-    UnresolvedColumnWithSuggestion,
-    UnresolvedColumnWithoutSuggestion,
-    AmbiguousReference,
-    FieldNotFound,
-    TableOrViewNotFound,
-    UnresolvedRoutine,
-    SchemaNotFound,
-    ParseSyntaxError,
-    ParseEmptyStatement,
-    UnclosedBracketedComment,
-    UnsupportedDatatype,
-    DatatypeMissingSize,
-    InvalidTypedLiteral,
-    InvalidIdentifier,
-    DatatypeMismatchBinaryOpDiffTypes,
-    DatatypeMismatchUnexpectedInputType,
-    DatatypeMismatchCastWithoutSuggestion,
-    DivideByZero,
-    CastInvalidInput,
-    ArithmeticOverflow,
-    NumericValueOutOfRangeWithSuggestion,
-    InvalidArrayIndex,
-    UserRaisedException,
-    InternalError,
-    InsertColumnArityMismatchNotEnoughDataColumns,
-    SqlConfNotFound,
-    InvalidConfValueTypeMismatch,
-    InvalidConfValueRequirement,
-    InvalidConfValueOutOfRangeOfOptions,
-    InvalidConfValueTimeZone,
-    CannotModifyStaticConfig,
-    IncompleteTypeDefinitionArray,
-    IncompleteTypeDefinitionMap,
-    IncompleteTypeDefinitionStruct,
-    DecimalPrecisionExceedsMaxPrecision,
-    LegacyErrorTemp1228,
-    InvalidIntervalFormatUnsupportedFromToExpression,
-    UnsupportedTimePrecision,
-    CollationInvalidName,
-    StInvalidSridValue,
-    InvalidSchemaParseError,
-    ExceedLimitLength,
-    ReparkTypeIntegerOutOfRange,
-    ReparkTypeNestingTooDeep,
-    ReparkScalarOutOfRange,
-    ReparkScalarTypeMismatch,
-    ReparkCollationEqualityUndecided,
+macro_rules! conditions {
+    ($($variant:ident => $entry:path,)+) => {
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+        pub enum Condition {
+            $($variant,)+
+        }
+
+        impl Condition {
+            pub const ALL: [Condition; conditions!(@count $($variant)+)] =
+                [$(Condition::$variant,)+];
+
+            fn entry(self) -> &'static Entry {
+                match self {
+                    $(Condition::$variant => &$entry,)+
+                }
+            }
+        }
+    };
+    (@count $($variant:ident)+) => {
+        <[()]>::len(&[$(conditions!(@unit $variant)),+])
+    };
+    (@unit $variant:ident) => {
+        ()
+    };
+}
+
+conditions! {
+    UnresolvedColumnWithSuggestion => UNRESOLVED_COLUMN_WITH_SUGGESTION,
+    UnresolvedColumnWithoutSuggestion => UNRESOLVED_COLUMN_WITHOUT_SUGGESTION,
+    AmbiguousReference => AMBIGUOUS_REFERENCE,
+    FieldNotFound => FIELD_NOT_FOUND,
+    TableOrViewNotFound => TABLE_OR_VIEW_NOT_FOUND,
+    UnresolvedRoutine => UNRESOLVED_ROUTINE,
+    SchemaNotFound => SCHEMA_NOT_FOUND,
+    ParseSyntaxError => PARSE_SYNTAX_ERROR,
+    ParseEmptyStatement => PARSE_EMPTY_STATEMENT,
+    UnclosedBracketedComment => UNCLOSED_BRACKETED_COMMENT,
+    UnsupportedDatatype => UNSUPPORTED_DATATYPE,
+    DatatypeMissingSize => DATATYPE_MISSING_SIZE,
+    InvalidTypedLiteral => INVALID_TYPED_LITERAL,
+    InvalidIdentifier => INVALID_IDENTIFIER,
+    DatatypeMismatchBinaryOpDiffTypes => DATATYPE_MISMATCH_BINARY_OP_DIFF_TYPES,
+    DatatypeMismatchUnexpectedInputType => DATATYPE_MISMATCH_UNEXPECTED_INPUT_TYPE,
+    DatatypeMismatchCastWithoutSuggestion => DATATYPE_MISMATCH_CAST_WITHOUT_SUGGESTION,
+    DivideByZero => DIVIDE_BY_ZERO,
+    CastInvalidInput => CAST_INVALID_INPUT,
+    ArithmeticOverflow => ARITHMETIC_OVERFLOW,
+    NumericValueOutOfRangeWithSuggestion => NUMERIC_VALUE_OUT_OF_RANGE_WITH_SUGGESTION,
+    InvalidArrayIndex => INVALID_ARRAY_INDEX,
+    UserRaisedException => USER_RAISED_EXCEPTION,
+    InternalError => INTERNAL_ERROR,
+    InsertColumnArityMismatchNotEnoughDataColumns => INSERT_COLUMN_ARITY_MISMATCH_NOT_ENOUGH_DATA_COLUMNS,
+    SqlConfNotFound => SQL_CONF_NOT_FOUND,
+    InvalidConfValueTypeMismatch => INVALID_CONF_VALUE_TYPE_MISMATCH,
+    InvalidConfValueRequirement => INVALID_CONF_VALUE_REQUIREMENT,
+    InvalidConfValueOutOfRangeOfOptions => INVALID_CONF_VALUE_OUT_OF_RANGE_OF_OPTIONS,
+    InvalidConfValueTimeZone => INVALID_CONF_VALUE_TIME_ZONE,
+    CannotModifyStaticConfig => CANNOT_MODIFY_STATIC_CONFIG,
+    IdentifierTooManyNameParts => parsing::IDENTIFIER_TOO_MANY_NAME_PARTS,
+    LegacyMoreThanOneFromTo => parsing::LEGACY_0024,
+    LegacyInvalidIntervalForm => parsing::LEGACY_0026,
+    LegacyFromToValue => parsing::LEGACY_0027,
+    LegacyMixedIntervalUnits => parsing::LEGACY_0029,
+    LegacyFromToParse => parsing::LEGACY_0063,
+    LegacyExpectedSomething => parsing::LEGACY_0064,
+    InvalidIntervalFormatArithmeticException => parsing::INVALID_INTERVAL_FORMAT_ARITHMETIC_EXCEPTION,
+    InvalidIntervalFormatUnrecognizedNumber => parsing::INVALID_INTERVAL_FORMAT_UNRECOGNIZED_NUMBER,
+    InvalidIntervalFormatInvalidPrecision => parsing::INVALID_INTERVAL_FORMAT_INVALID_PRECISION,
+    InvalidIntervalFormatInvalidValue => parsing::INVALID_INTERVAL_FORMAT_INVALID_VALUE,
+    InvalidIntervalFormatInvalidFraction => parsing::INVALID_INTERVAL_FORMAT_INVALID_FRACTION,
+    InvalidIntervalFormatInvalidUnit => parsing::INVALID_INTERVAL_FORMAT_INVALID_UNIT,
+    InvalidIntervalFormatUnmatchedFormatString => parsing::INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING,
+    InvalidIntervalFormatUnmatchedFormatStringWithNotice => parsing::INVALID_INTERVAL_FORMAT_UNMATCHED_FORMAT_STRING_WITH_NOTICE,
+    InvalidIntervalFormatIntervalParsing => parsing::INVALID_INTERVAL_FORMAT_INTERVAL_PARSING,
+    InvalidIntervalFormatDayTimeParsing => parsing::INVALID_INTERVAL_FORMAT_DAY_TIME_PARSING,
+    IntervalArithmeticOverflowWithoutSuggestion => parsing::INTERVAL_ARITHMETIC_OVERFLOW_WITHOUT_SUGGESTION,
+    UnsupportedTypedLiteral => parsing::UNSUPPORTED_TYPED_LITERAL,
+    InvalidNumericLiteralRange => parsing::INVALID_NUMERIC_LITERAL_RANGE,
+    InvalidEsc => parsing::INVALID_ESC,
+    SyntaxDiscontinuedBangEqualsNot => parsing::SYNTAX_DISCONTINUED_BANG_EQUALS_NOT,
+    InvalidParameterValueDatetimeUnit => parsing::INVALID_PARAMETER_VALUE_DATETIME_UNIT,
+    FailedToParseTooComplex => parsing::FAILED_TO_PARSE_TOO_COMPLEX,
+    NamedParameterSupportDisabled => parsing::NAMED_PARAMETER_SUPPORT_DISABLED,
+    UnsupportedFeatureTrimCollation => parsing::UNSUPPORTED_FEATURE_TRIM_COLLATION,
+    IncompleteTypeDefinitionArray => INCOMPLETE_TYPE_DEFINITION_ARRAY,
+    IncompleteTypeDefinitionMap => INCOMPLETE_TYPE_DEFINITION_MAP,
+    IncompleteTypeDefinitionStruct => INCOMPLETE_TYPE_DEFINITION_STRUCT,
+    DecimalPrecisionExceedsMaxPrecision => DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION,
+    LegacyErrorTemp1228 => LEGACY_ERROR_TEMP_1228,
+    InvalidIntervalFormatUnsupportedFromToExpression => INVALID_INTERVAL_FORMAT_UNSUPPORTED_FROM_TO_EXPRESSION,
+    UnsupportedTimePrecision => UNSUPPORTED_TIME_PRECISION,
+    CollationInvalidName => COLLATION_INVALID_NAME,
+    StInvalidSridValue => ST_INVALID_SRID_VALUE,
+    InvalidSchemaParseError => INVALID_SCHEMA_PARSE_ERROR,
+    ExceedLimitLength => EXCEED_LIMIT_LENGTH,
+    WrongNumArgsWithoutSuggestion => function::WRONG_NUM_ARGS_WITHOUT_SUGGESTION,
+    WrongNumArgsWithSuggestion => function::WRONG_NUM_ARGS_WITH_SUGGESTION,
+    NamedParametersNotSupported => function::NAMED_PARAMETERS_NOT_SUPPORTED,
+    DuplicateRoutineParameterAssignmentDoubleNamedArgumentReference => function::DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT_DOUBLE_NAMED_ARGUMENT_REFERENCE,
+    DuplicateRoutineParameterAssignmentBothPositionalAndNamed => function::DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT_BOTH_POSITIONAL_AND_NAMED,
+    UnrecognizedParameterName => function::UNRECOGNIZED_PARAMETER_NAME,
+    UnexpectedPositionalArgument => function::UNEXPECTED_POSITIONAL_ARGUMENT,
+    RequiredParameterNotFound => function::REQUIRED_PARAMETER_NOT_FOUND,
+    DatatypeMismatchDataDiffTypes => function::DATATYPE_MISMATCH_DATA_DIFF_TYPES,
+    DatatypeMismatchInvalidOrderingType => function::DATATYPE_MISMATCH_INVALID_ORDERING_TYPE,
+    DatatypeMismatchNullType => function::DATATYPE_MISMATCH_NULL_TYPE,
+    DatatypeMismatchArrayFunctionDiffTypes => function::DATATYPE_MISMATCH_ARRAY_FUNCTION_DIFF_TYPES,
+    DatatypeMismatchBinaryOpWrongType => function::DATATYPE_MISMATCH_BINARY_OP_WRONG_TYPE,
+    DatatypeMismatchNonFoldableInput => function::DATATYPE_MISMATCH_NON_FOLDABLE_INPUT,
+    NonFoldableArgument => function::NON_FOLDABLE_ARGUMENT,
+    LegacyErrorTemp1210 => function::LEGACY_ERROR_TEMP_1210,
+    ReparkTypeIntegerOutOfRange => REPARK_TYPE_INTEGER_OUT_OF_RANGE,
+    ReparkTypeNestingTooDeep => REPARK_TYPE_NESTING_TOO_DEEP,
+    ReparkScalarOutOfRange => REPARK_SCALAR_OUT_OF_RANGE,
+    ReparkScalarTypeMismatch => REPARK_SCALAR_TYPE_MISMATCH,
+    ReparkCollationEqualityUndecided => REPARK_COLLATION_EQUALITY_UNDECIDED,
+    ReparkFunctionArgumentsTooMany => function::REPARK_FUNCTION_ARGUMENTS_TOO_MANY,
+    ReparkFunctionInvalid => function::REPARK_FUNCTION_INVALID,
+    UnsupportedFeatureCombinationQueryResultClauses => parsing::UNSUPPORTED_FEATURE_COMBINATION_QUERY_RESULT_CLAUSES,
+    UnsupportedFeatureLateralJoinUsing => parsing::UNSUPPORTED_FEATURE_LATERAL_JOIN_USING,
+    InvalidSqlSyntaxLateralWithoutSubqueryOrTableValuedFunc => parsing::INVALID_SQL_SYNTAX_LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC,
+    InvalidSqlSyntaxRepetitiveWindowDefinition => parsing::INVALID_SQL_SYNTAX_REPETITIVE_WINDOW_DEFINITION,
+    InvalidSqlSyntaxInvalidWindowReference => parsing::INVALID_SQL_SYNTAX_INVALID_WINDOW_REFERENCE,
+    InvalidSqlSyntaxUnresolvedWindowReference => parsing::INVALID_SQL_SYNTAX_UNRESOLVED_WINDOW_REFERENCE,
+    InvalidSqlSyntaxInvalidTableValuedFuncName => parsing::INVALID_SQL_SYNTAX_INVALID_TABLE_VALUED_FUNC_NAME,
+    InvalidSqlSyntaxTableArgumentMissingParentheses => parsing::INVALID_SQL_SYNTAX_INVALID_TABLE_FUNCTION_IDENTIFIER_ARGUMENT_MISSING_PARENTHESES,
+    NotAllowedInFromUnpivotWithPivot => parsing::NOT_ALLOWED_IN_FROM_UNPIVOT_WITH_PIVOT,
+    NotAllowedInFromLateralWithPivot => parsing::NOT_ALLOWED_IN_FROM_LATERAL_WITH_PIVOT,
+    NotAllowedInFromLateralWithUnpivot => parsing::NOT_ALLOWED_IN_FROM_LATERAL_WITH_UNPIVOT,
+    IncompatibleJoinTypes => parsing::INCOMPATIBLE_JOIN_TYPES,
+    InvalidLateralJoinType => parsing::INVALID_LATERAL_JOIN_TYPE,
+    DuplicatedCteNames => parsing::DUPLICATED_CTE_NAMES,
+    LegacySampleEmpty => parsing::LEGACY_0014,
+    LegacySampleUnsupported => parsing::LEGACY_0015,
+    LegacySampleByteLength => parsing::LEGACY_0016,
+    LegacyOperationNotAllowed => parsing::LEGACY_0035,
+    LegacyEmptyGroupingSet => parsing::LEGACY_0051,
+    LegacyTimeTravelSpec => parsing::LEGACY_0056,
+    NotAllowedInPipeOperatorWhereWindowClause => parsing::NOT_ALLOWED_IN_PIPE_OPERATOR_WHERE_WINDOW_CLAUSE,
+    MultipleQueryResultClausesWithPipeOperators => parsing::MULTIPLE_QUERY_RESULT_CLAUSES_WITH_PIPE_OPERATORS,
+    UnsupportedFeatureClauseWithPipeOperators => parsing::UNSUPPORTED_FEATURE_CLAUSE_WITH_PIPE_OPERATORS,
+    UnsupportedFeaturePipeOperatorAggregateUnsupportedCase => parsing::UNSUPPORTED_FEATURE_PIPE_OPERATOR_AGGREGATE_UNSUPPORTED_CASE,
+    ReparkPlanInvalid => REPARK_PLAN_INVALID,
 }
 
 struct Entry {
@@ -552,57 +649,16 @@ const REPARK_COLLATION_EQUALITY_UNDECIDED: Entry = Entry {
     family: Family::IllegalArgument,
 };
 
-impl Condition {
-    pub const ALL: [Condition; 47] = [
-        Condition::UnresolvedColumnWithSuggestion,
-        Condition::UnresolvedColumnWithoutSuggestion,
-        Condition::AmbiguousReference,
-        Condition::FieldNotFound,
-        Condition::TableOrViewNotFound,
-        Condition::UnresolvedRoutine,
-        Condition::SchemaNotFound,
-        Condition::ParseSyntaxError,
-        Condition::ParseEmptyStatement,
-        Condition::UnclosedBracketedComment,
-        Condition::UnsupportedDatatype,
-        Condition::DatatypeMissingSize,
-        Condition::InvalidTypedLiteral,
-        Condition::InvalidIdentifier,
-        Condition::DatatypeMismatchBinaryOpDiffTypes,
-        Condition::DatatypeMismatchUnexpectedInputType,
-        Condition::DatatypeMismatchCastWithoutSuggestion,
-        Condition::DivideByZero,
-        Condition::CastInvalidInput,
-        Condition::ArithmeticOverflow,
-        Condition::NumericValueOutOfRangeWithSuggestion,
-        Condition::InvalidArrayIndex,
-        Condition::UserRaisedException,
-        Condition::InternalError,
-        Condition::InsertColumnArityMismatchNotEnoughDataColumns,
-        Condition::SqlConfNotFound,
-        Condition::InvalidConfValueTypeMismatch,
-        Condition::InvalidConfValueRequirement,
-        Condition::InvalidConfValueOutOfRangeOfOptions,
-        Condition::InvalidConfValueTimeZone,
-        Condition::CannotModifyStaticConfig,
-        Condition::IncompleteTypeDefinitionArray,
-        Condition::IncompleteTypeDefinitionMap,
-        Condition::IncompleteTypeDefinitionStruct,
-        Condition::DecimalPrecisionExceedsMaxPrecision,
-        Condition::LegacyErrorTemp1228,
-        Condition::InvalidIntervalFormatUnsupportedFromToExpression,
-        Condition::UnsupportedTimePrecision,
-        Condition::CollationInvalidName,
-        Condition::StInvalidSridValue,
-        Condition::InvalidSchemaParseError,
-        Condition::ExceedLimitLength,
-        Condition::ReparkTypeIntegerOutOfRange,
-        Condition::ReparkTypeNestingTooDeep,
-        Condition::ReparkScalarOutOfRange,
-        Condition::ReparkScalarTypeMismatch,
-        Condition::ReparkCollationEqualityUndecided,
-    ];
+const REPARK_PLAN_INVALID: Entry = Entry {
+    name: "REPARK_PLAN_INVALID",
+    sql_state: Some("XX000"),
+    message: &["The bound plan breaks its invariant <invariant> at <operator>: <detail>."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Internal,
+};
 
+impl Condition {
     #[must_use]
     pub fn name(self) -> &'static str {
         self.entry().name
@@ -665,72 +721,6 @@ impl Condition {
         Condition::ALL
             .into_iter()
             .find(|condition| condition.name() == name)
-    }
-
-    fn entry(self) -> &'static Entry {
-        match self {
-            Condition::UnresolvedColumnWithSuggestion => &UNRESOLVED_COLUMN_WITH_SUGGESTION,
-            Condition::UnresolvedColumnWithoutSuggestion => &UNRESOLVED_COLUMN_WITHOUT_SUGGESTION,
-            Condition::AmbiguousReference => &AMBIGUOUS_REFERENCE,
-            Condition::FieldNotFound => &FIELD_NOT_FOUND,
-            Condition::TableOrViewNotFound => &TABLE_OR_VIEW_NOT_FOUND,
-            Condition::UnresolvedRoutine => &UNRESOLVED_ROUTINE,
-            Condition::SchemaNotFound => &SCHEMA_NOT_FOUND,
-            Condition::ParseSyntaxError => &PARSE_SYNTAX_ERROR,
-            Condition::ParseEmptyStatement => &PARSE_EMPTY_STATEMENT,
-            Condition::UnclosedBracketedComment => &UNCLOSED_BRACKETED_COMMENT,
-            Condition::UnsupportedDatatype => &UNSUPPORTED_DATATYPE,
-            Condition::DatatypeMissingSize => &DATATYPE_MISSING_SIZE,
-            Condition::InvalidTypedLiteral => &INVALID_TYPED_LITERAL,
-            Condition::InvalidIdentifier => &INVALID_IDENTIFIER,
-            Condition::DatatypeMismatchBinaryOpDiffTypes => &DATATYPE_MISMATCH_BINARY_OP_DIFF_TYPES,
-            Condition::DatatypeMismatchUnexpectedInputType => {
-                &DATATYPE_MISMATCH_UNEXPECTED_INPUT_TYPE
-            }
-            Condition::DatatypeMismatchCastWithoutSuggestion => {
-                &DATATYPE_MISMATCH_CAST_WITHOUT_SUGGESTION
-            }
-            Condition::DivideByZero => &DIVIDE_BY_ZERO,
-            Condition::CastInvalidInput => &CAST_INVALID_INPUT,
-            Condition::ArithmeticOverflow => &ARITHMETIC_OVERFLOW,
-            Condition::NumericValueOutOfRangeWithSuggestion => {
-                &NUMERIC_VALUE_OUT_OF_RANGE_WITH_SUGGESTION
-            }
-            Condition::InvalidArrayIndex => &INVALID_ARRAY_INDEX,
-            Condition::UserRaisedException => &USER_RAISED_EXCEPTION,
-            Condition::InternalError => &INTERNAL_ERROR,
-            Condition::InsertColumnArityMismatchNotEnoughDataColumns => {
-                &INSERT_COLUMN_ARITY_MISMATCH_NOT_ENOUGH_DATA_COLUMNS
-            }
-            Condition::SqlConfNotFound => &SQL_CONF_NOT_FOUND,
-            Condition::InvalidConfValueTypeMismatch => &INVALID_CONF_VALUE_TYPE_MISMATCH,
-            Condition::InvalidConfValueRequirement => &INVALID_CONF_VALUE_REQUIREMENT,
-            Condition::InvalidConfValueOutOfRangeOfOptions => {
-                &INVALID_CONF_VALUE_OUT_OF_RANGE_OF_OPTIONS
-            }
-            Condition::InvalidConfValueTimeZone => &INVALID_CONF_VALUE_TIME_ZONE,
-            Condition::CannotModifyStaticConfig => &CANNOT_MODIFY_STATIC_CONFIG,
-            Condition::IncompleteTypeDefinitionArray => &INCOMPLETE_TYPE_DEFINITION_ARRAY,
-            Condition::IncompleteTypeDefinitionMap => &INCOMPLETE_TYPE_DEFINITION_MAP,
-            Condition::IncompleteTypeDefinitionStruct => &INCOMPLETE_TYPE_DEFINITION_STRUCT,
-            Condition::DecimalPrecisionExceedsMaxPrecision => {
-                &DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION
-            }
-            Condition::LegacyErrorTemp1228 => &LEGACY_ERROR_TEMP_1228,
-            Condition::InvalidIntervalFormatUnsupportedFromToExpression => {
-                &INVALID_INTERVAL_FORMAT_UNSUPPORTED_FROM_TO_EXPRESSION
-            }
-            Condition::UnsupportedTimePrecision => &UNSUPPORTED_TIME_PRECISION,
-            Condition::CollationInvalidName => &COLLATION_INVALID_NAME,
-            Condition::StInvalidSridValue => &ST_INVALID_SRID_VALUE,
-            Condition::InvalidSchemaParseError => &INVALID_SCHEMA_PARSE_ERROR,
-            Condition::ExceedLimitLength => &EXCEED_LIMIT_LENGTH,
-            Condition::ReparkTypeIntegerOutOfRange => &REPARK_TYPE_INTEGER_OUT_OF_RANGE,
-            Condition::ReparkTypeNestingTooDeep => &REPARK_TYPE_NESTING_TOO_DEEP,
-            Condition::ReparkScalarOutOfRange => &REPARK_SCALAR_OUT_OF_RANGE,
-            Condition::ReparkScalarTypeMismatch => &REPARK_SCALAR_TYPE_MISMATCH,
-            Condition::ReparkCollationEqualityUndecided => &REPARK_COLLATION_EQUALITY_UNDECIDED,
-        }
     }
 }
 

@@ -102,6 +102,7 @@ node_struct! {
         name: String,
         columns: Vec<String>,
         query: Box<Relation>,
+        max_level: Option<i32>,
     }
 }
 

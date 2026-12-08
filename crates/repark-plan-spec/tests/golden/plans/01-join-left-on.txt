@@ -12,4 +12,4 @@ SELECT * FROM l LEFT JOIN r ON l.id = r.k
           :left (Column @31-34/1:31 :name ["l" "id"] :plan_id - :metadata false)
           :right (Column @38-40/1:38 :name ["r" "k"] :plan_id - :metadata false)))
       :lateral false)
-    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [])]))
+    :items [(Star @7-7/1:7 :qualifier [] :plan_id - :except [] :replace [])]))

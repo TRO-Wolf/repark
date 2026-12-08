@@ -32,6 +32,11 @@ value in one place.
   engine crate builds the text form of its own values: a plan, a type, a signature. It lives at the bottom of
   the graph so that the plan spec, the logical plan and the function declarations share one format and one
   place where a hostile text is refused, and so that each crate can give the form to its own types.
+- **Enough stack for deep work** (unit T2). The engine's one limit on how deep a plan may nest, and a helper that
+  runs a closure on a stack sized for a stated depth. Code that recurses over a plan with a large frame (a
+  reader, a printer, a validator, an analyzer pass) runs through it. Nothing in the engine sizes a stack or
+  bounds a plan's depth any other way, so the parser, the stored form and every later pass agree on what "too
+  deep" means.
 
 ## What must always hold
 
@@ -75,13 +80,15 @@ Spark's error conditions with their query context; DuckDB's typed error details.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs` | The condition table: one constant per condition, `Condition` (closed, 47 entries) and `Family`. |
+| `src/condition.rs`, `src/condition/parsing.rs`, `src/condition/function.rs` | The condition table: one constant per condition, `Condition` (closed, 115 entries) and `Family`; the 50 that only the Spark SQL parser raises sit in `parsing.rs`, the 18 function conditions of unit F5a in `function.rs`. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
-| `src/text.rs` | The escaping every text form shares; `repark-conf` uses it. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 48 measured cells of the 42 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 123 measured cells of the 108 Spark conditions. |
+| `src/text.rs` | The stored text form: `Text`, `print_value`, `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
+| `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs` and `src/text/tests/`. |
+| `src/stack.rs` | `PLAN_NESTING_LIMIT` and `with_depth`, the stack for deep work (unit T2); notes in [src/stack/map.md](src/stack/map.md), tests in `src/stack/tests.rs`. |
 
 ## Notes for the next unit
 
@@ -120,13 +127,8 @@ Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the cells hold the pro
 - `Family::Spark` is a plain `SparkException`, which PySpark leaves as `py4j.protocol.Py4JJavaError`
   (`UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`).
 
-**Added by the types fix round (2026-12-07).** Spark's: `INCOMPLETE_TYPE_DEFINITION.ARRAY`, `.MAP`, `.STRUCT`,
-`DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION`, `_LEGACY_ERROR_TEMP_1228`,
-`INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION`, `UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`,
-`ST_INVALID_SRID_VALUE`, `INVALID_SCHEMA.PARSE_ERROR`, `EXCEED_LIMIT_LENGTH`, each with its cell. RePark's own,
-named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
-`REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
-`REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
+- A `_LEGACY_ERROR_TEMP_*` message is the rendered text alone, with no `[NAME]` prefix and no SQLSTATE, as
+  Spark prints it (unit P2, cells `interval_*`, `like_any_empty`, `decimal_scale`).
 - A parse error with a command and no position (`QueryContext::Command`, unit P1) prints a newline, the
   message, a newline, `== SQL ==`, a newline and the text, with no caret: Spark's `UNCLOSED_BRACKETED_COMMENT`,
   whose origin holds no line and position (cell `unclosed_bracketed_comment`).
@@ -154,3 +156,10 @@ standard library and `text::unescape`.
 `text::unescape`: `repark-conf`'s snapshot form and F6's recorder. `Fragment::fragment` and
 `Fragment::summary`: a door's query context (PySpark's `fragment()` and `summary()`). The text form's header
 and depth limit stay inside the crate; `to_text` and `from_text` are its whole interface.
+
+**Which unit added which condition,** and how one is added (one line in one list), are in
+[src/condition/map.md](src/condition/map.md).
+
+**The stored text form** (unit T1) and **enough stack for deep work** (unit T2): the public items, the example of
+how a crate gives one of its own types a stored form, the bounds and how a deep pass gets its stack are in
+[src/text/map.md](src/text/map.md).

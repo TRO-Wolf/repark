@@ -4,6 +4,6 @@ SELECT try_cast(DATE '2020-01-01' AS INT) AS n
   :query (Project @0-45/1:0
     :input (OneRow @0-45/1:0)
     :items [(Alias @7-45/1:7
-      :value (Cast @7-40/1:7 :value (Literal @16-32/1:16 :value (date 18262)) :to int :mode Try)
-      :names ["n"]
-      :metadata [])]))
+        :value (Cast @7-40/1:7 :value (Literal @16-32/1:16 :value (date 18262)) :to int :mode Try)
+        :names ["n"]
+        :metadata [])]))
