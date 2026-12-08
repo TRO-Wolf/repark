@@ -12,6 +12,7 @@ fn with_element(input: &RuleInput<'_>) -> Result<(DataType, bool, Vec<Conversion
     let [array, item] = input.arguments else {
         return Err(internal("two arguments"));
     };
+    let item_type = crate::order::literal_collated(item, &array.data_type);
     let DataType::Array {
         element,
         contains_null,
@@ -25,7 +26,7 @@ fn with_element(input: &RuleInput<'_>) -> Result<(DataType, bool, Vec<Conversion
         ));
     };
     let common = input.coercion.common(
-        &[element.as_ref().clone(), item.data_type.clone()],
+        &[element.as_ref().clone(), item_type.clone()],
         CommonKind::Tightest,
         input.mode,
     );
@@ -36,7 +37,12 @@ fn with_element(input: &RuleInput<'_>) -> Result<(DataType, bool, Vec<Conversion
                 ("functionName", Fill::Function),
                 ("dataType", Fill::Text("\"ARRAY\"".to_string())),
                 ("leftType", Fill::Text(quoted_type(&array.data_type.sql()))),
-                ("rightType", Fill::Text(quoted_type(&item.data_type.sql()))),
+                (
+                    "rightType",
+                    Fill::Text(quoted_type(
+                        &crate::order::literal_collated(item, &array.data_type).sql(),
+                    )),
+                ),
                 ("sqlExpr", Fill::Call),
             ],
         ));
@@ -50,12 +56,10 @@ fn with_element(input: &RuleInput<'_>) -> Result<(DataType, bool, Vec<Conversion
             .may_be_null(&array.data_type, &target, input.mode);
         Conversion::Cast(Converted::new(target, may_be_null))
     };
-    let item_conversion = if item.data_type.equals_ignore_case_and_nullability(&common) {
+    let item_conversion = if item_type.equals_ignore_case_and_nullability(&common) {
         Conversion::Keep
     } else {
-        let may_be_null = input
-            .coercion
-            .may_be_null(&item.data_type, &common, input.mode);
+        let may_be_null = input.coercion.may_be_null(&item_type, &common, input.mode);
         Conversion::Cast(Converted::new(common.clone(), may_be_null))
     };
     Ok((
@@ -99,7 +103,8 @@ pub(crate) fn array_position_rule(input: &RuleInput<'_>) -> Result<Bound, Refusa
     if let Some(refusal) = null_type(input) {
         return Err(refusal);
     }
-    let (_, _, conversions) = with_element(input)?;
+    let (common, _, conversions) = with_element(input)?;
+    crate::order::ordered(&common)?;
     let nullable = input.arguments.iter().any(|a| a.nullable);
     Ok(Bound {
         conversions,
@@ -173,8 +178,12 @@ fn element_of(input: &RuleInput<'_>, try_form: bool) -> Result<Bound, Refusal> {
                     keep(input),
                 ));
             };
-            let nullable =
-                try_form || input.mode.ansi() == Some(false) || *contains_null || array.nullable;
+            let literal = item.foldable && !item.nullable;
+            let nullable = try_form
+                || input.mode.ansi() == Some(false)
+                || literal
+                || *contains_null
+                || array.nullable;
             Ok(Bound {
                 conversions: vec![Conversion::Keep, index],
                 output: value(element.as_ref().clone(), nullable),
@@ -262,7 +271,12 @@ pub(crate) fn array_insert_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
                 ("functionName", Fill::Function),
                 ("dataType", Fill::Text("\"ARRAY\"".to_string())),
                 ("leftType", Fill::Text(quoted_type(&array.data_type.sql()))),
-                ("rightType", Fill::Text(quoted_type(&item.data_type.sql()))),
+                (
+                    "rightType",
+                    Fill::Text(quoted_type(
+                        &crate::order::literal_collated(item, &array.data_type).sql(),
+                    )),
+                ),
                 ("sqlExpr", Fill::Call),
             ],
         ));
@@ -400,12 +414,18 @@ pub(crate) fn array_remove_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
                 ("functionName", Fill::Function),
                 ("dataType", Fill::Text("\"ARRAY\"".to_string())),
                 ("leftType", Fill::Text(quoted_type(&array.data_type.sql()))),
-                ("rightType", Fill::Text(quoted_type(&item.data_type.sql()))),
+                (
+                    "rightType",
+                    Fill::Text(quoted_type(
+                        &crate::order::literal_collated(item, &array.data_type).sql(),
+                    )),
+                ),
                 ("sqlExpr", Fill::Call),
             ],
         ));
     };
     let (common, _, conversions) = with_element(input)?;
+    crate::order::ordered(&common)?;
     Ok(Bound {
         conversions,
         output: value(

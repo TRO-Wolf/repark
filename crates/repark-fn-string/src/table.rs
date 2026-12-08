@@ -273,14 +273,10 @@ pub(crate) fn more_entries() -> Vec<Entry> {
         ),
         entry(
             "locate",
-            counts(&["substr", "str", "pos"], 2),
+            optional(&["substr", "str", "pos"], vec![Scalar::Integer(1)]),
             function("locate", locate_rule, None),
-        ),
-        entry(
-            "position",
-            counts(&["substr", "str", "pos"], 2),
-            function("position", crate::rules::position_rule, None),
-        ),
+        )
+        .aliases(&["position"]),
         entry(
             "instr",
             one(&["str", "substr"]),
@@ -479,6 +475,7 @@ pub(crate) fn pattern_entries() -> Vec<Entry> {
             one(&["str", "regexp"]),
             function("regexp_like", regexp_like_rule, None),
         )
+        .aliases(&["regexp"])
         .shown("REGEXP_LIKE"),
     ]
 }

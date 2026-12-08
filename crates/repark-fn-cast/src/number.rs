@@ -115,17 +115,19 @@ fn number_of(input: &RuleInput<'_>, nullable: Nullable) -> Result<Bound, Refusal
     let Some(format) = input.arguments.get(1) else {
         return Err(not_yet("a number conversion without a format"));
     };
-    let named = if matches!(format.data_type, DataType::String(_)) {
+    let named = if matches!(format.data_type, DataType::String(collation) if collation.is_utf8_binary())
+    {
         "`attributereference`"
-    } else if input
-        .coercion
-        .implicit(
-            &format.data_type,
-            &Expect::String,
-            Site::Implicit,
-            input.mode,
-        )
-        .is_some()
+    } else if matches!(format.data_type, DataType::String(_))
+        || input
+            .coercion
+            .implicit(
+                &format.data_type,
+                &Expect::String,
+                Site::Implicit,
+                input.mode,
+            )
+            .is_some()
     {
         "`cast`"
     } else {

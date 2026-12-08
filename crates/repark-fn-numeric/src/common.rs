@@ -87,14 +87,46 @@ pub(crate) fn coalesce_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     })
 }
 
+pub(crate) fn orderable(data_type: &DataType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        match current {
+            DataType::Map { .. } | DataType::Variant | DataType::CalendarInterval => return false,
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::String(_)
+            | DataType::Char(_)
+            | DataType::Varchar(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => {}
+        }
+    }
+    true
+}
+
 fn extreme(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     let all = types(input);
     let (common, conversions) = merged(input, &all, CommonKind::WiderWithoutStringPromotion)
         .ok_or_else(|| diff(&all, true, Fill::Call))?;
-    if matches!(
-        common,
-        DataType::Map { .. } | DataType::Variant | DataType::CalendarInterval
-    ) {
+    if !orderable(&common) {
         return Err(Refusal::new(
             Condition::DatatypeMismatchInvalidOrderingType,
             vec![

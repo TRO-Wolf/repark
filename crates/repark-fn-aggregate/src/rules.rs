@@ -138,19 +138,11 @@ pub(crate) fn any_value_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 }
 
 pub(crate) fn lag_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    let first = first_type(input)?.clone();
-    let expected = [
-        Expect::Any,
-        Expect::Exact(DataType::Integer),
-        Expect::OneOf(vec![Expect::Exact(first), Expect::Exact(DataType::Null)]),
-    ];
-    let count = input.arguments.len().min(expected.len());
-    let rule = DataRule {
-        arguments: each(expected.get(..count).unwrap_or_default().to_vec()),
-        result: ResultType::Argument(0),
-        nullable: Nullable::Always,
-    };
-    rule.resolve(input)
+    crate::offset::offset_rule(input, true)
+}
+
+pub(crate) fn lead_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    crate::offset::offset_rule(input, false)
 }
 
 fn timestamp_as_double(input: &RuleInput<'_>) -> Option<Bound> {
@@ -233,20 +225,12 @@ pub(crate) fn avg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 }
 
 pub(crate) fn approx_count_distinct_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    if input.arguments.len() > 1 {
-        return Err(Refusal::new(
-            Condition::ReparkNotSupportedYet,
-            vec![
-                (
-                    "construct",
-                    Fill::Text(
-                        "approx_count_distinct with a relative error, which has no cells yet"
-                            .to_string(),
-                    ),
-                ),
-                ("unit", Fill::Text("FN2".to_string())),
-            ],
-        ));
+    if let Some(error) = input.arguments.get(1) {
+        let literal =
+            error.foldable && matches!(error.value, Some(Scalar::Double(_) | Scalar::Decimal(_)));
+        if !literal {
+            return Err(Refusal::new(Condition::LegacyErrorTemp1104, Vec::new()));
+        }
     }
     Ok(Bound {
         conversions: keep(input),
@@ -302,21 +286,42 @@ pub(crate) fn median_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 }
 
 pub(crate) fn ntile_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    let positive = matches!(
-        input.arguments.first().and_then(|a| a.value.as_ref()),
-        Some(Scalar::Integer(buckets)) if *buckets > 0
-    );
-    if !positive {
+    let Some(buckets) = input.arguments.first() else {
+        return Ok(Bound {
+            conversions: Vec::new(),
+            output: value(DataType::Integer, false),
+        });
+    };
+    if !buckets.foldable {
         return Err(Refusal::new(
-            Condition::ReparkNotSupportedYet,
+            Condition::DatatypeMismatchNonFoldableInput,
             vec![
+                ("inputName", Fill::Text("`buckets`".to_string())),
                 (
-                    "construct",
-                    Fill::Text(
-                        "ntile with a bucket count other than a positive INT literal".to_string(),
-                    ),
+                    "inputType",
+                    Fill::Text(quoted_type(&buckets.data_type.sql())),
                 ),
-                ("unit", Fill::Text("FN2".to_string())),
+                ("inputExpr", Fill::Argument(0)),
+                ("sqlExpr", Fill::Call),
+            ],
+        ));
+    }
+    let Some(Scalar::Integer(count)) = buckets.value else {
+        return Err(repark_function_api::unexpected_input(
+            0,
+            &Expect::Exact(DataType::Integer),
+            &buckets.data_type,
+            keep(input),
+        ));
+    };
+    if count <= 0 {
+        return Err(Refusal::new(
+            Condition::DatatypeMismatchValueOutOfRange,
+            vec![
+                ("exprName", Fill::Text("buckets".to_string())),
+                ("valueRange", Fill::Text(format!("(0, {}]", i32::MAX))),
+                ("currentValue", Fill::Text(count.to_string())),
+                ("sqlExpr", Fill::Call),
             ],
         ));
     }
@@ -326,50 +331,58 @@ pub(crate) fn ntile_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     })
 }
 
+fn set_stable(data_type: &DataType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        match current {
+            DataType::Map { .. } => return false,
+            DataType::String(collation) if !collation.is_utf8_binary() => return false,
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::String(_)
+            | DataType::Char(_)
+            | DataType::Varchar(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Variant
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => {}
+        }
+    }
+    true
+}
+
 pub(crate) fn collect_set_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     let [item] = input.arguments else {
         return Err(internal("one argument"));
     };
-    let refused = match &item.data_type {
-        DataType::Map { .. } => true,
-        DataType::String(collation) => !collation.is_utf8_binary(),
-        DataType::Null
-        | DataType::Boolean
-        | DataType::Byte
-        | DataType::Short
-        | DataType::Integer
-        | DataType::Long
-        | DataType::Float
-        | DataType::Double
-        | DataType::Decimal(_)
-        | DataType::Char(_)
-        | DataType::Varchar(_)
-        | DataType::Binary
-        | DataType::Date
-        | DataType::Timestamp
-        | DataType::TimestampNtz
-        | DataType::Time(_)
-        | DataType::CalendarInterval
-        | DataType::YearMonthInterval(_)
-        | DataType::DayTimeInterval(_)
-        | DataType::Array { .. }
-        | DataType::Struct(_)
-        | DataType::Variant
-        | DataType::Geometry(_)
-        | DataType::Geography(_) => false,
-    };
-    if refused {
+    if !set_stable(&item.data_type) {
         return Err(Refusal::new(
-            Condition::ReparkNotSupportedYet,
+            Condition::DatatypeMismatchUnsupportedInputType,
             vec![
+                ("functionName", Fill::Function),
                 (
-                    "construct",
-                    Fill::Text(
-                        "collect_set over a map or a collated string, refused with UNSUPPORTED_INPUT_TYPE, a condition repark-error lacks"
-                            .to_string(),
-                    ),
+                    "dataType",
+                    Fill::Text("\"MAP\" or \"COLLATED STRING\"".to_string()),
                 ),
-                ("unit", Fill::Text("FN2".to_string())),
+                ("sqlExpr", Fill::Call),
             ],
         ));
     }

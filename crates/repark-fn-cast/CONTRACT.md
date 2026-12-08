@@ -14,7 +14,8 @@ that run each function join their declaration here in stage S4, and until then t
 2. A function is declared once, in one family crate; its aliases are names of that one declaration.
 3. A type rule is data wherever Spark's rule is regular, and a named pure function over types where it is
    not; it is total: every combination of argument types gives a result or Spark's error condition.
-4. "Can fail" is declared per mode from executed edge values, never assumed.
+4. "Cannot fail" is declared per mode only with proof: no executed edge raises in that mode and the
+   evaluation of Spark's expression has no raise path in it. Every other function is declared able to fail.
 5. No evaluation, no batches, no session state, no setting read, and never a DataFusion or Arrow type.
 6. No input can crash a rule: a deep type or a long argument list is refused with a `repark_error::Error`.
 

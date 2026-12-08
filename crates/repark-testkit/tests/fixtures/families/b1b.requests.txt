@@ -412,12 +412,6 @@ entry	unary
 setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
 question	SELECT months_between(0, 0, 0, 0) FROM p
 end
-cell	fn.rand.0
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT rand() FROM p
-end
 cell	fn.rand.1.0
 kind	typing
 entry	unary

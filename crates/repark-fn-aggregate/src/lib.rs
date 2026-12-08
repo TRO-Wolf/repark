@@ -3,6 +3,8 @@
 
 mod build;
 mod fails;
+mod offset;
+mod props;
 mod rules;
 mod table;
 

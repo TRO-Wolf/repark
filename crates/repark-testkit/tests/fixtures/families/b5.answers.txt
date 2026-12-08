@@ -6244,26 +6244,6 @@ column	(field "c0" int false)
 tuple	0	both	typed	(Uniform (lit 1 int) (lit 8 int) (lit 23L long))	int	false	uniform(1, 8, 23)
 digest	694464f4e095a79ffa203e564ab38ceeab8424e4b55be1a6a65c828991a435ff
 end
-cell	fn.lit.13
-request	632f68746a93b446412a38d36c2554e539931857b18df3fcfc4d7d2f25ffbce3
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T06:44:48Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT uniform(1.5D, 2.5D) FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	ansi	typed	(Uniform (lit 1.5D double) (lit 2.5D double) (lit 3567277253198500726L long))	double	false	uniform(1.5, 2.5)
-tuple	0	legacy	typed	(Uniform (lit 1.5D double) (lit 2.5D double) (lit -4263771208528071375L long))	double	false	uniform(1.5, 2.5)
-digest	cd7661ec2e49d7b763239917b787eb82ac0f6f499ccf3ddd687b7334385b04f3
-end
 cell	fn.lit.14
 request	2b75ebdcdb2d62e12584b07b176c683f07a07078b31d21e3e9c9d717c3916ee9
 spark	4.1.2

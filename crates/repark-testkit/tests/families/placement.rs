@@ -82,10 +82,6 @@ pub const UNNAMED: &[(&str, &str)] = &[
         "struct",
         "struct names its fields after its argument columns, which a rule cannot see",
     ),
-    (
-        "regexp",
-        "Spark names a regexp call REGEXP_LIKE or RLIKE by the written form; not yet measured",
-    ),
     ("rlike", "the dialect owns RLIKE as an operator"),
     ("%", "the dialect owns % as an operator"),
     ("<<", "the dialect owns << as an operator"),

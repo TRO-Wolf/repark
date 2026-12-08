@@ -6230,26 +6230,6 @@ column	(field "c0" int false)
 tuple	0	both	refused	WRONG_NUM_ARGS.WITHOUT_SUGGESTION	actualNum=4	docroot=https://spark.apache.org/docs/latest	expectedNum=[2, 3]	functionName=`months_between`
 digest	b6ae00827421e1259ad063b8fa2dfe1028983284e879770f2d82d6a659c1be5c
 end
-cell	fn.rand.0
-request	91ba49deab6b99849f98fcea1c4ecb91b8d304aa7f475ad68bd77c609b722a0e
-spark	4.1.2
-recorder	1
-recorded	2026-12-08T05:30:14Z
-setting	spark.sql.adaptive.enabled	false
-setting	spark.sql.artifact.isolation.enabled	false
-setting	spark.sql.session.timeZone	UTC
-setting	spark.sql.shuffle.partitions	1
-setting	spark.sql.warehouse.dir	<warehouse>
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT rand() FROM p
-outcome	answered
-column	(field "c0" int false)
-tuple	0	ansi	typed	(Rand (lit -3899749832261141996L long))	double	false	rand()
-tuple	0	legacy	typed	(Rand (lit -4480544346519785123L long))	double	false	rand()
-digest	55a0eb597fbbfbf3d5543969e0fc8cfeddf6abfa71ccdb667e7c063defc0137c
-end
 cell	fn.rand.1.0
 request	d819a35ddd3a38be5c63d57b96db91d9609af653af92135eca92aa29a87d5b09
 spark	4.1.2

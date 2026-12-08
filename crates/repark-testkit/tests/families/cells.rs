@@ -16,7 +16,10 @@ use crate::assembled::{Assembled, FAMILIES, family};
 use crate::known::known;
 use crate::literals::number;
 
-pub const SETS: &[&str] = &["b1a", "b1b", "b2", "b3", "b4", "b5", "b6", "b7"];
+pub const SETS: &[&str] = &[
+    "b1a", "b1b", "b2", "b3", "b4", "b5", "b6", "b7", "p2a", "p2b", "p3a", "p3b", "p4a", "p4b",
+    "q1", "q2", "q3", "q4", "q5", "q6", "q7",
+];
 
 pub fn sets() -> Vec<AnswerSet> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/families");
@@ -85,6 +88,12 @@ pub fn written(part: &str) -> Option<Written_> {
     }
     if part == "NULL" {
         return Some(Written_::Null);
+    }
+    if part == "true" || part == "false" {
+        return Some(Written_::Value(
+            Scalar::Boolean(part == "true"),
+            part.to_string(),
+        ));
     }
     if part == "x -> x" {
         return Some(Written_::Lambda(false));
@@ -649,7 +658,13 @@ pub fn judge(
                 .map(|(key, value)| (key.to_string(), value.to_string()))
                 .collect();
             let spark: BTreeMap<String, String> = parameters.iter().cloned().collect();
-            (mine != spark).then(|| format!("parameters {mine:?}, Spark {spark:?}"))
+            if mine == spark {
+                return None;
+            }
+            Some(
+                crate::printing::collation_printing(&mine, &spark)
+                    .unwrap_or_else(|| format!("parameters {mine:?}, Spark {spark:?}")),
+            )
         }
         (Typed::Typed { data_type, .. }, Ours::Refused(error)) => Some(format!(
             "refused {}, Spark typed {}",
@@ -843,6 +858,7 @@ pub struct Summary {
     pub unknown: usize,
     pub metadata: usize,
     pub not_yet: usize,
+    pub per_set: Vec<(&'static str, usize, usize, usize, usize)>,
 }
 
 pub fn summary(lookup: &Assembled) -> Summary {
@@ -856,9 +872,17 @@ pub fn summary(lookup: &Assembled) -> Summary {
         unknown: 0,
         metadata: 0,
         not_yet: 0,
+        per_set: Vec::new(),
     };
-    for set in sets() {
+    for (name, set) in SETS.iter().zip(sets()) {
         let tally = run(lookup, &families, set.answers());
+        out.per_set.push((
+            name,
+            tally.cells.values().sum(),
+            tally.off.len(),
+            tally.known.values().sum(),
+            tally.not_yet,
+        ));
         for (family, count) in &tally.cells {
             out.cells += count;
             out.per_family.entry(family.clone()).or_default().0 += count;
@@ -902,6 +926,9 @@ fn every_declared_function_equals_spark_on_its_cells_in_both_modes() {
     );
     for (reason, count) in &found.known {
         eprintln!("known {count}: {reason}");
+    }
+    for (set, cells, off, known, not_yet) in &found.per_set {
+        eprintln!("set {set}: {cells} cell-modes, {off} differ, {known} known, {not_yet} not yet");
     }
     for id in &found.unread {
         eprintln!("  unread {id}");

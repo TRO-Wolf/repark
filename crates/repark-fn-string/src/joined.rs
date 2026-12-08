@@ -27,10 +27,44 @@ fn strings_array() -> DataType {
     DataType::array(DataType::string(), true)
 }
 
+fn string_of(data_type: &DataType) -> Option<repark_types::Collation> {
+    let mut current = data_type;
+    loop {
+        match current {
+            DataType::String(collation) => return Some(*collation),
+            DataType::Array { element, .. } => current = element,
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::Char(_)
+            | DataType::Varchar(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Map { .. }
+            | DataType::Struct(_)
+            | DataType::Variant
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => return None,
+        }
+    }
+}
+
 fn context(input: &RuleInput<'_>, from: usize) -> DataType {
     let mut found = None;
     for argument in input.arguments.iter().skip(from) {
-        if let DataType::String(collation) = argument.data_type {
+        if let Some(collation) = string_of(&argument.data_type) {
             if collation != repark_types::Collation::utf8_binary() {
                 return DataType::String(collation);
             }

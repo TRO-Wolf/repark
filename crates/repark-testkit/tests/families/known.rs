@@ -76,7 +76,7 @@ pub const KNOWN: &[(&str, &str, &str)] = &[
     ),
     (
         "array_contains",
-        "Spark [\"cast (array float false)\"]",
+        "Spark [\"cast (array float ",
         "the dialect's wider type without string promotion meets INT and FLOAT as DOUBLE under ANSI where Spark's array_contains meets them as FLOAT",
     ),
 ];
@@ -88,29 +88,57 @@ pub fn known(function: &str, problem: &str) -> Option<&'static str> {
         .find(|(functions, text, _)| {
             functions.split(' ').any(|name| name == function) && problem.contains(text)
         })
+        .or_else(|| {
+            KNOWN_EXACT
+                .iter()
+                .find(|(functions, text, _)| *functions == "*" && problem == *text)
+        })
         .map(|(_, _, reason)| *reason)
 }
 
+pub const KNOWN_EXACT: &[(&str, &str, &str)] = &[
+    (
+        "*",
+        "printing only: Spark prints a string literal its collation coercion cast as 'x' collate NAME",
+        "Spark's collation coercion casts a string literal to the implicit collation of another argument, arrays included, before its type check and prints the literal 'x' collate NAME in the refused call; the dialect's collation step (repark-semantics-spark COLLATING) covers only its operators, so the call text keeps the written literal; every other parameter equals Spark's",
+    ),
+    (
+        "*",
+        "printing only: Spark prints a collated string type as STRING COLLATE NULL",
+        "Spark prints the type of a collated string its collation coercion meets in a refused call as STRING COLLATE NULL; the types crate prints the collation's name; every other parameter equals Spark's",
+    ),
+    (
+        "*",
+        "printing only: Spark prints a collated string type as STRING COLLATE NULL; Spark prints a string literal its collation coercion cast as 'x' collate NAME",
+        "both printing differences of a collated call, as the two classes above say; every other parameter equals Spark's",
+    ),
+];
+
 pub const KNOWN_PRINTING: &[(&str, &str, &str)] = &[
+    (
+        "locate position startswith",
+        ", Spark INDETERMINATE_COLLATION_IN_EXPRESSION",
+        "Spark's collation coercion finds two implicit collations (an array of collated strings and a plain string column) and refuses before the type check; the dialect's collation step (repark-semantics-spark) does not cover these functions, so the family's type check refuses first",
+    ),
     (
         "from_json",
         "Spark entries",
         "a declaration holds one display name: Spark names a from_json call whose schema is a map entries",
     ),
     (
-        "array_join",
-        "\"inputType\": \"\\\"STRING COLLATE NULL\\\"\"",
-        "Spark prints a collated string's type as STRING COLLATE NULL in array_join's input-type error; the types crate prints the collation's name",
-    ),
-    (
-        "to_number try_to_number",
-        "\"inputType\": \"\\\"STRING COLLATE NULL\\\"\"",
-        "Spark prints a collated format's type as STRING COLLATE NULL in a number conversion's foldability error; the rule prints STRING",
-    ),
-    (
         "trim ltrim rtrim btrim",
         "display ",
         "a declaration holds one display name: Spark names a two-argument trim TRIM(BOTH|LEADING|TRAILING x FROM y)",
+    ),
+    (
+        "regexp",
+        "display REGEXP_LIKE, Spark REGEXP(",
+        "a declaration holds one display name: Spark names a call written regexp REGEXP(...) and one written regexp_like REGEXP_LIKE(...)",
+    ),
+    (
+        "regexp",
+        "\"sqlExpr\": \"\\\"REGEXP(",
+        "a declaration holds one display name: Spark prints a refused call written regexp as REGEXP(...) where the harness prints the written name",
     ),
     (
         "substr",

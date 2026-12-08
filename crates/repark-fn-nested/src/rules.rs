@@ -172,6 +172,15 @@ pub(crate) fn array_sort_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
         }
         return Err(refusal);
     }
+    if let DataType::Array { element, .. } = &array.data_type
+        && !crate::order::orderable(element)
+    {
+        return Err(crate::order::unordered(
+            Fill::Text("`<`".to_string()),
+            element,
+            Fill::Text("\"(namedlambdavariable() < namedlambdavariable())\"".to_string()),
+        ));
+    }
     Ok(Bound {
         conversions: keep(input),
         output: value(array.data_type.clone(), array.nullable),
@@ -247,6 +256,7 @@ pub(crate) fn arrays_overlap_rule(input: &RuleInput<'_>) -> Result<Bound, Refusa
         fit(a, a_null, &left.data_type),
         fit(b, b_null, &right.data_type),
     ];
+    crate::order::ordered(&common)?;
     let nullable = left.nullable || right.nullable || a_null || b_null;
     Ok(Bound {
         conversions,
@@ -293,6 +303,7 @@ fn paired(
         fit(a, a_null, &left.data_type),
         fit(b, b_null, &right.data_type),
     ];
+    crate::order::ordered(&common)?;
     Ok(Bound {
         conversions,
         output: value(
@@ -412,6 +423,7 @@ pub(crate) fn array_union_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> 
         fit(a, a_null, &left.data_type),
         fit(b, b_null, &right.data_type),
     ];
+    crate::order::ordered(&common)?;
     Ok(Bound {
         conversions,
         output: value(
@@ -457,6 +469,7 @@ pub(crate) fn map_contains_key_rule(input: &RuleInput<'_>) -> Result<Bound, Refu
             "map_contains_key whose key widens the map's key type, which has no cells yet",
         ));
     }
+    crate::order::ordered(&common)?;
     let key_conversion = if key.data_type.equals_ignore_case_and_nullability(&common) {
         Conversion::Keep
     } else {
@@ -557,8 +570,9 @@ pub(crate) fn array_contains_rule(input: &RuleInput<'_>) -> Result<Bound, Refusa
             keep(input),
         ));
     };
+    let item_type = crate::order::literal_collated(item, &array.data_type);
     let common = input.coercion.common(
-        &[element.as_ref().clone(), item.data_type.clone()],
+        &[element.as_ref().clone(), item_type.clone()],
         CommonKind::WiderWithoutStringPromotion,
         input.mode,
     );
@@ -569,7 +583,7 @@ pub(crate) fn array_contains_rule(input: &RuleInput<'_>) -> Result<Bound, Refusa
                 ("functionName", Fill::Function),
                 ("dataType", Fill::Text("\"ARRAY\"".to_string())),
                 ("leftType", Fill::Text(quoted_type(&array.data_type.sql()))),
-                ("rightType", Fill::Text(quoted_type(&item.data_type.sql()))),
+                ("rightType", Fill::Text(quoted_type(&item_type.sql()))),
                 ("sqlExpr", Fill::Call),
             ],
         ));
@@ -583,14 +597,13 @@ pub(crate) fn array_contains_rule(input: &RuleInput<'_>) -> Result<Bound, Refusa
             .may_be_null(&array.data_type, &target, input.mode);
         Conversion::Cast(Converted::new(target, may_be_null))
     };
-    let item_conversion = if item.data_type == common {
+    let item_conversion = if item_type == common {
         Conversion::Keep
     } else {
-        let may_be_null = input
-            .coercion
-            .may_be_null(&item.data_type, &common, input.mode);
-        Conversion::Cast(Converted::new(common, may_be_null))
+        let may_be_null = input.coercion.may_be_null(&item_type, &common, input.mode);
+        Conversion::Cast(Converted::new(common.clone(), may_be_null))
     };
+    crate::order::ordered(&common)?;
     Ok(Bound {
         conversions: vec![array_conversion, item_conversion],
         output: value(DataType::Boolean, any_nullable(input) || *contains_null),
@@ -635,6 +648,7 @@ pub(crate) fn array_extreme_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal
     let DataType::Array { ref element, .. } = data_type else {
         return Err(internal("an array"));
     };
+    crate::order::ordered(element)?;
     Ok(Bound {
         conversions,
         output: value(element.as_ref().clone(), true),
@@ -653,6 +667,9 @@ pub(crate) fn array_distinct_rule(input: &RuleInput<'_>) -> Result<Bound, Refusa
     }
     if !expect.accepts(found) {
         return Err(unexpected_input(0, &expect, found, keep(input)));
+    }
+    if let DataType::Array { element, .. } = found {
+        crate::order::ordered(element)?;
     }
     Ok(Bound {
         conversions: keep(input),
@@ -788,6 +805,14 @@ pub(crate) fn shuffle_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     .resolve(input)
 }
 
+fn sort_call(count: usize) -> Fill {
+    if count == 1 {
+        Fill::Text("\"sort_array(\u{1}0\u{1}, true)\"".to_string())
+    } else {
+        Fill::Call
+    }
+}
+
 pub(crate) fn sort_array_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     let Some(array) = input.arguments.first() else {
         return Err(internal("an array"));
@@ -833,6 +858,15 @@ pub(crate) fn sort_array_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
             return Err(refusal);
         }
     };
+    if let DataType::Array { element, .. } = &array.data_type
+        && !crate::order::orderable(element)
+    {
+        return Err(crate::order::unordered(
+            Fill::Function,
+            &array.data_type,
+            sort_call(input.arguments.len()),
+        ));
+    }
     let mut conversions = vec![first];
     if let Some(order) = input.arguments.get(1) {
         if order.data_type == DataType::Null {
@@ -881,6 +915,7 @@ pub(crate) fn map_from_arrays_rule(input: &RuleInput<'_>) -> Result<Bound, Refus
             .ok_or_else(|| unexpected_input(at, &Expect::Array, data_type, keep(input)))
     };
     let (key, _) = part(0, &keys.data_type)?;
+    crate::order::map_key(&key)?;
     let (entry_value, value_null) = part(1, &values.data_type)?;
     let replaced = |data_type: &DataType| {
         if *data_type == DataType::Null {

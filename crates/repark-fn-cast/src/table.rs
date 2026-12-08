@@ -1,4 +1,4 @@
-use repark_function_api::{Bound, Facet, Failure, Nullable, Refusal, ResultType, RuleInput};
+use repark_function_api::{Bound, Facet, Nullable, Refusal, ResultType, RuleInput};
 use repark_types::DataType;
 
 use crate::build::{Entry, counts, data, entry, function, one, unchecked};
@@ -67,65 +67,55 @@ pub(crate) fn entries() -> Vec<Entry> {
             "boolean",
             one(&["expr"]),
             function("boolean", boolean_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
         entry(
             "tinyint",
             one(&["expr"]),
             function("tinyint", tinyint_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
         entry(
             "smallint",
             one(&["expr"]),
             function("smallint", smallint_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
-        entry("int", one(&["expr"]), function("int", int_rule, None)).fails(Failure::WITH_ANSI),
+        ),
+        entry("int", one(&["expr"]), function("int", int_rule, None)),
         entry(
             "bigint",
             one(&["expr"]),
             function("bigint", bigint_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
-        entry("float", one(&["expr"]), function("float", float_rule, None))
-            .fails(Failure::WITH_ANSI),
+        ),
+        entry("float", one(&["expr"]), function("float", float_rule, None)),
         entry(
             "double",
             one(&["expr"]),
             function("double", double_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
         entry(
             "decimal",
             one(&["expr"]),
             function("decimal", decimal_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
         entry(
             "string",
             one(&["expr"]),
             function("string", string_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
         entry(
             "binary",
             one(&["expr"]),
             function("binary", binary_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
     ]
 }
 
 pub(crate) fn more_entries() -> Vec<Entry> {
     vec![
-        entry("date", one(&["expr"]), function("date", date_rule, None)).fails(Failure::WITH_ANSI),
+        entry("date", one(&["expr"]), function("date", date_rule, None)),
         entry(
             "timestamp",
             one(&["expr"]),
             function("timestamp", timestamp_rule, None),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
         entry(
             "typeof",
             one(&["expr"]),

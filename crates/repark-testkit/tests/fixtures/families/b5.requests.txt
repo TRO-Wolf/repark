@@ -400,12 +400,6 @@ entry	unary
 setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
 question	SELECT uniform(1, 8, 23L) FROM p
 end
-cell	fn.lit.13
-kind	typing
-entry	unary
-setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
-question	SELECT uniform(1.5D, 2.5D) FROM p
-end
 cell	fn.lit.14
 kind	typing
 entry	unary

@@ -4,6 +4,7 @@
 mod build;
 mod fails;
 mod part;
+mod props;
 mod rules;
 mod table;
 mod time;

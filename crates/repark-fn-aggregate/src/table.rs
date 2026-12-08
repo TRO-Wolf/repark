@@ -1,6 +1,5 @@
 use repark_function_api::{
-    AggregateShape, Expect, Failure, Frame, Kind, Nullable, ResultType, Signature, WindowShape,
-    WithinGroup,
+    AggregateShape, Expect, Frame, Kind, Nullable, ResultType, Signature, WindowShape, WithinGroup,
 };
 use repark_types::DataType;
 
@@ -25,6 +24,20 @@ fn window() -> Kind {
         order_required: true,
         frame: Frame::Fixed,
     })
+}
+
+fn nulls_ignored(kind: Kind) -> Kind {
+    match kind {
+        Kind::Aggregate(shape) => Kind::Aggregate(AggregateShape {
+            ignore_nulls: true,
+            ..shape
+        }),
+        Kind::Window(shape) => Kind::Window(WindowShape {
+            ignore_nulls: true,
+            ..shape
+        }),
+        Kind::Scalar | Kind::Generator(_) => kind,
+    }
 }
 
 fn statistic(name: &'static str) -> Entry {
@@ -116,16 +129,16 @@ pub(crate) fn more_entries() -> Vec<Entry> {
         ranking("cume_dist", "cume_dist", DataType::Double),
         entry(
             "ntile",
-            counts(&["buckets"], 1),
+            counts(&["buckets"], 0),
             function("ntile", crate::rules::ntile_rule, None),
         )
         .kind(window()),
         entry(
             "lead",
-            counts(&["input", "offset", "default"], 1),
-            function("lead", lag_rule, None),
+            counts(&["input", "offset", "default", "ignoreNulls"], 0),
+            function("lead", crate::rules::lead_rule, None),
         )
-        .kind(window()),
+        .kind(nulls_ignored(window())),
         statistic("variance").aliases(&["var_samp"]),
         statistic("var_pop"),
         statistic("stddev_pop"),
@@ -172,25 +185,22 @@ pub(crate) fn more_entries() -> Vec<Entry> {
             function("last", last_rule, None),
         )
         .aliases(&["last_value"])
-        .kind(aggregate()),
+        .kind(nulls_ignored(aggregate())),
         entry(
             "any_value",
             counts(&["expr", "isIgnoreNull"], 1),
             function("any_value", any_value_rule, None),
         )
-        .kind(aggregate()),
+        .kind(nulls_ignored(aggregate())),
     ]
 }
 
 pub(crate) fn entries() -> Vec<Entry> {
     vec![
-        entry("sum", one(&["expr"]), function("sum", sum_rule, None))
-            .kind(aggregate())
-            .fails(Failure::WITH_ANSI),
+        entry("sum", one(&["expr"]), function("sum", sum_rule, None)).kind(aggregate()),
         entry("avg", one(&["expr"]), function("avg", avg_rule, None))
             .aliases(&["mean"])
-            .kind(aggregate())
-            .fails(Failure::WITH_ANSI),
+            .kind(aggregate()),
         entry(
             "count",
             vec![Signature::repeated(&[], 0)],
@@ -225,14 +235,14 @@ pub(crate) fn entries() -> Vec<Entry> {
             function("first", first_rule, None),
         )
         .aliases(&["first_value"])
-        .kind(aggregate()),
+        .kind(nulls_ignored(aggregate())),
         statistic("stddev").aliases(&["std", "stddev_samp"]),
         entry(
             "lag",
-            counts(&["input", "offset", "default"], 1),
+            counts(&["input", "offset", "default", "ignoreNulls"], 0),
             function("lag", lag_rule, None),
         )
-        .kind(window()),
+        .kind(nulls_ignored(window())),
         entry(
             "row_number",
             one(&[]),

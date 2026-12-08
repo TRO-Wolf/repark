@@ -224,9 +224,13 @@ fn halves(input: &RuleInput<'_>, left: &DataType, right: &DataType) -> Vec<Conve
     if matches!(left, DataType::Double) {
         return vec![Conversion::Keep, cast_to(input, right, &DataType::Double)];
     }
+    let decimal = matches!(left, DataType::Decimal(_)) || matches!(right, DataType::Decimal(_));
     [left, right]
         .into_iter()
         .map(|from| {
+            if decimal {
+                return cast_to(input, from, &DataType::Double);
+            }
             let may_be_null = input
                 .coercion
                 .may_be_null(from, &DataType::Double, input.mode);

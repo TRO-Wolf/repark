@@ -5,4 +5,7 @@ mod known;
 mod literals;
 mod lookup;
 mod placement;
+mod printing;
+mod properties;
+mod shapes;
 mod totality;

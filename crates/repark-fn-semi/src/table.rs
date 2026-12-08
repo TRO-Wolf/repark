@@ -1,5 +1,5 @@
 use repark_function_api::{
-    Bound, DataRule, Expect, Failure, Fill, Nullable, Refusal, ResultType, RuleInput, Site,
+    Bound, DataRule, Expect, Fill, Nullable, Refusal, ResultType, RuleInput, Site,
 };
 use repark_types::DataType;
 
@@ -52,7 +52,7 @@ fn try_url_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 
 pub(crate) fn entries() -> Vec<Entry> {
     vec![
-        url("parse_url", url_rule).fails(Failure::WITH_ANSI),
+        url("parse_url", url_rule),
         url("try_parse_url", try_url_rule),
         strings(
             "json_object_keys",

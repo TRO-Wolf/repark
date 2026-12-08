@@ -1,10 +1,21 @@
-use repark_function_api::Failure;
-
-pub(crate) const MEASURED: &[(&str, Failure)] = &[
-    ("slice", Failure::ALWAYS),
-    ("element_at", Failure::ALWAYS),
-    ("try_element_at", Failure::ALWAYS),
-    ("array_insert", Failure::ALWAYS),
-    ("sequence", Failure::ALWAYS),
-    ("map_from_arrays", Failure::ALWAYS),
+pub(crate) const CANNOT_FAIL: &[&str] = &[
+    "array",
+    "array_compact",
+    "array_contains",
+    "array_position",
+    "array_size",
+    "arrays_overlap",
+    "explode",
+    "explode_outer",
+    "map_contains_key",
+    "map_entries",
+    "map_keys",
+    "map_values",
+    "named_struct",
+    "posexplode",
+    "posexplode_outer",
+    "reverse",
+    "shuffle",
+    "size",
+    "sort_array",
 ];

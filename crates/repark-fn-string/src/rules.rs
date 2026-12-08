@@ -399,14 +399,6 @@ pub(crate) fn rtrim_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 }
 
 pub(crate) fn locate_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    located(input, "locate")
-}
-
-pub(crate) fn position_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
-    located(input, "position")
-}
-
-fn located(input: &RuleInput<'_>, name: &str) -> Result<Bound, Refusal> {
     if let Some(refusal) = mixed_collations(input, 3) {
         return Err(refusal);
     }
@@ -419,15 +411,7 @@ fn located(input: &RuleInput<'_>, name: &str) -> Result<Bound, Refusal> {
         ],
         ResultType::Fixed(DataType::Integer),
         Nullable::Arguments,
-    )
-    .map_err(|refusal| {
-        let shown: &[&str] = if input.arguments.len() == 2 {
-            &["1"]
-        } else {
-            &[]
-        };
-        defaults_shown(refusal, name, input.arguments.len(), shown)
-    })?;
+    )?;
     let nullable =
         input
             .arguments

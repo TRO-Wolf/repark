@@ -5,6 +5,8 @@ mod build;
 mod create;
 mod elements;
 mod fails;
+mod order;
+mod props;
 mod rules;
 mod sequence;
 mod table;

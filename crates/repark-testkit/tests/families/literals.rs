@@ -63,13 +63,19 @@ pub fn number(part: &str) -> Option<Written_> {
     if part.starts_with("DATE") || part.starts_with("TIMESTAMP") {
         return dated(part);
     }
+    if let Some(byte) = part.strip_suffix('Y').and_then(|n| n.parse::<i8>().ok()) {
+        return Some(Written_::Value(Scalar::Byte(byte), byte.to_string()));
+    }
+    if let Some(short) = part.strip_suffix('S').and_then(|n| n.parse::<i16>().ok()) {
+        return Some(Written_::Value(Scalar::Short(short), short.to_string()));
+    }
     if let Some(long) = part.strip_suffix('L').and_then(|n| n.parse::<i64>().ok()) {
-        return Some(Written_::Value(Scalar::Long(long), part.to_string()));
+        return Some(Written_::Value(Scalar::Long(long), long.to_string()));
     }
     if let Some(double) = part.strip_suffix('D').and_then(|n| n.parse::<f64>().ok()) {
         return Some(Written_::Value(
             Scalar::Double(double),
-            format!("{double:?}D"),
+            crate::printing::java_double(double),
         ));
     }
     let (whole, fraction) = part.split_once('.')?;

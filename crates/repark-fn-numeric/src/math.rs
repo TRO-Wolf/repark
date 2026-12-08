@@ -1,4 +1,4 @@
-use repark_function_api::{Expect, Failure, Nullable, ResultType};
+use repark_function_api::{Expect, Nullable, ResultType};
 use repark_types::DataType;
 
 use crate::build::{Entry, counts, data, each, entry, function, one};
@@ -169,8 +169,7 @@ pub(crate) fn other_entries() -> Vec<Entry> {
                 ResultType::Argument(0),
                 Nullable::Arguments,
             ),
-        )
-        .fails(Failure::WITH_ANSI),
+        ),
     ]
 }
 
@@ -180,14 +179,12 @@ pub(crate) fn rounding_entries() -> Vec<Entry> {
             "round",
             counts(&["expr", "scale"], 1),
             function("round", round_rule, None),
-        )
-        .fails(Failure::ALWAYS),
+        ),
         entry(
             "bround",
             counts(&["expr", "scale"], 1),
             function("bround", bround_rule, None),
-        )
-        .fails(Failure::ALWAYS),
+        ),
         entry(
             "ceil",
             counts(&["expr", "scale"], 1),

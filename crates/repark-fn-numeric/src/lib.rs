@@ -6,8 +6,10 @@ mod build;
 mod common;
 mod fails;
 mod math;
+mod props;
 mod random;
 mod rules;
+mod scale;
 mod values;
 
 use repark_error::Error;

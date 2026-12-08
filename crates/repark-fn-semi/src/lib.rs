@@ -4,6 +4,7 @@
 mod build;
 mod ddl;
 mod fails;
+mod props;
 
 mod table;
 

@@ -26,7 +26,7 @@ pub(crate) fn entry(name: &'static str, signatures: Vec<Signature>, rule: TypeRu
         signatures,
         rule,
         determinism: Determinism::Deterministic,
-        failure: Failure::NEVER,
+        failure: Failure::ALWAYS,
         reads: vec![Facet::Ansi],
         display: None,
         named: false,
@@ -36,11 +36,6 @@ pub(crate) fn entry(name: &'static str, signatures: Vec<Signature>, rule: TypeRu
 impl Entry {
     pub(crate) fn aliases(mut self, aliases: &'static [&'static str]) -> Self {
         self.aliases = aliases;
-        self
-    }
-
-    pub(crate) fn fails(mut self, failure: Failure) -> Self {
-        self.failure = failure;
         self
     }
 
@@ -55,15 +50,11 @@ impl Entry {
     }
 
     pub(crate) fn measured(mut self) -> Self {
-        if let Some((_, failure)) = crate::fails::MEASURED
-            .iter()
-            .find(|(name, _)| *name == self.name)
-        {
-            self.failure = *failure;
-            if failure.with_ansi != failure.without_ansi && !self.reads.contains(&Facet::Ansi) {
-                self.reads.push(Facet::Ansi);
-            }
-        }
+        self.failure = if crate::fails::CANNOT_FAIL.contains(&self.name) {
+            Failure::NEVER
+        } else {
+            Failure::ALWAYS
+        };
         self
     }
 
@@ -77,8 +68,10 @@ impl Entry {
             Properties {
                 determinism: self.determinism,
                 failure: self.failure,
-                null_intolerant: false,
-                foldable: self.determinism == Determinism::Deterministic,
+                null_intolerant: crate::props::NULL_INTOLERANT.contains(&self.name),
+                foldable: matches!(self.kind, repark_function_api::Kind::Scalar)
+                    && self.determinism == Determinism::Deterministic
+                    && !crate::props::NOT_FOLDABLE.contains(&self.name),
                 named_arguments: self.named,
                 reads: self.reads,
             },

@@ -148,7 +148,7 @@ pub(crate) fn named_struct_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
     })
 }
 
-fn contains_map_or_variant(data_type: &DataType) -> bool {
+pub(crate) fn contains_map_or_variant(data_type: &DataType) -> bool {
     let mut pending = vec![data_type];
     while let Some(current) = pending.pop() {
         match current {

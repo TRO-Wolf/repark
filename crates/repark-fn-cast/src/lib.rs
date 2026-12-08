@@ -5,6 +5,7 @@ mod build;
 mod fails;
 mod named;
 mod number;
+mod props;
 mod rules;
 mod table;
 

@@ -84,8 +84,7 @@ pub(crate) fn more_entries() -> Vec<Entry> {
             "element_at",
             one(&["array", "index"]),
             function("element_at", crate::elements::element_at_rule, None),
-        )
-        .fails(repark_function_api::Failure::WITH_ANSI),
+        ),
         entry(
             "try_element_at",
             one(&["array", "index"]),

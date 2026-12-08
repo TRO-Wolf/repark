@@ -1,7 +1,6 @@
 use repark_error::Condition;
 use repark_function_api::{
-    Argument, Bound, Conversion, DataRule, Expect, Fill, Nullable, Output, Refusal, ResultType,
-    RuleInput,
+    Bound, Conversion, DataRule, Expect, Fill, Nullable, Output, Refusal, ResultType, RuleInput,
 };
 use repark_types::{DataType, Scalar};
 
@@ -21,33 +20,6 @@ pub(crate) fn internal(message: &str) -> Refusal {
     )
 }
 
-pub(crate) fn integral_value(argument: &Argument) -> Option<i64> {
-    match argument.value.as_ref()? {
-        Scalar::Byte(value) => Some(i64::from(*value)),
-        Scalar::Short(value) => Some(i64::from(*value)),
-        Scalar::Integer(value) => Some(i64::from(*value)),
-        Scalar::Long(value) => Some(*value),
-        Scalar::Null(_)
-        | Scalar::Boolean(_)
-        | Scalar::Float(_)
-        | Scalar::Double(_)
-        | Scalar::Decimal(_)
-        | Scalar::String(..)
-        | Scalar::Char(_)
-        | Scalar::Binary(_)
-        | Scalar::Date(_)
-        | Scalar::Timestamp(_)
-        | Scalar::TimestampNtz(_)
-        | Scalar::Time(_)
-        | Scalar::CalendarInterval(_)
-        | Scalar::YearMonthInterval(_)
-        | Scalar::DayTimeInterval(_)
-        | Scalar::Array(_)
-        | Scalar::Map(_)
-        | Scalar::Struct(_) => None,
-    }
-}
-
 pub(crate) fn non_foldable(name: &str, input_type: &str, at: usize) -> Refusal {
     Refusal::new(
         Condition::DatatypeMismatchNonFoldableInput,
@@ -58,24 +30,6 @@ pub(crate) fn non_foldable(name: &str, input_type: &str, at: usize) -> Refusal {
             ("sqlExpr", Fill::Call),
         ],
     )
-}
-
-pub(crate) fn rounded(data_type: &DataType, scale: i64) -> Result<DataType, Refusal> {
-    let DataType::Decimal(decimal) = data_type else {
-        return Ok(data_type.clone());
-    };
-    let (p, s) = (i64::from(decimal.precision()), i64::from(decimal.scale()));
-    let integral = p - s + 1;
-    let (precision, new_scale) = if scale < 0 {
-        (integral.max(1 - scale), 0)
-    } else {
-        let new_scale = s.min(scale);
-        (integral + new_scale, new_scale)
-    };
-    let precision = u32::try_from(precision.clamp(1, 38)).unwrap_or(38);
-    let new_scale = u32::try_from(new_scale.clamp(0, 38)).unwrap_or(0);
-    DataType::decimal(precision, new_scale.min(precision))
-        .map_err(|_| internal("a rounded decimal left the decimal range"))
 }
 
 fn completed(refusal: Refusal, name: &str, count: usize) -> Refusal {
@@ -103,14 +57,23 @@ pub(crate) fn round_like(input: &RuleInput<'_>, name: &str) -> Result<Bound, Ref
         .resolve(input)
         .map_err(|refusal| completed(refusal, name, input.arguments.len()))?;
     let scale = match input.arguments.get(1) {
-        None => 0,
-        Some(argument) if argument.foldable => integral_value(argument).unwrap_or(0),
+        None => None,
+        Some(argument) if argument.foldable => Some(argument),
         Some(_) => {
             return Err(non_foldable("scale", "INT", 1).with_conversions(bound.conversions));
         }
     };
-    if let Output::Value { data_type, .. } = &mut bound.output {
-        *data_type = rounded(data_type, scale)?;
+    if let Output::Value { data_type, .. } = &mut bound.output
+        && matches!(data_type, DataType::Decimal(_))
+    {
+        let read = match scale {
+            Some(argument) => {
+                crate::scale::read_scale(argument, input.mode.ansi() == Some(true))
+                    .map_err(|refusal| refusal.with_conversions(bound.conversions.clone()))?
+            }
+            None => 0,
+        };
+        *data_type = crate::scale::rounded(data_type, read)?;
     }
     Ok(bound)
 }
@@ -151,9 +114,9 @@ fn floored(input: &RuleInput<'_>, node: &str) -> Result<Bound, Refusal> {
             }
             refusal
         })?;
-        let value = integral_value(scale).unwrap_or(0);
+        let value = crate::scale::read_scale(scale, input.mode.ansi() == Some(true))?;
         if let Output::Value { data_type, .. } = &mut bound.output {
-            *data_type = rounded(data_type, value)?;
+            *data_type = crate::scale::rounded(data_type, value)?;
         }
         return Ok(bound);
     }

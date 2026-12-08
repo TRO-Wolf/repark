@@ -1,0 +1,108 @@
+cell	d1.more.0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1Y) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1S) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead(c0, 2Y) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead(c0, 2S) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag({0}, 1, NULL, true) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead({0}, 1, NULL, false) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1, c0, {0}) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead(c0, 1, NULL, 'true') OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1, NULL, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag({0}, 2, {0}, true) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT ntile(2Y) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT ntile(2S) OVER (ORDER BY c0) FROM p
+end
+cell	d1.more.12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, 1Y) FROM p
+end
+cell	d1.more.13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, ' 2.0 ') FROM p
+end
+cell	d1.more.14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, '3000000000') FROM p
+end
+cell	d1.more.15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, '-2.9') FROM p
+end
+cell	d1.more.16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT bround({0}, '+1') FROM p
+end
+cell	d1.more.17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, '') FROM p
+end
