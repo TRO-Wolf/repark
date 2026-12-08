@@ -67,3 +67,22 @@ of the owner by name in the unit that needs it.
 
 Trino's plan matchers and shared connector suite; DuckDB's verification modes; Flink, which runs one test
 program three ways; Sail's gold files that hold Spark's exact error text (read as a reference, not copied).
+
+## Open cards of the function families
+
+Rated by the rule in [the build plan](../../docs/engine/build-plan.md#two-gates-for-the-rule-tables). Each
+recorded difference is a named row in `tests/families/known.rs` with its cells and both answers pinned.
+
+| Card | Kind | What |
+|---|---|---|
+| FN1-S1-3 | accepts where Spark refuses | `lag(x, -2147483648)` under ANSI. |
+| FN1-S1-4 | accepts where Spark refuses | `approx_count_distinct` with an invalid second argument. |
+| FN1-S1-5 | refuses where Spark answers | `rank(x)`, `dense_rank(x)`, `percent_rank(x)`. |
+| FN1-S1-9 | answers another type | `round(d, '2<DEL>')` in legacy mode. |
+| FN1-S2-1 to S2-4 | error text | `ntile(CAST(NULL AS INT))`, `lag(x, true)`, one non-numeric type in arithmetic functions, `to_number(x, column)`. |
+| FN1-mask | refuses by name | `mask` with a replacement that is not one character is refused as not yet supported; Spark's condition `INPUT_SIZE_NOT_ONE` is not in `repark-error`. |
+| FN1-C1 | refuses where Spark answers | A foldable argument that is not a literal (`round(d, 1 + 1)`, `ntile(1 + 1)`) is refused by name. |
+| FN1-C2 | fixture | The cleaned stored answers still hold stage and task numbers that change with each recording. |
+| FN1-not-yet | test gap, close before any switch | The cell comparison skips a cell the engine refuses as not yet supported, so a declared form that falls back to "not yet" fails no test. Only set `f3` is guarded. |
+| FN1-median | shape | `median` in `OVER` is refused by Spark; the aggregate shape has no field for it. |
+| FN1-sets | not yet | Array set functions over non-arrays stay not yet supported. |
