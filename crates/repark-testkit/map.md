@@ -1,6 +1,6 @@
 # repark-testkit: how the engine crates are tested against Spark and against today's path
 
-**Beside the rings (support) of RePark's own engine.** Status: the function lookup's module (engine unit F5a) and the stored answers, the golden-file runner and the plan-spec matchers (engine unit F6a) on F0's skeleton; F6b and B1 are to come.
+**Beside the rings (support) of RePark's own engine.** Status: the function lookup's module (engine unit F5a) and the stored answers, the golden-file runner and the plan-spec matchers (engine unit F6a) on F0's skeleton, and the family test target with the assembled lookup of every built-in (engine unit FN1); F6b and B1 are to come.
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -22,6 +22,20 @@ Not contract text.
 | `src/source.rs` | F6a | `Source::new(text).at("x")`, `nth`, `after`, `all`: a plan-spec `Origin` from a fragment of the statement, in characters. |
 | `src/failure.rs` | F6a | `KitError`: every reader, runner and helper failure, a message that names the cell or the case. |
 | `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8); unit A1 added `binding` (6 cells of its grid). |
+| `tests/families/main.rs` | FN1 | The `families` test target's module list. |
+| `tests/families/assembled.rs` | FN1 | The assembled lookup of every built-in (test support); a placed but undeclared name is refused as not yet supported, naming its family. |
+| `tests/families/cells.rs` | FN1 | Compares every declaration with its recorded Spark cells in both modes: type, nullability, leaf conversions, display, refusal and parameters. |
+| `tests/families/known.rs` | FN1 | The named classes the declaration shape cannot hold, each with its reason. |
+| `tests/families/literals.rs` | FN1 | Reads the literal arguments the recorded questions write. |
+| `tests/families/failure.rs` | FN1 | Can-fail per mode, against the executed edges. |
+| `tests/families/lookup.rs` | FN1 | The lookup suite on the assembled lookup; not-yet and unknown-name refusals. |
+| `tests/families/placement.rs` | FN1 | The registry test (529 names, placed once, declared only in their family), the alias test both ways, the two seeded placement tests. |
+| `tests/families/totality.rs` | FN1 | Every declared rule over every pair of type classes, a triple sample, deep types and long lists on a 2 MiB stack. |
+| `tests/fixtures/families/placement.tsv` | FN1 | The placement of the 529 registry names. |
+| `tests/fixtures/families/` `b1a`, `b1b`, `b2`–`b7` `.requests.txt` (8 files) | FN1 | Typing questions over the population view. |
+| `tests/fixtures/families/` `b1a`, `b1b`, `b2`–`b7` `.answers.txt` (8 files) | FN1 | Spark 4.1.2's typing answers, both modes. |
+| `tests/fixtures/families/` `e1a`, `e1b`, `e2a`–`e2f`, `e3`–`e10` `.requests.txt` (16 files) | FN1 | Executed edge questions for can-fail. |
+| `tests/fixtures/families/` `e1a`, `e1b`, `e2a`–`e2f`, `e3`–`e10` `.answers.txt` (16 files) | FN1 | Spark's executed edge answers, both modes. |
 
 **The stored form.** UTF-8, one fact per line: a key, a tab, fields escaped by `repark_error::text::escape`. A cell is
 `cell ID` .. `end`. A type, field or value is one field in `repark-types`' stored text form. A request: `kind K`,

@@ -5,7 +5,7 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 | File | Holds |
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
-| `parsing.rs` | The 62 entries only the Spark SQL parser raises (units P2, P3 and P4). |
+| `parsing.rs` | The 65 entries only the Spark SQL parser raises (units P2, P3 and P4). |
 | `function.rs` | The 18 function entries of unit F5a. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `command.rs` | The 39 entries of unit P5's command grammar. |

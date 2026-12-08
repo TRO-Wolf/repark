@@ -18,7 +18,7 @@ change, made before the code that needs it.
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 192 measured cells of the 176 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 192 measured cells of the 177 Spark conditions. |
 | `src/text.rs` | The stored text form: `Text`, `print_value` (fallible), `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
 | `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs` and `src/text/tests/`. |
 | `src/stack.rs` | `PLAN_NESTING_LIMIT` and `with_depth`, the stack for deep work (unit T2); notes in [src/stack/map.md](src/stack/map.md), tests in `src/stack/tests.rs`. |
