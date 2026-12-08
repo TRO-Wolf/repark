@@ -118,7 +118,7 @@ jobs:
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91  # v2
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83  # v2
         with:
           tool: cargo-nextest@0.9.143
       - name: test
@@ -186,7 +186,7 @@ jobs:
           add-rust-environment-hash-key: false
           cache-workspace-crates: false
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83
         with:
           tool: cargo-nextest@0.9.143
       - name: rustfmt
@@ -260,7 +260,7 @@ jobs:
           # check-ledgers diffs the frozen ledger bins against the merge-base with origin/main;
           # a shallow checkout has no origin/main and the guard refuses to pass closed (exit 2).
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.0.1 (node24)
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.0.1 (node24)
         with:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
@@ -350,7 +350,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  # v10.0.1 (node24)
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.0.1 (node24)
         with:
           version: "0.9.5"  # Makefile UV_VERSION
           python-version: "3.12"
