@@ -60,7 +60,7 @@ through the required `Rust test (workspace)` check. Its time, cold and warm, is 
 | Class | Covers | Merges on |
 |---|---|---|
 | green | Crates no door calls, and wiring that leaves every statement on its old route | Green CI, the unit's exit test, and the orchestrator's review of its public interface |
-| verifier | The type core and Spark's rule tables | The above plus a fresh Opus 5.5 verifier |
+| verifier | The type core and Spark's rule tables | The above plus one fresh Opus 5.5 critic and the merge gate below |
 | owner | The layout and the lockfile, every switch of a statement kind, and anything on the write path | The owner's word. Write-path units also get the verifier, and the write switches need the AWS acceptance runs. |
 
 ## Stage S0: foundation and contracts
@@ -160,6 +160,40 @@ those with the test kit.
 That is roughly 90,000 to 130,000 lines. The estimates are estimates; the comparison sizes beside them are
 measured. A forecast from the first five units' own numbers replaces them.
 
+## Two gates for the rule tables
+
+The owner ruled this on 2026-12-08, after two rule-table units failed two reviews each while no statement ran
+through them.
+
+- **The merge gate** holds code that no statement uses yet: CI is green, the contract's dependencies hold, no
+  input a door accepts crashes or costs without bound, every known difference from Spark is a stored cell in the
+  crate's list of known differences, and the optimizer flags (can fail, foldable, null-intolerant) say the
+  cautious value. One critic checks the unit. A fix after the critic is small, and its check reads the diff.
+- **The switch gate** is the owner's, at X1 to X4: every card that the statement kind can reach is closed, the
+  output columns equal Spark's on the corpus (A3), the shadow run is clean (B1), and a fresh critic attacks what
+  that kind uses, aimed by corpus counts.
+
+A finding gets one of three ratings, by rule:
+
+| Rating | A finding of this kind |
+|---|---|
+| Blocks the merge | A crash or unbounded cost. An optimizer flag that claims more than the cautious value. A dependency the contract forbids. A difference hidden in the list of known differences. A seeded defect that no test catches. |
+| Blocks the switch of a statement kind | A wrong accept, result type, nullability, conversion or output name on a form the corpus uses, counted by a script. |
+| Card | The engine refuses or falls back where Spark answers. Error text differs. Any difference on a form the corpus never uses. |
+
+A card is a named entry in the crate's list of known differences with both answers pinned, never an ignored
+test. The crate's `CONTRACT.md` lists its open cards.
+
+The bar is written before the build. A seeded generator in the recorder asks Spark and compares; the builder is
+clean on fresh seeds, and the critic uses new seeds and reads Spark's source for what a generator cannot reach.
+A finding that shows a missing axis is added to the generator.
+
+A build session covers about 50 functions or one rule table, and hands back at 300,000 tokens of context. Cost
+grows with the square of a session's length.
+
+Recorded answers stay in git, without stack traces, object ids or other text that changes with each recording,
+under a ceiling of 50 MiB as git packs them.
+
 ## Stop rules
 
 - **A probe says no.** If A0 finds that DataFusion will not take a row change as a plan, B2 is redesigned before
@@ -173,7 +207,8 @@ measured. A forecast from the first five units' own numbers replaces them.
   X1.
 - **A switch gives one wrong row on a write.** The route goes back to old the same day, by its one line. The fix
   happens off the route.
-- **The review cap stands.** Build, verify, one round of fixes, verify again, then the owner.
+- **The review cap, behind the switch.** Build, one critic, one small fix with a check of its diff, then merge with
+  cards. A unit that still has a finding that blocks the merge after that goes to the owner.
 
 ## After S2, in outline
 
