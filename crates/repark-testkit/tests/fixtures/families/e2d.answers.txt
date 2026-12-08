@@ -1,0 +1,1544 @@
+cell	edge.try_make_interval.1.ansi
+request	a2aecc10d24568194951dc7c29105d610012aa8b2766c78b25cadcce415e2377
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_make_interval(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 7)	(int 1081828689)
+literal	NAMED_STRUCT('n', 7L, 'h', 1081828689)
+digest	f317b414157fefbb8f105e227ddd06e2eecf8d6430b2b33111021f1e2d8a5594
+end
+cell	edge.try_make_interval.1.legacy
+request	8ca2fd22ce4ba40f582d93560fd02e802a0b47f3fc19763d20c80f81f9ad747f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_make_interval(a0))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 7)	(int 1081828689)
+literal	NAMED_STRUCT('n', 7L, 'h', 1081828689)
+digest	601455687eb61cce52b3dbf1c4e524b5f84ce166bb422398b8ea53d669798b32
+end
+cell	edge.try_make_interval.7.ansi
+request	c0de3e01cd0f6a4b690857500222fe6cf919c44f2072f30ee197f39f82df5412
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_make_interval(a0, a1, a2, a3, a4, a5, a6))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t5(a5) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t6(a6)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16384)	(int 2134495182)
+literal	NAMED_STRUCT('n', 16384L, 'h', 2134495182)
+digest	f39c77163e1006cd4bed0b4c490046db89b077c2b45c6f596bdcce78d6f58bf0
+end
+cell	edge.try_make_interval.7.legacy
+request	e8d57bee1d35f332ad4dc68baf6e2328b25c55fcc2d27f4f3a07a6bfe3a05da7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_make_interval(a0, a1, a2, a3, a4, a5, a6))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t4(a4) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t5(a5) CROSS JOIN (VALUES (CAST(0.00BD AS DECIMAL(10,2))), (CAST(99999999.99BD AS DECIMAL(10,2))), (CAST(-99999999.99BD AS DECIMAL(10,2))), (CAST(NULL AS DECIMAL(10,2)))) AS t6(a6)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16384)	(int 2134495182)
+literal	NAMED_STRUCT('n', 16384L, 'h', 2134495182)
+digest	e89f8a7d7626ef07e5849e1f629192b4d7eb6aac2b984b69a5b2cfa273bbb965
+end
+cell	edge.decode.2.ansi
+request	ebde20a9926a36e3cd12d05da0a3e48b8c8e1b496ecb5169e213d0c03f26a027
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(decode(a0, a1))) AS h FROM (VALUES (CAST(X'' AS BINARY)), (CAST(X'FF' AS BINARY)), (CAST(X'00010203' AS BINARY)), (CAST(NULL AS BINARY))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_PARAMETER_VALUE.CHARSET
+sqlstate	22023
+template	The value of parameter(s) <parameter> in <functionName> is invalid: expects one of the <charsets>, but got <charset>.
+parameter	charset	
+parameter	charsets	iso-8859-1, us-ascii, utf-16, utf-16be, utf-16le, utf-32, utf-8
+parameter	functionName	`decode`
+parameter	parameter	`charset`
+message	[INVALID_PARAMETER_VALUE.CHARSET] The value of parameter(s) `charset` in `decode` is invalid: expects one of the iso-8859-1, us-ascii, utf-16, utf-16be, utf-16le, utf-32, utf-8, but got . SQLSTATE: 22023
+shown	[INVALID_PARAMETER_VALUE.CHARSET] The value of parameter(s) `charset` in `decode` is invalid: expects one of the iso-8859-1, us-ascii, utf-16, utf-16be, utf-16le, utf-32, utf-8, but got . SQLSTATE: 22023
+digest	a4afffcaa1f83a283c03a919b201fc6d5dab3016f530a2ff733c088d34f2db8d
+end
+cell	edge.decode.2.legacy
+request	85de839ddc9e698a6ae298057f981925c53e26d476c459abcd6a2d61d11a161f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(decode(a0, a1))) AS h FROM (VALUES (CAST(X'' AS BINARY)), (CAST(X'FF' AS BINARY)), (CAST(X'00010203' AS BINARY)), (CAST(NULL AS BINARY))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	INVALID_PARAMETER_VALUE.CHARSET
+sqlstate	22023
+template	The value of parameter(s) <parameter> in <functionName> is invalid: expects one of the <charsets>, but got <charset>.
+parameter	charset	
+parameter	charsets	iso-8859-1, us-ascii, utf-16, utf-16be, utf-16le, utf-32, utf-8
+parameter	functionName	`decode`
+parameter	parameter	`charset`
+message	[INVALID_PARAMETER_VALUE.CHARSET] The value of parameter(s) `charset` in `decode` is invalid: expects one of the iso-8859-1, us-ascii, utf-16, utf-16be, utf-16le, utf-32, utf-8, but got . SQLSTATE: 22023
+shown	[INVALID_PARAMETER_VALUE.CHARSET] The value of parameter(s) `charset` in `decode` is invalid: expects one of the iso-8859-1, us-ascii, utf-16, utf-16be, utf-16le, utf-32, utf-8, but got . SQLSTATE: 22023
+digest	e5c81e983d4f653867ecd314322472e1a8db06742de587a7ed7de3e8e6769cac
+end
+cell	edge.try_parse_url.2.ansi
+request	2b6d3b4f2453d5d75b24aa796236c75d7bb5d66f21aaf623ea3150003621811d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:43Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_parse_url(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 169)	(int 42)
+literal	NAMED_STRUCT('n', 169L, 'h', 42)
+digest	2382990f494fa6f9812bd0386c060f1af269d2bdce11d60d99bbeb1537168137
+end
+cell	edge.try_parse_url.2.legacy
+request	27eb22d1027f21f268572db98ef665c3a08478884e21c7b5c147bec26957345f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_parse_url(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 169)	(int 42)
+literal	NAMED_STRUCT('n', 169L, 'h', 42)
+digest	60e4fcff2127a852fada88dac6c0f7d1361927d770d2d45a14ce21a923434202
+end
+cell	edge.try_parse_url.3.ansi
+request	4049c00830554e61968d8c224e383ba20c89e6069d392f4a34215b7465a987bc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_parse_url(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 2197)	(int 42)
+literal	NAMED_STRUCT('n', 2197L, 'h', 42)
+digest	1923ea3a8e5d6c4295150b7f2e1b936a3ba800af954a73b527f202a95f12e453
+end
+cell	edge.try_parse_url.3.legacy
+request	bf05067b0b93782d71da5fcf93685678ae2c54a2f38c0f0edc6e87883647c166
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_parse_url(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 2197)	(int 42)
+literal	NAMED_STRUCT('n', 2197L, 'h', 42)
+digest	db92d5e0daad8ee7a19dcfb97006871d4a86240ae76c7197b21b753901202965
+end
+cell	edge.try_to_time.1.ansi
+request	fb331869a11874f1669a73931d521d3a4019a76e46f8180f541efe163a137ac2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_to_time(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_TIME_TYPE
+sqlstate	0A000
+template	The data type TIME is not supported.
+message	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+shown	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+digest	e650389dedaf5f0f7a9a8dd10ad0ab5e692b46b8621322e74665da49467a925f
+end
+cell	edge.try_to_time.1.legacy
+request	5a254062e181eeb2fb73ccdbf74da80088b06802c9f4a594c80257cd0cfc890b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_to_time(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_TIME_TYPE
+sqlstate	0A000
+template	The data type TIME is not supported.
+message	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+shown	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+digest	d201dc2d99485d8a24615f536fc013576bef49d516962b11b7570d5b767e7f43
+end
+cell	edge.to_time.1.ansi
+request	f47349e9e1ee4be60a229376be9c0d9729262d883ac10175fbdaea45d20a0dd1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(to_time(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_TIME_TYPE
+sqlstate	0A000
+template	The data type TIME is not supported.
+message	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+shown	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+digest	362f4c3c484610bb1f80bb4c827a95eec78efa15933e27b0d7e19f5c5ba6ed03
+end
+cell	edge.to_time.1.legacy
+request	8be814a1726eb2acc776888b2fa4bb7166605d3aa6db06d9b2b0a7020b361561
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:45Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(to_time(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_TIME_TYPE
+sqlstate	0A000
+template	The data type TIME is not supported.
+message	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+shown	[UNSUPPORTED_TIME_TYPE] The data type TIME is not supported. SQLSTATE: 0A000
+digest	5cd5434379dbacb219a7b91e36445e04a0a42fabaada88b8ff3f3d832c91349e
+end
+cell	edge.schema_of_csv.1.ansi
+request	53417b57c7780e6ab7317ad7c1bbe37cfa6a20f8f308cf22142a2f84669a0739
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(schema_of_csv('a,b'))) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1927930694)
+literal	NAMED_STRUCT('n', 1L, 'h', 1927930694)
+digest	163d21b77cc87cf6f4a996b7698ef3a95c0457b47e469a4cbaedd93c0a4f3b56
+end
+cell	edge.schema_of_csv.1.legacy
+request	cbafa94153f00c1599f3b0b438121c182fe185726635fd6075230ddc1e53a212
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(schema_of_csv('a,b'))) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1927930694)
+literal	NAMED_STRUCT('n', 1L, 'h', 1927930694)
+digest	0b26b96f01da7a4d988f192841938ba6b06619ba6d0dc30baad2b7f368335f1d
+end
+cell	edge.elt.2.ansi
+request	971783073fcfd53944b0a3280cc36273f30b889fcd7c260f9aad99aaa7dd1499
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(elt(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.ArrayIndexOutOfBoundsException
+java	org.apache.spark.SparkArrayIndexOutOfBoundsException
+condition	INVALID_ARRAY_INDEX
+sqlstate	22003
+template	The index <indexValue> is out of bounds. The array has <arraySize> elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead.
+parameter	arraySize	1
+parameter	indexValue	0
+context	fragment	31	41	1	31
+fragment	elt(a0, a1)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(elt(a0, a1))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^^\n
+message	[INVALID_ARRAY_INDEX] The index 0 is out of bounds. The array has 1 elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead. SQLSTATE: 22003
+shown	[INVALID_ARRAY_INDEX] The index 0 is out of bounds. The array has 1 elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead. SQLSTATE: 22003\n== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(elt(a0, a1))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^^\n
+digest	203a41c28abe38f6f9eff26d9a1969472a3722567d8d04345c17e9ec67d89aa9
+end
+cell	edge.elt.2.legacy
+request	168bfc83507e3672f2a4c1bfef244c6f9ccee03c668a61df15b185e5a0b0bb1d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(elt(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 91)	(int 1740243784)
+literal	NAMED_STRUCT('n', 91L, 'h', 1740243784)
+digest	65492f4de47c13f81e49a05dd1d434d62d18a46e775a63eca70d67c17b38f126
+end
+cell	edge.elt.3.ansi
+request	47ed80a248a4657693c9a083f8b9c3c6b68372e3071136f3419f248bd5700eef
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(elt(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+outcome	refused
+python	pyspark.errors.exceptions.captured.ArrayIndexOutOfBoundsException
+java	org.apache.spark.SparkArrayIndexOutOfBoundsException
+condition	INVALID_ARRAY_INDEX
+sqlstate	22003
+template	The index <indexValue> is out of bounds. The array has <arraySize> elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead.
+parameter	arraySize	2
+parameter	indexValue	0
+context	fragment	31	45	1	31
+fragment	elt(a0, a1, a2)
+summary	== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(elt(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^^^^^^\n
+message	[INVALID_ARRAY_INDEX] The index 0 is out of bounds. The array has 2 elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead. SQLSTATE: 22003
+shown	[INVALID_ARRAY_INDEX] The index 0 is out of bounds. The array has 2 elements. Use the SQL function `get()` to tolerate accessing element at invalid index and return NULL instead. SQLSTATE: 22003\n== SQL (line 1, position 32) ==\nSELECT count(*) AS n, max(hash(elt(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS ...\n                               ^^^^^^^^^^^^^^^\n
+digest	e17a68c91100edda54cfcc6a8adc75b6d38b7ab95c74201afb682cb9d8266e51
+end
+cell	edge.elt.3.legacy
+request	4faab0c450637de27307d71d290dfd07bbcf92c17f9d15640f6da82c297cf47e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(elt(a0, a1, a2))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1183)	(int 1740243784)
+literal	NAMED_STRUCT('n', 1183L, 'h', 1740243784)
+digest	a515dd55902f86b7a7242f7cf6efa82f9218d98472bc4368311d3136c6b2d09c
+end
+cell	edge.printf.1.ansi
+request	8b94f6f747001c934f39546dda918c3169350b5fec5855a8631757f99b0a62f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:47Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(printf(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+message	An error occurred while calling o1090.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 130.0 failed 1 times, most recent failure: Lost task 0.0 in stage 130.0 (TID 126) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+shown	An error occurred while calling o1090.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 130.0 failed 1 times, most recent failure: Lost task 0.0 in stage 130.0 (TID 126) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+digest	4fb6a577bd04a0eda91c07fbb690566e8936e2fbf5460834bf7b67ae95cdc03a
+end
+cell	edge.printf.1.legacy
+request	69f8bd4acf9504d0981894d6f89a40cc1ac86f276cedadf82949d8a820cf3e36
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(printf(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+message	An error occurred while calling o1128.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 136.0 failed 1 times, most recent failure: Lost task 0.0 in stage 136.0 (TID 131) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+shown	An error occurred while calling o1128.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 136.0 failed 1 times, most recent failure: Lost task 0.0 in stage 136.0 (TID 131) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+digest	538a784be69e3cea809c014a20b1caa3f3942437e6d1fd25c3458527d9ca2e78
+end
+cell	edge.printf.2.ansi
+request	1d9dd1853964d2d9de0ff205e685f560e571e3ce5d421bf1f4a5d6e3ef06b36e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(printf(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	refused
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+message	An error occurred while calling o1166.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 143.0 failed 1 times, most recent failure: Lost task 0.0 in stage 143.0 (TID 137) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+shown	An error occurred while calling o1166.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 143.0 failed 1 times, most recent failure: Lost task 0.0 in stage 143.0 (TID 137) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+digest	17b22b9fa076417cf77a41872e7fe844631a0d5f8f84a5e7c7aad2a8073acaed
+end
+cell	edge.printf.2.legacy
+request	9375d26bdad564e13935e2eac7e58345a0c746d305fed41eb77ecae5cebe7f94
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(printf(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	refused
+python	py4j.protocol.Py4JJavaError
+java	org.apache.spark.SparkException
+message	An error occurred while calling o1204.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 150.0 failed 1 times, most recent failure: Lost task 0.0 in stage 150.0 (TID 143) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+shown	An error occurred while calling o1204.executeCollect.\n: org.apache.spark.SparkException: Job aborted due to stage failure: Task 0 in stage 150.0 failed 1 times, most recent failure: Lost task 0.0 in stage 150.0 (TID 143) (192.168.4.23 executor driver): java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\n\nDriver stacktrace:\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$3(DAGScheduler.scala:3122)\n\tat scala.Option.getOrElse(Option.scala:201)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2(DAGScheduler.scala:3122)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$abortStage$2$adapted(DAGScheduler.scala:3114)\n\tat scala.collection.immutable.List.foreach(List.scala:323)\n\tat org.apache.spark.scheduler.DAGScheduler.abortStage(DAGScheduler.scala:3114)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGScheduler.$anonfun$handleTaskSetFailed$1$adapted(DAGScheduler.scala:1303)\n\tat scala.Option.foreach(Option.scala:437)\n\tat org.apache.spark.scheduler.DAGScheduler.handleTaskSetFailed(DAGScheduler.scala:1303)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.doOnReceive(DAGScheduler.scala:3397)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3328)\n\tat org.apache.spark.scheduler.DAGSchedulerEventProcessLoop.onReceive(DAGScheduler.scala:3317)\n\tat org.apache.spark.util.EventLoop$$anon$1.run(EventLoop.scala:50)\n\tat org.apache.spark.scheduler.DAGScheduler.runJob(DAGScheduler.scala:1017)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2496)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2517)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2536)\n\tat org.apache.spark.SparkContext.runJob(SparkContext.scala:2561)\n\tat org.apache.spark.rdd.RDD.$anonfun$collect$1(RDD.scala:1057)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:151)\n\tat org.apache.spark.rdd.RDDOperationScope$.withScope(RDDOperationScope.scala:112)\n\tat org.apache.spark.rdd.RDD.withScope(RDD.scala:417)\n\tat org.apache.spark.rdd.RDD.collect(RDD.scala:1056)\n\tat org.apache.spark.sql.execution.SparkPlan.executeCollect(SparkPlan.scala:462)\n\tat jdk.internal.reflect.GeneratedMethodAccessor102.invoke(Unknown Source)\n\tat java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:569)\n\tat py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)\n\tat py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)\n\tat py4j.Gateway.invoke(Gateway.java:282)\n\tat py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)\n\tat py4j.commands.CallCommand.execute(CallCommand.java:79)\n\tat py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:184)\n\tat py4j.ClientServerConnection.run(ClientServerConnection.java:108)\n\tat java.base/java.lang.Thread.run(Thread.java:840)\nCaused by: java.util.UnknownFormatConversionException: Conversion = '%'\n\tat java.base/java.util.Formatter.parse(Formatter.java:2734)\n\tat java.base/java.util.Formatter.format(Formatter.java:2671)\n\tat java.base/java.util.Formatter.format(Formatter.java:2625)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregate_max_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doConsume_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.hashAgg_doAggregateWithoutKey_0$(Unknown Source)\n\tat org.apache.spark.sql.catalyst.expressions.GeneratedClass$GeneratedIteratorForCodegenStage1.processNext(Unknown Source)\n\tat org.apache.spark.sql.execution.BufferedRowIterator.hasNext(BufferedRowIterator.java:43)\n\tat org.apache.spark.sql.execution.WholeStageCodegenEvaluatorFactory$WholeStageCodegenPartitionEvaluator$$anon$1.hasNext(WholeStageCodegenEvaluatorFactory.scala:50)\n\tat scala.collection.Iterator$$anon$9.hasNext(Iterator.scala:593)\n\tat org.apache.spark.shuffle.sort.BypassMergeSortShuffleWriter.write(BypassMergeSortShuffleWriter.java:153)\n\tat org.apache.spark.shuffle.ShuffleWriteProcessor.write(ShuffleWriteProcessor.scala:57)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:111)\n\tat org.apache.spark.scheduler.ShuffleMapTask.runTask(ShuffleMapTask.scala:54)\n\tat org.apache.spark.TaskContext.runTaskWithListeners(TaskContext.scala:180)\n\tat org.apache.spark.scheduler.Task.run(Task.scala:147)\n\tat org.apache.spark.executor.Executor$TaskRunner.$anonfun$run$4(Executor.scala:873)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally(SparkErrorUtils.scala:86)\n\tat org.apache.spark.util.SparkErrorUtils.tryWithSafeFinally$(SparkErrorUtils.scala:83)\n\tat org.apache.spark.util.Utils$.tryWithSafeFinally(Utils.scala:97)\n\tat org.apache.spark.executor.Executor$TaskRunner.run(Executor.scala:876)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)\n\tat java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)\n\t... 1 more\n
+digest	fbdbd4195806178dc997647d373e1f514ef39f7ef3824d3232ebd5aa19d6382e
+end
+cell	edge.assert_true.1.ansi
+request	a006b420ecb1cee708352492eae4fd0bb50cd1da77ccc6fa221f7a1ae73f0f13
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(assert_true(a0))) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	'a0' is not true!
+message	[USER_RAISED_EXCEPTION] 'a0' is not true! SQLSTATE: P0001
+shown	[USER_RAISED_EXCEPTION] 'a0' is not true! SQLSTATE: P0001
+digest	75852689936f81001a979133761beef99610e81466a8702f08fb7fc9059c125a
+end
+cell	edge.assert_true.1.legacy
+request	805ea6f91266203770df0f16aea27ab268ee79186a5dc12ed4d700df92d7d258
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(assert_true(a0))) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	'a0' is not true!
+message	[USER_RAISED_EXCEPTION] 'a0' is not true! SQLSTATE: P0001
+shown	[USER_RAISED_EXCEPTION] 'a0' is not true! SQLSTATE: P0001
+digest	3811242037ed9c7dc6cb007316fd12dc7f59db76d0adb8419fc0f091f4a3bf97
+end
+cell	edge.assert_true.2.ansi
+request	6308bec215e92cbdc330e7ef766dff8c418fa4cb0080542be9ab3c3ecf991fe2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(assert_true(a0, a1))) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	
+message	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+shown	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+digest	5181590d69a8f92e37a2570ff481cce41f5a474fe52792f55830d5834cdc22cc
+end
+cell	edge.assert_true.2.legacy
+request	5a992478a3491ee803eac58ad2e88d3973305b0b2cd50130e3f526b156b6290f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(assert_true(a0, a1))) AS h FROM (VALUES (CAST(true AS BOOLEAN)), (CAST(false AS BOOLEAN)), (CAST(NULL AS BOOLEAN))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	
+message	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+shown	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+digest	9301bad1099db6b2b7dfd410ca22e7767bf7d7dcdb8af7dd2789bc7840b7603d
+end
+cell	edge.raise_error.1.ansi
+request	79f01a108dc65ed6fab5947412d4491f11b4ce0dc5000512483ee41393446235
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(raise_error(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	
+message	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+shown	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+digest	451271a94a1c7808adf157119c2deee496b516926202547a0e89ab6ee29e2674
+end
+cell	edge.raise_error.1.legacy
+request	068a66df5eda6aaad3b32d5f710f0d0ea087ee293f213ed61a2e6db1cd2c8cc4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(raise_error(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	USER_RAISED_EXCEPTION
+sqlstate	P0001
+template	<errorMessage>
+parameter	errorMessage	
+message	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+shown	[USER_RAISED_EXCEPTION]  SQLSTATE: P0001
+digest	09da4a71689675c764eb47d74f53a2f19160e107de2913abffb26aca1f414822
+end
+cell	edge.current_time.0.ansi
+request	460cb7f87bd8ba952d7ee36c29aab65c85598c0f226c319a8e61f86512ecb590
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(current_time())) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int 1449385569)
+literal	NAMED_STRUCT('n', 1L, 'h', 1449385569)
+digest	a59cedd8d00e587633bc1592df007e55843357fec1c17b18169c6a9da61402dc
+end
+cell	edge.current_time.0.legacy
+request	a4db2871089afe2ad07dc1337e7f96f7d23fca3d91309f03aa3251df0b256431
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(current_time())) AS h FROM (VALUES (1)) AS t(x)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1)	(int -1864272352)
+literal	NAMED_STRUCT('n', 1L, 'h', -1864272352)
+digest	e8d49eba8bf98cef84bac2da3c65fb02245b1afe7b8a503a0f8866162105e8f8
+end
+cell	edge.posexplode_outer.1.ansi
+request	3add2bdb2f798edf7d91d7f6b6a1f66a77ee7699aec7a06a6aa3b7300b3210d2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT posexplode_outer(a0) FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 5)
+literal	NAMED_STRUCT('n', 5L)
+digest	7ab281783ae0413426df89efadb6224a53f44893810b8d35fa1b4a061e2bc504
+end
+cell	edge.posexplode_outer.1.legacy
+request	7e2d86814e84573379958394224d34b465ef1109dc385420ac009836a0009137
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT posexplode_outer(a0) FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 5)
+literal	NAMED_STRUCT('n', 5L)
+digest	98ae4625da756b09e1dfaa34dd941738a1ce900b945541f6a596a0464859a644
+end
+cell	edge.inline.1.ansi
+request	a89ac271d9d9c6cd8193b343b475a502f6fd0644ee5895353af2d0581eba5251
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT inline(array(named_struct('a', 1))) FROM (VALUES (1)) AS t(x))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 1)
+literal	NAMED_STRUCT('n', 1L)
+digest	81a3ba9cf38ddbb10279eb515900ee8d3cf11633cb4d8cd6ce53841e08aef4b6
+end
+cell	edge.inline.1.legacy
+request	c868bfaed598d4a7981ea664d36710985a7cc6ac14f9e940a8b55ef9e54e566b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n FROM (SELECT inline(array(named_struct('a', 1))) FROM (VALUES (1)) AS t(x))
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+order	sorted
+row	(long 1)
+literal	NAMED_STRUCT('n', 1L)
+digest	1a93db56c06542d4af7a3f9dddeb05f264d08597c2cee529a050adfeb4e04e35
+end
+cell	edge.array_sort.1.ansi
+request	2ce75e1daf3d1104bde8df88f505fd0b3a9a5a0e735928460738fd8f54571294
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_sort(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	e9bb9df2f7776570c9efa3cedc0009d61736b2757374b9ef8b34915c5ff81a21
+end
+cell	edge.array_sort.1.legacy
+request	d49a18442a0ce08506b5f0a56ad70a8b381859cb33e7038d678177bebdc24eab
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_sort(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	226bfea81c38933a483e027a7aa3c3d316207bb393830a8a06949431a767b7e1
+end
+cell	edge.overlay.3.ansi
+request	6d6066b690014cfa7828df0ea8c00ff153b41204997502e7c32ead0286f2bf6c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(overlay(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1183)	(int 2145976530)
+literal	NAMED_STRUCT('n', 1183L, 'h', 2145976530)
+digest	cbbfdadf4d0953d388987e8606c4c011c72601ff8a3c7b6a533d59bf23585abf
+end
+cell	edge.overlay.3.legacy
+request	139b18e61a623c60a7b207136eb300309f20781ba5e6cbb1ab51d0ef8abe1454
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(overlay(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1183)	(int 2145976530)
+literal	NAMED_STRUCT('n', 1183L, 'h', 2145976530)
+digest	5efeb46fb4b0ecff7aa1d697ed03a1c796b38542e49b43157430c889de78df1a
+end
+cell	edge.overlay.4.ansi
+request	3d7ad70b59f6fefcd690bb0496e3e9a4227ee25a7ea3d4928e0397d6cfc3368b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(overlay(a0, a1, a2, a3))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 256)	(int 1740758316)
+literal	NAMED_STRUCT('n', 256L, 'h', 1740758316)
+digest	4715c5231810823c7c6281f62166d913abf75fcae75504c8208a97c1e604b77b
+end
+cell	edge.overlay.4.legacy
+request	781d8b826d58d3cb0e4ad93ab050e3c3809c8a567037a12864ed80708137c1fc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(overlay(a0, a1, a2, a3))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t2(a2) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(NULL AS INT))) AS t3(a3)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 256)	(int 1740758316)
+literal	NAMED_STRUCT('n', 256L, 'h', 1740758316)
+digest	86204a2532efc246432aad90882531f5d5d2108947b8cfaa7f6f4628e83a0883
+end
+cell	edge.position.2.ansi
+request	325945c0fcae494bde4b7307a5a1abc5d2a75a661eb3788c94873fc7e2fb74ca
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(position(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 169)	(int 1765031574)
+literal	NAMED_STRUCT('n', 169L, 'h', 1765031574)
+digest	770146e0dd6d49aa25e6164793cf0a3e7a87751b5d8a8056da3006b23c818fc8
+end
+cell	edge.position.2.legacy
+request	b7d53ed030a9a8be8b187f3bc8fe2ec526fff8c64f21b1ed7f5da9ffe8405025
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(position(a0, a1))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 169)	(int 1765031574)
+literal	NAMED_STRUCT('n', 169L, 'h', 1765031574)
+digest	7772ab249a3b317dea42016f802dc18ece754e7c1b75fd1846fcf546789a7e95
+end
+cell	edge.position.3.ansi
+request	b056dc51bbbcbb25a4499bbe752f3f81e8215d2da4697d25ad733d5a89243545
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(position(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1183)	(int 1765031574)
+literal	NAMED_STRUCT('n', 1183L, 'h', 1765031574)
+digest	6c72e8ea816dba8826ff2ab561c707b6fe84e378116db82dacb94b1e9713e860
+end
+cell	edge.position.3.legacy
+request	30ff5464333ba2f395242043cbaac59dada1f3a4e967c5bc2cce4e94843d9aa5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(position(a0, a1, a2))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0) CROSS JOIN (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t1(a1) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t2(a2)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 1183)	(int 1765031574)
+literal	NAMED_STRUCT('n', 1183L, 'h', 1765031574)
+digest	194e941488d3b0ed7361ab854eccae7cf1d7db52a04e4cd6b7d2b84e3531aa07
+end
+cell	edge.shuffle.1.ansi
+request	4ad61f68257e219861776753a5c5dba16bc6e140dc25adf42f32c3caa97004b3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(shuffle(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max(hash(shuffle(a0)))"
+context	fragment	26	42	1	26
+fragment	hash(shuffle(a0))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(shuffle(a0))) AS h FROM (VALUES (CAST(array(...\n                          ^^^^^^^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(shuffle(a0)))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+shown	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(shuffle(a0)))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 26
+digest	8cb02f2c48642764f01ac53c96bf3602dc92798e6c452034d9bc0aa1e02ed05d
+end
+cell	edge.shuffle.1.legacy
+request	b0fa1e634f515d57efb2c986634d57291db7fe0d0af6ed11944c301aeae687cc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(shuffle(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max(hash(shuffle(a0)))"
+context	fragment	26	42	1	26
+fragment	hash(shuffle(a0))
+summary	== SQL (line 1, position 27) ==\nSELECT count(*) AS n, max(hash(shuffle(a0))) AS h FROM (VALUES (CAST(array(...\n                          ^^^^^^^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(shuffle(a0)))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+shown	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max(hash(shuffle(a0)))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 26
+digest	61e4a9ac310ba73fb5c49e0028a1e53931b5bbf9bba0706177faf075c527f340
+end
+cell	edge.is_valid_utf8.1.ansi
+request	2aa089a69b06bc0d9eb78bb010db60302de486a47952d73f8b2ec2531afd3a72
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(is_valid_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 42)
+literal	NAMED_STRUCT('n', 13L, 'h', 42)
+digest	e6accb73fdbd31cb801dfc4e097334873a70b988f4d159db7beb86a24f13ff62
+end
+cell	edge.is_valid_utf8.1.legacy
+request	a8f5e939dfbaffc5b053bfd22113b3b082789a24472cfdf4c1a07cb5a3e4a825
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(is_valid_utf8(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 42)
+literal	NAMED_STRUCT('n', 13L, 'h', 42)
+digest	eb6c106d6b8edd1bd8e98ce43081abec5124616ca7d83b07291f5de4249e3f03
+end
+cell	edge.try_mod.2.ansi
+request	bf99e8d9dda0a6164a5969fba2feeb7e83bcba8eb76f169953c5cff846e44039
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_mod(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 81)	(int 2128831384)
+literal	NAMED_STRUCT('n', 81L, 'h', 2128831384)
+digest	0fc61200230f8f19c6736435e4243edbbbea487ed288a14ad56974a874cc63be
+end
+cell	edge.try_mod.2.legacy
+request	75902585c9fe41614782888e1950cb8978e926d7ef73399fafe4360640cc6ce0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_mod(a0, a1))) AS h FROM (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t0(a0) CROSS JOIN (VALUES (CAST(0 AS INT)), (CAST(-1 AS INT)), (CAST(1 AS INT)), (CAST(2147483647 AS INT)), (CAST(-2147483648 AS INT)), (CAST(100 AS INT)), (CAST(13 AS INT)), (CAST(61 AS INT)), (CAST(NULL AS INT))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 81)	(int 2128831384)
+literal	NAMED_STRUCT('n', 81L, 'h', 2128831384)
+digest	c34ffd52d40c76eb5a8717e601c62fe3b666bd358541f5aef31e73da9dd852ef
+end
+cell	edge.array_compact.1.ansi
+request	babac01258ca11939839004f2dd6659075d9db381363e440d89c241d0658e669
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_compact(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	cb023555cca3aa5d308af8183eb80821f0d6637be378e5c742e48e60bb475b38
+end
+cell	edge.array_compact.1.legacy
+request	2c093c18cfe831cdcd3c2b65e924b898f2a3d450bfabb27a4d3463e08458f3f8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_compact(a0))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 4)	(int 42)
+literal	NAMED_STRUCT('n', 4L, 'h', 42)
+digest	836bf4f80c28ce4982bb822cb7f62e07353b2995dbc0224da589050fbdf48051
+end
+cell	edge.url_decode.1.ansi
+request	a05a720fbd6c1b60f4bbfce58cf286b5406a8ade918927f10f98f5d37470aa70
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(url_decode(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	CANNOT_DECODE_URL
+sqlstate	22546
+template	The provided URL cannot be decoded: <url>. Please ensure that the URL is properly formatted and try again.
+parameter	url	%
+message	[CANNOT_DECODE_URL] The provided URL cannot be decoded: %. Please ensure that the URL is properly formatted and try again. SQLSTATE: 22546
+shown	[CANNOT_DECODE_URL] The provided URL cannot be decoded: %. Please ensure that the URL is properly formatted and try again. SQLSTATE: 22546
+digest	04415b94263aecb7a6a319ffc9dc00e40527d5d9a604b9ed0f3e48035ed74d58
+end
+cell	edge.url_decode.1.legacy
+request	0aeb5bb44f9773667de78495a35444bf2caa3c0ed2b152af654583101eebe6ea
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(url_decode(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	refused
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	CANNOT_DECODE_URL
+sqlstate	22546
+template	The provided URL cannot be decoded: <url>. Please ensure that the URL is properly formatted and try again.
+parameter	url	%
+message	[CANNOT_DECODE_URL] The provided URL cannot be decoded: %. Please ensure that the URL is properly formatted and try again. SQLSTATE: 22546
+shown	[CANNOT_DECODE_URL] The provided URL cannot be decoded: %. Please ensure that the URL is properly formatted and try again. SQLSTATE: 22546
+digest	be7045a61b3975ee779467e8ac7690a9d0b71b8782ba7e06f0832ba9a8b17dac
+end
+cell	edge.try_url_decode.1.ansi
+request	6c123e2818d4cf81538bc9e015fc702ea40c7605b634bf4aa85ecaf3f01dfeeb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_url_decode(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	9473cc490af5871027effd69abc525ae699849eb049068c6d8faf4d136349772
+end
+cell	edge.try_url_decode.1.legacy
+request	22ef01240ff77d6c77a545c8076dca497f158d66d18462312093ca07f0e01cb0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(try_url_decode(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	e4fc07f16085e0206577dbb5990f12da4c6991c75b04305922bba8d247c8e2d0
+end
+cell	edge.url_encode.1.ansi
+request	9d5f48293b75e1d53e469afb0e25e14a29a805e720cc574a15f3d0b3e3a1180d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(url_encode(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	b70161c96e66582a5d1e693468d099115fc990265b88290fcb949dba34081f85
+end
+cell	edge.url_encode.1.legacy
+request	216f6effbea8a8239d4653154b0aa4c065fb186127f863e4550b43699299120d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(url_encode(a0))) AS h FROM (VALUES (CAST('' AS STRING)), (CAST('x' AS STRING)), (CAST('1' AS STRING)), (CAST('-1' AS STRING)), (CAST('2024-01-01 10:00:00' AS STRING)), (CAST('2024-13-45 99:99:99' AS STRING)), (CAST('99999999999999999999' AS STRING)), (CAST('yyyy-MM-dd' AS STRING)), (CAST('qqqq-invalid' AS STRING)), (CAST('%' AS STRING)), (CAST('a,b' AS STRING)), (CAST('{"a":1}' AS STRING)), (CAST(NULL AS STRING))) AS t0(a0)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 13)	(int 1740243784)
+literal	NAMED_STRUCT('n', 13L, 'h', 1740243784)
+digest	78cd2ed8a170b6e32cc01f9c9ec95447595fdc804e00f510019d59b12c564eb2
+end
+cell	edge.array_union.2.ansi
+request	9a1f62243aea54848e67702510dedd04169dbebc8d8f98b815686dfce8341eb9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_union(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 42)
+literal	NAMED_STRUCT('n', 16L, 'h', 42)
+digest	03d011a5484665f0552f8ac7c1217685734331cae8ab3e281537e5ee0364b369
+end
+cell	edge.array_union.2.legacy
+request	a02d6e2c44edbc3db38823edf6cb455e846ab96a0dff4a95f1f1d229c095b813
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_union(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 42)
+literal	NAMED_STRUCT('n', 16L, 'h', 42)
+digest	eea05a321622d93ed0fa69617cab52d937bbe222b16591c759911a7630a2c88a
+end
+cell	edge.array_except.2.ansi
+request	25de80ffb331d69c5d8bc569a841fcd70a9c1a147e56016e3d425568471ae1cc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_except(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 42)
+literal	NAMED_STRUCT('n', 16L, 'h', 42)
+digest	069f88c2c4286ad8d2c24ae3b3248c841a6cad16511c0375097c4dbf5b305b8e
+end
+cell	edge.array_except.2.legacy
+request	8df87e57d269e5964fbd81a139120c0989febdf2f6d9a2b2ed9ed30a154c2dd1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_except(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 42)
+literal	NAMED_STRUCT('n', 16L, 'h', 42)
+digest	6206997e998f2b992d8c8358732dcda8069b3a337d3455471d7060837d342958
+end
+cell	edge.array_intersect.2.ansi
+request	43bf76b0bac3da0f29745912ee574759d0e964b9dd262b28c273320d44e87d06
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_intersect(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 42)
+literal	NAMED_STRUCT('n', 16L, 'h', 42)
+digest	bcde39179974fc5a2b28d060af6d9ed8db1a936f8f14da9c92e043487968b4fe
+end
+cell	edge.array_intersect.2.legacy
+request	1bb9ce801fa5a22cd1809d593d1c41e500e879001d73bbcceee23dacddfeb790
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(array_intersect(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 42)
+literal	NAMED_STRUCT('n', 16L, 'h', 42)
+digest	259f06c921ea9ee6c3ff16ddab45e1b2035d1ed07f3a2f0ac80dc85f55dd30dd
+end
+cell	edge.arrays_overlap.2.ansi
+request	9fd409cf46d10200af374cac2c1ab663f2197972511bf46d13ccef0e6b265008
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(arrays_overlap(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 933211791)
+literal	NAMED_STRUCT('n', 16L, 'h', 933211791)
+digest	06db3483d12a1110f37c14034170177c18b2e9636d35db31fd19798e2c6b9134
+end
+cell	edge.arrays_overlap.2.legacy
+request	321be07f0e7acaf7f771171dd0d506093b7f484af04b2867eead3fd1a3765177
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T06:08:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT count(*) AS n, max(hash(arrays_overlap(a0, a1))) AS h FROM (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t0(a0) CROSS JOIN (VALUES (CAST(array(1, 2) AS ARRAY<INT>)), (CAST(array(CAST(NULL AS INT)) AS ARRAY<INT>)), (CAST(CAST(array() AS ARRAY<INT>) AS ARRAY<INT>)), (CAST(NULL AS ARRAY<INT>))) AS t1(a1)
+outcome	answered
+column	(field "n" long false)
+printed	bigint	bigint	BIGINT
+column	(field "h" int true)
+printed	int	int	INT
+order	sorted
+row	(long 16)	(int 933211791)
+literal	NAMED_STRUCT('n', 16L, 'h', 933211791)
+digest	b34e37862afb25779d03ec5f28e12eae16e8a9b5b69e639e2e10ee08e7e63c5f
+end

@@ -1,0 +1,260 @@
+cell	fn.rand.seed
+request	7665cd0d66d9aabaf0a5d4d7f7027df53d855c784a98ac5f4957da01ec8fba85
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT rand(7) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(Rand (lit 7 int))	double	false	rand(7)
+digest	8838f1adbfe86ad94897c63b4f0ce222584afca9e50c3667167e4060ed77ed19
+end
+cell	fn.randn.seed
+request	4dd095bd4a6349e69d50fe25d8375e9014cae4c8d7d8354da1b6ae57b6dbd7e7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT randn(7) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(Randn (lit 7 int))	double	false	randn(7)
+digest	ee85633181f1610b8613b05a255e172c4a41ef57b39878250fc6862af2dac295
+end
+cell	fn.uniform.seed
+request	f35f94982c5a147e04fc59783bdb5523e904275d4e66cdae35fdb3faace01d35
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT uniform(1.5D, 2.5D, 7) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(Uniform (lit 1.5D double) (lit 2.5D double) (lit 7 int))	double	false	uniform(1.5, 2.5, 7)
+digest	ffc8c46f6fb7591bba4beeef05843ec3883ffb66a805b1fcc103d624069e3e9c
+end
+cell	d1.alias.regexp
+request	8591f089d953c45e1dfa92daf9e6954f56a633b833475ad3f2756b11cd660954
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT regexp({0}, 'a') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(RLike (col 0) (lit 'a' string))	boolean	false	REGEXP(c0, a)
+tuple	1	both	typed	(RLike (col 1) (lit 'a' string))	boolean	true	REGEXP(c1, a)
+tuple	2	both	typed	(RLike (col 2) (lit 'a' string))	boolean	false	REGEXP(c2, a)
+tuple	3	both	typed	(RLike (cast string (col 3)) (lit 'a' string))	boolean	false	REGEXP(c3, a)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="REGEXP(c4, a)"
+tuple	5	both	typed	(RLike (cast string (col 5)) (lit 'a' string))	boolean	false	REGEXP(c5, a)
+digest	533293f86b393df79dc0274f9486bd841cbb3c309a4105ef105773c1b5420760
+end
+cell	d1.alias.regexp2
+request	c25494d4f0574521a25757f2e62e72c148e749add42c65d77541aefc8161016a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT regexp(c0, {0}) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(RLike (col 0) (col 0))	boolean	false	REGEXP(c0, c0)
+tuple	1	both	typed	(RLike (col 0) (col 1))	boolean	true	REGEXP(c0, c1)
+tuple	2	both	typed	(RLike (col 0) (col 2))	boolean	false	REGEXP(c0, c2)
+tuple	3	both	typed	(RLike (col 0) (cast string (col 3)))	boolean	false	REGEXP(c0, c3)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=second	requiredType="STRING"	sqlExpr="REGEXP(c0, c4)"
+tuple	5	both	typed	(RLike (col 0) (cast string (col 5)))	boolean	false	REGEXP(c0, c5)
+digest	6d413acc7eb80e3ba6576ae54ae719e549881d9dc37ee1ff05f2f3e05e31867c
+end
+cell	d1.alias.regexp_like
+request	f6cea7c60dcf7bb170f1292a8d2a10d8106e1331eb974798e113c1aa76c3f93e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT regexp_like({0}, 'a') FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(RLike (col 0) (lit 'a' string))	boolean	false	REGEXP_LIKE(c0, a)
+tuple	1	both	typed	(RLike (col 1) (lit 'a' string))	boolean	true	REGEXP_LIKE(c1, a)
+tuple	2	both	typed	(RLike (col 2) (lit 'a' string))	boolean	false	REGEXP_LIKE(c2, a)
+tuple	3	both	typed	(RLike (cast string (col 3)) (lit 'a' string))	boolean	false	REGEXP_LIKE(c3, a)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="REGEXP_LIKE(c4, a)"
+tuple	5	both	typed	(RLike (cast string (col 5)) (lit 'a' string))	boolean	false	REGEXP_LIKE(c5, a)
+digest	72520efa458a076ab22b2218a3cf8d5a45288a62e9346ff7623b2b23985b97d2
+end
+cell	d1.alias.position
+request	191efb5d572312d0c441a3a54e72fbca1e99c4e897d62023e257408ae0349872
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT position({0}, c0) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(StringLocate (col 0) (col 0) (lit 1 int))	int	false	position(c0, c0, 1)
+tuple	1	both	typed	(StringLocate (col 1) (col 0) (lit 1 int))	int	true	position(c1, c0, 1)
+tuple	2	both	refused	INDETERMINATE_COLLATION_IN_EXPRESSION	expr="position(c2, c0, 1)"
+tuple	3	both	typed	(StringLocate (cast string (col 3)) (col 0) (lit 1 int))	int	false	position(c3, c0, 1)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="position(c4, c0, 1)"
+tuple	5	both	typed	(StringLocate (cast string (col 5)) (col 0) (lit 1 int))	int	false	position(c5, c0, 1)
+digest	b3c6741135935c1feb0301b134f30bd44ac6b0be2b24fa017b40beec23fb08eb
+end
+cell	d1.alias.position3
+request	e0e30b221a93dbd5e7490f79746e31180f876618e1894fcca9f57be2bda2e6de
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT position({0}, c0, 2) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(StringLocate (col 0) (col 0) (lit 2 int))	int	false	position(c0, c0, 2)
+tuple	1	both	typed	(StringLocate (col 1) (col 0) (lit 2 int))	int	true	position(c1, c0, 2)
+tuple	2	both	refused	INDETERMINATE_COLLATION_IN_EXPRESSION	expr="position(c2, c0, 2)"
+tuple	3	both	typed	(StringLocate (cast string (col 3)) (col 0) (lit 2 int))	int	false	position(c3, c0, 2)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="position(c4, c0, 2)"
+tuple	5	both	typed	(StringLocate (cast string (col 5)) (col 0) (lit 2 int))	int	false	position(c5, c0, 2)
+digest	fb26422c92f24684a5c809c0b0b5e72777baa37277af6c4bb3b8ffa4988f4ef9
+end
+cell	d1.alias.locate
+request	08d4e13138706f79814861fb50c39690449e400df60ce7a611f514c3bb5acd59
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT locate({0}, c0) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(StringLocate (col 0) (col 0) (lit 1 int))	int	false	locate(c0, c0, 1)
+tuple	1	both	typed	(StringLocate (col 1) (col 0) (lit 1 int))	int	true	locate(c1, c0, 1)
+tuple	2	both	refused	INDETERMINATE_COLLATION_IN_EXPRESSION	expr="locate(c2, c0, 1)"
+tuple	3	both	typed	(StringLocate (cast string (col 3)) (col 0) (lit 1 int))	int	false	locate(c3, c0, 1)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="STRING"	sqlExpr="locate(c4, c0, 1)"
+tuple	5	both	typed	(StringLocate (cast string (col 5)) (col 0) (lit 1 int))	int	false	locate(c5, c0, 1)
+digest	849e856480eaf4673f2f2b81db9b81bfcd9fa50cc6e3d42ca303fbea991e89fe
+end
+cell	d1.alias.position_b
+request	1e85e8881c909e77a9b0effc7d9b37bd8812c84fe360eca213395b26a1a079ed
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:33:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 'ab' AS c0, CAST(NULL AS STRING) AS c1, 'a' COLLATE UTF8_LCASE AS c2, 1 AS c3, array('a') AS c4, X'61' AS c5
+question	SELECT position(c0, {0}) FROM p
+outcome	answered
+column	(field "c0" string false)
+column	(field "c1" string true)
+column	(field "c2" (string "UTF8_LCASE") false)
+column	(field "c3" int false)
+column	(field "c4" (array string false) false)
+column	(field "c5" binary false)
+tuple	0	both	typed	(StringLocate (col 0) (col 0) (lit 1 int))	int	false	position(c0, c0, 1)
+tuple	1	both	typed	(StringLocate (col 0) (col 1) (lit 1 int))	int	true	position(c0, c1, 1)
+tuple	2	both	refused	INDETERMINATE_COLLATION_IN_EXPRESSION	expr="position(c0, c2, 1)"
+tuple	3	both	typed	(StringLocate (col 0) (cast string (col 3)) (lit 1 int))	int	false	position(c0, c3, 1)
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="ARRAY<STRING>"	paramIndex=second	requiredType="STRING"	sqlExpr="position(c0, c4, 1)"
+tuple	5	both	typed	(StringLocate (col 0) (cast string (col 5)) (lit 1 int))	int	false	position(c0, c5, 1)
+digest	625cb75421815ff0ac0216f586d51c1f6eb559b935c4735140fbb90d789d3503
+end

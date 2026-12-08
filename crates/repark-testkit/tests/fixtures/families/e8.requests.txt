@@ -1,0 +1,30 @@
+cell	edge.rand.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*), max(r) FROM (SELECT rand(7) AS r FROM range(100))
+end
+cell	edge.rand.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*), max(r) FROM (SELECT rand(7) AS r FROM range(100))
+end
+cell	edge.randn.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*), max(r) FROM (SELECT randn(7) AS r FROM range(100))
+end
+cell	edge.randn.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*), max(r) FROM (SELECT randn(7) AS r FROM range(100))
+end
+cell	edge.shuffle.x.ansi
+kind	rows
+setting	spark.sql.ansi.enabled	true
+question	SELECT count(*), max(size(s)) FROM (SELECT shuffle(array(1, 2, CAST(NULL AS INT), 2147483647)) AS s FROM range(20))
+end
+cell	edge.shuffle.x.legacy
+kind	rows
+setting	spark.sql.ansi.enabled	false
+question	SELECT count(*), max(size(s)) FROM (SELECT shuffle(array(1, 2, CAST(NULL AS INT), 2147483647)) AS s FROM range(20))
+end

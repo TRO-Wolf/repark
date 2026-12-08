@@ -68,6 +68,7 @@ conditions! {
     DatatypeMismatchCastWithoutSuggestion => DATATYPE_MISMATCH_CAST_WITHOUT_SUGGESTION,
     DivideByZero => DIVIDE_BY_ZERO,
     CastInvalidInput => CAST_INVALID_INPUT,
+    CastOverflow => CAST_OVERFLOW,
     ArithmeticOverflow => ARITHMETIC_OVERFLOW,
     NumericValueOutOfRangeWithSuggestion => NUMERIC_VALUE_OUT_OF_RANGE_WITH_SUGGESTION,
     InvalidArrayIndex => INVALID_ARRAY_INDEX,
@@ -103,6 +104,7 @@ conditions! {
     InvalidEsc => parsing::INVALID_ESC,
     SyntaxDiscontinuedBangEqualsNot => parsing::SYNTAX_DISCONTINUED_BANG_EQUALS_NOT,
     InvalidParameterValueDatetimeUnit => parsing::INVALID_PARAMETER_VALUE_DATETIME_UNIT,
+    InvalidParameterValueBoolean => function::INVALID_PARAMETER_VALUE_BOOLEAN,
     FailedToParseTooComplex => parsing::FAILED_TO_PARSE_TOO_COMPLEX,
     NamedParameterSupportDisabled => parsing::NAMED_PARAMETER_SUPPORT_DISABLED,
     UnsupportedFeatureTrimCollation => parsing::UNSUPPORTED_FEATURE_TRIM_COLLATION,
@@ -136,8 +138,13 @@ conditions! {
     DatatypeMismatchArrayFunctionDiffTypes => function::DATATYPE_MISMATCH_ARRAY_FUNCTION_DIFF_TYPES,
     DatatypeMismatchBinaryOpWrongType => function::DATATYPE_MISMATCH_BINARY_OP_WRONG_TYPE,
     DatatypeMismatchNonFoldableInput => function::DATATYPE_MISMATCH_NON_FOLDABLE_INPUT,
+    DatatypeMismatchUnsupportedInputType => function::DATATYPE_MISMATCH_UNSUPPORTED_INPUT_TYPE,
     NonFoldableArgument => function::NON_FOLDABLE_ARGUMENT,
     LegacyErrorTemp1210 => function::LEGACY_ERROR_TEMP_1210,
+    LegacyErrorTemp1035 => function::LEGACY_ERROR_TEMP_1035,
+    LegacyErrorTemp1104 => function::LEGACY_ERROR_TEMP_1104,
+    FailedFunctionCall => function::FAILED_FUNCTION_CALL,
+    DatatypeMismatchValueOutOfRange => function::DATATYPE_MISMATCH_VALUE_OUT_OF_RANGE,
     ReparkTypeIntegerOutOfRange => REPARK_TYPE_INTEGER_OUT_OF_RANGE,
     ReparkTypeNestingTooDeep => REPARK_TYPE_NESTING_TOO_DEEP,
     ReparkScalarOutOfRange => REPARK_SCALAR_OUT_OF_RANGE,
@@ -448,6 +455,17 @@ const CAST_INVALID_INPUT: Entry = Entry {
     sub_message: None,
     unprinted: &["ansiConfig"],
     family: Family::NumberFormat,
+};
+
+const CAST_OVERFLOW: Entry = Entry {
+    name: "CAST_OVERFLOW",
+    sql_state: Some("22003"),
+    message: &[
+        "The value <value> of the type <sourceType> cannot be cast to <targetType> due to an overflow. Use `try_cast` to tolerate overflow and return NULL instead.",
+    ],
+    sub_message: None,
+    unprinted: &["ansiConfig"],
+    family: Family::Arithmetic,
 };
 
 const ARITHMETIC_OVERFLOW: Entry = Entry {
