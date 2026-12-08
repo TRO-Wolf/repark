@@ -1,0 +1,30 @@
+SELECT id, x FROM explode_cells LATERAL VIEW explode(arr) g AS x
+
+Query [id#1 AS "id", x#3 AS "x"]
+  Project [id#1, x#3]
+    Generate explode(arr#2) [x#3 (int, not null)]
+      Scan session.explode_cells [id#1 (int, not null), arr#2 (array<int>, not null)]
+
+(Query
+  :input (Project
+    :input (Generate
+      :input (Scan
+        :table (table
+          :catalog session
+          :name ["explode_cells"]
+          :schema [(field "id" int false) (field "arr" (array int false) false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "id" int false) (field 0))
+          (read (column #2 "arr" (array int false) false) (field 1))])
+      :call (call (signature
+          :id (function builtin "explode")
+          :arguments [(array int false)]
+          :output (columns [(column "col" int false)])
+          :mode (mode [])
+          :can_fail false) [(col #2 (array int false) false)])
+      :outer false
+      :columns [(column #3 "x" int false)])
+    :items [(keep #1 int false) (keep #3 int false)])
+  :output [(output #1 "id") (output #3 "x")])

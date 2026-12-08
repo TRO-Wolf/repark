@@ -39,3 +39,5 @@ impl Origin {
         }
     }
 }
+
+repark_error::deep_leaf!(Origin);

@@ -1,0 +1,51 @@
+DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t WHERE t.k = ice.ns.t.k AND t.y > 20)
+
+Delete where exists(subquery 1)
+  target: Scan ice.ns.t [id#1 (int, nullable), k#2 (int, nullable), row id _row_id#3 (struct<_file:string,_pos:bigint>, not null)]
+  subquery 1 (exists), correlation [k#2]
+    Project [1#6 (int, not null) := 1]
+      Filter and(`=`(k#4, outer(k#2, 1)), `>`(y#5, 20))
+        Scan ice.ns.su [k#4 (int, nullable), y#5 (int, nullable)]
+
+(Delete
+  :target (Scan
+    :table (table
+      :catalog (named "ice")
+      :name ["ns" "t"]
+      :schema [(field "id" int true :id 1) (field "k" int true :id 2)]
+      :metadata []
+      :snapshot -
+      :selector current)
+    :columns [(read (column #1 "id" int true) (field 0))
+      (read (column #2 "k" int true) (field 1))
+      (read (column #3 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
+  :condition (subquery exists (Project
+      :input (Filter
+        :input (Scan
+          :table (table
+            :catalog (named "ice")
+            :name ["ns" "su"]
+            :schema [(field "k" int true :id 1) (field "y" int true :id 2)]
+            :metadata []
+            :snapshot -
+            :selector current)
+          :columns [(read (column #4 "k" int true) (field 0))
+            (read (column #5 "y" int true) (field 1))])
+        :condition (call (signature
+            :id (function builtin "and")
+            :arguments [boolean boolean]
+            :output (value boolean true)
+            :mode (mode [])
+            :can_fail false) [(call (signature
+                :id (function builtin "=")
+                :arguments [int int]
+                :output (value boolean true)
+                :mode (mode [])
+                :can_fail false) [(col #4 int true) (outer #2 1 int true)])
+            (call (signature
+                :id (function builtin ">")
+                :arguments [int int]
+                :output (value boolean true)
+                :mode (mode [])
+                :can_fail false) [(col #5 int true) (lit (int 20))])]))
+      :items [(define (column #6 "1" int false) (lit (int 1)))]) [#2] boolean false))

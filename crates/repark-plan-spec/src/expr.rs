@@ -172,7 +172,12 @@ node_kinds! {
     pub enum ExprKind {
         Column { name: Name, plan_id: Option<i64>, metadata: bool },
         Regex { pattern: String, table: Option<String>, plan_id: Option<i64> },
-        Star { qualifier: Vec<String>, plan_id: Option<i64>, except: Vec<Vec<String>> },
+        Star {
+            qualifier: Vec<String>,
+            plan_id: Option<i64>,
+            except: Vec<Vec<String>>,
+            replace: Vec<Expr>,
+        },
         Literal { value: Scalar },
         Parameter { marker: Parameter },
         Unary { op: UnaryOp, operand: Box<Expr> },
@@ -207,7 +212,7 @@ node_kinds! {
         Window { function: Box<Expr>, spec: WindowSpec },
         Extract { value: Box<Expr>, key: Box<Expr> },
         UpdateField { value: Box<Expr>, field: Vec<String>, new_value: Option<Box<Expr>> },
-        GroupingSet { kind: GroupingKind, sets: Vec<Vec<Expr>> },
+        GroupingSet { kind: GroupingKind, sets: Vec<Vec<Expr>>, given: Vec<Expr> },
         TableArgument {
             query: Box<Relation>,
             partition_by: Vec<Expr>,
@@ -223,14 +228,17 @@ node_kinds! {
             deterministic: bool,
             distinct: bool,
         },
+        PipeExpression { value: Box<Expr>, aggregate: bool, clause: String },
+        PipeOrdinal { ordinal: i32 },
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub struct Expr {
     pub origin: Origin,
     pub kind: ExprKind,
 }
+
+repark_error::deep_struct!(Expr { origin, kind });
 
 impl Expr {
     #[must_use]
@@ -249,6 +257,8 @@ impl Expr {
 }
 
 impl Text for Expr {
+    const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
+
     fn write(&self, w: &mut Writer) {
         self.kind.write_node(w, &self.origin, None);
     }
@@ -263,8 +273,8 @@ impl Text for Expr {
 }
 
 impl Walk for Expr {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         f(Visit::Expr(self));
-        self.kind.walk(f);
+        pending.push(&self.kind);
     }
 }

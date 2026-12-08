@@ -1,0 +1,32 @@
+SELECT NOT (s LIKE 'a%') AS v FROM rw_physical
+
+Query [v#2 AS "v"]
+  Project [v#2 (boolean, not null) := not(like(s#1, 'a%'))]
+    Scan session.rw_physical [s#1 (string, not null)]
+
+(Query
+  :input (Project
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["rw_physical"]
+        :schema [(field "a" boolean false)
+          (field "x" int false)
+          (field "y" int false)
+          (field "s" string false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "s" string false) (field 3))])
+    :items [(define (column #2 "v" boolean false) (call (signature
+            :id (function builtin "not")
+            :arguments [boolean]
+            :output (value boolean false)
+            :mode (mode [])
+            :can_fail false) [(call (signature
+                :id (function builtin "like")
+                :arguments [string string]
+                :output (value boolean false)
+                :mode (mode [])
+                :can_fail false) [(col #1 string false) (lit "a%")])]))])
+  :output [(output #2 "v")])

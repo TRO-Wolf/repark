@@ -315,6 +315,7 @@ pub fn cases() -> Vec<Case> {
                     ExprKind::GroupingSet {
                         kind: GroupingKind::Cube,
                         sets: vec![vec![col(s.after("CUBE(", "x"), &["x"])]],
+                        given: Vec::new(),
                     },
                 );
                 let items = vec![

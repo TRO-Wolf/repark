@@ -1,0 +1,19 @@
+INSERT INTO audit_temp_cell SELECT 1 AS v
+
+Insert ice.ns.audit_temp_cell append values [v#1]
+  Project [v#1 (int, not null) := 1]
+    Values [] rows [()]
+
+(Insert
+  :table (table
+    :catalog (named "ice")
+    :name ["ns" "audit_temp_cell"]
+    :schema [(field "v" int true :id 1)]
+    :metadata []
+    :snapshot -
+    :selector current)
+  :source (Project
+    :input (Values :columns [] :rows [[]])
+    :items [(define (column #1 "v" int false) (lit (int 1)))])
+  :values [#1]
+  :mode append)

@@ -11,6 +11,7 @@ mod literal;
 mod logical;
 mod print;
 mod read;
+mod stored;
 
 pub use collate::Collation;
 pub use columns::{COMMENT_KEY, Field, FieldId, Metadata, MetadataValue, Schema};

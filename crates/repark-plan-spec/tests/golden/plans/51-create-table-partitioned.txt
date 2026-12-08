@@ -5,13 +5,13 @@ CREATE TABLE mem.ns.opts (id BIGINT, p INT, v STRING) USING iceberg PARTITIONED 
   :mode Create
   :external false
   :columns [(ColumnDef @26-34/1:26
-    :name ["id"]
-    :data_type long
-    :nullable true
-    :comment -
-    :default -
-    :generated -
-    :position -)
+      :name ["id"]
+      :data_type long
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)
     (ColumnDef @37-41/1:37
       :name ["p"]
       :data_type int

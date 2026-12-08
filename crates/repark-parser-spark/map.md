@@ -48,7 +48,11 @@ when the first grammar-derived code lands. Sail's parser may be read as a refere
    this point on.
 7. **It never panics and never runs away.** Any input ends in a plan or an error. Nesting depth is bounded and
    past the bound the answer is an error, not a stack overflow.
-8. **No state outside its arguments** (rule 7): text and options in, a plan or an error out.
+8. **No state outside its arguments** (rule 7): text and options in, a plan or an error out. The parser reads no
+   clock and holds no time zone data. Spark folds some datetime literals while it parses: `DATE 'today'` and
+   `TIMESTAMP 'now'` with the wall clock, and any timestamp literal in a region time zone with that zone's
+   rules. For these the options carry the statement's start instant and a zone-rules lookup, both handed in by
+   the session. Without them such a literal is refused by name; it is never folded from ambient state.
 
 ## What it may depend on
 
@@ -68,6 +72,10 @@ parse gives an equal plan.
 
 - **P1** words: the lexer, identifiers, literals, type names, intervals.
 - **P2** expressions: precedence, casts, `CASE`, windows, lambdas, named arguments, parameter markers.
+- **P2b** (ruled 2026-12-07 on unit P2's halt): with the start instant and the zone rules supplied, the trees
+  of the literals Spark folds with them equal Spark's on a measured grid: the special values, a zone written in
+  the literal, a region session zone, and the gaps and overlaps of daylight saving. The types crate's reader of
+  user-written type texts is gone and its measured cells run against this crate's reader.
 - **P3** queries: `SELECT` and its clauses, joins, `LATERAL`, set operations, common table expressions, grouping
   sets, `PIVOT`, sampling, time travel, hints.
 - **P4** row changes: every `INSERT` form, `DELETE`, `UPDATE`, `MERGE`.
@@ -92,67 +100,32 @@ Rust engine reviewed keeps its parser in a crate of its own.
 | `src/token.rs` | `TokenKind` (closed, 56 kinds, one of them `Keyword`), `Channel`, `Token`. |
 | `src/keyword.rs`, `src/keyword/table.rs` | `Keyword` (closed, 397), `Reservation`; the table of spellings and facts. |
 | `src/lexer.rs`, `src/lexer/letters.rs` | `tokenize`, `Lexed`; the letter ranges measured on Spark's JVM. |
-| `src/options.rs` | `LexOptions`, `StringLiterals`, built from a settings snapshot. |
+| `src/options.rs` | `LexOptions`, `StringLiterals`, `ParseOptions` (every setting the grammar reads), built from a settings snapshot. |
 | `src/value.rs` | `string_value`, `identifier_value`. |
+| `src/parse.rs` | The eight entry points, `DEPTH_LIMIT`, the parser's cursor, spans and deferred errors. |
+| `src/parse/expression.rs`, `call.rs` | Boolean, predicate and value expressions; primaries, parentheses, lambdas, calls. |
+| `src/parse/special.rs`, `postfix.rs`, `window.rs` | `CASE`, `CAST`, `TRIM` and the other special forms; `COLLATE`, `::`, `:`, `[ ]`, `.`; window specs and sort items. |
+| `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader). |
+| `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the statement hook and the one door to the types crate's errors. |
+| `src/parse/query.rs`, `select.rs`, `relation.rs`, `relation/`, `pipe.rs`, `settle.rs` | Queries: `WITH`, set operations, result clauses, subqueries; the query specification; the `FROM` clause (`function.rs`: table functions, `pivot.rs`: `PIVOT`, `UNPIVOT`); the pipe operators; origins Spark's builder does not set. |
 | `tests/tokens.rs`, `tests/fixtures/tokens.txt` | 2,401 texts with Spark's token streams and values; the whole-corpus and 200,000-text fuzz checks run ignored, given `REPARK_LEXER_CORPUS`. |
+| `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt` | 11,118 expression rows and 7,198 query rows (settings) with Spark's tree in the shape text; the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
+| `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
 
 ## Notes for the next unit
 
 Not contract text. Measured on Spark 4.1.2 on 2026-12-07; the fixture cells hold the provenance.
 
-**The lexer is done (P1, first part).** On the whole P0 corpus (149,757 texts) and 279 written texts, the
-token stream equals Spark's in kind, channel, span and text, the unclosed-comment flag equals Spark's, and
-every string and quoted-identifier value equals Spark's under the three string settings: 8,576,636 tokens,
-1,132,905 values, no difference. The fixture keeps texts from the facade and scoreboard sources and written
-ones only; the texts from Spark's own test files stay outside the repository.
+**The lexer (P1, first part)** is token for token with Spark on 150,036 texts. The parser may rely on:
+`tokenize` never fails and ends in one `End`; `visible()` is the default channel; a span is Spark's
+(inclusive, in code points, `line` from 1, `column` from 0); `>>` is two `Greater` tokens while an `ARRAY`,
+`MAP` or `STRUCT` is open; a literal's value is per token and adjacent literals are joined by the parser; an
+unclosed comment is the parser's to raise. Upper-casing is Java's per code point (`ſelect` is `SELECT`);
+`!>` is `<=`, `!<` is `>=`; an unterminated quote is `Unrecognized`, never an error.
 
-**Token kinds.** One kind per Spark token type, with RePark's names (`tests/tokens.rs::spark_name` maps
-each to Spark's). Keywords are `TokenKind::Keyword(Keyword)`, named by their spelling: Spark's
-`BINARY_HEX`, `IDENTIFIER_KW`, `PERCENTLIT` and `SETMINUS` are `X`, `Identifier`, `Percent` and `Minus`;
-`REGEXP` is `Rlike` and `TEMP` is `Temporary`, as in Spark. `End` is Spark's `EOF`.
-
-**What the parser may rely on.**
-
-- `tokenize` never fails. It returns every token, hidden ones included, and one `End` token. `visible()`
-  is the default channel: hints (`HintStart`, `HintEnd`) are on it; comments and whitespace are hidden.
-- A span is Spark's: `start` and `stop` inclusive, counted in code points, `line` from 1 (only `\n` starts
-  a line), `column` from 0 in code points. Spark's lexer reads a `CodePointCharStream`, so its offsets count
-  code points, not UTF-16 units: in `SELECT '😀😀' AS x, 1 AS y` the literal is 7 to 10 and `y` is 23. The
-  `End` token's span has `stop == start`; Spark prints `start - 1`, which a `usize` cannot hold for an
-  empty text, and the text `<EOF>`. `byte_start` and `byte_end` slice the source.
-- An unclosed bracketed comment runs to the end of the text. `unclosed_comment()` is Spark's
-  `UNCLOSED_BRACKETED_COMMENT` with the whole text as the command; `unclosed_comment_span()` is the comment.
-  Spark raises it only when the parse reaches the end of a statement rule (never for `SET key=value`), so a
-  syntax error found first wins: the parser decides when to raise it.
-- `>>` and `>>>` are shift tokens only while no `ARRAY`, `MAP` or `STRUCT` keyword is open; each of those
-  opens one level and each `>` closes one. The function names count too: in `array(1), 8 >> 1` the shift is
-  two `Greater` tokens, as in Spark.
-- The value of a literal is per token; adjacent literals are concatenated by the parser, as Spark's
-  `createString` does. A double-quoted token is an identifier only when `double_quoted_identifiers` is set.
-
-**The options.** No setting changes the token stream. Spark's lexer has two members,
-`has_unclosed_bracketed_comment` and `complex_type_level_counter`, and reads no `SqlApiConf`; the parser
-gets the settings. `LexOptions` holds the settings the word functions read: `reserved_keywords`
-(`spark.sql.ansi.enabled` and `spark.sql.ansi.enforceReservedKeywords`, measured on every keyword: 77 refuse
-`SELECT 1 AS <keyword>` under it and none without it), `double_quoted_identifiers`, and `string_literals`:
-`AsWritten` (`spark.sql.parser.escapedStringLiterals`, which wins) or `LegacyConsecutive`
-(`spark.sql.legacy.consecutiveStringLiterals.enabled`, which drops doubled quotes) or `Unescaped`.
-
-**What surprised.**
-
-- Upper-casing is Java's `Character.toUpperCase` per code point: `ı` (U+0131) and `ſ` (U+017F) fold to
-  `I` and `S`, so `ſelect` is `SELECT` and `1.5ı` is no decimal; U+0345 upper-cases to a Greek capital, so
-  it is a letter. The letter table is the measured set, not a Unicode version's.
-- `!>` is `LessEqual` and `!<` is `GreaterEqual`; `==` is `Equal`; `*/` alone is `HintEnd`.
-- A quoted literal takes the longest closed prefix: `'ab''cd` is `'ab'`, an unrecognized quote and `cd`.
-  An unterminated quote is `Unrecognized`, never an error. So are `$`, `@`, `#`, a combining mark,
-  U+2029 and U+200B; U+00A0 and U+2028 are whitespace.
-- Number rules check the next character after a dot form: `1.5x` is `1`, `.`, `5x`; `1.5é` is a decimal.
-- `file://a/b` is one identifier (a letters-only scheme); `s3://b` is not.
-- A raw string under `escapedStringLiterals` keeps its quote: Spark cuts one character from each end, so
-  `r'a\nb'` is `'a\nb`. A `\U` escape past U+10FFFF and a lone surrogate become `?`, as Java encodes them.
-- Spark builds the unclosed-comment error with the start index in the origin's `line` field and no position.
-- A nested comment opener followed by `+` does not nest: `/* /*+ x */` is closed.
+**The grammar's notes** (the layout of the expression and query grammars, the depth limit and its table, the
+plan limit, the settings that reach the grammar, the type grammar, the statement hook, and what surprised in
+Spark's builders) are in [src/parse/map.md](src/parse/map.md).
 
 **Not done.** The contract credits Apache Spark in the repository's `NOTICE` file when grammar-derived code
-lands; the repository has no `NOTICE` file, and this unit's scope stayed inside the crate.
+lands; units P2 and P3 stayed inside their crates, so the `NOTICE` entry is still owed.

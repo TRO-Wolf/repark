@@ -9,7 +9,7 @@ SELECT DISTINCT s FROM sc.ns.z ORDER BY ts
       :columns -
       :within_watermark false)
     :order [(SortItem @40-41/1:40
-      :value (Column @40-41/1:40 :name ["ts"] :plan_id - :metadata false)
-      :direction -
-      :nulls -)]
+        :value (Column @40-41/1:40 :name ["ts"] :plan_id - :metadata false)
+        :direction -
+        :nulls -)]
     :global true))

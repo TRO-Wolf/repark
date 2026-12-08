@@ -1,0 +1,31 @@
+SELECT a FROM l INTERSECT SELECT a FROM r
+
+Query [a#3 AS "a"]
+  Intersect distinct [a#3 (int, not null)]
+    Scan session.l [a#1 (int, not null)]
+    Scan session.r [a#2 (int, not null)]
+
+(Query
+  :input (SetOperation
+    :kind intersect
+    :distinct true
+    :inputs [(Scan
+        :table (table
+          :catalog session
+          :name ["l"]
+          :schema [(field "id" int false) (field "a" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "a" int false) (field 1))])
+      (Scan
+        :table (table
+          :catalog session
+          :name ["r"]
+          :schema [(field "k" int false) (field "a" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #2 "a" int false) (field 1))])]
+    :columns [(column #3 "a" int false)])
+  :output [(output #3 "a")])

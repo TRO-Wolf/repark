@@ -1,0 +1,810 @@
+cell	analysis.facade.00091027a7117f5eb9ae
+request	e58750b3118a63e8fc47441882a1cedd7d57e2fc8d0d59787ec94ceda791859d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT date_part('''year''', NULL)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_EXTRACT_FIELD
+sqlstate	42601
+template	Cannot extract <field> from <expr>.
+parameter	expr	"NULL"
+parameter	field	`'year'`
+context	fragment	7	33	1	7
+fragment	date_part('''year''', NULL)
+summary	== SQL (line 1, position 8) ==\nSELECT date_part('''year''', NULL)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_EXTRACT_FIELD] Cannot extract `'year'` from "NULL". SQLSTATE: 42601
+shown	[INVALID_EXTRACT_FIELD] Cannot extract `'year'` from "NULL". SQLSTATE: 42601; line 1 pos 7
+digest	ea721530a01dc4c716a6e2bdcec81ce0e12fe64d7adb3d79671e8697f14b7a87
+end
+cell	analysis.facade.085aee89456b465c57b6
+request	d3120ffefc079128ac91cd357fdd11cfe85adb015711c6db6aa2c31ae5ad5faf
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT timestamp_micros(CAST('Infinity' AS DOUBLE)) AS v
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The <paramIndex> parameter requires the <requiredType> type, however <inputSql> has the type <inputType>.
+parameter	inputSql	"CAST(Infinity AS DOUBLE)"
+parameter	inputType	"DOUBLE"
+parameter	paramIndex	first
+parameter	requiredType	"INTEGRAL"
+parameter	sqlExpr	"timestamp_micros(CAST(Infinity AS DOUBLE))"
+context	fragment	7	50	1	7
+fragment	timestamp_micros(CAST('Infinity' AS DOUBLE))
+summary	== SQL (line 1, position 8) ==\nSELECT timestamp_micros(CAST('Infinity' AS DOUBLE)) AS v\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] Cannot resolve "timestamp_micros(CAST(Infinity AS DOUBLE))" due to data type mismatch: The first parameter requires the "INTEGRAL" type, however "CAST(Infinity AS DOUBLE)" has the type "DOUBLE". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] Cannot resolve "timestamp_micros(CAST(Infinity AS DOUBLE))" due to data type mismatch: The first parameter requires the "INTEGRAL" type, however "CAST(Infinity AS DOUBLE)" has the type "DOUBLE". SQLSTATE: 42K09; line 1 pos 7
+digest	2b3eca3b394c54c325405d64b2f5f8d8a50288ed976749fef6404acc4ea9bc48
+end
+cell	analysis.facade.25f252340b2323c2c20b
+request	61ac0546ad93b9f4157721620919e9c6bc347a0c4b907e5a91a040681ab4229e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE) AS v
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType>.\nTo convert values from <srcType> to <targetType>, you can use the functions <functionNames> instead.
+parameter	functionNames	`DATE_FROM_UNIX_DATE`
+parameter	sqlExpr	"TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE)"
+parameter	srcType	"BIGINT"
+parameter	targetType	"DATE"
+context	fragment	7	50	1	7
+fragment	TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE)
+summary	== SQL (line 1, position 8) ==\nSELECT TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE) AS v\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION] Cannot resolve "TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE)" due to data type mismatch: cannot cast "BIGINT" to "DATE".\nTo convert values from "BIGINT" to "DATE", you can use the functions `DATE_FROM_UNIX_DATE` instead. SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.CAST_WITH_FUNC_SUGGESTION] Cannot resolve "TRY_CAST(CAST(1767323045 AS BIGINT) AS DATE)" due to data type mismatch: cannot cast "BIGINT" to "DATE".\nTo convert values from "BIGINT" to "DATE", you can use the functions `DATE_FROM_UNIX_DATE` instead. SQLSTATE: 42K09; line 1 pos 7
+digest	c568d96b4b57f7b63e8aa954b8f88860bc556584232b0b65f0878c5dbd314e4b
+end
+cell	analysis.facade.611fb382d0c43be0504c
+request	0f831c438ee26d34840d4d52a24e075b838d923402fb8ac202133c01ee9c2b41
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT 1e2Y AS v
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. 
+parameter	objectName	`1e2Y`
+context	fragment	7	10	1	7
+fragment	1e2Y
+summary	== SQL (line 1, position 8) ==\nSELECT 1e2Y AS v\n       ^^^^\n
+message	[UNRESOLVED_COLUMN.WITHOUT_SUGGESTION] A column, variable, or function parameter with name `1e2Y` cannot be resolved.  SQLSTATE: 42703
+shown	[UNRESOLVED_COLUMN.WITHOUT_SUGGESTION] A column, variable, or function parameter with name `1e2Y` cannot be resolved.  SQLSTATE: 42703; line 1 pos 7
+digest	520ef99f16bb32f718ac514f243e097f7c18edfecc6252a11303070ded08c4d6
+end
+cell	analysis.facade.669e74d56f8ece97accf
+request	2fe83514296011b5605ccf9596dbb92cfee407c07ef952d03e37fd12bfa61c48
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT zz_nosuch_fn_omicron(1)
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNRESOLVED_ROUTINE
+sqlstate	42883
+template	Cannot resolve routine <routineName> on search path <searchPath>.
+parameter	routineName	`zz_nosuch_fn_omicron`
+parameter	searchPath	[`system`.`builtin`, `system`.`session`, `spark_catalog`.`default`]
+context	fragment	7	29	1	7
+fragment	zz_nosuch_fn_omicron(1)
+summary	== SQL (line 1, position 8) ==\nSELECT zz_nosuch_fn_omicron(1)\n       ^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNRESOLVED_ROUTINE] Cannot resolve routine `zz_nosuch_fn_omicron` on search path [`system`.`builtin`, `system`.`session`, `spark_catalog`.`default`]. SQLSTATE: 42883
+shown	[UNRESOLVED_ROUTINE] Cannot resolve routine `zz_nosuch_fn_omicron` on search path [`system`.`builtin`, `system`.`session`, `spark_catalog`.`default`]. SQLSTATE: 42883; line 1 pos 7
+digest	0fa050f43a853e358cb3a4dcd4cecbd227823e7681416f02644186a5e5fbbf0c
+end
+cell	analysis.facade.74b3cadb153bd14d6dd3
+request	37fd59176b392de6b9190468d77eb6554888d3a60d9d382d627370a6c20719d3
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(true AS BINARY) AS value
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: cannot cast <srcType> to <targetType>.
+parameter	sqlExpr	"CAST(true AS BINARY)"
+parameter	srcType	"BOOLEAN"
+parameter	targetType	"BINARY"
+context	fragment	7	26	1	7
+fragment	CAST(true AS BINARY)
+summary	== SQL (line 1, position 8) ==\nSELECT CAST(true AS BINARY) AS value\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve "CAST(true AS BINARY)" due to data type mismatch: cannot cast "BOOLEAN" to "BINARY". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] Cannot resolve "CAST(true AS BINARY)" due to data type mismatch: cannot cast "BOOLEAN" to "BINARY". SQLSTATE: 42K09; line 1 pos 7
+digest	e69d9a322941ff2d4fe49d2d0a311bcede6ee3b86d906e7aa87b60a12d3ded8f
+end
+cell	analysis.facade.769c1711e3ed2dbf73be
+request	9f811e233a523cc1aceb84076f2a763265fcf28236d8a15f537a3dfb92f1c4df
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a MINUS ALL SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
+sqlstate	0A000
+template	The feature is not supported: Cannot have MAP type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column <colName> is <dataType>.
+parameter	colName	`a`
+parameter	dataType	"ARRAY<STRUCT<m: MAP<STRING, INT> NOT NULL>>"
+context	fragment	0	134	1	0
+fragment	SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a MINUS ALL SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a
+summary	== SQL (line 1, position 1) ==\nSELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a MINUS ALL SELECT array(named_struct('m', map('a', CAST(1 AS INT)))) AS a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE] The feature is not supported: Cannot have MAP type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column `a` is "ARRAY<STRUCT<m: MAP<STRING, INT> NOT NULL>>". SQLSTATE: 0A000
+shown	[UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE] The feature is not supported: Cannot have MAP type columns in DataFrame which calls set operations (INTERSECT, EXCEPT, etc.), but the type of column `a` is "ARRAY<STRUCT<m: MAP<STRING, INT> NOT NULL>>". SQLSTATE: 0A000; line 1 pos 0
+digest	a279bf64fa993295040cfcfc689bfe98069fb4ec57c84ea1523f0e18a0753e2d
+end
+cell	analysis.facade.c061d32e4032c6738d49
+request	8b4717d4e533fb760967ccc332f919160b9009c0359af292a577a1dc445fba03
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT transform_keys(map('a', 1), k -> k) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH
+sqlstate	42K0D
+template	Invalid lambda function call. A higher order function expects <expectedNumArgs> arguments, but got <actualNumArgs>.
+parameter	actualNumArgs	2
+parameter	expectedNumArgs	1
+context	fragment	35	40	1	35
+fragment	k -> k
+summary	== SQL (line 1, position 36) ==\n...ECT transform_keys(map('a', 1), k -> k) AS r\n                                   ^^^^^^\n
+message	[INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH] Invalid lambda function call. A higher order function expects 1 arguments, but got 2. SQLSTATE: 42K0D
+shown	[INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH] Invalid lambda function call. A higher order function expects 1 arguments, but got 2. SQLSTATE: 42K0D; line 1 pos 35
+digest	ec92b9525c010443d14275db16b2499ce37ebac8b6fb98616b903c751e4d4367
+end
+cell	analysis.facade.d615b59ebb823c750a4d
+request	a04da3a10d7cdc5e257ad0e4b69a99c86ac79f3eec1efaaa719c4b711019e26b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT named_struct('a', 1, 'b', 'x') AS s INTERSECT ALL SELECT named_struct('b', 'x', 'a', 1) AS s
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INCOMPATIBLE_COLUMN_TYPE
+sqlstate	42825
+template	<operator> can only be performed on tables with compatible column types. The <columnOrdinalNumber> column of the <tableOrdinalNumber> table is <dataType1> type which is not compatible with <dataType2> at the same column of the first table.<hint>.
+parameter	columnOrdinalNumber	first
+parameter	dataType1	"STRUCT<b: STRING NOT NULL, a: INT NOT NULL>"
+parameter	dataType2	"STRUCT<a: INT NOT NULL, b: STRING NOT NULL>"
+parameter	hint	
+parameter	operator	INTERSECT ALL
+parameter	tableOrdinalNumber	second
+context	fragment	0	98	1	0
+fragment	SELECT named_struct('a', 1, 'b', 'x') AS s INTERSECT ALL SELECT named_struct('b', 'x', 'a', 1) AS s
+summary	== SQL (line 1, position 1) ==\nSELECT named_struct('a', 1, 'b', 'x') AS s INTERSECT ALL SELECT named_struct('b', 'x', 'a', 1) AS s\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INCOMPATIBLE_COLUMN_TYPE] INTERSECT ALL can only be performed on tables with compatible column types. The first column of the second table is "STRUCT<b: STRING NOT NULL, a: INT NOT NULL>" type which is not compatible with "STRUCT<a: INT NOT NULL, b: STRING NOT NULL>" at the same column of the first table.. SQLSTATE: 42825
+shown	[INCOMPATIBLE_COLUMN_TYPE] INTERSECT ALL can only be performed on tables with compatible column types. The first column of the second table is "STRUCT<b: STRING NOT NULL, a: INT NOT NULL>" type which is not compatible with "STRUCT<a: INT NOT NULL, b: STRING NOT NULL>" at the same column of the first table.. SQLSTATE: 42825; line 1 pos 0
+digest	62a73172243921e4b18d54ce1e9527c2df69470b21a82a54d1526c19306f8ac6
+end
+cell	analysis.scoreboard.0f33612f83213d5ba8ae
+request	9bff2ea603fdd867029279a352175fe48c65824be7c8ce3c8108cf9cc8bf9ce1
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT t.*
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	CANNOT_RESOLVE_STAR_EXPAND
+sqlstate	42704
+template	Cannot resolve <targetString>.* given input columns <columns>. Please check that the specified table or struct exists and is accessible in the input columns.
+parameter	columns	
+parameter	targetString	`t`
+context	fragment	7	9	1	7
+fragment	t.*
+summary	== SQL (line 1, position 8) ==\nSELECT t.*\n       ^^^\n
+message	[CANNOT_RESOLVE_STAR_EXPAND] Cannot resolve `t`.* given input columns . Please check that the specified table or struct exists and is accessible in the input columns. SQLSTATE: 42704
+shown	[CANNOT_RESOLVE_STAR_EXPAND] Cannot resolve `t`.* given input columns . Please check that the specified table or struct exists and is accessible in the input columns. SQLSTATE: 42704; line 1 pos 7
+digest	6e8590913bd8b7d288abed9cae4fbbc7d1e192e4d961d90ca64578b2900e6b95
+end
+cell	analysis.scoreboard.4f6f3519fd88c5afd7f5
+request	4f110bec1606c0024a39c4337102834ea8437b3a5b688360f462be4e3fb74dd7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT 7.0D DIV 2.0D AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: the binary operator requires the input type <inputType>, not <actualDataType>.
+parameter	actualDataType	"DOUBLE"
+parameter	inputType	("BIGINT" or "DECIMAL" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")
+parameter	sqlExpr	"(7.0 div 2.0)"
+context	fragment	7	19	1	7
+fragment	7.0D DIV 2.0D
+summary	== SQL (line 1, position 8) ==\nSELECT 7.0D DIV 2.0D AS r\n       ^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE] Cannot resolve "(7.0 div 2.0)" due to data type mismatch: the binary operator requires the input type ("BIGINT" or "DECIMAL" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND"), not "DOUBLE". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.BINARY_OP_WRONG_TYPE] Cannot resolve "(7.0 div 2.0)" due to data type mismatch: the binary operator requires the input type ("BIGINT" or "DECIMAL" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND"), not "DOUBLE". SQLSTATE: 42K09; line 1 pos 7
+digest	6a7433b52d999e1db250fab7eb9403fc6f4864ebf27e1f38f2aacfcdcb33fca8
+end
+cell	analysis.scoreboard.06fc7ebe712a64cec481
+request	6f8b5b2b14e7e24d77ca269fdf9b194718b0973f2b3d4064adfec10ff988470e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT map(1, 'a', 2, 'b') as map1, map(3, 'c') as map2
+outcome	answered
+column	(field "map1" (map int string false) false)
+printed	map<int,string>	map<int,string>	MAP<INT, STRING>
+column	(field "map2" (map int string false) false)
+printed	map<int,string>	map<int,string>	MAP<INT, STRING>
+digest	b4a6bdec4f8e25f2033ef9256958782a5fd216830a9303dc5ccfa0774cd80713
+end
+cell	analysis.scoreboard.0cad9b53672edd6e1206
+request	95de64d8d88c8bb7240af6580c03925fada25632118ff7ed9f8472218f678192
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT 1.50BD / 3.00BD AS r
+outcome	answered
+column	(field "r" (decimal 9 6) true)
+printed	decimal(9,6)	decimal(9,6)	DECIMAL(9,6)
+digest	a0d53d68509cf13905c3c0dee6e13af56a2018a19d112ec2876dedbd74fb8948
+end
+cell	analysis.scoreboard.15a15701d1e60df9bb1d
+request	589882b901802cbe2c31e32b06315bcd666c7181747732b3a13dad67790bc92a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT floor(CAST('-150.001' AS DECIMAL(8,3)),-2) AS v
+outcome	answered
+column	(field "v" (decimal 6 0) true)
+printed	decimal(6,0)	decimal(6,0)	DECIMAL(6,0)
+digest	7869650ea3a83d61d366c6ec4af53541a22ccae1009720a395dc54f0f75cf0c5
+end
+cell	analysis.scoreboard.1a6f22a441489675a86a
+request	a7ea215f7c17c373724304b3b92559c55797e7c3a7357be423e415778d953ff9
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT map_entries(map('a',1,'b',cast(NULL as int))) AS v
+outcome	answered
+column	(field "v" (array (struct (field "key" string false) (field "value" int true)) false) false)
+printed	array<struct<key:string,value:int>>	array<struct<key:string,value:int>>	ARRAY<STRUCT<key: STRING NOT NULL, value: INT>>
+digest	ca6f55e65601c7e988728c369c49657c02e4c7bc3b628144fc016d90d59745b4
+end
+cell	analysis.scoreboard.1c5f4904945ae353dd05
+request	ddc418f109f52b78c98d14326b04a71e8690f49c220eced397d4d3e69532a137
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT session_window(timestamp_micros(-1L),'15 minutes') AS v
+outcome	answered
+column	(field "v" (struct (field "start" timestamp true) (field "end" timestamp true)) false :metadata [(entry "spark.sessionWindow" true)])
+printed	struct<start:timestamp,end:timestamp>	struct<start:timestamp,end:timestamp>	STRUCT<start: TIMESTAMP, end: TIMESTAMP>
+digest	628a753b1faa9940601cecaa07296151a75393881aa2ac583c188b934fbde27a
+end
+cell	analysis.scoreboard.210270bde6a3c3d979d6
+request	6796882c0db8ce404a2beb0a4c0bb430fdfc5b2c0bbf0dd17f84045e89f707b4
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT *
+outcome	answered
+digest	85d1e8c985390a60e3f6d4f7e0ded2c997e651a54d43930fbd460d0e34ad353e
+end
+cell	analysis.scoreboard.21e67b1eaa0f1e3a4f1f
+request	421f29e647bc86b3eb3dd470ed0bd59f949143228a9b0bb5546591030af1dd1a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT to_binary('abc', 'utf-8') AS v
+outcome	answered
+column	(field "v" binary true)
+printed	binary	binary	BINARY
+digest	919330f19193ea9e417a96337ee293cf571e55d4ee52eb9112778fe95d610947
+end
+cell	analysis.scoreboard.25d9ca83ccbf8ba76c96
+request	a1bde19e634b89cab791e501e451c21fc37c57c62a43a5c55ec207e6652190f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT 1.250BD AS v
+outcome	answered
+column	(field "v" (decimal 4 3) false)
+printed	decimal(4,3)	decimal(4,3)	DECIMAL(4,3)
+digest	8b02d2330ab17dc4db9358903fd1359ad357fba3567bf5042728732b5132926f
+end
+cell	analysis.scoreboard.2e275c57dbb481aafcf2
+request	7c2cd4a988d2e44d0c2dbcb10f92f386c68f2fe9e6dbfc92aabb7d839bbcba80
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT map_keys(map('a',1,'b',cast(NULL as int))) AS v
+outcome	answered
+column	(field "v" (array string true) false)
+printed	array<string>	array<string>	ARRAY<STRING>
+digest	f6d0314fa65b87f99a7c20aa098adbdb9026708e0fe00435d6d4aa9e2279220c
+end
+cell	analysis.scoreboard.36bd65d45648875bb345
+request	2fb21c2047ffb6540ca03ecece3575ee01972d2eb138d8e9c2c1e34f4f8288b2
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT explode_outer(map('a',1,'b',cast(NULL as int))) AS (key, val)
+outcome	answered
+column	(field "key" string true)
+printed	string	string	STRING
+column	(field "val" int true)
+printed	int	int	INT
+digest	d489856ad82611b13c624f63473105e4f765d6f517eca5cd9ae68579bbf3db14
+end
+cell	analysis.scoreboard.4b8e2ff9bff1bafde7b6
+request	1ae000ca09211ea2576e50fd945c4f0d944f6abff8e8904e4e9b8e0b3117678a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT try_multiply(CAST('1.20' AS DECIMAL(6,2)),CAST('2.30' AS DECIMAL(6,2))) AS v
+outcome	answered
+column	(field "v" (decimal 13 4) true)
+printed	decimal(13,4)	decimal(13,4)	DECIMAL(13,4)
+digest	d2fc5a05f6968c846e4841f1c3b5b3b5aab314809d57a8bc89921710fcfbfe9d
+end
+cell	analysis.scoreboard.6134d751c042e209bae4
+request	9cb9c9c6556040112ebd99cf94213aad24bdaf953d994cf57ce9ea1c4c5c4bcd
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(1.25 AS DECIMAL(7,2)) AS v
+outcome	answered
+column	(field "v" (decimal 7 2) false)
+printed	decimal(7,2)	decimal(7,2)	DECIMAL(7,2)
+digest	e1189154464d8ee3e6d69c152b38fab4bcc02dd5fed42af34d5ee2301e9320c9
+end
+cell	analysis.scoreboard.62aaf4afb89efd88e814
+request	ccb1eb11acf94a4a93ff7153f2ce482f829453ef25f3409a32650ba24ff5b469
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT named_struct('a',1) AS v
+outcome	answered
+column	(field "v" (struct (field "a" int false)) false)
+printed	struct<a:int>	struct<a:int>	STRUCT<a: INT NOT NULL>
+digest	fa483bf65c822ccbcda620a245de647ac560d096b9f456cd18c6c5d8fc5679ac
+end
+cell	analysis.scoreboard.671f4c0fd3e0b68b5e86
+request	4b616e11adc739b601d94f43ed77a275ec7a38c20afd628bb88fde96eeb4ccc8
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT make_ym_interval(1, 2) AS v
+outcome	answered
+column	(field "v" (year_month year month) false)
+printed	interval year to month	interval year to month	INTERVAL YEAR TO MONTH
+digest	c2c649f44d7996abbecc3f63581cf078af68a327611f6d7779db2e5ef9a245be
+end
+cell	analysis.facade.011d1ffca9582c6f4848
+request	f5bc37fcfda599c0230a15dd3008c0a4a41c4227e354ea0e4eaf218ace40a5b9
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(32767 AS BIGINT) AS x
+outcome	answered
+column	(field "x" long false)
+printed	bigint	bigint	BIGINT
+digest	f00a193bf0759dd97a8837b5d145e64583f5769d4955f2ea1a99dc305974b704
+end
+cell	analysis.facade.026ab677d08e81c62e67
+request	acd95729f3df864b7fdd9e0a066b6bfd9c8566334de3a55917c969f5389d01bb
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(0.000001 AS DECIMAL(10, 6)) AS v
+outcome	answered
+column	(field "v" (decimal 10 6) false)
+printed	decimal(10,6)	decimal(10,6)	DECIMAL(10,6)
+digest	445ea2e19328ef70faf7a115c1874b5fd260a7b0ad54fb26b823a901896ecc5a
+end
+cell	analysis.facade.0351e3cc2d99fed96e8f
+request	fcc42d7f52f9402d7a5724f89ec4dd00e02ab872a111319cd15df06f5c6bf200
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT 1 AS id, 'SENTINEL_PII_CELL' AS name
+outcome	answered
+column	(field "id" int false)
+printed	int	int	INT
+column	(field "name" string false)
+printed	string	string	STRING
+digest	cb7fd5c259b9a70854524c299a7483d95be33f14598ee50ba228a56bf6aeb144
+end
+cell	analysis.facade.047db08c0c2b56dc7b11
+request	799afc02f14265e531b0e4d0e9c858acfdd422b77468872c32194d03f7079878
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT length("\\\\n''") AS n
+outcome	answered
+column	(field "n" int false)
+printed	int	int	INT
+digest	60a9566530c9579a53982d316f048b499c25cf4aee9e7ca9143b5bcacbd6d493
+end
+cell	analysis.facade.066a127fc860c9c6df52
+request	b37630a7002c0e6ba61451459ec77aca8e8ddff5d4f5da3c2ba7fa9fbbeda92c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT timestamp_seconds(CAST(123456789012345678901234567890.5 AS DECIMAL(38, 1))) AS v
+outcome	answered
+column	(field "v" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+digest	137473de5682c309446de4e8beac8d168f4aa0e01091f331bc2caf329dfa59fc
+end
+cell	analysis.facade.09738f2b16d644da30ee
+request	c4723cd7535578a9fe37aab31541f36256a390f4f072c17f05e4cc75d4c2c3f2
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(1 AS BIGINT) AS id, DATE'2024-01-02' AS v
+outcome	answered
+column	(field "id" long false)
+printed	bigint	bigint	BIGINT
+column	(field "v" date false)
+printed	date	date	DATE
+digest	dfb9ce4ffe46771787b63e4c7e18de0862e4d67b81eb617601afe5ffa1f9856b
+end
+cell	analysis.facade.0ab3a38e6f43d18c67fc
+request	3decd36021ee37d863e45241f767fbcb246b1b47e98e86090f6adba804b5615f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(' 32768 ' AS smallint) AS r
+outcome	answered
+column	(field "r" short true)
+printed	smallint	smallint	SMALLINT
+digest	62d858ca443b61d8c815fc0f175264be3f13c248933e5d50e6e472116e3192c0
+end
+cell	analysis.facade.0b8a794188c5b37836dd
+request	1f781a647113805498e5f1dda3480255c5de15946f706a690276991150e7bf7f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT parse_url('http://h/p?a=1&b=2&aa=3&xx=4', 'QUERY', '*') AS v
+outcome	answered
+column	(field "v" string true)
+printed	string	string	STRING
+digest	f655fd146110c58a48cdb060edc9d2fb7fe28bb54ba809f9f60a6e0ccece5cc6
+end
+cell	analysis.facade.0d7896ca5e7d1013f31d
+request	32a4b8161d65b07e226868a731eebe69f7929945bd22f8bd52b0a73fe980a242
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT 1 AS id, TIMESTAMP_NTZ '2024-06-15 12:34:56.789456' AS n
+outcome	answered
+column	(field "id" int false)
+printed	int	int	INT
+column	(field "n" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+digest	f6cff527c2f3341404c11dac0fd9c245c512580694a2a32c8f1acdabffd2e3dd
+end
+cell	analysis.facade.0e85f0e65494c53f3973
+request	65e511840813b8dd55d6037448278bbe5683fd4a3c5496815b746ca0827fd1dc
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT typeof(unix_timestamp('2024031012', 'yyyyMMddSSS')), CAST(unix_timestamp('2024031012', 'yyyyMMddSSS') AS STRING)
+outcome	answered
+column	(field "typeof(unix_timestamp(2024031012, yyyyMMddSSS))" string false :metadata [(entry "__autoGeneratedAlias" "true")])
+printed	string	string	STRING
+column	(field "CAST(unix_timestamp(2024031012, yyyyMMddSSS) AS STRING)" string false :metadata [(entry "__autoGeneratedAlias" "true")])
+printed	string	string	STRING
+digest	90c7a253d8263af837bfa84c9e6b23ae76280e3e7ed50c2e474bba65f0e4d62b
+end
+cell	analysis.facade.0fa3a972ea839c282400
+request	d887ff4d5d79f4c2c171600112897864f39ae9bdba3771139cb5eeb436472a7f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION DISTINCT SELECT named_struct('a', 3, 'b', 4) AS s
+outcome	answered
+column	(field "s" (struct (field "a" int false) (field "b" int false)) false)
+printed	struct<a:int,b:int>	struct<a:int,b:int>	STRUCT<a: INT NOT NULL, b: INT NOT NULL>
+digest	ccdb809f3342b11a29aa97baf73324a36860175fa64b92d615fcab87d8337aca
+end
+cell	analysis.facade.10b4c04ad1bf15d35cd6
+request	cefb5b7907a54c35e20f261750f3327e6649e501aa8d0a58d18b5519694fc5d4
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT log(CAST(NULL AS DOUBLE)) AS r
+outcome	answered
+column	(field "r" double true)
+printed	double	double	DOUBLE
+digest	d38fcc8415c4fd625dceb0abcb1456980ae2627f93d076b20c662f2a7613c605
+end
+cell	analysis.facade.11986cf7ed393435a50d
+request	9afd803320d2f7ad0e97ca6e78ce648c23922f5010f16d75bb0084b20f6e550a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT localtimestamp() IS NOT NULL
+outcome	answered
+column	(field "(localtimestamp() IS NOT NULL)" boolean false :metadata [(entry "__autoGeneratedAlias" "true")])
+printed	boolean	boolean	BOOLEAN
+digest	06661193b9c3977e087b706309ebc872b5502090a81d6a759184e3f15f241837
+end
+cell	analysis.facade.173e6a371862c80965ce
+request	b1a9ca9a17da95ca07add9a411dde2fbc063312f1ac488f518bf0bc70995c900
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT TRY_CAST('2026-01-02 03:04:05.123456' AS DATE) AS v
+outcome	answered
+column	(field "v" date true)
+printed	date	date	DATE
+digest	2facc3547d307eac652979e5455fda1054225f4342ad5b64b72de7ddf166c0cf
+end
+cell	analysis.facade.1947bedd95622fc63046
+request	664ae84832724bd9129b24f2f58c30572f1dbd010392c61e49fa05f977473dc4
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:25:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	columns
+question	SELECT CAST(map('a', concat(char(127), '1')) AS MAP<STRING, INT>) AS m
+outcome	answered
+column	(field "m" (map string int true) false)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+digest	a29d873fc409b57d2ece86d2f8c9dd276f5bd45c5a1dcfcbaa6143d0165475fb
+end

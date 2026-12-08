@@ -48,6 +48,10 @@ DataFrame call build the same tree for the same request.
 7. **Few may depend on it.** Only front ends (ring 2), the analysis ring (ring 3) and the test kit depend on
    this crate (rule 1). Nothing after the analyzer can see a name.
 8. **It holds no behaviour** (rule 4): types, builders, the printer, the reader, and structural checks only.
+9. **Depth is bounded once, for every stage** (unit T2). A tree nests at most as deep as the engine's plan
+   nesting limit (`repark-error`). Up to that limit a tree is built, printed, read back, compared, cloned and
+   dropped from a thread with an ordinary 2 MiB stack. Every tree the parser accepts is inside the limit, so
+   the engine never prints a plan it then refuses to read.
 
 ## What it may depend on
 
@@ -83,8 +87,10 @@ every relation and expression kind is held except `ml_relation` and the plugin h
 **Files.** `src/lib.rs` (public names), `macros.rs` (the four macros that declare every node and generate its
 printer, reader and walk), `origin.rs`, `name.rs`, `written.rs` (`WrittenType`), `expr.rs`, `relation.rs`,
 `statement.rs`, `ddl.rs` (the statement families' enums), `clause.rs` (clause items, properties, partition values),
-`walk.rs` (`Walk`, `Visit`), `check.rs` (structural checks), `build.rs` (builders), `text.rs` and `text/` (layout,
-tokens, values). Tests: `src/text/tests.rs` with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
+`walk.rs` (`Walk`, `Visit`; an explicit stack since T3), (no `deep.rs` since T3b: the `Deep` trait and the
+`deep_*` macros are `repark-error`'s), `check.rs` (structural checks), `build.rs` (builders), `text.rs` (since T1: the
+re-exports of `repark_error::text`, the origin's form, the plan id, `MAX_PLAN_DEPTH`). Tests: `src/text/tests.rs`
+with the generator in `src/text/tests/generate.rs`, `src/written/tests.rs`,
 `src/check/tests.rs`; `tests/golden/` holds 70 corpus statements (facade and scoreboard texts only) built with the
 builders, each printed into `tests/golden/plans/NN-name.txt` (the text, a blank line, the plan). `PLAN_SPEC_BLESS=1`
 rewrites them.
@@ -95,8 +101,8 @@ required `origin` and no `Default`. Everything else is a field.
 | Family | Kinds |
 |---|---|
 | `StatementKind` (35) | Query, Insert, MultiInsert, Delete, Update, Merge, CreateTable, CreateView, CreateNamespace, CreateFunction, CreateVariable, Drop, AlterTable (26 actions, the Iceberg ones among them), AlterView (5), AlterNamespace (4), Describe (4 targets), Show (11), Use, SetConfig, Reset, SetVariable, Cache, Uncache, ClearCache, IsCached, ObjectExists, Refresh, Analyze, Truncate, Repair, Call, Explain, ExecuteImmediate, Write, Parameterized |
-| `RelationKind` (47) | Table, Source, Values, OneRow, Range, Cached, Function, Project, Filter, Join, AsOfJoin, Aggregate, Pivot, Unpivot, Sort, Limit, Offset, Tail, SetOperation, Distinct, Alias, With, WindowDefinitions, Sample, Generate, Hint, Repartition, WithColumns, RenameColumns, DropColumns, ToColumns, ToSchema, Statistic, NaFunction, ShowText, Observe, ParseData, Transpose, Parameterized, Command, MapPartitions, GroupMap, CoGroupMap, ApplyWithState, InlineTableFunction, InlineDataSource, WithWatermark |
-| `ExprKind` (28) | Column, Regex, Star, Literal, Parameter, Unary (12 ops), Binary (20 ops), InList, InSubquery, Exists, ScalarSubquery, Like, LikeMulti, Cast, Call, NamedArgument, Alias, Case, Lambda, LambdaVariable, Window, Extract, UpdateField, GroupingSet, TableArgument, Collate, SemiStructured, InlineFunction |
+| `RelationKind` (48) | Table, Source, Values, OneRow, Range, Cached, Function, Project, Filter, Join, AsOfJoin, Aggregate, Pivot, Unpivot, Sort, Limit, Offset, Tail, SetOperation, Distinct, Alias, With, WindowDefinitions, Sample, Generate, Hint, Repartition, WithColumns, RenameColumns, DropColumns, ToColumns, ToSchema, Statistic, NaFunction, ShowText, Observe, ParseData, Transpose, Parameterized, Command, MapPartitions, GroupMap, CoGroupMap, ApplyWithState, InlineTableFunction, InlineDataSource, WithWatermark, PipeOperator |
+| `ExprKind` (30) | Column, Regex, Star, Literal, Parameter, Unary (12 ops), Binary (20 ops), InList, InSubquery, Exists, ScalarSubquery, Like, LikeMulti, Cast, Call, NamedArgument, Alias, Case, Lambda, LambdaVariable, Window, Extract, UpdateField, GroupingSet, TableArgument, Collate, SemiStructured, InlineFunction, PipeExpression, PipeOrdinal |
 | Clause items (6) | SortItem, Assignment, MergeClause, ColumnDef, Cte, NamedWindow |
 
 **Decisions, with the reason for each.**
@@ -128,9 +134,18 @@ required `origin` and no `Default`. Everything else is a field.
   RePark runs one is the UDF runtime's question, not this crate's.
 - Names Spark's parser makes up stay out: an `AS v(a, b)` list stays on the `Alias` (Spark moves it into the
   inline table), `colN` for unnamed `VALUES` columns and a view's default schema binding are the analyzer's.
-- Outside this unit: SQL scripting (P5), the pipe-syntax markers (P3), `TRANSFORM` and Hive storage clauses (P5),
+- Outside this unit: SQL scripting (P5), `TRANSFORM` and Hive storage clauses (P5),
   Connect's plugin hooks and `ml_relation`, and the Connect commands that register functions, drive streaming or
   act on the session (stage S7, S8).
+
+**Added by unit P3** (the Spark SQL query grammar), each the way the neighbouring kinds are written:
+`GroupingSet.given` (Spark's `GROUP BY a, b GROUPING SETS (..)` keeps `a, b` beside the sets, which changes the
+grouping columns; `CUBE`, `ROLLUP` and the plain form leave it empty), `Cte.max_level` (`WITH RECURSIVE ..
+MAX RECURSION LEVEL n`), `Star.replace` (Spark's star with replacements, which pipe `|> SET` builds),
+`ExprKind::PipeExpression` (the marker Spark puts on each pipe `SELECT`, `EXTEND`, `SET` and `AGGREGATE` item
+for the analyzer's aggregate check), `ExprKind::PipeOrdinal` (a pipe `AGGREGATE` ordinal that names an input
+column) and `RelationKind::PipeOperator` (the boundary under a pipe `WHERE` or result clause). The parser's
+trees moved the golden spans to Spark's origins and the print digest was re-pinned.
 
 **The printed form.** A node prints as `(Kind ORIGIN [#PLAN_ID] :field VALUE ...)`, every field named, in
 declaration order. `ORIGIN` is `@START-STOP/LINE:COLUMN` (character offsets, the stop inclusive) or `@call
@@ -140,12 +155,34 @@ string in double quotes (`\\ \" \n \t \r \u{HEX}`); `-` for none; `[v ...]` for 
 `string`, `(decimal 10 2)`, `(array T NULLABLE)`, `(map K V NULLABLE)`, `(struct (field "n" T NULLABLE
 [:metadata [...]] [:id N]) ...)` and so on, or `timestamp_ns`/`timestamp_tz_ns`. A literal is `(int 1)`,
 `(decimal P S UNSCALED)`, `(date DAYS)`, a bare string or boolean, `(null T)` and so on. A group that does not fit
-in 100 characters puts each field on its own line, two spaces deeper. The reader takes any spacing, refuses a
-node with no origin, an unknown kind or field, a field out of order, and text after the tree.
+in 100 characters puts each field on its own line, two columns per level of nesting, at most 64 (unit T4:
+[the layout](../repark-error/src/text/map.md)). The reader takes any spacing, refuses a node with no origin, an
+unknown kind or field, a field out of order, text after the tree, and a spelling the writer does not write.
+
+**The reader's bound (unit T1).** Before T1 the reader was private, recursive and unbounded, and one debug
+frame of a kind's reader held the fields of every variant: a 2 MiB debug stack read 39 nested expressions and
+16 nested relations or statements before it overflowed (a crash, not an error); an error named a token's index.
+Now each variant reads in its own function (`macros.rs`: a table of non-capturing closures, `text::ReadFn`), which
+measured 476, 289 and 271 levels, and every node form states `MAX_PLAN_DEPTH`, 128 groups of `(` and `[`, about
+half the worst. A deeper text is refused before any node is read, with the line and column of the first group
+past the bound. Since T2 `MAX_PLAN_DEPTH` is `repark_error::stack::PLAN_NESTING_LIMIT`, 4,096 groups. `read_value` and
+`print_value` run a deep text or tree on a stack sized for it, so every tree the parser can build (1,899 groups
+at most, `repark-parser-spark`'s `parse/tests/plans.rs`) and every tree up to the limit reads back from a 2 MiB
+thread. Each node's `write` returns at once when the writer is cut (`Writer::is_cut`), so a first print on the
+caller's stack stops after 64 groups. Since T3 no node derives `Clone`, `PartialEq` or `Debug`: `repark-error`'s `Deep` and
+`deep_*` macros (shared since T3b) give each a depth-carrying form that moves to a fresh stack after 128 node levels
+([repark-error's stack notes](../repark-error/src/stack/map.md)), and `Walk` is an explicit stack (`step`). `Debug`
+prints byte for byte as the derive did (`debug_prints_as_the_derive_did`). `Drop` fits more than 16,384 levels. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
+the origin's (`Span`'s form is `repark-error`'s), `WrittenType`'s and `Payload`'s.
 
 **Tests that hold the shape.** `generated_trees_round_trip` (21,000 trees, every kind and variant, depth 4, print
 digest pinned), `one_changed_value_makes_an_unequal_tree`, `reader_refuses_a_node_without_origin`,
-`each_kind_prints_its_own_tag`, `corpus_statements_print_as_their_golden_files`. A golden span is the text of the
+`each_kind_prints_its_own_tag`, `corpus_statements_print_as_their_golden_files`; since T1
+`a_tree_at_the_bound_reads_back_on_a_small_stack` and `hostile_tree_texts_never_panic`; since T2 the three tests of
+`src/text/tests/limit.rs` (an expression chain, a relation chain and a statement nesting both, at the limit and one past;
+since T3 built, cloned, compared, `Debug`-printed and walked there with no wrapper), `debug_prints_as_the_derive_did`
+and `generated_trees_clone_and_compare`; since T4 `a_wide_projection_prints_in_linear_size` and a token digest
+(spacing outside strings squeezed) beside the print digest, unchanged when T4 re-pinned it. A golden span is the text of the
 construct; the parser units may move spans to their grammar rules and re-bless. Spark 4.1.2 parsed the 70 texts
 in step 0 and its trees have the same operator shapes (Iceberg statements and the extension type aside, which its
 plain parser refuses).

@@ -1,13 +1,18 @@
 use crate::text::{Reader, Text, Token, Writer};
 use crate::walk::{Visit, Walk};
 use repark_error::Error;
+use repark_error::stack::{At, Deep};
+use repark_error::stack::{Depth, moved, moved_fmt};
 use repark_types::{DataType, Field, Metadata};
+use std::fmt;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ExtensionType {
     TimestampNs,
     TimestampTzNs,
 }
+
+repark_error::deep_leaf!(ExtensionType);
 
 impl ExtensionType {
     #[must_use]
@@ -19,7 +24,6 @@ impl ExtensionType {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub struct WrittenField {
     pub name: String,
     pub data_type: WrittenType,
@@ -27,7 +31,13 @@ pub struct WrittenField {
     pub metadata: Metadata,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+repark_error::deep_struct!(WrittenField {
+    name,
+    data_type,
+    nullable,
+    metadata
+});
+
 enum Nested {
     Array {
         element: Box<WrittenType>,
@@ -41,8 +51,40 @@ enum Nested {
     Struct(Vec<WrittenField>),
 }
 
-#[derive(Debug, Clone, PartialEq)]
+repark_error::deep_enum!(Nested {
+    Array { element, contains_null },
+    Map { key, value, value_contains_null },
+    Struct(fields),
+});
+
 pub struct NestedType(Nested);
+
+impl Deep for NestedType {
+    fn clone_at(&self, depth: Depth) -> Self {
+        let Some(depth) = depth.next() else {
+            return moved(|depth| self.clone_at(depth));
+        };
+        NestedType(self.0.clone_at(depth))
+    }
+
+    fn eq_at(&self, other: &Self, depth: Depth) -> bool {
+        let Some(depth) = depth.next() else {
+            return moved(|depth| self.eq_at(other, depth));
+        };
+        self.0.eq_at(&other.0, depth)
+    }
+
+    fn debug_at(&self, f: &mut fmt::Formatter<'_>, depth: Depth) -> fmt::Result {
+        let Some(depth) = depth.next() else {
+            return moved_fmt(f, &|f, depth| self.debug_at(f, depth));
+        };
+        f.debug_tuple("NestedType")
+            .field(&At(&self.0, depth))
+            .finish()
+    }
+}
+
+repark_error::deep_entry!(NestedType);
 
 #[derive(Debug, Clone, Copy)]
 pub enum NestedView<'a> {
@@ -83,12 +125,17 @@ impl NestedType {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
 pub enum WrittenType {
     Spark(DataType),
     Extension(ExtensionType),
     Nested(NestedType),
 }
+
+repark_error::deep_enum!(WrittenType {
+    Spark(data_type),
+    Extension(extension),
+    Nested(nested),
+});
 
 impl WrittenType {
     #[must_use]
@@ -181,7 +228,12 @@ fn read_field(r: &mut Reader) -> Result<(WrittenField, Option<i32>), Error> {
 }
 
 impl Text for WrittenType {
+    const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
+
     fn write(&self, w: &mut Writer) {
+        if w.is_cut() {
+            return;
+        }
         match self {
             Self::Spark(data_type) => data_type.write(w),
             Self::Extension(extension) => w.atom(extension.word()),
@@ -291,7 +343,7 @@ fn read_struct(r: &mut Reader) -> Result<WrittenType, Error> {
 }
 
 impl Walk for WrittenType {
-    fn walk<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>)) {}
+    fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), _pending: &mut Vec<&'a dyn Walk>) {}
 }
 
 #[cfg(test)]

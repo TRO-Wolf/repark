@@ -18,13 +18,25 @@ pub enum Visit<'a> {
 }
 
 pub trait Walk {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>));
+    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+        let mut pending: Vec<&'a dyn Walk> = Vec::new();
+        self.step(f, &mut pending);
+        while let Some(item) = pending.pop() {
+            item.step(f, &mut pending);
+        }
+    }
+
+    fn step<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>);
+}
+
+pub(crate) fn push_fields<'a>(pending: &mut Vec<&'a dyn Walk>, fields: &[&'a dyn Walk]) {
+    pending.extend(fields.iter().rev().copied());
 }
 
 macro_rules! leaf_walk {
     ($($t:ty),*) => {
         $(impl Walk for $t {
-            fn walk<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>)) {}
+            fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), _pending: &mut Vec<&'a dyn Walk>) {}
         })*
     };
 }
@@ -34,23 +46,21 @@ leaf_walk!(
 );
 
 impl<T: Walk> Walk for Option<T> {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
+    fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
         if let Some(value) = self {
-            value.walk(f);
+            pending.push(value);
         }
     }
 }
 
 impl<T: Walk> Walk for Vec<T> {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
-        for item in self {
-            item.walk(f);
-        }
+    fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
+        pending.extend(self.iter().rev().map(|item| item as &dyn Walk));
     }
 }
 
 impl<T: Walk> Walk for Box<T> {
-    fn walk<'a>(&'a self, f: &mut dyn FnMut(Visit<'a>)) {
-        self.as_ref().walk(f);
+    fn step<'a>(&'a self, _f: &mut dyn FnMut(Visit<'a>), pending: &mut Vec<&'a dyn Walk>) {
+        pending.push(self.as_ref());
     }
 }

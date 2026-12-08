@@ -5,13 +5,13 @@ CREATE TABLE ice.ns.t2239 (id INT, v timestamptz_ns, k INT, c timestamptz_ns) US
   :mode Create
   :external false
   :columns [(ColumnDef @27-32/1:27
-    :name ["id"]
-    :data_type int
-    :nullable true
-    :comment -
-    :default -
-    :generated -
-    :position -)
+      :name ["id"]
+      :data_type int
+      :nullable true
+      :comment -
+      :default -
+      :generated -
+      :position -)
     (ColumnDef @35-50/1:35
       :name ["v"]
       :data_type timestamp_tz_ns

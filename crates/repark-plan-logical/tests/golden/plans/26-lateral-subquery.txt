@@ -1,0 +1,33 @@
+SELECT * FROM emp e, LATERAL (SELECT e.sal * 2 AS dbl) t
+
+Query [id#1 AS "id", sal#2 AS "sal", dept_id#3 AS "dept_id", dbl#4 AS "dbl"]
+  DependentJoin inner, correlation [sal#2]
+    Scan session.emp [id#1 (int, not null), sal#2 (int, not null), dept_id#3 (int, not null)]
+    Project [dbl#4 (int, not null) := `*`(outer(sal#2, 1), 2)]
+      Values [] rows [()]
+
+(Query
+  :input (DependentJoin
+    :outer (Scan
+      :table (table
+        :catalog session
+        :name ["emp"]
+        :schema [(field "id" int false) (field "sal" int false) (field "dept_id" int false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "id" int false) (field 0))
+        (read (column #2 "sal" int false) (field 1))
+        (read (column #3 "dept_id" int false) (field 2))])
+    :inner (Project
+      :input (Values :columns [] :rows [[]])
+      :items [(define (column #4 "dbl" int false) (call (signature
+              :id (function builtin "*")
+              :arguments [int int]
+              :output (value int false)
+              :mode (mode [(ansi true)])
+              :can_fail true) [(outer #2 1 int false) (lit (int 2))]))])
+    :kind inner
+    :condition -
+    :correlation [#2])
+  :output [(output #1 "id") (output #2 "sal") (output #3 "dept_id") (output #4 "dbl")])

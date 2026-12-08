@@ -4,25 +4,27 @@ SELECT avg(v) OVER (ORDER BY id ROWS BETWEEN 10 PRECEDING AND CURRENT ROW) AS w 
   :query (Project @0-85/1:0
     :input (Table @85-85/1:85 :name ["t"] :options [] :time_travel - :streaming false)
     :items [(Alias @7-78/1:7
-      :value (Window @7-73/1:7
-        :function (Call @7-12/1:7
-          :name ["avg"]
-          :args [(Column @8-8/1:8 :name ["v"] :plan_id - :metadata false)]
-          :distinct false
-          :filter -
-          :nulls Unspecified
-          :within_group []
-          :scope Any)
-        :spec (Inline
-          :partition_by []
-          :order_by [(SortItem @29-30/1:29
-            :value (Column @29-30/1:29 :name ["id"] :plan_id - :metadata false)
-            :direction -
-            :nulls -)]
-          :frame (WindowFrame
-            :kind Rows
-            :lower (Value
-              :offset (Unary @45-56/1:45 :op Negate :operand (Literal @45-46/1:45 :value (int 10))))
-            :upper CurrentRow)))
-      :names ["w"]
-      :metadata [])]))
+        :value (Window @7-73/1:7
+          :function (Call @7-12/1:7
+            :name ["avg"]
+            :args [(Column @8-8/1:8 :name ["v"] :plan_id - :metadata false)]
+            :distinct false
+            :filter -
+            :nulls Unspecified
+            :within_group []
+            :scope Any)
+          :spec (Inline
+            :partition_by []
+            :order_by [(SortItem @29-30/1:29
+                :value (Column @29-30/1:29 :name ["id"] :plan_id - :metadata false)
+                :direction -
+                :nulls -)]
+            :frame (WindowFrame
+              :kind Rows
+              :lower (Value
+                :offset (Unary @45-56/1:45
+                  :op Negate
+                  :operand (Literal @45-46/1:45 :value (int 10))))
+              :upper CurrentRow)))
+        :names ["w"]
+        :metadata [])]))

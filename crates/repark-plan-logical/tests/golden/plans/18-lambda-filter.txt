@@ -1,0 +1,27 @@
+SELECT filter(array(1,2,3), x -> x > 1) AS r
+
+Query [r#2 AS "r"]
+  Project [r#2 (array<int>, not null) := filter(array(1, 2, 3), lambda(x#1 (int, not null)) `>`(x#1, 1))]
+    Values [] rows [()]
+
+(Query
+  :input (Project
+    :input (Values :columns [] :rows [[]])
+    :items [(define (column #2 "r" (array int false) false) (call (signature
+            :id (function builtin "filter")
+            :arguments [(array int false) boolean]
+            :output (value (array int false) false)
+            :mode (mode [])
+            :can_fail false) [(call (signature
+                :id (function builtin "array")
+                :arguments [int int int]
+                :output (value (array int false) false)
+                :mode (mode [])
+                :can_fail false) [(lit (int 1)) (lit (int 2)) (lit (int 3))])
+            (lambda [(column #1 "x" int false)] (call (signature
+                  :id (function builtin ">")
+                  :arguments [int int]
+                  :output (value boolean false)
+                  :mode (mode [])
+                  :can_fail false) [(var #1 int false) (lit (int 1))]))]))])
+  :output [(output #2 "r")])

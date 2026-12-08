@@ -1,0 +1,23 @@
+INSERT INTO mem.ns.static PARTITION (cat = 'q') SELECT 9, 'z'
+
+Insert mem.ns.static append values [9#1, z#2, cat#3]
+  Project [9#1 (int, not null) := 9, z#2 (string, not null) := 'z', cat#3 (string, not null) := 'q']
+    Values [] rows [()]
+
+(Insert
+  :table (table
+    :catalog (named "mem")
+    :name ["ns" "static"]
+    :schema [(field "id" int true :id 1)
+      (field "v" string true :id 2)
+      (field "cat" string true :id 3)]
+    :metadata []
+    :snapshot -
+    :selector current)
+  :source (Project
+    :input (Values :columns [] :rows [[]])
+    :items [(define (column #1 "9" int false) (lit (int 9)))
+      (define (column #2 "z" string false) (lit "z"))
+      (define (column #3 "cat" string false) (lit "q"))])
+  :values [#1 #2 #3]
+  :mode append)

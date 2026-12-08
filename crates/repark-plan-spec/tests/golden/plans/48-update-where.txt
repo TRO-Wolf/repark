@@ -3,8 +3,8 @@ UPDATE ice.ns.t0 SET c = src WHERE id = 1
 (Update @0-40/1:0
   :target (Table @7-15/1:7 :name ["ice" "ns" "t0"] :options [] :time_travel - :streaming false)
   :assignments [(Assignment @21-27/1:21
-    :target (Column @21-21/1:21 :name ["c"] :plan_id - :metadata false)
-    :value (Column @25-27/1:25 :name ["src"] :plan_id - :metadata false))]
+      :target (Column @21-21/1:21 :name ["c"] :plan_id - :metadata false)
+      :value (Column @25-27/1:25 :name ["src"] :plan_id - :metadata false))]
   :condition (Binary @35-40/1:35
     :op Eq
     :left (Column @35-36/1:35 :name ["id"] :plan_id - :metadata false)
