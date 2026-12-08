@@ -79,6 +79,8 @@ statement in the cell: `DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION` (`cast_with
 `COLLATION_MISMATCH.EXPLICIT`, `UNSUPPORTED_TIME_TYPE`, `UNSUPPORTED_FEATURE.GEOSPATIAL_DISABLED`
 (`geospatial_disabled`), `DATATYPE_MISMATCH.CREATE_MAP_VALUE_DIFF_TYPES` (`create_map_value_diff_types`).
 
+**Added by the F2 fix round 3.** Spark's: `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` (cell `invalid_map_key_type_map`). RePark's own: `REPARK_SCALAR_TEXT_TOO_LONG` and `REPARK_DATETIME_ZONE_UNKNOWN`.
+
 ## Adding a condition
 
 One line in the `conditions!` list in `../condition.rs` (`Variant => module::ENTRY,`: the macro writes the enum,

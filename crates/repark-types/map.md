@@ -15,7 +15,7 @@ change, made before the code that needs it.
 | `src/lib.rs` | The module list and the public re-exports. |
 | `src/logical.rs`, `src/logical/tree.rs` | `DataType` and its checked parameters; its `Clone`, `Drop`, `Debug` and `nesting`, all without recursion. |
 | `src/collate.rs`, `src/collate/` | `Collation`: the 145 base names of `collations()`, Spark's name reading (linear), the canonical name, decided equality; `suggest.rs` Spark's proposals. |
-| `src/columns.rs`, `src/columns/tree.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`; metadata values without recursion. |
+| `src/columns.rs`, `src/columns/tree.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`; metadata values without recursion. `Field::with_metadata` is fallible: a `comment` that is not a string or `null` is refused with `REPARK_SCALAR_TYPE_MISMATCH` (Spark throws a JVM `ClassCastException` from `StructField.sql`); `with_metadata_of(&field)` copies a checked field's metadata. |
 | `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. |
 | `src/zone.rs` | Zone rules as an interface (unit P2b): `ZoneRules`, `RegionRules`, `LocalOffsets`, `Zone`, `Resolved`, `ZoneName`, `SHORT_ZONE_IDS`. |
 | `src/compare.rs`, `src/compare/`, `src/fold.rs` | The named comparisons of types; `metadata.rs` Spark's `Metadata.equals`; Java's and `UTF8_LCASE`'s case rules. |
@@ -23,6 +23,10 @@ change, made before the code that needs it.
 | `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
 | `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. |
 | `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
+| `tests/cells/third_review.rs` | The third review's finding tests: maps keyed by a nested float, a top-level float key stored normalized, a map keyed by a map or a `VARIANT` refused, a nested map's value nullability checked against its slot, a `comment` that is not a string refused when the field is built. |
+| `tests/fixtures/map_keys.requests.txt`, `map_keys.answers.txt` | 348 Spark 4.1.2 cells (recorder): 244 grouping cells (two maps holding a float in their key or value, at 15 positions, `DOUBLE` and `FLOAT`, eight value pairs each; two-entry maps in other orders) and 104 build cells (`map(k1, 1, k2, 2)` and `map(k1, 1)` with top-level, array, struct and array-of-struct float keys, under `mapKeyDedupPolicy` `EXCEPTION` and `LAST_WIN`). |
+| `tests/fixtures/map_key_types.requests.txt`, `map_key_types.answers.txt` | 46 Spark cells: which map key types Spark refuses (`DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE`, 15 cells), the allowed key types (every atomic type, arrays and structs of them, collated strings, CHAR/VARCHAR, TIME, intervals), `NULL_MAP_KEY`, and the empty and `NULL` maps of a refused key type, which exist. |
+| `tests/fixtures/short_zone_ids.tsv` | The JVM's 28 `ZoneId.SHORT_IDS` with their targets and what Spark's `getZoneId` resolves each to (Java 17.0.15). |
 
 ## Notes for the next unit
 
@@ -30,14 +34,14 @@ change, made before the code that needs it.
 (4.1.2), `settings` and `recorded_utc`; `\t`, `\n`, `\\` escaped, `\N` null, read by `tests/cells/support.rs`.
 A type is generator JSON (`{"a": t, "n"}` array, `{"k", "v", "n"}` map, `{"s": [...]}` struct). F2's files:
 `printed.tsv`, `scalars.tsv`, `value_text.tsv`, `equality.tsv`. The fix round of 2026-12-07 added `java_fold.tsv`, `lcase_keys.tsv`,
-`case_pairs.tsv`, `collated.tsv`, `named_struct.tsv`, `string_equality.tsv`, `interval_parts.tsv`; code points are decimal
+`case_pairs.tsv`, `collated.tsv`, `named_struct.tsv`, `string_equality.tsv`, `interval_parts.tsv`, `map_keys.*`, `map_key_types.*`, `short_zone_ids.tsv`; code points are decimal
 (the spell checker reads hex as words). Re-recording is F6's. Round 2's cells are listed in
 [src/literal/map.md](src/literal/map.md).
 
 **Errors** are `repark_error::Error` (invariant 9). RePark's own: `REPARK_TYPE_INTEGER_OUT_OF_RANGE` (Spark raises a raw
 `NumberFormatException`), `REPARK_TYPE_NESTING_TOO_DEEP` (Spark: a `StackOverflowError` from the type readers;
 `FAILED_TO_PARSE_TOO_COMPLEX` from a SQL statement), `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
-`REPARK_COLLATION_EQUALITY_UNDECIDED`. Spark's map and grouping refusals are listed in
+`REPARK_COLLATION_EQUALITY_UNDECIDED`, `REPARK_SCALAR_TEXT_TOO_LONG` (a padded `CHAR` text past `MAX_TEXT_BYTES`; Spark 4.1.2 fails with a JVM `OutOfMemoryError` there). Spark's map and grouping refusals are listed in
 [src/literal/map.md](src/literal/map.md). `missing_errors_doc` and `missing_panics_doc` are allowed in `lib.rs`.
 
 **Nesting bound.** `MAX_NESTING` is 16,384 array, map and struct levels. Spark 4.1.2 has no bound of its own: it
@@ -81,7 +85,7 @@ when they carry the JVM's tzdb and region ids and answer as Java does for every 
 in the session zone's wall time as Spark does (an overlap prints one text for two instants, and Spark reads it back as
 the earlier). A collated string prints `'x' collate NAME`; `NAMED_STRUCT` prints field names raw. Float text follows JDK 17. `VARIANT`, `GEOMETRY` and
 `GEOGRAPHY` have only a typed `NULL`. An interval from parts refuses a part outside its fields, as Spark does.
-A `CHAR(n)` value keeps its text without the padding: `text()` pads on demand, `sql` prints `CAST('a' AS CHAR(n))`.
+A `CHAR(n)` value keeps its text without the padding: `text()` pads on demand and refuses with `REPARK_SCALAR_TEXT_TOO_LONG` a padded text past `MAX_TEXT_BYTES`, before it allocates, `sql` prints `CAST('a' AS CHAR(n))`.
 
 **Depth-safe leaves (unit T3b).** `stored.rs` gives `DataType`, `Scalar`, `Metadata`, `MetadataValue`, `Field`,
 `Schema` and `Collation` `repark_error::deep_leaf!` impls. They are safe at any depth by their own explicit
@@ -90,7 +94,7 @@ stacks, so the impl calls their own `Clone`, comparison and `Debug`. This is wha
 
 **The stored form (unit T1).** The plan spec's text for types and values, moved here unchanged and built on
 `repark_error::text` (its map has the public items and an example). Public items added: `Text` for `DataType`,
-`Field`, `Schema`, `Metadata`, `MetadataValue`, `Collation` and `Scalar`; nothing else.
+`Field`, `Schema`, `Metadata`, `MetadataValue`, `Collation` and `Scalar`; nothing else. A `Scalar` declares a lower bound of its stored text before it writes (8 bytes for each level of each nested value's type: an empty struct prints in 8), so a value chain of 16,000 levels is refused in 17 ms at a 7 MB peak; a `CHAR` declares its padded length.
 
 | Kind | Form |
 |---|---|

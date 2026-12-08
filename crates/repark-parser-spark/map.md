@@ -32,7 +32,7 @@ change, made before the code that needs it.
 | `tests/fixtures/errors.txt` | 338 refused texts (252 questions: condition, hint, ANTLR's report, context, statement word; and the position probes; none the spell gate flags) with Spark's whole error, held equal by `the_error_fixture_refuses_with_sparks_whole_error`. |
 | `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
 | `tests/trees/zones.rs`, `tests/fixtures/zone_rules.txt` | The test zone-rules lookup: Java's `ZoneRules` algorithm over the transitions and recurring rules dumped from Spark's JVM (52 zones, the short-id table, provenance line). |
-| `tests/trees/datetimes.rs`, `tests/fixtures/datetimes.txt`, `printing.txt` | 27,827 datetime literal cells (special values, zone ids, every gap and overlap of 16 zones in 8 years) with Spark's tree and clock window; 5,160 timestamps printed under region session zones; purity and refusal tests. |
+| `tests/trees/datetimes.rs`, `tests/fixtures/datetimes.txt`, `printing.txt` | 27,827 datetime literal cells (special values, zone ids, every gap and overlap of 16 zones in 8 years) with Spark's tree and clock window; 5,160 timestamps printed under region session zones; purity and refusal tests; `tests/fixtures/time_literals.*` (108 recorder cells: `TIMESTAMP`, `TIMESTAMP_LTZ`, `TIMESTAMP_NTZ`, `TIME` and `DATE` literals with a blank or control byte before a leading `T`, a sign, a date-time `T`, a trailing zone, and `TIME` with an AM/PM suffix before trailing control bytes) and the tests `time_only_literals_and_their_neighbours_read_as_spark_read_them`, `a_blank_before_a_time_only_t_is_refused`, `a_rewind_restores_the_count_of_clock_reads`, `a_session_zone_the_supplied_rules_do_not_know_is_refused_as_unknown`. |
 | `tests/types.rs`, `tests/types/`, `tests/fixtures/readback.tsv`, `reader_grid.tsv`, `identifier_letters.tsv`, `letters.tsv` | The type-text cells and regression tests moved from `repark-types` in unit P2b, run against this crate's readers. |
 
 ## Notes for the next unit
@@ -54,7 +54,7 @@ Spark's builders) are in [src/parse/map.md](src/parse/map.md).
 The options carry `session_zone` (a `repark_types::ZoneName`, read from `spark.sql.session.timeZone` by Spark's
 `getZoneId`), `statement_start` (microseconds since 1970-01-01T00:00Z, the session's one clock read) and
 `zone_rules` (`SuppliedRules`, an `Arc<dyn ZoneRules>` compared and hashed by pointer). Absence is a value: a literal
-that needs a missing input is refused with `REPARK_DATETIME_INPUT_MISSING`, naming the literal and the input; one that
+that needs a missing input is refused with `REPARK_DATETIME_INPUT_MISSING`, naming the literal and the input; a session zone that the supplied rules do not know is refused with `REPARK_DATETIME_ZONE_UNKNOWN`; one that
 is invalid anyway stays `INVALID_TYPED_LITERAL`. A fixed-offset session zone needs no rules.
 
 - What reads what: `'now'`, `'today'`, `'tomorrow'`, `'yesterday'` (any case, Java-trimmed, a zone suffix checked and
@@ -76,6 +76,7 @@ is invalid anyway stays `INVALID_TYPED_LITERAL`. A fixed-offset session zone nee
   accepts a timestamp value within that window's width; nothing else is masked.
 - Sail (read, nothing ported): `crates/sail-sql-analyzer/src/literal/datetime.rs` keeps a timestamp literal's zone as
   text (`TimestampValue.timezone`) and resolves it after parsing; its parser folds no special value.
+- Spark tests a leading `T` against the untrimmed text (`j == 0` in `parseTimestampString`), so a blank or control byte before it refuses the literal; `TIME` trims only spaces on the right before it looks for `AM`/`PM` (`UTF8String.trimRight`), so `TIME '01:00 PM\t'` is refused.
 
 **The type-text reader** is this crate's alone since unit P2b: `parse_data_type`, `parse_table_schema` and `parse_ddl`.
 The types crate's reader and its options left; its read-back cells (5,721), reader grid (9,288), identifier letters

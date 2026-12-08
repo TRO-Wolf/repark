@@ -24,7 +24,7 @@ count rather than nesting it, so a refusal at run time comes unwrapped and is th
 | Type class | `=` and `<=>` | Grouping |
 |---|---|---|
 | Atomic types, `NULL`, `ARRAY`, `STRUCT` of them | compared; a nested `NULL` equals a nested `NULL`; floats: `NaN` equals `NaN`, `0.0` equals `-0.0` | as `<=>` |
-| `MAP` at any depth | refused: `DATATYPE_MISMATCH.INVALID_ORDERING_TYPE` | one group for the same entries in any order (keys matched by their canonical key) |
+| `MAP` at any depth | refused: `DATATYPE_MISMATCH.INVALID_ORDERING_TYPE` | one group for the same entries in any order: keys are matched by their canonical key (Spark's ordering); when the type holds no string of a collation other than `UTF8_BINARY` (Spark's `isBinaryStable`, hash grouping on the row's bytes), the matched keys must also be equal bit for bit, so a float inside a key keeps its sign and `NaN` payload; otherwise (sort grouping) they are compared by ordering. Floats in map values are normalized either way. |
 | `INTERVAL` (calendar) at any depth | refused: `DATATYPE_MISMATCH.INVALID_ORDERING_TYPE` | field by field (1 month and 30 days are two groups); refused with `DATATYPE_CANNOT_ORDER` at run time when the type also holds a string of a collation other than `UTF8_BINARY` (Spark then groups by sorting) |
 | `VARIANT` at any depth | refused: `DATATYPE_MISMATCH.INVALID_ORDERING_TYPE` | refused: `GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE` |
 | `GEOMETRY`, `GEOGRAPHY` (typed `NULL` only here) | compared (atomic) | as `<=>` |
@@ -50,11 +50,10 @@ key in order as Spark's `ArrayBasedMapBuilder`, with the later key's text (Java'
 object address). The check hashes each key's canonical key (floats normalized, `UTF8_LCASE` by its lowercase key,
 `RTRIM` trimmed), so it is linear; under an ICU collation only identical texts are a decided duplicate, so every map
 Spark builds is built, and a map Spark refuses for `'a'` and `'A'` under `UNICODE_CI` is built here (contract).
-A key type that holds a map is refused by Spark (`DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE`, measured); `MapValue::new`
-does not check it, and such a key's inner maps are compared in entry order. Modelled:
+A key type that holds a `MAP` or a `VARIANT` at any depth is refused by `MapValue::new` with `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` (`keyType` as Spark prints it; `sqlExpr` is `map(k1, v1, ...)` of the values' `Literal.sql`) before any other check; an empty map of such a type is built, as `CAST(map() AS MAP<MAP<INT, INT>, INT>)` in Spark. A top-level `FLOAT` or `DOUBLE` key is stored normalized (`-0.0` as `0.0`, every `NaN` as the canonical one), as Spark's `ArrayBasedMapBuilder` stores it; the duplicate check and its key text use the key as given. Modelled:
 `spark.sql.mapKeyDedupPolicy=EXCEPTION`, the default. Measured and not modelled: `LAST_WIN` keeps the first
 key and the last value (`map_policy.last_win.*` in `tests/fixtures/types_cells.*`); a caller that runs under it
-dedups before it builds.
+dedups before it builds. The duplicate check compares keys by Spark's ordering (a `TreeMap` for array and struct keys): `map(array(0.0D), 1, array(-0.0D), 2)` is refused with key text `[-0.0]` (measured: 32 `EXCEPTION` cells). Under `LAST_WIN` Spark keeps the first key as given (normalized at the top) with the last value (32 cells).
 
 **Recorded difference.** `Scalar::sql` of a `CHAR(n)` or `VARCHAR(n)` value is `CAST('text' AS CHAR(n))` with the
 unpadded text (owner ruling, contract above). The cells `char_literal.*` hold Spark's malformed `Literal.sql` and the
