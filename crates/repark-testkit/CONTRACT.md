@@ -84,7 +84,6 @@ recorded difference is a named row in `tests/families/known.rs` with its cells a
 | FN1-S1-5 | refuses where Spark answers | `rank(x)`, `dense_rank(x)`, `percent_rank(x)`. |
 | FN1-S1-9 | answers another type | `round(d, '2<DEL>')` in legacy mode. |
 | FN1-S2-1 to S2-4 | error text | `ntile(CAST(NULL AS INT))`, `lag(x, true)`, one non-numeric type in arithmetic functions, `to_number(x, column)`. |
-| FN1-mask | refuses by name | `mask` with a replacement that is not one character is refused as not yet supported; Spark's condition `INPUT_SIZE_NOT_ONE` is not in `repark-error`. |
 | FN1-C1 | refuses where Spark answers | A foldable argument that is not a literal (`round(d, 1 + 1)`, `ntile(1 + 1)`) is refused by name. |
 | FN1-C2 | fixture | The cleaned stored answers still hold stage and task numbers that change with each recording. |
 | FN1-not-yet | test gap, close before any switch | The cell comparison skips a cell the engine refuses as not yet supported, so a declared form that falls back to "not yet" fails no test. Only set `f3` is guarded. |

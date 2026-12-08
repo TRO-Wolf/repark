@@ -194,7 +194,7 @@ fn mask_characters_are_foldable_and_one_character_long() {
         for written in ["XY", ""] {
             assert_eq!(
                 answer("mask", &[text(), string(written)], ansi),
-                Err(Condition::ReparkNotSupportedYet)
+                Err(Condition::DatatypeMismatchInputSizeNotOne)
             );
         }
         assert_eq!(

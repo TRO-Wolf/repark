@@ -435,20 +435,28 @@ pub(crate) fn mask_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
             continue;
         };
         let refusal = if argument.foldable {
-            let construct = match &argument.value {
-                None => "a mask character that is foldable but not a literal",
-                Some(Scalar::String(text, _)) if text.chars().count() != 1 => {
-                    "a mask character of other than one character, which Spark refuses with INPUT_SIZE_NOT_ONE, a condition the error crate does not hold yet"
-                }
+            match &argument.value {
+                None => Refusal::new(
+                    Condition::ReparkNotSupportedYet,
+                    vec![
+                        (
+                            "construct",
+                            Fill::Text(
+                                "a mask character that is foldable but not a literal".to_string(),
+                            ),
+                        ),
+                        ("unit", Fill::Text("FN2".to_string())),
+                    ],
+                ),
+                Some(Scalar::String(text, _)) if text.chars().count() != 1 => Refusal::new(
+                    Condition::DatatypeMismatchInputSizeNotOne,
+                    vec![
+                        ("exprName", Fill::Text(name.to_string())),
+                        ("sqlExpr", Fill::Call),
+                    ],
+                ),
                 Some(_) => continue,
-            };
-            Refusal::new(
-                Condition::ReparkNotSupportedYet,
-                vec![
-                    ("construct", Fill::Text(construct.to_string())),
-                    ("unit", Fill::Text("FN2".to_string())),
-                ],
-            )
+            }
         } else {
             Refusal::new(
                 Condition::DatatypeMismatchNonFoldableInput,

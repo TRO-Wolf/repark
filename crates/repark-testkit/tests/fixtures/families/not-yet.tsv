@@ -281,7 +281,6 @@ q5	split_part	4
 q5	to_json	6
 q5	translate	4
 q6	locate	8
-v2	mask	36
 v2	mod	56
 v2	pmod	56
 v2	try_add	56

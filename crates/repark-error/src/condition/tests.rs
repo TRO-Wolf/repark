@@ -140,3 +140,95 @@ fn repark_conditions_are_named_as_repark_own() {
         vec!["limit"]
     );
 }
+
+#[test]
+fn the_conditions_of_relations_and_mask_name_sparks_parameters() {
+    for (condition, state, parameters) in [
+        (
+            Condition::AssignmentArityMismatch,
+            "42802",
+            vec!["numTarget", "numExpr"],
+        ),
+        (
+            Condition::InvalidInlineTableNumColumnsMismatch,
+            "42000",
+            vec!["expectedNumCols", "actualNumCols", "rowIndex"],
+        ),
+        (
+            Condition::InvalidInlineTableCannotEvaluateExpressionInInlineTable,
+            "42000",
+            vec!["expr"],
+        ),
+        (
+            Condition::InvalidInlineTableIncompatibleTypesInInlineTable,
+            "42000",
+            vec!["colName"],
+        ),
+        (
+            Condition::InvalidLimitLikeExpressionIsUnfoldable,
+            "42K0E",
+            vec!["expr", "name"],
+        ),
+        (
+            Condition::InvalidLimitLikeExpressionDataType,
+            "42K0E",
+            vec!["expr", "name", "dataType"],
+        ),
+        (
+            Condition::InvalidLimitLikeExpressionIsNull,
+            "42K0E",
+            vec!["expr", "name"],
+        ),
+        (
+            Condition::InvalidLimitLikeExpressionIsNegative,
+            "42K0E",
+            vec!["expr", "name", "v"],
+        ),
+        (
+            Condition::SumOfLimitAndOffsetExceedsMaxInt,
+            "22003",
+            vec!["limit", "offset"],
+        ),
+        (
+            Condition::NumColumnsMismatch,
+            "42826",
+            vec![
+                "operator",
+                "firstNumColumns",
+                "invalidOrdinalNum",
+                "invalidNumColumns",
+            ],
+        ),
+        (
+            Condition::IncompatibleColumnType,
+            "42825",
+            vec![
+                "operator",
+                "columnOrdinalNumber",
+                "tableOrdinalNumber",
+                "dataType1",
+                "dataType2",
+                "hint",
+            ],
+        ),
+        (
+            Condition::UnsupportedFeatureSetOperationOnMapType,
+            "0A000",
+            vec!["colName", "dataType"],
+        ),
+        (
+            Condition::UnsupportedFeatureSetOperationOnVariantType,
+            "0A000",
+            vec!["colName", "dataType"],
+        ),
+        (
+            Condition::DatatypeMismatchInputSizeNotOne,
+            "42K09",
+            vec!["sqlExpr", "exprName"],
+        ),
+    ] {
+        assert_eq!(condition.parameters(), parameters, "{}", condition.name());
+        assert_eq!(condition.sql_state(), Some(state), "{}", condition.name());
+        assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
+    }
+}
