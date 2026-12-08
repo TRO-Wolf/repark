@@ -38,7 +38,7 @@ through the required `Rust test (workspace)` check. Its time, cold and warm, is 
 
 ## How the work is run
 
-- **The contract comes first.** Each crate has a `map.md` that states its one job, its public types, the
+- **The contract comes first.** Each crate has a `CONTRACT.md` that states its one job, its public types, the
   invariants, what it may not depend on, and its exit test. The orchestrator writes it and it merges before the
   code. A lane then reads its own contract and the ring 1 contracts, which keeps what an agent must load small.
 - **Three sources of truth.** Spark 4.1.2 on the measuring machine. Today's RePark, to prove that nothing moved

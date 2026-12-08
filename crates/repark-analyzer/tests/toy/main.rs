@@ -1,15 +1,18 @@
 mod deep;
+mod types;
 
 use repark_analyzer::{
-    Container, Dialect, Identifiers, Inputs, Interpretation, KeyKind, NameRules, Naming, OnFailure,
-    Operators, OutputNames, QualifierMatch, Shape, StarTarget, Step, ViewBodies, analyze, refers,
+    Between, Container, Dialect, Identifiers, Inputs, Interpretation, KeyKind, NameRules, Naming,
+    OnFailure, Operators, OutputNames, QualifierMatch, Replaced, Rules, Shape, StarTarget, Step,
+    Unsupported, ViewBodies, analyze, refers,
 };
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{Context, RelationName, TableDescription};
 use repark_error::{Condition, Error};
+use repark_function_api::{Argument, FunctionId, Mode, Setting};
 use repark_parser_spark::{ParseOptions, parse_statement};
 use repark_plan_logical::{ColumnId, Expr, Plan, ProjectItem, Statement, validate};
-use repark_plan_spec::{BinaryOp, UnaryOp};
+use repark_plan_spec::{BinaryOp, LikeKind, UnaryOp};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
 use repark_testkit::function_lookup::MemoryFunctions;
 use repark_types::{DataType, Field, Schema};
@@ -93,8 +96,15 @@ impl OutputNames for ToyOutput {
             Shape::Field { .. }
             | Shape::Element { .. }
             | Shape::Literal(_)
-            | Shape::Call { .. } => None,
+            | Shape::Call { .. }
+            | Shape::Cast { .. }
+            | Shape::Case { .. }
+            | Shape::Collate { .. } => None,
         }
+    }
+
+    fn sql(&self, shape: &Shape) -> Option<String> {
+        self.name(shape)
     }
 }
 
@@ -123,6 +133,32 @@ impl Operators for ToyOperators {
     fn in_list(&self) -> Option<&'static str> {
         None
     }
+
+    fn like(&self, _kind: &LikeKind) -> Option<&'static str> {
+        None
+    }
+
+    fn between(&self) -> Option<Between> {
+        None
+    }
+
+    fn replaced(
+        &self,
+        _function: &FunctionId,
+        _arguments: &[Argument],
+        _mode: &Mode,
+    ) -> Option<Replaced> {
+        None
+    }
+
+    fn case_nullable(
+        &self,
+        _conditions: &[Option<bool>],
+        values: &[bool],
+        otherwise: Option<bool>,
+    ) -> bool {
+        otherwise.is_none_or(|found| found) || values.iter().any(|found| *found)
+    }
 }
 
 impl Dialect for Toy {
@@ -140,6 +176,17 @@ impl Dialect for Toy {
 
     fn operators(&self) -> &dyn Operators {
         &ToyOperators
+    }
+
+    fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
+        let ansi = settings.get(&repark_conf::keys::ANSI_ENABLED);
+        let mode = Mode::new(vec![Setting::Ansi(ansi)])
+            .map_err(|_| Unsupported::Expression("a toy mode"))?;
+        Ok(Rules {
+            mode,
+            coercion: Box::new(types::ToyCoercion),
+            types: Box::new(types::ToyTypes),
+        })
     }
 }
 

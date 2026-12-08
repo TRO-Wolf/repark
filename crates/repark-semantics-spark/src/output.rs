@@ -1,5 +1,8 @@
-use repark_analyzer::{OutputNames, Shape};
+use repark_analyzer::{CastForm, OutputNames, Shape};
+use repark_error::stack::{Depth, descend};
 use repark_types::{DecimalValue, Scalar};
+
+use crate::operators::{Style, style_of};
 
 pub struct SparkOutputNames;
 
@@ -41,25 +44,42 @@ fn decimal(value: DecimalValue) -> Option<String> {
     Some(format!("{sign}{whole}.{fraction}"))
 }
 
+fn written_number(sql: &str, type_name: &str) -> Option<String> {
+    sql.strip_prefix("CAST('")?
+        .strip_suffix(&format!("' AS {type_name})"))
+        .map(str::to_string)
+}
+
 fn literal(value: &Scalar) -> Option<String> {
     match value {
         Scalar::Null(_) => Some("NULL".to_string()),
-        Scalar::String(text, _) => Some(text.clone()),
+        Scalar::String(text, collation) if *collation == repark_types::Collation::utf8_binary() => {
+            Some(text.clone())
+        }
         Scalar::Boolean(flag) => Some(flag.to_string()),
         Scalar::Byte(number) => Some(number.to_string()),
         Scalar::Short(number) => Some(number.to_string()),
         Scalar::Integer(number) => Some(number.to_string()),
         Scalar::Long(number) => Some(number.to_string()),
         Scalar::Decimal(number) => decimal(*number),
-        Scalar::Date(_)
+        Scalar::String(..)
+        | Scalar::Date(_)
         | Scalar::Binary(_)
         | Scalar::YearMonthInterval(_)
-        | Scalar::DayTimeInterval(_) => Some(value.sql()),
-        Scalar::Float(_)
-        | Scalar::Double(_)
-        | Scalar::Char(_)
+        | Scalar::DayTimeInterval(_)
         | Scalar::Timestamp(_)
-        | Scalar::TimestampNtz(_)
+        | Scalar::TimestampNtz(_) => Some(value.sql()),
+        Scalar::Double(_) => {
+            let sql = value.sql();
+            written_number(&sql, "DOUBLE").or_else(|| {
+                Some(
+                    sql.strip_suffix('D')
+                        .map_or_else(|| sql.clone(), str::to_string),
+                )
+            })
+        }
+        Scalar::Float(_) => written_number(&value.sql(), "FLOAT"),
+        Scalar::Char(_)
         | Scalar::Time(_)
         | Scalar::CalendarInterval(_)
         | Scalar::Array(_)
@@ -68,14 +88,137 @@ fn literal(value: &Scalar) -> Option<String> {
     }
 }
 
-fn printed(shape: &Shape) -> Option<String> {
+fn fill(template: &str, arguments: &[String]) -> String {
+    let mut out = String::with_capacity(template.len());
+    for (at, part) in template.split('\u{1}').enumerate() {
+        if at % 2 == 1 {
+            let found = part
+                .parse::<usize>()
+                .ok()
+                .and_then(|index| arguments.get(index));
+            out.push_str(found.map_or(part, String::as_str));
+        } else {
+            out.push_str(part);
+        }
+    }
+    out
+}
+
+fn joined(arguments: &[Shape], sql: bool, depth: Depth) -> Option<String> {
+    let parts: Option<Vec<String>> = arguments
+        .iter()
+        .map(|shape| printed(shape, sql, depth))
+        .collect();
+    Some(parts?.join(", "))
+}
+
+fn call(function: &str, arguments: &[Shape], sql: bool, depth: Depth) -> Option<String> {
+    let at = |index: usize| {
+        arguments
+            .get(index)
+            .and_then(|shape| printed(shape, sql, depth))
+    };
+    Some(match (style_of(function), arguments) {
+        (Style::Infix(symbol), [_, _]) => format!("({} {symbol} {})", at(0)?, at(1)?),
+        (Style::Prefix(symbol), [_]) => format!("({symbol} {})", at(0)?),
+        (Style::Bare(symbol), [_]) => format!("{symbol}{}", at(0)?),
+        (Style::Postfix(words), [_]) => format!("({} {words})", at(0)?),
+        (Style::Like(word), [_, _]) => format!("{} {word} {}", at(0)?, at(1)?),
+        (Style::In, [_, rest @ ..]) => format!("({} IN ({}))", at(0)?, joined(rest, sql, depth)?),
+        (
+            Style::Infix(_)
+            | Style::Prefix(_)
+            | Style::Bare(_)
+            | Style::Postfix(_)
+            | Style::Like(_)
+            | Style::In
+            | Style::Function,
+            _,
+        ) => format!("{function}({})", joined(arguments, sql, depth)?),
+    })
+}
+
+fn named(shape: &Shape) -> bool {
+    matches!(shape, Shape::Column(_) | Shape::Path(_) | Shape::Alias(_))
+}
+
+fn printed(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
+    descend(depth, |next| printed_at(shape, sql, next))
+}
+
+fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
     match shape {
         Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),
         Shape::Path(parts) => Some(parts.join(".")),
-        Shape::Field { input, key } => Some(format!("{}.{key}", printed(input)?)),
-        Shape::Element { input, key } => Some(format!("{}[{}]", printed(input)?, printed(key)?)),
+        Shape::Field { input, key } => Some(format!("{}.{key}", printed(input, sql, depth)?)),
+        Shape::Element { input, key } => Some(format!(
+            "{}[{}]",
+            printed(input, sql, depth)?,
+            printed(key, sql, depth)?
+        )),
+        Shape::Literal(value) if sql => Some(value.sql()),
         Shape::Literal(value) => literal(value),
-        Shape::Call { .. } => None,
+        Shape::Call {
+            spelled: Some(template),
+            arguments,
+            ..
+        } => {
+            let texts: Option<Vec<String>> = arguments
+                .iter()
+                .map(|shape| printed(shape, sql, depth))
+                .collect();
+            Some(fill(template, &texts?))
+        }
+        Shape::Call {
+            function,
+            arguments,
+            spelled: None,
+        } => call(function.name(), arguments, sql, depth),
+        Shape::Cast {
+            input,
+            target,
+            form,
+        } => {
+            let word = match form {
+                CastForm::Try => "TRY_CAST",
+                CastForm::Cast => "CAST",
+            };
+            if matches!(
+                target,
+                repark_types::DataType::Array { .. }
+                    | repark_types::DataType::Map { .. }
+                    | repark_types::DataType::Struct(_)
+            ) {
+                return printed(input, sql, depth);
+            }
+            Some(format!(
+                "{word}({} AS {})",
+                printed(input, sql, depth)?,
+                target.sql()
+            ))
+        }
+        Shape::Case {
+            branches,
+            otherwise,
+        } => {
+            let mut out = String::from("CASE");
+            for (condition, value) in branches {
+                out.push_str(" WHEN ");
+                out.push_str(&printed(condition, sql, depth)?);
+                out.push_str(" THEN ");
+                out.push_str(&printed(value, sql, depth)?);
+            }
+            if let Some(value) = otherwise {
+                out.push_str(" ELSE ");
+                out.push_str(&printed(value, sql, depth)?);
+            }
+            out.push_str(" END");
+            Some(out)
+        }
+        Shape::Collate { input, collation } => Some(format!(
+            "collate({}, {collation})",
+            printed(input, sql, depth)?
+        )),
     }
 }
 
@@ -84,10 +227,32 @@ impl OutputNames for SparkOutputNames {
         match shape {
             Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),
             Shape::Path(parts) => parts.last().cloned(),
+            Shape::Cast { input, .. } if named(input) => self.name(input),
             Shape::Field { .. }
             | Shape::Element { .. }
             | Shape::Literal(_)
-            | Shape::Call { .. } => printed(shape),
+            | Shape::Call { .. }
+            | Shape::Cast { .. }
+            | Shape::Case { .. }
+            | Shape::Collate { .. } => printed(shape, false, Depth::START),
         }
     }
+
+    fn sql(&self, shape: &Shape) -> Option<String> {
+        printed(shape, false, Depth::START)
+    }
 }
+
+pub struct Spelling {
+    pub function: &'static str,
+    pub arity: usize,
+    pub template: &'static str,
+    pub cells: &'static [&'static str],
+}
+
+pub const SPELLINGS: &[Spelling] = &[Spelling {
+    function: "if",
+    arity: 3,
+    template: "(IF(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}))",
+    cells: &["common.if:0,0"],
+}];

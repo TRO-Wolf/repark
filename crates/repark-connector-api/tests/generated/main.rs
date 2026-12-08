@@ -103,11 +103,11 @@ fn every_generated_description_becomes_a_valid_scan_with_its_field_ids() {
 fn every_generated_description_prints_and_reads_back_equal() {
     let (relations, _) = relations();
     for (index, relation) in relations.iter().enumerate() {
-        let text = print_value(relation);
+        let text = print_value(relation).expect("a stored text");
         let back: Relation =
             read_value(&text).unwrap_or_else(|e| panic!("{index}: {}\n{text}", e.message()));
         assert_eq!(&back, relation, "{index}");
-        assert_eq!(print_value(&back), text, "{index}");
+        assert_eq!(print_value(&back).expect("a stored text"), text, "{index}");
     }
 }
 
@@ -116,7 +116,7 @@ fn a_damaged_description_text_is_refused() {
     let (relations, _) = relations();
     let mut refused = 0;
     for (index, relation) in relations.iter().enumerate().step_by(7) {
-        let text = print_value(relation);
+        let text = print_value(relation).expect("a stored text");
         let cut = text
             .char_indices()
             .map(|(at, _)| at)

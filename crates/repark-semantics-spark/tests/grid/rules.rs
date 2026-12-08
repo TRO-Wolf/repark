@@ -151,7 +151,7 @@ fn every_rule_row_cites_a_recorded_cell_that_agrees() {
         reported,
         [
             "a lateral column alias",
-            "the literal function current_date",
+            "the function current_date, which the function lookup does not hold",
             "the metadata column _file"
         ]
     );

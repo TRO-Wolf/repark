@@ -36,8 +36,9 @@ pub enum Unsupported {
     ColumnAliases,
     LongQualifier,
     LateralAlias,
-    LiteralFunction(String),
     SessionVariable(String),
+    Setting(String),
+    CharColumn,
 }
 
 impl Unsupported {
@@ -77,8 +78,9 @@ impl Unsupported {
             Unsupported::ColumnAliases => "a column alias list of another length".to_string(),
             Unsupported::LongQualifier => "a qualifier longer than the lookup order".to_string(),
             Unsupported::LateralAlias => "a lateral column alias".to_string(),
-            Unsupported::LiteralFunction(name) => format!("the literal function {name}"),
             Unsupported::SessionVariable(name) => format!("the session variable {name}"),
+            Unsupported::Setting(name) => format!("the setting {name}"),
+            Unsupported::CharColumn => "a table with a CHAR or VARCHAR column".to_string(),
         }
     }
 
@@ -113,8 +115,9 @@ impl Unsupported {
             | Unsupported::OutputName(_)
             | Unsupported::ViewSchema(_)
             | Unsupported::ColumnAliases
-            | Unsupported::LiteralFunction(_)
-            | Unsupported::SessionVariable(_) => "A2",
+            | Unsupported::SessionVariable(_)
+            | Unsupported::Setting(_)
+            | Unsupported::CharColumn => "A2",
             Unsupported::DataFrameReference => "B3",
         }
     }

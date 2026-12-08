@@ -70,21 +70,8 @@ pub fn grid_schema() -> Schema {
                 field("y", structure(vec![field("z", int())])),
             ]),
         ),
-        field(
-            "m",
-            DataType::Map {
-                key: Box::new(DataType::string()),
-                value: Box::new(int()),
-                value_contains_null: true,
-            },
-        ),
-        field(
-            "arr",
-            DataType::Array {
-                element: Box::new(int()),
-                contains_null: true,
-            },
-        ),
+        field("m", DataType::map(DataType::string(), int(), true)),
+        field("arr", DataType::array(int(), true)),
         field("s", DataType::string()),
         field("b", DataType::Boolean),
     ])

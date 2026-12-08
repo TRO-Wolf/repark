@@ -56,7 +56,7 @@ fn corpus_statements_print_as_their_golden_files() {
     for (index, (name, text, build)) in all.iter().enumerate() {
         let source = Src::new(text);
         let statement = build(&source);
-        let printed = statement.to_text();
+        let printed = statement.to_text().expect("a stored text");
         let golden = format!("{text}\n\n{printed}");
         let path = golden_path(index, name);
         if bless {

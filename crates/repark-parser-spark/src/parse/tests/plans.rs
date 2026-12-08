@@ -63,7 +63,7 @@ fn deepest(make: fn(usize) -> String) -> usize {
 fn round_trip(text: String) -> usize {
     on_small_stack(move || {
         let expr = parse_expression(&text, &ParseOptions::default()).expect("parses");
-        let printed = expr.to_text();
+        let printed = expr.to_text().expect("a stored text");
         let back = Expr::from_text(&printed).expect("reads back");
         assert!(back == expr, "read back unequal");
         let copy = expr.clone();

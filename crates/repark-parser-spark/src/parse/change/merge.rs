@@ -36,10 +36,10 @@ impl Parser<'_> {
             self.expect_keyword(Keyword::Evolution)?;
         }
         self.expect_keyword(Keyword::Into)?;
-        let target = self.change_target()?;
+        let target = self.fixed_name(Self::change_target)?;
         let mut late = Vec::new();
         let target_alias = self.change_alias(Keyword::Using, "MERGE", &mut late)?;
-        self.expect_keyword(Keyword::Using)?;
+        self.require_keyword(Keyword::Using)?;
         let source = if self.kind() == TokenKind::LeftParen {
             self.subquery(self.at)?
         } else {
@@ -121,7 +121,13 @@ impl Parser<'_> {
         } else {
             None
         };
-        self.expect_keyword(Keyword::Then)?;
+        if condition.is_none() && !self.is(Keyword::Then) {
+            return Err(self.block_sync(&[
+                TokenKind::Keyword(Keyword::And),
+                TokenKind::Keyword(Keyword::Then),
+            ]));
+        }
+        self.require_keyword(Keyword::Then)?;
         let action = self.merge_action(&when)?;
         Ok(Parsed {
             when,

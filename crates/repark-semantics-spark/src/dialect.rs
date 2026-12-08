@@ -1,4 +1,7 @@
-use repark_analyzer::{Dialect, Identifiers, NameRules, Operators, OutputNames};
+use repark_analyzer::{
+    Dialect, Identifiers, NameRules, Operators, OutputNames, Rules, Unsupported,
+};
+use repark_conf::Snapshot;
 
 use crate::identifiers::SparkIdentifiers;
 use crate::names::SPARK_NAMES;
@@ -22,5 +25,9 @@ impl Dialect for Spark {
 
     fn operators(&self) -> &dyn Operators {
         &SparkOperators
+    }
+
+    fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
+        crate::settings::rules(settings)
     }
 }

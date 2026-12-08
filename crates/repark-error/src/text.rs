@@ -22,8 +22,7 @@ fn recurses<T: Text>() -> bool {
     T::MAX_DEPTH < MAX_DEPTH
 }
 
-#[must_use]
-pub fn print_value<T: Text>(value: &T) -> String {
+pub fn print_value<T: Text>(value: &T) -> Result<String, Error> {
     let print = || {
         let mut writer = Writer::new();
         value.write(&mut writer);

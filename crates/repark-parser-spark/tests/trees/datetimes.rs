@@ -286,3 +286,182 @@ fn a_literal_without_its_input_is_refused_by_name() {
         .expect_err("invalid");
     assert_eq!(wrong.condition(), Condition::InvalidTypedLiteral);
 }
+
+const TIME_REQUESTS: &str = include_str!("../fixtures/time_literals.requests.txt");
+const TIME_ANSWERS: &str = include_str!("../fixtures/time_literals.answers.txt");
+
+#[derive(Default)]
+struct Recorded {
+    settings: BTreeMap<String, String>,
+    question: String,
+    outcome: String,
+    condition: Option<String>,
+    parameters: BTreeMap<String, String>,
+    row: Vec<String>,
+}
+
+fn recorded(text: &str) -> BTreeMap<String, Recorded> {
+    let mut found = BTreeMap::new();
+    let mut current: Option<(String, Recorded)> = None;
+    for line in text.lines() {
+        let fields: Vec<String> = line
+            .split('\t')
+            .map(|field| repark_error::text::unescape(field).expect("an escaped field"))
+            .collect();
+        let (key, rest) = fields.split_first().expect("a key");
+        if key == "cell" {
+            current = Some((rest[0].clone(), Recorded::default()));
+            continue;
+        }
+        if key == "end" {
+            let (id, cell) = current.take().expect("an open cell");
+            found.insert(id, cell);
+            continue;
+        }
+        let (_, cell) = current.as_mut().expect("an open cell");
+        match key.as_str() {
+            "setting" => {
+                cell.settings.insert(rest[0].clone(), rest[1].clone());
+            }
+            "question" => cell.question.clone_from(&rest[0]),
+            "outcome" => cell.outcome.clone_from(&rest[0]),
+            "condition" => cell.condition = Some(rest[0].clone()),
+            "parameter" => {
+                cell.parameters.insert(rest[0].clone(), rest[1].clone());
+            }
+            "row" => cell.row = rest.to_vec(),
+            _ => {}
+        }
+    }
+    found
+}
+
+fn recorded_options(cell: &Recorded) -> ParseOptions {
+    let zone = cell
+        .settings
+        .get("spark.sql.session.timeZone")
+        .map_or("UTC", String::as_str);
+    ParseOptions {
+        session_zone: ZoneName::read(zone).expect("a session zone"),
+        statement_start: Some(START),
+        zone_rules: Some(zones::supplied()),
+        timestamp_ntz: cell
+            .settings
+            .get("spark.sql.timestampType")
+            .is_some_and(|kind| kind == "TIMESTAMP_NTZ"),
+        ..ParseOptions::default()
+    }
+}
+
+#[test]
+fn time_only_literals_and_their_neighbours_read_as_spark_read_them() {
+    let cells = recorded(TIME_ANSWERS);
+    let asked = TIME_REQUESTS
+        .lines()
+        .filter(|line| line.starts_with("cell\t"))
+        .count();
+    assert_eq!(cells.len(), asked);
+    let mut failures = Vec::new();
+    for (id, cell) in &cells {
+        let text = cell
+            .question
+            .strip_prefix("SELECT ")
+            .and_then(|rest| rest.strip_suffix(" AS r"))
+            .expect("a literal question");
+        let ours = parse_expression(text, &recorded_options(cell));
+        let agrees = match (cell.outcome.as_str(), &ours) {
+            ("refused", Err(error)) => {
+                Some(error.condition().name()) == cell.condition.as_deref()
+                    && error.parameters().all(|(name, value)| {
+                        cell.parameters.get(name).map(String::as_str) == Some(value)
+                    })
+            }
+            ("answered", Ok(expr)) => literal(expr).is_some_and(|value| {
+                let stored =
+                    repark_error::text::read_value::<Scalar>(&cell.row[0]).expect("a stored value");
+                value.is_identical(&stored)
+            }),
+            _ => false,
+        };
+        if !agrees {
+            failures.push(format!("{id}: {text:?} ours {ours:?}"));
+        }
+    }
+    eprintln!(
+        "{} of {} literal cells agree with Spark",
+        cells.len() - failures.len(),
+        cells.len()
+    );
+    assert!(cells.len() >= 100);
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn a_blank_before_a_time_only_t_is_refused() {
+    let start = 1_796_697_130_169_642;
+    let zoned = |zone: &str, ntz: bool| ParseOptions {
+        session_zone: ZoneName::read(zone).expect("a zone"),
+        statement_start: Some(start),
+        zone_rules: Some(zones::supplied()),
+        timestamp_ntz: ntz,
+        ..ParseOptions::default()
+    };
+    let (ltz, ntz) = (zoned("America/New_York", false), zoned("UTC", true));
+    for (text, options) in [
+        ("TIMESTAMP ' T12:00:00'", &ltz),
+        ("TIMESTAMP '\tT12:00:00'", &ltz),
+        ("TIMESTAMP_LTZ '\nT23:00'", &ltz),
+        ("TIMESTAMP '  T12:00:00 UTC'", &ltz),
+        ("TIMESTAMP ' T12:00:00 UTC'", &ntz),
+        ("TIME ' T12:00:00'", &ltz),
+        ("TIME '\tT12:00'", &ltz),
+    ] {
+        let error = parse_expression(text, options).expect_err("Spark refuses it");
+        assert_eq!(
+            error.condition(),
+            Condition::InvalidTypedLiteral,
+            "{text:?}"
+        );
+    }
+    assert!(parse_expression("TIME 'T12:00:00'", &ltz).is_ok());
+}
+
+#[test]
+fn a_rewind_restores_the_count_of_clock_reads() {
+    let start = 1_796_697_130_000_000;
+    let options = ParseOptions {
+        statement_start: Some(start),
+        ..ParseOptions::default()
+    };
+    let sql = "SELECT 1 FROM t GROUP BY GROUPING SETS ((TIMESTAMP 'now') + INTERVAL 1 DAY, (TIMESTAMP 'now'))";
+    let tree = format!("{:?}", parse_statement(sql, &options));
+    let shown: Vec<String> = tree
+        .split("Scalar(TIMESTAMP '")
+        .skip(1)
+        .map(|part| part.split('\'').next().unwrap_or_default().to_string())
+        .collect();
+    let text = |micros: i64| {
+        let sql = Scalar::Timestamp(micros).sql();
+        sql.trim_start_matches("TIMESTAMP '")
+            .trim_end_matches('\'')
+            .to_string()
+    };
+    assert_eq!(shown, vec![text(start), text(start + 1)], "{tree}");
+}
+
+#[test]
+fn a_session_zone_the_supplied_rules_do_not_know_is_refused_as_unknown() {
+    let mut options = ParseOptions {
+        session_zone: ZoneName::Region("Mars/Base".to_string()),
+        statement_start: Some(START),
+        zone_rules: Some(zones::supplied()),
+        ..ParseOptions::default()
+    };
+    let text = "TIMESTAMP '2020-01-01 12:00:00'";
+    let unknown = parse_expression(text, &options).expect_err("an unknown zone");
+    assert_eq!(unknown.condition(), Condition::ReparkDatetimeZoneUnknown);
+    assert!(unknown.message().contains("Mars/Base"));
+    options.zone_rules = None;
+    let missing = parse_expression(text, &options).expect_err("no rules");
+    assert_eq!(missing.condition(), Condition::ReparkDatetimeInputMissing);
+}

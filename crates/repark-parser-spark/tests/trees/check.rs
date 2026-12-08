@@ -2,7 +2,7 @@ use std::fmt::Write as _;
 
 use repark_error::Condition;
 use repark_parser_spark::{
-    ParseOptions, STATEMENT_HOOK, StringLiterals, parse_data_type, parse_expression,
+    OUTSIDE_GRAMMAR, ParseOptions, StringLiterals, parse_data_type, parse_expression,
     parse_function_identifier, parse_multipart_identifier, parse_statement, parse_table_identifier,
     parse_table_schema,
 };
@@ -17,8 +17,22 @@ pub struct Row {
     pub setting: String,
     pub entry: String,
     pub text: String,
-    pub spark: Result<(String, String), (String, String, String, String)>,
+    pub spark: Result<(String, String), Refusal>,
     pub window: Option<(i64, i64)>,
+}
+
+pub struct Refusal {
+    pub condition: String,
+    pub parameters: String,
+    pub position: String,
+    pub context: String,
+    pub whole: Option<Whole>,
+}
+
+pub struct Whole {
+    pub message: String,
+    pub fragment: String,
+    pub object: String,
 }
 
 #[derive(Debug)]
@@ -32,6 +46,8 @@ pub enum Outcome {
     BothRefuse {
         parameters: bool,
         position: bool,
+        message: bool,
+        origin: bool,
         difference: String,
     },
     ShapeDiffers {
@@ -50,7 +66,7 @@ pub enum Outcome {
         ours: String,
     },
     Extension,
-    StatementHook,
+    OutsideGrammar,
     OutsideUnit(&'static str),
     Clock,
 }
@@ -65,7 +81,7 @@ impl Outcome {
             Outcome::BothRefuse { difference, .. } => difference.replace('\u{1}', ";"),
             Outcome::Same { .. }
             | Outcome::Extension
-            | Outcome::StatementHook
+            | Outcome::OutsideGrammar
             | Outcome::OutsideUnit(_)
             | Outcome::Clock => String::new(),
         }
@@ -77,15 +93,17 @@ impl Outcome {
             Outcome::BothRefuse {
                 parameters: true,
                 position: true,
+                message: true,
                 ..
             } => "both-refuse-exact",
+            Outcome::BothRefuse { position: true, .. } => "both-refuse-message",
             Outcome::BothRefuse { .. } => "both-refuse-condition",
             Outcome::ShapeDiffers { .. } => "shape-differs",
             Outcome::ConditionDiffers { .. } => "condition-differs",
             Outcome::OursAccepts { .. } => "ours-accepts",
             Outcome::OursRefuses { .. } => "ours-refuses",
             Outcome::Extension => "extension-type",
-            Outcome::StatementHook => "statement-hook",
+            Outcome::OutsideGrammar => "outside-grammar",
             Outcome::OutsideUnit(what) => what,
             Outcome::Clock => "clock-or-zone",
         }
@@ -98,7 +116,17 @@ impl Row {
         let spark = if get(4) == "ok" {
             Ok((get(5), get(6)))
         } else {
-            Err((get(5), get(6), get(7), get(8)))
+            Err(Refusal {
+                condition: get(5),
+                parameters: get(6),
+                position: get(7),
+                context: get(8),
+                whole: (fields.len() > 13).then(|| Whole {
+                    message: get(10),
+                    fragment: get(11),
+                    object: get(12),
+                }),
+            })
         };
         Row {
             id: get(0),
@@ -127,7 +155,11 @@ pub fn options_for(setting: &str) -> Option<ParseOptions> {
         return Some(options);
     }
     match setting {
-        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" | "keeppart" | "nullpart" => {}
+        "ansi" | "noansi" | "paramconst" | "eager" | "stablealias" | "keeppart" | "nullpart"
+        | "notreserve" | "schemacoll" | "viewbinding" | "noscripting" | "hivedefault" => {}
+        "nodefaultcol" => options.default_columns = false,
+        "objcoll" => options.object_level_collations = false,
+        "blocktemp" => options.block_temporary_table_provider = true,
         "casesens" => options.case_sensitive = true,
         "noordinal" => options.group_by_ordinal = false,
         "reserved" => options.words.reserved_keywords = true,
@@ -189,7 +221,7 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
     match row.entry.as_str() {
         "expr" => parse_expression(text, options).map(|expr| {
             let shape = shape::of_expr(&expr);
-            let back = repark_plan_spec::Expr::from_text(&expr.to_text());
+            let back = repark_plan_spec::Expr::from_text(&expr.to_text().expect("a stored text"));
             if back.as_ref() != Ok(&expr) {
                 return (format!("ROUND-TRIP {}", shape.text), shape.spans);
             }
@@ -198,7 +230,9 @@ fn ours(row: &Row, options: &ParseOptions) -> Result<(String, Vec<String>), repa
         "plan" => parse_statement(text, options).map(|statement| {
             super::plan::partition_text(text, &row.setting);
             let shape = super::plan::of_statement(&statement);
-            let back = repark_plan_spec::Statement::from_text(&statement.to_text());
+            let back = repark_plan_spec::Statement::from_text(
+                &statement.to_text().expect("a stored text"),
+            );
             if back.as_ref() != Ok(&statement) {
                 return (format!("ROUND-TRIP {}", shape.text), shape.spans);
             }
@@ -241,8 +275,8 @@ fn outside(error: &repark_error::Error) -> Option<Outcome> {
         return None;
     }
     let message = error.message();
-    if message.contains(STATEMENT_HOOK) {
-        return Some(Outcome::StatementHook);
+    if message.contains(OUTSIDE_GRAMMAR) {
+        return Some(Outcome::OutsideGrammar);
     }
     for (needle, label) in [
         ("Hive storage clause", "hive-storage"),
@@ -350,6 +384,50 @@ fn clocked(row: &Row, options: &ParseOptions) -> (ParseOptions, i64) {
     (timed, slack)
 }
 
+fn setting_by_design(row: &Row, spark: &str, shape: &str) -> Option<Outcome> {
+    let binding_only = spark != shape
+        && spark.contains("#SchemaBinding$")
+        && spark.replace(
+            "#SchemaBinding$:\"BINDING\"",
+            "#SchemaCompensation$:\"COMPENSATION\"",
+        ) == shape;
+    if row.setting == "viewbinding" && binding_only {
+        return Some(Outcome::OutsideUnit("view-default-binding"));
+    }
+    let eager = spark.contains("(?LocalRelation") || spark.contains("(LocalRelation");
+    if row.setting == "eager" && eager {
+        return Some(Outcome::OutsideUnit("eager-values"));
+    }
+    None
+}
+
+fn java_refusal(condition: &str, ours: &str, error: &repark_error::Error) -> Option<Outcome> {
+    if condition == "JAVA:java.lang.NumberFormatException"
+        && error.message().contains("REPARK_TYPE_INTEGER_OUT_OF_RANGE")
+    {
+        return Some(Outcome::BothRefuse {
+            parameters: true,
+            position: true,
+            message: true,
+            origin: true,
+            difference: String::new(),
+        });
+    }
+    if condition == "JAVA:java.lang.AssertionError"
+        && ours == "INTERNAL_ERROR"
+        && error.message().contains("assertion failed")
+    {
+        return Some(Outcome::BothRefuse {
+            parameters: false,
+            position: false,
+            message: false,
+            origin: false,
+            difference: "an assertion Spark lets escape".to_string(),
+        });
+    }
+    None
+}
+
 pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     if row.entry == "plan" && row.text.contains("${") {
         return Outcome::OutsideUnit("variable-substitution");
@@ -365,8 +443,8 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
     match (&row.spark, result) {
         (Ok((spark, spans)), Ok((shape, our_spans))) => {
             let spark = seeds(&ordinals(spark), &shape);
-            if row.setting == "eager" && spark.contains("(?LocalRelation") {
-                return Outcome::OutsideUnit("eager-values");
+            if let Some(outcome) = setting_by_design(row, &spark, &shape) {
+                return outcome;
             }
             if spark != shape && !(row.window.is_some() && within(&spark, &shape, slack)) {
                 return Outcome::ShapeDiffers { spark, ours: shape };
@@ -394,43 +472,8 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
                 first_span_difference,
             }
         }
-        (Err((condition, parameters, position, fragment)), Err(error)) => {
-            let (ours, our_parameters, our_position, our_fragment) = shape::failure(&error);
-            let java_number = condition == "JAVA:java.lang.NumberFormatException"
-                && error.message().contains("REPARK_TYPE_INTEGER_OUT_OF_RANGE");
-            if java_number {
-                return Outcome::BothRefuse {
-                    parameters: true,
-                    position: true,
-                    difference: String::new(),
-                };
-            }
-            let java_assertion = condition == "JAVA:java.lang.AssertionError"
-                && ours == "INTERNAL_ERROR"
-                && error.message().contains("assertion failed");
-            if java_assertion {
-                return Outcome::BothRefuse {
-                    parameters: false,
-                    position: false,
-                    difference: "an assertion Spark lets escape".to_string(),
-                };
-            }
-            if *condition != ours {
-                return Outcome::ConditionDiffers {
-                    spark: condition.clone(),
-                    ours: format!("{ours} {}", error.message()),
-                };
-            }
-            Outcome::BothRefuse {
-                parameters: *parameters == our_parameters,
-                position: *position == our_position
-                    && (*fragment == "-:-" || *fragment == our_fragment),
-                difference: format!(
-                    "{condition} spark [{parameters}] {position} {fragment} ours [{our_parameters}] {our_position} {our_fragment}"
-                ),
-            }
-        }
-        (Err((condition, ..)), Ok((shape, _))) => {
+        (Err(refusal), Err(error)) => refused(refusal, &error),
+        (Err(Refusal { condition, .. }), Ok((shape, _))) => {
             if condition == "UNSUPPORTED_DATATYPE"
                 && shape.contains("timestamp_")
                 && shape.contains("_ns")
@@ -450,5 +493,59 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
                 ours: error.message(),
             }
         }
+    }
+}
+
+fn refused(spark: &Refusal, error: &repark_error::Error) -> Outcome {
+    let ours = shape::failure(error);
+    if let Some(outcome) = java_refusal(&spark.condition, &ours.condition, error) {
+        return outcome;
+    }
+    if spark.condition != ours.condition {
+        return Outcome::ConditionDiffers {
+            spark: spark.condition.clone(),
+            ours: format!("{} {}", ours.condition, error.message()),
+        };
+    }
+    let hidden = spark.position.ends_with(":-");
+    let position = if spark.context == "-:-" {
+        if hidden {
+            ours.position == "-:-"
+        } else {
+            spark.position == ours.position && ours.context == "-:-"
+        }
+    } else {
+        spark.context == ours.context
+            && spark
+                .whole
+                .as_ref()
+                .is_none_or(|whole| whole.fragment == ours.fragment && whole.object == ours.object)
+    };
+    let message = spark
+        .whole
+        .as_ref()
+        .is_none_or(|whole| whole.message == ours.message);
+    Outcome::BothRefuse {
+        parameters: spark.parameters == ours.parameters,
+        position,
+        message,
+        origin: hidden || spark.position == ours.position,
+        difference: format!(
+            "{} spark [{}] {} {} ours [{}] {} {}{}",
+            spark.condition,
+            spark.parameters,
+            spark.position,
+            spark.context,
+            ours.parameters,
+            ours.position,
+            ours.context,
+            spark.whole.as_ref().map_or_else(String::new, |whole| {
+                if whole.message == ours.message {
+                    String::new()
+                } else {
+                    format!(" message spark {:?} ours {:?}", whole.message, ours.message)
+                }
+            })
+        ),
     }
 }

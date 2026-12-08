@@ -49,9 +49,9 @@ fn at_the_limit<T>(name: &str, make: fn(usize, i32) -> T)
 where
     T: Text + PartialEq + Clone + Debug + Walk + 'static,
 {
-    let levels = PLAN_NESTING_LIMIT - depth(&print_value(&make(0, 1)));
+    let levels = PLAN_NESTING_LIMIT - depth(&print_value(&make(0, 1)).expect("a stored text"));
     let tree = make(levels, 1);
-    let text = print_value(&tree);
+    let text = print_value(&tree).expect("a stored text");
     assert_eq!(depth(&text), PLAN_NESTING_LIMIT, "{name}");
     let back: T = read_value(&text).expect("a tree at the limit reads back");
     let same = back == tree;
@@ -67,7 +67,7 @@ where
     tree.walk(&mut |_| visits += 1);
     assert!(visits > levels, "{name}: {visits} visits");
     assert_eq!(
-        print_value(&copy),
+        print_value(&copy).expect("a stored text"),
         text,
         "{name}: a clone prints differently"
     );
@@ -75,7 +75,7 @@ where
     drop(copy);
     drop(back);
     drop(tree);
-    let past = print_value(&make(levels + 1, 1));
+    let past = print_value(&make(levels + 1, 1)).expect("a stored text");
     let Err(error) = read_value::<T>(&past) else {
         panic!("{name}: a tree past the limit was read");
     };

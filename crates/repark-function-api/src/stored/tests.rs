@@ -80,10 +80,10 @@ fn signatures() -> Vec<ResolvedSignature> {
 }
 
 fn round_trip<T: Text + PartialEq + std::fmt::Debug>(value: &T) {
-    let text = print_value(value);
+    let text = print_value(value).expect("a stored text");
     assert_eq!(
         text,
-        print_value(value),
+        print_value(value).expect("a stored text"),
         "the print changed on a second run"
     );
     let back: T = read_value(&text).unwrap_or_else(|e| panic!("{text}: {}", e.message()));
@@ -104,11 +104,11 @@ fn ids_modes_and_signatures_read_back_equal() {
         round_trip(signature);
     }
     assert_eq!(
-        print_value(&FunctionId::builtin("abs").unwrap()),
+        print_value(&FunctionId::builtin("abs").unwrap()).expect("a stored text"),
         "(function builtin \"abs\")\n"
     );
     assert_eq!(
-        print_value(&Mode::new(vec![Setting::Ansi(true)]).unwrap()),
+        print_value(&Mode::new(vec![Setting::Ansi(true)]).unwrap()).expect("a stored text"),
         "(mode [(ansi true)])\n"
     );
 }
@@ -156,7 +156,7 @@ fn a_damaged_text_is_refused() {
         .message();
         assert!(message.contains(needle), "{text}: {message}");
     }
-    let good = print_value(&signatures().swap_remove(11));
+    let good = print_value(&signatures().swap_remove(11)).expect("a stored text");
     let with_id = good.replace(
         "(field \"a\" boolean false)",
         "(field \"a\" boolean false :id 3)",
@@ -177,14 +177,15 @@ fn a_damaged_text_is_refused() {
 #[test]
 fn every_cut_of_a_signature_text_is_refused_and_never_panics() {
     for signature in signatures().iter().take(6) {
-        let text = print_value(signature);
+        let text = print_value(signature).expect("a stored text");
         let chars: Vec<char> = text.chars().collect();
         for cut in 0..chars.len() {
             let mut damaged: String = chars.iter().take(cut).collect();
             damaged.extend(chars.iter().skip(cut + 1));
             if let Ok(back) = read_value::<ResolvedSignature>(&damaged) {
                 assert_eq!(
-                    read_value::<ResolvedSignature>(&print_value(&back)).ok(),
+                    read_value::<ResolvedSignature>(&print_value(&back).expect("a stored text"))
+                        .ok(),
                     Some(back)
                 );
             }

@@ -679,7 +679,17 @@ pub fn of_expr(expr: &Expr) -> Shape {
     shape
 }
 
-pub fn failure(error: &Error) -> (String, String, String, String) {
+pub struct Failure {
+    pub condition: String,
+    pub parameters: String,
+    pub position: String,
+    pub context: String,
+    pub message: String,
+    pub fragment: String,
+    pub object: String,
+}
+
+pub fn failure(error: &Error) -> Failure {
     let mut parameters: Vec<(String, String)> = error
         .parameters()
         .map(|(name, value)| (name.to_string(), value.to_string()))
@@ -689,21 +699,36 @@ pub fn failure(error: &Error) -> (String, String, String, String) {
         .iter()
         .map(|(name, value)| format!("{name}={value}"))
         .collect();
-    let (position, fragment) = match error.context() {
+    let (position, context, fragment, object) = match error.context() {
         Some(QueryContext::Position(position)) => (
             format!("{}:{}", position.line, position.column),
             "-:-".to_string(),
+            "-".to_string(),
+            "-".to_string(),
         ),
         Some(QueryContext::Fragment(fragment)) => (
             format!("{}:{}", fragment.span.line, fragment.span.column),
             format!("{}:{}", fragment.span.start, fragment.span.stop),
+            fragment.fragment(),
+            fragment.object.as_ref().map_or_else(
+                || "\u{1}".to_string(),
+                |object| format!("{}\u{1}{}", object.kind, object.name),
+            ),
         ),
-        Some(QueryContext::Command(_)) | None => ("-:-".to_string(), "-:-".to_string()),
+        Some(QueryContext::Command(_)) | None => (
+            "-:-".to_string(),
+            "-:-".to_string(),
+            "-".to_string(),
+            "-".to_string(),
+        ),
     };
-    (
-        error.condition().name().to_string(),
-        shown.join("\u{1}"),
+    Failure {
+        condition: error.condition().name().to_string(),
+        parameters: shown.join("\u{1}"),
         position,
+        context,
+        message: error.to_string(),
         fragment,
-    )
+        object,
+    }
 }

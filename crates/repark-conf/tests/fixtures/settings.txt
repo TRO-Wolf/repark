@@ -454,3 +454,115 @@ set	EST5EDT	value	EST5EDT
 set	Nowhere/Never	error	INVALID_CONF_VALUE.TIME_ZONE
 set	utc	error	INVALID_CONF_VALUE.TIME_ZONE
 end
+setting	spark.sql.decimalOperations.allowPrecisionLoss
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.decimalOperations.allowPrecisionLoss	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.preserveCharVarcharTypeInfo
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.preserveCharVarcharTypeInfo	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.typeCoercion.datetimeToString.enabled
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.typeCoercion.datetimeToString.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.function.concatBinaryAsString
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.function.concatBinaryAsString	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.function.eltOutputAsString
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.function.eltOutputAsString	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.timeType.enabled
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.timeType.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.interval.enabled
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.interval.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.allowNegativeScaleOfDecimal
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.allowNegativeScaleOfDecimal	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.charVarcharAsString
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.charVarcharAsString	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.charAsVarchar
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.charAsVarchar	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.readSideCharPadding
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	true
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.readSideCharPadding	confType=boolean	confValue=maybe
+unset	value	true
+end
+setting	spark.sql.geospatial.enabled
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.geospatial.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.lpadRpadAlwaysReturnString
+spark	4.1.2
+recorded	2026-12-08T00:48:34Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.lpadRpadAlwaysReturnString	confType=boolean	confValue=maybe
+unset	value	false
+end
+setting	spark.sql.legacy.exponentLiteralAsDecimal.enabled
+spark	4.1.2
+recorded	2026-12-08T01:13:59Z
+door	spark.conf
+get	value	false
+set	maybe	error	INVALID_CONF_VALUE.TYPE_MISMATCH	confName=spark.sql.legacy.exponentLiteralAsDecimal.enabled	confType=boolean	confValue=maybe
+unset	value	false
+end

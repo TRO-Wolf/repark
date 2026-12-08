@@ -222,7 +222,7 @@ fn one_value(random: &mut Random) -> usize {
     if let Ok(value) = StructValue::new(fields, vec![key.clone()]) {
         made += usize::from(!Scalar::Struct(value).sql().is_empty());
     }
-    made += usize::from(key.equals_sql(&other).is_ok());
+    made += usize::from(key.equal_to(&other).into_result().is_ok());
     made
 }
 

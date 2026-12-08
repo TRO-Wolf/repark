@@ -6,7 +6,11 @@ fn comment_reads_only_a_string_value() {
     assert_eq!(field.comment(), Some("c"));
     let odd = Field::new("a", DataType::Integer, true)
         .with_metadata(Metadata::new().with(COMMENT_KEY, MetadataValue::Long(1)));
-    assert_eq!(odd.comment(), None);
+    assert!(odd.is_err());
+    let none = Field::new("a", DataType::Integer, true)
+        .with_metadata(Metadata::new().with(COMMENT_KEY, MetadataValue::Null))
+        .expect("a null comment");
+    assert_eq!(none.comment(), None);
 }
 
 #[test]

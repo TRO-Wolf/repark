@@ -4,75 +4,9 @@
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
-This file is the crate's contract. Code comments are banned in this repository, so the reasons live here. A lane
-that works in this crate reads this file first and builds to it; a change to the contract is its own reviewed
+The crate's contract is [CONTRACT.md](CONTRACT.md). Code comments are banned in this repository, so the reasons live here. A lane
+that works in this crate reads CONTRACT.md first and builds to it; a change to the contract is its own reviewed
 change, made before the code that needs it.
-
-## The one job
-
-Give every engine crate the same tools to say what a plan should look like, to compare with what Spark 4.1.2
-answered, and to compare with what today's path answers. A unit's exit test is written with these tools, so the
-tests of thirty units read alike.
-
-## What it owns
-
-- **Plan builders:** short ways to build a plan spec or a logical plan in a test.
-- **Plan matchers:** compare two plans by structure, with column ids compared up to renaming, and say where
-  they first differ.
-- **The golden-file runner:** runs a directory of cases, compares with the stored answers, and prints a diff a
-  person can read.
-- **The stored Spark answers and their reader.** An answer is stored with its provenance: the Spark version,
-  the settings, the statement, the recorder's version, and when it was recorded.
-- **The recorder's contract.** The recorder itself is a Python script in the parity harness, because it drives
-  PySpark; it asks Spark and writes answers in the stored form. This crate defines that form and reads it.
-- **The differential runner:** the same statement through the new front and through today's path, compared.
-- **In-memory implementations** of the function lookup and of a catalog, for tests.
-- **Verification modes:** run a suite with the validator after every pass, or with every plan serialized and
-  loaded back before it is used.
-
-## What must always hold
-
-1. **Test-only.** An engine crate depends on this crate as a `dev` dependency and never as a product
-   dependency. The crate-graph gate holds this.
-2. **A stored answer has provenance,** and is written only by the recorder. A stored answer that was edited by
-   hand fails a check, so nobody can make a test pass by changing what Spark is said to have answered.
-3. **Spark's own test files are read, not copied.** Cases that come from Spark's test inputs are read from a
-   scratch clone when the nightly runs. No file of Spark's enters this repository.
-4. **Matchers are exact about what they ignore.** A matcher that compares up to renaming of ids ignores only
-   that, and says so in its name.
-5. **Deterministic.** The same inputs give the same result and the same diff, in any order and at any degree of
-   parallelism.
-6. **A gate is proven.** A new check ships with a deliberately wrong change that makes it fail, as the testing
-   contract requires.
-
-## What it may depend on
-
-The ring 0 and ring 1 crates: `repark-plan-spec`, `repark-plan-logical`, `repark-function-api`,
-`repark-connector-api`, `repark-types`, `repark-conf` and `repark-error`. No outside crate today; one is asked
-of the owner by name in the unit that needs it.
-
-## What it must not contain
-
-- Anything a shipped crate needs at run time.
-- A Spark answer that was not recorded, a tolerance that is not stated, or a retry.
-- A dependency on DataFusion (rule 6). The differential runner calls today's path through the facade, from the
-  outside.
-
-## Exit tests
-
-- **F5a and F5b, one module each, built with the lookups they test:** the function lookup's suite and the
-  in-memory function lookup (F5a); the catalog lookup's suite and the in-memory catalog (F5b). Each in-memory
-  implementation passes its suite.
-- **F6a:** the recorder reproduces 20 cells of the 337-cell binding grid from Spark exactly. A hand-edited
-  answer is caught. The plan-spec matcher finds a seeded difference and names its place.
-- **F6b,** after the logical plan (F4): builders and matchers for the logical plan, with column ids compared up
-  to renaming, and the verification modes.
-- **B1:** the differential runner, built with the bridge it calls today's path through.
-
-## Ideas this follows
-
-Trino's plan matchers and shared connector suite; DuckDB's verification modes; Flink, which runs one test
-program three ways; Sail's gold files that hold Spark's exact error text (read as a reference, not copied).
 
 ## Notes for the next unit
 
@@ -81,7 +15,7 @@ Not contract text.
 | Module | Unit | Holds |
 |---|---|---|
 | `src/function_lookup.rs` (tests in `src/function_lookup/tests.rs`) | F5a | `MemoryFunctions`, the in-memory `FunctionLookup` (built-ins before session functions, one id once); `run_suite(&dyn FunctionLookup)`, the lookup's suite of 16 cases with Spark's condition and rendered message, measured on Spark 4.1.2 on 2026-12-07 (the cells are in `repark-error`'s `tests/fixtures/cells.txt`); `suite_declarations()`, the `upper`, `round`, `mask` and session `upper` the suite resolves. Every later lookup runs `run_suite` over a lookup that holds `suite_declarations()`. |
-| `src/stored.rs`, `src/stored/` (`lines.rs`, `answer.rs`, `refusal.rs`; tests in `src/stored/tests.rs` and `tests/`) | F6a | `AnswerSet::load(requests, answers)`: the stored form's reader; `Answer` with `provenance()`, `request()`, `error()`, `tree()`, `columns()`, `rows()`, `printed_type()`, `printed_literal()`, `facts()`; `SparkError` (`condition()` as `repark_error::Condition`, `parameters()`, `context()`, `engine_error()`); `Rows::matches(&[Vec<Scalar>])`, in order only when Spark kept one. |
+| `src/stored.rs`, `src/stored/` (`lines.rs`, `answer.rs`, `refusal.rs`; tests in `src/stored/tests.rs` and `tests/`) | F6a | `AnswerSet::load(requests, answers)`: the stored form's reader; `Answer` with `provenance()`, `request()`, `error()`, `tree()`, `columns()`, `rows()`, `printed_type()`, `printed_literal()`, `facts()`; `SparkError` (`condition()` as `repark_error::Condition`, `parameters()`, `context()`, `engine_error()`); `Rows::matches(&[Vec<Scalar>])`, in order only when Spark kept one, each value by exact identity (`Scalar::is_identical`, bits and the whole type). |
 | `src/digest.rs` | F6a | `sha256`, `sha256_hex`, tested against FIPS 180-4's vectors. |
 | `src/golden.rs`, `src/golden/diff.rs` | F6a | `golden::run(dir, &bless, render)`: cases `NAME.txt` (input, blank line, expected) in name order; `Report` prints a line diff (`- golden`, `+ now`). |
 | `src/plan_match.rs` | F6a | `same_plan` (everything) and `same_plan_ignoring_positions` (only `@START-STOP/LINE:COLUMN` spans) over any `Text` value; `same_printed*` over printed text. `PlanDifference::path()` names the first difference, as `Query.query/Filter.condition/Binary.right`, or a `[i]` list element. |
@@ -104,7 +38,10 @@ then the table read, rows sorted, after a refusal too. `printed`: `type T` or `v
 `printed SIMPLE CATALOG SQL NAME`. `facts`: `fact NAME VALUE` (`setting KEY` today). `binding` (unit A1): the
 analyzer alone, `columns`' lines, then `bound E` per projected item and `where E` per filter, each column as
 `(col N)`, its ordinal in the one relation read, each extraction a step (`field`, `fields`, `item`, `value`);
-read by `Answer::binding()` (`Binding`: `columns`, `bound`, `filters`). A refusal: `python`, `java`,
+read by `Answer::binding()` (`Binding`: `columns`, `bound`, `filters`). `typing` (unit A2, `src/stored/typing.rs`):
+entry `unary`, `binary` or `ternary`; `column FIELD` per population column, then `tuple I,J MODES` with
+`typed TREE TYPE NULLABLE NAME`, `refused CONDITION k=v...` or `unheld REASON`, `MODES` being `both`, `ansi` or
+`legacy`; read by `Answer::typing()` (`Typing`: `columns`, `tuples`, `find(tuple, ansi)`). A refusal: `python`, `java`,
 `condition`, `sqlstate`, `template`, `parameter`*, `context fragment|position`, `object`, `fragment`, `summary`,
 `message`, `shown`. `unrecorded` with a `reason` is a failure the recorder kept; a test that reads it gets an error.
 

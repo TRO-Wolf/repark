@@ -45,7 +45,7 @@ fn a_seeded_change_at_a_random_depth_is_found_at_its_path_in_thirty_golden_plans
     let mut depths = BTreeSet::new();
     for (index, (name, text)) in plans.iter().enumerate() {
         let original = statement(text);
-        let printed = print_value(&original);
+        let printed = print_value(&original).expect("a stored text");
         let pieces = scan(&printed);
         let mut seeds = Seeds::new(u64::try_from(index).unwrap() + 1);
         let (target, changed) = mutate(&printed, &pieces, &mut seeds, |candidate| {
@@ -73,7 +73,9 @@ fn a_seeded_change_at_a_random_depth_is_found_at_its_path_in_thirty_golden_plans
 fn plans_that_differ_only_in_positions_match_only_when_positions_are_ignored() {
     for (name, text) in golden_plans() {
         let original = statement(&text);
-        let shifted = statement(&shift_origins(&print_value(&original)));
+        let shifted = statement(&shift_origins(
+            &print_value(&original).expect("a stored text"),
+        ));
         let difference = same_plan(&original, &shifted).unwrap_err();
         assert!(
             difference.expected().starts_with('@'),
@@ -93,7 +95,7 @@ fn a_different_node_kind_with_the_same_fields_is_found() {
         .unwrap()
         .1
         .to_string();
-    let printed = print_value(&statement(&plan));
+    let printed = print_value(&statement(&plan)).expect("a stored text");
     let offset = statement(&printed.replacen("(Limit ", "(Offset ", 1));
     let tail = statement(&printed.replacen("(Limit ", "(Tail ", 1));
     let pieces: Vec<Piece> = scan(&printed);

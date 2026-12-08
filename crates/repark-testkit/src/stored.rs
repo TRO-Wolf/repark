@@ -1,6 +1,7 @@
 mod answer;
 mod lines;
 mod refusal;
+mod typing;
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -9,6 +10,7 @@ pub use answer::{
     Answer, Binding, Column, Order, PrintedLiteral, PrintedType, Provenance, Row, Rows,
 };
 pub use refusal::{Context, SparkError};
+pub use typing::{Modes, TupleAnswer, Typed, Typing};
 
 use crate::failure::KitError;
 use lines::{Block, Cursor, block_digest, blocks, check_digest};
@@ -22,6 +24,7 @@ pub enum Kind {
     Printed,
     Facts,
     Binding,
+    Typing,
 }
 
 impl Kind {
@@ -34,6 +37,7 @@ impl Kind {
             "printed" => Some(Self::Printed),
             "facts" => Some(Self::Facts),
             "binding" => Some(Self::Binding),
+            "typing" => Some(Self::Typing),
             _ => None,
         }
     }
@@ -48,6 +52,7 @@ impl Kind {
             Self::Printed => "printed",
             Self::Facts => "facts",
             Self::Binding => "binding",
+            Self::Typing => "typing",
         }
     }
 }
@@ -58,6 +63,9 @@ pub enum Entry {
     Expression,
     Type,
     Literal,
+    Unary,
+    Binary,
+    Ternary,
 }
 
 impl Entry {
@@ -67,6 +75,9 @@ impl Entry {
             (Kind::Verdict, "expression") => Some(Self::Expression),
             (Kind::Printed, "type") => Some(Self::Type),
             (Kind::Printed, "literal") => Some(Self::Literal),
+            (Kind::Typing, "unary") => Some(Self::Unary),
+            (Kind::Typing, "binary") => Some(Self::Binary),
+            (Kind::Typing, "ternary") => Some(Self::Ternary),
             (
                 Kind::Verdict
                 | Kind::Columns
@@ -74,7 +85,8 @@ impl Entry {
                 | Kind::Table
                 | Kind::Printed
                 | Kind::Facts
-                | Kind::Binding,
+                | Kind::Binding
+                | Kind::Typing,
                 _,
             ) => None,
         }
@@ -102,7 +114,7 @@ impl Request {
             })?),
             None => None,
         };
-        if matches!(kind, Kind::Verdict | Kind::Printed) && entry.is_none() {
+        if matches!(kind, Kind::Verdict | Kind::Printed | Kind::Typing) && entry.is_none() {
             return Err(cursor.error(format!("kind {} needs an entry", kind.word())));
         }
         Ok(Self {

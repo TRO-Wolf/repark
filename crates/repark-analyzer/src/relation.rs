@@ -182,6 +182,15 @@ impl Binder<'_> {
             .resolve(&self.context, &reference)
             .map_err(|error| self.place(error, origin))?;
         let mut entry = match &described {
+            Described::Table(table)
+                if table
+                    .schema
+                    .fields()
+                    .iter()
+                    .any(|field| crate::expr::holds_char(field.data_type())) =>
+            {
+                return Err(self.refuse(&Unsupported::CharColumn, origin));
+            }
             Described::Table(table) => self.table(table)?,
             Described::View(view) => self.view(view, origin)?,
         };
