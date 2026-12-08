@@ -347,20 +347,24 @@ impl Gen {
             6 => Scalar::Float(
                 [
                     f32::from_bits(0x7fc0_0001),
+                    f32::from_bits(0x7f80_0001),
+                    f32::from_bits(0xff80_0003),
                     -0.0,
                     f32::INFINITY,
                     1.1,
                     f32::MIN_POSITIVE,
-                ][self.below(5)],
+                ][self.below(7)],
             ),
             7 => Scalar::Double(
                 [
                     f64::from_bits(0xfff8_0000_0000_0002),
+                    f64::from_bits(0x7ff0_0000_0000_0001),
+                    f64::from_bits(0xfff0_0000_0000_0005),
                     -0.0,
                     f64::NEG_INFINITY,
                     2e23,
                     0.1,
-                ][self.below(5)],
+                ][self.below(7)],
             ),
             8 => {
                 let precision = u32::try_from(1 + self.below(38)).expect("p");

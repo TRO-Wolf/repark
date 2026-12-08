@@ -22,6 +22,7 @@ The condition table's notes. The crate's contract and the rest of its notes are 
 named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
 `REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
 `REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
+- The types fix round 2 (2026-12-07) added `DUPLICATED_MAP_KEY`, `NULL_MAP_KEY`, `GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE` and `DATATYPE_CANNOT_ORDER`, one recorded cell each (`duplicated_map_key`, `null_map_key`, `group_expression_variant`, `datatype_cannot_order_group`).
 
 - Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in
   `condition/parsing.rs`; nine it shares with the types fix round have one entry in `condition.rs` and a cell

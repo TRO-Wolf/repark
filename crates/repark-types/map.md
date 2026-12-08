@@ -95,12 +95,12 @@ whose type signatures are data.
 |---|---|
 | `src/lib.rs` | The module list and the public re-exports. |
 | `src/logical.rs`, `src/logical/tree.rs` | `DataType` and its checked parameters; its `Clone`, `Drop`, `Debug` and `nesting`, all without recursion. |
-| `src/collate.rs` | `Collation`: the 145 base names of `collations()`, the specifiers, the canonical name, decided equality. |
+| `src/collate.rs`, `src/collate/` | `Collation`: the 145 base names of `collations()`, Spark's name reading (linear), the canonical name, decided equality; `suggest.rs` Spark's proposals. |
 | `src/columns.rs`, `src/columns/tree.rs` | `Field` with its optional Iceberg `FieldId`, `Schema`, `Metadata`; metadata values without recursion. |
 | `src/print.rs` | The printers `type_name`, `simple_string`, `catalog_string`, `sql`, by an explicit stack. |
 | `src/zone.rs` | Zone rules as an interface (unit P2b): `ZoneRules`, `RegionRules`, `LocalOffsets`, `Zone`, `Resolved`, `ZoneName`, `SHORT_ZONE_IDS`. |
-| `src/compare.rs`, `src/fold.rs` | The named comparisons of invariant 6; Java's and `UTF8_LCASE`'s case rules. |
-| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` value equality, `tree.rs` `Literal.sql` (`sql`, `sql_in` a session zone), `Clone`, `Drop`. |
+| `src/compare.rs`, `src/compare/`, `src/fold.rs` | The named comparisons of types; `metadata.rs` Spark's `Metadata.equals`; Java's and `UTF8_LCASE`'s case rules. |
+| `src/literal.rs`, `src/literal/` | `Scalar` and its checked values; `text.rs` literal text, `jdk_float.rs` Java's float text, `same.rs` and `same/` the four comparisons ([src/literal/map.md](src/literal/map.md)), `tree.rs` `Literal.sql`, `Clone`, `Drop`. |
 | `src/failure.rs`, `src/keys.rs` | The `repark_error::Error` builders and `MAX_NESTING`; the field metadata keys. |
 | `src/stored.rs`, `src/stored/` | The stored forms (unit T1): `kind.rs` types and fields, `meta.rs` metadata, `value.rs` scalars; `tests/` the generator and the hostile texts. |
 | `tests/cells/`, `tests/fixtures/` | Tests driven by Spark 4.1.2 cells. Unit tests sit beside each module. |
@@ -112,33 +112,35 @@ whose type signatures are data.
 A type is generator JSON (`{"a": t, "n"}` array, `{"k", "v", "n"}` map, `{"s": [...]}` struct). F2's files:
 `printed.tsv`, `scalars.tsv`, `value_text.tsv`, `equality.tsv`. The fix round of 2026-12-07 added `java_fold.tsv`, `lcase_keys.tsv`,
 `case_pairs.tsv`, `collated.tsv`, `named_struct.tsv`, `string_equality.tsv`, `interval_parts.tsv`; code points are decimal
-(the spell checker reads hex as words). Re-recording is F6's.
+(the spell checker reads hex as words). Re-recording is F6's. Round 2's cells are listed in
+[src/literal/map.md](src/literal/map.md).
 
 **Errors** are `repark_error::Error` (invariant 9). RePark's own: `REPARK_TYPE_INTEGER_OUT_OF_RANGE` (Spark raises a raw
 `NumberFormatException`), `REPARK_TYPE_NESTING_TOO_DEEP` (Spark: a `StackOverflowError` from the type readers;
 `FAILED_TO_PARSE_TOO_COMPLEX` from a SQL statement), `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
-`REPARK_COLLATION_EQUALITY_UNDECIDED`. Parameters are filled but not yet checked against Spark (`proposals` of
-`COLLATION_INVALID_NAME` is empty). `missing_errors_doc` and `missing_panics_doc` are allowed in `lib.rs`.
+`REPARK_COLLATION_EQUALITY_UNDECIDED`. Spark's map and grouping refusals are listed in
+[src/literal/map.md](src/literal/map.md). `missing_errors_doc` and `missing_panics_doc` are allowed in `lib.rs`.
 
 **Nesting bound.** `MAX_NESTING` is 16,384 array, map and struct levels. Spark 4.1.2 has no bound of its own: it
 reads until the JVM stack overflows, and the edge moves with JIT warm-up (measured 2026-12-07, fresh JVMs:
 `parseDataType` arrays 750 cold to 8,000 warm, every depth from 9,000 to 16,000 failing, maps 3,000, structs 250 to 750, `parseTableSchema`
-arrays 6,000, `fromDDL` arrays 3,000). The bound is about twice the deepest text Spark was seen to read. A value
-carries its type at every level, so a value chain `n` deep holds about `n²/2` type nodes.
+arrays 6,000, `fromDDL` arrays 3,000). The bound is about twice the deepest text Spark was seen to read.
 The value constructors refuse past it (the type grammar's bound is the parser's `DEPTH_LIMIT`); every operation (printers, comparisons, `Clone`, `Drop`,
-`Debug`, `Literal.sql`, value equality) uses an explicit stack, so a deeper type built in code is still safe.
+`Debug`, `Literal.sql`, value equality) uses an explicit stack, so a deeper type built in code is still safe. Type parts
+are shared (`Arc`): `clone` is shallow and a value chain of 16,000 levels takes 52 ms and 12 MB (debug build).
 
 **Taking a type or a value apart.** `DataType`, `Scalar` and `MetadataValue` implement `Drop`, so Rust refuses to
 move a field out of one by pattern. A caller matches on a reference and clones the child it keeps. The plan spec's
 reader was changed this way when the fix round joined it.
 
-**Comparisons.** `PartialEq` is `equals_exact`. Case-insensitive names follow Java's `String.equalsIgnoreCase`:
+**Comparisons.** `PartialEq` is `equals_exact` for a type, `is_identical` for a value; the four comparisons of values
+are in [src/literal/map.md](src/literal/map.md). `equals_ignore_field_ids` compares metadata as Spark's `Metadata.equals`
+(`compare/metadata.rs`: a long and a double as doubles, `NaN` unequal, `0.0` equal to `-0.0`; inside arrays
+`java.util.Arrays.equals`; one object equal to itself). Case-insensitive names follow Java's `String.equalsIgnoreCase`:
 equal UTF-16 length, then per code point `toLowerCase(toUpperCase(c))`, from the standard library with a measured
-table of the code points Java 17 does not case (Unicode 14 to 17) and `İ` → `i`. Value equality: `equals_exact` is
-bits; `equals_null_safe` (`<=>`) and `equals_sql` (`=`) return `Err(REPARK_COLLATION_EQUALITY_UNDECIDED)` for a
-collation this crate does not decide, never `false`. Decided: binary-identical strings under any collation (after
-trimming spaces for `RTRIM`), `UTF8_BINARY`, and `UTF8_LCASE` by Spark's lowercase key (`İ` → `i̇`, `ς` → `σ`,
-else the simple lowercase), measured on every code point. `MapValue`'s duplicate-key check uses the same rule.
+table of the code points Java 17 does not case (Unicode 14 to 17) and `İ` → `i`. Strings are decided when
+binary-identical under any collation (after trimming spaces for `RTRIM`), under `UTF8_BINARY`, and under `UTF8_LCASE` by
+Spark's lowercase key (`İ` → `i̇`, `ς` → `σ`, else the simple lowercase), measured on every code point.
 
 **The reader left in unit P2b.** `parse_data_type`, `parse_table_schema`, `parse_ddl`, their `ParseOptions` and
 `DefaultTimestamp`, `src/read.rs` and `src/read/` (with `fold::spark_upper`, `failure::syntax` and
@@ -160,7 +162,7 @@ when they carry the JVM's tzdb and region ids and answer as Java does for every 
 in the session zone's wall time as Spark does (an overlap prints one text for two instants, and Spark reads it back as
 the earlier). A collated string prints `'x' collate NAME`; `NAMED_STRUCT` prints field names raw. Float text follows JDK 17. `VARIANT`, `GEOMETRY` and
 `GEOGRAPHY` have only a typed `NULL`. An interval from parts refuses a part outside its fields, as Spark does.
-A `CHAR(n)` value is padded to `n` characters when built, so a huge `n` allocates that much.
+A `CHAR(n)` value keeps its text without the padding: `text()` pads on demand, `sql` prints `CAST('a' AS CHAR(n))`.
 
 **Depth-safe leaves (unit T3b).** `stored.rs` gives `DataType`, `Scalar`, `Metadata`, `MetadataValue`, `Field`,
 `Schema` and `Collation` `repark_error::deep_leaf!` impls. They are safe at any depth by their own explicit
@@ -182,10 +184,11 @@ stacks, so the impl calls their own `Clone`, comparison and `Debug`. This is wha
 - Writing, reading and dropping use explicit stacks, as every other operation here. The reader refuses a type,
   a value or metadata nested past `MAX_NESTING` (a `REPARK_TYPE_NESTING_TOO_DEEP` cause under the reader's
   error), so a type at the bound reads back on a 2 MiB stack.
-- A `CHAR(n)` value whose text is shorter than `n` is refused on read, so a read length never sizes the padding.
-  The printer always writes the padded text, so no printed form is lost.
-- The round trip compares `equals_exact` (field ids, metadata, nullability) for types and `equals_exact` plus
-  the type's `equals_exact` for values.
+- The reader reads only what the writer writes: a sign or leading zero, an overflowing float, a `NaN` tag that is
+  no `NaN`, upper-case hex, a `CHAR` text not of its length, a metadata key twice, empty `:metadata`, a
+  collation not spelled canonically and a tagged `UTF8_BINARY` string are refused. Metadata keys read in any order
+  (the recorder's) and print sorted. A `CHAR` is written padded.
+- The round trip compares `equals_exact` for types and `is_identical` for values (signalling `NaN`s generated).
 
 **Arrow.** No conversion lives here (invariant 3: unit F2b). `keys.rs` names the field metadata keys only.
 

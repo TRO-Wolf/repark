@@ -1,5 +1,7 @@
 mod tree;
 
+use std::sync::Arc;
+
 use repark_error::{Condition, Error};
 
 use crate::collate::Collation;
@@ -36,12 +38,12 @@ pub enum DataType {
     YearMonthInterval(YearMonthRange),
     DayTimeInterval(DayTimeRange),
     Array {
-        element: Box<DataType>,
+        element: Arc<DataType>,
         contains_null: bool,
     },
     Map {
-        key: Box<DataType>,
-        value: Box<DataType>,
+        key: Arc<DataType>,
+        value: Arc<DataType>,
         value_contains_null: bool,
     },
     Struct(Vec<Field>),
@@ -59,7 +61,7 @@ impl DataType {
     #[must_use]
     pub fn array(element: DataType, contains_null: bool) -> Self {
         Self::Array {
-            element: Box::new(element),
+            element: Arc::new(element),
             contains_null,
         }
     }
@@ -67,8 +69,8 @@ impl DataType {
     #[must_use]
     pub fn map(key: DataType, value: DataType, value_contains_null: bool) -> Self {
         Self::Map {
-            key: Box::new(key),
-            value: Box::new(value),
+            key: Arc::new(key),
+            value: Arc::new(value),
             value_contains_null,
         }
     }

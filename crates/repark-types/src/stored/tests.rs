@@ -1,5 +1,6 @@
 mod generate;
 mod hostile;
+mod totality;
 
 use std::time::Instant;
 
@@ -52,7 +53,7 @@ fn stored_values_round_trip() {
         let first = print_value(&value);
         assert_eq!(first, print_value(&value), "a second print differs");
         let back: Scalar = read_back(&first);
-        assert!(back.equals_exact(&value), "read back unequal:\n{first}");
+        assert!(back.is_identical(&value), "read back unequal:\n{first}");
         assert!(back.data_type().equals_exact(&value.data_type()), "{first}");
         assert_eq!(print_value(&back), first);
     }
@@ -141,7 +142,7 @@ fn hostile_type_and_value_texts_never_panic() {
         totals[0] += read;
         totals[1] += refused;
         let text = print_value(&generator.scalar(0));
-        let (read, refused) = mutated::<Scalar>(&text, &mut generator, Scalar::equals_exact);
+        let (read, refused) = mutated::<Scalar>(&text, &mut generator, Scalar::is_identical);
         totals[2] += read;
         totals[3] += refused;
     }
@@ -190,7 +191,7 @@ fn a_value_at_the_bound_reads_back_on_a_small_stack() {
         let nulls = vec![Scalar::Null(element.clone())];
         let value = Scalar::Array(ArrayValue::new(element, true, nulls).expect("at the bound"));
         let back: Scalar = read_back(&print_value(&value));
-        assert!(back.equals_exact(&value));
+        assert!(back.is_identical(&value));
         drop(back);
         let past = print_value(&chain(MAX_NESTING, 0));
         let text = format!("(array (array {} true) [])", past.trim_end());

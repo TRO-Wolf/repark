@@ -20,7 +20,11 @@ impl Text for Collation {
 
     fn read(r: &mut Reader) -> Result<Self, Error> {
         let name = r.string()?;
-        Collation::from_name(&name).map_err(|e| invalid(r, "collation", e))
+        let collation = Collation::from_name(&name).map_err(|e| invalid(r, "collation", e))?;
+        if collation.name() != name {
+            return Err(r.error(&format!("collation {name} is written {}", collation.name())));
+        }
+        Ok(collation)
     }
 }
 

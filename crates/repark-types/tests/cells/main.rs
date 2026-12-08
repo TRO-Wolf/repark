@@ -1,9 +1,12 @@
+mod comparisons;
+mod cost;
 mod equality;
 mod findings;
 mod fuzz;
 mod grids;
 mod nesting;
 mod printed;
+mod review;
 mod scalars;
 mod support;
 mod values;

@@ -52,11 +52,16 @@ fn s2_value_equality_follows_the_collation() {
     let rtrim = Collation::from_name("UTF8_BINARY_RTRIM").expect("collation");
     let a = Scalar::String("a".to_string(), lcase);
     let upper = Scalar::String("A".to_string(), lcase);
-    assert_eq!(a.equals_sql(&upper), Ok(Some(true)));
-    assert_eq!(a.equals_null_safe(&upper), Ok(true));
+    assert_eq!(a.equal_to(&upper).into_result(), Ok(Some(true)));
+    assert_eq!(
+        a.equal_null_safe(&upper)
+            .into_result()
+            .map(|v| v == Some(true)),
+        Ok(true)
+    );
     let padded = Scalar::String("a ".to_string(), rtrim);
     let bare = Scalar::String("a".to_string(), rtrim);
-    assert_eq!(padded.equals_sql(&bare), Ok(Some(true)));
+    assert_eq!(padded.equal_to(&bare).into_result(), Ok(Some(true)));
 }
 
 #[test]

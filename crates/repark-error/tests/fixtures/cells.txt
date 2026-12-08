@@ -3692,3 +3692,72 @@ message	[INVALID_SQL_SYNTAX.CREATE_TEMP_TABLE_USING_PROVIDER] Invalid SQL syntax
 printed	\n[INVALID_SQL_SYNTAX.CREATE_TEMP_TABLE_USING_PROVIDER] Invalid SQL syntax: CREATE TEMPORARY TABLE ... USING ... is a deprecated syntax. To overcome the issue, please use CREATE TEMPORARY VIEW instead. SQLSTATE: 42000\n== SQL (line 1, position 1) ==\nCREATE TEMPORARY TABLE t (a INT) USING parquet\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
 plan	no
 end
+cell	duplicated_map_key
+spark	4.1.2
+recorded	2026-12-07T22:56:04Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT map(1, 2, 1, 3) AS r
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+printed	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+plan	no
+end
+cell	null_map_key
+spark	4.1.2
+recorded	2026-12-07T22:56:04Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT map(CAST(NULL AS INT), 1) AS r
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	NULL_MAP_KEY
+sqlstate	2200E
+template	Cannot use null as map key.
+message	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+printed	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+plan	no
+end
+cell	group_expression_variant
+spark	4.1.2
+recorded	2026-12-07T22:56:04Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT count(*) FROM (SELECT x FROM (SELECT CAST(NULL AS VARIANT) AS x) GROUP BY x)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE
+sqlstate	42822
+template	The expression <sqlExpr> cannot be used as a grouping expression because its data type <dataType> is not an orderable data type.
+parameter	dataType	"VARIANT"
+parameter	sqlExpr	"x"
+context	fragment	81	81	1	81
+text	SELECT count(*) FROM (SELECT x FROM (SELECT CAST(NULL AS VARIANT) AS x) GROUP BY x)
+fragment	x
+summary	== SQL (line 1, position 82) ==\n...NULL AS VARIANT) AS x) GROUP BY x)\n                                   ^\n
+message	[GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE] The expression "x" cannot be used as a grouping expression because its data type "VARIANT" is not an orderable data type. SQLSTATE: 42822
+printed	[GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE] The expression "x" cannot be used as a grouping expression because its data type "VARIANT" is not an orderable data type. SQLSTATE: 42822; line 1 pos 81
+plan	yes
+end
+cell	datatype_cannot_order_group
+spark	4.1.2
+recorded	2026-12-07T22:59:09Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+statement	SELECT count(*) FROM (SELECT x FROM (SELECT named_struct('a', make_interval(0, 1), 'b', 'x' COLLATE UTF8_LCASE) AS x UNION ALL SELECT named_struct('a', make_interval(0, 1), 'b', 'X' COLLATE UTF8_LCASE) AS x) GROUP BY x)
+python	pyspark.errors.exceptions.captured.IllegalArgumentException
+java	org.apache.spark.SparkIllegalArgumentException
+condition	DATATYPE_CANNOT_ORDER
+sqlstate	0A000
+template	Type <dataType> does not support ordered operations.
+parameter	dataType	PhysicalCalendarIntervalType
+message	[DATATYPE_CANNOT_ORDER] Type PhysicalCalendarIntervalType does not support ordered operations. SQLSTATE: 0A000
+printed	[DATATYPE_CANNOT_ORDER] Type PhysicalCalendarIntervalType does not support ordered operations. SQLSTATE: 0A000
+plan	no
+end

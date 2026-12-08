@@ -521,8 +521,8 @@ fn hostile_tree_texts_never_panic() {
     );
 }
 
-const DEBUG_PLAIN: u64 = 0x5f5c_0552_1c99_a4a8;
-const DEBUG_PRETTY: u64 = 0x4a19_ab42_04f0_f3cc;
+const DEBUG_PLAIN: u64 = 0xafc4_fbae_e59d_f8cf;
+const DEBUG_PRETTY: u64 = 0x6004_b591_3146_2439;
 
 fn shown(tree: &Tree) -> (String, String) {
     match tree {

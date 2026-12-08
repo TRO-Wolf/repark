@@ -171,7 +171,7 @@ thread. Each node's `write` returns at once when the writer is cut (`Writer::is_
 caller's stack stops after 64 groups. Since T3 no node derives `Clone`, `PartialEq` or `Debug`: `repark-error`'s `Deep` and
 `deep_*` macros (shared since T3b) give each a depth-carrying form that moves to a fresh stack after 128 node levels
 ([repark-error's stack notes](../repark-error/src/stack/map.md)), and `Walk` is an explicit stack (`step`). `Debug`
-prints byte for byte as the derive did (`debug_prints_as_the_derive_did`). `Drop` fits more than 16,384 levels. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
+prints byte for byte as the derive did (`debug_prints_as_the_derive_did`; its digest moved with the `CHAR` literal text, types fix round 2). `Drop` fits more than 16,384 levels. The forms of types and values are `repark-types`' (explicit stacks); this crate keeps its nodes',
 the origin's (`Span`'s form is `repark-error`'s), `WrittenType`'s and `Payload`'s.
 
 **Tests that hold the shape.** `generated_trees_round_trip` (21,000 trees, every kind and variant, depth 4, print

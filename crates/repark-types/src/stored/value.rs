@@ -47,7 +47,7 @@ fn write_char(value: &Scalar, text: &CharValue, w: &mut Writer) {
     let padded = matches!(value.data_type(), DataType::Char(_));
     w.open(if padded { "char" } else { "varchar" });
     w.atom(text.length().get().to_string());
-    w.string(text.text());
+    w.string(&text.text());
     w.close();
 }
 
@@ -154,35 +154,41 @@ fn put<'a>(value: &'a Scalar, steps: &mut Vec<Put<'a>>, w: &mut Writer) {
     }
 }
 
-fn number<T: std::str::FromStr>(r: &mut Reader) -> Result<T, Error> {
+fn number<T: std::str::FromStr + ToString>(r: &mut Reader) -> Result<T, Error> {
     let atom = r.atom()?;
     atom.parse::<T>()
-        .map_err(|_| r.error(&format!("expected a number, found {atom}")))
+        .ok()
+        .filter(|value| value.to_string() == atom)
+        .ok_or_else(|| r.error(&format!("expected a number, found {atom}")))
 }
 
 fn read_float(r: &mut Reader) -> Result<f32, Error> {
     let atom = r.atom()?;
-    if let Some(bits) = atom.strip_prefix("nan:") {
-        return u32::from_str_radix(bits, 16)
-            .map(f32::from_bits)
-            .map_err(|_| r.error("bad NaN bits"));
-    }
-    atom.parse::<f32>()
-        .map_err(|_| r.error(&format!("expected a number, found {atom}")))
+    let value = match atom.strip_prefix("nan:") {
+        Some(bits) => u32::from_str_radix(bits, 16).ok().map(f32::from_bits),
+        None => atom.parse::<f32>().ok(),
+    };
+    value
+        .filter(|v| float_text(*v) == atom)
+        .ok_or_else(|| r.error(&format!("expected a float, found {atom}")))
 }
 
 fn unhex(r: &Reader, text: &str) -> Result<Vec<u8>, Error> {
     if !text.len().is_multiple_of(2) {
         return Err(r.error("odd hex length"));
     }
-    (0..text.len())
+    let bytes = (0..text.len())
         .step_by(2)
         .map(|at| {
             text.get(at..at + 2)
                 .and_then(|pair| u8::from_str_radix(pair, 16).ok())
                 .ok_or_else(|| r.error("bad hex"))
         })
-        .collect()
+        .collect::<Result<Vec<u8>, Error>>()?;
+    if hex(&bytes) != text {
+        return Err(r.error("hex digits are lowercase"));
+    }
+    Ok(bytes)
 }
 
 fn read_decimal(r: &mut Reader) -> Result<Scalar, Error> {
@@ -198,13 +204,17 @@ fn read_decimal(r: &mut Reader) -> Result<Scalar, Error> {
 fn read_char(r: &mut Reader, tag: &str) -> Result<Scalar, Error> {
     let length = CharLength::new(number(r)?).map_err(|e| invalid(r, "length", e))?;
     let text = r.string()?;
+    let count = text.chars().count();
+    let width = usize::try_from(length.get()).unwrap_or(usize::MAX);
     let value = if tag == "char" {
-        let short = usize::try_from(length.get()).map_or(true, |n| text.chars().count() < n);
-        if short {
-            return Err(r.error("a char value is shorter than its length"));
+        if count != width {
+            return Err(r.error("a char value is not as long as its length"));
         }
         CharValue::char(&text, length)
     } else {
+        if count > width {
+            return Err(r.error("a varchar value is longer than its length"));
+        }
         CharValue::varchar(&text, length)
     };
     value
@@ -239,7 +249,11 @@ fn read_leaf(r: &mut Reader, tag: &str) -> Result<Scalar, Error> {
         "decimal" => read_decimal(r)?,
         "string" => {
             let text = r.string()?;
-            Scalar::String(text, Collation::read(r)?)
+            let collation = Collation::read(r)?;
+            if collation.is_utf8_binary() {
+                return Err(r.error("a UTF8_BINARY string is written bare"));
+            }
+            Scalar::String(text, collation)
         }
         "char" | "varchar" => read_char(r, tag)?,
         "binary" => {

@@ -144,7 +144,7 @@ pub struct Rows {
 }
 
 fn same_row(left: &[Scalar], right: &[Scalar]) -> bool {
-    left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.equals_exact(b))
+    left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.is_identical(b))
 }
 
 fn shown(values: &[Scalar]) -> String {

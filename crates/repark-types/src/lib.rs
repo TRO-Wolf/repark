@@ -17,8 +17,8 @@ pub use collate::Collation;
 pub use columns::{COMMENT_KEY, Field, FieldId, Metadata, MetadataValue, Schema};
 pub use failure::MAX_NESTING;
 pub use literal::{
-    ArrayValue, CalendarIntervalValue, CharValue, DayTimeValue, DecimalValue, MapValue, Scalar,
-    StructValue, TimeValue, YearMonthValue,
+    ArrayValue, CalendarIntervalValue, CharValue, DayTimeValue, DecimalValue, Equality, MapValue,
+    Scalar, StructValue, TimeValue, YearMonthValue,
 };
 pub use logical::{
     CharLength, DEFAULT_DECIMAL, DEFAULT_TIME_PRECISION, DataType, DayTimeField, DayTimeRange,

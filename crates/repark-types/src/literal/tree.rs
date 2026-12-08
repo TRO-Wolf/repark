@@ -165,7 +165,18 @@ impl Scalar {
                 format!("{}BD", text::decimal_text(d.unscaled, d.data_type.scale()))
             }
             Self::String(s, c) => text::collated_literal(s, *c),
-            Self::Char(c) => text::string_literal(&c.text),
+            Self::Char(c) => {
+                let declared = if c.padded {
+                    DataType::Char(c.length)
+                } else {
+                    DataType::Varchar(c.length)
+                };
+                format!(
+                    "CAST({} AS {})",
+                    text::string_literal(&c.text),
+                    declared.sql()
+                )
+            }
             Self::Binary(b) => text::binary_literal(b),
             Self::Date(d) => format!("DATE '{}'", text::date_text(i64::from(*d))),
             Self::Timestamp(t) => format!("TIMESTAMP '{}'", text::timestamp_in(*t, zone)),

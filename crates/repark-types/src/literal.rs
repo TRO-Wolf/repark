@@ -3,6 +3,8 @@ mod same;
 mod text;
 mod tree;
 
+use std::borrow::Cow;
+
 use repark_error::{Condition, Error};
 
 use crate::collate::Collation;
@@ -12,6 +14,8 @@ use crate::logical::{
     CharLength, DataType, DayTimeField, DayTimeRange, DecimalType, TimePrecision, YearMonthField,
     YearMonthRange,
 };
+
+pub use same::Equality;
 
 const NANOS_PER_DAY: i64 = 86_400_000_000_000;
 
@@ -80,11 +84,8 @@ pub struct CharValue {
 impl CharValue {
     pub fn char(text: &str, length: CharLength) -> Result<Self, Error> {
         let fitted = fit(text, length)?;
-        let count = fitted.chars().count();
-        let width = usize::try_from(length.get()).unwrap_or(usize::MAX);
-        let pad = " ".repeat(width.saturating_sub(count));
         Ok(Self {
-            text: fitted + &pad,
+            text: fitted.trim_end_matches(' ').to_string(),
             length,
             padded: true,
         })
@@ -99,7 +100,20 @@ impl CharValue {
     }
 
     #[must_use]
-    pub fn text(&self) -> &str {
+    pub fn text(&self) -> Cow<'_, str> {
+        if !self.padded {
+            return Cow::Borrowed(&self.text);
+        }
+        let width = usize::try_from(self.length.get()).unwrap_or(usize::MAX);
+        let count = self.text.chars().count();
+        let mut padded = String::with_capacity(self.text.len() + width.saturating_sub(count));
+        padded.push_str(&self.text);
+        padded.extend(std::iter::repeat_n(' ', width.saturating_sub(count)));
+        Cow::Owned(padded)
+    }
+
+    #[must_use]
+    pub fn content(&self) -> &str {
         &self.text
     }
 
@@ -292,14 +306,14 @@ pub struct StructValue {
 
 fn conforms(value: &Scalar, declared: &DataType) -> bool {
     match (value, declared) {
-        (Scalar::Null(found), _) => found.equals_ignore_field_ids(declared),
+        (Scalar::Null(found), _) => found.equals_exact(declared),
         (
             Scalar::Array(a),
             DataType::Array {
                 element,
                 contains_null,
             },
-        ) => a.contains_null == *contains_null && a.element_type.equals_ignore_field_ids(element),
+        ) => a.contains_null == *contains_null && a.element_type.equals_exact(element),
         (
             Scalar::Map(m),
             DataType::Map {
@@ -309,15 +323,15 @@ fn conforms(value: &Scalar, declared: &DataType) -> bool {
             },
         ) => {
             m.value_contains_null == *value_contains_null
-                && m.key_type.equals_ignore_field_ids(key)
-                && m.value_type.equals_ignore_field_ids(value)
+                && m.key_type.equals_exact(key)
+                && m.value_type.equals_exact(value)
         }
         (Scalar::Struct(s), DataType::Struct(fields)) => {
             s.fields.len() == fields.len()
                 && s.fields
                     .iter()
                     .zip(fields)
-                    .all(|(found, wanted)| found.equals_ignore_field_ids(wanted))
+                    .all(|(found, wanted)| found.equals_exact(wanted))
         }
         (Scalar::Array(_) | Scalar::Map(_) | Scalar::Struct(_), _) => false,
         (
@@ -340,7 +354,7 @@ fn conforms(value: &Scalar, declared: &DataType) -> bool {
             | Scalar::YearMonthInterval(_)
             | Scalar::DayTimeInterval(_),
             _,
-        ) => value.data_type().equals_ignore_field_ids(declared),
+        ) => value.data_type().equals_exact(declared),
     }
 }
 
@@ -385,17 +399,11 @@ impl MapValue {
         value_contains_null: bool,
         entries: Vec<(Scalar, Scalar)>,
     ) -> Result<Self, Error> {
-        for (index, (key, value)) in entries.iter().enumerate() {
-            check_slot(&key_type, false, key)?;
+        for (key, value) in &entries {
+            check_slot(&key_type, true, key)?;
             check_slot(&value_type, value_contains_null, value)?;
-            for (earlier, _) in entries.get(..index).unwrap_or_default() {
-                if earlier.equals_null_safe(key)? {
-                    let map =
-                        DataType::map(key_type.clone(), value_type.clone(), value_contains_null);
-                    return Err(out_of_range(&map.sql(), &key.sql()));
-                }
-            }
         }
+        same::check_keys(&entries)?;
         let keys = nested_once(&key_type, entries.iter().map(|(key, _)| key))?;
         let values = nested_once(&value_type, entries.iter().map(|(_, value)| value))?;
         Ok(Self {

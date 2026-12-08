@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use crate::logical::DataType;
 
@@ -72,7 +73,7 @@ impl Metadata {
 #[derive(Debug, Clone)]
 pub struct Field {
     name: String,
-    data_type: DataType,
+    data_type: Arc<DataType>,
     nullable: bool,
     metadata: Metadata,
     id: Option<FieldId>,
@@ -83,7 +84,7 @@ impl Field {
     pub fn new(name: impl Into<String>, data_type: DataType, nullable: bool) -> Self {
         Self {
             name: name.into(),
-            data_type,
+            data_type: Arc::new(data_type),
             nullable,
             metadata: Metadata::new(),
             id: None,
@@ -110,18 +111,12 @@ impl Field {
         self
     }
 
-    pub(crate) fn with_type(&self, data_type: DataType) -> Self {
-        Self {
-            name: self.name.clone(),
-            data_type,
-            nullable: self.nullable,
-            metadata: self.metadata.clone(),
-            id: self.id,
-        }
+    pub(crate) fn shared_type(&self) -> &Arc<DataType> {
+        &self.data_type
     }
 
-    pub(crate) fn data_type_mut(&mut self) -> &mut DataType {
-        &mut self.data_type
+    pub(crate) fn take_type(&mut self) -> Arc<DataType> {
+        std::mem::replace(&mut self.data_type, DataType::placeholder())
     }
 
     #[must_use]

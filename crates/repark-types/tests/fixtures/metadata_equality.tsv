@@ -1,0 +1,21 @@
+id	spark	settings	recorded_utc	case	left	right	equals
+M00	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	long_double	{"x":1}	{"x":1.0}	true
+M01	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	big	{"x":9007199254740993}	{"x":9007199254740992.0}	true
+M02	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	zeros	{"x":0.0}	{"x":-0.0}	true
+M03	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_zeros	{"x":[0.0]}	{"x":[-0.0]}	false
+M04	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_long_double	{"x":[1]}	{"x":[1.0]}	false
+M05	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_empty	{"x":[]}	{"x":[]}	true
+M06	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	nested_long_double	{"x":{"y":1}}	{"x":{"y":1.0}}	true
+M07	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	nested_zeros	{"x":{"y":0.0}}	{"x":{"y":-0.0}}	true
+M08	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_md_long_double	{"x":[{"y":1}]}	{"x":[{"y":1.0}]}	true
+M09	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_str	{"x":["a"]}	{"x":["a"]}	true
+M10	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_bool	{"x":[true]}	{"x":[true]}	true
+M11	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	null	{"x":null}	{"x":null}	true
+M12	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	str_long	{"x":"1"}	{"x":1}	false
+M13	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	bool_long	{"x":true}	{"x":1}	false
+M14	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	keys	{"x":1}	{"y":1}	false
+M15	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	neg	{"x":-1}	{"x":-1.0}	true
+M16	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	nan_twice	putDouble(x, NaN)	putDouble(x, NaN)	false
+M17	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	arr_nan_payloads	putDoubleArray(x, [bits 7ff8000000000001])	putDoubleArray(x, [bits 7ff8000000000000])	true
+M18	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	nested_nan	putMetadata(m, putDouble(x, NaN))	putMetadata(m, putDouble(x, NaN))	false
+M19	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T23:15:49Z	nan_same_object	putDouble(x, NaN)	the same object	true

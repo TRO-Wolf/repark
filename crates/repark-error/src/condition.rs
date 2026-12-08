@@ -117,6 +117,10 @@ conditions! {
     StInvalidSridValue => ST_INVALID_SRID_VALUE,
     InvalidSchemaParseError => INVALID_SCHEMA_PARSE_ERROR,
     ExceedLimitLength => EXCEED_LIMIT_LENGTH,
+    DuplicatedMapKey => DUPLICATED_MAP_KEY,
+    NullMapKey => NULL_MAP_KEY,
+    GroupExpressionTypeIsNotOrderable => GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE,
+    DatatypeCannotOrder => DATATYPE_CANNOT_ORDER,
     WrongNumArgsWithoutSuggestion => function::WRONG_NUM_ARGS_WITHOUT_SUGGESTION,
     WrongNumArgsWithSuggestion => function::WRONG_NUM_ARGS_WITH_SUGGESTION,
     NamedParametersNotSupported => function::NAMED_PARAMETERS_NOT_SUPPORTED,
@@ -672,6 +676,47 @@ const EXCEED_LIMIT_LENGTH: Entry = Entry {
     sub_message: None,
     unprinted: &[],
     family: Family::Runtime,
+};
+
+const DUPLICATED_MAP_KEY: Entry = Entry {
+    name: "DUPLICATED_MAP_KEY",
+    sql_state: Some("23505"),
+    message: &[
+        "Duplicate map key <key> was found, please check the input data.",
+        "If you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to \"LAST_WIN\" so that the key inserted at last takes precedence.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Runtime,
+};
+
+const NULL_MAP_KEY: Entry = Entry {
+    name: "NULL_MAP_KEY",
+    sql_state: Some("2200E"),
+    message: &["Cannot use null as map key."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Runtime,
+};
+
+const GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE: Entry = Entry {
+    name: "GROUP_EXPRESSION_TYPE_IS_NOT_ORDERABLE",
+    sql_state: Some("42822"),
+    message: &[
+        "The expression <sqlExpr> cannot be used as a grouping expression because its data type <dataType> is not an orderable data type.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+const DATATYPE_CANNOT_ORDER: Entry = Entry {
+    name: "DATATYPE_CANNOT_ORDER",
+    sql_state: Some("0A000"),
+    message: &["Type <dataType> does not support ordered operations."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::IllegalArgument,
 };
 
 const REPARK_TYPE_INTEGER_OUT_OF_RANGE: Entry = Entry {

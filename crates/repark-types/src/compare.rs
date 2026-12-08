@@ -1,5 +1,9 @@
-use crate::columns::{Field, Schema};
+use std::sync::Arc;
+
+use crate::columns::{Field, Metadata, Schema};
 use crate::logical::DataType;
+
+mod metadata;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Names {
@@ -15,22 +19,30 @@ enum Nulls {
     Widening,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Meta {
+    Ignore,
+    Bits,
+    Spark,
+}
+
 #[derive(Debug, Clone, Copy)]
 struct Rules {
     names: Names,
     nulls: Nulls,
-    metadata: bool,
+    metadata: Meta,
     ids: bool,
 }
 
 const EXACT: Rules = Rules {
     names: Names::Exact,
     nulls: Nulls::Exact,
-    metadata: true,
+    metadata: Meta::Bits,
     ids: true,
 };
 
 const SPARK_EQUALS: Rules = Rules {
+    metadata: Meta::Spark,
     ids: false,
     ..EXACT
 };
@@ -38,7 +50,7 @@ const SPARK_EQUALS: Rules = Rules {
 const IGNORE_NULLABILITY: Rules = Rules {
     names: Names::Exact,
     nulls: Nulls::Ignore,
-    metadata: false,
+    metadata: Meta::Ignore,
     ids: false,
 };
 
@@ -50,7 +62,7 @@ const IGNORE_CASE_AND_NULLABILITY: Rules = Rules {
 const STRUCTURAL: Rules = Rules {
     names: Names::Ignore,
     nulls: Nulls::Exact,
-    metadata: false,
+    metadata: Meta::Ignore,
     ids: false,
 };
 
@@ -62,7 +74,7 @@ const STRUCTURAL_IGNORE_NULLABILITY: Rules = Rules {
 const COMPATIBLE_NULLABILITY: Rules = Rules {
     names: Names::Exact,
     nulls: Nulls::Widening,
-    metadata: false,
+    metadata: Meta::Ignore,
     ids: false,
 };
 
@@ -82,20 +94,42 @@ fn names_match(rules: Rules, a: &str, b: &str) -> bool {
     }
 }
 
+fn metadata_match(rules: Rules, a: &Metadata, b: &Metadata) -> bool {
+    match rules.metadata {
+        Meta::Ignore => true,
+        Meta::Bits => a == b,
+        Meta::Spark => metadata::spark_equals(a, b),
+    }
+}
+
 fn field_facts_match(rules: Rules, a: &Field, b: &Field) -> bool {
-    names_match(rules, a.name(), b.name())
-        && nulls_match(rules, a.nullable(), b.nullable())
-        && (!rules.metadata || a.metadata() == b.metadata())
-        && (!rules.ids || a.id() == b.id())
+    std::ptr::eq(a, b)
+        || (names_match(rules, a.name(), b.name())
+            && nulls_match(rules, a.nullable(), b.nullable())
+            && metadata_match(rules, a.metadata(), b.metadata())
+            && (!rules.ids || a.id() == b.id()))
 }
 
 fn fields_match(rules: Rules, a: &Field, b: &Field) -> bool {
     field_facts_match(rules, a, b) && types_match(rules, a.data_type(), b.data_type())
 }
 
+fn push_shared<'a>(
+    pending: &mut Vec<(&'a DataType, &'a DataType)>,
+    a: &'a Arc<DataType>,
+    b: &'a Arc<DataType>,
+) {
+    if !Arc::ptr_eq(a, b) {
+        pending.push((a, b));
+    }
+}
+
 fn types_match(rules: Rules, a: &DataType, b: &DataType) -> bool {
     let mut pending = vec![(a, b)];
     while let Some(pair) = pending.pop() {
+        if std::ptr::eq(pair.0, pair.1) {
+            continue;
+        }
         let equal = match pair {
             (
                 DataType::Array {
@@ -107,7 +141,7 @@ fn types_match(rules: Rules, a: &DataType, b: &DataType) -> bool {
                     contains_null: nb,
                 },
             ) => {
-                pending.push((ea, eb));
+                push_shared(&mut pending, ea, eb);
                 nulls_match(rules, *na, *nb)
             }
             (
@@ -122,16 +156,14 @@ fn types_match(rules: Rules, a: &DataType, b: &DataType) -> bool {
                     value_contains_null: nb,
                 },
             ) => {
-                pending.push((ka, kb));
-                pending.push((va, vb));
+                push_shared(&mut pending, ka, kb);
+                push_shared(&mut pending, va, vb);
                 nulls_match(rules, *na, *nb)
             }
             (DataType::Struct(fa), DataType::Struct(fb)) => {
-                pending.extend(
-                    fa.iter()
-                        .zip(fb)
-                        .map(|(x, y)| (x.data_type(), y.data_type())),
-                );
+                for (x, y) in fa.iter().zip(fb) {
+                    push_shared(&mut pending, x.shared_type(), y.shared_type());
+                }
                 fa.len() == fb.len()
                     && fa
                         .iter()
