@@ -30,6 +30,41 @@ pub(crate) struct From {
     pub entry: Option<Entry>,
 }
 
+pub(crate) struct Selected {
+    pub from: Plan,
+    pub entry: Option<Entry>,
+    pub items: Vec<ProjectItem>,
+    pub columns: Vec<OutputItem>,
+    pub renamed: Vec<bool>,
+}
+
+impl Selected {
+    pub(crate) fn qualifiers(&self) -> crate::sort::Qualifiers {
+        self.items
+            .iter()
+            .zip(&self.renamed)
+            .map(|(item, renamed)| match (item, &self.entry) {
+                (ProjectItem::Keep(reference), Some(entry))
+                    if !renamed && entry.columns.iter().any(|column| column.id == reference.id) =>
+                {
+                    entry.qualifiers.clone()
+                }
+                (ProjectItem::Keep(_) | ProjectItem::Define(_), _) => Vec::new(),
+            })
+            .collect()
+    }
+
+    pub(crate) fn project(self) -> Output {
+        Output {
+            plan: Plan::Project(Project {
+                input: Box::new(self.from),
+                items: self.items,
+            }),
+            columns: self.columns,
+        }
+    }
+}
+
 pub(crate) fn full_name(name: &RelationName) -> Vec<String> {
     let mut parts = match &name.catalog {
         CatalogRef::Named(catalog) => vec![catalog.clone()],
@@ -48,7 +83,7 @@ pub(crate) fn stack_of(entry: Option<Entry>) -> ScopeStack {
     stack
 }
 
-fn entry_of(mut stack: ScopeStack) -> Option<Entry> {
+pub(crate) fn entry_of(mut stack: ScopeStack) -> Option<Entry> {
     stack.pop().and_then(|mut scope| scope.entries.pop())
 }
 
@@ -93,39 +128,53 @@ impl Binder<'_> {
             let (plan, columns) = self.inline(&query.origin, rows, &[])?;
             return Ok(Output { plan, columns });
         }
+        if let RelationKind::Sort { input, order, .. } = &query.kind {
+            return self.sorted(&query.origin, input, order, ctes);
+        }
+        if let RelationKind::Distinct { input, .. } = &query.kind {
+            return self
+                .distinct(&query.origin, input, ctes)
+                .map(|(output, _)| output);
+        }
         let RelationKind::Project { input, items } = &query.kind else {
             return Err(self.refuse(&Unsupported::Relation(query.kind.tag()), &query.origin));
         };
+        self.selected(input, items, ctes).map(Selected::project)
+    }
+
+    pub(crate) fn selected<'q>(
+        &mut self,
+        input: &'q Relation,
+        items: &[Expr],
+        ctes: &[&'q Cte],
+    ) -> Result<Selected, Error> {
         let outer = std::mem::take(&mut self.aliases);
         let from = self.source(input, ctes);
         let listed = from.and_then(|from| self.listed(from, items));
         self.aliases = outer;
-        let (from, project, columns) = listed?;
-        Ok(Output {
-            plan: Plan::Project(Project {
-                input: Box::new(from),
-                items: project,
-            }),
-            columns,
-        })
+        listed
     }
 
-    fn listed(
-        &mut self,
-        from: From,
-        items: &[Expr],
-    ) -> Result<(Plan, Vec<ProjectItem>, Vec<OutputItem>), Error> {
+    fn listed(&mut self, from: From, items: &[Expr]) -> Result<Selected, Error> {
         let stack = stack_of(from.entry);
         let mut project = Vec::with_capacity(items.len());
         let mut columns: Vec<OutputItem> = Vec::with_capacity(items.len());
+        let mut renamed = Vec::with_capacity(items.len());
         for item in items {
             for (bound, column) in self.items(item, &stack)? {
                 project.push(bound);
                 columns.push(column);
+                renamed.push(matches!(item.kind, ExprKind::Alias { .. }));
             }
             self.aliases = columns.iter().map(|column| column.name.clone()).collect();
         }
-        Ok((from.plan, project, columns))
+        Ok(Selected {
+            from: from.plan,
+            entry: entry_of(stack),
+            items: project,
+            columns,
+            renamed,
+        })
     }
 
     fn source<'q>(&mut self, relation: &'q Relation, ctes: &[&'q Cte]) -> Result<From, Error> {
@@ -179,6 +228,8 @@ impl Binder<'_> {
             });
         }
         if let RelationKind::Project { .. }
+        | RelationKind::Sort { .. }
+        | RelationKind::Distinct { .. }
         | RelationKind::With { .. }
         | RelationKind::SetOperation { .. }
         | RelationKind::Limit { .. }

@@ -3,6 +3,7 @@ mod corpus;
 mod depth;
 mod dml;
 mod rules;
+mod sorted;
 mod support;
 mod typing;
 

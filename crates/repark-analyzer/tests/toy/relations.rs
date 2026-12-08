@@ -1,11 +1,65 @@
-use repark_analyzer::{LimitValue, RelationKind, RelationRules, RelationSource, SetOperation};
+use repark_analyzer::{
+    LimitValue, OnFailure, RelationKind, RelationRules, RelationSource, SetOperation, SortRules,
+    SortSource,
+};
+use repark_conf::Snapshot;
 use repark_error::Error;
 use repark_plan_logical::{Plan, Statement};
 use repark_testkit::function_lookup::MemoryFunctions;
+use repark_types::{DataType, Scalar};
 
 use crate::{Toy, bind_with};
 
 pub struct ToyRelations;
+
+pub struct ToySorts;
+
+impl SortRules for ToySorts {
+    fn sources(&self) -> &[SortSource] {
+        &[SortSource::Output]
+    }
+
+    fn on_failure(&self) -> OnFailure {
+        OnFailure::Refuse
+    }
+
+    fn ascending(&self) -> bool {
+        true
+    }
+
+    fn nulls_first(&self, ascending: bool) -> bool {
+        !ascending
+    }
+
+    fn ordinal(&self, _value: &Scalar, _settings: &Snapshot) -> Option<i64> {
+        None
+    }
+
+    fn out_of_range(&self, ordinal: i64, count: usize) -> Error {
+        Error::internal(format!("toy: position {ordinal} of {count}"))
+    }
+
+    fn all(&self) -> Option<&'static str> {
+        None
+    }
+
+    fn orderable(
+        &self,
+        data_type: &DataType,
+        _sql: &str,
+        _ascending: bool,
+        _nulls_first: bool,
+    ) -> Result<(), Error> {
+        match data_type {
+            DataType::Boolean => Err(Error::internal("toy: booleans have no order")),
+            _ => Ok(()),
+        }
+    }
+
+    fn distinct(&self, _names: &[String], _types: &[DataType]) -> Result<(), Error> {
+        Ok(())
+    }
+}
 
 impl RelationRules for ToyRelations {
     fn order(&self) -> &[RelationSource] {
@@ -207,4 +261,24 @@ fn a_set_operation_is_nullable_by_its_kind_over_both_sides() {
         "{}",
         error.message()
     );
+}
+
+#[test]
+fn the_toy_looks_up_a_sort_key_in_the_output_only_and_puts_nulls_last() {
+    let functions = MemoryFunctions::new(Vec::new()).unwrap();
+    let bound = bind_with(&Toy, &functions, "SELECT k AS j FROM ice.ns.t ORDER BY j").unwrap();
+    let Statement::Query(query) = &bound else {
+        panic!("a query");
+    };
+    let Plan::Sort(sort) = &query.input else {
+        panic!("a sort on top");
+    };
+    assert!(sort.keys[0].ascending && !sort.keys[0].nulls_first);
+    let refused = bind_with(&Toy, &functions, "SELECT k FROM ice.ns.t ORDER BY b").unwrap_err();
+    assert_eq!(
+        refused.condition().name(),
+        "UNRESOLVED_COLUMN.WITH_SUGGESTION"
+    );
+    let refused = bind_with(&Toy, &functions, "SELECT b FROM ice.ns.t ORDER BY b").unwrap_err();
+    assert!(refused.message().contains("toy: booleans have no order"));
 }

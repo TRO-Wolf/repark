@@ -85,6 +85,11 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A3a-C4 | error text | `LIMIT ?`, `LIMIT :n` and `LIMIT (SELECT 1)` are refused by name, where Spark reports an unbound parameter or an unfoldable limit. |
 | A3a-C5 | wrong nested nullability, on a form the corpus never uses | `INTERSECT` or `EXCEPT` whose second side has wider nested nullability than the first keeps the wider type, where Spark keeps the first side's. The logical plan's validator requires every input to fit the output. Five cells. Close by letting the validator ignore nullability of the later inputs of these two operators. |
 | A3a-C6 | latent | The analyzer ignores the column list of a `Values` relation, which the SQL parser always leaves empty. |
+| A3b-C1 | refuses where Spark answers | `SORT BY` and `CLUSTER BY` are refused by name, and `DISTRIBUTE BY` as the relation Repartition. Four corpus statements. |
+| A3b-C2 | refuses where Spark answers | A sort key qualified by a table of the first side of a set operation (`... UNION ALL ... ORDER BY p.a`) is not found: Spark's union keeps the first side's qualifiers. Not in the corpus. |
+| A3b-C3 | refuses where Spark answers | A sort key the select list dropped is carried through one projection only. Spark carries it through every single-input node but `DISTINCT`, an alias and a pipe, so `(SELECT a FROM p LIMIT 1) ORDER BY b` answers there. Not in the corpus. |
+| A3b-C4 | latent | A dialect whose sort lookup does not start with the output columns gets an internal error; Spark's starts there. |
+| A3b-C5 | not measured | Which error wins when a sort key is wrong in two ways, or `DISTINCT` meets another error, belongs to unit A5. |
 
 ## Ideas this follows
 

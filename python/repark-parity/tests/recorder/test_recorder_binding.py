@@ -61,3 +61,49 @@ def test_the_relation_is_the_first_node_under_the_projections_and_filters() -> N
 def test_a_binding_request_is_a_kind_of_its_own() -> None:
     text = "cell\tb1\nkind\tbinding\ncatalog\ticeberg\nquestion\tSELECT k FROM ice.ns.t\nend\n"
     assert parse_requests(text)[0]["kind"] == "binding"
+
+
+def make_order(child: Any, direction: str, nulls: str) -> SimpleNamespace:
+    facts = {
+        "child": child,
+        "direction": SimpleNamespace(sql=lambda: direction),
+        "nullOrdering": SimpleNamespace(sql=lambda: nulls),
+    }
+    return make_node("SortOrder", [child], facts)
+
+
+def make_alias(child: Any, number: int) -> SimpleNamespace:
+    return make_node("Alias", [child], {"exprId": SimpleNamespace(id=lambda: number)})
+
+
+def test_a_sort_key_sees_through_a_renamed_column_and_a_hidden_column_is_walked() -> None:
+    relation = make_node(
+        "SubqueryAlias", [], {"output": make_seq([make_attribute(5, "a"), make_attribute(6, "b")])}
+    )
+    schema = SimpleNamespace(fields=lambda: [])
+    renamed = make_alias(make_attribute(6, "b"), 9)
+    lower = make_node(
+        "Project",
+        [relation],
+        {"projectList": make_seq([renamed, make_attribute(5, "a")]), "schema": schema},
+    )
+    orders = make_seq(
+        [
+            make_order(make_attribute(9, "x"), "ASC", "NULLS FIRST"),
+            make_order(make_attribute(5, "a"), "DESC", "NULLS LAST"),
+        ]
+    )
+    sort = make_node("Sort", [lower], {"order": orders})
+    distinct = make_node("Distinct", [sort], {})
+    upper = make_node(
+        "Project", [distinct], {"projectList": make_seq([make_attribute(9, "x")]), "schema": schema}
+    )
+    assert list_relation_ids(upper) == [5, 6]
+    assert binding_lines(upper) == [
+        "bound\t(col 1)",
+        "bound\t(distinct)",
+        "bound\t(order asc nulls_first (col 1))",
+        "bound\t(order desc nulls_last (col 0))",
+        "bound\t(col 1)",
+        "bound\t(col 0)",
+    ]

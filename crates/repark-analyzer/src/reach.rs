@@ -37,9 +37,13 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
         RelationKind::Join { .. } | RelationKind::AsOfJoin { .. } => Some(Unsupported::Join),
         RelationKind::Aggregate { .. }
         | RelationKind::Pivot { .. }
-        | RelationKind::Unpivot { .. }
-        | RelationKind::Distinct { .. } => Some(Unsupported::Aggregate),
-        RelationKind::Sort { .. } => Some(Unsupported::OrderBy),
+        | RelationKind::Unpivot { .. } => Some(Unsupported::Aggregate),
+        RelationKind::Distinct {
+            columns,
+            within_watermark,
+            ..
+        } => (columns.is_some() || *within_watermark).then_some(Unsupported::Relation(kind.tag())),
+        RelationKind::Sort { global, .. } => (!global).then_some(Unsupported::PartitionOrder),
         RelationKind::Limit { .. } | RelationKind::Offset { .. } | RelationKind::Values { .. } => {
             None
         }

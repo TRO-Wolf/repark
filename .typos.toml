@@ -35,6 +35,7 @@ extend-exclude = [
   "crates/repark-common/src/java_case_dump.txt",
   "docs/corpus/reaudit-cells-2026-11-05.jsonl",
   "crates/repark-semantics-spark/tests/fixtures/composed.answers.txt",
+  "crates/repark-semantics-spark/tests/fixtures/sorted.answers.txt",
 ]
 
 [default.extend-identifiers]

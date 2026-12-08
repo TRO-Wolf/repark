@@ -302,6 +302,38 @@ pub struct Rules<'a> {
     pub types: Box<dyn TypeRules + 'a>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortSource {
+    Output,
+    Input,
+}
+
+pub trait SortRules {
+    fn sources(&self) -> &[SortSource];
+
+    fn on_failure(&self) -> OnFailure;
+
+    fn ascending(&self) -> bool;
+
+    fn nulls_first(&self, ascending: bool) -> bool;
+
+    fn ordinal(&self, value: &Scalar, settings: &Snapshot) -> Option<i64>;
+
+    fn out_of_range(&self, ordinal: i64, count: usize) -> Error;
+
+    fn all(&self) -> Option<&'static str>;
+
+    fn orderable(
+        &self,
+        data_type: &DataType,
+        sql: &str,
+        ascending: bool,
+        nulls_first: bool,
+    ) -> Result<(), Error>;
+
+    fn distinct(&self, names: &[String], types: &[DataType]) -> Result<(), Error>;
+}
+
 pub trait Dialect {
     fn names(&self) -> &dyn NameRules;
 
@@ -312,6 +344,8 @@ pub trait Dialect {
     fn operators(&self) -> &dyn Operators;
 
     fn relations(&self) -> &dyn RelationRules;
+
+    fn sorts(&self) -> &dyn SortRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

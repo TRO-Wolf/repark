@@ -1,4 +1,5 @@
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use repark_analyzer::{Inputs, ViewBodies, analyze};
 use repark_connector_api::Context;
@@ -90,7 +91,12 @@ fn class(item: &Expr) -> &'static str {
     "B or C: a function's printing rule"
 }
 
-fn outcome(statement: &Statement, catalog: &MemoryCatalog, lookup: &MemoryFunctions) -> String {
+fn outcome(
+    statement: &Statement,
+    catalog: &MemoryCatalog,
+    lookup: &MemoryFunctions,
+    plans: &mut Option<String>,
+) -> String {
     let views = ViewBodies::new();
     let settings = snapshot(false);
     let context = Context::spark(&["ice"]);
@@ -105,7 +111,12 @@ fn outcome(statement: &Statement, catalog: &MemoryCatalog, lookup: &MemoryFuncti
         text: None,
     };
     match analyze(statement, &inputs) {
-        Ok(_) => "bound in full".to_string(),
+        Ok(plan) => {
+            if let Some(plans) = plans {
+                write!(plans, "{plan:?}").unwrap();
+            }
+            "bound in full".to_string()
+        }
         Err(error) if error.condition() == Condition::ReparkNotSupportedYet => {
             let construct = error.parameter("construct").unwrap_or("?");
             let construct = construct.split(", which").next().unwrap_or(construct);
@@ -147,11 +158,14 @@ fn the_corpus_queries_counted_by_what_stops_them() {
     let mut names: BTreeMap<&'static str, usize> = BTreeMap::new();
     let mut kept: Vec<String> = Vec::new();
     let mut tableless: BTreeMap<String, usize> = BTreeMap::new();
+    let stop = std::env::var("REPARK_ANALYZER_CORPUS_STOP").ok();
+    let plans_out = std::env::var("REPARK_ANALYZER_CORPUS_PLANS").ok();
+    let mut plans = String::new();
     let mut total = 0;
     let mut timed = 0;
     let mut spent = std::time::Duration::ZERO;
     let started = std::time::Instant::now();
-    for line in text.lines() {
+    for (at, line) in text.lines().enumerate() {
         total += 1;
         let query = unescape(line).unwrap();
         let key = match parse(&query) {
@@ -168,14 +182,22 @@ fn the_corpus_queries_counted_by_what_stops_them() {
                     false
                 };
                 let begun = std::time::Instant::now();
-                let found = outcome(&statement, &catalog, &lookup);
+                let mut plan = plans_out.as_ref().map(|_| String::new());
+                let found = outcome(&statement, &catalog, &lookup, &mut plan);
+                if let Some(plan) = plan.filter(|plan| !plan.is_empty()) {
+                    writeln!(plans, "{at}\t{plan}").unwrap();
+                }
                 if single {
                     spent += begun.elapsed();
                     timed += 1;
                 }
                 if needs_no_table(&statement) {
                     *tableless.entry(found.clone()).or_default() += 1;
-                    if COMPOSED.contains(&found.as_str()) {
+                    let kept_stop = match &stop {
+                        Some(stop) => found == *stop,
+                        None => COMPOSED.contains(&found.as_str()),
+                    };
+                    if kept_stop {
                         kept.push(line.to_string());
                     }
                 }
@@ -202,9 +224,12 @@ fn the_corpus_queries_counted_by_what_stops_them() {
         eprintln!("needs no table\t{count}\t{key}");
     }
     eprintln!(
-        "needs no table and stops at a composed relation: {}",
+        "needs no table and stops at a kept construct: {}",
         kept.len()
     );
+    if let Some(out) = plans_out {
+        std::fs::write(out, &plans).unwrap();
+    }
     if let Ok(out) = std::env::var("REPARK_ANALYZER_CORPUS_KEEP") {
         let mut text = String::new();
         for kept in &kept {

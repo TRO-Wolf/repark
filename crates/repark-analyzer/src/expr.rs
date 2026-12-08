@@ -467,38 +467,48 @@ impl Binder<'_> {
         })?;
         match found {
             Found::Bound(typed) => Ok(typed),
-            Found::Ambiguous(candidates) => {
-                let names: Vec<String> = candidates
-                    .iter()
-                    .map(|candidate| {
-                        let mut parts = candidate
-                            .entry
-                            .qualifiers
-                            .first()
-                            .cloned()
-                            .unwrap_or_default();
-                        parts.push(candidate.column.name.clone());
-                        repark_connector_api::quoted(&parts)
-                    })
-                    .collect();
-                Err(self.place(
-                    error(
-                        Condition::AmbiguousReference,
-                        &[
-                            ("name", repark_connector_api::quoted(parts)),
-                            ("referenceNames", format!("[{}]", names.join(", "))),
-                        ],
-                    ),
-                    origin,
-                ))
-            }
+            Found::Ambiguous(candidates) => Err(self.ambiguous(origin, parts, &candidates)),
             Found::Missing => {
                 if let Some(function) = self.literal_function(parts) {
                     return self.call(origin, function, &[], stack);
                 }
+                if let Some(carried) = self.carried(origin, parts)? {
+                    return Ok(carried);
+                }
                 Err(self.missing(origin, parts, stack))
             }
         }
+    }
+
+    pub(crate) fn ambiguous(
+        &self,
+        origin: &Origin,
+        parts: &[String],
+        candidates: &[Candidate<'_>],
+    ) -> Error {
+        let names: Vec<String> = candidates
+            .iter()
+            .map(|candidate| {
+                let mut parts = candidate
+                    .entry
+                    .qualifiers
+                    .first()
+                    .cloned()
+                    .unwrap_or_default();
+                parts.push(candidate.column.name.clone());
+                repark_connector_api::quoted(&parts)
+            })
+            .collect();
+        self.place(
+            error(
+                Condition::AmbiguousReference,
+                &[
+                    ("name", repark_connector_api::quoted(parts)),
+                    ("referenceNames", format!("[{}]", names.join(", "))),
+                ],
+            ),
+            origin,
+        )
     }
 
     fn literal_function(&self, parts: &[String]) -> Option<&'static str> {
