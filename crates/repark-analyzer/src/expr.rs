@@ -29,6 +29,45 @@ pub(crate) fn error(condition: Condition, parameters: &[(&str, String)]) -> Erro
     .unwrap_or_else(Error::from)
 }
 
+pub(crate) fn holds_char(data_type: &DataType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        match current {
+            DataType::Char(_) | DataType::Varchar(_) => return true,
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Map { key, value, .. } => {
+                pending.push(key);
+                pending.push(value);
+            }
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::String(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Variant
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => {}
+        }
+    }
+    false
+}
+
 fn container(data_type: &DataType) -> Container {
     if let DataType::Struct(_) = data_type {
         return Container::Struct;
@@ -165,8 +204,10 @@ impl Binder<'_> {
             }
         };
         let input = self.expr(value, stack)?;
-        let types = self.inputs.dialect.types();
-        let target = types.written(written);
+        let types = self.types();
+        let target = types
+            .written(written)
+            .map_err(|error| self.place(error, origin))?;
         let shape = Shape::Cast {
             input: Box::new(input.shape),
             target: target.clone(),
@@ -176,12 +217,18 @@ impl Binder<'_> {
         let operand = Operand {
             data_type: &input.expr.data_type(),
             nullable: input.expr.nullable(),
-            sql: &sql,
+            sql: sql.as_deref().unwrap_or_default(),
         };
         let mode = self.cast_mode();
         let nullable = types
             .cast(&operand, &target, form, &mode)
-            .map_err(|error| self.place(error, origin))?;
+            .map_err(|error| {
+                if sql.is_none() {
+                    self.unprinted(origin)
+                } else {
+                    self.place(error, origin)
+                }
+            })?;
         Ok(Typed {
             expr: Bound::Cast(repark_plan_logical::Cast {
                 input: Box::new(input.expr),
@@ -212,18 +259,22 @@ impl Binder<'_> {
         let data_type = input.expr.data_type();
         let nullable = input.expr.nullable();
         let target = self
-            .inputs
-            .dialect
             .types()
             .collate(
                 &Operand {
                     data_type: &data_type,
                     nullable,
-                    sql: &sql,
+                    sql: sql.as_deref().unwrap_or_default(),
                 },
                 name,
             )
-            .map_err(|error| self.place(error, origin))?;
+            .map_err(|error| {
+                if sql.is_none() {
+                    self.unprinted(origin)
+                } else {
+                    self.place(error, origin)
+                }
+            })?;
         let collation = if let DataType::String(found) = &target {
             found.name()
         } else {
@@ -265,7 +316,7 @@ impl Binder<'_> {
             Some(found) => Some(self.expr(found, stack)?),
             None => None,
         };
-        let (mut otherwise_expr, otherwise_shape) = match otherwise {
+        let (mut otherwise_expr, mut otherwise_shape) = match otherwise {
             Some(found) => (Some(found.expr), Some(Box::new(found.shape))),
             None => (None, None),
         };
@@ -275,36 +326,40 @@ impl Binder<'_> {
             all.push(found);
             written.extend(otherwise_shape.as_deref().cloned());
         }
-        let mut all = self.collated(origin, Collating::Case, &written, all)?;
+        let mut all = self.collated(origin, Collating::Case, &mut written, all)?;
         if otherwise_shape.is_some() {
             otherwise_expr = all.pop();
+            otherwise_shape = written.pop().map(Box::new);
+        }
+        for ((_, value), retyped) in shapes.iter_mut().zip(written) {
+            *value = retyped;
         }
         let values = all;
+        let condition_sql: Vec<Option<String>> = shapes
+            .iter()
+            .map(|(condition, _)| self.sql_of(condition))
+            .collect();
         let shape = Shape::Case {
             branches: shapes,
             otherwise: otherwise_shape,
         };
-        let sql = self.sql_of(&shape);
         let mut value_types: Vec<DataType> = values.iter().map(Bound::data_type).collect();
         if let Some(found) = &otherwise_expr {
             value_types.push(found.data_type());
         }
         let condition_types: Vec<DataType> = conditions.iter().map(Bound::data_type).collect();
-        let types = self.inputs.dialect.types();
+        let common = self.case_type(
+            origin,
+            &shape,
+            &condition_sql,
+            &condition_types,
+            &value_types,
+        )?;
+        let types = self.types();
         let mode = self.cast_mode();
-        let common = types
-            .case(
-                &Branches {
-                    conditions: &condition_types,
-                    values: &value_types,
-                    sql: &sql,
-                },
-                &mode,
-            )
-            .map_err(|error| self.place(error, origin))?;
         let fit = |binder: &Self, value: Bound| {
             let found = value.data_type();
-            if found.equals_ignore_case_and_nullability(&common) {
+            if found.equals_ignore_compatible_nullability(&common) {
                 value
             } else {
                 let may_be_null = types.may_be_null(&found, &common, &mode);
@@ -320,8 +375,7 @@ impl Binder<'_> {
             })
             .collect();
         let otherwise = otherwise_expr.map(|value| Box::new(fit(self, value)));
-        let nullable = otherwise.as_ref().is_none_or(|value| value.nullable())
-            || when.iter().any(|branch| branch.value.nullable());
+        let nullable = self.case_nullable(origin, &when, otherwise.as_deref())?;
         Ok(Typed {
             expr: Bound::Case(Case {
                 branches: when,
@@ -331,6 +385,80 @@ impl Binder<'_> {
             }),
             shape,
         })
+    }
+
+    fn case_type(
+        &self,
+        origin: &Origin,
+        shape: &Shape,
+        condition_sql: &[Option<String>],
+        conditions: &[DataType],
+        values: &[DataType],
+    ) -> Result<DataType, Error> {
+        let sql = self.sql_of(shape);
+        let printed: Vec<String> = condition_sql
+            .iter()
+            .map(|text| text.clone().unwrap_or_default())
+            .collect();
+        self.types()
+            .case(
+                &Branches {
+                    conditions,
+                    condition_sql: &printed,
+                    values,
+                    sql: sql.as_deref().unwrap_or_default(),
+                },
+                &self.cast_mode(),
+            )
+            .map_err(|error| {
+                if sql.is_none() || condition_sql.iter().any(Option::is_none) {
+                    self.unprinted(origin)
+                } else {
+                    self.place(error, origin)
+                }
+            })
+    }
+
+    fn case_nullable(
+        &self,
+        origin: &Origin,
+        when: &[When],
+        otherwise: Option<&Bound>,
+    ) -> Result<bool, Error> {
+        let literal: Vec<Option<bool>> = when
+            .iter()
+            .map(|branch| match &branch.condition {
+                Bound::Literal(Scalar::Boolean(value)) => Some(*value),
+                Bound::Column(_)
+                | Bound::Outer(_)
+                | Bound::Variable(_)
+                | Bound::Literal(_)
+                | Bound::Call(_)
+                | Bound::Cast(_)
+                | Bound::Case(_)
+                | Bound::Field(_)
+                | Bound::Element(_)
+                | Bound::Lambda(_)
+                | Bound::Subquery(_) => None,
+            })
+            .collect();
+        let values: Vec<bool> = when.iter().map(|branch| branch.value.nullable()).collect();
+        let last = otherwise.map(Bound::nullable);
+        let nullable = self
+            .inputs
+            .dialect
+            .operators()
+            .case_nullable(&literal, &values, last);
+        let every = last.is_none_or(|found| found) || values.iter().any(|found| *found);
+        if nullable != every {
+            return Err(self.refuse(
+                &Unsupported::Expression(
+                    "a CASE that a literal TRUE condition makes not nullable, which the logical plan's validator refuses",
+                ),
+                origin,
+            ));
+        }
+        Ok(nullable)
     }
 
     fn column(&mut self, origin: &Origin, name: &Name, stack: &ScopeStack) -> Result<Typed, Error> {
@@ -455,6 +583,7 @@ impl Binder<'_> {
         if column.access != Access::Visible {
             return Err(self.refuse(&Unsupported::MetadataColumn(column.name.clone()), origin));
         }
+
         let mut expr = Bound::Column(Reference {
             id: column.id,
             data_type: column.data_type.clone(),
@@ -579,18 +708,12 @@ impl Binder<'_> {
                 };
                 let mode = self.cast_mode();
                 let target = self
-                    .inputs
-                    .dialect
                     .types()
                     .element(&container, &written, &mode)
-                    .map_err(|error| self.place(error, origin))?;
+                    .map_err(|_| self.unprinted(origin))?;
                 let key = match target {
                     Some(target) => {
-                        let may_be_null = self
-                            .inputs
-                            .dialect
-                            .types()
-                            .may_be_null(&key_type, &target, &mode);
+                        let may_be_null = self.types().may_be_null(&key_type, &target, &mode);
                         self.implicit(key, target, may_be_null)
                     }
                     None => key,

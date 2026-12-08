@@ -1,7 +1,8 @@
 use repark_error::Error;
+use repark_error::stack::{Depth, descend};
 use repark_function_api::{
-    Argument, CallText, Conversion, Converted, Declaration, Facet, Fill, Kind, Mode, Output,
-    Refusal, ResolvedSignature, RuleInput, Slot, Written,
+    Argument, CallText, Conversion, Converted, Declaration, Facet, Fill, Kind, MAX_ARGUMENTS, Mode,
+    Output, Refusal, ResolvedSignature, RuleInput, Slot, Written,
 };
 use repark_plan_logical::{Call, Cast, CastKind, Expr as Bound};
 use repark_plan_spec::{CallScope, Expr, ExprKind, NullTreatment, Origin};
@@ -10,7 +11,7 @@ use repark_types::{DataType, Field, Scalar};
 use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::output::Shape;
-use crate::rules::{Collating, Strength};
+use crate::rules::{Collating, Replaced, Rewrite, Strength};
 use crate::scope::ScopeStack;
 use crate::unsupported::Unsupported;
 
@@ -96,20 +97,25 @@ fn conversions_of(before: &[bool], after: &[Bound]) -> Vec<Conversion> {
 }
 
 fn plain(data_type: &DataType) -> DataType {
+    plain_at(data_type, Depth::START)
+}
+
+fn plain_at(data_type: &DataType, depth: Depth) -> DataType {
+    let inner = |data_type: &DataType| descend(depth, |next| plain_at(data_type, next));
     match data_type {
         DataType::Array {
             element,
             contains_null,
-        } => DataType::array(plain(element), *contains_null),
+        } => DataType::array(inner(element), *contains_null),
         DataType::Map {
             key,
             value,
             value_contains_null,
-        } => DataType::map(plain(key), plain(value), *value_contains_null),
+        } => DataType::map(inner(key), inner(value), *value_contains_null),
         DataType::Struct(fields) => DataType::Struct(
             fields
                 .iter()
-                .map(|field| Field::new(field.name(), plain(field.data_type()), field.nullable()))
+                .map(|field| Field::new(field.name(), inner(field.data_type()), field.nullable()))
                 .collect(),
         ),
         DataType::Null
@@ -136,6 +142,11 @@ fn plain(data_type: &DataType) -> DataType {
         | DataType::Geometry(_)
         | DataType::Geography(_) => data_type.clone(),
     }
+}
+
+enum Prepared {
+    Done(Box<Typed>),
+    Arguments(Vec<Bound>, Vec<Shape>),
 }
 
 fn argument(expr: &Bound) -> Argument {
@@ -214,6 +225,12 @@ impl<'a> Binder<'a> {
         count: usize,
     ) -> Result<&'a Declaration, Error> {
         let functions = self.inputs.functions;
+        if count > MAX_ARGUMENTS {
+            return Err(self.refuse(
+                &Unsupported::CallForm("more arguments than a declaration holds"),
+                origin,
+            ));
+        }
         let positional = vec![Written::Positional; count];
         let Ok(resolved) = functions.resolve(name, &positional) else {
             return Err(self.refuse(&Unsupported::UnknownFunction(name.to_string()), origin));
@@ -231,22 +248,73 @@ impl<'a> Binder<'a> {
         Ok(resolved.declaration)
     }
 
-    pub(crate) fn call_typed(
+    fn prepared(
         &mut self,
         origin: &Origin,
         declaration: &Declaration,
         given: Vec<Typed>,
-    ) -> Result<Typed, Error> {
+    ) -> Result<Prepared, Error> {
         let mut bound = Vec::with_capacity(given.len());
         let mut shapes = Vec::with_capacity(given.len());
         for argument in given {
             shapes.push(argument.shape);
             bound.push(argument.expr);
         }
-        let rules = self.inputs.dialect.types();
-        let bound = self.collated(origin, Collating::Call(declaration.id()), &shapes, bound)?;
+        let mut bound = self.collated(
+            origin,
+            Collating::Call(declaration.id()),
+            &mut shapes,
+            bound,
+        )?;
+        let described: Vec<Argument> = bound.iter().map(argument).collect();
+        match self.inputs.dialect.operators().replaced(
+            declaration.id(),
+            &described,
+            &self.cast_mode(),
+        ) {
+            Some(Replaced::Value(value)) => {
+                return Ok(Prepared::Done(Box::new(Typed {
+                    expr: Bound::Literal(value.clone()),
+                    shape: Shape::Literal(value),
+                })));
+            }
+            Some(Replaced::Rewrite(rewrite)) => {
+                let given: Vec<Typed> = bound
+                    .into_iter()
+                    .zip(shapes)
+                    .map(|(expr, shape)| Typed { expr, shape })
+                    .collect();
+                return self
+                    .rewritten(origin, &rewrite, &given)
+                    .map(|typed| Prepared::Done(Box::new(typed)));
+            }
+            Some(Replaced::Arguments(values)) => {
+                for ((expr, shape), value) in bound.iter_mut().zip(shapes.iter_mut()).zip(values) {
+                    if let Some(value) = value {
+                        *shape = Shape::Literal(value.clone());
+                        *expr = Bound::Literal(value);
+                    }
+                }
+            }
+            None => {}
+        }
+        Ok(Prepared::Arguments(bound, shapes))
+    }
+
+    pub(crate) fn call_typed(
+        &mut self,
+        origin: &Origin,
+        declaration: &Declaration,
+        given: Vec<Typed>,
+    ) -> Result<Typed, Error> {
+        let (bound, shapes) = match self.prepared(origin, declaration, given)? {
+            Prepared::Done(typed) => return Ok(*typed),
+            Prepared::Arguments(bound, shapes) => (bound, shapes),
+        };
+        let rules = self.types();
         let types: Vec<DataType> = bound.iter().map(Bound::data_type).collect();
-        let bound = self.chained(declaration, &types, bound);
+        let described: Vec<Argument> = bound.iter().map(argument).collect();
+        let bound = self.chained(declaration, &described, bound);
         let described: Vec<Argument> = bound.iter().map(argument).collect();
         let arguments_before: Vec<bool> = bound
             .iter()
@@ -256,9 +324,9 @@ impl<'a> Binder<'a> {
         let input = RuleInput {
             arguments: &described,
             mode: &mode,
-            coercion: self.inputs.dialect.coercion(),
+            coercion: self.coercion(),
         };
-        let texts: Vec<String> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
+        let texts: Vec<Option<String>> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
         let spelled = rules
             .spelled(declaration.id(), &types, &self.cast_mode())
             .or_else(|| displayed(declaration, types.len()));
@@ -311,38 +379,72 @@ impl<'a> Binder<'a> {
         })
     }
 
+    fn rewritten(
+        &mut self,
+        origin: &Origin,
+        rewrite: &Rewrite,
+        given: &[Typed],
+    ) -> Result<Typed, Error> {
+        match rewrite {
+            Rewrite::Argument(at) => given
+                .get(*at)
+                .map(|found| Typed {
+                    expr: found.expr.clone(),
+                    shape: found.shape.clone(),
+                })
+                .ok_or_else(|| Error::internal("a rewrite names an argument the call lacks")),
+            Rewrite::Call(name, parts) => {
+                let declaration = self.declared(origin, name, parts.len())?;
+                let mut inner = Vec::with_capacity(parts.len());
+                for part in parts {
+                    inner.push(self.rewritten(origin, part, given)?);
+                }
+                self.call_typed(origin, declaration, inner)
+            }
+        }
+    }
+
     pub(crate) fn collated(
         &self,
         origin: &Origin,
         site: Collating<'_>,
-        shapes: &[Shape],
+        shapes: &mut [Shape],
         bound: Vec<Bound>,
     ) -> Result<Vec<Bound>, Error> {
-        let rules = self.inputs.dialect.types();
+        let rules = self.types();
         let types: Vec<DataType> = bound.iter().map(Bound::data_type).collect();
         let strengths: Vec<Strength> = shapes.iter().map(Shape::strength).collect();
         let targets = rules
             .collated(site, &strengths, &types)
             .map_err(|error| self.place(error, origin))?;
-        Ok(bound
+        let mut out = Vec::with_capacity(bound.len());
+        for ((expr, target), shape) in bound
             .into_iter()
             .zip(targets.into_iter().chain(std::iter::repeat(None)))
-            .map(|(expr, target)| match target {
-                Some(target) => self.implicit(expr, target, false),
-                None => expr,
-            })
-            .collect())
+            .zip(shapes.iter_mut())
+        {
+            out.push(match (&expr, target) {
+                (Bound::Literal(Scalar::String(text, _)), Some(DataType::String(collation))) => {
+                    let retyped = Scalar::String(text.clone(), collation);
+                    *shape = Shape::Literal(retyped.clone());
+                    Bound::Literal(retyped)
+                }
+                (_, Some(target)) => self.implicit(expr, target, false),
+                (_, None) => expr,
+            });
+        }
+        Ok(out)
     }
 
     fn chained(
         &self,
         declaration: &Declaration,
-        types: &[DataType],
+        arguments: &[Argument],
         bound: Vec<Bound>,
     ) -> Vec<Bound> {
-        let rules = self.inputs.dialect.types();
+        let rules = self.types();
         let mode = self.cast_mode();
-        let chain = rules.chained(declaration.id(), types, &mode);
+        let chain = rules.chained(declaration.id(), arguments, &mode);
         bound
             .into_iter()
             .zip(chain.into_iter().chain(std::iter::repeat(None)))
@@ -360,11 +462,17 @@ impl<'a> Binder<'a> {
         &self,
         declaration: &Declaration,
         shape: &Shape,
-        texts: Vec<String>,
+        texts: Vec<Option<String>>,
         mut refusal: Refusal,
         origin: &Origin,
     ) -> Error {
-        let whole = format!("\"{}\"", self.sql_of(&shown(shape, &refusal.conversions)));
+        let Some(texts) = texts.into_iter().collect::<Option<Vec<String>>>() else {
+            return self.unprinted(origin);
+        };
+        let Some(whole) = self.sql_of(&shown(shape, &refusal.conversions)) else {
+            return self.unprinted(origin);
+        };
+        let whole = format!("\"{whole}\"");
         let spoken: Vec<String> = texts
             .iter()
             .enumerate()
@@ -391,8 +499,15 @@ impl<'a> Binder<'a> {
         self.place(refusal.to_error(&call), origin)
     }
 
-    pub(crate) fn sql_of(&self, shape: &Shape) -> String {
-        self.inputs.dialect.output().sql(shape).unwrap_or_default()
+    pub(crate) fn sql_of(&self, shape: &Shape) -> Option<String> {
+        self.inputs.dialect.output().sql(shape)
+    }
+
+    pub(crate) fn unprinted(&self, origin: &Origin) -> Error {
+        self.refuse(
+            &Unsupported::OutputName("an expression in an error"),
+            origin,
+        )
     }
 
     pub(crate) fn cast_mode(&self) -> Mode {

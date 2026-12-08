@@ -1,3 +1,4 @@
+use repark_error::stack::{Depth, descend};
 use repark_types::{
     DataType, DayTimeRange, DecimalType, Field, MAX_DECIMAL_PRECISION, YearMonthRange,
 };
@@ -11,6 +12,30 @@ pub enum Width {
     Tightest,
     Wider,
     WiderWithoutStrings,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Merge {
+    pub ansi: bool,
+    pub case_sensitive: bool,
+}
+
+impl Merge {
+    #[must_use]
+    pub fn new(ansi: bool, case_sensitive: bool) -> Merge {
+        Merge {
+            ansi,
+            case_sensitive,
+        }
+    }
+
+    pub(crate) fn same_name(self, left: &str, right: &str) -> bool {
+        if self.case_sensitive {
+            left == right
+        } else {
+            same_ignoring_case(left, right)
+        }
+    }
 }
 
 pub const MINIMUM_ADJUSTED_SCALE: u8 = 6;
@@ -159,7 +184,11 @@ fn intervals(left: &DataType, right: &DataType) -> Option<DataType> {
 }
 
 #[must_use]
-pub fn tightest(left: &DataType, right: &DataType, ansi: bool) -> Option<DataType> {
+pub fn tightest(left: &DataType, right: &DataType, merge: Merge) -> Option<DataType> {
+    tightest_at(left, right, merge, Depth::START)
+}
+
+fn tightest_at(left: &DataType, right: &DataType, merge: Merge, depth: Depth) -> Option<DataType> {
     if left == right {
         return Some(left.clone());
     }
@@ -182,7 +211,7 @@ pub fn tightest(left: &DataType, right: &DataType, ansi: bool) -> Option<DataTyp
     }
     if let (Some(a), Some(b)) = (numeric_rank(class_of(left)), numeric_rank(class_of(right))) {
         let wider = ranked(a.max(b))?;
-        return if ansi && wider == DataType::Float {
+        return if merge.ansi && wider == DataType::Float {
             Some(DataType::Double)
         } else {
             Some(wider)
@@ -201,7 +230,7 @@ pub fn tightest(left: &DataType, right: &DataType, ansi: bool) -> Option<DataTyp
         (DataType::Geometry(_), DataType::Geometry(_)) => {
             Some(DataType::Geometry(repark_types::GeometrySrid::any()))
         }
-        _ => complex(left, right, Width::Tightest, ansi),
+        _ => complex(left, right, Width::Tightest, merge, depth),
     }
 }
 
@@ -287,8 +316,18 @@ fn promote_string(left: &DataType, right: &DataType, ansi: bool) -> Option<DataT
 }
 
 #[must_use]
-pub fn wider(left: &DataType, right: &DataType, width: Width, ansi: bool) -> Option<DataType> {
-    if let Some(found) = tightest(left, right, ansi) {
+pub fn wider(left: &DataType, right: &DataType, width: Width, merge: Merge) -> Option<DataType> {
+    wider_at(left, right, width, merge, Depth::START)
+}
+
+fn wider_at(
+    left: &DataType,
+    right: &DataType,
+    width: Width,
+    merge: Merge,
+    depth: Depth,
+) -> Option<DataType> {
+    if let Some(found) = tightest_at(left, right, merge, depth) {
         return Some(found);
     }
     if width == Width::Tightest {
@@ -297,26 +336,33 @@ pub fn wider(left: &DataType, right: &DataType, width: Width, ansi: bool) -> Opt
     for_decimal(left, right)
         .or_else(|| {
             if width == Width::Wider {
-                promote_string(left, right, ansi)
+                promote_string(left, right, merge.ansi)
             } else {
                 None
             }
         })
-        .or_else(|| complex(left, right, width, ansi))
+        .or_else(|| complex(left, right, width, merge, depth))
 }
 
 fn element(
     left: &DataType,
     right: &DataType,
     width: Width,
-    ansi: bool,
+    merge: Merge,
+    depth: Depth,
 ) -> Option<(DataType, bool)> {
-    let found = wider(left, right, width, ansi)?;
+    let found = descend(depth, |next| wider_at(left, right, width, merge, next))?;
     let forced = force_nullable(left, &found) || force_nullable(right, &found);
     Some((found, forced))
 }
 
-fn complex(left: &DataType, right: &DataType, width: Width, ansi: bool) -> Option<DataType> {
+fn complex(
+    left: &DataType,
+    right: &DataType,
+    width: Width,
+    merge: Merge,
+    depth: Depth,
+) -> Option<DataType> {
     match (left, right) {
         (
             DataType::Array {
@@ -328,7 +374,7 @@ fn complex(left: &DataType, right: &DataType, width: Width, ansi: bool) -> Optio
                 contains_null: bn,
             },
         ) => {
-            let (found, forced) = element(a, b, width, ansi)?;
+            let (found, forced) = element(a, b, width, merge, depth)?;
             Some(DataType::array(found, *an || *bn || forced))
         }
         (
@@ -343,20 +389,20 @@ fn complex(left: &DataType, right: &DataType, width: Width, ansi: bool) -> Optio
                 value_contains_null: bn,
             },
         ) => {
-            let (key, key_forced) = element(ka, kb, width, ansi)?;
+            let (key, key_forced) = element(ka, kb, width, merge, depth)?;
             if key_forced {
                 return None;
             }
-            let (value, forced) = element(va, vb, width, ansi)?;
+            let (value, forced) = element(va, vb, width, merge, depth)?;
             Some(DataType::map(key, value, *an || *bn || forced))
         }
         (DataType::Struct(a), DataType::Struct(b)) if a.len() == b.len() => {
             let mut fields = Vec::with_capacity(a.len());
             for (fa, fb) in a.iter().zip(b) {
-                if !same_ignoring_case(fa.name(), fb.name()) {
+                if !merge.same_name(fa.name(), fb.name()) {
                     return None;
                 }
-                let (found, forced) = element(fa.data_type(), fb.data_type(), width, ansi)?;
+                let (found, forced) = element(fa.data_type(), fb.data_type(), width, merge, depth)?;
                 fields.push(Field::new(
                     fa.name(),
                     found,
@@ -405,8 +451,8 @@ pub fn has_string(data_type: &DataType) -> bool {
 }
 
 #[must_use]
-pub fn wider_common(types: &[DataType], width: Width, ansi: bool) -> Option<DataType> {
-    let ordered: Vec<&DataType> = if ansi || width != Width::Wider {
+pub fn wider_common(types: &[DataType], width: Width, merge: Merge) -> Option<DataType> {
+    let ordered: Vec<&DataType> = if merge.ansi || width != Width::Wider {
         types.iter().collect()
     } else {
         let mut strings: Vec<&DataType> = Vec::new();
@@ -422,7 +468,7 @@ pub fn wider_common(types: &[DataType], width: Width, ansi: bool) -> Option<Data
     };
     let mut current = DataType::Null;
     for next in ordered {
-        current = wider(&current, next, width, ansi)?;
+        current = wider(&current, next, width, merge)?;
     }
     Some(current)
 }

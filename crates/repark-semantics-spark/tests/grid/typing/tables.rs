@@ -3,7 +3,7 @@ use repark_function_api::{
     Bound, CallStyle, Conversion, Converted, Declaration, Determinism, Failure, Fill, FunctionId,
     Kind, NamedRule, Output, Properties, Refusal, RuleInput, Signature, TypeRule, quoted_type,
 };
-use repark_semantics_spark::{Width, force_nullable, wider_common};
+use repark_semantics_spark::{Merge, Width, force_nullable, wider_common};
 use repark_types::DataType;
 
 fn ansi(input: &RuleInput<'_>) -> bool {
@@ -67,10 +67,10 @@ fn merged(
         .iter()
         .all(|t| t.equals_ignore_case_and_nullability(&first))
     {
-        let common = wider_common(&all, width, ansi(input)).unwrap_or(first);
+        let common = wider_common(&all, width, Merge::new(ansi(input), false)).unwrap_or(first);
         return Ok((common, vec![Conversion::Keep; all.len()]));
     }
-    let Some(common) = wider_common(&all, width, ansi(input)) else {
+    let Some(common) = wider_common(&all, width, Merge::new(ansi(input), false)) else {
         return Err(diff(function, &all));
     };
     let conversions = all.iter().map(|from| fit(from, &common)).collect();
@@ -172,11 +172,15 @@ fn choose(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
         conversions[0] = Conversion::Cast(Converted::new(DataType::Boolean, false));
     }
     let common = if left.equals_ignore_case_and_nullability(right) {
-        repark_semantics_spark::wider(left, right, Width::Wider, ansi(input))
+        repark_semantics_spark::wider(left, right, Width::Wider, Merge::new(ansi(input), false))
             .unwrap_or_else(|| left.clone())
     } else {
-        let Some(common) = repark_semantics_spark::wider(left, right, Width::Wider, ansi(input))
-        else {
+        let Some(common) = repark_semantics_spark::wider(
+            left,
+            right,
+            Width::Wider,
+            Merge::new(ansi(input), false),
+        ) else {
             return Err(diff("if", &[left.clone(), right.clone()]));
         };
         conversions[1] = fit(left, &common);
@@ -203,10 +207,11 @@ fn map(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
             .iter()
             .all(|t| t.equals_ignore_case_and_nullability(&first))
         {
-            let common = wider_common(group, Width::Wider, ansi(input)).unwrap_or(first);
+            let common =
+                wider_common(group, Width::Wider, Merge::new(ansi(input), false)).unwrap_or(first);
             return Ok((common, vec![Conversion::Keep; group.len()]));
         }
-        let Some(common) = wider_common(group, Width::Wider, ansi(input)) else {
+        let Some(common) = wider_common(group, Width::Wider, Merge::new(ansi(input), false)) else {
             let listed: Vec<String> = group.iter().map(|t| quoted_type(&t.sql())).collect();
             return Err(Refusal::new(
                 Condition::DatatypeMismatchCreateMapValueDiffTypes,

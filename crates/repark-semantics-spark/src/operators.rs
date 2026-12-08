@@ -1,20 +1,25 @@
 mod datetime;
+mod failing;
 mod lists;
+mod literals;
 mod rules;
 mod steps;
 mod table;
 
 pub(crate) use steps::{atomic, numeric};
 
-use repark_analyzer::{Between, Operators};
+use repark_analyzer::{Between, Operators, Replaced};
 use repark_error::Error;
 use repark_function_api::{
-    Arguments, CallStyle, DataRule, Declaration, Determinism, Expect, Facet, Failure, FunctionId,
-    Kind, NamedRule, Nullable, Properties, ResultType, RuleInput, Signature, Site, TypeRule,
+    Argument, Arguments, CallStyle, Coercion, DataRule, Declaration, Determinism, Expect, Facet,
+    Failure, FunctionId, Kind, Mode, NamedRule, Nullable, Origin, Properties, ResultType,
+    RuleInput, Signature, Site, TypeRule,
 };
 use repark_plan_spec::{BinaryOp, LikeKind, UnaryOp};
 use repark_types::DataType;
 
+pub use failing::{FAILING, FailingRow, failing_row};
+pub use literals::{BOOLEAN_EQUALITY, Beyond, BooleanRow, LITERAL_REWRITES, RewriteRow, Round};
 pub use table::{Accepts, OPERATORS, OperatorRow};
 
 pub struct SparkOperators;
@@ -128,6 +133,35 @@ impl Operators for SparkOperators {
             LikeKind::RLike => "rlike",
         })
     }
+
+    fn replaced(
+        &self,
+        function: &FunctionId,
+        arguments: &[Argument],
+        mode: &Mode,
+    ) -> Option<Replaced> {
+        if !matches!(function.origin(), Origin::Builtin) {
+            return None;
+        }
+        if !mode.ansi().unwrap_or(true)
+            && let Some(found) = literals::boolean_equality(function.name(), arguments)
+        {
+            return Some(found);
+        }
+        literals::replaced(function.name(), arguments)
+    }
+
+    fn case_nullable(
+        &self,
+        conditions: &[Option<bool>],
+        values: &[bool],
+        otherwise: Option<bool>,
+    ) -> bool {
+        match conditions.iter().position(|found| *found == Some(true)) {
+            Some(first) => values.iter().take(first + 1).any(|found| *found),
+            None => otherwise.is_none_or(|found| found) || values.iter().any(|found| *found),
+        }
+    }
 }
 
 macro_rules! named_binary {
@@ -217,23 +251,27 @@ fn each(expected: Vec<Expect>, result: ResultType, nullable: Nullable) -> TypeRu
 }
 
 #[must_use]
-pub fn chained(name: &str, types: &[DataType], ansi: bool) -> Vec<Option<DataType>> {
-    let mut all: Vec<steps::Side> = types
-        .iter()
-        .map(|data_type| steps::Side {
-            original: data_type.clone(),
-            data_type: data_type.clone(),
-            null_literal: false,
-            nullable: true,
-            forced: false,
-            steps: Vec::new(),
-        })
-        .collect();
-    rules::chained(name, &mut all, ansi)
+pub fn chained(
+    name: &str,
+    arguments: &[Argument],
+    ansi: bool,
+    coercion: &dyn Coercion,
+    mode: &Mode,
+) -> Vec<Option<DataType>> {
+    let mut all: Vec<steps::Side> = arguments.iter().map(steps::Side::of).collect();
+    let ctx = steps::Ctx {
+        ansi,
+        coercion,
+        mode,
+    };
+    rules::chained(name, &mut all, &ctx)
 }
 
 #[must_use]
-pub fn fails(name: &str, types: &[DataType]) -> Option<bool> {
+pub fn fails(name: &str, types: &[DataType], ansi: bool) -> Option<bool> {
+    if let Some(found) = failing::fails(name, types, ansi) {
+        return Some(found);
+    }
     let row = table::row(name)?;
     let all: Vec<steps::Side> = types
         .iter()
@@ -244,6 +282,7 @@ pub fn fails(name: &str, types: &[DataType]) -> Option<bool> {
             nullable: true,
             forced: false,
             steps: Vec::new(),
+            literal: None,
         })
         .collect();
     datetime::always_fails(row, &all).then_some(true)
@@ -261,6 +300,7 @@ pub fn spelled(name: &str, types: &[DataType], ansi: bool) -> Option<String> {
             nullable: true,
             forced: false,
             steps: Vec::new(),
+            literal: None,
         })
         .collect();
     datetime::spelled(row, &mut all, ansi)

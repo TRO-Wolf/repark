@@ -56,31 +56,34 @@ pub enum ShapeKind {
 impl Shape {
     #[must_use]
     pub fn strength(&self) -> Strength {
-        match self {
-            Shape::Collate { .. } => Strength::Explicit,
-            Shape::Literal(_) | Shape::Cast { .. } => Strength::Default,
-            Shape::Alias(_)
-            | Shape::Column(_)
-            | Shape::Path(_)
-            | Shape::Expanded(_)
-            | Shape::Field { .. }
-            | Shape::Element { .. } => Strength::Implicit,
-            Shape::Call { arguments, .. } => arguments
-                .iter()
-                .map(Shape::strength)
-                .max()
-                .unwrap_or(Strength::Default),
-            Shape::Case {
-                branches,
-                otherwise,
-            } => branches
-                .iter()
-                .map(|(_, value)| value)
-                .chain(otherwise.as_deref())
-                .map(Shape::strength)
-                .max()
-                .unwrap_or(Strength::Default),
+        let mut strongest = Strength::Default;
+        let mut pending = vec![self];
+        while let Some(shape) = pending.pop() {
+            let found = match shape {
+                Shape::Collate { .. } => Strength::Explicit,
+                Shape::Literal(_) | Shape::Cast { .. } => Strength::Default,
+                Shape::Alias(_)
+                | Shape::Column(_)
+                | Shape::Path(_)
+                | Shape::Expanded(_)
+                | Shape::Field { .. }
+                | Shape::Element { .. } => Strength::Implicit,
+                Shape::Call { arguments, .. } => {
+                    pending.extend(arguments.iter());
+                    Strength::Default
+                }
+                Shape::Case {
+                    branches,
+                    otherwise,
+                } => {
+                    pending.extend(branches.iter().map(|(_, value)| value));
+                    pending.extend(otherwise.as_deref());
+                    Strength::Default
+                }
+            };
+            strongest = strongest.max(found);
         }
+        strongest
     }
 
     #[must_use]

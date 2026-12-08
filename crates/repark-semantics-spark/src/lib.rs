@@ -11,22 +11,25 @@ mod identifiers;
 mod names;
 mod operators;
 mod output;
+mod settings;
 mod types;
 
 pub use casts::{
-    CAST_ROWS, CastRow, Context, Forced, NULL_ROWS, NullRow, When, can_cast, can_fail,
-    force_nullable, up_cast,
+    CAST_ROWS, CastRow, Context, FAIL_ROWS, FailRow, Fails, Forced, NULL_ROWS, NullRow, When,
+    can_cast, can_fail, fail_row, force_nullable, up_cast,
 };
 pub use class::{Class, class_of};
 pub use coercion::{EXPECTS, SparkCoercion, implicit_type};
 pub use collation::{COLLATING, CollatingRow};
-pub use common::{Width, tightest, wider, wider_common};
+pub use common::{Merge, Width, tightest, wider, wider_common};
 pub use dialect::Spark;
 pub use identifiers::SparkIdentifiers;
 pub use names::{Answer, Cited, NameTable, QualifierRow, SPARK_NAMES, StepRow};
 pub use operators::{
-    LITERAL_FUNCTIONS, LiteralRow, OPERATORS, OperatorRow, SparkOperators, Style, declarations,
-    style_of,
+    BOOLEAN_EQUALITY, Beyond, BooleanRow, FAILING, FailingRow, LITERAL_FUNCTIONS, LITERAL_REWRITES,
+    LiteralRow, OPERATORS, OperatorRow, RewriteRow, Round, SparkOperators, Style, declarations,
+    failing_row, style_of,
 };
 pub use output::{OUTPUT_CELLS, SPELLINGS, SparkOutputNames, Spelling};
+pub use settings::{Modelled, SETTINGS, SettingRow};
 pub use types::SparkTypes;

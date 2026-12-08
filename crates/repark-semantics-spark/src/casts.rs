@@ -1,3 +1,4 @@
+use repark_error::stack::{Depth, descend};
 use repark_types::{DataType, DecimalType};
 
 use crate::class::{ANY, Class, EXACT, FLOATING, INTEGRAL, INTERVALS, NUMERIC, STRINGS, class_of};
@@ -170,7 +171,7 @@ pub static NULL_ROWS: &[NullRow] = &[
         &[TIME],
         &[Class::Byte, Class::Short],
         Forced::Yes,
-        &["time.cast_tinyint:1"],
+        &["time.cast_tinyint:1", "time.cast_smallint:1"],
     ),
     forced(FLOATING, &[TS], Forced::Yes, &["cast.timestamp:7"]),
     forced(&[TS], &[D], Forced::No, &["cast.date:21"]),
@@ -395,13 +396,14 @@ fn decimal_fits(from: &DataType, to: DecimalType) -> bool {
 
 #[must_use]
 pub fn force_nullable(from: &DataType, to: &DataType) -> bool {
-    if matches!(from, DataType::Null) || from == to {
+    if matches!(from, DataType::Null) {
         return false;
     }
     let (from_class, to_class) = (class_of(from), class_of(to));
     NULL_ROWS
         .iter()
         .find(|row| row.from.contains(&from_class) && row.to.contains(&to_class))
+        .filter(|_| from != to)
         .is_some_and(|row| match row.forced {
             Forced::No => false,
             Forced::Yes => true,
@@ -478,9 +480,15 @@ fn tighter(decimal: DecimalType, other: &DataType) -> bool {
 
 #[must_use]
 pub fn up_cast(from: &DataType, to: &DataType) -> bool {
+    up_cast_at(from, to, Depth::START)
+}
+
+fn up_cast_at(from: &DataType, to: &DataType, depth: Depth) -> bool {
     if from == to || matches!(from, DataType::Null) {
         return true;
     }
+    let up_cast =
+        |from: &DataType, to: &DataType| descend(depth, |next| up_cast_at(from, to, next));
     match (from, to) {
         (DataType::Variant, _) => false,
         (_, DataType::Decimal(wide))
@@ -550,9 +558,275 @@ pub fn nullable(input: bool, from: &DataType, to: &DataType, try_cast: bool) -> 
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fails {
+    Never,
+    WithAnsi,
+    Always,
+    Range,
+}
+
+pub struct FailRow {
+    pub from: &'static [Class],
+    pub to: &'static [Class],
+    pub fails: Fails,
+    pub cells: &'static [&'static str],
+}
+
+const fn fails(
+    from: &'static [Class],
+    to: &'static [Class],
+    fails: Fails,
+    cells: &'static [&'static str],
+) -> FailRow {
+    FailRow {
+        from,
+        to,
+        fails,
+        cells,
+    }
+}
+
+const TIMESTAMPS: &[Class] = &[TS, NTZ];
+const NARROW: &[Class] = &[Class::Byte, Class::Short, Class::Int, Class::Decimal];
+
+pub static FAIL_ROWS: &[FailRow] = &[
+    fails(
+        ANY,
+        STRINGS,
+        Fails::Never,
+        &["fail.062", "fail.079", "fail.070"],
+    ),
+    fails(
+        &[VAR],
+        ANY,
+        Fails::Always,
+        &["fail.065", "fail.068", "fail.069", "fail.071"],
+    ),
+    fails(ANY, &[VAR], Fails::Never, &["fail.073", "fail.074"]),
+    fails(
+        STRINGS,
+        &[BIN, Class::CalendarInterval],
+        Fails::Never,
+        &["fail.010", "fail.014"],
+    ),
+    fails(
+        STRINGS,
+        INTERVALS,
+        Fails::Always,
+        &["fail.011", "fail.012", "fail.013"],
+    ),
+    fails(
+        INTERVALS,
+        INTERVALS,
+        Fails::Never,
+        &["fail.060", "fail.061"],
+    ),
+    fails(
+        INTERVALS,
+        EXACT,
+        Fails::Range,
+        &[
+            "fail.049", "fail.051", "fail.053", "fail.151", "fail.153", "fail.158",
+        ],
+    ),
+    fails(
+        EXACT,
+        INTERVALS,
+        Fails::Range,
+        &["fail.054", "fail.058", "fail.059", "fail.154", "fail.155"],
+    ),
+    fails(
+        NUMERIC,
+        FLOATING,
+        Fails::Never,
+        &["fail.030", "fail.031", "fail.032"],
+    ),
+    fails(EXACT, &[TS], Fails::Never, &["fail.036", "fail.037"]),
+    fails(
+        &[TS],
+        &[Class::Long, Class::Float, Class::Double],
+        Fails::Never,
+        &["fail.040", "fail.042"],
+    ),
+    fails(&[D], NUMERIC, Fails::Never, &["fail.043"]),
+    fails(
+        &[TS],
+        NARROW,
+        Fails::WithAnsi,
+        &["fail.038", "fail.039", "fail.041"],
+    ),
+    fails(
+        &[D, TS, NTZ],
+        &[D, TS, NTZ],
+        Fails::Never,
+        &["fail.045", "fail.046", "fail.047"],
+    ),
+    fails(&[B], ANY, Fails::Never, &["fail.063"]),
+    fails(NUMERIC, &[B], Fails::Never, &["fail.064"]),
+    fails(
+        STRINGS,
+        ANY,
+        Fails::WithAnsi,
+        &["fail.000", "fail.007", "fail.017"],
+    ),
+    fails(
+        FLOATING,
+        TIMESTAMPS,
+        Fails::WithAnsi,
+        &["fail.034", "fail.035"],
+    ),
+    fails(
+        NUMERIC,
+        NUMERIC,
+        Fails::WithAnsi,
+        &["fail.018", "fail.023", "fail.028"],
+    ),
+];
+
+#[must_use]
+pub fn fail_row(from: &DataType, to: &DataType) -> Option<&'static FailRow> {
+    let (from_class, to_class) = (class_of(from), class_of(to));
+    FAIL_ROWS
+        .iter()
+        .find(|row| row.from.contains(&from_class) && row.to.contains(&to_class))
+}
+
+fn element_pairs<'a>(
+    from: &'a DataType,
+    to: &'a DataType,
+) -> Option<Vec<(&'a DataType, &'a DataType)>> {
+    match (from, to) {
+        (DataType::Array { element: a, .. }, DataType::Array { element: b, .. }) => {
+            Some(vec![(a.as_ref(), b.as_ref())])
+        }
+        (
+            DataType::Map {
+                key: ka, value: va, ..
+            },
+            DataType::Map {
+                key: kb, value: vb, ..
+            },
+        ) => Some(vec![(ka.as_ref(), kb.as_ref()), (va.as_ref(), vb.as_ref())]),
+        (DataType::Struct(a), DataType::Struct(b)) if a.len() == b.len() => Some(
+            a.iter()
+                .zip(b)
+                .map(|(fa, fb)| (fa.data_type(), fb.data_type()))
+                .collect(),
+        ),
+        _ => None,
+    }
+}
+
 #[must_use]
 pub fn can_fail(from: &DataType, to: &DataType, try_cast: bool, ansi: bool) -> bool {
-    !try_cast && ansi && !up_cast(from, to) && !matches!(to, DataType::String(_))
+    if try_cast {
+        return false;
+    }
+    can_fail_at(from, to, ansi, Depth::START)
+}
+
+fn can_fail_at(from: &DataType, to: &DataType, ansi: bool, depth: Depth) -> bool {
+    if from == to || matches!(from, DataType::Null) {
+        return false;
+    }
+    if let Some(pairs) = element_pairs(from, to) {
+        return pairs
+            .into_iter()
+            .any(|(a, b)| descend(depth, |next| can_fail_at(a, b, ansi, next)));
+    }
+    match fail_row(from, to).map(|row| row.fails) {
+        Some(Fails::Never) => false,
+        Some(Fails::Always) => true,
+        Some(Fails::Range) => !interval_fits(from, to),
+        Some(Fails::WithAnsi) | None => ansi && !up_cast(from, to),
+    }
+}
+
+const MONTHS: i128 = i32::MAX as i128;
+const MICROS: i128 = i64::MAX as i128;
+
+fn unit(data_type: &DataType) -> Option<(i128, i128)> {
+    match data_type {
+        DataType::YearMonthInterval(range) => Some(match range.end() {
+            repark_types::YearMonthField::Year => (12, MONTHS),
+            repark_types::YearMonthField::Month => (1, MONTHS),
+        }),
+        DataType::DayTimeInterval(range) => Some(match range.end() {
+            repark_types::DayTimeField::Day => (86_400_000_000, MICROS),
+            repark_types::DayTimeField::Hour => (3_600_000_000, MICROS),
+            repark_types::DayTimeField::Minute => (60_000_000, MICROS),
+            repark_types::DayTimeField::Second => (1_000_000, MICROS),
+        }),
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Byte
+        | DataType::Short
+        | DataType::Integer
+        | DataType::Long
+        | DataType::Float
+        | DataType::Double
+        | DataType::Decimal(_)
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => None,
+    }
+}
+
+fn whole_range(data_type: &DataType) -> Option<i128> {
+    match data_type {
+        DataType::Byte => Some(i128::from(i8::MAX) + 1),
+        DataType::Short => Some(i128::from(i16::MAX) + 1),
+        DataType::Integer => Some(i128::from(i32::MAX) + 1),
+        DataType::Long => Some(i128::from(i64::MAX) + 1),
+        DataType::Decimal(decimal) => {
+            let digits = u32::from(decimal.precision()) - u32::from(decimal.scale());
+            10_i128.checked_pow(digits)
+        }
+        DataType::Null
+        | DataType::Boolean
+        | DataType::Float
+        | DataType::Double
+        | DataType::String(_)
+        | DataType::Char(_)
+        | DataType::Varchar(_)
+        | DataType::Binary
+        | DataType::Date
+        | DataType::Timestamp
+        | DataType::TimestampNtz
+        | DataType::Time(_)
+        | DataType::CalendarInterval
+        | DataType::YearMonthInterval(_)
+        | DataType::DayTimeInterval(_)
+        | DataType::Array { .. }
+        | DataType::Map { .. }
+        | DataType::Struct(_)
+        | DataType::Variant
+        | DataType::Geometry(_)
+        | DataType::Geography(_) => None,
+    }
+}
+
+fn interval_fits(from: &DataType, to: &DataType) -> bool {
+    match (unit(from), unit(to)) {
+        (None, Some((size, limit))) => whole_range(from)
+            .and_then(|range| range.checked_mul(size))
+            .is_some_and(|reach| reach <= limit + 1),
+        (Some((size, limit)), None) => whole_range(to).is_some_and(|range| limit / size < range),
+        (Some(_) | None, Some(_) | None) => false,
+    }
 }
 
 #[cfg(test)]

@@ -72,7 +72,7 @@ Polars and Spark: settings read from anywhere, at any time, make a query's meani
 | `src/zone.rs`, `src/zone_ids.txt` | Spark's time-zone check; the 603 region IDs of the measured JVM (Zulu 17.0.15). |
 | `src/session.rs` | `Settings`: `from_builder`, `set`, `unset`, `get`, `snapshot`. |
 | `src/snapshot.rs` | `Snapshot`: typed reads, prefixes, the text form and its reader. |
-| `tests/settings.rs`, `tests/fixtures/settings.txt` | The measured settings: 42 keys, an unknown key, a key in other letter case, 40 time zones. |
+| `tests/settings.rs`, `tests/fixtures/settings.txt` | The measured settings: 56 keys, an unknown key, a key in other letter case, 40 time zones. |
 
 ## Notes for the next unit
 
@@ -98,7 +98,10 @@ in key order, escaped by `repark_error::text::escape`. The reader checks each de
 `false`, measured), which the Spark parser's options read. Spark-declared keys
 carry Spark's type and default; the 13 keys Spark does not declare (Iceberg's write and branch keys, the
 Hadoop S3A keys, `spark.repark.memory.limit.gb`, `spark.sql.defaultNamespace`, `spark.app.name`,
-`spark.master`) are `Text` with no default, as `SQLConf` treats them. Stated differences: the session time
+`spark.master`) are `Text` with no default, as `SQLConf` treats them. Unit A2's fix round added the 14
+flags that change a type, a cast, a refusal or a nullability at analysis (`spark.sql.decimalOperations.allowPrecisionLoss`,
+`spark.sql.timeType.enabled`, `spark.sql.preserveCharVarcharTypeInfo` and kin, each default measured), which
+the Spark dialect reads. Stated differences: the session time
 zone (`UTC`, Spark the JVM's zone), `spark.sql.pyspark.inferNestedDictAsStruct.enabled` (`true`, Spark
 `false`) and `spark.sql.warehouse.dir` (none, Spark a path under the working directory). The facade's own
 starting values (`spark.app.name` `repark`, PySpark `pyspark-shell`) are the door's, set through

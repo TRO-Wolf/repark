@@ -1,11 +1,13 @@
-use repark_function_api::{Bound, Conversion, Converted, Expect, Output, RuleInput};
-use repark_types::DataType;
+use repark_function_api::{
+    Argument, Bound, Coercion, CommonKind, Conversion, Converted, Expect, Mode, Output, RuleInput,
+};
+use repark_types::{DataType, DecimalType, Scalar};
 
 use crate::casts::force_nullable;
 use crate::class::{Class, class_of};
-use crate::common::{decimal_of, tightest};
+use crate::common::decimal_of;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Side {
     pub original: DataType,
     pub data_type: DataType,
@@ -13,9 +15,82 @@ pub struct Side {
     pub nullable: bool,
     pub forced: bool,
     pub steps: Vec<DataType>,
+    pub literal: Option<Scalar>,
+}
+
+pub struct Ctx<'a> {
+    pub ansi: bool,
+    pub coercion: &'a dyn Coercion,
+    pub mode: &'a Mode,
+}
+
+impl Ctx<'_> {
+    #[must_use]
+    pub fn tightest(&self, left: &DataType, right: &DataType) -> Option<DataType> {
+        self.coercion.common(
+            &[left.clone(), right.clone()],
+            CommonKind::Tightest,
+            self.mode,
+        )
+    }
+}
+
+fn digits(value: i128) -> u32 {
+    let mut left = value.unsigned_abs();
+    let mut count = 1;
+    while left >= 10 {
+        left /= 10;
+        count += 1;
+    }
+    count
 }
 
 impl Side {
+    #[must_use]
+    pub fn of(argument: &Argument) -> Side {
+        Side {
+            original: argument.data_type.clone(),
+            data_type: argument.data_type.clone(),
+            null_literal: false,
+            nullable: argument.nullable,
+            forced: false,
+            steps: Vec::new(),
+            literal: argument.value.clone(),
+        }
+    }
+
+    #[must_use]
+    pub fn minimum_decimal(&self) -> Option<DecimalType> {
+        if !self.steps.is_empty() || self.null_literal {
+            return None;
+        }
+        let value = match self.literal.as_ref()? {
+            Scalar::Short(value) => i128::from(*value),
+            Scalar::Integer(value) => i128::from(*value),
+            Scalar::Long(value) => i128::from(*value),
+            Scalar::Null(_)
+            | Scalar::Boolean(_)
+            | Scalar::Byte(_)
+            | Scalar::Float(_)
+            | Scalar::Double(_)
+            | Scalar::Decimal(_)
+            | Scalar::String(..)
+            | Scalar::Char(_)
+            | Scalar::Binary(_)
+            | Scalar::Date(_)
+            | Scalar::Timestamp(_)
+            | Scalar::TimestampNtz(_)
+            | Scalar::Time(_)
+            | Scalar::CalendarInterval(_)
+            | Scalar::YearMonthInterval(_)
+            | Scalar::DayTimeInterval(_)
+            | Scalar::Array(_)
+            | Scalar::Map(_)
+            | Scalar::Struct(_) => return None,
+        };
+        DecimalType::new(digits(value), 0).ok()
+    }
+
     pub fn cast(&mut self, target: &DataType) {
         if self.data_type != *target {
             self.data_type = target.clone();
@@ -34,18 +109,7 @@ impl Side {
 
 #[must_use]
 pub fn sides(input: &RuleInput<'_>) -> Vec<Side> {
-    input
-        .arguments
-        .iter()
-        .map(|argument| Side {
-            original: argument.data_type.clone(),
-            data_type: argument.data_type.clone(),
-            null_literal: false,
-            nullable: argument.nullable,
-            forced: false,
-            steps: Vec::new(),
-        })
-        .collect()
+    input.arguments.iter().map(Side::of).collect()
 }
 
 #[must_use]
@@ -207,14 +271,20 @@ pub fn decimal_precision(all: &mut [Side]) -> bool {
     }
     match (&left.data_type, &right.data_type) {
         (narrow, DataType::Decimal(_)) if is_integral(narrow) => {
-            let target = decimal_of(narrow).map(DataType::Decimal);
+            let target = left
+                .minimum_decimal()
+                .or_else(|| decimal_of(narrow))
+                .map(DataType::Decimal);
             target.is_some_and(|target| {
                 left.cast(&target);
                 true
             })
         }
         (DataType::Decimal(_), narrow) if is_integral(narrow) => {
-            let target = decimal_of(narrow).map(DataType::Decimal);
+            let target = right
+                .minimum_decimal()
+                .or_else(|| decimal_of(narrow))
+                .map(DataType::Decimal);
             target.is_some_and(|target| {
                 right.cast(&target);
                 true
@@ -232,7 +302,7 @@ pub fn decimal_precision(all: &mut [Side]) -> bool {
     }
 }
 
-pub fn implicit_casts(all: &mut [Side], accepts: &Expect, ansi: bool) -> bool {
+pub fn implicit_casts(all: &mut [Side], accepts: &Expect, ctx: &Ctx<'_>) -> bool {
     let [left, right] = all else {
         return false;
     };
@@ -244,7 +314,7 @@ pub fn implicit_casts(all: &mut [Side], accepts: &Expect, ansi: bool) -> bool {
     if !handles {
         return false;
     }
-    let Some(common) = tightest(&left.data_type, &right.data_type, ansi) else {
+    let Some(common) = ctx.tightest(&left.data_type, &right.data_type) else {
         return false;
     };
     if !accepts.accepts(&common) {

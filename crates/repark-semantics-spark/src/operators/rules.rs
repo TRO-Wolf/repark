@@ -3,8 +3,8 @@ use repark_function_api::{Bound, Expect, Fill, Refusal, RuleInput, quoted_type};
 use repark_types::DataType;
 
 use super::steps::{
-    Side, ansi, ansi_strings, bound, decimal_precision, implicit_casts, is_interval, is_numeric,
-    is_string, nullable_after, sides,
+    Ctx, Side, ansi, ansi_strings, bound, decimal_precision, implicit_casts, is_interval,
+    is_numeric, is_string, nullable_after, sides,
 };
 use super::table::{Arith, Family, OperatorRow, Result as Out, row};
 use crate::common::adjusted;
@@ -76,35 +76,41 @@ fn legacy_strings(all: &mut [Side], comparison: bool) -> bool {
     true
 }
 
-fn orderable(data_type: &DataType) -> bool {
-    match data_type {
-        DataType::Map { .. }
-        | DataType::Variant
-        | DataType::CalendarInterval
-        | DataType::Geometry(_)
-        | DataType::Geography(_) => false,
-        DataType::Array { element, .. } => orderable(element),
-        DataType::Struct(fields) => fields.iter().all(|field| orderable(field.data_type())),
-        DataType::Null
-        | DataType::Boolean
-        | DataType::Byte
-        | DataType::Short
-        | DataType::Integer
-        | DataType::Long
-        | DataType::Float
-        | DataType::Double
-        | DataType::Decimal(_)
-        | DataType::String(_)
-        | DataType::Char(_)
-        | DataType::Varchar(_)
-        | DataType::Binary
-        | DataType::Date
-        | DataType::Timestamp
-        | DataType::TimestampNtz
-        | DataType::Time(_)
-        | DataType::YearMonthInterval(_)
-        | DataType::DayTimeInterval(_) => true,
+pub(crate) fn orderable(data_type: &DataType) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        match current {
+            DataType::Map { .. }
+            | DataType::Variant
+            | DataType::CalendarInterval
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => return false,
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::String(_)
+            | DataType::Char(_)
+            | DataType::Varchar(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_) => {}
+        }
     }
+    true
 }
 
 fn comparison_type(left: &DataType, right: &DataType) -> Option<DataType> {
@@ -202,7 +208,8 @@ fn division(all: &mut [Side], integral: bool) -> bool {
     false
 }
 
-fn coerce(row: &OperatorRow, all: &mut [Side], ansi: bool) {
+fn coerce(row: &OperatorRow, all: &mut [Side], ctx: &Ctx<'_>) {
+    let ansi = ctx.ansi;
     let accepts = row.accepts.expect();
     for _ in 0..8 {
         let mut changed = false;
@@ -226,7 +233,7 @@ fn coerce(row: &OperatorRow, all: &mut [Side], ansi: bool) {
         if row.family == Family::Arithmetic(Arith::IntegralDivide) {
             changed |= division(all, true);
         }
-        changed |= implicit_casts(all, &accepts, ansi);
+        changed |= implicit_casts(all, &accepts, ctx);
         if !changed {
             break;
         }
@@ -276,12 +283,12 @@ fn arithmetic_type(arith: Arith, left: &DataType, right: &DataType) -> DataType 
     }
 }
 
-pub fn chained(name: &str, all: &mut [Side], ansi: bool) -> Vec<Option<DataType>> {
+pub fn chained(name: &str, all: &mut [Side], ctx: &Ctx<'_>) -> Vec<Option<DataType>> {
     let Some(row) = row(name) else {
         return vec![None; all.len()];
     };
-    if super::datetime::rewrite(row, all, ansi).is_none() {
-        coerce(row, all, ansi);
+    if super::datetime::rewrite(row, all, ctx.ansi).is_none() {
+        coerce(row, all, ctx);
     }
     all.iter()
         .map(|side| match side.steps.as_slice() {
@@ -303,7 +310,12 @@ pub fn binary(name: &str, input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     if let Some(found) = super::datetime::rewrite(row, &mut all, ansi) {
         return found;
     }
-    coerce(row, &mut all, ansi);
+    let ctx = Ctx {
+        ansi,
+        coercion: input.coercion,
+        mode: input.mode,
+    };
+    coerce(row, &mut all, &ctx);
     let [left, right] = all.as_slice() else {
         return Err(Refusal::new(
             Condition::InternalError,
@@ -324,7 +336,12 @@ pub fn binary(name: &str, input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     }
     let decimals = matches!((l, r), (DataType::Decimal(_), DataType::Decimal(_)))
         && matches!(row.family, Family::Arithmetic(_));
-    if !l.equals_ignore_case_and_nullability(r) && !decimals {
+    let same = if row.family == Family::Comparison {
+        l.equals_structurally(r, true)
+    } else {
+        l.equals_ignore_case_and_nullability(r)
+    };
+    if !same && !decimals {
         return Err(diff_types(l, r).with_conversions(converted));
     }
     let accepts = row.accepts.expect();

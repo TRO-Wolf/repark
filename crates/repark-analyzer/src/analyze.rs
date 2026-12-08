@@ -1,15 +1,15 @@
 use repark_conf::Snapshot;
-use repark_conf::keys::{ANSI_ENABLED, CASE_SENSITIVE};
+use repark_conf::keys::CASE_SENSITIVE;
 use repark_connector_api::{Context, RelationLookup, RelationName};
 use repark_error::Error;
 use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
-use repark_function_api::{FunctionLookup, Mode, Setting};
+use repark_function_api::{Coercion, FunctionLookup, Mode};
 use repark_plan_logical::{Ids, OutputColumn, Query, Statement as Bound};
 use repark_plan_spec::{Origin, Relation, Statement, StatementKind};
 
 use crate::lookup::Lookup;
 use crate::reach::reach;
-use crate::rules::Dialect;
+use crate::rules::{Dialect, Rules, TypeRules};
 use crate::unsupported::{Unsupported, not_supported_yet};
 
 pub struct Inputs<'a> {
@@ -55,22 +55,35 @@ pub(crate) struct Binder<'a> {
     pub case_sensitive: bool,
     pub ids: Ids,
     pub mode: Mode,
+    pub rules: Rules<'a>,
     pub depth: usize,
     pub aliases: Vec<String>,
 }
 
 impl<'a> Binder<'a> {
-    fn new(inputs: &'a Inputs<'a>) -> Result<Binder<'a>, Error> {
-        let mode = Mode::new(vec![Setting::Ansi(inputs.settings.get(&ANSI_ENABLED))])?;
+    fn new(inputs: &'a Inputs<'a>, origin: &Origin) -> Result<Binder<'a>, Error> {
+        let rules = inputs
+            .dialect
+            .rules(inputs.settings)
+            .map_err(|what| not_supported_yet(&what, origin, inputs.text))?;
         Ok(Binder {
             inputs,
             context: inputs.context.clone(),
             case_sensitive: inputs.settings.get(&CASE_SENSITIVE),
             ids: Ids::starting_at(1),
-            mode,
+            mode: rules.mode.clone(),
+            rules,
             depth: 0,
             aliases: Vec::new(),
         })
+    }
+
+    pub(crate) fn types(&self) -> &dyn TypeRules {
+        self.rules.types.as_ref()
+    }
+
+    pub(crate) fn coercion(&self) -> &dyn Coercion {
+        self.rules.coercion.as_ref()
     }
 
     pub(crate) fn lookup(&self) -> Lookup<'a> {
@@ -129,7 +142,7 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
         return Err(not_supported_yet(&what, &statement.origin, inputs.text));
     };
     reach(query, inputs.text)?;
-    let mut binder = Binder::new(inputs)?;
+    let mut binder = Binder::new(inputs, &statement.origin)?;
     let output = binder.query(query)?;
     Ok(Bound::Query(Query {
         input: output.plan,

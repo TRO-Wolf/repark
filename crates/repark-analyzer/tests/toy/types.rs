@@ -1,6 +1,8 @@
 use repark_analyzer::{Branches, CastForm, Collating, Operand, Strength, TypeRules};
 use repark_error::{Condition, Error};
-use repark_function_api::{Coercion, CommonKind, Converted, Expect, FunctionId, Mode, Site};
+use repark_function_api::{
+    Argument, Coercion, CommonKind, Converted, Expect, FunctionId, Mode, Site,
+};
 use repark_types::DataType;
 
 pub struct ToyCoercion;
@@ -38,8 +40,8 @@ impl Coercion for ToyCoercion {
 }
 
 impl TypeRules for ToyTypes {
-    fn written(&self, written: &DataType) -> DataType {
-        written.clone()
+    fn written(&self, written: &DataType) -> Result<DataType, Error> {
+        Ok(written.clone())
     }
 
     fn cast(
@@ -78,10 +80,10 @@ impl TypeRules for ToyTypes {
     fn chained(
         &self,
         _function: &FunctionId,
-        types: &[DataType],
+        arguments: &[Argument],
         _mode: &Mode,
     ) -> Vec<Option<DataType>> {
-        vec![None; types.len()]
+        vec![None; arguments.len()]
     }
 
     fn spelled(&self, _function: &FunctionId, _types: &[DataType], _mode: &Mode) -> Option<String> {

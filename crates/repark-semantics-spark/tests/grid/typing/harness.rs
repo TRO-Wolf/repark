@@ -8,11 +8,11 @@ use repark_semantics_spark::{Spark, declarations};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
 use repark_testkit::function_lookup::MemoryFunctions;
 use repark_testkit::stored::{Answer, AnswerSet, Entry, Typed, Typing};
-use repark_types::{Field, Schema};
+use repark_types::{DataType, Field, MetadataValue, Schema};
 
 use crate::support::{World, fixture, loaded, parse};
 
-pub const SETS: &[&str] = &["more", "ops1", "ops2", "extra"];
+pub const SETS: &[&str] = &["more", "ops1", "ops2", "extra", "fix"];
 
 pub fn typing_sets() -> Vec<AnswerSet> {
     SETS.iter()
@@ -46,6 +46,25 @@ impl Mine {
     }
 }
 
+fn described(field: &Field) -> Field {
+    let declared = match field.metadata().get("__CHAR_VARCHAR_TYPE_STRING") {
+        Some(MetadataValue::String(text)) => text.clone(),
+        Some(_) | None => return field.clone(),
+    };
+    let length = |prefix: &str| {
+        declared
+            .strip_prefix(prefix)
+            .and_then(|rest| rest.strip_suffix(')'))
+            .and_then(|digits| digits.parse::<u64>().ok())
+    };
+    let data_type = match (length("char("), length("varchar(")) {
+        (Some(n), _) => DataType::char(n).unwrap(),
+        (None, Some(n)) => DataType::varchar(n).unwrap(),
+        (None, None) => return field.clone(),
+    };
+    Field::new(field.name(), data_type, field.nullable())
+}
+
 pub struct Grid<'a> {
     pub answer: &'a Answer,
     pub typing: &'a Typing,
@@ -64,7 +83,7 @@ impl<'a> Grid<'a> {
         };
         let mut catalog = MemoryCatalog::new();
         catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
-        let fields: Vec<Field> = typing.columns().to_vec();
+        let fields: Vec<Field> = typing.columns().iter().map(described).collect();
         let table = TableDescription::new(
             RelationName::named("spark_catalog", &["default"], "p"),
             "uuid-p",
@@ -93,7 +112,25 @@ impl<'a> Grid<'a> {
 }
 
 pub fn snapshot(ansi: bool) -> Snapshot {
+    snapshot_with(&[], ansi)
+}
+
+const RECORDER_SETTINGS: &[&str] = &[
+    "spark.sql.ansi.enabled",
+    "spark.sql.adaptive.enabled",
+    "spark.sql.artifact.isolation.enabled",
+    "spark.sql.session.timeZone",
+    "spark.sql.shuffle.partitions",
+    "spark.sql.warehouse.dir",
+];
+
+pub fn snapshot_with(cell: &[(String, String)], ansi: bool) -> Snapshot {
     let mut settings = Settings::new();
+    for (key, value) in cell {
+        if !RECORDER_SETTINGS.contains(&key.as_str()) {
+            settings.set(key, value).unwrap();
+        }
+    }
     settings
         .set(
             "spark.sql.ansi.enabled",
@@ -101,6 +138,21 @@ pub fn snapshot(ansi: bool) -> Snapshot {
         )
         .unwrap();
     settings.snapshot()
+}
+
+pub const TEST_DECLARATIONS: &[&str] = &["coalesce", "array", "greatest", "if", "map"];
+
+pub fn test_declaration(question: &str) -> Option<&'static str> {
+    let lower = question.to_ascii_lowercase();
+    TEST_DECLARATIONS.iter().copied().find(|name| {
+        lower.match_indices(&format!("{name}(")).any(|(at, _)| {
+            at == 0
+                || !lower[..at]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_ascii_alphanumeric() || c == '_')
+        })
+    })
 }
 
 pub const TRY_LOWER_BOUND: &str = "stores not null over an input that may be null";
@@ -118,7 +170,7 @@ pub fn bind_checked(
     let statement = parse(text)?;
     let context = grid.world.context.clone();
     let loaded = loaded(&grid.world, &context, &statement);
-    let settings = snapshot(ansi);
+    let settings = snapshot_with(grid.answer.provenance().settings(), ansi);
     let inputs = Inputs {
         relations: &loaded.descriptions,
         context: &context,
@@ -175,7 +227,7 @@ pub fn render(expr: &Expr, columns: &[ColumnId]) -> String {
             format!("(lit {} {})", value.sql(), print_value(&value.data_type()))
         }
         Expr::Cast(cast)
-            if !matches!(*cast.input, Expr::Column(_))
+            if !matches!(*cast.input, Expr::Column(_) | Expr::Literal(_))
                 && cast.input.data_type() == cast.data_type =>
         {
             render(&cast.input, columns)
@@ -463,10 +515,32 @@ pub enum Outcome {
 
 pub const METADATA: &str =
     "a call's result type holds no field metadata (repark-function-api's signature)";
+pub const CASE_RENAMED: &str = "plan-logical's validator compares a CASE value's struct field names with case, so the analyzer casts a value whose names differ only in case; Spark keeps the value as it is";
+
+fn stripped(node: Node) -> Node {
+    let Node::List(items) = node else {
+        return node;
+    };
+    if let [Node::Atom(head), _, inner] = items.as_slice()
+        && head == "cast"
+    {
+        return stripped(inner.clone());
+    }
+    Node::List(items.into_iter().map(stripped).collect())
+}
+
+pub fn without_casts(tree: &str) -> String {
+    let characters: Vec<char> = normalized(tree).chars().collect();
+    let mut at = 0;
+    parse_nodes(&characters, &mut at)
+        .into_iter()
+        .map(|node| print_node(&stripped(node)))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 pub const COLLATE_NULL: &str =
     "Spark prints an indeterminate collation as COLLATE NULL in the refusal";
-pub const CASE_NAMES: &str = "plan-logical's validator compares CASE values with field-name case; Spark's sameType ignores it";
-pub const CASE_TRUE: &str = "plan-logical's validator takes a CASE's nullability from every value; Spark's CaseWhen stops at the first literal TRUE condition";
 
 fn without_metadata(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -520,13 +594,14 @@ fn judge_typed(id: &str, spark: &Typed, statement: &Statement, validator: bool) 
     let shaped = normalized(tree) == normalized(&mine.tree)
         || (kernel(tree) && leaf_casts(tree) == leaf_casts(&mine.tree));
     let same = shaped && mine.data_type == *data_type && mine.nullable == *nullable;
-    if shaped
+    if !same
         && mine.data_type == *data_type
-        && mine.nullable
-        && !*nullable
-        && tree.contains("(CaseWhen (lit true boolean)")
+        && mine.nullable == *nullable
+        && mine.name == *name
+        && tree.contains("(CaseWhen ")
+        && without_casts(tree) == without_casts(&mine.tree)
     {
-        return Outcome::Known(CASE_TRUE);
+        return Outcome::Known(CASE_RENAMED);
     }
     if !same
         && without_metadata(&normalized(tree)) == without_metadata(&normalized(&mine.tree))
@@ -569,23 +644,16 @@ pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &
         Ok((statement, refused)) => (Ok(statement), refused.is_some()),
         Err(error) => (Err(error), false),
     };
+    if let Some(name) = test_declaration(grid.answer.request().question()) {
+        return Outcome::NotYet(format!("{name}, whose rule here is a test's own"));
+    }
     match (spark, found) {
         (_, Err(error)) if error.condition() == Condition::ReparkNotSupportedYet => {
-            Outcome::NotYet(
-                error
-                    .parameter("construct")
-                    .unwrap_or("?")
-                    .chars()
-                    .take(60)
-                    .collect(),
-            )
+            Outcome::NotYet(error.parameter("construct").unwrap_or("?").to_string())
         }
         (Typed::Unheld(reason), Ok(_) | Err(_)) => Outcome::NotYet(format!("unheld {reason}")),
         (Typed::Typed { .. }, Ok(statement)) => {
             judge_typed(&format!("{id}: {text}"), spark, &statement, validator)
-        }
-        (Typed::Typed { .. }, Err(error)) if error.message().contains("a CASE value is") => {
-            Outcome::Known(CASE_NAMES)
         }
         (Typed::Typed { tree, .. }, Err(error)) => Outcome::Off(format!(
             "{id}: {text}: spark {}; mine refused {}",

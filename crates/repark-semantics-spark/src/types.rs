@@ -1,13 +1,30 @@
 use repark_analyzer::{Branches, CastForm, Collating, Operand, Strength, TypeRules};
+use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
-use repark_function_api::{Expect, FunctionId, Mode, Origin, quoted_type};
+use repark_function_api::{Argument, Expect, FunctionId, Mode, Origin, ordinal, quoted_type};
 use repark_types::DataType;
 
 use crate::casts::{Context, can_cast, force_nullable, nullable};
-use crate::coercion::{ansi_of, implicit_type};
-use crate::common::{Width, wider_common};
+use crate::coercion::{SparkCoercion, ansi_of, implicit_type};
+use crate::common::{Merge, Width, wider_common};
 
-pub struct SparkTypes;
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct SparkTypes {
+    pub case_sensitive: bool,
+    pub time: bool,
+}
+
+impl SparkTypes {
+    fn merge(self, mode: &Mode) -> Merge {
+        Merge::new(ansi_of(mode), self.case_sensitive)
+    }
+
+    fn coercion(self) -> SparkCoercion {
+        SparkCoercion {
+            case_sensitive: self.case_sensitive,
+        }
+    }
+}
 
 fn error(condition: Condition, parameters: &[(&str, String)]) -> Error {
     Error::new(
@@ -72,34 +89,62 @@ fn cast_refusal(input: &Operand<'_>, to: &DataType, context: Context) -> Error {
     )
 }
 
-fn geospatial(data_type: &DataType) -> bool {
-    match data_type {
-        DataType::Geometry(_) | DataType::Geography(_) => true,
-        DataType::Array { element, .. } => geospatial(element),
-        DataType::Map { key, value, .. } => geospatial(key) || geospatial(value),
-        DataType::Struct(fields) => fields.iter().any(|field| geospatial(field.data_type())),
-        DataType::Null
-        | DataType::Boolean
-        | DataType::Byte
-        | DataType::Short
-        | DataType::Integer
-        | DataType::Long
-        | DataType::Float
-        | DataType::Double
-        | DataType::Decimal(_)
-        | DataType::String(_)
-        | DataType::Char(_)
-        | DataType::Varchar(_)
-        | DataType::Binary
-        | DataType::Date
-        | DataType::Timestamp
-        | DataType::TimestampNtz
-        | DataType::Time(_)
-        | DataType::CalendarInterval
-        | DataType::YearMonthInterval(_)
-        | DataType::DayTimeInterval(_)
-        | DataType::Variant => false,
+fn holds(data_type: &DataType, found: fn(&DataType) -> bool) -> bool {
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        if found(current) {
+            return true;
+        }
+        match current {
+            DataType::Array { element, .. } => pending.push(element),
+            DataType::Map { key, value, .. } => {
+                pending.push(key);
+                pending.push(value);
+            }
+            DataType::Struct(fields) => {
+                pending.extend(fields.iter().map(repark_types::Field::data_type));
+            }
+            DataType::Null
+            | DataType::Boolean
+            | DataType::Byte
+            | DataType::Short
+            | DataType::Integer
+            | DataType::Long
+            | DataType::Float
+            | DataType::Double
+            | DataType::Decimal(_)
+            | DataType::String(_)
+            | DataType::Char(_)
+            | DataType::Varchar(_)
+            | DataType::Binary
+            | DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+            | DataType::Variant
+            | DataType::Geometry(_)
+            | DataType::Geography(_) => {}
+        }
     }
+    false
+}
+
+fn geospatial(data_type: &DataType) -> bool {
+    holds(data_type, |found| {
+        matches!(found, DataType::Geometry(_) | DataType::Geography(_))
+    })
+}
+
+#[must_use]
+pub fn has_time(data_type: &DataType) -> bool {
+    holds(data_type, |found| matches!(found, DataType::Time(_)))
+}
+
+fn time_refused() -> Error {
+    error(Condition::UnsupportedTimeType, &[])
 }
 
 fn type_list(types: &[DataType]) -> String {
@@ -108,24 +153,29 @@ fn type_list(types: &[DataType]) -> String {
 }
 
 fn written_type(written: &DataType) -> DataType {
+    written_at(written, Depth::START)
+}
+
+fn written_at(written: &DataType, depth: Depth) -> DataType {
+    let inner = |data_type: &DataType| descend(depth, |next| written_at(data_type, next));
     match written {
         DataType::Char(_) | DataType::Varchar(_) => DataType::string(),
         DataType::Array {
             element,
             contains_null,
-        } => DataType::array(written_type(element), *contains_null),
+        } => DataType::array(inner(element), *contains_null),
         DataType::Map {
             key,
             value,
             value_contains_null,
-        } => DataType::map(written_type(key), written_type(value), *value_contains_null),
+        } => DataType::map(inner(key), inner(value), *value_contains_null),
         DataType::Struct(fields) => DataType::Struct(
             fields
                 .iter()
                 .map(|field| {
                     repark_types::Field::new(
                         field.name(),
-                        written_type(field.data_type()),
+                        inner(field.data_type()),
                         field.nullable(),
                     )
                     .with_metadata(field.metadata().clone())
@@ -156,9 +206,31 @@ fn written_type(written: &DataType) -> DataType {
     }
 }
 
+fn condition_refusal(branches: &Branches<'_>) -> Option<Error> {
+    let (at, found) = branches
+        .conditions
+        .iter()
+        .enumerate()
+        .find(|(_, found)| !matches!(found, DataType::Boolean))?;
+    let text = branches.condition_sql.get(at).cloned().unwrap_or_default();
+    Some(error(
+        Condition::DatatypeMismatchUnexpectedInputType,
+        &[
+            ("inputSql", quoted(&text)),
+            ("inputType", quoted_type(&found.sql())),
+            ("paramIndex", ordinal(at)),
+            ("requiredType", quoted_type("BOOLEAN")),
+            ("sqlExpr", quoted(branches.sql)),
+        ],
+    ))
+}
+
 impl TypeRules for SparkTypes {
-    fn written(&self, written: &DataType) -> DataType {
-        written_type(written)
+    fn written(&self, written: &DataType) -> Result<DataType, Error> {
+        if !self.time && has_time(written) {
+            return Err(time_refused());
+        }
+        Ok(written_type(written))
     }
 
     fn cast(
@@ -170,6 +242,9 @@ impl TypeRules for SparkTypes {
     ) -> Result<bool, Error> {
         if geospatial(to) {
             return Err(error(Condition::UnsupportedFeatureGeospatialDisabled, &[]));
+        }
+        if !self.time && has_time(to) {
+            return Err(time_refused());
         }
         let ansi = ansi_of(mode);
         let context = match form {
@@ -194,14 +269,31 @@ impl TypeRules for SparkTypes {
     }
 
     fn case(&self, branches: &Branches<'_>, mode: &Mode) -> Result<DataType, Error> {
-        let ansi = ansi_of(mode);
-        let first = branches.values.first().cloned().unwrap_or(DataType::Null);
-        if branches
-            .values
-            .iter()
-            .all(|t| t.equals_ignore_nullability(&first))
-        {
-            return wider_common(branches.values, Width::Wider, ansi).ok_or_else(|| {
+        match crate::collation::indeterminate(branches.values, self.merge(mode)) {
+            Some(true) => {
+                if let Some(refused) = condition_refusal(branches) {
+                    return Err(refused);
+                }
+            }
+            Some(false) => {
+                let printed: Vec<String> = branches
+                    .values
+                    .iter()
+                    .map(|value| quoted_type(&crate::collation::indeterminate_sql(value)))
+                    .collect();
+                return Err(error(
+                    Condition::DatatypeMismatchDataDiffTypes,
+                    &[
+                        ("functionName", "`casewhen`".to_string()),
+                        ("dataType", format!("[{}]", printed.join(", "))),
+                        ("sqlExpr", quoted(branches.sql)),
+                    ],
+                ));
+            }
+            None => {}
+        }
+        let common =
+            wider_common(branches.values, Width::Wider, self.merge(mode)).ok_or_else(|| {
                 error(
                     Condition::DatatypeMismatchDataDiffTypes,
                     &[
@@ -210,18 +302,11 @@ impl TypeRules for SparkTypes {
                         ("sqlExpr", quoted(branches.sql)),
                     ],
                 )
-            });
+            })?;
+        match condition_refusal(branches) {
+            Some(refused) => Err(refused),
+            None => Ok(common),
         }
-        wider_common(branches.values, Width::Wider, ansi).ok_or_else(|| {
-            error(
-                Condition::DatatypeMismatchDataDiffTypes,
-                &[
-                    ("functionName", "`casewhen`".to_string()),
-                    ("dataType", type_list(branches.values)),
-                    ("sqlExpr", quoted(branches.sql)),
-                ],
-            )
-        })
     }
 
     fn element(
@@ -303,20 +388,21 @@ impl TypeRules for SparkTypes {
     fn chained(
         &self,
         function: &FunctionId,
-        types: &[DataType],
+        arguments: &[Argument],
         mode: &Mode,
     ) -> Vec<Option<DataType>> {
         if !matches!(function.origin(), Origin::Builtin) {
-            return vec![None; types.len()];
+            return vec![None; arguments.len()];
         }
-        crate::operators::chained(function.name(), types, ansi_of(mode))
+        let coercion = self.coercion();
+        crate::operators::chained(function.name(), arguments, ansi_of(mode), &coercion, mode)
     }
 
-    fn fails(&self, function: &FunctionId, types: &[DataType], _mode: &Mode) -> Option<bool> {
+    fn fails(&self, function: &FunctionId, types: &[DataType], mode: &Mode) -> Option<bool> {
         if !matches!(function.origin(), Origin::Builtin) {
             return None;
         }
-        crate::operators::fails(function.name(), types)
+        crate::operators::fails(function.name(), types, ansi_of(mode))
     }
 
     fn spelled(&self, function: &FunctionId, types: &[DataType], mode: &Mode) -> Option<String> {
@@ -345,3 +431,6 @@ impl TypeRules for SparkTypes {
         crate::collation::collated(site, strengths, types)
     }
 }
+
+#[cfg(test)]
+mod tests;

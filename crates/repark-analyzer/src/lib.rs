@@ -21,7 +21,7 @@ pub use prepass::{Refers, Written, refers, refers_in};
 pub use rules::{
     Between, Branches, CastForm, Collating, Container, Dialect, Identifiers, Interpretation,
     KeyKind, NameRules, Naming, OnFailure, Operand, Operators, OutputNames, QualifierMatch,
-    RelationKind, StarTarget, Step, Strength, TypeRules,
+    RelationKind, Replaced, Rewrite, Rules, StarTarget, Step, Strength, TypeRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

@@ -1,47 +1,16 @@
 use repark_error::{Condition, Error};
 use repark_function_api::{
-    Bound, CallStyle, Conversion, Converted, Declaration, Determinism, Facet, Failure, Fill,
-    FunctionId, Kind, NamedRule, Output, Properties, Refusal, RuleInput, Signature, TypeRule,
+    Bound, CallStyle, CommonKind, Conversion, Converted, Declaration, Determinism, Facet, Failure,
+    Fill, FunctionId, Kind, NamedRule, Output, Properties, Refusal, RuleInput, Signature, TypeRule,
     quoted_type,
 };
 use repark_types::DataType;
 
+use super::rules::orderable;
 use super::steps::ansi;
 use crate::casts::force_nullable;
 use crate::coercion::implicit_type;
-use crate::common::{Width, wider_common};
 use repark_function_api::Expect;
-
-fn orderable(data_type: &DataType) -> bool {
-    match data_type {
-        DataType::Map { .. }
-        | DataType::Variant
-        | DataType::CalendarInterval
-        | DataType::Geometry(_)
-        | DataType::Geography(_) => false,
-        DataType::Array { element, .. } => orderable(element),
-        DataType::Struct(fields) => fields.iter().all(|field| orderable(field.data_type())),
-        DataType::Null
-        | DataType::Boolean
-        | DataType::Byte
-        | DataType::Short
-        | DataType::Integer
-        | DataType::Long
-        | DataType::Float
-        | DataType::Double
-        | DataType::Decimal(_)
-        | DataType::String(_)
-        | DataType::Char(_)
-        | DataType::Varchar(_)
-        | DataType::Binary
-        | DataType::Date
-        | DataType::Timestamp
-        | DataType::TimestampNtz
-        | DataType::Time(_)
-        | DataType::YearMonthInterval(_)
-        | DataType::DayTimeInterval(_) => true,
-    }
-}
 
 fn type_list(types: &[DataType]) -> String {
     let quoted: Vec<String> = types.iter().map(|t| quoted_type(&t.sql())).collect();
@@ -69,7 +38,7 @@ fn in_list(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     let mut conversions = vec![Conversion::Keep; types.len()];
     let mut found = types.clone();
     if list.iter().any(|item| item != value)
-        && let Some(common) = wider_common(&types, Width::Wider, ansi(input))
+        && let Some(common) = input.coercion.common(&types, CommonKind::Wider, input.mode)
     {
         conversions = types
             .iter()
@@ -83,7 +52,7 @@ fn in_list(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
         found = vec![common; types.len()];
     }
     let first = found.first().cloned().unwrap_or(DataType::Null);
-    if found.iter().any(|t| !t.equals_ignore_nullability(&first)) {
+    if found.iter().any(|t| !t.equals_structurally(&first, true)) {
         return Err(Refusal::new(
             Condition::DatatypeMismatchDataDiffTypes,
             vec![
@@ -123,6 +92,7 @@ fn in_list(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 }
 
 fn concat_conversions(
+    input: &RuleInput<'_>,
     types: &[DataType],
     arrays: bool,
     ansi: bool,
@@ -134,7 +104,7 @@ fn concat_conversions(
         if !types
             .iter()
             .all(|t| t.equals_ignore_case_and_nullability(&first))
-            && let Some(common) = wider_common(types, Width::Wider, ansi)
+            && let Some(common) = input.coercion.common(types, CommonKind::Wider, input.mode)
         {
             for (at, from) in types.iter().enumerate() {
                 if !from.equals_ignore_case_and_nullability(&common) {
@@ -200,7 +170,7 @@ fn concatenated(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
         .collect();
     let ansi = ansi(input);
     let arrays = !types.is_empty() && types.iter().all(|t| matches!(t, DataType::Array { .. }));
-    let (conversions, found) = concat_conversions(&types, arrays, ansi);
+    let (conversions, found) = concat_conversions(input, &types, arrays, ansi);
     if crate::collation::conflicts(&found) {
         return Err(Refusal::new(
             Condition::ReparkNotSupportedYet,
@@ -247,7 +217,10 @@ fn concatenated(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
             Conversion::Cast(converted) => argument.nullable || converted.may_be_null,
         });
     let data_type = if arrays {
-        wider_common(&found, Width::Wider, ansi).unwrap_or(first)
+        input
+            .coercion
+            .common(&found, CommonKind::Wider, input.mode)
+            .unwrap_or(first)
     } else {
         first
     };

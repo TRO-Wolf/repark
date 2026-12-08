@@ -1,5 +1,6 @@
+use repark_conf::Snapshot;
 use repark_error::Error;
-use repark_function_api::{Coercion, FunctionId, Mode};
+use repark_function_api::{Argument, Coercion, FunctionId, Mode};
 use repark_plan_spec::{BinaryOp, LikeKind, UnaryOp};
 use repark_types::DataType;
 
@@ -126,12 +127,13 @@ pub enum Collating<'a> {
 
 pub struct Branches<'a> {
     pub conditions: &'a [DataType],
+    pub condition_sql: &'a [String],
     pub values: &'a [DataType],
     pub sql: &'a str,
 }
 
 pub trait TypeRules {
-    fn written(&self, written: &DataType) -> DataType;
+    fn written(&self, written: &DataType) -> Result<DataType, Error>;
 
     fn cast(
         &self,
@@ -155,7 +157,7 @@ pub trait TypeRules {
     fn chained(
         &self,
         function: &FunctionId,
-        types: &[DataType],
+        arguments: &[Argument],
         mode: &Mode,
     ) -> Vec<Option<DataType>>;
 
@@ -192,6 +194,39 @@ pub trait Operators {
     fn like(&self, kind: &LikeKind) -> Option<&'static str>;
 
     fn between(&self) -> Option<Between>;
+
+    fn replaced(
+        &self,
+        function: &FunctionId,
+        arguments: &[Argument],
+        mode: &Mode,
+    ) -> Option<Replaced>;
+
+    fn case_nullable(
+        &self,
+        conditions: &[Option<bool>],
+        values: &[bool],
+        otherwise: Option<bool>,
+    ) -> bool;
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Rewrite {
+    Argument(usize),
+    Call(&'static str, Vec<Rewrite>),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Replaced {
+    Arguments(Vec<Option<repark_types::Scalar>>),
+    Value(repark_types::Scalar),
+    Rewrite(Rewrite),
+}
+
+pub struct Rules<'a> {
+    pub mode: Mode,
+    pub coercion: Box<dyn Coercion + 'a>,
+    pub types: Box<dyn TypeRules + 'a>,
 }
 
 pub trait Dialect {
@@ -203,7 +238,5 @@ pub trait Dialect {
 
     fn operators(&self) -> &dyn Operators;
 
-    fn coercion(&self) -> &dyn Coercion;
-
-    fn types(&self) -> &dyn TypeRules;
+    fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

@@ -1,4 +1,5 @@
 use repark_analyzer::{CastForm, OutputNames, Shape};
+use repark_error::stack::{Depth, descend};
 use repark_types::{DecimalValue, Scalar};
 
 use crate::operators::{Style, style_of};
@@ -52,14 +53,17 @@ fn written_number(sql: &str, type_name: &str) -> Option<String> {
 fn literal(value: &Scalar) -> Option<String> {
     match value {
         Scalar::Null(_) => Some("NULL".to_string()),
-        Scalar::String(text, _) => Some(text.clone()),
+        Scalar::String(text, collation) if *collation == repark_types::Collation::utf8_binary() => {
+            Some(text.clone())
+        }
         Scalar::Boolean(flag) => Some(flag.to_string()),
         Scalar::Byte(number) => Some(number.to_string()),
         Scalar::Short(number) => Some(number.to_string()),
         Scalar::Integer(number) => Some(number.to_string()),
         Scalar::Long(number) => Some(number.to_string()),
         Scalar::Decimal(number) => decimal(*number),
-        Scalar::Date(_)
+        Scalar::String(..)
+        | Scalar::Date(_)
         | Scalar::Binary(_)
         | Scalar::YearMonthInterval(_)
         | Scalar::DayTimeInterval(_)
@@ -100,20 +104,27 @@ fn fill(template: &str, arguments: &[String]) -> String {
     out
 }
 
-fn joined(arguments: &[Shape], sql: bool) -> Option<String> {
-    let parts: Option<Vec<String>> = arguments.iter().map(|shape| printed(shape, sql)).collect();
+fn joined(arguments: &[Shape], sql: bool, depth: Depth) -> Option<String> {
+    let parts: Option<Vec<String>> = arguments
+        .iter()
+        .map(|shape| printed(shape, sql, depth))
+        .collect();
     Some(parts?.join(", "))
 }
 
-fn call(function: &str, arguments: &[Shape], sql: bool) -> Option<String> {
-    let at = |index: usize| arguments.get(index).and_then(|shape| printed(shape, sql));
+fn call(function: &str, arguments: &[Shape], sql: bool, depth: Depth) -> Option<String> {
+    let at = |index: usize| {
+        arguments
+            .get(index)
+            .and_then(|shape| printed(shape, sql, depth))
+    };
     Some(match (style_of(function), arguments) {
         (Style::Infix(symbol), [_, _]) => format!("({} {symbol} {})", at(0)?, at(1)?),
         (Style::Prefix(symbol), [_]) => format!("({symbol} {})", at(0)?),
         (Style::Bare(symbol), [_]) => format!("{symbol}{}", at(0)?),
         (Style::Postfix(words), [_]) => format!("({} {words})", at(0)?),
         (Style::Like(word), [_, _]) => format!("{} {word} {}", at(0)?, at(1)?),
-        (Style::In, [_, rest @ ..]) => format!("({} IN ({}))", at(0)?, joined(rest, sql)?),
+        (Style::In, [_, rest @ ..]) => format!("({} IN ({}))", at(0)?, joined(rest, sql, depth)?),
         (
             Style::Infix(_)
             | Style::Prefix(_)
@@ -123,7 +134,7 @@ fn call(function: &str, arguments: &[Shape], sql: bool) -> Option<String> {
             | Style::In
             | Style::Function,
             _,
-        ) => format!("{function}({})", joined(arguments, sql)?),
+        ) => format!("{function}({})", joined(arguments, sql, depth)?),
     })
 }
 
@@ -131,14 +142,20 @@ fn named(shape: &Shape) -> bool {
     matches!(shape, Shape::Column(_) | Shape::Path(_) | Shape::Alias(_))
 }
 
-fn printed(shape: &Shape, sql: bool) -> Option<String> {
+fn printed(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
+    descend(depth, |next| printed_at(shape, sql, next))
+}
+
+fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
     match shape {
         Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),
         Shape::Path(parts) => Some(parts.join(".")),
-        Shape::Field { input, key } => Some(format!("{}.{key}", printed(input, sql)?)),
-        Shape::Element { input, key } => {
-            Some(format!("{}[{}]", printed(input, sql)?, printed(key, sql)?))
-        }
+        Shape::Field { input, key } => Some(format!("{}.{key}", printed(input, sql, depth)?)),
+        Shape::Element { input, key } => Some(format!(
+            "{}[{}]",
+            printed(input, sql, depth)?,
+            printed(key, sql, depth)?
+        )),
         Shape::Literal(value) if sql => Some(value.sql()),
         Shape::Literal(value) => literal(value),
         Shape::Call {
@@ -146,15 +163,17 @@ fn printed(shape: &Shape, sql: bool) -> Option<String> {
             arguments,
             ..
         } => {
-            let texts: Option<Vec<String>> =
-                arguments.iter().map(|shape| printed(shape, sql)).collect();
+            let texts: Option<Vec<String>> = arguments
+                .iter()
+                .map(|shape| printed(shape, sql, depth))
+                .collect();
             Some(fill(template, &texts?))
         }
         Shape::Call {
             function,
             arguments,
             spelled: None,
-        } => call(function.name(), arguments, sql),
+        } => call(function.name(), arguments, sql, depth),
         Shape::Cast {
             input,
             target,
@@ -170,11 +189,11 @@ fn printed(shape: &Shape, sql: bool) -> Option<String> {
                     | repark_types::DataType::Map { .. }
                     | repark_types::DataType::Struct(_)
             ) {
-                return printed(input, sql);
+                return printed(input, sql, depth);
             }
             Some(format!(
                 "{word}({} AS {})",
-                printed(input, sql)?,
+                printed(input, sql, depth)?,
                 target.sql()
             ))
         }
@@ -185,20 +204,21 @@ fn printed(shape: &Shape, sql: bool) -> Option<String> {
             let mut out = String::from("CASE");
             for (condition, value) in branches {
                 out.push_str(" WHEN ");
-                out.push_str(&printed(condition, sql)?);
+                out.push_str(&printed(condition, sql, depth)?);
                 out.push_str(" THEN ");
-                out.push_str(&printed(value, sql)?);
+                out.push_str(&printed(value, sql, depth)?);
             }
             if let Some(value) = otherwise {
                 out.push_str(" ELSE ");
-                out.push_str(&printed(value, sql)?);
+                out.push_str(&printed(value, sql, depth)?);
             }
             out.push_str(" END");
             Some(out)
         }
-        Shape::Collate { input, collation } => {
-            Some(format!("collate({}, {collation})", printed(input, sql)?))
-        }
+        Shape::Collate { input, collation } => Some(format!(
+            "collate({}, {collation})",
+            printed(input, sql, depth)?
+        )),
     }
 }
 
@@ -214,12 +234,12 @@ impl OutputNames for SparkOutputNames {
             | Shape::Call { .. }
             | Shape::Cast { .. }
             | Shape::Case { .. }
-            | Shape::Collate { .. } => printed(shape, false),
+            | Shape::Collate { .. } => printed(shape, false, Depth::START),
         }
     }
 
     fn sql(&self, shape: &Shape) -> Option<String> {
-        printed(shape, false)
+        printed(shape, false, Depth::START)
     }
 }
 

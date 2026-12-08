@@ -1,4 +1,5 @@
 mod corpus;
+mod depth;
 mod dml;
 mod rules;
 mod support;

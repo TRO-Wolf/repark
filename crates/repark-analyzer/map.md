@@ -111,14 +111,31 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 | A5 | `Dialect::precedence` and the suggestion list (today the scope's columns in order) |
 | A6 | row changes: the target entry with its `Unreachable` row identifier, per-clause `sees` for `MERGE`, metadata columns read when named |
 
-**Rule interfaces.** `Dialect` (6 methods: `names`, `identifiers`, `output`, `operators`, `coercion`,
-`types`); `NameRules` (8: `order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`,
-`literal_functions`, `lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (2: `name`, and `sql`, the
-text an error quotes); `Operators` (5: `unary`, `binary`, `in_list`, `like`, the function each calls, and
-`between`, the parts of `BETWEEN`); `TypeRules` (10, unit A2: `written`, `cast`, `case`, `element`,
-`may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`); the
-coercion is function-api's `Coercion` (3). The analyzer holds no Spark constant; a test runs it
-under a dialect that tries a field path before a qualifier and lets an alias keep the table's name.
+**Rule interfaces.** `Dialect` (5 methods: `names`, `identifiers`, `output`, `operators`, and `rules`,
+which reads the settings snapshot once per statement and gives the `Mode`, the `Coercion` and the
+`TypeRules` for it, or the `Unsupported::Setting` a value it does not model is refused with); `NameRules` (8:
+`order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`, `literal_functions`,
+`lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (2: `name`, and `sql`, the text an error
+quotes); `Operators` (7: `unary`, `binary`, `in_list`, `like`, `between`, `replaced`, a call the dialect
+types as another expression, and `case_nullable`); `TypeRules` (10: `written`, `cast`, `case`, `element`,
+`may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`); the coercion is function-api's
+`Coercion` (3). The analyzer holds no Spark constant; a test runs it under a dialect that tries a field
+path before a qualifier and lets an alias keep the table's name.
+
+**Fix round of A2 (2026-12-08).** A call's arguments reach `replaced` and `chained` as function-api
+`Argument`s, a literal with its value: the dialect may replace an argument by a literal, the call by a
+literal, or the call by other calls over its arguments (`Rewrite`), each bound through the lookup. `CASE`
+gives the dialect each condition's type and text (`Branches::condition_sql`); its nullability is
+`Operators::case_nullable` over each condition's literal value, and where that differs from the rule the
+logical plan's validator computes (every value), the statement is not yet supported, never a plan the
+validator refuses; a value is cast to the `CASE`'s type unless the validator's equality already holds
+(field names with case, which Spark ignores: a shape difference the grid counts). A string literal put on a
+collation is retyped in place, as Spark's `Literal.copy`. A refusal whose text the dialect cannot print is
+not yet supported (`OutputName`), never an empty parameter. A table with a `CHAR` or `VARCHAR` column is
+not yet supported (`CharColumn`): Spark reads such a column as `STRING` with padding, which needs the
+connector to describe it so. A call with more arguments than function-api's `MAX_ARGUMENTS` is not yet
+supported by name. `plain` (field metadata off a result type) goes through `stack::descend`;
+`Shape::strength` is a loop.
 
 **Ids.** One `Ids` from 1: relations in `FROM` order, depth first (a view's body before the view); a table's
 schema columns in order, then its metadata columns; then each item that defines a column, left to right (a
