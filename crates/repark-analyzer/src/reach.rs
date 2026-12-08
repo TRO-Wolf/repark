@@ -27,15 +27,11 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
             FilterClause::Having => Some(Unsupported::Aggregate),
             FilterClause::Qualify => Some(Unsupported::Window),
         },
-        RelationKind::Alias {
-            input, qualifier, ..
-        } => {
-            if !qualifier.is_empty() {
-                Some(Unsupported::Relation("Alias with a qualifier"))
-            } else if matches!(input.kind, RelationKind::Table { .. }) {
+        RelationKind::Alias { qualifier, .. } => {
+            if qualifier.is_empty() {
                 None
             } else {
-                Some(Unsupported::DerivedTable)
+                Some(Unsupported::Relation("Alias with a qualifier"))
             }
         }
         RelationKind::Join { .. } | RelationKind::AsOfJoin { .. } => Some(Unsupported::Join),
@@ -44,14 +40,14 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
         | RelationKind::Unpivot { .. }
         | RelationKind::Distinct { .. } => Some(Unsupported::Aggregate),
         RelationKind::Sort { .. } => Some(Unsupported::OrderBy),
-        RelationKind::Limit { .. } | RelationKind::Offset { .. } | RelationKind::Tail { .. } => {
-            Some(Unsupported::Limit)
+        RelationKind::Limit { .. } | RelationKind::Offset { .. } | RelationKind::Values { .. } => {
+            None
         }
-        RelationKind::SetOperation { .. } => Some(Unsupported::SetOperation),
-        RelationKind::With { .. } => Some(Unsupported::CommonTableExpression),
+        RelationKind::Tail { .. } => Some(Unsupported::Limit),
+        RelationKind::SetOperation { by_name, .. } => by_name.then_some(Unsupported::SetByName),
+        RelationKind::With { recursive, .. } => recursive.then_some(Unsupported::RecursiveCte),
         RelationKind::WindowDefinitions { .. } => Some(Unsupported::Window),
         RelationKind::Generate { .. } | RelationKind::Range { .. } => Some(Unsupported::Generator),
-        RelationKind::Values { .. } => Some(Unsupported::InlineTable),
         RelationKind::Source { .. }
         | RelationKind::Cached { .. }
         | RelationKind::Function { .. }
@@ -131,9 +127,9 @@ pub(crate) fn first_unsupported(query: &Relation) -> Option<(Unsupported, Origin
                 Unsupported::Statement(statement.kind.tag()),
                 statement.origin.clone(),
             )),
-            Visit::Cte(cte) => Some((Unsupported::CommonTableExpression, cte.origin.clone())),
             Visit::NamedWindow(window) => Some((Unsupported::Window, window.origin.clone())),
             Visit::SortItem(_)
+            | Visit::Cte(_)
             | Visit::Assignment(_)
             | Visit::MergeClause(_)
             | Visit::ColumnDef(_) => None,

@@ -1,0 +1,493 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::path::{Path, PathBuf};
+
+use repark_analyzer::{Inputs, analyze};
+use repark_conf::{Settings, Snapshot};
+use repark_connector_api::{Context, Relation, RelationName, TableDescription};
+use repark_error::{Condition, Error};
+use repark_plan_logical::{Statement, validate};
+use repark_semantics_spark::{SPARK_NAMES, SPARK_RELATIONS, Spark, declarations};
+use repark_testkit::catalog_lookup::{MemoryCatalog, Style};
+use repark_testkit::function_lookup::MemoryFunctions;
+use repark_testkit::stored::{Answer, AnswerSet};
+use repark_types::{DataType, Field, Schema};
+
+use crate::support::{World, fixture, loaded, parse, world};
+
+pub const SETS: &[&str] = &["a3.", "f2.", "f3."];
+const PAIR: &str = "CREATE TEMPORARY VIEW p AS SELECT ";
+const NAMESPACE: &str = "CREATE NAMESPACE ice.ns";
+const HEADER: &str = "cell\tshape\tkind\tfield\tengine\tspark";
+const REWRITE: &str = "REPARK_REWRITE_DIFFERENCES";
+
+pub struct Engine {
+    functions: MemoryFunctions,
+    fields: BTreeMap<String, (DataType, bool)>,
+}
+
+#[derive(Default)]
+pub struct Judged {
+    pub rows: BTreeSet<String>,
+    pub crashes: Vec<String>,
+    pub tally: BTreeMap<String, [usize; 3]>,
+}
+
+pub fn composed() -> AnswerSet {
+    AnswerSet::load(
+        &fixture("composed.requests.txt"),
+        &fixture("composed.answers.txt"),
+    )
+    .unwrap()
+}
+
+fn pair(view: &str) -> Option<(&str, &str)> {
+    let body = view.strip_prefix(PAIR)?.strip_suffix(" AS b")?;
+    body.split_once(" AS a, ")
+}
+
+pub fn shape_of(id: &str) -> String {
+    let local = id.split_once('.').map_or(id, |(_, rest)| rest);
+    if let Some(drawn) = local.split_once('.').map(|(_, rest)| rest) {
+        return drawn
+            .trim_end_matches(|c: char| c.is_ascii_digit())
+            .to_string();
+    }
+    match local.chars().next() {
+        Some('w') => "world".to_string(),
+        Some('k') => "corpus".to_string(),
+        Some(_) | None => "?".to_string(),
+    }
+}
+
+impl Engine {
+    pub fn new(world_cells: &[&Answer]) -> Engine {
+        let declared = declarations().unwrap();
+        let mut fields = BTreeMap::new();
+        for answer in world_cells {
+            if answer.request().question() != "SELECT * FROM p" {
+                continue;
+            }
+            let Some((left, right)) = answer.request().setup().first().and_then(|v| pair(v)) else {
+                continue;
+            };
+            let columns = answer.columns().unwrap();
+            for (value, column) in [left, right].iter().zip(columns) {
+                fields.insert(
+                    (*value).to_string(),
+                    (column.data_type().clone(), column.nullable()),
+                );
+            }
+        }
+        Engine {
+            functions: MemoryFunctions::new(declared).unwrap(),
+            fields,
+        }
+    }
+
+    fn table(&self, name: &str, values: [&str; 2], nullable: bool) -> Option<Relation> {
+        let mut columns = Vec::new();
+        for (value, column) in values.iter().zip(["a", "b"]) {
+            let (data_type, held) = self.fields.get(*value)?;
+            columns.push(Field::new(column, data_type.clone(), *held || nullable));
+        }
+        Some(Relation::Table(TableDescription::new(
+            RelationName::session(&[], name),
+            &format!("uuid-{name}"),
+            Schema::new(columns),
+        )))
+    }
+
+    fn world(&self, setup: &[String]) -> Result<World, String> {
+        if setup.iter().any(|statement| statement == NAMESPACE) {
+            return Ok(world(setup));
+        }
+        let mut catalog = MemoryCatalog::new();
+        catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
+        for statement in setup {
+            if let Some((left, right)) = pair(statement) {
+                for (name, nullable) in [("p", false), ("q", true)] {
+                    let table = self
+                        .table(name, [left, right], nullable)
+                        .ok_or_else(|| format!("no recorded column for {statement}"))?;
+                    catalog.temporary(table).map_err(|e| e.message())?;
+                }
+            }
+        }
+        Ok(World {
+            catalog,
+            context: Context::spark(&[]),
+        })
+    }
+
+    pub fn bind(&self, answer: &Answer) -> Result<Result<Statement, Error>, String> {
+        let request = answer.request();
+        let world = self.world(request.setup())?;
+        let provenance = answer.provenance();
+        let case_sensitive = provenance.setting("spark.sql.caseSensitive") == Some("true");
+        let ansi = provenance.setting("spark.sql.ansi.enabled") != Some("false");
+        let text = request.question();
+        let bound = catch_unwind(AssertUnwindSafe(|| {
+            bind_in(&world, text, case_sensitive, ansi, &self.functions)
+        }))
+        .map_err(|_| "panic".to_string())?;
+        match bound {
+            Err(error) if error.condition() == Condition::InternalError => {
+                Err(format!("internal error: {}", error.message()))
+            }
+            Err(error) if error.message().starts_with("invalid plan") => Err(error.message()),
+            other => Ok(other),
+        }
+    }
+}
+
+fn snapshot(case_sensitive: bool, ansi: bool) -> Snapshot {
+    let mut settings = Settings::new();
+    let word = |on: bool| if on { "true" } else { "false" };
+    settings
+        .set("spark.sql.caseSensitive", word(case_sensitive))
+        .unwrap();
+    settings.set("spark.sql.ansi.enabled", word(ansi)).unwrap();
+    settings.snapshot()
+}
+
+fn bind_in(
+    world: &World,
+    text: &str,
+    case_sensitive: bool,
+    ansi: bool,
+    functions: &MemoryFunctions,
+) -> Result<Statement, Error> {
+    let statement = parse(text)?;
+    let context = world.context.clone().with_case_sensitive(case_sensitive);
+    let loaded = loaded(world, &context, &statement);
+    let settings = snapshot(case_sensitive, ansi);
+    let inputs = Inputs {
+        relations: &loaded.descriptions,
+        context: &context,
+        views: &loaded.views,
+        functions,
+        dialect: &Spark,
+        settings: &settings,
+        variables: &[],
+        text: Some(text),
+    };
+    let bound = analyze(&statement, &inputs)?;
+    validate(&bound)
+        .map_err(|error| Error::internal(format!("invalid plan: {}", error.message())))?;
+    Ok(bound)
+}
+
+fn engine_refusal(error: &Error) -> String {
+    if error.condition() == Condition::ReparkNotSupportedYet {
+        let construct = error.parameter("construct").unwrap_or("?");
+        return format!(
+            "not yet: {}",
+            construct.split(", which").next().unwrap_or(construct)
+        );
+    }
+    error.condition().name().to_string()
+}
+
+type Columns = Vec<(String, DataType, bool)>;
+
+fn full_type(data_type: &DataType) -> String {
+    let mut text = data_type.sql();
+    let mut pending = vec![data_type];
+    while let Some(current) = pending.pop() {
+        if let DataType::Array {
+            element,
+            contains_null,
+        } = current
+        {
+            text.push_str(if *contains_null {
+                " elements nullable"
+            } else {
+                " elements not null"
+            });
+            pending.push(element);
+        }
+        if let DataType::Map {
+            key,
+            value,
+            value_contains_null,
+        } = current
+        {
+            text.push_str(if *value_contains_null {
+                " values nullable"
+            } else {
+                " values not null"
+            });
+            pending.push(key);
+            pending.push(value);
+        }
+        if let DataType::Struct(fields) = current {
+            pending.extend(fields.iter().map(Field::data_type));
+        }
+    }
+    text
+}
+
+fn columns_text(columns: &Columns, full: bool) -> [String; 3] {
+    let mut names = Vec::new();
+    let mut types = Vec::new();
+    let mut nulls = Vec::new();
+    for (name, data_type, nullable) in columns {
+        names.push(name.clone());
+        types.push(if full {
+            full_type(data_type)
+        } else {
+            data_type.simple_string()
+        });
+        nulls.push(nullable.to_string());
+    }
+    [names.join(","), types.join(","), nulls.join(",")]
+}
+
+fn mine_columns(statement: &Statement) -> Columns {
+    let Statement::Query(query) = statement else {
+        return Vec::new();
+    };
+    let shown = statement.output();
+    query
+        .columns
+        .iter()
+        .zip(shown)
+        .map(|(column, shown)| {
+            (
+                column.name.clone(),
+                shown.column.data_type.clone(),
+                shown.column.nullable,
+            )
+        })
+        .collect()
+}
+
+fn spark_columns(answer: &Answer) -> Columns {
+    answer
+        .columns()
+        .unwrap_or(&[])
+        .iter()
+        .map(|column| {
+            (
+                column.name().to_string(),
+                column.data_type().clone(),
+                column.nullable(),
+            )
+        })
+        .collect()
+}
+
+pub fn judge_all<'a>(engine: &Engine, answers: impl IntoIterator<Item = &'a Answer>) -> Judged {
+    let mut judged = Judged::default();
+    for answer in answers {
+        let id = answer.id();
+        let shape = shape_of(id);
+        let counts = judged.tally.entry(shape.clone()).or_default();
+        let mine = match engine.bind(answer) {
+            Ok(mine) => mine,
+            Err(crash) => {
+                judged.crashes.push(format!("{id}: {crash}"));
+                continue;
+            }
+        };
+        let spark_refused = answer.is_refused();
+        let spark_condition = answer
+            .error()
+            .ok()
+            .and_then(|error| error.condition_name())
+            .unwrap_or("answered")
+            .to_string();
+        let mut rows: Vec<(&str, &str, String, String)> = Vec::new();
+        match (&mine, spark_refused) {
+            (Ok(statement), false) => {
+                let mine = mine_columns(statement);
+                let spark = spark_columns(answer);
+                let full = mine.len() != spark.len()
+                    || mine
+                        .iter()
+                        .zip(&spark)
+                        .any(|(one, two)| !one.1.equals_ignore_field_ids(&two.1));
+                for ((field, found), wanted) in ["names", "types", "nullability"]
+                    .iter()
+                    .zip(columns_text(&mine, full))
+                    .zip(columns_text(&spark, full))
+                {
+                    if found != wanted || (full && *field == "types") {
+                        rows.push(("column", field, found, wanted));
+                    }
+                }
+                if rows.is_empty() {
+                    counts[0] += 1;
+                }
+            }
+            (Ok(_), true) => rows.push((
+                "accepts where Spark refuses",
+                "outcome",
+                "answered".to_string(),
+                spark_condition,
+            )),
+            (Err(error), false) => rows.push((
+                "refuses where Spark answers",
+                "outcome",
+                engine_refusal(error),
+                "answered".to_string(),
+            )),
+            (Err(error), true) => {
+                let found = engine_refusal(error);
+                if found == spark_condition {
+                    counts[1] += 1;
+                } else {
+                    rows.push(("error text", "condition", found, spark_condition));
+                }
+            }
+        }
+        if !rows.is_empty() {
+            counts[2] += 1;
+        }
+        for (kind, field, engine_text, spark_text) in rows {
+            judged.rows.insert(format!(
+                "{id}\t{shape}\t{kind}\t{field}\t{engine_text}\t{spark_text}"
+            ));
+        }
+    }
+    judged
+}
+
+fn lines<'a>(rows: impl Iterator<Item = &'a str>) -> String {
+    let mut text = String::new();
+    for row in rows {
+        text.push_str(row);
+        text.push('\n');
+    }
+    text
+}
+
+fn compare_with_file(path: &Path, rows: &BTreeSet<String>) {
+    let text = lines(std::iter::once(HEADER).chain(rows.iter().map(String::as_str)));
+    if std::env::var_os(REWRITE).is_some() {
+        std::fs::write(path, &text).unwrap();
+    }
+    let stored_text = std::fs::read_to_string(path).unwrap();
+    let mut stored_lines = stored_text.lines();
+    assert_eq!(stored_lines.next(), Some(HEADER));
+    let stored: BTreeSet<String> = stored_lines.map(str::to_string).collect();
+    let missing: Vec<&String> = rows.difference(&stored).take(20).collect();
+    let extra: Vec<&String> = stored.difference(rows).take(20).collect();
+    assert!(
+        missing.is_empty() && extra.is_empty(),
+        "{} differs ({} rows now, {} stored); {REWRITE}=1 rewrites it\nnot stored:\n{missing:#?}\nno longer found:\n{extra:#?}",
+        path.display(),
+        rows.len(),
+        stored.len()
+    );
+}
+
+fn world_cells(set: &AnswerSet) -> Vec<&Answer> {
+    set.answers()
+        .iter()
+        .filter(|answer| shape_of(answer.id()) == "world")
+        .collect()
+}
+
+#[test]
+fn every_composed_cell_is_equal_to_spark_or_a_stored_difference() {
+    let set = composed();
+    let engine = Engine::new(&world_cells(&set));
+    let judged = judge_all(&engine, set.answers());
+    for (shape, [equal, refused, differ]) in &judged.tally {
+        eprintln!("composed {shape}: equal {equal} refused-equal {refused} differ {differ}");
+    }
+    assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
+    let cells: usize = judged.tally.values().map(|c| c[0] + c[1] + c[2]).sum();
+    assert_eq!(cells, set.answers().len());
+    compare_with_file(&fixture("composed.differences.tsv"), &judged.rows);
+}
+
+#[test]
+fn a_fresh_composed_set_named_by_the_environment_is_compared_by_field() {
+    let Some(prefix) = std::env::var_os("REPARK_COMPOSED_FRESH") else {
+        return;
+    };
+    let prefix = PathBuf::from(prefix);
+    let with = |end: &str| PathBuf::from(format!("{}{end}", prefix.display()));
+    let set = AnswerSet::load(&with(".requests.txt"), &with(".answers.txt")).unwrap();
+    let stored = composed();
+    let mut worlds = world_cells(&stored);
+    worlds.extend(world_cells(&set));
+    let engine = Engine::new(&worlds);
+    let judged = judge_all(&engine, set.answers());
+    let mut by_field: BTreeMap<String, usize> = BTreeMap::new();
+    for row in &judged.rows {
+        let fields: Vec<&str> = row.split('\t').collect();
+        *by_field
+            .entry(format!("{} {} {}", fields[1], fields[2], fields[3]))
+            .or_default() += 1;
+    }
+    eprintln!(
+        "fresh {}: {} cells, {} rows, crashes {}, by shape kind field {by_field:#?}",
+        prefix.display(),
+        set.answers().len(),
+        judged.rows.len(),
+        judged.crashes.len()
+    );
+    std::fs::write(
+        with(".differences.tsv"),
+        lines(judged.rows.iter().map(String::as_str)),
+    )
+    .unwrap();
+    assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
+}
+
+pub fn relation_cells() -> Vec<&'static str> {
+    let mut cells: Vec<&'static str> = SPARK_NAMES
+        .qualifiers
+        .cells
+        .iter()
+        .copied()
+        .filter(|id| SETS.iter().any(|set| id.starts_with(set)))
+        .collect();
+    for cited in [
+        SPARK_RELATIONS.order.cells,
+        SPARK_RELATIONS.renamed.cells,
+        SPARK_RELATIONS.inline_name.cells,
+        SPARK_RELATIONS.inline_arity.cells,
+        SPARK_RELATIONS.inline_late.cells,
+        SPARK_RELATIONS.inline_common.cells,
+        SPARK_RELATIONS.limit.cells,
+        SPARK_RELATIONS.limit_and_offset.cells,
+        SPARK_RELATIONS.set_arity.cells,
+        SPARK_RELATIONS.set_common.cells,
+        SPARK_RELATIONS.set_distinct.cells,
+        SPARK_RELATIONS.set_merge.cells,
+    ] {
+        cells.extend(cited.iter().copied());
+    }
+    cells.sort_unstable();
+    cells.dedup();
+    cells
+}
+
+#[test]
+fn every_relation_rule_cites_a_composed_cell_that_agrees() {
+    let set = composed();
+    let engine = Engine::new(&world_cells(&set));
+    let wanted = relation_cells();
+    let chosen: Vec<&Answer> = set
+        .answers()
+        .iter()
+        .filter(|answer| wanted.contains(&answer.id()))
+        .collect();
+    assert_eq!(chosen.len(), wanted.len(), "a cited cell is missing");
+    let mut rows = BTreeSet::new();
+    for answer in chosen {
+        let judged = judge_all(&engine, [answer]);
+        assert!(judged.crashes.is_empty(), "{:?}", judged.crashes);
+        rows.extend(judged.rows);
+    }
+    let disagreeing: Vec<&String> = rows
+        .iter()
+        .filter(|row| !row.contains("\tnot yet: the error "))
+        .collect();
+    assert!(disagreeing.is_empty(), "{disagreeing:#?}");
+}

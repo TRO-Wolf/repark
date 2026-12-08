@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from repark_parity.recorder import generator
+from repark_parity.recorder import generator, statements
 from repark_parity.recorder.cli import main
 from repark_parity.recorder.form import parse_requests
 
@@ -110,3 +110,53 @@ def test_a_call_with_a_time_argument_enables_the_time_type() -> None:
     lines = generator.request_for("t.1", call)
     assert lines[3] == "setting\tspark.sql.timeType.enabled\ttrue"
     assert lines[5] == "question\tSELECT hour(TIME '10:00:00') FROM p"
+
+
+def test_one_seed_draws_the_same_statements_and_every_shape(tmp_path: Path) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    assert main(["statements", "t", "5", "300", str(first), "--world"]) == 0
+    assert main(["statements", "t", "5", "300", str(second), "--world"]) == 0
+    assert first.read_bytes() == second.read_bytes()
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    assert all(request["kind"] == "binding" for request in requests)
+    drawn = statements.draw_statements(5, 300)
+    assert set(statements.tally(drawn)) == set(statements.SHAPES)
+    assert len(requests) == 300 + 2 * len(statements.TYPING_VALUES)
+
+
+def test_two_seeds_draw_different_statements() -> None:
+    one = [s["question"] for s in statements.draw_statements(2, 300)]
+    two = [s["question"] for s in statements.draw_statements(3, 300)]
+    assert sum(1 for left, right in zip(one, two, strict=True) if left != right) > 150
+
+
+def test_every_set_operator_and_typing_value_is_drawn() -> None:
+    drawn = statements.draw_statements(1, 1200)
+    text = " ".join(s["question"] + " " + " ".join(s["setup"]) for s in drawn)
+    assert all(f" {operator} SELECT" in text for operator in statements.SET_OPERATORS)
+    assert all(value in text for value in statements.TYPING_VALUES)
+    assert len(statements.TYPING_VALUES) == 47
+
+
+def test_a_common_table_expression_is_read_through_an_alias() -> None:
+    drawn = [s["question"] for s in statements.draw_statements(1, 1200) if s["shape"] == "cte"]
+    assert any(" SELECT x.k FROM c " in text for text in drawn)
+    assert any(" SELECT c.k FROM c " in text for text in drawn)
+    assert any(text.endswith(" FROM c AS x") for text in drawn)
+
+
+def test_a_grid_statement_reads_iceberg_and_a_pair_view_does_not() -> None:
+    drawn = statements.draw_statements(1, 200)
+    for statement in drawn:
+        grid = statement["shape"] in ("derived", "cte")
+        assert statement["iceberg"] == grid
+        if statement["shape"] in ("set", "limit"):
+            assert statement["setup"][1] == statements.NULLABLE_VIEW
+
+
+def test_corpus_lines_are_read_once_each(tmp_path: Path) -> None:
+    source = tmp_path / "corpus.txt"
+    source.write_text("SELECT 1 UNION SELECT 2\nSELECT 1 UNION SELECT 2\nVALUES 1\\t2\n")
+    read = statements.corpus_statements(source)
+    assert [s["question"] for s in read] == ["SELECT 1 UNION SELECT 2", "VALUES 1\t2"]
+    assert all(s["shape"] == "corpus" and not s["setup"] for s in read)

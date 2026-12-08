@@ -200,6 +200,9 @@ class _Draws:
         return out
 
 
+Draws = _Draws
+
+
 def split_top(text: str) -> list[str]:
     """Split a type or call text at the commas outside any bracket."""
     parts: list[str] = []

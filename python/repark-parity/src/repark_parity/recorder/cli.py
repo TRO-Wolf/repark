@@ -157,6 +157,37 @@ def command_generate(args: argparse.Namespace) -> int:
     return 0
 
 
+def command_statements(args: argparse.Namespace) -> int:
+    """Write a requests file of statements drawn from a seed, the pair views and corpus lines."""
+    from repark_parity.recorder import statements
+
+    drawn = statements.draw_statements(args.seed, args.count)
+    cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
+    every = list(drawn)
+    if args.world:
+        world = statements.world_statements()
+        cells.extend((f"{args.set}.w{at}", statement) for at, statement in enumerate(world))
+        every.extend(world)
+    if args.corpus is not None:
+        corpus = statements.corpus_statements(args.corpus)
+        cells.extend((f"{args.set}.k{at}", statement) for at, statement in enumerate(corpus))
+        every.extend(corpus)
+    args.requests.write_text(statements.statements_text(cells), encoding="utf-8")
+    print(" ".join(f"{key}={value}" for key, value in statements.tally(every).items()))
+    return 0
+
+
+def add_statements(commands: argparse._SubParsersAction) -> None:
+    """Add the statements command, which writes binding requests and never starts Spark."""
+    sub = commands.add_parser("statements")
+    sub.add_argument("set", help="the set name that starts every cell id")
+    sub.add_argument("seed", type=int)
+    sub.add_argument("count", type=int)
+    sub.add_argument("requests", type=Path)
+    sub.add_argument("--world", action="store_true", help="add the columns of the pair views")
+    sub.add_argument("--corpus", type=Path, default=None, help="one escaped statement a line")
+
+
 def add_generators(commands: argparse._SubParsersAction) -> None:
     """Add the generate and forms commands, which write requests and never start Spark."""
     from repark_parity.recorder.generator import FIXTURES
@@ -176,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m repark_parity.recorder")
     commands = parser.add_subparsers(dest="command", required=True)
     add_generators(commands)
+    add_statements(commands)
     for name in ("record", "check", "verify"):
         sub = commands.add_parser(name)
         sub.add_argument("requests", type=Path)
@@ -194,5 +226,6 @@ def main(argv: list[str] | None = None) -> int:
         "verify": command_verify,
         "generate": command_generate,
         "forms": command_generate,
+        "statements": command_statements,
     }
     return handlers[args.command](args)

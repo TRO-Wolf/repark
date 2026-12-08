@@ -72,6 +72,20 @@ tables and uses the same machinery.
 **Stop rule:** if more than one `SELECT` in ten of the corpus still falls back after A1 to A5, the switch of
 `SELECT` waits and the analyzer units are planned again.
 
+## Open cards
+
+Rated by the rule in [the build plan](../../docs/engine/build-plan.md#two-gates-for-the-rule-tables). Each is a
+stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences.tsv` with both answers.
+
+| Card | Kind | What |
+|---|---|---|
+| A3a-C1 | refuses where Spark answers | `WITH RECURSIVE` is refused by name. The corpus holds 104 such statements. |
+| A3a-C2 | refuses where Spark answers | A `LIMIT` or `OFFSET` value that is foldable but no literal (`1 + 1`, `CAST(1 AS INT)`, `abs(-1)`) is refused by name: the analyzer evaluates nothing. Three corpus statements use a cast. |
+| A3a-C3 | refuses where Spark answers | A common table expression is bound again at each read, under a budget of 4,096 bindings. A chain in which each definition reads the one before it twice is refused from 11 deep, and so are 5,000 reads of one definition. Cost stays bounded. |
+| A3a-C4 | error text | `LIMIT ?`, `LIMIT :n` and `LIMIT (SELECT 1)` are refused by name, where Spark reports an unbound parameter or an unfoldable limit. |
+| A3a-C5 | wrong nested nullability, on a form the corpus never uses | `INTERSECT` or `EXCEPT` whose second side has wider nested nullability than the first keeps the wider type, where Spark keeps the first side's. The logical plan's validator requires every input to fit the output. Five cells. Close by letting the validator ignore nullability of the later inputs of these two operators. |
+| A3a-C6 | latent | The analyzer ignores the column list of a `Values` relation, which the SQL parser always leaves empty. |
+
 ## Ideas this follows
 
 Spark's single-pass resolver; PostgreSQL's namespace flags; DuckDB's binder and its depth for correlated

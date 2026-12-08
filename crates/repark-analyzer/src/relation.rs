@@ -4,12 +4,12 @@ use repark_connector_api::{
 };
 use repark_error::Error;
 use repark_plan_logical::{CatalogRef, ColumnId, Filter, Plan, Project, ProjectItem};
-use repark_plan_spec::{Expr, ExprKind, Name, Origin, Relation, RelationKind};
+use repark_plan_spec::{Cte, Expr, ExprKind, Name, Origin, Relation, RelationKind};
 use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::reach::reach;
-use crate::rules::{Interpretation, Naming, RelationKind as Named};
+use crate::rules::{Interpretation, LimitClause, Naming, RelationKind as Named, RelationSource};
 use crate::scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 use crate::unsupported::Unsupported;
 
@@ -25,9 +25,9 @@ pub(crate) struct Output {
     pub columns: Vec<OutputItem>,
 }
 
-struct From {
-    plan: Plan,
-    entry: Option<Entry>,
+pub(crate) struct From {
+    pub plan: Plan,
+    pub entry: Option<Entry>,
 }
 
 pub(crate) fn full_name(name: &RelationName) -> Vec<String> {
@@ -40,7 +40,7 @@ pub(crate) fn full_name(name: &RelationName) -> Vec<String> {
     parts
 }
 
-fn stack_of(entry: Option<Entry>) -> ScopeStack {
+pub(crate) fn stack_of(entry: Option<Entry>) -> ScopeStack {
     let mut stack = ScopeStack::new();
     stack.push(Scope {
         entries: entry.into_iter().collect(),
@@ -53,19 +53,51 @@ fn entry_of(mut stack: ScopeStack) -> Option<Entry> {
 }
 
 impl Binder<'_> {
-    pub(crate) fn query(&mut self, query: &Relation) -> Result<Output, Error> {
+    pub(crate) fn query<'q>(
+        &mut self,
+        query: &'q Relation,
+        ctes: &[&'q Cte],
+    ) -> Result<Output, Error> {
         self.enter(&query.origin)?;
-        let result = self.query_here(query);
+        let result = self.query_here(query, ctes);
         self.leave();
         result
     }
 
-    fn query_here(&mut self, query: &Relation) -> Result<Output, Error> {
+    fn query_here<'q>(&mut self, query: &'q Relation, ctes: &[&'q Cte]) -> Result<Output, Error> {
+        if let RelationKind::With {
+            input,
+            ctes: defined,
+            ..
+        } = &query.kind
+        {
+            return self.with(input, defined, ctes);
+        }
+        if let RelationKind::SetOperation {
+            left,
+            right,
+            op,
+            all,
+            ..
+        } = &query.kind
+        {
+            return self.set_operation(&query.origin, left, right, op, *all, ctes);
+        }
+        if let RelationKind::Limit { input, count } = &query.kind {
+            return self.limited(input, count.as_ref(), LimitClause::Limit, ctes);
+        }
+        if let RelationKind::Offset { input, count } = &query.kind {
+            return self.limited(input, Some(count), LimitClause::Offset, ctes);
+        }
+        if let RelationKind::Values { rows, .. } = &query.kind {
+            let (plan, columns) = self.inline(&query.origin, rows, &[])?;
+            return Ok(Output { plan, columns });
+        }
         let RelationKind::Project { input, items } = &query.kind else {
             return Err(self.refuse(&Unsupported::Relation(query.kind.tag()), &query.origin));
         };
         let outer = std::mem::take(&mut self.aliases);
-        let from = self.source(input);
+        let from = self.source(input, ctes);
         let listed = from.and_then(|from| self.listed(from, items));
         self.aliases = outer;
         let (from, project, columns) = listed?;
@@ -96,16 +128,16 @@ impl Binder<'_> {
         Ok((from.plan, project, columns))
     }
 
-    fn source(&mut self, relation: &Relation) -> Result<From, Error> {
+    fn source<'q>(&mut self, relation: &'q Relation, ctes: &[&'q Cte]) -> Result<From, Error> {
         self.enter(&relation.origin)?;
-        let result = self.source_here(relation);
+        let result = self.source_here(relation, ctes);
         self.leave();
         result
     }
 
-    fn source_here(&mut self, relation: &Relation) -> Result<From, Error> {
+    fn source_here<'q>(&mut self, relation: &'q Relation, ctes: &[&'q Cte]) -> Result<From, Error> {
         if let RelationKind::Table { name, .. } = &relation.kind {
-            return self.named(&relation.origin, name, None, &[]);
+            return self.named(&relation.origin, name, None, &[], ctes);
         }
         if let RelationKind::Alias {
             input,
@@ -113,15 +145,23 @@ impl Binder<'_> {
             columns,
             ..
         } = &relation.kind
-            && let RelationKind::Table { name, .. } = &input.kind
         {
-            return self.named(&input.origin, name, Some(alias), columns);
+            if let RelationKind::Table { name, .. } = &input.kind {
+                return self.named(&input.origin, name, Some(alias), columns, ctes);
+            }
+            if let RelationKind::Values { rows, .. } = &input.kind {
+                return self.inline_entry(&input.origin, rows, Some(alias), columns);
+            }
+            return self.derived(input, Some(alias), columns, ctes);
+        }
+        if let RelationKind::Values { rows, .. } = &relation.kind {
+            return self.inline_entry(&relation.origin, rows, None, &[]);
         }
         if let RelationKind::Filter {
             input, condition, ..
         } = &relation.kind
         {
-            let from = self.source(input)?;
+            let from = self.source(input, ctes)?;
             let stack = stack_of(from.entry);
             let condition = self.condition(condition, &stack)?;
             return Ok(From {
@@ -138,8 +178,13 @@ impl Binder<'_> {
                 entry: None,
             });
         }
-        if let RelationKind::Project { .. } | RelationKind::Alias { .. } = &relation.kind {
-            return Err(self.refuse(&Unsupported::DerivedTable, &relation.origin));
+        if let RelationKind::Project { .. }
+        | RelationKind::With { .. }
+        | RelationKind::SetOperation { .. }
+        | RelationKind::Limit { .. }
+        | RelationKind::Offset { .. } = &relation.kind
+        {
+            return self.derived(relation, None, &[], ctes);
         }
         Err(self.refuse(
             &Unsupported::Relation(relation.kind.tag()),
@@ -168,10 +213,40 @@ impl Binder<'_> {
         name: &Name,
         alias: Option<&String>,
         renames: &[String],
+        ctes: &[&Cte],
     ) -> Result<From, Error> {
         let Some(parts) = name.parts() else {
             return Err(self.refuse(&Unsupported::Expression("IDENTIFIER"), origin));
         };
+        for source in self.inputs.dialect.relations().order() {
+            match source {
+                RelationSource::CommonTable => {
+                    if let [single] = parts
+                        && let Some(at) = ctes
+                            .iter()
+                            .rposition(|cte| self.lookup().same(single, &cte.name))
+                    {
+                        return self.common_table(origin, single, at, alias, renames, ctes);
+                    }
+                }
+                RelationSource::Catalog => {
+                    return self.catalog(origin, parts, alias, renames);
+                }
+            }
+        }
+        Err(self.place(
+            Error::internal("the relation lookup order names no catalog"),
+            origin,
+        ))
+    }
+
+    fn catalog(
+        &mut self,
+        origin: &Origin,
+        parts: &[String],
+        alias: Option<&String>,
+        renames: &[String],
+    ) -> Result<From, Error> {
         let reference = Reference {
             parts: parts.to_vec(),
             travel: None,
@@ -305,7 +380,7 @@ impl Binder<'_> {
         let case_sensitive = inside.case_sensitive;
         let outer = std::mem::replace(&mut self.context, inside);
         let outer_case = std::mem::replace(&mut self.case_sensitive, case_sensitive);
-        let output = self.query(body);
+        let output = self.query(body, &[]);
         self.context = outer;
         self.case_sensitive = outer_case;
         let output = output?;

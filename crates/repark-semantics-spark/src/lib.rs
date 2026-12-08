@@ -11,6 +11,7 @@ mod identifiers;
 mod names;
 mod operators;
 mod output;
+mod relations;
 mod settings;
 mod types;
 
@@ -31,5 +32,6 @@ pub use operators::{
     failing_row, style_of,
 };
 pub use output::{OUTPUT_CELLS, SPELLINGS, SparkOutputNames, Spelling};
+pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};
 pub use settings::{Modelled, SETTINGS, SettingRow};
 pub use types::SparkTypes;

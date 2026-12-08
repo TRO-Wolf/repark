@@ -58,6 +58,7 @@ pub(crate) struct Binder<'a> {
     pub rules: Rules<'a>,
     pub depth: usize,
     pub aliases: Vec<String>,
+    pub expansions: usize,
 }
 
 impl<'a> Binder<'a> {
@@ -75,6 +76,7 @@ impl<'a> Binder<'a> {
             rules,
             depth: 0,
             aliases: Vec::new(),
+            expansions: 0,
         })
     }
 
@@ -143,7 +145,7 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     };
     reach(query, inputs.text)?;
     let mut binder = Binder::new(inputs, &statement.origin)?;
-    let output = binder.query(query)?;
+    let output = binder.query(query, &[])?;
     Ok(Bound::Query(Query {
         input: output.plan,
         columns: output

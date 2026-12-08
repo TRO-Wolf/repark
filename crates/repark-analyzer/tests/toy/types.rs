@@ -1,4 +1,4 @@
-use repark_analyzer::{Branches, CastForm, Collating, Operand, Strength, TypeRules};
+use repark_analyzer::{Branches, CastForm, Collating, Operand, SetOperation, Strength, TypeRules};
 use repark_error::{Condition, Error};
 use repark_function_api::{
     Argument, Coercion, CommonKind, Converted, Expect, FunctionId, Mode, Site,
@@ -105,5 +105,42 @@ impl TypeRules for ToyTypes {
         types: &[DataType],
     ) -> Result<Vec<Option<DataType>>, Error> {
         Ok(vec![None; types.len()])
+    }
+
+    fn inline_column(
+        &self,
+        types: &[DataType],
+        _name: &str,
+        _mode: &Mode,
+    ) -> Result<DataType, Error> {
+        let (first, rest) = types
+            .split_first()
+            .ok_or_else(|| refused("an inline table with no row"))?;
+        if rest.iter().all(|other| other == first) {
+            return Ok(first.clone());
+        }
+        Err(refused("an inline table whose rows differ in type"))
+    }
+
+    fn set_column(
+        &self,
+        _operation: SetOperation,
+        _position: usize,
+        types: &[DataType],
+        mode: &Mode,
+    ) -> Result<DataType, Error> {
+        self.inline_column(types, "", mode)
+    }
+
+    fn set_output(&self, _operation: SetOperation, _types: &[DataType]) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn set_merged(&self, _operation: SetOperation, left: &DataType, _right: &DataType) -> DataType {
+        left.clone()
+    }
+
+    fn set_resolved(&self, types: &[DataType]) -> bool {
+        types.windows(2).all(|pair| pair[0] == pair[1])
     }
 }
