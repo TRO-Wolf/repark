@@ -19,7 +19,7 @@ impl Parser<'_> {
     ) -> Result<Statement, Error> {
         let temporary = self.eat_keyword(Keyword::Temporary);
         self.expect_keyword(Keyword::Function)?;
-        let if_not_exists = self.if_not_exists();
+        let if_not_exists = self.if_not_exists()?;
         let name = self.name_reference()?;
         let body = if self.eat_keyword(Keyword::As) {
             let class_name = self.unescaped_string()?;
@@ -128,11 +128,11 @@ impl Parser<'_> {
         }
         self.expect(TokenKind::RightParen)?;
         if params.iter().any(|param| param.generated.is_some()) {
-            self.defer(self.built_error(
+            self.defer(self.whole(self.built_error(
                 start,
                 Condition::InvalidSqlSyntaxCreateFuncWithGeneratedColumnsAsParameters,
                 &[],
-            ));
+            )));
         }
         let returns = if self.eat_keyword(Keyword::Returns) {
             if self.is(Keyword::Table) && self.kind_at(1) == TokenKind::LeftParen {
@@ -224,7 +224,7 @@ impl Parser<'_> {
                 break;
             }
         }
-        self.expect_keyword(Keyword::Return)?;
+        self.require_keyword(Keyword::Return)?;
         let body = if self.starts_query(0) || self.query_in_parentheses() {
             SqlBody::Query {
                 query: self.query(false)?,
@@ -272,7 +272,6 @@ impl Parser<'_> {
         {
             self.bump();
         }
-        let first = self.at;
         let mut names = vec![self.name_reference()?];
         while self.eat(TokenKind::Comma) {
             names.push(self.name_reference()?);
@@ -290,11 +289,10 @@ impl Parser<'_> {
             None
         };
         if data_type.is_none() && default.is_none() {
-            return Err(self.error_at(
-                self.token_at(first),
+            return Err(self.whole(refuse::bare(
                 Condition::InvalidSqlSyntaxVariableTypeOrDefaultRequired,
                 &[],
-            ));
+            )));
         }
         Ok(statement(
             self.origin_from(start),
@@ -374,7 +372,7 @@ impl Parser<'_> {
 
     pub(crate) fn execute_immediate(&mut self, start: usize) -> Result<Statement, Error> {
         self.bump();
-        self.expect_keyword(Keyword::Immediate)?;
+        self.require_keyword(Keyword::Immediate)?;
         let query = *self.expression()?;
         let mut into = Vec::new();
         if self.eat_keyword(Keyword::Into) {
@@ -384,6 +382,7 @@ impl Parser<'_> {
             }
         }
         let mut args = Vec::new();
+        let using = self.at;
         if self.eat_keyword(Keyword::Using) {
             let parenthesized = self.kind() == TokenKind::LeftParen
                 && self.matching(0) + 1 == self.statement_end_index()
@@ -414,7 +413,7 @@ impl Parser<'_> {
                     .collect::<Vec<_>>()
                     .join(", ");
                 self.defer(self.built_error(
-                    start,
+                    using,
                     Condition::ExecImmediateDuplicateArgumentAliases,
                     &[("aliases", shown)],
                 ));

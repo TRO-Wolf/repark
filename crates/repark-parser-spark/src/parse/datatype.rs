@@ -233,7 +233,7 @@ impl Parser<'_> {
         };
         self.leave(weight);
         let built = built?;
-        self.expect(TokenKind::Greater)?;
+        self.require(TokenKind::Greater)?;
         if !map {
             self.close_struct()?;
         }
@@ -308,7 +308,7 @@ impl Parser<'_> {
         self.leave(weight);
         let mut built = element?;
         for _ in 0..levels {
-            self.expect(TokenKind::Greater)?;
+            self.require(TokenKind::Greater)?;
             built = WrittenType::array(built, true);
         }
         Ok(built)

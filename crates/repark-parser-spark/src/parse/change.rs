@@ -213,7 +213,11 @@ impl Parser<'_> {
             return self.insert_directory(start);
         }
         self.eat_keyword(Keyword::Table);
-        let mut table = self.change_target()?;
+        let mut table = if overwrite {
+            self.fixed_name(Self::change_target)?
+        } else {
+            self.change_target()?
+        };
         if self.is(Keyword::With) && self.kind_at(1) == TokenKind::LeftParen {
             table = self.relation_options(table)?;
         }
@@ -253,7 +257,7 @@ impl Parser<'_> {
             if self.bump().kind == TokenKind::Bang && !self.options().bang_as_not {
                 head.errors.push(refuse::bang(self, token));
             }
-            self.expect_keyword(Keyword::Exists)?;
+            self.require_keyword(Keyword::Exists)?;
             head.if_not_exists = true;
         }
         if self.is(Keyword::By) && self.is_at(1, Keyword::Name) {
@@ -387,7 +391,7 @@ impl Parser<'_> {
                 break;
             }
         }
-        self.expect(TokenKind::RightParen)?;
+        self.close_list(values.len(), TokenKind::RightParen, &[])?;
         if let Some(Ok(shown)) = first {
             errors.push(refuse::bare(
                 Condition::LegacyPartitionNotLiteral,
@@ -450,7 +454,9 @@ impl Parser<'_> {
                 true
             }
         } else {
-            self.is_strict_word_at(0) && self.alias_fits(1, follow)
+            self.is_strict_word_at(0)
+                && (self.alias_fits(1, follow)
+                    || matches!(self.kind(), TokenKind::Identifier | TokenKind::BackQuoted))
         };
         if !named {
             return Ok(None);
@@ -505,8 +511,8 @@ impl Parser<'_> {
     fn delete(&mut self) -> Result<Statement, Error> {
         let start = self.at;
         self.expect_keyword(Keyword::Delete)?;
-        self.expect_keyword(Keyword::From)?;
-        let table = self.change_target()?;
+        self.require_keyword(Keyword::From)?;
+        let table = self.fixed_name(Self::change_target)?;
         let mut errors = Vec::new();
         let alias = self.change_alias(Keyword::Where, "DELETE", &mut errors)?;
         for error in errors {
@@ -533,13 +539,13 @@ impl Parser<'_> {
     fn update(&mut self) -> Result<Statement, Error> {
         let start = self.at;
         self.expect_keyword(Keyword::Update)?;
-        let table = self.change_target()?;
+        let table = self.fixed_name(Self::change_target)?;
         let mut errors = Vec::new();
         let alias = self.change_alias(Keyword::Set, "UPDATE", &mut errors)?;
         for error in errors {
             self.defer(error);
         }
-        self.expect_keyword(Keyword::Set)?;
+        self.require_keyword(Keyword::Set)?;
         let assignments = self.assignment_list()?;
         let mut condition = if self.eat_keyword(Keyword::Where) {
             Some(*self.expression()?)
@@ -565,7 +571,7 @@ impl Parser<'_> {
         let mut pairs = Vec::new();
         loop {
             let target = self.multipart_identifier()?;
-            self.expect(TokenKind::Equal)?;
+            self.require(TokenKind::Equal)?;
             let value = self.expression()?;
             pairs.push((target, value));
             if !self.eat(TokenKind::Comma) {

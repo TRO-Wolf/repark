@@ -70,28 +70,50 @@ impl Parser<'_> {
         self.bump();
         let mut partition_by = Vec::new();
         let mut order_by = Vec::new();
+        let mut listed = 0;
+        let frames = [
+            TokenKind::Keyword(Keyword::Rows),
+            TokenKind::Keyword(Keyword::Range),
+        ];
+        let after_partition = [
+            TokenKind::Keyword(Keyword::Order),
+            TokenKind::Keyword(Keyword::Sort),
+            TokenKind::Keyword(Keyword::Rows),
+            TokenKind::Keyword(Keyword::Range),
+        ];
+        let mut follow: &[TokenKind] = &frames;
         if self.is(Keyword::Cluster) {
             self.bump();
             self.expect_keyword(Keyword::By)?;
             partition_by = self.expression_list()?;
+            listed = partition_by.len();
         } else {
             if self.is(Keyword::Partition) || self.is(Keyword::Distribute) {
                 self.bump();
                 self.expect_keyword(Keyword::By)?;
                 partition_by = self.expression_list()?;
+                listed = partition_by.len();
+                follow = &after_partition;
             }
             if self.is(Keyword::Order) || self.is(Keyword::Sort) {
                 self.bump();
                 self.expect_keyword(Keyword::By)?;
                 order_by = self.sort_items()?;
+                listed = order_by.len();
+                follow = &frames;
             }
         }
         let frame = if self.is(Keyword::Rows) || self.is(Keyword::Range) {
+            listed = 0;
             Some(self.window_frame()?)
         } else {
             None
         };
-        self.expect(TokenKind::RightParen)?;
+        if listed == 0 {
+            self.expect(TokenKind::RightParen)?;
+        } else {
+            self.close_list(listed, TokenKind::RightParen, follow)?;
+        }
         let origin = self.origin_from(open);
         for value in &mut partition_by {
             self.adopt(&origin, value);
@@ -147,17 +169,20 @@ impl Parser<'_> {
         }
         let start = self.at;
         let value = self.expression()?;
+        let preceding = self.eat_keyword(Keyword::Preceding);
+        if !preceding {
+            self.expect_keyword(Keyword::Following)?;
+        }
         if !foldable(&value) {
             let error = refuse::frame_bound(self, start);
             self.defer(error);
         }
-        if self.eat_keyword(Keyword::Preceding) {
+        if preceding {
             let origin = self.origin_from(start);
             return Ok(FrameBound::Value {
                 offset: unary(origin, UnaryOp::Negate, value),
             });
         }
-        self.expect_keyword(Keyword::Following)?;
         Ok(FrameBound::Value { offset: value })
     }
 }

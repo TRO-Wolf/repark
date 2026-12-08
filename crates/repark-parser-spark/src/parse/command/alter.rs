@@ -6,13 +6,24 @@ use repark_plan_spec::{
 
 use super::statement;
 use crate::keyword::Keyword;
-use crate::parse::{Parser, refuse};
+use crate::parse::{Parser, refuse, syntax};
 use crate::token::TokenKind;
+
+const ACTION_WORDS: [Keyword; 8] = [
+    Keyword::Add,
+    Keyword::Drop,
+    Keyword::Set,
+    Keyword::Unset,
+    Keyword::Rename,
+    Keyword::Replace,
+    Keyword::Recover,
+    Keyword::Cluster,
+];
 
 impl Parser<'_> {
     pub(crate) fn create_namespace(&mut self, start: usize) -> Result<Statement, Error> {
         self.bump();
-        let if_not_exists = self.if_not_exists();
+        let if_not_exists = self.if_not_exists()?;
         let name = self.name_reference()?;
         let (mut comment, mut location, mut properties) = (None, None, None);
         let mut duplicate = None;
@@ -98,7 +109,18 @@ impl Parser<'_> {
         ))
     }
 
-    fn check_values(&self, start: usize, properties: &[Property]) -> Result<(), Error> {
+    fn unset_if_exists(&mut self) -> Result<bool, Error> {
+        if self.eat_keyword(Keyword::If) {
+            self.require_keyword(Keyword::Exists)?;
+            return Ok(true);
+        }
+        if self.kind() != TokenKind::LeftParen && self.kind_at(1) == TokenKind::LeftParen {
+            return Err(syntax::extra_input(&self.syntax_error()));
+        }
+        Ok(false)
+    }
+
+    pub(crate) fn check_values(&self, start: usize, properties: &[Property]) -> Result<(), Error> {
         let missing: Vec<&str> = properties
             .iter()
             .filter(|property| property.value.is_none())
@@ -285,7 +307,7 @@ impl Parser<'_> {
         } else if self.is(Keyword::Unset) && self.is_at(1, Keyword::Tblproperties) {
             self.bump();
             self.bump();
-            let if_exists = self.if_exists();
+            let if_exists = self.unset_if_exists()?;
             let properties = self.property_list()?;
             self.check_keys(start, &properties)?;
             AlterViewAction::UnsetProperties {
@@ -317,7 +339,7 @@ impl Parser<'_> {
         let name = self.name_reference()?;
         let action = self.alter_table_action(start)?;
         if !self.ends_at(0) {
-            return Err(self.syntax_error());
+            return Err(self.leftover());
         }
         Ok(statement(
             self.origin_from(start),
@@ -347,7 +369,7 @@ impl Parser<'_> {
                 && (self.is_at(1, Keyword::Partition) || self.is_at(1, Keyword::If)))
         {
             self.bump();
-            let if_not_exists = self.if_not_exists();
+            let if_not_exists = self.if_not_exists()?;
             let mut partitions = Vec::new();
             while self.is(Keyword::Partition) {
                 let values = self.optional_partition()?;
@@ -461,7 +483,7 @@ impl Parser<'_> {
         if self.is(Keyword::Unset) && self.is_at(1, Keyword::Tblproperties) {
             self.bump();
             self.bump();
-            let if_exists = self.if_exists();
+            let if_exists = self.unset_if_exists()?;
             let properties = self.property_list()?;
             self.check_keys(start, &properties)?;
             return Ok(AlterTableAction::UnsetProperties {
@@ -620,6 +642,12 @@ impl Parser<'_> {
         }
         if self.is(Keyword::Change) {
             return self.hive_change_column(start, has_partition);
+        }
+        let after_partition = [Keyword::Set, Keyword::Rename, Keyword::Replace];
+        if ACTION_WORDS.iter().any(|word| self.is(*word))
+            && (!has_partition || after_partition.iter().any(|word| self.is(*word)))
+        {
+            return Err(self.syntax_error_at(self.token_at(self.at + 1)));
         }
         Err(self.syntax_error())
     }

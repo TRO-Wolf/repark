@@ -18,6 +18,7 @@ const FIXTURE: &str = include_str!("fixtures/trees.txt");
 const QUERIES: &str = include_str!("fixtures/queries.txt");
 const CHANGES: &str = include_str!("fixtures/changes.txt");
 const COMMANDS: &str = include_str!("fixtures/commands.txt");
+const ERRORS: &str = include_str!("fixtures/errors.txt");
 
 fn unescape(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -164,6 +165,36 @@ fn statements(fixture: &str, least: usize, least_nodes: usize) {
 }
 
 #[test]
+fn the_error_fixture_refuses_with_sparks_whole_error() {
+    on_big_stack(errors);
+}
+
+fn errors() {
+    let rows = rows_of(ERRORS);
+    assert!(rows.len() > 300, "{} rows", rows.len());
+    let mut differing = Vec::new();
+    for row in &rows {
+        let options = options_for(&row.setting).expect("a known setting");
+        let outcome = compare(row, &options);
+        if outcome.label() != "both-refuse-exact" {
+            differing.push(format!(
+                "{} {} {} {}",
+                row.id,
+                row.setting,
+                outcome.label(),
+                outcome.detail()
+            ));
+        }
+    }
+    assert!(
+        differing.is_empty(),
+        "{} differ: {:#?}",
+        differing.len(),
+        &differing[..differing.len().min(20)]
+    );
+}
+
+#[test]
 #[ignore = "needs REPARK_PARSER_CORPUS, the scratch directory of Spark's trees for the whole corpus"]
 fn the_whole_corpus_parses_as_spark_parsed_it() {
     on_big_stack(whole_corpus);
@@ -194,6 +225,18 @@ fn clock_windows(path: &Path) -> BTreeMap<String, (i64, i64)> {
             ))
         })
         .collect()
+}
+
+fn origin_only(report: &mut String, setting: &str, row: &Row, origin: bool, outcome: &Outcome) {
+    if !origin {
+        let _ = writeln!(
+            report,
+            "{setting}\t{}\t{}\torigin-only {}",
+            row.id,
+            row.text.replace('\n', " "),
+            outcome.detail()
+        );
+    }
 }
 
 fn whole_corpus() {
@@ -264,8 +307,10 @@ fn whole_corpus() {
                 Outcome::BothRefuse {
                     parameters: true,
                     position: true,
+                    message: true,
+                    origin,
                     ..
-                } => {}
+                } => origin_only(&mut report, &setting, &row, *origin, &outcome),
                 other => {
                     let _ = writeln!(
                         report,
@@ -421,6 +466,9 @@ fn mutated_corpus_texts_end_in_a_tree_or_an_error() {
     let mut state: u64 = 20_261_207;
     let started = std::time::Instant::now();
     let (mut trees, mut errors) = (0usize, 0usize);
+    let sample_to = std::env::var("REPARK_FUZZ_SAMPLE").ok();
+    let mut sample = String::new();
+    let mut refused_ansi = 0usize;
     for count in 0..300_000usize {
         state = state
             .wrapping_mul(6_364_136_223_846_793_005)
@@ -433,10 +481,26 @@ fn mutated_corpus_texts_end_in_a_tree_or_an_error() {
         } else {
             repark_parser_spark::parse_expression(&mutated, options).map(|_| ())
         };
-        match parsed {
-            Ok(()) => trees += 1,
-            Err(_) => errors += 1,
+        if parsed.is_ok() {
+            trees += 1;
+            continue;
         }
+        errors += 1;
+        if count.is_multiple_of(3) {
+            refused_ansi += 1;
+            if refused_ansi.is_multiple_of(3) {
+                let entry = if *plan { "plan" } else { "expr" };
+                let shown = mutated
+                    .replace('\\', "\\\\")
+                    .replace('\t', "\\t")
+                    .replace('\n', "\\n")
+                    .replace('\r', "\\r");
+                let _ = writeln!(sample, "f{count}\t{entry}\t{shown}");
+            }
+        }
+    }
+    if let Some(path) = sample_to {
+        fs::write(path, sample).expect("the fuzz sample");
     }
     println!(
         "mutated texts: {} trees, {} errors, {:?}",

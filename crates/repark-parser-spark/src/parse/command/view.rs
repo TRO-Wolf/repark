@@ -5,7 +5,7 @@ use repark_plan_spec::{
 
 use super::statement;
 use crate::keyword::Keyword;
-use crate::parse::Parser;
+use crate::parse::{Parser, refuse};
 use crate::token::TokenKind;
 
 impl Parser<'_> {
@@ -25,7 +25,7 @@ impl Parser<'_> {
         if temporary && !self.if_not_exists_follows() && self.using_follows() {
             return self.create_view_using(start, replace, kind);
         }
-        let if_not_exists = self.if_not_exists();
+        let if_not_exists = self.if_not_exists()?;
         let name = self.name_reference()?;
         let mut columns = Vec::new();
         if self.kind() == TokenKind::LeftParen {
@@ -103,6 +103,9 @@ impl Parser<'_> {
             self.defer(self.built_error(start, Condition::LegacyErrorTemp0052, &[]));
         }
         let properties = properties.unwrap_or_default();
+        if let Err(error) = self.check_values(start, &properties) {
+            self.defer(error);
+        }
         if temporary && !properties.is_empty() {
             self.defer(self.built_error(
                 start,
@@ -128,8 +131,7 @@ impl Parser<'_> {
             && parts.len() > 1
         {
             let error = if parts.len() > 2 {
-                self.built_error(
-                    start,
+                refuse::bare(
                     Condition::IdentifierTooManyNameParts,
                     &[
                         ("identifier", crate::parse::name::quoted(parts)),

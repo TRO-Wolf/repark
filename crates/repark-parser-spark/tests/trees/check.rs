@@ -17,8 +17,22 @@ pub struct Row {
     pub setting: String,
     pub entry: String,
     pub text: String,
-    pub spark: Result<(String, String), (String, String, String, String)>,
+    pub spark: Result<(String, String), Refusal>,
     pub window: Option<(i64, i64)>,
+}
+
+pub struct Refusal {
+    pub condition: String,
+    pub parameters: String,
+    pub position: String,
+    pub context: String,
+    pub whole: Option<Whole>,
+}
+
+pub struct Whole {
+    pub message: String,
+    pub fragment: String,
+    pub object: String,
 }
 
 #[derive(Debug)]
@@ -32,6 +46,8 @@ pub enum Outcome {
     BothRefuse {
         parameters: bool,
         position: bool,
+        message: bool,
+        origin: bool,
         difference: String,
     },
     ShapeDiffers {
@@ -77,8 +93,10 @@ impl Outcome {
             Outcome::BothRefuse {
                 parameters: true,
                 position: true,
+                message: true,
                 ..
             } => "both-refuse-exact",
+            Outcome::BothRefuse { position: true, .. } => "both-refuse-message",
             Outcome::BothRefuse { .. } => "both-refuse-condition",
             Outcome::ShapeDiffers { .. } => "shape-differs",
             Outcome::ConditionDiffers { .. } => "condition-differs",
@@ -98,7 +116,17 @@ impl Row {
         let spark = if get(4) == "ok" {
             Ok((get(5), get(6)))
         } else {
-            Err((get(5), get(6), get(7), get(8)))
+            Err(Refusal {
+                condition: get(5),
+                parameters: get(6),
+                position: get(7),
+                context: get(8),
+                whole: (fields.len() > 13).then(|| Whole {
+                    message: get(10),
+                    fragment: get(11),
+                    object: get(12),
+                }),
+            })
         };
         Row {
             id: get(0),
@@ -378,6 +406,8 @@ fn java_refusal(condition: &str, ours: &str, error: &repark_error::Error) -> Opt
         return Some(Outcome::BothRefuse {
             parameters: true,
             position: true,
+            message: true,
+            origin: true,
             difference: String::new(),
         });
     }
@@ -388,6 +418,8 @@ fn java_refusal(condition: &str, ours: &str, error: &repark_error::Error) -> Opt
         return Some(Outcome::BothRefuse {
             parameters: false,
             position: false,
+            message: false,
+            origin: false,
             difference: "an assertion Spark lets escape".to_string(),
         });
     }
@@ -438,27 +470,8 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
                 first_span_difference,
             }
         }
-        (Err((condition, parameters, position, fragment)), Err(error)) => {
-            let (ours, our_parameters, our_position, our_fragment) = shape::failure(&error);
-            if let Some(outcome) = java_refusal(condition, &ours, &error) {
-                return outcome;
-            }
-            if *condition != ours {
-                return Outcome::ConditionDiffers {
-                    spark: condition.clone(),
-                    ours: format!("{ours} {}", error.message()),
-                };
-            }
-            Outcome::BothRefuse {
-                parameters: *parameters == our_parameters,
-                position: *position == our_position
-                    && (*fragment == "-:-" || *fragment == our_fragment),
-                difference: format!(
-                    "{condition} spark [{parameters}] {position} {fragment} ours [{our_parameters}] {our_position} {our_fragment}"
-                ),
-            }
-        }
-        (Err((condition, ..)), Ok((shape, _))) => {
+        (Err(refusal), Err(error)) => refused(refusal, &error),
+        (Err(Refusal { condition, .. }), Ok((shape, _))) => {
             if condition == "UNSUPPORTED_DATATYPE"
                 && shape.contains("timestamp_")
                 && shape.contains("_ns")
@@ -478,5 +491,59 @@ pub fn compare(row: &Row, options: &ParseOptions) -> Outcome {
                 ours: error.message(),
             }
         }
+    }
+}
+
+fn refused(spark: &Refusal, error: &repark_error::Error) -> Outcome {
+    let ours = shape::failure(error);
+    if let Some(outcome) = java_refusal(&spark.condition, &ours.condition, error) {
+        return outcome;
+    }
+    if spark.condition != ours.condition {
+        return Outcome::ConditionDiffers {
+            spark: spark.condition.clone(),
+            ours: format!("{} {}", ours.condition, error.message()),
+        };
+    }
+    let hidden = spark.position.ends_with(":-");
+    let position = if spark.context == "-:-" {
+        if hidden {
+            ours.position == "-:-"
+        } else {
+            spark.position == ours.position && ours.context == "-:-"
+        }
+    } else {
+        spark.context == ours.context
+            && spark
+                .whole
+                .as_ref()
+                .is_none_or(|whole| whole.fragment == ours.fragment && whole.object == ours.object)
+    };
+    let message = spark
+        .whole
+        .as_ref()
+        .is_none_or(|whole| whole.message == ours.message);
+    Outcome::BothRefuse {
+        parameters: spark.parameters == ours.parameters,
+        position,
+        message,
+        origin: hidden || spark.position == ours.position,
+        difference: format!(
+            "{} spark [{}] {} {} ours [{}] {} {}{}",
+            spark.condition,
+            spark.parameters,
+            spark.position,
+            spark.context,
+            ours.parameters,
+            ours.position,
+            ours.context,
+            spark.whole.as_ref().map_or_else(String::new, |whole| {
+                if whole.message == ours.message {
+                    String::new()
+                } else {
+                    format!(" message spark {:?} ours {:?}", whole.message, ours.message)
+                }
+            })
+        ),
     }
 }

@@ -427,7 +427,7 @@ impl Parser<'_> {
         let mut branches = Vec::new();
         while self.eat_keyword(Keyword::When) {
             let condition = self.expression()?;
-            self.expect_keyword(Keyword::Then)?;
+            self.require_keyword(Keyword::Then)?;
             let result = self.expression()?;
             branches.push((condition, result));
         }
@@ -483,9 +483,9 @@ impl Parser<'_> {
         if !self.is(Keyword::From) {
             args.push(self.value_expression(0)?);
         }
-        self.expect_keyword(Keyword::From)?;
+        self.require_keyword(Keyword::From)?;
         args.push(self.value_expression(0)?);
-        self.expect(TokenKind::RightParen)?;
+        self.require(TokenKind::RightParen)?;
         Ok(call(
             self.origin_from(start),
             CallScope::Builtin,
@@ -498,9 +498,9 @@ impl Parser<'_> {
         self.bump();
         self.bump();
         let mut args = vec![self.value_expression(0)?];
-        self.expect_keyword(Keyword::Placing)?;
+        self.require_keyword(Keyword::Placing)?;
         args.push(self.value_expression(0)?);
-        self.expect_keyword(Keyword::From)?;
+        self.require_keyword(Keyword::From)?;
         args.push(self.value_expression(0)?);
         if self.eat_keyword(Keyword::For) {
             args.push(self.value_expression(0)?);

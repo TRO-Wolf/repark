@@ -175,7 +175,7 @@ impl Parser<'_> {
             return self.pipe_extend(left);
         }
         if self.is(Keyword::Set) {
-            return self.pipe_set(start, left);
+            return self.pipe_set(left);
         }
         if self.eat_keyword(Keyword::Drop) {
             return self.pipe_drop(left);
@@ -277,7 +277,7 @@ impl Parser<'_> {
         let condition = *self.expression()?;
         if self.window_clause_follows() {
             self.window_clause()?;
-            let error = refuse::pipe_where_window(self, start);
+            let error = self.whole(refuse::pipe_where_window(self, start));
             self.defer(error);
         }
         let boundary = relation(
@@ -292,7 +292,7 @@ impl Parser<'_> {
             let pivoted = self.pivot(left)?;
             if self.is(Keyword::Unpivot) && self.clause_follows(0) {
                 let unpivoted = self.unpivot(pivoted)?;
-                let error = refuse::pivot_with_unpivot(self, start);
+                let error = self.whole(refuse::pivot_with_unpivot(self, start));
                 self.defer(error);
                 return Ok(unpivoted);
             }
@@ -301,7 +301,7 @@ impl Parser<'_> {
         let unpivoted = self.unpivot(left)?;
         if self.is(Keyword::Pivot) && self.kind_at(1) == TokenKind::LeftParen {
             let pivoted = self.pivot(unpivoted)?;
-            let error = refuse::pivot_with_unpivot(self, start);
+            let error = self.whole(refuse::pivot_with_unpivot(self, start));
             self.defer(error);
             return Ok(pivoted);
         }
@@ -330,20 +330,22 @@ impl Parser<'_> {
         Ok(self.assemble(origin, *spec, left))
     }
 
-    fn pipe_set(&mut self, start: usize, left: Box<Relation>) -> Result<Box<Relation>, Error> {
+    fn pipe_set(&mut self, left: Box<Relation>) -> Result<Box<Relation>, Error> {
         self.bump();
         let mut built = left;
         loop {
+            let key_start = self.at;
             let name = self.single_name()?;
-            if self.kind() == TokenKind::Dot {
-                while self.eat(TokenKind::Dot) {
-                    self.single_name()?;
-                }
-                let error = refuse::pipe_set_key(self, start);
-                self.defer(error);
+            let dotted = self.kind() == TokenKind::Dot;
+            while self.eat(TokenKind::Dot) {
+                self.single_name()?;
             }
             self.expect(TokenKind::Equal)?;
             let target = *self.expression()?;
+            if dotted {
+                let error = refuse::pipe_set_key(self, key_start);
+                self.defer(error);
+            }
             let mark = marker();
             let replacement = Expr::new(
                 mark.clone(),
@@ -389,7 +391,7 @@ impl Parser<'_> {
         };
         if !(self.is(Keyword::Group) && self.is_at(1, Keyword::By) && self.starts_expression(2)) {
             if aggregates.is_empty() {
-                let error = refuse::pipe_aggregate_empty(self, start);
+                let error = self.whole(refuse::pipe_aggregate_empty(self, start));
                 self.defer(error);
             }
             return Ok(relation(
@@ -404,7 +406,7 @@ impl Parser<'_> {
         let clause_start = self.at;
         let grouping = self.aggregation_clause_named()?;
         if let Some(case) = unsupported(&grouping, &aggregates) {
-            let error = refuse::pipe_aggregate_case(self, clause_start, case);
+            let error = self.whole(refuse::pipe_aggregate_case(self, clause_start, case));
             self.defer(error);
         }
         let mut new_grouping = Vec::new();

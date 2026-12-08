@@ -1,4 +1,4 @@
-use repark_error::Error;
+use repark_error::{Condition, Error};
 use repark_plan_spec::{
     BinaryOp, CallScope, Expr, ExprKind, LikeKind, Name, NullTreatment, Origin, Quantifier, UnaryOp,
 };
@@ -122,7 +122,13 @@ impl Parser<'_> {
             return Ok(self.alias(start, value, names));
         }
         if explicit || self.alias_follows() {
-            let name = self.single_name()?;
+            let name = match self.single_name() {
+                Ok(name) => name,
+                Err(error) if error.condition() == Condition::IdentifierTooManyNameParts => {
+                    return Err(error.with_context(self.fragment(self.span_from(start))));
+                }
+                Err(error) => return Err(error),
+            };
             return Ok(self.alias(start, value, vec![name]));
         }
         Ok(value)
@@ -282,6 +288,17 @@ impl Parser<'_> {
         self.starts_expression(ahead)
     }
 
+    fn cannot_follow_alias(&self, ahead: usize) -> bool {
+        self.is_number_at(ahead)
+            || matches!(
+                self.kind_at(ahead),
+                TokenKind::String
+                    | TokenKind::DoubleQuoted
+                    | TokenKind::Identifier
+                    | TokenKind::BackQuoted
+            )
+    }
+
     pub(crate) fn word_operator_at(&self, ahead: usize) -> bool {
         if self.query_depth == 0 {
             return true;
@@ -291,7 +308,8 @@ impl Parser<'_> {
         };
         let next = ahead + 1;
         if keyword == Keyword::Between {
-            return self.operand_at(next) && self.and_follows(next);
+            return self.operand_at(next)
+                && (self.cannot_follow_alias(next) || self.and_follows(next));
         }
         if [Keyword::And, Keyword::Or, Keyword::Rlike, Keyword::Div].contains(&keyword) {
             return self.operand_at(next);
@@ -486,7 +504,7 @@ impl Parser<'_> {
         }
         if self.eat_keyword(Keyword::Between) {
             let lower = self.value_expression(0)?;
-            self.expect_keyword(Keyword::And)?;
+            self.require_keyword(Keyword::And)?;
             let upper = self.value_expression(0)?;
             let origin = self.origin_from(from);
             let built = if self.options().between_as_comparisons {
@@ -708,7 +726,7 @@ impl Parser<'_> {
             return Ok(unary(self.origin_from(from), op, value));
         }
         if self.eat_keyword(Keyword::Distinct) {
-            self.expect_keyword(Keyword::From)?;
+            self.require_keyword(Keyword::From)?;
             let right = self.value_expression(0)?;
             let origin = self.origin_from(from);
             let compared = binary(origin.clone(), BinaryOp::NullSafeEq, value, right);

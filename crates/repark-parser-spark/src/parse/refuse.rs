@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
 use repark_error::{Condition, Error, Fragment, QueryContext, Span};
-use repark_plan_spec::JoinKind;
+use repark_plan_spec::{Expr, ExprKind, JoinKind, Name};
+use repark_types::Scalar;
 
 use crate::parse::Parser;
 use crate::parse::name::quoted;
@@ -38,6 +39,24 @@ impl Parser<'_> {
         given: &[(&str, String)],
     ) -> Error {
         bare(condition, given).with_context(self.fragment(self.span_from(start)))
+    }
+
+    pub(crate) fn statement_span(&self) -> Span {
+        let first = self.token_at(0);
+        let mut last = self.tokens.len().saturating_sub(2);
+        while last > 0 && self.token_at(last).kind == crate::token::TokenKind::Semicolon {
+            last -= 1;
+        }
+        Span {
+            start: first.span.start,
+            stop: self.token_at(last).span.stop.max(first.span.start),
+            line: first.span.line,
+            column: first.span.column,
+        }
+    }
+
+    pub(crate) fn whole(&self, error: Error) -> Error {
+        error.with_context(self.fragment(self.statement_span()))
     }
 }
 
@@ -554,5 +573,44 @@ pub(crate) fn table_argument_list(parser: &Parser<'_>, start: usize, clause: &st
 }
 
 pub(crate) fn frame_bound(parser: &Parser<'_>, start: usize) -> Error {
-    legacy_message(parser, start, "Frame bound value must be a literal")
+    legacy_message(parser, start, "Frame bound value must be a literal.")
+}
+
+pub(crate) fn described(expr: &Expr) -> String {
+    if let ExprKind::Call {
+        name: Name::Parts(parts),
+        args,
+        ..
+    } = &expr.kind
+    {
+        let inner: Vec<String> = args.iter().map(described).collect();
+        return format!("{}({})", parts.join("."), inner.join(", "));
+    }
+    if let ExprKind::Column {
+        name: Name::Parts(parts),
+        ..
+    } = &expr.kind
+    {
+        let quoted: Vec<String> = parts
+            .iter()
+            .map(|part| {
+                let plain = !part.is_empty()
+                    && part.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+                    && !part.chars().all(|c| c.is_ascii_digit());
+                if plain {
+                    part.clone()
+                } else {
+                    format!("`{}`", part.replace('`', "``"))
+                }
+            })
+            .collect();
+        return quoted.join(".");
+    }
+    if let ExprKind::Literal {
+        value: Scalar::Integer(value),
+    } = &expr.kind
+    {
+        return value.to_string();
+    }
+    String::new()
 }

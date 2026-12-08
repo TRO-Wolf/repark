@@ -181,7 +181,6 @@ impl Parser<'_> {
                 let taken = self.bump();
                 self.text_of(taken)
             });
-            let error_start = self.at;
             let (more, next) = self.is_interval_value_at(0);
             if more
                 && (self.is_unit_at(next) || TO_UNITS.iter().any(|unit| self.is_at(next, *unit)))
@@ -203,7 +202,7 @@ impl Parser<'_> {
                         }
                     }
                 }
-                return Err(self.built_error(error_start, Condition::LegacyMoreThanOneFromTo, &[]));
+                return Err(self.built_error(start, Condition::LegacyMoreThanOneFromTo, &[]));
             }
             return self.unit_to_unit(start, body, &first, &from, &to);
         }
@@ -225,13 +224,12 @@ impl Parser<'_> {
             {
                 break;
             }
-            let mark = self.at;
             value = self.interval_value()?;
             if TO_UNITS.iter().any(|unit| self.is(*unit)) && self.is_at(1, Keyword::To) {
                 self.bump();
                 self.bump();
                 self.bump();
-                return Err(self.built_error(mark, Condition::LegacyMoreThanOneFromTo, &[]));
+                return Err(self.built_error(start, Condition::LegacyMoreThanOneFromTo, &[]));
             }
         }
         self.multi_units(start, body, &pairs)

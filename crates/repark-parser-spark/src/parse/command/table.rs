@@ -1,7 +1,7 @@
 use repark_error::{Condition, Error};
 use repark_plan_spec::{
     CallScope, ColumnDef, CreateMode, Expr, ExprKind, Name, NullTreatment, Property, StatementKind,
-    ViewBody, ViewKind,
+    ViewBody, ViewKind, WrittenType,
 };
 use repark_types::{Collation, Scalar};
 
@@ -32,7 +32,7 @@ pub(crate) struct TableHead {
 impl Parser<'_> {
     pub(crate) fn create(&mut self, start: usize) -> Result<Statement, Error> {
         if self.eat_keyword(Keyword::Replace) {
-            self.expect_keyword(Keyword::Table)?;
+            self.require_keyword(Keyword::Table)?;
             let head = TableHead {
                 mode: CreateMode::Replace,
                 temporary: false,
@@ -70,8 +70,8 @@ impl Parser<'_> {
         if self.is_at(ahead, Keyword::Function) && !self.is_at(0, Keyword::Global) {
             return self.create_function(start, or_replace);
         }
-        if or_replace {
-            return Err(self.syntax_error());
+        if or_replace || self.is(Keyword::Global) {
+            return Err(self.syntax_error_at(self.token_at(self.at + ahead)));
         }
         let temporary = self.eat_keyword(Keyword::Temporary);
         let external = self.eat_keyword(Keyword::External);
@@ -86,7 +86,7 @@ impl Parser<'_> {
             return Err(self.syntax_error());
         }
         self.bump();
-        let if_not_exists = self.if_not_exists();
+        let if_not_exists = self.if_not_exists()?;
         if temporary && if_not_exists {
             self.defer(self.built_error(
                 start,
@@ -133,6 +133,9 @@ impl Parser<'_> {
                 Ok(parsed) => columns = parsed,
                 Err(error) if error.condition() == Condition::ParseSyntaxError => {
                     self.restore(saved);
+                    if !(self.starts_query(1) || self.kind_at(1) == TokenKind::LeftParen) {
+                        return Err(error);
+                    }
                 }
                 Err(error) => return Err(error),
             }
@@ -385,7 +388,7 @@ impl Parser<'_> {
                 break;
             }
         }
-        self.expect(TokenKind::RightParen)?;
+        self.require(TokenKind::RightParen)?;
         Ok(columns)
     }
 
@@ -441,11 +444,11 @@ impl Parser<'_> {
                         return Err(refuse::outside(self, start));
                     }
                     self.skip_identity()?;
-                    self.defer(self.built_error(
+                    self.defer(self.whole(self.built_error(
                         start,
                         Condition::InvalidSqlSyntaxCreateFuncWithGeneratedColumnsAsParameters,
                         &[],
-                    ));
+                    )));
                     continue;
                 }
                 self.bump();
@@ -472,11 +475,11 @@ impl Parser<'_> {
                     return Err(refuse::outside(self, start));
                 }
                 self.skip_column_constraint()?;
-                self.defer(self.built_error(
+                self.defer(self.whole(self.built_error(
                     start,
                     Condition::InvalidSqlSyntaxCreateFuncWithColumnConstraints,
                     &[],
-                ));
+                )));
             } else {
                 break;
             }
@@ -697,14 +700,28 @@ impl Parser<'_> {
             column_def.origin = list_origin.clone();
         }
         if !transforms.is_empty() && !columns.is_empty() {
-            self.defer(refuse::bare(
+            let expressions: Vec<String> = transforms.iter().map(refuse::described).collect();
+            let shown: Vec<String> = columns
+                .iter()
+                .map(|column_def| {
+                    let simple = match &column_def.data_type {
+                        WrittenType::Spark(data_type) => data_type.simple_string(),
+                        WrittenType::Extension(_) | WrittenType::Nested(_) => String::new(),
+                    };
+                    format!("{} {simple}", column_def.name.join("."))
+                })
+                .collect();
+            self.defer(self.whole(refuse::bare(
                 Condition::LegacyOperationNotAllowed,
                 &[(
                     "message",
-                    "PARTITION BY: Cannot mix partition expressions and partition columns"
-                        .to_string(),
+                    format!(
+                        "PARTITION BY: Cannot mix partition expressions and partition columns:\nExpressions: {}\nColumns: {}",
+                        expressions.join(", "),
+                        shown.join(", ")
+                    ),
                 )],
-            ));
+            )));
         }
         Ok((transforms, columns))
     }
@@ -856,11 +873,11 @@ impl Parser<'_> {
         self.bump();
         let names = self.identifier_list()?;
         let mut sort_columns = Vec::new();
+        let mut descending = false;
         if self.is(Keyword::Sorted) && self.is_at(1, Keyword::By) {
             self.bump();
             self.bump();
             self.expect(TokenKind::LeftParen)?;
-            let mut descending = false;
             loop {
                 let sort_start = self.at;
                 let sort_name = self.single_name()?;
@@ -876,16 +893,6 @@ impl Parser<'_> {
                     break;
                 }
             }
-            if descending {
-                self.defer(self.built_error(
-                    start,
-                    Condition::LegacyOperationNotAllowed,
-                    &[(
-                        "message",
-                        "Column ordering must be ASC, was 'DESC'".to_string(),
-                    )],
-                ));
-            }
             self.expect(TokenKind::RightParen)?;
         }
         self.expect_keyword(Keyword::Into)?;
@@ -893,6 +900,16 @@ impl Parser<'_> {
         let count = self.integer_value()?;
         let count_origin = self.origin_from(count_start);
         self.expect_keyword(Keyword::Buckets)?;
+        if descending {
+            self.defer(self.built_error(
+                start,
+                Condition::LegacyOperationNotAllowed,
+                &[(
+                    "message",
+                    "Column ordering must be ASC, was 'DESC'".to_string(),
+                )],
+            ));
+        }
         let value = self.int_value(count_start, &count)?;
         let mut args = vec![Expr::new(
             count_origin,

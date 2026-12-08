@@ -204,23 +204,22 @@ impl Parser<'_> {
         false
     }
 
-    pub(crate) fn if_not_exists(&mut self) -> bool {
+    pub(crate) fn if_not_exists(&mut self) -> Result<bool, Error> {
         if self.is(Keyword::If)
             && matches!(
                 self.kind_at(1),
                 TokenKind::Keyword(Keyword::Not) | TokenKind::Bang
             )
-            && self.is_at(2, Keyword::Exists)
         {
             self.bump();
             let not = self.bump();
-            self.bump();
+            self.require_keyword(Keyword::Exists)?;
             if not.kind == TokenKind::Bang {
                 self.defer(refuse::bang(self, not));
             }
-            return true;
+            return Ok(true);
         }
-        false
+        Ok(false)
     }
 
     pub(crate) fn is_namespace_word(&self, ahead: usize) -> bool {
@@ -246,14 +245,14 @@ impl Parser<'_> {
         if self.is(Keyword::Table) {
             self.bump();
             let if_exists = self.if_exists();
-            let name = self.name_reference()?;
+            let name = self.fixed_name(Self::name_reference)?;
             let purge = self.eat_keyword(Keyword::Purge);
             return Ok(self.dropped(start, DropObject::Table { purge }, name, if_exists));
         }
         if self.is(Keyword::View) {
             self.bump();
             let if_exists = self.if_exists();
-            let name = self.name_reference()?;
+            let name = self.fixed_name(Self::name_reference)?;
             return Ok(self.dropped(start, DropObject::View, name, if_exists));
         }
         if self.is_namespace_word(0) {
@@ -300,6 +299,9 @@ impl Parser<'_> {
                 return Err(error);
             }
             return Ok(self.dropped(start, DropObject::Function { temporary }, name, if_exists));
+        }
+        if self.is(Keyword::Temporary) {
+            return Err(self.syntax_error_at(self.token_at(self.at + 1)));
         }
         Err(self.syntax_error())
     }
@@ -451,8 +453,8 @@ impl Parser<'_> {
         self.expect_keyword(Keyword::Table)?;
         let name = self.name_reference()?;
         let partition = self.optional_partition()?;
-        self.expect_keyword(Keyword::Compute)?;
-        self.expect_keyword(Keyword::Statistics)?;
+        self.require_keyword(Keyword::Compute)?;
+        self.require_keyword(Keyword::Statistics)?;
         let mut no_scan = false;
         let columns = if self.eat_keyword(Keyword::For) {
             if self.eat_keyword(Keyword::All) {
@@ -526,8 +528,8 @@ impl Parser<'_> {
                 };
                 return Err(self.built_error(
                     start,
-                    Condition::LegacyOperationNotAllowed,
-                    &[("message", message.to_string())],
+                    Condition::LegacyExpectedSomething,
+                    &[("msg", message.to_string())],
                 ));
             }
             RefreshTarget::Path { path }
@@ -548,8 +550,8 @@ impl Parser<'_> {
 
     fn truncate(&mut self, start: usize) -> Result<Statement, Error> {
         self.bump();
-        self.expect_keyword(Keyword::Table)?;
-        let name = self.name_reference()?;
+        self.require_keyword(Keyword::Table)?;
+        let name = self.fixed_name(Self::name_reference)?;
         let partition = self.optional_partition()?;
         Ok(statement(
             self.origin_from(start),
@@ -602,7 +604,7 @@ impl Parser<'_> {
                 }
             }
         }
-        self.expect(TokenKind::RightParen)?;
+        self.close_list(args.len(), TokenKind::RightParen, &[])?;
         let origin = self.origin_from(start);
         let args = args
             .into_iter()
@@ -627,7 +629,7 @@ impl Parser<'_> {
             self.expect_keyword(Keyword::Table)?;
         }
         let name = self.name_reference()?;
-        self.expect_keyword(Keyword::Is)?;
+        self.require_keyword(Keyword::Is)?;
         let comment = if self.eat_keyword(Keyword::Null) {
             None
         } else {

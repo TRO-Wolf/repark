@@ -644,7 +644,6 @@ impl Parser<'_> {
     }
 
     fn grouping_analytics(&mut self, clause: usize, kind: GroupingKind) -> Result<Expr, Error> {
-        let start = self.at;
         self.bump();
         if kind == GroupingKind::Sets {
             self.bump();
@@ -678,7 +677,7 @@ impl Parser<'_> {
             } else {
                 "ROLLUP"
             };
-            let error = refuse::empty_grouping_set(self, start, name);
+            let error = refuse::empty_grouping_set(self, clause, name);
             self.defer(error);
         }
         Ok(*node(

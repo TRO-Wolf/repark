@@ -108,10 +108,12 @@ Rust engine reviewed keeps its parser in a crate of its own.
 | `src/parse/literal.rs`, `interval.rs`, `interval/legacy.rs`, `datetime.rs`, `zoned.rs` | Constants, typed and interval literals, Spark's date, time and interval string readers (`legacy.rs`: the pre-3.0 day-time reader); `zoned.rs` folds the datetime literals that read the clock or a zone's rules. |
 | `src/parse/datatype.rs`, `name.rs`, `lambda.rs`, `refuse.rs` | Types; identifiers; lambda variables; every refusal, the grammar left outside (`OUTSIDE_GRAMMAR`) and the one door to the types crate's errors. |
 | `src/parse/command.rs`, `command/` | DDL and commands, the Iceberg extension's statements (unit P5); notes in [src/parse/command/map.md](src/parse/command/map.md). |
+| `src/parse/syntax.rs`, `syntax/` | Parse errors (unit P6): the recovery hints Spark's ANTLR parser gives, the command context; notes, position rules and listed differences in [src/parse/syntax/map.md](src/parse/syntax/map.md). |
 | `src/parse/query.rs`, `select.rs`, `relation.rs`, `relation/`, `pipe.rs`, `settle.rs` | Queries: `WITH`, set operations, result clauses, subqueries; the query specification; the `FROM` clause (`function.rs`: table functions, `pivot.rs`: `PIVOT`, `UNPIVOT`); the pipe operators; origins Spark's builder does not set. |
 | `src/parse/change.rs`, `change/merge.rs` | Row changes: `WITH` or `FROM` before them, every `INSERT` form, `DELETE`, `UPDATE`; `MERGE` and its clauses. |
 | `tests/tokens.rs`, `tests/fixtures/tokens.txt` | 2,401 texts with Spark's token streams and values; the whole-corpus and 200,000-text fuzz checks run ignored, given `REPARK_LEXER_CORPUS`. |
 | `tests/trees.rs`, `tests/trees/`, `tests/fixtures/trees.txt`, `queries.txt`, `changes.txt`, `commands.txt` | 11,118 expression rows, 7,198 query rows, 4,419 row-change rows and 2,443 command rows (settings) with Spark's tree in the shape text (`tests/trees/command/`: the command shapes); the whole-corpus and 300,000-text fuzz checks run ignored, given `REPARK_PARSER_CORPUS`. |
+| `tests/fixtures/errors.txt` | 338 refused texts (252 questions: condition, hint, ANTLR's report, context, statement word; and the position probes; none the spell gate flags) with Spark's whole error, held equal by `the_error_fixture_refuses_with_sparks_whole_error`. |
 | `tests/precedence.rs`, `tests/precedence/` | Every operator pair, generated from the precedence table; every set-operator and join pair, generated from the association table. |
 | `tests/trees/zones.rs`, `tests/fixtures/zone_rules.txt` | The test zone-rules lookup: Java's `ZoneRules` algorithm over the transitions and recurring rules dumped from Spark's JVM (52 zones, the short-id table, provenance line). |
 | `tests/trees/datetimes.rs`, `tests/fixtures/datetimes.txt`, `printing.txt` | 27,827 datetime literal cells (special values, zone ids, every gap and overlap of 16 zones in 8 years) with Spark's tree and clock window; 5,160 timestamps printed under region session zones; purity and refusal tests. |
@@ -163,6 +165,10 @@ is invalid anyway stays `INVALID_TYPED_LITERAL`. A fixed-offset session zone nee
 The types crate's reader and its options left; its read-back cells (5,721), reader grid (9,288), identifier letters
 (3,253), letter table and findings run here (`tests/types/`), all equal to Spark, with the round trip "print a type,
 read it back". The grammar fixes that took are in `src/parse/map.md` ("Type texts read alone").
+
+**Parse errors (P6).** A refusal equals Spark's in condition, parameters, rendered message and query context on 2,968
+of the corpus's 3,012 refused pairs; the hint rules, the position rules and the listed differences are in
+[src/parse/syntax/map.md](src/parse/syntax/map.md).
 
 **Not done.** The contract credits Apache Spark in the repository's `NOTICE` file when grammar-derived code
 lands; units P2 and P3 stayed inside their crates, so the `NOTICE` entry is still owed.

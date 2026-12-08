@@ -137,6 +137,9 @@ impl Parser<'_> {
         if self.is(Keyword::Interval) && self.interval_follows() {
             return self.interval(start).map(Some);
         }
+        if self.is(Keyword::Interval) && NUMBERS.contains(&self.kind_at(1)) {
+            return Err(self.syntax_error_at(self.token_at(self.at + 2)));
+        }
         if self.options().words.double_quoted_identifiers
             && self.kind_at(1) == TokenKind::DoubleQuoted
             && (self.is_word_at(0) || TYPED.iter().any(|typed| self.is(*typed)))
@@ -166,11 +169,24 @@ impl Parser<'_> {
             let truth = self.bump().kind == TokenKind::Keyword(Keyword::True);
             return Ok(Some(self.literal(start, Scalar::Boolean(truth))));
         }
+        if kind == TokenKind::DoubleQuoted && self.is_string_at(0) && self.quoted_name_calls() {
+            return Err(self.syntax_error());
+        }
         if self.is_string_at(0) {
             let value = self.string_literal()?;
             return Ok(Some(self.literal(start, Scalar::string(value))));
         }
         Ok(None)
+    }
+
+    fn quoted_name_calls(&self) -> bool {
+        let mut ahead = 1;
+        while self.kind_at(ahead) == TokenKind::Dot
+            && (self.is_word_at(ahead + 1) || self.kind_at(ahead + 1) == TokenKind::DoubleQuoted)
+        {
+            ahead += 2;
+        }
+        self.kind_at(ahead) == TokenKind::LeftParen
     }
 
     pub(crate) fn literal(&self, start: usize, value: Scalar) -> Node {

@@ -139,3 +139,7 @@ insert's span stops before its query; partition values are strings cast at parse
 -1)`, `IN (SELECT (1))` are expression lists (`SELECT` is a column or a function: ANTLR's first alternative that
 parses), and with reserved keywords Spark refuses them; `.. VALUES (3) AS (c)` names the table `as`; `INSERT
 OVERWRITE LOCAL DIRECTORY` sets a `file:` location and `isLocal` false.
+
+**Parse errors (P6).** Which token a syntax error names and its hint, the builder errors' contexts and the position
+rules are in [syntax/map.md](syntax/map.md); `INTERVAL` and a bare number with no unit is named at the token after it;
+`BETWEEN` before a literal or a plain name is the predicate (`Parser::word_operator_at`).

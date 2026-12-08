@@ -296,7 +296,7 @@ impl Parser<'_> {
         } else {
             return Ok(None);
         };
-        let if_not_exists = !replace && self.if_not_exists();
+        let if_not_exists = !replace && self.if_not_exists()?;
         let name = self.iceberg_identifier()?;
         let mut snapshot_id = None;
         if self.is(Keyword::As) && self.is_at(1, Keyword::Of) && self.is_at(2, Keyword::Version) {

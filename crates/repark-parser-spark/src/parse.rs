@@ -26,6 +26,7 @@ mod relation;
 mod select;
 mod settle;
 mod special;
+mod syntax;
 mod window;
 mod zoned;
 
@@ -59,20 +60,17 @@ pub(crate) struct Parser<'a> {
     last_type: Option<(usize, datatype::TypeEnd)>,
     dashed: Option<datatype::Dashed>,
     struct_depth: usize,
+    expected: Option<syntax::Expected>,
+    name_ends_at_dot: bool,
+    reached: usize,
 }
 
 pub fn parse_expression(text: &str, options: &ParseOptions) -> Result<Expr, Error> {
-    let first = Parser::run(text, options, Parser::single_expression);
-    match first {
-        Err(error) if error.condition() == Condition::ParseSyntaxError => {
-            Parser::run(text, options, |parser| {
-                parser.operator_words_are_columns = true;
-                parser.single_expression()
-            })
-            .or(Err(error))
-        }
-        other => other,
-    }
+    retrying(text, options, single_expression)
+}
+
+fn single_expression(parser: &mut Parser<'_>) -> Result<Expr, Error> {
+    parser.single_expression()
 }
 
 pub fn parse_statement(text: &str, options: &ParseOptions) -> Result<Statement, Error> {
@@ -88,17 +86,26 @@ fn retrying<T>(
     options: &ParseOptions,
     body: impl Fn(&mut Parser<'_>) -> Result<T, Error>,
 ) -> Result<T, Error> {
-    let first = Parser::run(text, options, &body);
-    match first {
+    let first = Parser::attempt(text, options, &body, None);
+    let result = match first.result {
         Err(error) if error.condition() == Condition::ParseSyntaxError => {
-            Parser::run(text, options, |parser| {
+            match Parser::run(text, options, |parser| {
                 parser.operator_words_are_columns = true;
                 body(parser)
-            })
-            .or(Err(error))
+            }) {
+                Ok(parsed) => return Ok(parsed),
+                Err(_) => syntax::recovered(
+                    syntax::Attempt {
+                        result: Err(error),
+                        ..first
+                    },
+                    |expected| Parser::attempt(text, options, &body, Some(expected)),
+                ),
+            }
         }
         other => other,
-    }
+    };
+    result.map_err(|error| syntax::with_command(error, text))
 }
 
 pub fn parse_data_type(text: &str, options: &ParseOptions) -> Result<WrittenType, Error> {
@@ -108,6 +115,7 @@ pub fn parse_data_type(text: &str, options: &ParseOptions) -> Result<WrittenType
         parser.finish()?;
         Ok(parsed)
     })
+    .map_err(syntax::positioned)
 }
 
 pub fn parse_table_schema(text: &str, options: &ParseOptions) -> Result<Vec<WrittenField>, Error> {
@@ -117,6 +125,7 @@ pub fn parse_table_schema(text: &str, options: &ParseOptions) -> Result<Vec<Writ
         parser.finish()?;
         Ok(fields)
     })
+    .map_err(syntax::positioned)
 }
 
 pub fn parse_ddl(text: &str, options: &ParseOptions) -> Result<WrittenType, Error> {
@@ -160,10 +169,34 @@ impl<'a> Parser<'a> {
         options: &ParseOptions,
         body: impl FnOnce(&mut Parser<'a>) -> Result<T, Error>,
     ) -> Result<T, Error> {
+        Parser::attempt(text, options, body, None)
+            .result
+            .map_err(|error| syntax::with_command(error, text))
+    }
+
+    fn attempt<T>(
+        text: &'a str,
+        options: &ParseOptions,
+        body: impl FnOnce(&mut Parser<'a>) -> Result<T, Error>,
+        inserted: Option<syntax::Expected>,
+    ) -> syntax::Attempt<T> {
         let lexed = tokenize(text);
+        let mut tokens: Vec<Token> = lexed.visible().copied().collect();
+        if let Some(expected) = inserted
+            && let Some(at) = tokens.get(expected.index).copied()
+        {
+            tokens.insert(
+                expected.index,
+                Token {
+                    kind: expected.kind,
+                    byte_end: at.byte_start,
+                    ..at
+                },
+            );
+        }
         let mut parser = Parser {
             text,
-            tokens: lexed.visible().copied().collect(),
+            tokens,
             at: 0,
             depth: 0,
             options: options.clone(),
@@ -185,13 +218,39 @@ impl<'a> Parser<'a> {
             last_type: None,
             dashed: None,
             struct_depth: 0,
+            expected: None,
+            name_ends_at_dot: false,
+            reached: 0,
         };
         parser.closes = closes(&parser.tokens);
-        if parser.tokens.len() <= 1 && lexed.unclosed_comment().is_none() {
+        let result = if parser.tokens.len() <= 1 && lexed.unclosed_comment().is_none() {
             let end = parser.token();
-            return Err(parser.empty_or_syntax(end));
+            Err(parser.empty_or_syntax(end))
+        } else {
+            let outcome = body(&mut parser);
+            parser.settle(outcome, &lexed)
+        };
+        let result = result.map_err(|error| parser.too_complex(error));
+        let failed = match &result {
+            Err(error) => parser.failed_index(error),
+            Ok(_) => usize::MAX,
+        };
+        syntax::Attempt {
+            result,
+            expected: parser.expected,
+            failed,
+            next: parser.kind_at_index(failed.saturating_add(1)),
+            reached: parser.reached,
         }
-        let result = body(&mut parser);
+    }
+
+    fn settle<T>(
+        &mut self,
+        result: Result<T, Error>,
+        lexed: &crate::lexer::Lexed,
+    ) -> Result<T, Error> {
+        let parser = self;
+        let text = parser.text;
         let end = parser.token_at(parser.tokens.len().saturating_sub(1));
         let empty = parser.error_at(end, Condition::ParseEmptyStatement, &[]);
         let peeked = parser.type_entry == datatype::TypeEntry::Peeked;
@@ -207,7 +266,7 @@ impl<'a> Parser<'a> {
                 return Err(dashed.error);
             }
         }
-        match (result, lexed.unclosed_comment(), parser.deferred) {
+        match (result, lexed.unclosed_comment(), parser.deferred.take()) {
             (Ok(_), Some(error), _) => Err(error.clone()),
             (Ok(_), None, Some(error)) => Err(error),
             (Err(error), Some(unclosed), _) if failed_at(&error, end) || peeked => {
@@ -221,6 +280,26 @@ impl<'a> Parser<'a> {
             }
             (result, _, _) => result,
         }
+    }
+
+    fn too_complex(&self, error: Error) -> Error {
+        if error.condition() != Condition::FailedToParseTooComplex || error.context().is_some() {
+            return error;
+        }
+        let first = self.token_at(0);
+        let last = self.text.chars().count().saturating_sub(1);
+        error.with_context(self.fragment(Span {
+            start: first.span.start,
+            stop: last.max(first.span.start),
+            line: first.span.line,
+            column: first.span.column,
+        }))
+    }
+
+    fn kind_at_index(&self, index: usize) -> TokenKind {
+        self.tokens
+            .get(index)
+            .map_or(TokenKind::End, |token| token.kind)
     }
 
     fn failed_index(&self, error: &Error) -> usize {
@@ -338,6 +417,7 @@ impl<'a> Parser<'a> {
         let token = self.token();
         if self.at < self.tokens.len().saturating_sub(1) {
             self.at += 1;
+            self.reached = self.reached.max(self.at);
         }
         token
     }
@@ -361,6 +441,52 @@ impl<'a> Parser<'a> {
         } else {
             Err(self.syntax_error())
         }
+    }
+
+    pub(crate) fn require(&mut self, kind: TokenKind) -> Result<Token, Error> {
+        if self.kind() == kind {
+            Ok(self.bump())
+        } else {
+            self.expected = Some(syntax::Expected {
+                index: self.at,
+                kind,
+            });
+            Err(self.syntax_error())
+        }
+    }
+
+    pub(crate) fn block_sync(&self, starts: &[TokenKind]) -> Error {
+        let error = self.syntax_error();
+        if self.kind() != TokenKind::End && starts.contains(&self.kind_at(1)) {
+            syntax::extra_input(&error)
+        } else {
+            error
+        }
+    }
+
+    pub(crate) fn close_list(
+        &mut self,
+        items: usize,
+        kind: TokenKind,
+        also: &[TokenKind],
+    ) -> Result<Token, Error> {
+        if self.kind() == kind {
+            return Ok(self.bump());
+        }
+        let error = self.syntax_error();
+        let next = self.kind_at(1);
+        if items > 1
+            || (self.kind() != TokenKind::End
+                && (next == kind || next == TokenKind::Comma || also.contains(&next)))
+        {
+            Err(syntax::extra_input(&error))
+        } else {
+            Err(error)
+        }
+    }
+
+    pub(crate) fn require_keyword(&mut self, keyword: Keyword) -> Result<Token, Error> {
+        self.require(TokenKind::Keyword(keyword))
     }
 
     pub(crate) fn expect_keyword(&mut self, keyword: Keyword) -> Result<Token, Error> {
@@ -445,6 +571,37 @@ impl<'a> Parser<'a> {
 
     pub(crate) fn syntax_error(&self) -> Error {
         self.syntax_error_at(self.token())
+    }
+
+    pub(crate) fn cannot_be_name(&self, token: Token) -> bool {
+        let TokenKind::Keyword(word) = token.kind else {
+            return false;
+        };
+        let reservation = word.reservation();
+        if self.options.words.reserved_keywords {
+            reservation.reserved_under_ansi && !reservation.strict_non_reserved
+        } else {
+            reservation.strict_non_reserved && !reservation.reserved_under_ansi
+        }
+    }
+
+    pub(crate) fn leftover(&self) -> Error {
+        let mut at = self.at;
+        while self.kind_at_index(at) == TokenKind::Semicolon {
+            at += 1;
+        }
+        let token = self.token_at(at);
+        let error = self.syntax_error_at(token);
+        let next = self.kind_at_index(at + 1);
+        let predicated = self.cannot_be_name(token);
+        if token.kind != TokenKind::End
+            && (at > self.at
+                || ((next == TokenKind::Semicolon || next == TokenKind::End) && !predicated))
+        {
+            syntax::extra_input(&error)
+        } else {
+            error
+        }
     }
 
     pub(crate) fn syntax_error_at(&self, token: Token) -> Error {

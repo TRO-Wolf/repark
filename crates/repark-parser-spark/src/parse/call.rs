@@ -138,7 +138,7 @@ impl Parser<'_> {
         while self.eat(TokenKind::Comma) {
             items.push(self.named_expression_in_call()?);
         }
-        self.expect(TokenKind::RightParen)?;
+        self.close_list(items.len(), TokenKind::RightParen, &[])?;
         Ok(call(
             self.origin_from(start),
             CallScope::Builtin,
@@ -360,7 +360,7 @@ impl Parser<'_> {
                 }
             }
         }
-        self.expect(TokenKind::RightParen)?;
+        self.close_list(args.len(), TokenKind::RightParen, &[])?;
         Ok(Arguments { quantifier, args })
     }
 

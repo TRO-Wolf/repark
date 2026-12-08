@@ -135,7 +135,7 @@ impl Parser<'_> {
                 false
             };
             if !self.ends_at(0) {
-                return Err(self.syntax_error());
+                return Err(self.leftover());
             }
             Ok(statement(
                 self.origin_from(start),
@@ -175,18 +175,19 @@ impl Parser<'_> {
         } else {
             Some(self.word()?)
         };
-        self.expect_keyword(Keyword::Functions)?;
+        self.require_keyword(Keyword::Functions)?;
         let scope = match scope_word.as_ref().map(|word| word.to_lowercase()) {
             None => FunctionScope::All,
             Some(word) if word == "all" => FunctionScope::All,
             Some(word) if word == "system" => FunctionScope::System,
             Some(word) if word == "user" => FunctionScope::User,
             Some(word) => {
-                return Err(self.error_at(
+                self.defer(self.error_at(
                     scope_token,
                     Condition::InvalidSqlSyntaxShowFunctionsInvalidScope,
                     &[("scope", word)],
                 ));
+                FunctionScope::All
             }
         };
         let namespace = self.show_namespace()?;
@@ -203,11 +204,10 @@ impl Parser<'_> {
         let namespace = match (namespace, legacy) {
             (Some(_), Some((legacy_start, _))) => {
                 let shown = self.source_from(legacy_start).to_string();
-                return Err(self.error_at(
-                    self.token_at(legacy_start),
+                return Err(self.whole(refuse::bare(
                     Condition::InvalidSqlSyntaxShowFunctionsInvalidPattern,
-                    &[("pattern", shown)],
-                ));
+                    &[("pattern", format!("`{}`", shown.replace('`', "``")))],
+                )));
             }
             (Some(namespace), None) => Some(namespace),
             (None, Some((_, parts))) if parts.len() > 1 => {
@@ -266,6 +266,9 @@ impl Parser<'_> {
         if self.is(Keyword::Create) {
             return Err(self.syntax_error_at(self.token_at(self.at + 1)));
         }
+        if self.is_word_at(0) {
+            return self.show_functions(start);
+        }
         Err(self.syntax_error())
     }
 
@@ -314,7 +317,10 @@ impl Parser<'_> {
         let partition = self.optional_partition()?;
         let has_partition = self.at > partition_start;
         let json_follows = self.is(Keyword::As) && self.is_at(1, Keyword::Json) && self.ends_at(2);
-        let column = if self.ends_at(0) || json_follows {
+        let column = if self.ends_at(0)
+            || json_follows
+            || !(self.is_word_at(0) || self.kind() == TokenKind::DoubleQuoted)
+        {
             None
         } else {
             let mut parts = self.error_capturing_identifier()?;
@@ -331,15 +337,14 @@ impl Parser<'_> {
             false
         };
         if !self.ends_at(0) {
-            return Err(self.syntax_error());
+            return Err(self.leftover());
         }
         if json && !extended {
             let text: String = (name_start..partition_start)
                 .map(|index| self.text_of(self.token_at(index)))
                 .collect();
             let table = text.rsplit('.').next().unwrap_or("table").to_string();
-            return Err(self.built_error(
-                start,
+            return Err(refuse::bare(
                 Condition::DescribeJsonNotExtended,
                 &[("tableName", table)],
             ));
@@ -352,15 +357,14 @@ impl Parser<'_> {
             ));
         }
         if column.is_some() && json {
-            return Err(self.built_error(
-                start,
+            return Err(refuse::bare(
                 Condition::UnsupportedFeatureDescTableColumnJson,
                 &[],
             ));
         }
         if let Some(empty) = partition.iter().find(|value| value.value.is_none()) {
             return Err(self.built_error(
-                partition_start,
+                start,
                 Condition::InvalidSqlSyntaxEmptyPartitionValue,
                 &[("partKey", format!("`{}`", empty.column.replace('`', "``")))],
             ));

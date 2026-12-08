@@ -79,6 +79,11 @@ pub(crate) struct Organization {
 impl Parser<'_> {
     pub(crate) fn single_statement(&mut self) -> Result<Statement, Error> {
         let statement = self.statement_body()?;
+        if !self.ends_at(0)
+            && (self.kind_at(1) != TokenKind::End || self.cannot_be_name(self.token()))
+        {
+            return Err(self.leftover());
+        }
         while self.eat(TokenKind::Semicolon) {}
         self.finish()?;
         Ok(statement)
@@ -188,7 +193,7 @@ impl Parser<'_> {
                 let text = self.integer_value()?;
                 max_level = Some(self.int_value(level_start, &text)?);
                 if !recursive {
-                    let error = refuse::max_recursion(self, start);
+                    let error = self.whole(refuse::max_recursion(self, start));
                     self.defer(error);
                 }
             }
@@ -216,7 +221,7 @@ impl Parser<'_> {
             }
         }
         if !duplicates.is_empty() {
-            let error = refuse::duplicate_ctes(self, start, &duplicates);
+            let error = self.whole(refuse::duplicate_ctes(self, start, &duplicates));
             self.defer(error);
         }
         Ok((ctes, recursive))
@@ -592,7 +597,7 @@ impl Parser<'_> {
         self.leave(SUBQUERY_WEIGHT);
         self.query_depth -= 1;
         let query = query?;
-        self.expect(TokenKind::RightParen)?;
+        self.require(TokenKind::RightParen)?;
         Ok(query)
     }
 

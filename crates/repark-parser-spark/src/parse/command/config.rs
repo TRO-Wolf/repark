@@ -288,7 +288,19 @@ impl<'a> Parser<'a> {
         use repark_types::Scalar;
         let micros = if let ExprKind::Literal { value } = &value.kind {
             if let Scalar::DayTimeInterval(interval) = value {
-                Some((0, 0, interval.micros()))
+                let day = 86_400_000_000_i64;
+                let days_written = (interval_start..self.at).any(|index| {
+                    matches!(
+                        self.token_at(index).kind,
+                        TokenKind::Keyword(Keyword::Day | Keyword::Days)
+                    )
+                });
+                if days_written {
+                    let days = i32::try_from(interval.micros() / day).unwrap_or(i32::MAX);
+                    Some((0, days, interval.micros() % day))
+                } else {
+                    Some((0, 0, interval.micros()))
+                }
             } else if let Scalar::YearMonthInterval(interval) = value {
                 Some((interval.months(), 0, 0))
             } else if let Scalar::CalendarInterval(interval) = value {
@@ -303,11 +315,10 @@ impl<'a> Parser<'a> {
             return Err(self.syntax_error_at(self.token_at(interval_start)));
         };
         let out_of_range = |input: String| {
-            self.built_error(
-                interval_start,
+            self.whole(refuse::bare(
                 Condition::InvalidIntervalFormatTimezoneIntervalOutOfRange,
                 &[("input", input)],
-            )
+            ))
         };
         if months != 0 {
             return Err(out_of_range(months.to_string()));

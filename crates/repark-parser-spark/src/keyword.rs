@@ -419,6 +419,10 @@ impl Keyword {
         KEYWORDS.get(self as usize).map_or("", |row| row.1)
     }
 
+    pub(crate) fn has_alias(self) -> bool {
+        table::ALIASES.iter().any(|(_, keyword)| *keyword == self)
+    }
+
     #[must_use]
     pub fn reservation(self) -> Reservation {
         KEYWORDS.get(self as usize).map_or(table::OPEN, |row| row.2)

@@ -82,3 +82,13 @@ named `CALL` arguments, `DESCRIBE`'s column and `SET VARIABLE`'s assignments tak
 partition column takes the whole `PARTITIONED BY (..)` list's; Iceberg's `truncate(id, 2)` and `truncate(2, id)` are
 one term, and it refuses `bucket(0x4, c)` and `4S` widths; `CREATE TABLE t (with baz)` is a column `with` of the
 unknown type `baz`; reserved table and namespace properties are refused at parse.
+
+## Parse errors (unit P6)
+
+The command grammar names the token Spark's prediction names: the word after an `ALTER TABLE` action word
+(`ACTION_WORDS` in `alter.rs`), after `DROP TEMPORARY` and `CREATE [OR REPLACE] [GLOBAL] TEMPORARY`; `SHOW <word>` reads
+as `SHOW <kind> FUNCTIONS`; `IF NOT` commits to `EXISTS`; `UNSET TBLPROPERTIES` recovers `IF EXISTS` as ANTLR does; the
+names of `DROP TABLE`, `DROP VIEW` and `TRUNCATE TABLE` end at a `.` that cannot go on. Builder errors of `DECLARE`,
+`SET TIME ZONE`, `SHOW FUNCTIONS`, SQL function parameters and `DESC .. PARTITION` point at the whole statement;
+`DESCRIBE .. AS JSON` and a three-part temporary view name at none; an unknown `SHOW .. FUNCTIONS` kind is deferred, as
+Spark's builder raises it after the parse. The rules: [../syntax/map.md](../syntax/map.md).
