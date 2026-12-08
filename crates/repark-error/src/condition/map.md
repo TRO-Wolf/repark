@@ -6,7 +6,7 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
 | `parsing.rs` | The 65 entries only the Spark SQL parser raises (units P2, P3 and P4). |
-| `function.rs` | The 18 function entries of unit F5a. |
+| `function.rs` | The 18 function entries of unit F5a, `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` of unit F2's fix round 3, and the 6 of the FN1 fix round (UNSUPPORTED_INPUT_TYPE, VALUE_OUT_OF_RANGE, _LEGACY_ERROR_TEMP_1035, _LEGACY_ERROR_TEMP_1104, FAILED_FUNCTION_CALL, INVALID_PARAMETER_VALUE.BOOLEAN). |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `command.rs` | The 39 entries of unit P5's command grammar. |
 | `analysis.rs` | The 4 entries of unit A1. |

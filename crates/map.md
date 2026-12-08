@@ -46,7 +46,7 @@ rule to the 64 remaining banner files. Ledger:
 
 RePark's own query engine grows beside the crates above (owner, 2026-12-06; layout of record
 [../docs/engine/architecture.md](../docs/engine/architecture.md)). Each of these nineteen crates holds its
-contract as its `map.md` and a `src/lib.rs` with crate attributes only, until its first unit. None of them
+contract in its `CONTRACT.md` and a `src/lib.rs` with crate attributes only, until its first unit. None of them
 depends on a crate above and no crate above depends on one of them; their rings and edges are
 `ENGINE_RINGS` and `ALLOWED_EDGES` in [`../scripts/check_crate_dag.py`](../scripts/check_crate_dag.py), and
 `make engine-check` runs their fmt, clippy and tests.

@@ -13,12 +13,12 @@ change, made before the code that needs it.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs`, `src/condition/*.rs` | The condition table: one constant per condition, `Condition` (closed, 190 entries) and `Family`; `parsing.rs` holds the 64 of the query and row-change grammars, `command.rs` the 39 of the command grammar (unit P5), `function.rs` 18, `catalog.rs` 3, `analysis.rs` 4, `typing.rs` the 7 type-rule conditions of unit A2. |
+| `src/condition.rs`, `src/condition/*.rs` | The condition table: one constant per condition, `Condition` (closed, 197 entries) and `Family`; `parsing.rs` holds the 65 of the query and row-change grammars, `command.rs` the 39 of the command grammar (unit P5), `function.rs` 25, `catalog.rs` 3, `analysis.rs` 4, `typing.rs` the 7 type-rule conditions of unit A2. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 192 measured cells of the 177 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 199 measured cells of the 184 Spark conditions. |
 | `src/text.rs` | The stored text form: `Text`, `print_value` (fallible), `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
 | `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs` and `src/text/tests/`. |
 | `src/stack.rs` | `PLAN_NESTING_LIMIT` and `with_depth`, the stack for deep work (unit T2); notes in [src/stack/map.md](src/stack/map.md), tests in `src/stack/tests.rs`. |

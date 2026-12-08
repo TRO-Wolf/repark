@@ -24,18 +24,28 @@ Not contract text.
 | `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8); unit A1 added `binding` (6 cells of its grid). |
 | `tests/families/main.rs` | FN1 | The `families` test target's module list. |
 | `tests/families/assembled.rs` | FN1 | The assembled lookup of every built-in (test support); a placed but undeclared name is refused as not yet supported, naming its family. |
-| `tests/families/cells.rs` | FN1 | Compares every declaration with its recorded Spark cells in both modes: type, nullability, leaf conversions, display, refusal and parameters. |
-| `tests/families/known.rs` | FN1 | The named classes the declaration shape cannot hold, each with its reason. |
+| `tests/families/cells.rs` | FN1 | Compares every declaration with its recorded Spark cells in both modes: type, nullability, leaf conversions, display, refusal and parameters, and the counts per stored set. |
+| `tests/families/known.rs` | FN1 | The named classes the declaration shape cannot hold, each with its reason, and `KNOWN_EXACT`, the printing-only classes. |
 | `tests/families/literals.rs` | FN1 | Reads the literal arguments the recorded questions write. |
-| `tests/families/failure.rs` | FN1 | Can-fail per mode, against the executed edges. |
+| `tests/families/failure.rs` | FN1 | A raising edge forces can fail; cannot fail needs its line in cannot-fail.md. |
 | `tests/families/lookup.rs` | FN1 | The lookup suite on the assembled lookup; not-yet and unknown-name refusals. |
 | `tests/families/placement.rs` | FN1 | The registry test (529 names, placed once, declared only in their family), the alias test both ways, the two seeded placement tests. |
 | `tests/families/totality.rs` | FN1 | Every declared rule over every pair of type classes, a triple sample, deep types and long lists on a 2 MiB stack. |
+| `tests/families/printing.rs` | FN1 | Spark's double text (`java_double`) and the printing-only comparison of two refusals (`collation_printing`). |
+| `tests/families/properties.rs` | FN1 | Every declaration's foldable, determinism and null-intolerance against Spark's analyzed expression; `CAUTIOUS` (differences allowed, each with its reason) and `UNMEASURED` (TIME functions); no aggregate, window or generator is foldable. |
+| `tests/families/shapes.rs` | FN1 | Every aggregate and window declaration's shape against the clauses Spark accepts (IGNORE NULLS, RESPECT NULLS, DISTINCT, FILTER, WITHIN GROUP, OVER). |
 | `tests/fixtures/families/placement.tsv` | FN1 | The placement of the 529 registry names. |
 | `tests/fixtures/families/` `b1a`, `b1b`, `b2`–`b7` `.requests.txt` (8 files) | FN1 | Typing questions over the population view. |
 | `tests/fixtures/families/` `b1a`, `b1b`, `b2`–`b7` `.answers.txt` (8 files) | FN1 | Spark 4.1.2's typing answers, both modes. |
-| `tests/fixtures/families/` `e1a`, `e1b`, `e2a`–`e2f`, `e3`–`e10` `.requests.txt` (16 files) | FN1 | Executed edge questions for can-fail. |
-| `tests/fixtures/families/` `e1a`, `e1b`, `e2a`–`e2f`, `e3`–`e10` `.answers.txt` (16 files) | FN1 | Spark's executed edge answers, both modes. |
+| `tests/fixtures/families/` `e1a`, `e1b`, `e2a`–`e2f`, `e3`–`e11` `.requests.txt` (17 files) | FN1 | Executed edge questions for can-fail. |
+| `tests/fixtures/families/` `e1a`, `e1b`, `e2a`–`e2f`, `e3`–`e11` `.answers.txt` (17 files) | FN1 | Spark's executed edge answers, both modes. |
+| `tests/fixtures/families/` `p2a`, `p2b`, `p3a`, `p3b`, `p4a`, `p4b` `.requests.txt` (6 files) | FN1 | The independent review's probe cells (Spark 4.1.2, this machine), copied from its clone. |
+| `tests/fixtures/families/` `p2a`, `p2b`, `p3a`, `p3b`, `p4a`, `p4b` `.answers.txt` (6 files) | FN1 | Spark's answers to those probe cells, both modes. |
+| `tests/fixtures/families/` `q1`–`q7` `.requests.txt` (7 files) | FN1 | This round's typing cells: orderability, lag, lead, ntile, rounding scales, nullability, collation through containers, seeded random functions and the aliases. |
+| `tests/fixtures/families/` `q1`–`q7` `.answers.txt` (7 files) | FN1 | Spark's typing answers to those cells, both modes. |
+| `tests/fixtures/families/properties.tsv` | FN1 | Spark's foldable, deterministic and nullIntolerant per declared name and argument count over literal arguments, both modes. |
+| `tests/fixtures/families/shapes.tsv` | FN1 | Spark's verdict on IGNORE NULLS, RESPECT NULLS, DISTINCT, FILTER, WITHIN GROUP and OVER per aggregate and window name, both modes. |
+| `tests/fixtures/families/cannot-fail.md` | FN1 | The proof table: one line per function declared unable to fail, with Spark's class and what its evaluation does. |
 
 **The stored form.** UTF-8, one fact per line: a key, a tab, fields escaped by `repark_error::text::escape`. A cell is
 `cell ID` .. `end`. A type, field or value is one field in `repark-types`' stored text form. A request: `kind K`,
