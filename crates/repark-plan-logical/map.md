@@ -51,6 +51,10 @@ The validator checks each of these, and each has a test in which a broken plan i
 8. **Output names live in one place.** The output operator maps ids to the names Spark would give the result.
    Changing a name there changes no reference anywhere.
 9. **It holds no behaviour** (rule 4): types, the validator, printers and readers only. No rewrite lives here.
+10. **Depth is bounded once, for every stage.** A bound plan nests at most as deep as the engine's plan nesting
+    limit (`repark-error`), the same limit the plan spec has. The validator checks it. Up to the limit a plan is
+    built, validated, printed, serialized, read back, compared, cloned and dropped from a thread with an ordinary
+    2 MiB stack, through the helper of `repark-error` where a frame is large.
 
 ## What it may depend on
 

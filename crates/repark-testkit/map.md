@@ -1,6 +1,6 @@
 # repark-testkit: how the engine crates are tested against Spark and against today's path
 
-**Beside the rings (support) of RePark's own engine.** Status: skeleton (engine unit F0). First code: unit F6.
+**Beside the rings (support) of RePark's own engine.** Status: the function lookup's module (engine unit F5a) on F0's skeleton; the rest is unit F6.
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -73,3 +73,11 @@ of the owner by name in the unit that needs it.
 
 Trino's plan matchers and shared connector suite; DuckDB's verification modes; Flink, which runs one test
 program three ways; Sail's gold files that hold Spark's exact error text (read as a reference, not copied).
+
+## Notes for the next unit
+
+Not contract text.
+
+| Module | Unit | Holds |
+|---|---|---|
+| `src/function_lookup.rs` (tests in `src/function_lookup/tests.rs`) | F5a | `MemoryFunctions`, the in-memory `FunctionLookup` (built-ins before session functions, one id once); `run_suite(&dyn FunctionLookup)`, the lookup's suite of 16 cases with Spark's condition and rendered message, measured on Spark 4.1.2 on 2026-12-07 (the cells are in `repark-error`'s `tests/fixtures/cells.txt`); `suite_declarations()`, the `upper`, `round`, `mask` and session `upper` the suite resolves. Every later lookup runs `run_suite` over a lookup that holds `suite_declarations()`. |

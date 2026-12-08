@@ -1,0 +1,43 @@
+# map — repark-error/src/condition
+
+The condition table's notes. The crate's contract and the rest of its notes are in [../../map.md](../../map.md).
+
+| File | Holds |
+|---|---|
+| `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
+| `parsing.rs` | The 26 entries only the Spark SQL parser raises (unit P2). |
+| `function.rs` | The 18 function entries of unit F5a. |
+| `tests.rs` | The table's unit tests. |
+
+## Which unit added which condition
+
+**Added by the types fix round (2026-12-07).** Spark's: `INCOMPLETE_TYPE_DEFINITION.ARRAY`, `.MAP`, `.STRUCT`,
+`DECIMAL_PRECISION_EXCEEDS_MAX_PRECISION`, `_LEGACY_ERROR_TEMP_1228`,
+`INVALID_INTERVAL_FORMAT.UNSUPPORTED_FROM_TO_EXPRESSION`, `UNSUPPORTED_TIME_PRECISION`, `COLLATION_INVALID_NAME`,
+`ST_INVALID_SRID_VALUE`, `INVALID_SCHEMA.PARSE_ERROR`, `EXCEED_LIMIT_LENGTH`, each with its cell. RePark's own,
+named `REPARK_*` (`Condition::is_repark`), with RePark's text and no Spark cell: `REPARK_TYPE_INTEGER_OUT_OF_RANGE`,
+`REPARK_TYPE_NESTING_TOO_DEEP`, `REPARK_SCALAR_OUT_OF_RANGE`, `REPARK_SCALAR_TYPE_MISMATCH`,
+`REPARK_COLLATION_EQUALITY_UNDECIDED`; `repark-types`' map says what Spark does in each place.
+
+- Unit P2 added the conditions the Spark SQL parser raises, one measured cell each: 26 sit in `PARSING` in
+  `condition/parsing.rs`; nine it shares with the types fix round have one entry in `condition.rs` and a cell
+  from each unit (the parser's is named `*_parser` where the two names met). The family is the class Spark
+  raised: an interval string error raised in the parser is `IllegalArgument`, the same condition raised by a
+  `FROM ... TO` literal is a `ParseException`; `COLLATION_INVALID_NAME` and `UNSUPPORTED_TIME_PRECISION` reach
+  Python unconverted and are `Family::Spark`.
+
+**Added by unit F5a (2026-12-07), each with its cell.** Spark's: `WRONG_NUM_ARGS.WITHOUT_SUGGESTION`,
+`.WITH_SUGGESTION`, `NAMED_PARAMETERS_NOT_SUPPORTED`, `DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE`,
+`.BOTH_POSITIONAL_AND_NAMED`, `UNRECOGNIZED_PARAMETER_NAME`, `UNEXPECTED_POSITIONAL_ARGUMENT`,
+`REQUIRED_PARAMETER_NOT_FOUND`, `DATATYPE_MISMATCH.DATA_DIFF_TYPES`, `.INVALID_ORDERING_TYPE`, `.NULL_TYPE`,
+`.ARRAY_FUNCTION_DIFF_TYPES`, `.BINARY_OP_WRONG_TYPE`, `.NON_FOLDABLE_INPUT`, `NON_FOLDABLE_ARGUMENT`,
+`_LEGACY_ERROR_TEMP_1210`. RePark's own: `REPARK_FUNCTION_ARGUMENTS_TOO_MANY` (Spark has no bound),
+`REPARK_FUNCTION_INVALID` (a declaration or signature that breaks the function crate's invariants).
+
+## Adding a condition
+
+One line in the `conditions!` list in `../condition.rs` (`Variant => module::ENTRY,`: the macro writes the enum,
+`Condition::ALL` and the lookup from it, so the three cannot disagree), the `Entry` constant in the unit's module
+here, and the measured cell in `tests/fixtures/cells.txt`. A condition without a cell fails
+`every_condition_has_a_measured_cell`, unless it is RePark's own (`REPARK_*`). The variant order is the order of
+the list; append, do not sort, so that two units' additions join by adding lines.

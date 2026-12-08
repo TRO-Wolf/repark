@@ -25,6 +25,8 @@ impl Name {
 }
 
 impl Text for Name {
+    const MAX_DEPTH: usize = crate::text::MAX_PLAN_DEPTH;
+
     fn write(&self, w: &mut Writer) {
         match self {
             Self::Parts(parts) => parts.write(w),

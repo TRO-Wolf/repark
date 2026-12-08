@@ -1,0 +1,180 @@
+use repark_error::{Condition, Error};
+
+use crate::keyword::Keyword;
+use crate::options::LexOptions;
+use crate::parse::Parser;
+use crate::token::TokenKind;
+use crate::value::{identifier_value, string_value};
+
+impl Parser<'_> {
+    pub(crate) fn keyword_is_word(&self, keyword: Keyword) -> bool {
+        if self.options().words.reserved_keywords {
+            !keyword.reservation().reserved_under_ansi
+        } else {
+            true
+        }
+    }
+
+    pub(crate) fn is_word_at(&self, ahead: usize) -> bool {
+        let kind = self.kind_at(ahead);
+        if let TokenKind::Keyword(keyword) = kind {
+            return self.keyword_is_word(keyword);
+        }
+        kind == TokenKind::Identifier
+            || kind == TokenKind::BackQuoted
+            || (kind == TokenKind::DoubleQuoted && self.options().words.double_quoted_identifiers)
+    }
+
+    pub(crate) fn is_identifier_literal_at(&self, ahead: usize) -> bool {
+        !self.options().identifier_clause_only
+            && self.is_at(ahead, Keyword::Identifier)
+            && self.kind_at(ahead + 1) == TokenKind::LeftParen
+            && self.is_string_at(ahead + 2)
+    }
+
+    pub(crate) fn is_string_at(&self, ahead: usize) -> bool {
+        let kind = self.kind_at(ahead);
+        kind == TokenKind::String
+            || (kind == TokenKind::DoubleQuoted && !self.options().words.double_quoted_identifiers)
+    }
+
+    pub(crate) fn word(&mut self) -> Result<String, Error> {
+        if !self.is_word_at(0) {
+            return Err(self.syntax_error());
+        }
+        let token = self.bump();
+        let text = self.text_of(token);
+        if token.kind == TokenKind::BackQuoted || token.kind == TokenKind::DoubleQuoted {
+            Ok(identifier_value(text))
+        } else {
+            Ok(text.to_string())
+        }
+    }
+
+    pub(crate) fn string_literal(&mut self) -> Result<String, Error> {
+        if !self.is_string_at(0) {
+            return Err(self.syntax_error());
+        }
+        let mut out = String::new();
+        while self.is_string_at(0) {
+            let token = self.bump();
+            out.push_str(&string_value(self.text_of(token), &self.options().words));
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn single_string(&mut self) -> Result<String, Error> {
+        if !self.is_string_at(0) {
+            return Err(self.syntax_error());
+        }
+        let token = self.bump();
+        Ok(string_value(self.text_of(token), &LexOptions::default()))
+    }
+
+    pub(crate) fn unescaped_string(&mut self) -> Result<String, Error> {
+        if !self.is_string_at(0) {
+            return Err(self.syntax_error());
+        }
+        let mut out = String::new();
+        while self.is_string_at(0) {
+            let token = self.bump();
+            out.push_str(&string_value(self.text_of(token), &LexOptions::default()));
+        }
+        Ok(out)
+    }
+
+    pub(crate) fn identifier_parts(&mut self) -> Result<Vec<String>, Error> {
+        if self.is_identifier_literal_at(0) {
+            self.bump();
+            self.bump();
+            let start = self.at;
+            let value = self.unescaped_string()?;
+            self.expect(TokenKind::RightParen)?;
+            let options = *self.options();
+            return crate::parse::parse_multipart_identifier(&value, &options).map_err(|error| {
+                if error.condition() == Condition::ParseSyntaxError {
+                    self.error_from(start, Condition::ParseSyntaxError, &parameters(&error))
+                } else {
+                    error
+                }
+            });
+        }
+        Ok(vec![self.word()?])
+    }
+
+    pub(crate) fn identifier(&mut self) -> Result<String, Error> {
+        let start = self.at;
+        let mut parts = self.identifier_parts()?;
+        if parts.len() > 1 {
+            return Err(self.built_error(
+                start,
+                Condition::IdentifierTooManyNameParts,
+                &[("identifier", quoted(&parts)), ("limit", "1".to_string())],
+            ));
+        }
+        Ok(parts.pop().unwrap_or_default())
+    }
+
+    pub(crate) fn error_capturing_identifier(&mut self) -> Result<Vec<String>, Error> {
+        let start = self.at;
+        let parts = self.identifier_parts()?;
+        if self.kind() == TokenKind::Minus && self.is_word_at(1) {
+            let minus = self.token();
+            while self.kind() == TokenKind::Minus && self.is_word_at(1) {
+                self.bump();
+                self.word()?;
+            }
+            let shown = self.source_from(start).to_string();
+            return Err(self.error_at(minus, Condition::InvalidIdentifier, &[("ident", shown)]));
+        }
+        Ok(parts)
+    }
+
+    pub(crate) fn single_name(&mut self) -> Result<String, Error> {
+        let start = self.at;
+        let mut parts = self.error_capturing_identifier()?;
+        if parts.len() > 1 {
+            return Err(self.built_error(
+                start,
+                Condition::IdentifierTooManyNameParts,
+                &[("identifier", quoted(&parts)), ("limit", "1".to_string())],
+            ));
+        }
+        Ok(parts.pop().unwrap_or_default())
+    }
+
+    pub(crate) fn multipart_identifier(&mut self) -> Result<Vec<String>, Error> {
+        let mut parts = self.error_capturing_identifier()?;
+        while self.eat(TokenKind::Dot) {
+            parts.extend(self.error_capturing_identifier()?);
+        }
+        Ok(parts)
+    }
+
+    pub(crate) fn two_part_identifier(&mut self) -> Result<Vec<String>, Error> {
+        let mut parts = vec![self.single_name()?];
+        if self.eat(TokenKind::Dot) {
+            parts.push(self.single_name()?);
+        }
+        Ok(parts)
+    }
+
+    pub(crate) fn simple_identifier(&mut self) -> Result<String, Error> {
+        self.word()
+    }
+}
+
+pub(crate) fn quoted(parts: &[String]) -> String {
+    parts
+        .iter()
+        .map(|part| format!("`{}`", part.replace('`', "``")))
+        .collect::<Vec<_>>()
+        .join(".")
+}
+
+fn parameters(error: &Error) -> Vec<(&'static str, String)> {
+    error
+        .parameters()
+        .map(|(name, value)| (name, value.to_string()))
+        .collect()
+}
