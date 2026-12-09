@@ -274,6 +274,10 @@ pub trait Operators {
 
     fn between(&self) -> Option<Between>;
 
+    fn grammar_only(&self, _name: &str) -> bool {
+        false
+    }
+
     fn replaced(
         &self,
         function: &FunctionId,

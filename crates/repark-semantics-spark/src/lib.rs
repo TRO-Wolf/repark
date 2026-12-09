@@ -37,8 +37,8 @@ pub use joins::{JoinTable, SPARK_JOINS};
 pub use names::{Answer, Cited, NameTable, QualifierRow, SPARK_NAMES, StepRow};
 pub use operators::{
     BOOLEAN_EQUALITY, Beyond, BooleanRow, FAILING, FailingRow, LITERAL_FUNCTIONS, LITERAL_REWRITES,
-    LiteralRow, OPERATORS, OperatorRow, RewriteRow, Round, SparkOperators, Style, declarations,
-    failing_row, style_of,
+    LiteralRow, OPERATORS, OperatorRow, RewriteRow, Round, SparkOperators, Style, UNIT_FORMS,
+    declarations, failing_row, style_of,
 };
 pub use output::{OUTPUT_CELLS, SPELLINGS, SparkOutputNames, Spelling};
 pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};

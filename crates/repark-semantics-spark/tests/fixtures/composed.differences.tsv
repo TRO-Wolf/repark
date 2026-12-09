@@ -736,6 +736,38 @@ a3.s1.set69	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set773	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set969	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set993	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+gr1.s1.unitforms108	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms109	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms110	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms111	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms20	unitforms	column	names	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),date_diff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')
+gr1.s1.unitforms21	unitforms	column	names	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),date_diff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')
+gr1.s1.unitforms22	unitforms	column	names	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),date_diff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')
+gr1.s1.unitforms23	unitforms	column	names	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')	datediff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01'),date_diff(DATE '2000-01-01', DATE '2000-01-01'),timestampdiff(DAY, DATE '2000-01-01', DATE '2000-01-01')
+gr1.s1.unitforms56	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms57	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms58	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms59	unitforms	error text	condition	not yet: the function TIMESTAMPADD	UNRESOLVED_ROUTINE
+gr1.s1.unitforms60	unitforms	error text	condition	not yet: the function timestampadd	UNRESOLVED_ROUTINE
+gr1.s1.unitforms61	unitforms	error text	condition	not yet: the function timestampadd	UNRESOLVED_ROUTINE
+gr1.s1.unitforms62	unitforms	error text	condition	not yet: the function timestampadd	UNRESOLVED_ROUTINE
+gr1.s1.unitforms63	unitforms	error text	condition	not yet: the function timestampadd	UNRESOLVED_ROUTINE
+gr1.s1.unitforms64	unitforms	error text	condition	not yet: the function timestampdiff	UNRESOLVED_ROUTINE
+gr1.s1.unitforms65	unitforms	error text	condition	not yet: the function timestampdiff	UNRESOLVED_ROUTINE
+gr1.s1.unitforms66	unitforms	error text	condition	not yet: the function timestampdiff	UNRESOLVED_ROUTINE
+gr1.s1.unitforms67	unitforms	error text	condition	not yet: the function timestampdiff	UNRESOLVED_ROUTINE
+gr1.s1.unitforms68	unitforms	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION
+gr1.s1.unitforms69	unitforms	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION
+gr1.s1.unitforms70	unitforms	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION
+gr1.s1.unitforms71	unitforms	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION
+gr1.s1.unitforms72	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms73	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms74	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms75	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms76	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms77	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms78	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
+gr1.s1.unitforms79	unitforms	error text	condition	not yet: the function interval	UNRESOLVED_ROUTINE
 set2.s1.structs144	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
 set2.s1.structs145	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
 set2.s1.structs146	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered

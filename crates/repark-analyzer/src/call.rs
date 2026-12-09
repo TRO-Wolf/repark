@@ -194,6 +194,10 @@ impl<'a> Binder<'a> {
         let Some([single]) = name.parts() else {
             return Err(self.refuse(&Unsupported::CallForm("a qualified name"), &expr.origin));
         };
+        if matches!(scope, CallScope::Any) && self.inputs.dialect.operators().grammar_only(single) {
+            let unknown = Unsupported::UnknownFunction(single.clone());
+            return Err(self.refuse(&unknown, &expr.origin));
+        }
         let arguments: Vec<&Expr> = args.iter().collect();
         if aggregate {
             return self.aggregate(&expr.origin, single, &arguments, *distinct, stack);
