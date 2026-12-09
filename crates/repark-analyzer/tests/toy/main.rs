@@ -174,6 +174,14 @@ impl repark_analyzer::SubqueryRules for ToySubqueries {
         true
     }
 
+    fn correlated(
+        &self,
+        _form: repark_analyzer::SubqueryForm,
+        _place: repark_analyzer::SubqueryPlace,
+    ) -> bool {
+        true
+    }
+
     fn refuse(&self, _refusal: &repark_analyzer::SubqueryRefusal<'_>) -> repark_error::Error {
         repark_error::Error::internal("the toy refuses no subquery")
     }

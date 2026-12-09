@@ -219,14 +219,16 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             "collate({}, {collation})",
             printed(input, sql, depth)?
         )),
-        Shape::Subquery(Subqueried::Scalar) => Some("scalarsubquery()".to_string()),
-        Shape::Subquery(Subqueried::Exists) => Some("exists()".to_string()),
-        Shape::Subquery(Subqueried::In(values)) => {
+        Shape::Subquery(Subqueried::Scalar(outer)) => {
+            Some(format!("scalarsubquery({})", outer.join(", ")))
+        }
+        Shape::Subquery(Subqueried::Exists(outer)) => Some(format!("exists({})", outer.join(", "))),
+        Shape::Subquery(Subqueried::In(values, outer)) => {
             let value = match values.as_slice() {
                 [single] => printed(single, sql, depth)?,
                 _ => format!("named_struct({})", named_values(values, sql, depth)?),
             };
-            Some(format!("({value} IN (listquery()))"))
+            Some(format!("({value} IN (listquery({})))", outer.join(", ")))
         }
     }
 }

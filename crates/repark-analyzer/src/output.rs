@@ -42,9 +42,9 @@ pub enum Shape {
 
 #[derive(Clone)]
 pub enum Subqueried {
-    Scalar,
-    Exists,
-    In(Vec<Shape>),
+    Scalar(Vec<String>),
+    Exists(Vec<String>),
+    In(Vec<Shape>, Vec<String>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

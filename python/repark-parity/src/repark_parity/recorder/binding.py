@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from repark_parity.recorder.form import fields_of, line
@@ -30,6 +31,7 @@ MAX_DEPTH = 64
 SUBQUERIES = {"ScalarSubquery": "scalar", "InSubquery": "in", "Exists": "exists"}
 UNWALKED = ("ListQuery", "LateralSubquery")
 THROUGH_JOIN = ("Project", "SubqueryAlias")
+OUTER_MARK = re.compile(r"\(outer #\d+\)")
 
 
 def list_children(node: Any) -> list[Any]:
@@ -47,10 +49,15 @@ def is_using(node: Any, tag: Any) -> bool:
     )
 
 
+def unwrap_cte(plan: Any) -> Any:
+    """Return the query under a WITH clause's common table expressions, or the plan itself."""
+    return plan.plan() if class_name(plan) == "WithCTE" else plan
+
+
 def list_chain(plan: Any, tag: Any = None) -> list[Any]:
     """Return the nodes above the relation that the binding form walks through, top first."""
     chain = []
-    node = plan
+    node = unwrap_cte(plan)
     while class_name(node) in PASSED and not is_using(node, tag):
         chain.append(node)
         node = node.child()
@@ -97,7 +104,7 @@ def list_relation_ids(
     renamed: dict[int, Any] | None = None,
 ) -> list[int]:
     """Return the expression ids of the relations a query reads, in their column order."""
-    node = plan
+    node = unwrap_cte(plan)
     while class_name(node) in PASSED and not is_using(node, tag):
         node = node.child()
     return walk_join(node, [] if joins is None else joins, {} if renamed is None else renamed)
@@ -200,6 +207,8 @@ def render(
         return f"(lit {expression.sql()})"
     if name == "WindowExpression":
         return render_window(expression, columns, depth, renamed or {})
+    if name == "OuterReference":
+        return f"(outer #{int(expression.e().exprId().id())})"
     parts = [render(child, columns, depth + 1, renamed) for child in list_children(expression)]
     if name in UNWRAPPED:
         return parts[0]
@@ -240,15 +249,30 @@ def render_aggregate(call: Any, columns: list[int], renamed: dict[int, Any]) -> 
     return "(" + " ".join(["aggregate", class_name(function), mode, *parts]) + ")"
 
 
-def binding_lines(analyzed: Any, tag: Any = None, nested: bool = True) -> list[str]:
-    """Return the output columns, then each item, sort key, join and filter as Spark bound it."""
+def level_columns(plan: Any, tag: Any = None) -> tuple[list[int], dict[int, Any], list[Any]]:
+    """Return a level's relation ids, the aliases its chain defines by id, and its joins."""
     joins: list[Any] = []
     through: dict[int, Any] = {}
-    columns = list_relation_ids(analyzed, tag, joins, through)
-    chain = list_chain(analyzed, tag)
+    columns = list_relation_ids(plan, tag, joins, through)
+    chain = list_chain(plan, tag)
     windowed = any(class_name(node) == "Window" for node in chain)
     renamed = map_windowed_columns(chain) if windowed else map_renamed_columns(chain)
     renamed.update(through)
+    return columns, renamed, joins
+
+
+def resolve_outer(text: str, shown: dict[int, str]) -> str:
+    """Return a level's text with each outer reference written as the outer column it binds to."""
+    for number, written in shown.items():
+        text = text.replace(f"(outer #{number})", f"(outer {written})")
+    return OUTER_MARK.sub("(outer (attribute ?))", text)
+
+
+def binding_lines(analyzed: Any, tag: Any = None, nested: bool = True) -> list[str]:
+    """Return the output columns, then each item, sort key, join and filter as Spark bound it."""
+    columns, renamed, joins = level_columns(analyzed, tag)
+    chain = list_chain(analyzed, tag)
+    windowed = any(class_name(node) == "Window" for node in chain)
     lines = list(column_lines(analyzed.schema()))
     bound: list[str] = []
     filters: list[str] = []
@@ -310,22 +334,29 @@ def subquery_texts(plan: Any, tag: Any, depth: int) -> list[str]:
     texts: list[str] = []
     if depth > MAX_DEPTH:
         return ["(subquery deep)"]
+    columns, renamed, _ = level_columns(plan, tag)
     for expression in list_subqueries(plan):
         kind = SUBQUERIES[class_name(expression)]
         held = expression.query() if kind == "in" else expression
         inner = held.plan()
         nullable = "true" if expression.nullable() else "false"
-        shown = type_text(describe(expression.dataType()))
-        outer = int(held.outerAttrs().size())
-        texts.append(f"(subquery {depth} {kind} {shown} {nullable} outer {outer})")
+        typed = type_text(describe(expression.dataType()))
+        attributes = list_sequence(held.outerAttrs())
+        texts.append(f"(subquery {depth} {kind} {typed} {nullable} outer {len(attributes)})")
         texts.extend(
             f"(subquery {depth} column {field_text(describe_field(field))})"
             for field in inner.schema().fields()
         )
+        shown: dict[int, str] = {}
+        for attribute in attributes:
+            text = render(attribute, columns, 0, renamed)
+            texts.append(f"(subquery {depth} outer {text})")
+            if class_name(attribute) == "AttributeReference":
+                shown[int(attribute.exprId().id())] = text
         for raw in binding_lines(inner, tag, nested=False):
             key, *fields = fields_of(raw)
             if key in ("bound", "where"):
-                texts.append(f"(subquery {depth} {key} {fields[0]})")
+                texts.append(f"(subquery {depth} {key} {resolve_outer(fields[0], shown)})")
         texts.extend(subquery_texts(inner, tag, depth + 1))
     return texts
 

@@ -8,17 +8,20 @@ use repark_plan_logical::{
 use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::{DataType, Field};
 
-use crate::aggregated::{Seen, is_distinct, render, written};
+use crate::aggregated::{Seen, is_distinct, outer_uses, render, written};
 use crate::composed::{
     Engine, compare_with_file, full_type, judge_all, lines, shape_of, world_cells,
 };
+use crate::sorted::raw_end;
 use crate::support::fixture;
-use crate::windowed::{Lines, item_value, plan_lines, relation_columns, split_lines};
+use crate::windowed::{Lines, item_value, plan_lines_within, relation_columns, split_lines};
 use repark_semantics_spark::SPARK_SUBQUERIES;
 
 const FIELDS: [&str; 4] = ["items", "keys", "filters", "aggregates"];
 const OUTER: &str = "not yet: an outer reference";
 const DEEPEST: usize = 64;
+const BETWEEN: &str = "(between (with ";
+const DEFINED: &str = " (commonexpressiondef ";
 
 pub fn subqueried() -> AnswerSet {
     AnswerSet::load(
@@ -46,13 +49,15 @@ fn kind_word(kind: &SubqueryKind) -> &'static str {
     }
 }
 
-fn collect<'p>(plan: &'p Plan, depth: usize, out: &mut Vec<(usize, &'p Subquery)>) {
+type Found<'p> = (usize, &'p Plan, &'p Subquery);
+
+fn collect<'p>(plan: &'p Plan, depth: usize, out: &mut Vec<Found<'p>>) {
     let mut nodes = vec![plan];
     while let Some(node) = nodes.pop() {
         let mut pending: Vec<&Expr> = node.expressions().into_iter().rev().collect();
         while let Some(expr) = pending.pop() {
             if let Expr::Subquery(subquery) = expr {
-                out.push((depth, subquery));
+                out.push((depth, plan, subquery));
                 if depth < DEEPEST {
                     collect(&subquery.plan, depth + 1, out);
                 }
@@ -80,8 +85,8 @@ fn grouped(plan: &Plan) -> bool {
     }
 }
 
-fn level_lines(plan: &Plan) -> Lines {
-    let mut lines = plan_lines(plan);
+fn level_lines(plan: &Plan, base: Seen) -> Lines {
+    let mut lines = plan_lines_within(plan, base);
     if grouped(plan) {
         lines[0].clear();
     }
@@ -110,13 +115,13 @@ fn converts(top: &Project) -> bool {
         })
 }
 
-fn inner_lines(subquery: &Subquery) -> Lines {
+fn inner_lines(subquery: &Subquery, base: Seen) -> Lines {
     if let (SubqueryKind::In { .. }, Plan::Project(top)) = (&subquery.kind, subquery.plan.as_ref())
         && converts(top)
     {
-        let mut lines = level_lines(&top.input);
+        let seen = base.clone();
+        let mut lines = level_lines(&top.input, base);
         let columns = relation_columns(&top.input);
-        let seen = Seen::with_targets();
         let mut items: Vec<String> = top
             .items
             .iter()
@@ -126,7 +131,86 @@ fn inner_lines(subquery: &Subquery) -> Lines {
         lines[0] = items;
         return lines;
     }
-    level_lines(&subquery.plan)
+    level_lines(&subquery.plan, base)
+}
+
+fn outers(found: &[String]) -> String {
+    if found.is_empty() {
+        return String::new();
+    }
+    format!(" outers [{}]", found.join("; "))
+}
+
+fn read_once(subject: &str) -> bool {
+    let column = subject
+        .strip_prefix("(outer ")
+        .and_then(|rest| rest.strip_suffix(')'))
+        .unwrap_or(subject);
+    column
+        .strip_prefix("(col ")
+        .and_then(|rest| rest.strip_suffix(')'))
+        .is_some_and(|at| at.parse::<usize>().is_ok())
+}
+
+fn unfold(chars: &[char], at: usize) -> Option<(usize, String)> {
+    let body_start = at + BETWEEN.len();
+    if chars.get(body_start) != Some(&'(') {
+        return None;
+    }
+    let body_end = raw_end(chars, body_start + 1);
+    let defined: Vec<char> = DEFINED.chars().collect();
+    let subject_start = body_end + 1 + defined.len();
+    if !chars.get(body_end + 1..)?.starts_with(&defined) || chars.get(subject_start) != Some(&'(') {
+        return None;
+    }
+    let subject_end = raw_end(chars, subject_start + 1);
+    let subject: String = chars.get(subject_start..=subject_end)?.iter().collect();
+    let tail: String = chars
+        .get(subject_end + 1..subject_end + 4)?
+        .iter()
+        .collect();
+    if tail != ")))" || !read_once(&subject) {
+        return None;
+    }
+    let body: String = chars.get(body_start..=body_end)?.iter().collect();
+    Some((
+        subject_end + 4,
+        body.replace("(commonexpressionref)", &subject),
+    ))
+}
+
+fn fused(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mark: Vec<char> = BETWEEN.chars().collect();
+    let mut out = String::new();
+    let mut at = 0;
+    while let Some(&found) = chars.get(at) {
+        if chars[at..].starts_with(&mark)
+            && let Some((end, body)) = unfold(&chars, at)
+        {
+            out.push_str(&body);
+            at = end;
+        } else {
+            out.push(found);
+            at += 1;
+        }
+    }
+    out
+}
+
+fn outer_texts(level: &Plan, subquery: &Subquery) -> (Vec<String>, Seen) {
+    let columns = relation_columns(level);
+    let mut seen = Seen::with_targets();
+    let mut texts = Vec::new();
+    for id in outer_uses(&subquery.plan) {
+        let text = match columns.iter().position(|found| *found == id) {
+            Some(at) => format!("(col {at})"),
+            None => "(attribute ?)".to_string(),
+        };
+        seen.insert(id, text.clone());
+        texts.push(written(&text));
+    }
+    (texts, seen)
 }
 
 fn engine_records(statement: &Statement) -> Vec<String> {
@@ -137,7 +221,8 @@ fn engine_records(statement: &Statement) -> Vec<String> {
     collect(&query.input, 1, &mut found);
     let mut records: Vec<String> = found
         .into_iter()
-        .map(|(depth, subquery)| {
+        .map(|(depth, level, subquery)| {
+            let (outer, base) = outer_texts(level, subquery);
             let columns: Vec<String> = subquery
                 .plan
                 .shows()
@@ -145,13 +230,14 @@ fn engine_records(statement: &Statement) -> Vec<String> {
                 .map(|shown| format!("{} {}", full_type(shown.data_type), shown.nullable))
                 .collect();
             format!(
-                "{depth} {} {} {} outer {} columns [{}] {}",
+                "{depth} {} {} {} outer {} columns [{}]{} {}",
                 kind_word(&subquery.kind),
                 full_type(&subquery.data_type),
                 subquery.nullable,
-                subquery.correlation.len(),
+                outer.len(),
                 columns.join("; "),
-                joined(&inner_lines(subquery))
+                outers(&outer),
+                joined(&inner_lines(subquery, base))
             )
         })
         .collect();
@@ -162,17 +248,20 @@ fn engine_records(statement: &Statement) -> Vec<String> {
 struct Pending {
     head: String,
     columns: Vec<String>,
+    outer: Vec<String>,
     bound: Vec<String>,
     filters: Vec<String>,
 }
 
 impl Pending {
     fn finish(self) -> String {
-        let lines = split_lines(self.bound.iter(), &self.filters);
+        let lines = split_lines(self.bound.iter(), &self.filters)
+            .map(|field| field.iter().map(|line| fused(line)).collect());
         format!(
-            "{} columns [{}] {}",
+            "{} columns [{}]{} {}",
             self.head,
             self.columns.join("; "),
+            outers(&self.outer),
             joined(&lines)
         )
     }
@@ -213,6 +302,9 @@ fn spark_records(bound: &[String]) -> (Vec<String>, Vec<String>) {
                     ));
                 }
             }
+            "outer" => pending
+                .iter_mut()
+                .for_each(|open| open.outer.push(written(text))),
             "bound" => pending
                 .iter_mut()
                 .for_each(|open| open.bound.push(text.to_string())),
@@ -224,6 +316,7 @@ fn spark_records(bound: &[String]) -> (Vec<String>, Vec<String>) {
                 pending = Some(Pending {
                     head: header(depth, rest).unwrap_or_else(|| body.to_string()),
                     columns: Vec::new(),
+                    outer: Vec::new(),
                     bound: Vec::new(),
                     filters: Vec::new(),
                 });
@@ -250,7 +343,7 @@ fn binding_rows(answer: &Answer, statement: &Statement, shape: &str) -> Vec<Stri
     let (outer, spark) = spark_records(binding.bound());
     let spark_lines = split_lines(outer.iter(), binding.filters());
     let mine_lines = match statement {
-        Statement::Query(query) => level_lines(&query.input),
+        Statement::Query(query) => level_lines(&query.input, Seen::with_targets()),
         _ => Lines::default(),
     };
     let mine = engine_records(statement);
@@ -344,8 +437,7 @@ fn every_subqueried_cell_is_equal_to_spark_or_a_stored_difference() {
     assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
     let cells: usize = judged.tally.values().map(|c| c[0] + c[1] + c[2]).sum();
     assert_eq!(cells, set.answers().len());
-    assert_eq!(judged.outer[2], 0);
-    assert!(judged.outer[1] > 0);
+    assert_eq!(judged.outer, [63, 27, 27]);
     compare_with_file(&fixture("subqueried.differences.tsv"), &judged.rows);
 }
 
@@ -383,7 +475,6 @@ fn a_fresh_subqueried_set_named_by_the_environment_is_compared_by_field() {
     )
     .unwrap();
     assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
-    assert_eq!(judged.outer[2], 0);
 }
 
 #[test]

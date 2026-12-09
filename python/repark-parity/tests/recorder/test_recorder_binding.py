@@ -272,3 +272,43 @@ def test_a_subquery_is_recorded_with_its_kind_type_and_its_own_binding() -> None
         "bound\t(subquery 1 scalar int true outer 0)",
         "bound\t(subquery 1 bound (col 0))",
     ]
+
+
+def test_an_outer_reference_is_recorded_as_the_outer_column_it_binds_to() -> None:
+    schema = SimpleNamespace(fields=lambda: [])
+    outer_column = make_attribute(5, "k")
+    inner_relation = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(7, "d")])})
+    reference = make_node("OuterReference", [], {"e": outer_column})
+    condition = make_node("EqualTo", [make_attribute(7, "d"), reference], {})
+    inner = make_node("Filter", [inner_relation], {"condition": condition, "schema": schema})
+    facts = {
+        "plan": inner,
+        "dataType": make_type("BooleanType"),
+        "nullable": False,
+        "outerAttrs": make_seq([outer_column]),
+    }
+    exists = make_node("Exists", [outer_column], facts)
+    relation = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(5, "k")])})
+    items = make_seq([make_alias(exists, 9)])
+    outer = make_node(
+        "Project",
+        [relation],
+        {"projectList": items, "schema": schema, "expressions": items},
+    )
+    assert binding_lines(outer) == [
+        "bound\t(Exists (col 0))",
+        "bound\t(subquery 1 exists boolean false outer 1)",
+        "bound\t(subquery 1 outer (col 0))",
+        "bound\t(subquery 1 where (EqualTo (col 0) (outer (col 0))))",
+    ]
+
+
+def test_a_with_clause_is_walked_through_to_the_query_under_it() -> None:
+    schema = SimpleNamespace(fields=lambda: [])
+    relation = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(5, "col")])})
+    items = make_seq([make_attribute(5, "col")])
+    project = make_node("Project", [relation], {"projectList": items, "schema": schema})
+    definition = make_node("CTERelationDef", [], {})
+    top = make_node("WithCTE", [definition, project], {"plan": project, "schema": schema})
+    assert list_relation_ids(top) == [5]
+    assert binding_lines(top) == ["bound\t(col 0)"]

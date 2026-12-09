@@ -962,7 +962,7 @@ pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
                 pending.push(input);
                 pending.push(key);
             }
-            Shape::Call { arguments, .. } | Shape::Subquery(Subqueried::In(arguments)) => {
+            Shape::Call { arguments, .. } | Shape::Subquery(Subqueried::In(arguments, _)) => {
                 pending.extend(arguments.iter_mut());
             }
             Shape::Case {
@@ -982,7 +982,7 @@ pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
             | Shape::Path(_)
             | Shape::Expanded(_)
             | Shape::Literal(_)
-            | Shape::Subquery(Subqueried::Scalar | Subqueried::Exists) => {}
+            | Shape::Subquery(Subqueried::Scalar(_) | Subqueried::Exists(_)) => {}
         }
     }
     out

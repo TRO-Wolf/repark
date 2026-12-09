@@ -161,6 +161,7 @@ def command_statements(args: argparse.Namespace) -> int:
     """Write a requests file of statements drawn from a seed, the pair views and corpus lines."""
     from repark_parity.recorder import (
         aggregating,
+        correlating,
         joining,
         sorting,
         statements,
@@ -184,6 +185,9 @@ def command_statements(args: argparse.Namespace) -> int:
     if args.family == "subqueried":
         drawn = subquerying.draw_subqueried(args.seed, args.count) + subquerying.every_place()
         drawn += subquerying.every_type() + subquerying.every_pair()
+    if args.family == "correlated":
+        drawn = correlating.draw_correlated(args.seed, args.count) + correlating.every_form()
+        drawn += correlating.every_pair() + correlating.every_outside()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -194,7 +198,7 @@ def command_statements(args: argparse.Namespace) -> int:
             world = joining.joined_world()
         if args.family == "windowed":
             world = windowing.windowed_world()
-        if args.family == "subqueried":
+        if args.family in ("subqueried", "correlated"):
             world = subquerying.subqueried_world()
         cells.extend((f"{args.set}.w{at}", statement) for at, statement in enumerate(world))
         every.extend(world)
@@ -224,7 +228,15 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
     )
     sub.add_argument(
         "--family",
-        choices=("relations", "sorted", "aggregated", "joined", "windowed", "subqueried"),
+        choices=(
+            "relations",
+            "sorted",
+            "aggregated",
+            "joined",
+            "windowed",
+            "subqueried",
+            "correlated",
+        ),
         default="relations",
         help="the shapes drawn",
     )

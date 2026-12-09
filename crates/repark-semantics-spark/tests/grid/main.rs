@@ -1,6 +1,7 @@
 mod aggregated;
 mod composed;
 mod corpus;
+mod correlated;
 mod depth;
 mod dml;
 mod joined;

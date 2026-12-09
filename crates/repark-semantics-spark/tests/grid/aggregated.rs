@@ -21,7 +21,7 @@ pub fn aggregated() -> AnswerSet {
     .unwrap()
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Seen {
     names: BTreeMap<ColumnId, String>,
     targets: bool,
@@ -216,18 +216,49 @@ pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
             parts.extend(case.otherwise.as_deref().map(inner));
             headed("CaseWhen", parts)
         }
-        Expr::Subquery(subquery) => match &subquery.kind {
-            SubqueryKind::Scalar => "(ScalarSubquery)".to_string(),
-            SubqueryKind::Exists => "(Exists)".to_string(),
-            SubqueryKind::In { values } => {
-                let mut parts: Vec<String> = values.iter().map(inner).collect();
-                parts.push("(ListQuery)".to_string());
-                headed("InSubquery", parts)
+        Expr::Subquery(subquery) => {
+            let outer: Vec<String> = outer_uses(&subquery.plan)
+                .into_iter()
+                .map(|id| match columns.iter().position(|found| *found == id) {
+                    Some(at) => format!("(col {at})"),
+                    None => "(attribute ?)".to_string(),
+                })
+                .collect();
+            match &subquery.kind {
+                SubqueryKind::Scalar => headed("ScalarSubquery", outer),
+                SubqueryKind::Exists => headed("Exists", outer),
+                SubqueryKind::In { values } => {
+                    let mut parts: Vec<String> = values.iter().map(inner).collect();
+                    parts.push(headed("ListQuery", outer));
+                    headed("InSubquery", parts)
+                }
+                SubqueryKind::Quantified { .. } => "(fn)".to_string(),
             }
-            SubqueryKind::Quantified { .. } => "(fn)".to_string(),
-        },
-        Expr::Outer(_) | Expr::Variable(_) | Expr::Lambda(_) => "(fn)".to_string(),
+        }
+        Expr::Outer(reference) => format!(
+            "(outer {})",
+            seen.names
+                .get(&reference.id)
+                .map_or("(attribute ?)", String::as_str)
+        ),
+        Expr::Variable(_) | Expr::Lambda(_) => "(fn)".to_string(),
     }
+}
+
+pub fn outer_uses(plan: &Plan) -> Vec<ColumnId> {
+    let mut found = Vec::new();
+    let mut nodes = vec![plan];
+    while let Some(node) = nodes.pop() {
+        let mut pending: Vec<&Expr> = node.expressions().into_iter().rev().collect();
+        while let Some(expr) = pending.pop() {
+            if let Expr::Outer(reference) = expr {
+                found.push(reference.id);
+            }
+            pending.extend(expr.children().into_iter().rev());
+        }
+        nodes.extend(node.inputs().into_iter().rev());
+    }
+    found
 }
 
 pub fn is_distinct(node: &Plan, parent: Option<&Plan>) -> bool {

@@ -158,8 +158,8 @@ pub fn window_text(call: &WindowCall, columns: &[ColumnId], seen: &Seen) -> Stri
     headed("window", all)
 }
 
-fn seen_of(nodes: &[&Plan], through: &[&ProjectItem], columns: &[ColumnId]) -> Seen {
-    let mut seen = Seen::with_targets();
+fn seen_of(nodes: &[&Plan], through: &[&ProjectItem], columns: &[ColumnId], base: Seen) -> Seen {
+    let mut seen = base;
     for item in through.iter().rev() {
         if let ProjectItem::Define(definition) = item {
             let text = render(&definition.value, columns, &seen);
@@ -214,11 +214,15 @@ pub fn relation_columns(plan: &Plan) -> Vec<ColumnId> {
 }
 
 pub fn plan_lines(plan: &Plan) -> Lines {
+    plan_lines_within(plan, Seen::with_targets())
+}
+
+pub fn plan_lines_within(plan: &Plan, base: Seen) -> Lines {
     let (nodes, relation) = chain(plan);
     let mut joins = Vec::new();
     let mut through = Vec::new();
     let columns = walk(relation, &mut joins, &mut through);
-    let seen = seen_of(&nodes, &through, &columns);
+    let seen = seen_of(&nodes, &through, &columns, base);
     let mut out = Lines::default();
     let mut aggregates = Vec::new();
     let mut projected = false;
