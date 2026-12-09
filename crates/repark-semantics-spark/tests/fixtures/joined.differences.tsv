@@ -4,20 +4,18 @@ a3d.k104	corpus	binding	items	(col 0)	(col 0); (col 0)
 a3d.k106	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3d.k109	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3d.k113	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3d.k115	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3d.k118	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3d.k126	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3d.k128	corpus	refuses where Spark answers	outcome	not yet: the relation Join	answered
 a3d.k131	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3d.k132	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3d.k133	corpus	refuses where Spark answers	outcome	not yet: the function kll_sketch_agg_bigint	answered
-a3d.k137	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3d.k139	corpus	error text	condition	not yet: a LATERAL join	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 a3d.k142	corpus	binding	joins	(join left_outer (and (equalto (col 0) (col 1)) (and (greaterthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)))))	(join left_outer (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE))) (commonexpressiondef (unaryminus (cast (lit 0) DOUBLE)))))))
 a3d.k143	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3d.k144	corpus	binding	joins	(join inner (and (equalto (col 0) (col 1)) (and (greaterthanorequal (multiply (cast (lit 0) DOUBLE) (cast (lit -1) DOUBLE)) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE))) (lessthanorequal (multiply (cast (lit 0) DOUBLE) (cast (lit -1) DOUBLE)) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE))))))	(join inner (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE))) (lessthanorequal (commonexpressionref) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE)))) (commonexpressiondef (multiply (cast (lit 0) DOUBLE) (cast (lit -1) DOUBLE)))))))
 a3d.k145	corpus	binding	joins	(join left_outer (and (equalto (col 0) (col 1)) (and (greaterthanorequal (cast (lit '-0.0') FLOAT) (cast (lit '0.0') FLOAT)) (lessthanorequal (cast (lit '-0.0') FLOAT) (cast (lit '0.0') FLOAT)))))	(join left_outer (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') FLOAT)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') FLOAT))) (commonexpressiondef (cast (lit '-0.0') FLOAT))))))
-a3d.k147	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
+a3d.k147	corpus	refuses where Spark answers	outcome	not yet: the function variant_explode	answered
 a3d.k152	corpus	binding	joins	(join inner (and (equalto (col 0) (col 1)) (and (greaterthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)))))	(join inner (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE))) (commonexpressiondef (unaryminus (cast (lit 0) DOUBLE)))))))
 a3d.k155	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3d.k16	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
@@ -31,7 +29,7 @@ a3d.k35	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answe
 a3d.k36	corpus	binding	joins	(join left_outer (and (equalto (col 0) (col 1)) (and (greaterthanorequal (cast (cast (lit '-0.0') FLOAT) DOUBLE) (cast (lit '0.0') DOUBLE)) (lessthanorequal (cast (cast (lit '-0.0') FLOAT) DOUBLE) (cast (lit '0.0') DOUBLE)))))	(join left_outer (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE))) (commonexpressiondef (cast (cast (lit '-0.0') FLOAT) DOUBLE))))))
 a3d.k38	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3d.k43	corpus	binding	joins	(join inner (and (equalto (col 0) (col 1)) (and (greaterthanorequal (cast (lit '-0.0') DOUBLE) (cast (lit '0.0') DOUBLE)) (lessthanorequal (cast (lit '-0.0') DOUBLE) (cast (lit '0.0') DOUBLE)))))	(join inner (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE))) (commonexpressiondef (cast (lit '-0.0') DOUBLE))))))
-a3d.k45	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
+a3d.k45	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 a3d.k47	corpus	binding	joins	(join left_outer (and (equalto (col 0) (col 1)) (and (greaterthanorequal (multiply (cast (lit 0) DOUBLE) (cast (lit -1) DOUBLE)) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE))) (lessthanorequal (multiply (cast (lit 0) DOUBLE) (cast (lit -1) DOUBLE)) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE))))))	(join left_outer (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE))) (lessthanorequal (commonexpressionref) (multiply (unaryminus (cast (lit 0) DOUBLE)) (cast (lit -1) DOUBLE)))) (commonexpressiondef (multiply (cast (lit 0) DOUBLE) (cast (lit -1) DOUBLE)))))))
 a3d.k50	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3d.k51	corpus	error text	condition	not yet: a LATERAL join	NON_FOLDABLE_ARGUMENT
@@ -41,8 +39,6 @@ a3d.k59	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3d.k6	corpus	binding	joins	(join inner (and (equalto (col 0) (col 1)) (and (greaterthanorequal (cast (lit '-0.0') FLOAT) (cast (lit '0.0') FLOAT)) (lessthanorequal (cast (lit '-0.0') FLOAT) (cast (lit '0.0') FLOAT)))))	(join inner (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') FLOAT)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') FLOAT))) (commonexpressiondef (cast (lit '-0.0') FLOAT))))))
 a3d.k61	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3d.k62	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-a3d.k69	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
-a3d.k7	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3d.k71	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3d.k78	corpus	binding	joins	(join inner (and (equalto (col 0) (col 1)) (and (greaterthanorequal (cast (cast (lit '-0.0') FLOAT) DOUBLE) (cast (lit '0.0') DOUBLE)) (lessthanorequal (cast (cast (lit '-0.0') FLOAT) DOUBLE) (cast (lit '0.0') DOUBLE)))))	(join inner (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE))) (commonexpressiondef (cast (cast (lit '-0.0') FLOAT) DOUBLE))))))
 a3d.k80	corpus	error text	condition	not yet: a LATERAL join	UNRESOLVABLE_TABLE_VALUED_FUNCTION

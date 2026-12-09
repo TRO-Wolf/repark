@@ -312,3 +312,48 @@ def test_a_with_clause_is_walked_through_to_the_query_under_it() -> None:
     top = make_node("WithCTE", [definition, project], {"plan": project, "schema": schema})
     assert list_relation_ids(top) == [5]
     assert binding_lines(top) == ["bound\t(col 0)"]
+
+
+def make_typed(number: int, name: str, nullable: bool) -> SimpleNamespace:
+    made = make_attribute(number, name)
+    made.dataType = lambda: make_node("IntegerType", [], {})
+    made.nullable = lambda: nullable
+    return made
+
+
+def test_a_generator_numbers_its_added_columns_after_the_relation_and_is_recorded() -> None:
+    relation = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(5, "a")])})
+    explode = make_node("Explode", [make_attribute(5, "a")], {})
+    facts = {
+        "generator": explode,
+        "outer": True,
+        "generatorOutput": make_seq([make_attribute(8, "col")]),
+        "nullableOutput": make_seq([make_typed(8, "col", True)]),
+    }
+    generate = make_node("Generate", [relation], facts)
+    schema = SimpleNamespace(fields=lambda: [])
+    items = make_seq([make_attribute(8, "col"), make_attribute(5, "a")])
+    project = make_node("Project", [generate], {"projectList": items, "schema": schema})
+    assert list_relation_ids(project) == [5, 8]
+    assert binding_lines(project) == [
+        "bound\t(col 1)",
+        "bound\t(col 0)",
+        "bound\t(generate Explode outer (col 0) (output col int true))",
+    ]
+
+
+def test_a_range_under_an_alias_is_recorded_with_its_four_values() -> None:
+    absent = SimpleNamespace(isDefined=lambda: False)
+    facts = {
+        "output": make_seq([make_attribute(3, "id")]),
+        "start": 0,
+        "end": 5,
+        "step": 2,
+        "numSlices": absent,
+    }
+    leaf = make_node("Range", [], facts)
+    alias = make_node("SubqueryAlias", [leaf], {"output": make_seq([make_attribute(3, "id")])})
+    schema = SimpleNamespace(fields=lambda: [])
+    items = make_seq([make_attribute(3, "id")])
+    project = make_node("Project", [alias], {"projectList": items, "schema": schema})
+    assert binding_lines(project) == ["bound\t(col 0)", "bound\t(range 0 5 2 none)"]

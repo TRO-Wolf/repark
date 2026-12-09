@@ -7,6 +7,7 @@ import pytest
 from repark_parity.recorder import (
     aggregating,
     correlating,
+    generating,
     generator,
     joining,
     sorting,
@@ -324,4 +325,24 @@ def test_the_correlated_family_draws_every_shape_each_form_and_each_pair(tmp_pat
     assert first_outside == f"t.s1.outside{100 + len(fixed) + len(pairs)}"
     text = " ".join(s["question"] for s in fixed)
     for written in ("NOT EXISTS (", "NOT IN (", "LATERAL", "HAVING", "p.a['']"):
+        assert written in text
+
+
+def test_the_generated_family_draws_every_shape_each_function_and_each_form(tmp_path: Path) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        command = ["statements", "t", "1", "100", str(path), "--world", "--family", "generated"]
+        assert main(command) == 0
+    assert first.read_bytes() == second.read_bytes()
+    drawn = generating.draw_generated(1, 100)
+    assert set(statements.tally(drawn)) == set(generating.GENERATED_SHAPES)
+    assert len({repr((s["settings"], s["setup"], s["question"])) for s in drawn}) == 100
+    functions = generating.every_function()
+    assert len(functions) == len(generating.FUNCTIONS) * len(generating.VALUES) * 5
+    fixed = generating.every_form()
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    world = 2 * len(generating.VALUES)
+    assert len(requests) == 100 + len(functions) + len(fixed) + world
+    text = " ".join(s["question"] for s in fixed)
+    for written in ("LATERAL VIEW OUTER", "FROM range(", "AS (x, y)", "LATERAL (", "->"):
         assert written in text

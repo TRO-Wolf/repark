@@ -4,7 +4,7 @@ use repark_connector_api::{Context, RelationLookup, RelationName};
 use repark_error::Error;
 use repark_error::stack::{PLAN_NESTING_LIMIT, with_depth};
 use repark_function_api::{Coercion, FunctionLookup, Mode};
-use repark_plan_logical::{Ids, OutputColumn, Query, Statement as Bound};
+use repark_plan_logical::{Ids, OutputColumn, Query, Statement as Bound, nesting};
 use repark_plan_spec::{Origin, Relation, Statement, StatementKind};
 
 use crate::lookup::Lookup;
@@ -72,6 +72,8 @@ pub(crate) struct Binder<'a> {
     pub having_aliases: Vec<String>,
     pub own_where: Option<*const repark_plan_spec::Expr>,
     pub reaching: bool,
+    pub generated: Option<Vec<crate::generate::Generated>>,
+    pub generator_place: Option<crate::rules::GeneratorPlace>,
 }
 
 impl<'a> Binder<'a> {
@@ -103,6 +105,8 @@ impl<'a> Binder<'a> {
             having_aliases: Vec::new(),
             own_where: None,
             reaching: false,
+            generated: None,
+            generator_place: None,
         })
     }
 
@@ -135,12 +139,14 @@ impl<'a> Binder<'a> {
     pub(crate) fn enter(&mut self, origin: &Origin) -> Result<(), Error> {
         self.depth = self.depth.saturating_add(1);
         if self.depth > PLAN_NESTING_LIMIT {
-            return Err(self.place(
-                Error::internal(format!(
-                    "the statement nests deeper than {PLAN_NESTING_LIMIT} levels"
-                )),
-                origin,
-            ));
+            return Err(self.refuse(&Unsupported::Nesting, origin));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn stacks(&self, count: usize, origin: &Origin) -> Result<(), Error> {
+        if self.depth.saturating_add(count) > PLAN_NESTING_LIMIT {
+            return Err(self.refuse(&Unsupported::Nesting, origin));
         }
         Ok(())
     }
@@ -174,7 +180,7 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     reach(query, inputs.text)?;
     let mut binder = Binder::new(inputs, &statement.origin)?;
     let output = binder.query(query, &[])?;
-    Ok(Bound::Query(Query {
+    let bound = Bound::Query(Query {
         input: output.plan,
         columns: output
             .columns
@@ -184,5 +190,9 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
                 name: column.name,
             })
             .collect(),
-    }))
+    });
+    if nesting(&bound).is_err() {
+        return Err(binder.refuse(&Unsupported::Nesting, &statement.origin));
+    }
+    Ok(bound)
 }

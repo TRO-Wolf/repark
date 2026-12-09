@@ -25,6 +25,7 @@ pub enum Unsupported {
     RelationOptions,
     Subquery,
     OuterReference,
+    LateralReference,
     Lambda,
     Expression(&'static str),
     UnknownFunction(String),
@@ -44,6 +45,7 @@ pub enum Unsupported {
     Setting(String),
     CharColumn,
     Condition(&'static str),
+    Nesting,
 }
 
 impl Unsupported {
@@ -72,6 +74,9 @@ impl Unsupported {
             Unsupported::RelationOptions => "relation options".to_string(),
             Unsupported::Subquery => "a subquery".to_string(),
             Unsupported::OuterReference => "an outer reference".to_string(),
+            Unsupported::LateralReference => {
+                "a column of an earlier relation in a table function's argument".to_string()
+            }
             Unsupported::Lambda => "a lambda".to_string(),
             Unsupported::Expression(kind) => format!("the expression {kind}"),
             Unsupported::UnknownFunction(name) => {
@@ -94,6 +99,10 @@ impl Unsupported {
             Unsupported::SessionVariable(name) => format!("the session variable {name}"),
             Unsupported::Setting(name) => format!("the setting {name}"),
             Unsupported::CharColumn => "a table with a CHAR or VARCHAR column".to_string(),
+            Unsupported::Nesting => format!(
+                "a statement that nests deeper than {} levels",
+                repark_error::stack::PLAN_NESTING_LIMIT
+            ),
             Unsupported::Condition(name) => {
                 format!("the error {name}, which the condition table does not hold")
             }
@@ -124,8 +133,12 @@ impl Unsupported {
             | Unsupported::CallForm(_)
             | Unsupported::ArrayOfStructField
             | Unsupported::LongQualifier
-            | Unsupported::LateralAlias => "A3",
-            Unsupported::Subquery | Unsupported::OuterReference | Unsupported::LateralJoin => "A4",
+            | Unsupported::LateralAlias
+            | Unsupported::Nesting => "A3",
+            Unsupported::Subquery
+            | Unsupported::OuterReference
+            | Unsupported::LateralReference
+            | Unsupported::LateralJoin => "A4",
             Unsupported::Condition(_) => "A5",
             Unsupported::Lambda
             | Unsupported::Expression(_)

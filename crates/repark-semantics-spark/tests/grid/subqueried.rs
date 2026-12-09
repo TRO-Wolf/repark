@@ -437,7 +437,7 @@ fn every_subqueried_cell_is_equal_to_spark_or_a_stored_difference() {
     assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
     let cells: usize = judged.tally.values().map(|c| c[0] + c[1] + c[2]).sum();
     assert_eq!(cells, set.answers().len());
-    assert_eq!(judged.outer, [63, 27, 27]);
+    assert_eq!(judged.outer, [63, 27, 28]);
     compare_with_file(&fixture("subqueried.differences.tsv"), &judged.rows);
 }
 
