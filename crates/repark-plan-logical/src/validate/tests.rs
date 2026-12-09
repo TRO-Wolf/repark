@@ -231,6 +231,127 @@ fn invariant_3_a_later_intersect_or_except_input_is_compared_without_nullability
     }
 }
 
+fn fields(names: &[&str], nullable: bool) -> DataType {
+    DataType::Struct(
+        names
+            .iter()
+            .map(|name| Field::new(*name, DataType::Integer, nullable))
+            .collect(),
+    )
+}
+
+fn struct_side(ids: &mut Ids, data_type: DataType) -> Plan {
+    let column = ids.column("v", data_type.clone(), true);
+    Plan::values(
+        vec![column],
+        vec![vec![Expr::literal(Scalar::Null(data_type))]],
+    )
+}
+
+fn structs_of(kind: SetKind, first: DataType, later: DataType, output: DataType) -> Statement {
+    let mut ids = Ids::new();
+    let inputs = vec![struct_side(&mut ids, first), struct_side(&mut ids, later)];
+    let column = ids.column("v", output, true);
+    let id = column.id;
+    let plan = Plan::set_operation(kind, false, inputs, vec![column]);
+    Statement::query(plan, &[(id, "v")])
+}
+
+#[test]
+fn invariant_3_a_later_union_input_named_apart_fits_by_position() {
+    let output = || fields(&["a", "b"], false);
+    for later in [&["b", "a"], &["c", "d"], &["A", "B"]] {
+        let statement = structs_of(SetKind::Union, output(), fields(later, false), output());
+        validate(&statement).unwrap();
+    }
+    let nested = |names: &[&str]| DataType::array(fields(names, false), true);
+    let statement = structs_of(
+        SetKind::Union,
+        nested(&["a", "b"]),
+        nested(&["c", "d"]),
+        nested(&["a", "b"]),
+    );
+    validate(&statement).unwrap();
+}
+
+#[test]
+fn invariant_3_a_later_union_input_with_another_field_count_is_rejected() {
+    let output = || fields(&["a", "b"], false);
+    for later in [fields(&["c"], false), fields(&["c", "d", "e"], false)] {
+        let statement = structs_of(SetKind::Union, output(), later, output());
+        assert_eq!(rejected(&statement), Invariant::Types);
+    }
+}
+
+#[test]
+fn invariant_3_a_union_input_named_apart_wider_than_its_output_or_first_is_rejected() {
+    let output = || fields(&["a", "b"], false);
+    let wider = structs_of(
+        SetKind::Union,
+        output(),
+        fields(&["c", "d"], true),
+        output(),
+    );
+    assert_eq!(rejected(&wider), Invariant::Types);
+    let first = structs_of(
+        SetKind::Union,
+        fields(&["b", "a"], false),
+        output(),
+        output(),
+    );
+    assert_eq!(rejected(&first), Invariant::Types);
+    let long = DataType::Struct(vec![
+        Field::new("c", DataType::Long, false),
+        Field::new("d", DataType::Integer, false),
+    ]);
+    let typed = structs_of(SetKind::Union, output(), long, output());
+    assert_eq!(rejected(&typed), Invariant::Types);
+}
+
+#[test]
+fn invariant_3_a_later_union_input_unlike_its_output_in_a_map_or_an_array_is_rejected() {
+    let shapes: [fn(DataType) -> DataType; 4] = [
+        |inner| DataType::map(inner, DataType::Integer, false),
+        |inner| DataType::map(DataType::Integer, inner, false),
+        |inner| DataType::array(inner, false),
+        |inner| DataType::Struct(vec![Field::new("p", DataType::array(inner, false), false)]),
+    ];
+    let long = || {
+        DataType::Struct(vec![
+            Field::new("c", DataType::Long, false),
+            Field::new("d", DataType::Integer, false),
+        ])
+    };
+    let output = || fields(&["a", "b"], false);
+    for shape in shapes {
+        let apart = structs_of(
+            SetKind::Union,
+            shape(output()),
+            shape(fields(&["c", "d"], false)),
+            shape(output()),
+        );
+        validate(&apart).unwrap();
+        for later in [long(), fields(&["c"], false), DataType::Integer] {
+            let statement = structs_of(
+                SetKind::Union,
+                shape(output()),
+                shape(later),
+                shape(output()),
+            );
+            assert_eq!(rejected(&statement), Invariant::Types);
+        }
+    }
+}
+
+#[test]
+fn invariant_3_a_later_intersect_or_except_input_named_apart_is_rejected() {
+    for kind in [SetKind::Intersect, SetKind::Except] {
+        let output = || fields(&["a", "b"], false);
+        let statement = structs_of(kind, output(), fields(&["b", "a"], false), output());
+        assert_eq!(rejected(&statement), Invariant::Types);
+    }
+}
+
 #[test]
 fn invariant_4_an_outer_reference_one_level_off_is_rejected() {
     assert_eq!(rejected(&correlated(2, None)), Invariant::Correlation);

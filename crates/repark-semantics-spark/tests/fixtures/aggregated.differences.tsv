@@ -74,7 +74,6 @@ a3c.k258	corpus	error text	condition	not yet: a call with DISTINCT	UNRESOLVED_RO
 a3c.k26	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k260	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k263	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k265	corpus	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
 a3c.k267	corpus	error text	condition	not yet: a lateral column alias	AMBIGUOUS_REFERENCE
 a3c.k28	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k280	corpus	binding	filters		
@@ -214,7 +213,6 @@ a3c.k88	corpus	binding	filters
 a3c.k89	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k9	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k90	corpus	binding	filters		
-a3c.k93	corpus	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
 a3c.k94	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k95	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
 a3c.k97	corpus	refuses where Spark answers	outcome	not yet: the expression Alias	answered
@@ -316,10 +314,6 @@ va3.d.danger242	danger	refuses where Spark answers	outcome	not yet: the expressi
 va3.d.danger243	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger244	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger245	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
-va3.d.danger248	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
-va3.d.danger249	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
-va3.d.danger250	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
-va3.d.danger251	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
 va3.d.danger46	danger	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 va3.d.danger47	danger	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 va3.d.danger74	danger	refuses where Spark answers	outcome	not yet: a lateral column alias	answered

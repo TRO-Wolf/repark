@@ -21369,3 +21369,1251 @@ setup	CREATE TEMPORARY VIEW p AS SELECT named_struct('a', 0) AS a, CAST(named_st
 setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
 question	SELECT a FROM p INTERSECT SELECT b FROM q
 end
+cell	set2.s1.structs0
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS t
+end
+cell	set2.s1.structs1
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS t
+end
+cell	set2.s1.structs2
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS t
+end
+cell	set2.s1.structs3
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS t
+end
+cell	set2.s1.structs4
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs5
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs6
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs7
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs8
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3, 'B', 4) AS s
+end
+cell	set2.s1.structs9
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3, 'B', 4) AS s
+end
+cell	set2.s1.structs10
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3, 'B', 4) AS s
+end
+cell	set2.s1.structs11
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3, 'B', 4) AS s
+end
+cell	set2.s1.structs12
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION DISTINCT SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs13
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION DISTINCT SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs14
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION DISTINCT SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs15
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION DISTINCT SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs16
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs17
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs18
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs19
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs20
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('b', 3, 'a', 4)) AS s
+end
+cell	set2.s1.structs21
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('b', 3, 'a', 4)) AS s
+end
+cell	set2.s1.structs22
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('b', 3, 'a', 4)) AS s
+end
+cell	set2.s1.structs23
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('b', 3, 'a', 4)) AS s
+end
+cell	set2.s1.structs24
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs25
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs26
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs27
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs28
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs29
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs30
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs31
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs32
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs33
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs34
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs35
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT map('k', named_struct('a', 1, 'b', 2)) AS s UNION SELECT map('k', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs36
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('y', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs37
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('y', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs38
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('y', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs39
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('y', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs40
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs41
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs42
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs43
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs44
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', CAST(NULL AS INT), 'd', 4) AS s
+end
+cell	set2.s1.structs45
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', CAST(NULL AS INT), 'd', 4) AS s
+end
+cell	set2.s1.structs46
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', CAST(NULL AS INT), 'd', 4) AS s
+end
+cell	set2.s1.structs47
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', CAST(NULL AS INT), 'd', 4) AS s
+end
+cell	set2.s1.structs48
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', CAST(NULL AS INT), 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs49
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', CAST(NULL AS INT), 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs50
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', CAST(NULL AS INT), 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs51
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', CAST(NULL AS INT), 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs52
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS s
+end
+cell	set2.s1.structs53
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS s
+end
+cell	set2.s1.structs54
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS s
+end
+cell	set2.s1.structs55
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS s
+end
+cell	set2.s1.structs56
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3L, 'd', 4) AS s
+end
+cell	set2.s1.structs57
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3L, 'd', 4) AS s
+end
+cell	set2.s1.structs58
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3L, 'd', 4) AS s
+end
+cell	set2.s1.structs59
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3L, 'd', 4) AS s
+end
+cell	set2.s1.structs60
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('a', 3L, 'b', 4) AS s
+end
+cell	set2.s1.structs61
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('a', 3L, 'b', 4) AS s
+end
+cell	set2.s1.structs62
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('a', 3L, 'b', 4) AS s
+end
+cell	set2.s1.structs63
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('a', 3L, 'b', 4) AS s
+end
+cell	set2.s1.structs64
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3L, 'B', 4) AS s
+end
+cell	set2.s1.structs65
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3L, 'B', 4) AS s
+end
+cell	set2.s1.structs66
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3L, 'B', 4) AS s
+end
+cell	set2.s1.structs67
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('A', 3L, 'B', 4) AS s
+end
+cell	set2.s1.structs68
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3) AS s
+end
+cell	set2.s1.structs69
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3) AS s
+end
+cell	set2.s1.structs70
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3) AS s
+end
+cell	set2.s1.structs71
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3) AS s
+end
+cell	set2.s1.structs72
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('c', 5, 'd', 6)
+end
+cell	set2.s1.structs73
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('c', 5, 'd', 6)
+end
+cell	set2.s1.structs74
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('c', 5, 'd', 6)
+end
+cell	set2.s1.structs75
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('c', 5, 'd', 6)
+end
+cell	set2.s1.structs76
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('a', 5L, 'b', 6)
+end
+cell	set2.s1.structs77
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('a', 5L, 'b', 6)
+end
+cell	set2.s1.structs78
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('a', 5L, 'b', 6)
+end
+cell	set2.s1.structs79
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) UNION ALL SELECT named_struct('a', 5L, 'b', 6)
+end
+cell	set2.s1.structs80
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('c', 3, 'd', 4) UNION ALL SELECT named_struct('e', 5, 'f', 6)
+end
+cell	set2.s1.structs81
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('c', 3, 'd', 4) UNION ALL SELECT named_struct('e', 5, 'f', 6)
+end
+cell	set2.s1.structs82
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('c', 3, 'd', 4) UNION ALL SELECT named_struct('e', 5, 'f', 6)
+end
+cell	set2.s1.structs83
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s UNION SELECT named_struct('c', 3, 'd', 4) UNION ALL SELECT named_struct('e', 5, 'f', 6)
+end
+cell	set2.s1.structs84
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), 2L
+end
+cell	set2.s1.structs85
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), 2L
+end
+cell	set2.s1.structs86
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), 2L
+end
+cell	set2.s1.structs87
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), 2L
+end
+cell	set2.s1.structs88
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), '2'
+end
+cell	set2.s1.structs89
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), '2'
+end
+cell	set2.s1.structs90
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), '2'
+end
+cell	set2.s1.structs91
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s, 1 AS x UNION ALL SELECT named_struct('c', 3, 'd', 4), '2'
+end
+cell	set2.s1.structs92
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT s.a, s.b FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s) u
+end
+cell	set2.s1.structs93
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT s.a, s.b FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s) u
+end
+cell	set2.s1.structs94
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT s.a, s.b FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s) u
+end
+cell	set2.s1.structs95
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT s.a, s.b FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('b', 3, 'a', 4) AS s) u
+end
+cell	set2.s1.structs96
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT s.c FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s) u
+end
+cell	set2.s1.structs97
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT s.c FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s) u
+end
+cell	set2.s1.structs98
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT s.c FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s) u
+end
+cell	set2.s1.structs99
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT s.c FROM (SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT named_struct('c', 3, 'd', 4) AS s) u
+end
+cell	set2.s1.structs100
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 'x', 'b', 1) AS s UNION ALL SELECT named_struct('c', 'y', 'd', 2) AS s
+end
+cell	set2.s1.structs101
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 'x', 'b', 1) AS s UNION ALL SELECT named_struct('c', 'y', 'd', 2) AS s
+end
+cell	set2.s1.structs102
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 'x', 'b', 1) AS s UNION ALL SELECT named_struct('c', 'y', 'd', 2) AS s
+end
+cell	set2.s1.structs103
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 'x', 'b', 1) AS s UNION ALL SELECT named_struct('c', 'y', 'd', 2) AS s
+end
+cell	set2.s1.structs104
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('c', 3, 'd', 4), NULL) AS s
+end
+cell	set2.s1.structs105
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('c', 3, 'd', 4), NULL) AS s
+end
+cell	set2.s1.structs106
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('c', 3, 'd', 4), NULL) AS s
+end
+cell	set2.s1.structs107
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT array(named_struct('c', 3, 'd', 4), NULL) AS s
+end
+cell	set2.s1.structs108
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3L, 'd', 4)) AS s
+end
+cell	set2.s1.structs109
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3L, 'd', 4)) AS s
+end
+cell	set2.s1.structs110
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3L, 'd', 4)) AS s
+end
+cell	set2.s1.structs111
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('x', named_struct('a', 1, 'b', 2)) AS s UNION ALL SELECT named_struct('x', named_struct('c', 3L, 'd', 4)) AS s
+end
+cell	set2.s1.structs112
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	WITH c AS (SELECT named_struct('a', 1, 'b', 2) AS s) SELECT * FROM c UNION ALL SELECT named_struct('b', 3, 'a', 4)
+end
+cell	set2.s1.structs113
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	WITH c AS (SELECT named_struct('a', 1, 'b', 2) AS s) SELECT * FROM c UNION ALL SELECT named_struct('b', 3, 'a', 4)
+end
+cell	set2.s1.structs114
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	WITH c AS (SELECT named_struct('a', 1, 'b', 2) AS s) SELECT * FROM c UNION ALL SELECT named_struct('b', 3, 'a', 4)
+end
+cell	set2.s1.structs115
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	WITH c AS (SELECT named_struct('a', 1, 'b', 2) AS s) SELECT * FROM c UNION ALL SELECT named_struct('b', 3, 'a', 4)
+end
+cell	set2.s1.structs116
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs117
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs118
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs119
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs120
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs121
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs122
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs123
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs124
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs125
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs126
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs127
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s INTERSECT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs128
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs129
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs130
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs131
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('b', 3, 'a', 4) AS s
+end
+cell	set2.s1.structs132
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs133
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs134
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs135
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT ALL SELECT named_struct('c', 3, 'd', 4) AS s
+end
+cell	set2.s1.structs136
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs137
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs138
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs139
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) AS s EXCEPT SELECT named_struct('A', 1, 'B', 2) AS s
+end
+cell	set2.s1.structs140
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s EXCEPT SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs141
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s EXCEPT SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs142
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s EXCEPT SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs143
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT array(named_struct('a', 1, 'b', 2)) AS s EXCEPT SELECT array(named_struct('c', 3, 'd', 4)) AS s
+end
+cell	set2.s1.structs144
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs145
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs146
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs147
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs148
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) NOT IN (SELECT named_struct('c', 3, 'd', 4)) AS r
+end
+cell	set2.s1.structs149
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) NOT IN (SELECT named_struct('c', 3, 'd', 4)) AS r
+end
+cell	set2.s1.structs150
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) NOT IN (SELECT named_struct('c', 3, 'd', 4)) AS r
+end
+cell	set2.s1.structs151
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) NOT IN (SELECT named_struct('c', 3, 'd', 4)) AS r
+end
+cell	set2.s1.structs152
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('A', 1, 'B', 2)) AS r
+end
+cell	set2.s1.structs153
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('A', 1, 'B', 2)) AS r
+end
+cell	set2.s1.structs154
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('A', 1, 'B', 2)) AS r
+end
+cell	set2.s1.structs155
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('A', 1, 'B', 2)) AS r
+end
+cell	set2.s1.structs156
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('c', 1L, 'd', 2)) AS r
+end
+cell	set2.s1.structs157
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('c', 1L, 'd', 2)) AS r
+end
+cell	set2.s1.structs158
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('c', 1L, 'd', 2)) AS r
+end
+cell	set2.s1.structs159
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (SELECT named_struct('c', 1L, 'd', 2)) AS r
+end
+cell	set2.s1.structs160
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs161
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('a', 1, 'b', 2) IN (named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs162
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2.s1.structs163
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('a', 1, 'b', 2) IN (named_struct('b', 3, 'a', 4)) AS r
+end
+cell	set2f1.s1.widened0
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L
+end
+cell	set2f1.s1.widened1
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L
+end
+cell	set2f1.s1.widened2
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L
+end
+cell	set2f1.s1.widened3
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L
+end
+cell	set2f1.s1.widened4
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT 1 AS x, named_struct('p', named_struct('a', 1)) AS s UNION ALL SELECT 2L, named_struct('q', named_struct('b', CAST(NULL AS INT)))
+end
+cell	set2f1.s1.widened5
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT 1 AS x, named_struct('p', named_struct('a', 1)) AS s UNION ALL SELECT 2L, named_struct('q', named_struct('b', CAST(NULL AS INT)))
+end
+cell	set2f1.s1.widened6
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT 1 AS x, named_struct('p', named_struct('a', 1)) AS s UNION ALL SELECT 2L, named_struct('q', named_struct('b', CAST(NULL AS INT)))
+end
+cell	set2f1.s1.widened7
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT 1 AS x, named_struct('p', named_struct('a', 1)) AS s UNION ALL SELECT 2L, named_struct('q', named_struct('b', CAST(NULL AS INT)))
+end
+cell	set2f1.s1.widened8
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, named_struct('x', 1) AS t UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), named_struct('x', 2L)
+end
+cell	set2f1.s1.widened9
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, named_struct('x', 1) AS t UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), named_struct('x', 2L)
+end
+cell	set2f1.s1.widened10
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, named_struct('x', 1) AS t UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), named_struct('x', 2L)
+end
+cell	set2f1.s1.widened11
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, named_struct('x', 1) AS t UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), named_struct('x', 2L)
+end
+cell	set2f1.s1.widened12
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L UNION ALL SELECT named_struct('r', named_struct('c', 3)), 3
+end
+cell	set2f1.s1.widened13
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L UNION ALL SELECT named_struct('r', named_struct('c', 3)), 3
+end
+cell	set2f1.s1.widened14
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L UNION ALL SELECT named_struct('r', named_struct('c', 3)), 3
+end
+cell	set2f1.s1.widened15
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT named_struct('p', named_struct('a', 1)) AS s, 1 AS x UNION ALL SELECT named_struct('q', named_struct('b', CAST(NULL AS INT))), 2L UNION ALL SELECT named_struct('r', named_struct('c', 3)), 3
+end
+cell	set2f1.s1.orderall0
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT `all`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(all, b) GROUP BY `all` ORDER BY ALL
+end
+cell	set2f1.s1.orderall1
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT `all`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(all, b) GROUP BY `all` ORDER BY ALL
+end
+cell	set2f1.s1.orderall2
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT `all`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(all, b) GROUP BY `all` ORDER BY ALL
+end
+cell	set2f1.s1.orderall3
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT `all`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(all, b) GROUP BY `all` ORDER BY ALL
+end
+cell	set2f1.s1.orderall4
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT a AS all, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall5
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT a AS all, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall6
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT a AS all, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall7
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT a AS all, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall8
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT a, b AS all FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a, b ORDER BY ALL
+end
+cell	set2f1.s1.orderall9
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT a, b AS all FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a, b ORDER BY ALL
+end
+cell	set2f1.s1.orderall10
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT a, b AS all FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a, b ORDER BY ALL
+end
+cell	set2f1.s1.orderall11
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT a, b AS all FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a, b ORDER BY ALL
+end
+cell	set2f1.s1.orderall12
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT a, count(*) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, all) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall13
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT a, count(*) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, all) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall14
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT a, count(*) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, all) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall15
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT a, count(*) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, all) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall16
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT a, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall17
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT a, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall18
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT a, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall19
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT a, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall20
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(ALL, b) GROUP BY `ALL` ORDER BY ALL
+end
+cell	set2f1.s1.orderall21
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(ALL, b) GROUP BY `ALL` ORDER BY ALL
+end
+cell	set2f1.s1.orderall22
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(ALL, b) GROUP BY `ALL` ORDER BY ALL
+end
+cell	set2f1.s1.orderall23
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(ALL, b) GROUP BY `ALL` ORDER BY ALL
+end
+cell	set2f1.s1.orderall24
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT a AS `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall25
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT a AS `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall26
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT a AS `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end
+cell	set2f1.s1.orderall27
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT a AS `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
+end

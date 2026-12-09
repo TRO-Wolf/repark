@@ -32,6 +32,13 @@ pub struct RelationTable {
     pub set_common: Cited<(Width, &'static str)>,
     pub set_distinct: Cited<&'static [(SetBan, &'static str)]>,
     pub set_merge: Cited<&'static [(SetOperator, SetMerge)]>,
+    pub set_match: Cited<&'static [(SetOperator, SetMatch)]>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetMatch {
+    Names,
+    Position,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -167,6 +174,24 @@ pub static SPARK_RELATIONS: RelationTable = RelationTable {
             "a3.h1.set9",
         ],
     },
+    set_match: Cited {
+        rule: &[
+            (SetOperator::Union, SetMatch::Position),
+            (SetOperator::Intersect, SetMatch::Names),
+            (SetOperator::Except, SetMatch::Names),
+        ],
+        cells: &[
+            "set2.s1.structs4",
+            "set2.s1.structs10",
+            "set2.s1.structs86",
+            "set2.s1.structs120",
+            "set2.s1.structs124",
+            "set2.s1.structs126",
+            "set2.s1.structs128",
+            "set2.s1.structs132",
+            "set2.s1.structs140",
+        ],
+    },
 };
 
 #[must_use]
@@ -252,6 +277,16 @@ fn union_like(left: &DataType, right: &DataType, depth: Depth) -> DataType {
         ),
         (kept, _) => kept.clone(),
     }
+}
+
+#[must_use]
+pub fn matched(operation: SetOperation) -> SetMatch {
+    SPARK_RELATIONS
+        .set_match
+        .rule
+        .iter()
+        .find(|(operator, _)| *operator == operation.operator)
+        .map_or(SetMatch::Names, |(_, found)| *found)
 }
 
 #[must_use]

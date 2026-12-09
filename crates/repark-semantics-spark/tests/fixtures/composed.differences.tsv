@@ -13,10 +13,8 @@ a3.k1021	corpus	refuses where Spark answers	outcome	not yet: the function kll_sk
 a3.k1022	corpus	refuses where Spark answers	outcome	not yet: the function approx_top_k_accumulate	answered
 a3.k1029	corpus	refuses where Spark answers	outcome	not yet: the function approx_percentile	answered
 a3.k1037	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_and_agg	answered
-a3.k1040	corpus	error text	condition	INCOMPATIBLE_COLUMN_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1041	corpus	refuses where Spark answers	outcome	not yet: the expression IDENTIFIER	answered
 a3.k1046	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
-a3.k1049	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1051	corpus	error text	condition	not yet: a call with a qualified name	NOT_A_CONSTANT_STRING.WRONG_TYPE
 a3.k1056	corpus	error text	condition	not yet: the expression IDENTIFIER	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3.k1076	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
@@ -33,7 +31,6 @@ a3.k1108	corpus	refuses where Spark answers	outcome	not yet: the call array in a
 a3.k111	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
 a3.k1115	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_estimate	answered
 a3.k1116	corpus	refuses where Spark answers	outcome	not yet: the function regr_avgy	answered
-a3.k1119	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k112	corpus	refuses where Spark answers	outcome	not yet: the function regr_r2	answered
 a3.k1124	corpus	error text	condition	not yet: a call with a qualified name	IDENTIFIER_TOO_MANY_NAME_PARTS
 a3.k1125	corpus	error text	condition	not yet: the expression a star with EXCEPT or REPLACE	EXCEPT_OVERLAPPING_COLUMNS
@@ -42,7 +39,6 @@ a3.k1128	corpus	error text	condition	not yet: the function make_array	UNRESOLVED
 a3.k1129	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k113	corpus	error text	condition	not yet: a recursive common table expression	UNION_NOT_SUPPORTED_IN_RECURSIVE_CTE
 a3.k1130	corpus	refuses where Spark answers	outcome	not yet: the function approx_top_k	answered
-a3.k1132	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1135	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1136	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_agg	answered
 a3.k1140	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
@@ -84,7 +80,6 @@ a3.k1279	corpus	refuses where Spark answers	outcome	not yet: the function kll_me
 a3.k128	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1280	corpus	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 a3.k1281	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
-a3.k1285	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1293	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1296	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1304	corpus	error text	condition	not yet: a parser with options	INVALID_OPTIONS.NON_STRING_TYPE
@@ -135,7 +130,6 @@ a3.k1476	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k1484	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k1489	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k1490	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
-a3.k1492	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1493	corpus	error text	condition	not yet: the function struct	UNRESOLVED_ROUTINE
 a3.k1495	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1498	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_and_agg	answered
@@ -185,7 +179,6 @@ a3.k1679	corpus	refuses where Spark answers	outcome	not yet: the function try_av
 a3.k168	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k1688	corpus	refuses where Spark answers	outcome	not yet: the function regr_r2	answered
 a3.k1693	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1694	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1696	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
 a3.k1697	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
 a3.k1700	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -209,7 +202,6 @@ a3.k1755	corpus	refuses where Spark answers	outcome	not yet: the function percen
 a3.k1756	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k1759	corpus	refuses where Spark answers	outcome	not yet: the function percentile	answered
 a3.k1763	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1770	corpus	error text	condition	INCOMPATIBLE_COLUMN_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1772	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1774	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1776	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
@@ -227,9 +219,7 @@ a3.k1812	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k1816	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
 a3.k1821	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k1827	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
-a3.k183	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1834	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-a3.k1836	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k1837	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k1843	corpus	refuses where Spark answers	outcome	not yet: a call with default arguments	answered
 a3.k1851	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
@@ -311,7 +301,6 @@ a3.k2116	corpus	refuses where Spark answers	outcome	not yet: the function percen
 a3.k2119	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k212	corpus	refuses where Spark answers	outcome	not yet: the function regr_r2	answered
 a3.k2121	corpus	error text	condition	not yet: the expression IDENTIFIER	NOT_A_CONSTANT_STRING.WRONG_TYPE
-a3.k2126	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2138	corpus	refuses where Spark answers	outcome	not yet: shuffle with a seed	answered
 a3.k214	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k2145	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -320,7 +309,6 @@ a3.k2152	corpus	refuses where Spark answers	outcome	not yet: the function regr_r
 a3.k2156	corpus	refuses where Spark answers	outcome	not yet: the function kll_sketch_to_string_double	answered
 a3.k2158	corpus	refuses where Spark answers	outcome	not yet: the expression IDENTIFIER	answered
 a3.k217	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
-a3.k2172	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2175	corpus	refuses where Spark answers	outcome	not yet: the function percentile	answered
 a3.k2182	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k2184	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
@@ -335,7 +323,6 @@ a3.k2218	corpus	refuses where Spark answers	outcome	not yet: the function try_av
 a3.k2223	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2224	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_estimate	answered
 a3.k2227	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3.k2237	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2239	corpus	refuses where Spark answers	outcome	not yet: the function mode	answered
 a3.k2242	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k2251	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
@@ -363,7 +350,6 @@ a3.k231	corpus	refuses where Spark answers	outcome	not yet: the function regr_r2
 a3.k2311	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
 a3.k2316	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2325	corpus	error text	condition	not yet: the function bitmap_or_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3.k2333	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2339	corpus	refuses where Spark answers	outcome	not yet: the expression Alias	answered
 a3.k235	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k2352	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_estimate	answered
@@ -414,7 +400,6 @@ a3.k2545	corpus	error text	condition	not yet: the function __repark_values_cell	
 a3.k2546	corpus	column	names	assert_true((col1 <= col2))	assert_true((col1 <= col2), '(col1 <= col2)' is not true!)
 a3.k255	corpus	refuses where Spark answers	outcome	not yet: the function regr_avgx	answered
 a3.k2552	corpus	refuses where Spark answers	outcome	not yet: the function approx_percentile	answered
-a3.k2557	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2572	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 a3.k2573	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3.k2574	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
@@ -437,7 +422,6 @@ a3.k2636	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k2637	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k2639	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2642	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3.k2643	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2652	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k2653	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k2658	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
@@ -456,7 +440,6 @@ a3.k2712	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k2715	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2718	corpus	error text	condition	not yet: the expression IDENTIFIER	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3.k2719	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
-a3.k2720	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2728	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3.k2730	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_agg	answered
 a3.k2737	corpus	refuses where Spark answers	outcome	not yet: the function kll_merge_agg_float	answered
@@ -467,8 +450,6 @@ a3.k275	corpus	error text	condition	not yet: the expression IDENTIFIER	NOT_A_CON
 a3.k2750	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k2753	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k2759	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
-a3.k276	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
-a3.k2765	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2768	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k2770	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2780	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
@@ -484,7 +465,6 @@ a3.k284	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_
 a3.k288	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k303	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3.k304	corpus	refuses where Spark answers	outcome	not yet: the function regr_syy	answered
-a3.k308	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k31	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_estimate	answered
 a3.k322	corpus	refuses where Spark answers	outcome	not yet: the function hll_union_agg	answered
 a3.k324	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
@@ -501,7 +481,6 @@ a3.k362	corpus	refuses where Spark answers	outcome	not yet: the call array in an
 a3.k366	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k369	corpus	refuses where Spark answers	outcome	not yet: the function kll_sketch_to_string_bigint	answered
 a3.k373	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
-a3.k377	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k381	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k383	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k391	corpus	error text	condition	not yet: a recursive common table expression	UNION_NOT_SUPPORTED_IN_RECURSIVE_CTE
@@ -512,7 +491,6 @@ a3.k405	corpus	error text	condition	not yet: the function bitmap_or_agg	DATATYPE
 a3.k41	corpus	refuses where Spark answers	outcome	not yet: a call with default arguments	answered
 a3.k412	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k415	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3.k42	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k424	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k425	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k426	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
@@ -525,7 +503,6 @@ a3.k441	corpus	error text	condition	not yet: a call with WITHIN GROUP	DATATYPE_M
 a3.k443	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k45	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k455	corpus	refuses where Spark answers	outcome	not yet: a call with a qualified name	answered
-a3.k458	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k459	corpus	refuses where Spark answers	outcome	not yet: the relation PipeOperator	answered
 a3.k46	corpus	refuses where Spark answers	outcome	not yet: a call with default arguments	answered
 a3.k463	corpus	refuses where Spark answers	outcome	not yet: the function mode	answered
@@ -533,15 +510,12 @@ a3.k464	corpus	refuses where Spark answers	outcome	not yet: the function regr_co
 a3.k468	corpus	error text	condition	not yet: the function mode	DATATYPE_MISMATCH.UNEXPECTED_NULL
 a3.k475	corpus	error text	condition	not yet: the expression IDENTIFIER	PARSE_SYNTAX_ERROR
 a3.k478	corpus	refuses where Spark answers	outcome	not yet: the call double in an inline table, whose foldability is not declared	answered
-a3.k479	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
-a3.k483	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k49	corpus	error text	condition	not yet: the expression IDENTIFIER	PARSE_EMPTY_STATEMENT
 a3.k490	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k492	corpus	error text	condition	not yet: the function bitmap_or_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3.k503	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k51	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k510	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
-a3.k514	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k523	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k524	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_estimate	answered
 a3.k526	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_or_agg	answered
@@ -564,14 +538,11 @@ a3.k604	corpus	refuses where Spark answers	outcome	not yet: a recursive common t
 a3.k605	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k609	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k61	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-a3.k614	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k619	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k627	corpus	error text	condition	not yet: the call timestamp in an inline table, whose foldability is not declared	UNRESOLVED_ROUTINE
 a3.k630	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k631	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
-a3.k636	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k637	corpus	error text	condition	not yet: the function random_not_exist_func	UNRESOLVED_ROUTINE
-a3.k639	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k651	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 a3.k654	corpus	refuses where Spark answers	outcome	not yet: the expression IDENTIFIER	answered
 a3.k659	corpus	refuses where Spark answers	outcome	not yet: the expression a star with EXCEPT or REPLACE	answered
@@ -591,7 +562,6 @@ a3.k710	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k711	corpus	error text	condition	not yet: a recursive common table expression	CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE
 a3.k712	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
 a3.k718	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k72	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k721	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k722	corpus	refuses where Spark answers	outcome	not yet: the function session_window	answered
 a3.k725	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
@@ -609,7 +579,6 @@ a3.k765	corpus	refuses where Spark answers	outcome	not yet: the call array in an
 a3.k768	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k770	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_estimate	answered
 a3.k771	corpus	error text	condition	not yet: the function bitmap_and_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3.k772	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k777	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 a3.k780	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k788	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
@@ -625,7 +594,6 @@ a3.k812	corpus	refuses where Spark answers	outcome	not yet: the call array in an
 a3.k82	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k822	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
 a3.k824	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-a3.k825	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k828	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k830	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k836	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
@@ -660,7 +628,6 @@ a3.k946	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN G
 a3.k948	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3.k954	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k960	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
-a3.k962	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k963	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k964	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
 a3.k965	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
@@ -769,6 +736,22 @@ a3.s1.set69	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set773	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set969	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set993	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
+set2.s1.structs144	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs145	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs146	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs147	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs148	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs149	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs150	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs151	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs154	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs155	structs	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
+set2.s1.structs156	structs	error text	parameters	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct(a, 1, b, 2):struct<a:int,b:int>, named_struct(c, 1, d, 2):struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct('a', 1, 'b', 2):struct<a:int,b:int>, `named_struct(c, 1, d, 2)`:struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"
+set2.s1.structs157	structs	error text	parameters	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct(a, 1, b, 2):struct<a:int,b:int>, named_struct(c, 1, d, 2):struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct('a', 1, 'b', 2):struct<a:int,b:int>, `named_struct(c, 1, d, 2)`:struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"
+set2.s1.structs158	structs	error text	parameters	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct(a, 1, b, 2):struct<a:int,b:int>, named_struct(c, 1, d, 2):struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct('a', 1, 'b', 2):struct<a:int,b:int>, `named_struct(c, 1, d, 2)`:struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"
+set2.s1.structs159	structs	error text	parameters	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct(a, 1, b, 2):struct<a:int,b:int>, named_struct(c, 1, d, 2):struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"	leftType="STRUCT<a: INT NOT NULL, b: INT NOT NULL>"; mismatchedColumns=(named_struct('a', 1, 'b', 2):struct<a:int,b:int>, `named_struct(c, 1, d, 2)`:struct<c:bigint,d:int>); rightType="STRUCT<c: BIGINT NOT NULL, d: INT NOT NULL>"; sqlExpr="(named_struct(a, 1, b, 2) IN (listquery()))"
+set2f1.s1.orderall12	orderall	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+set2f1.s1.orderall13	orderall	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 x4.s9.limitai59	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitai60	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitai61	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered

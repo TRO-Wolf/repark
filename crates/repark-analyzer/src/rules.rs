@@ -198,7 +198,7 @@ pub trait TypeRules {
 
     fn set_merged(&self, operation: SetOperation, left: &DataType, right: &DataType) -> DataType;
 
-    fn set_resolved(&self, types: &[DataType]) -> bool;
+    fn set_resolved(&self, operation: SetOperation, types: &[DataType]) -> bool;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

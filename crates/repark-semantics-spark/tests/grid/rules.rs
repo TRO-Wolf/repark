@@ -1,3 +1,4 @@
+use repark_error::Condition;
 use repark_plan_logical::{Expr, Plan, ProjectItem, Statement};
 use repark_semantics_spark::{OUTPUT_CELLS, SPARK_NAMES};
 use repark_types::DataType;
@@ -204,4 +205,151 @@ fn a_later_set_side_cast_only_for_name_case_never_narrows_its_nullability() {
         assert_eq!(first_field(&cast), ("a".to_string(), true), "{operator}");
         assert_eq!(first_field(&output), ("a".to_string(), false), "{operator}");
     }
+}
+
+#[test]
+fn a_union_of_structs_named_apart_keeps_the_first_names_and_casts_no_side() {
+    let world = world(&[]);
+    let lookup = every_function();
+    for later in [
+        "named_struct('b', 3, 'a', 4)",
+        "named_struct('c', 3, 'd', 4)",
+    ] {
+        for sensitive in [false, true] {
+            let text = format!("SELECT named_struct('a', 1, 'b', 2) AS s UNION ALL SELECT {later}");
+            let bound = bind(&world, &text, sensitive, &lookup).unwrap();
+            let Statement::Query(query) = &bound else {
+                panic!("a query");
+            };
+            let Plan::SetOperation(node) = &query.input else {
+                panic!("a set operation");
+            };
+            for input in &node.inputs {
+                let Plan::Project(project) = input else {
+                    panic!("a projection");
+                };
+                let Some(ProjectItem::Define(defined)) = project.items.first() else {
+                    panic!("a defined column");
+                };
+                assert!(!matches!(defined.value, Expr::Cast(_)), "{text}");
+            }
+            let output = &node.columns[0].data_type;
+            assert_eq!(first_field(output), ("a".to_string(), false), "{text}");
+            for operator in ["INTERSECT", "EXCEPT"] {
+                let refused = text.replace("UNION ALL", operator);
+                let error = bind(&world, &refused, sensitive, &lookup).unwrap_err();
+                assert_eq!(
+                    error.condition(),
+                    Condition::IncompatibleColumnType,
+                    "{refused}"
+                );
+            }
+        }
+    }
+}
+
+fn sort_keys(text: &str, sensitive: bool) -> Vec<String> {
+    let bound = bind(&world(&[]), text, sensitive, &every_function()).unwrap();
+    let Statement::Query(query) = &bound else {
+        panic!("a query");
+    };
+    let mut plan = &query.input;
+    let sort = loop {
+        match plan {
+            Plan::Sort(sort) => break sort,
+            Plan::Project(project) => plan = &project.input,
+            _ => panic!("a sort under the projections"),
+        }
+    };
+    sort.keys
+        .iter()
+        .map(|key| {
+            let Expr::Column(column) = &key.value else {
+                panic!("{text}: a key that is not a column");
+            };
+            let Some(output) = query.columns.iter().find(|output| output.id == column.id) else {
+                panic!("{text}: a key outside the output");
+            };
+            let direction = if key.ascending { "ASC" } else { "DESC" };
+            let nulls = if key.nulls_first { "FIRST" } else { "LAST" };
+            format!("{} {direction} NULLS {nulls}", output.name)
+        })
+        .collect()
+}
+
+#[test]
+fn order_by_all_over_group_by_sorts_by_every_output_column() {
+    let world = world(&[]);
+    let lookup = every_function();
+    let text = "SELECT col2 AS b, col2 FROM VALUES(1,2) GROUP BY 1,2 ORDER BY ALL";
+    let bound = bind(&world, text, false, &lookup).unwrap();
+    let Statement::Query(query) = &bound else {
+        panic!("a query");
+    };
+    let mut plan = &query.input;
+    let sort = loop {
+        match plan {
+            Plan::Sort(sort) => break sort,
+            Plan::Project(project) => plan = &project.input,
+            _ => panic!("a sort under the projections"),
+        }
+    };
+    assert_eq!(sort.keys.len(), 2);
+    assert!(sort.keys.iter().all(|key| key.ascending && key.nulls_first));
+    assert!(
+        sort.keys
+            .iter()
+            .all(|key| matches!(key.value, Expr::Column(_)))
+    );
+}
+
+#[test]
+fn order_by_all_over_group_by_sorts_by_a_column_named_all_when_the_case_setting_finds_one() {
+    let values = "VALUES (1, 2), (1, 3), (2, NULL)";
+    let both = |name: &str, other: &str| {
+        vec![
+            format!("{name} ASC NULLS FIRST"),
+            format!("{other} ASC NULLS FIRST"),
+        ]
+    };
+    let one = |name: &str| vec![format!("{name} ASC NULLS FIRST")];
+    let cases = [
+        (
+            format!("SELECT `all`, sum(b) FROM {values} t(all, b) GROUP BY `all` ORDER BY ALL"),
+            one("all"),
+            both("all", "sum(b)"),
+        ),
+        (
+            format!("SELECT a AS all, sum(b) FROM {values} t(a, b) GROUP BY a ORDER BY ALL"),
+            one("all"),
+            both("all", "sum(b)"),
+        ),
+        (
+            format!("SELECT a, b AS all FROM {values} t(a, b) GROUP BY a, b ORDER BY ALL"),
+            one("all"),
+            both("a", "all"),
+        ),
+        (
+            format!("SELECT a, sum(b) FROM {values} t(a, b) GROUP BY a ORDER BY ALL"),
+            both("a", "sum(b)"),
+            both("a", "sum(b)"),
+        ),
+        (
+            format!("SELECT `ALL`, sum(b) FROM {values} t(ALL, b) GROUP BY `ALL` ORDER BY ALL"),
+            one("ALL"),
+            one("ALL"),
+        ),
+        (
+            format!("SELECT a AS `ALL`, sum(b) FROM {values} t(a, b) GROUP BY a ORDER BY ALL"),
+            one("ALL"),
+            one("ALL"),
+        ),
+    ];
+    for (text, insensitive, sensitive) in &cases {
+        assert_eq!(&sort_keys(text, false), insensitive, "{text}");
+        assert_eq!(&sort_keys(text, true), sensitive, "{text}");
+    }
+    let ungrouped = format!("SELECT a, count(*) FROM {values} t(a, all) GROUP BY a ORDER BY ALL");
+    assert!(bind(&world(&[]), &ungrouped, false, &every_function()).is_err());
+    assert_eq!(sort_keys(&ungrouped, true), both("a", "count(1)"));
 }

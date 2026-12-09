@@ -2,7 +2,7 @@ use repark_error::Error;
 use repark_function_api::Determinism;
 use repark_plan_logical::{
     Aggregate, AggregateCall, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan,
-    Project, ProjectItem, Reference, Sort, SortKey, SubqueryKind, WindowCall, WindowFunction,
+    Project, ProjectItem, Reference, Sort, SubqueryKind, WindowCall, WindowFunction,
 };
 use repark_plan_spec::{
     CastMode, Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit,
@@ -14,7 +14,7 @@ use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::output::{Shape, Subqueried};
 use crate::relation::{Output, OutputItem, stack_of};
-use crate::rules::{GroupSource, HavingSource, Misplaced, Offending, SortSource};
+use crate::rules::{GroupSource, HavingSource, Misplaced, Offending};
 use crate::scope::{Entry, ScopeStack};
 use crate::sort::{Fallback, shown};
 use crate::unsupported::Unsupported;
@@ -726,7 +726,7 @@ impl Binder<'_> {
         false
     }
 
-    fn above(
+    pub(crate) fn above(
         &mut self,
         value: &Expr,
         columns: &[OutputItem],
@@ -853,89 +853,10 @@ impl Binder<'_> {
         );
         self.above(&cast, columns, above, project, order)
     }
-
-    fn grouped_order(
-        &mut self,
-        order: &[SortItem],
-        columns: &[OutputItem],
-        above: &Above<'_>,
-        project: &mut Vec<ProjectItem>,
-    ) -> Result<Vec<SortKey>, Error> {
-        let sorts = self.inputs.dialect.sorts();
-        if sorts.sources().first() != Some(&SortSource::Output) {
-            return Err(Error::internal(
-                "the sort lookup order does not start with the output",
-            ));
-        }
-        let mut keys = Vec::with_capacity(order.len());
-        for item in order {
-            let (ascending, nulls_first) = self.direction(item);
-            let ordinal = if let ExprKind::Literal { value } = &item.value.kind {
-                sorts.ordinal(value, self.inputs.settings)
-            } else {
-                None
-            };
-            let (value, shape) = if let Some(position) = ordinal {
-                let found = usize::try_from(position)
-                    .ok()
-                    .and_then(|position| position.checked_sub(1))
-                    .and_then(|at| columns.get(at));
-                let Some(column) = found else {
-                    return Err(self.place(
-                        sorts.out_of_range(position, columns.len()),
-                        &item.value.origin,
-                    ));
-                };
-                (
-                    Bound::Column(Reference {
-                        id: column.id,
-                        data_type: column.data_type.clone(),
-                        nullable: column.nullable,
-                    }),
-                    Shape::Column(column.name.clone()),
-                )
-            } else {
-                let held = if above.having || above.windowed {
-                    self.collected.take()
-                } else {
-                    None
-                };
-                let outer = self.misplaced.replace(Misplaced::SortOverHaving);
-                let value = self.above(
-                    &item.value,
-                    columns,
-                    above,
-                    project,
-                    if above.windowed {
-                        &[HavingSource::Output]
-                    } else {
-                        &[HavingSource::Output, HavingSource::Input]
-                    },
-                );
-                self.misplaced = outer;
-                if held.is_some() {
-                    self.collected = held;
-                }
-                let value = value?;
-                let shape = Shape::Column(String::new());
-                (value, shape)
-            };
-            let sql = self.sql_of(&shape).unwrap_or_default();
-            sorts
-                .orderable(&value.data_type(), &sql, ascending, nulls_first)
-                .map_err(|error| self.place(error, &item.value.origin))?;
-            keys.push(SortKey {
-                value,
-                ascending,
-                nulls_first,
-            });
-        }
-        Ok(keys)
-    }
 }
 
 pub(crate) struct Above<'k> {
-    windowed: bool,
+    pub windowed: bool,
     pub entries: Vec<Entry>,
     pub keys: &'k [Keyed],
     pub grouped: bool,
