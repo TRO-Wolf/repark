@@ -188,7 +188,12 @@ pub trait TypeRules {
         mode: &Mode,
     ) -> Result<DataType, Error>;
 
-    fn set_output(&self, operation: SetOperation, types: &[DataType]) -> Result<(), Error>;
+    fn set_output(
+        &self,
+        operation: SetOperation,
+        names: &[String],
+        types: &[DataType],
+    ) -> Result<(), Error>;
 
     fn set_merged(&self, operation: SetOperation, left: &DataType, right: &DataType) -> DataType;
 

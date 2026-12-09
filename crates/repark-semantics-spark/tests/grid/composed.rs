@@ -17,7 +17,6 @@ use repark_types::{DataType, Field, Schema};
 use crate::support::{
     GRID_TABLE, World, bind, every_function, families, fixture, loaded, parse, world,
 };
-use crate::typing::harness::TRY_LOWER_BOUND;
 
 pub const SETS: &[&str] = &["a3.", "f2.", "f3."];
 const PAIR: &str = "CREATE TEMPORARY VIEW p AS SELECT ";
@@ -187,15 +186,9 @@ fn bind_in(
         text: Some(text),
     };
     let bound = analyze(&statement, &inputs)?;
-    match validate(&bound) {
-        Err(error) if !(error.message().contains(TRY_LOWER_BOUND) && text.contains("TRY_CAST")) => {
-            Err(Error::internal(format!(
-                "invalid plan: {}",
-                error.message()
-            )))
-        }
-        Ok(()) | Err(_) => Ok(bound),
-    }
+    validate(&bound)
+        .map_err(|error| Error::internal(format!("invalid plan: {}", error.message())))?;
+    Ok(bound)
 }
 
 fn engine_refusal(error: &Error) -> String {

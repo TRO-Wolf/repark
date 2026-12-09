@@ -1,13 +1,9 @@
 cell	shape	kind	field	engine	spark
-a3.h1.set13	set	column	types	STRUCT<a: INT>	STRUCT<a: INT NOT NULL>
-a3.h1.set14	set	column	types	STRUCT<a: INT>	STRUCT<a: INT NOT NULL>
 a3.k0	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k100	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k1000	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1001	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-a3.k1003	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1004	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3.k1006	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1008	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k1009	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxy	answered
 a3.k1010	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
@@ -90,7 +86,6 @@ a3.k1178	corpus	refuses where Spark answers	outcome	not yet: the non-scalar func
 a3.k1180	corpus	error text	condition	not yet: the function listagg	DATATYPE_MISMATCH.DATA_DIFF_TYPES
 a3.k1182	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k1184	corpus	error text	condition	not yet: the function my_double	UNRESOLVED_ROUTINE
-a3.k1185	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1189	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k1192	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k1194	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
@@ -144,7 +139,6 @@ a3.k1316	corpus	refuses where Spark answers	outcome	not yet: the function try_av
 a3.k1319	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k132	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
 a3.k1323	corpus	refuses where Spark answers	outcome	not yet: the function mode	answered
-a3.k1326	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1327	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k1333	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k1336	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
@@ -154,7 +148,6 @@ a3.k1346	corpus	error text	condition	not yet: the function percentile_approx	DAT
 a3.k1348	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k1349	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
 a3.k135	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1354	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1357	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k1358	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k1359	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxx	answered
@@ -227,7 +220,6 @@ a3.k1501	corpus	refuses where Spark answers	outcome	not yet: the non-scalar func
 a3.k1505	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k1506	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function bit_and	answered
 a3.k1507	corpus	error text	condition	not yet: a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks	INVALID_SCHEMA.NON_STRING_LITERAL
-a3.k1509	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k151	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k1514	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k1516	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
@@ -258,7 +250,6 @@ a3.k1582	corpus	refuses where Spark answers	outcome	not yet: the non-scalar func
 a3.k1583	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1584	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k1587	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
-a3.k1590	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1591	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k1593	corpus	error text	condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	COLLATION_INVALID_NAME
 a3.k1596	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
@@ -288,8 +279,6 @@ a3.k1650	corpus	refuses where Spark answers	outcome	not yet: the function percen
 a3.k1657	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1659	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k1660	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-a3.k1664	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
-a3.k1667	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1670	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function explode_outer	answered
 a3.k1671	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3.k1672	corpus	error text	condition	not yet: a recursive common table expression	CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE
@@ -327,7 +316,6 @@ a3.k1732	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k1735	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k1737	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k1739	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1741	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1747	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k1749	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k1751	corpus	refuses where Spark answers	outcome	not yet: the function regr_intercept	answered
@@ -358,7 +346,6 @@ a3.k18	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxy
 a3.k1800	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_agg	answered
 a3.k1803	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1805	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
-a3.k1807	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1808	corpus	error text	condition	not yet: the function theta_union	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3.k1809	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function avg	answered
 a3.k1810	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
@@ -396,7 +383,6 @@ a3.k1877	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggr
 a3.k1878	corpus	error text	condition	not yet: a join	TABLE_OR_VIEW_NOT_FOUND
 a3.k1880	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k1882	corpus	error text	condition	not yet: a subquery	NOT_A_CONSTANT_STRING.NOT_CONSTANT
-a3.k1887	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k1888	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k1891	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k1892	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
@@ -420,7 +406,6 @@ a3.k1913	corpus	error text	condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRES
 a3.k1919	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k1920	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function mean	answered
 a3.k1926	corpus	error text	condition	not yet: a join	TABLE_OR_VIEW_NOT_FOUND
-a3.k1928	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k194	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function any	answered
 a3.k1940	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k1942	corpus	error text	condition	not yet: a recursive common table expression	CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE
@@ -463,7 +448,6 @@ a3.k2023	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k2026	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k2033	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k2034	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
-a3.k2037	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2038	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2039	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2041	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
@@ -485,7 +469,6 @@ a3.k2089	corpus	refuses where Spark answers	outcome	not yet: the function percen
 a3.k2091	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.UNEXPECTED_NULL
 a3.k2092	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k2093	corpus	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
-a3.k2094	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2098	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k2101	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
 a3.k2102	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
@@ -513,7 +496,6 @@ a3.k2159	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k217	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k2172	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2175	corpus	refuses where Spark answers	outcome	not yet: the function percentile	answered
-a3.k2179	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2182	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k2184	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3.k2190	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -556,7 +538,6 @@ a3.k2270	corpus	error text	condition	not yet: a recursive common table expressio
 a3.k2271	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3.k2276	corpus	refuses where Spark answers	outcome	not yet: the function regr_avgx	answered
 a3.k2278	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
-a3.k2279	corpus	column	types	STRUCT<x: INT, y: STRING>	STRUCT<x: INT NOT NULL, y: STRING>
 a3.k2281	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2283	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2285	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
@@ -639,7 +620,6 @@ a3.k2479	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k2481	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2482	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2487	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
-a3.k2488	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2489	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k249	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2490	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -648,13 +628,11 @@ a3.k2493	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_
 a3.k250	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k2503	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k2504	corpus	error text	condition	not yet: the function approx_percentile_cont	UNRESOLVED_ROUTINE
-a3.k2505	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2513	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function sum	answered
 a3.k2514	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxx	answered
 a3.k2518	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k253	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3.k2530	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
-a3.k2531	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2533	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k2534	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2535	corpus	error text	condition	not yet: a recursive common table expression	UNION_NOT_SUPPORTED_IN_RECURSIVE_CTE
@@ -669,7 +647,6 @@ a3.k2555	corpus	refuses where Spark answers	outcome	not yet: the non-scalar func
 a3.k2556	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function stddev_pop	answered
 a3.k2557	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2565	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
-a3.k2571	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2572	corpus	error text	condition	not yet: the relation Function	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 a3.k2573	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3.k2574	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
@@ -714,11 +691,9 @@ a3.k2658	corpus	error text	condition	not yet: a recursive common table expressio
 a3.k2660	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k2665	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3.k2667	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3.k2669	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2673	corpus	error text	condition	not yet: the function theta_sketch_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3.k2674	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_estimate	answered
 a3.k2678	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3.k2679	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2684	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
 a3.k269	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2690	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function json_tuple	answered
@@ -746,7 +721,6 @@ a3.k2737	corpus	refuses where Spark answers	outcome	not yet: the function kll_me
 a3.k2739	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k274	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k2740	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
-a3.k2744	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2746	corpus	refuses where Spark answers	outcome	not yet: the expression IDENTIFIER	answered
 a3.k2749	corpus	refuses where Spark answers	outcome	not yet: a parser with options	answered
 a3.k275	corpus	error text	condition	not yet: the expression IDENTIFIER	NOT_A_CONSTANT_STRING.NULL
@@ -763,7 +737,6 @@ a3.k2770	corpus	refuses where Spark answers	outcome	not yet: a recursive common 
 a3.k2771	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k2772	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2780	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
-a3.k2781	corpus	column	types	STRUCT<x: INT, y: STRING>	STRUCT<x: INT NOT NULL, y: STRING>
 a3.k2784	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3.k2787	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k279	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
@@ -772,7 +745,6 @@ a3.k2793	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2797	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2801	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k2802	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_agg	answered
-a3.k2803	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k2805	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k2809	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2811	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
@@ -891,7 +863,6 @@ a3.k546	corpus	error text	condition	not yet: a recursive common table expression
 a3.k549	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
 a3.k551	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k552	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3.k553	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k556	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k558	corpus	error text	condition	not yet: the expression IDENTIFIER	NOT_A_CONSTANT_STRING.NOT_CONSTANT
 a3.k56	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function sum	answered
@@ -917,8 +888,6 @@ a3.k609	corpus	refuses where Spark answers	outcome	not yet: the function percent
 a3.k61	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k614	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k619	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
-a3.k620	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
-a3.k623	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k627	corpus	error text	condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	UNRESOLVED_ROUTINE
 a3.k630	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k631	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
@@ -944,9 +913,7 @@ a3.k682	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_E
 a3.k683	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k686	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k687	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3.k691	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k70	corpus	error text	condition	not yet: a subquery	NOT_A_CONSTANT_STRING.NOT_CONSTANT
-a3.k700	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k701	corpus	error text	condition	not yet: the function theta_intersection	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3.k702	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k708	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
@@ -964,7 +931,6 @@ a3.k728	corpus	refuses where Spark answers	outcome	not yet: the function regr_sl
 a3.k73	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_estimate	answered
 a3.k731	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k732	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function json_tuple	answered
-a3.k733	corpus	column	types	STRUCT<x: INT, y: STRING>	STRUCT<x: INT NOT NULL, y: STRING>
 a3.k735	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function approx_count_distinct	answered
 a3.k737	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function count	answered
 a3.k74	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
@@ -1025,7 +991,6 @@ a3.k876	corpus	error text	condition	not yet: a recursive common table expression
 a3.k879	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k880	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function sum	answered
 a3.k883	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
-a3.k886	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k891	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k894	corpus	refuses where Spark answers	outcome	not yet: the function regr_slope	answered
 a3.k897	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function stddev_samp	answered
@@ -1062,14 +1027,12 @@ a3.k962	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answ
 a3.k963	corpus	refuses where Spark answers	outcome	not yet: the function histogram_numeric	answered
 a3.k964	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
 a3.k965	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
-a3.k966	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k968	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k97	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k973	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
 a3.k974	corpus	error text	condition	not yet: the non-scalar function sum	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3.k976	corpus	error text	condition	not yet: the function struct	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.k979	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
-a3.k98	corpus	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 a3.k988	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3.k990	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k994	corpus	error text	condition	not yet: the function bitmap_or_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -1164,7 +1127,6 @@ a3.s1.limit477	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFF
 a3.s1.limit905	limit	error text	parameters	expr="rand()"; name=limit	expr="_nondeterministic"; name=limit
 a3.s1.limit955	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 a3.s1.limit973	limit	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
-a3.s1.set1192	set	column	types	STRUCT<A: INT>	STRUCT<A: INT NOT NULL>
 a3.s1.set285	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set312	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set37	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
@@ -1174,10 +1136,6 @@ a3.s1.set69	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set773	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set969	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
 a3.s1.set993	set	error text	condition	INCOMPATIBLE_COLUMN_TYPE	INTERNAL_ERROR
-f2.s2.set226	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
-f2.s2.set826	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
-f3.s3.set730	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_VARIANT_TYPE
-f3.s3.set906	set	error text	condition	not yet: the error UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE	UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE
 x4.s9.limitai59	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitai60	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
 x4.s9.limitai61	limitai	refuses where Spark answers	outcome	not yet: a LIMIT or OFFSET value that is no literal	answered
@@ -1192,8 +1150,6 @@ x4.s9.limitni65	limitni	error text	condition	not yet: the expression Parameter	U
 x4.s9.limitni66	limitni	error text	condition	not yet: the expression Parameter	UNBOUND_SQL_PARAMETER
 x4.s9.limitni71	limitni	error text	condition	not yet: a subquery	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 x4.s9.limitni72	limitni	refuses where Spark answers	outcome	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE	answered
-x4.s9.setai102	setai	column	types	ARRAY<INT> elements nullable	ARRAY<INT> elements not null
-x4.s9.setni102	setni	column	types	ARRAY<INT> elements nullable	ARRAY<INT> elements not null
 x5.s9.chain11	chain	refuses where Spark answers	outcome	not yet: common table expressions read more often than the binding budget	answered
 x5.s9.chain12	chain	refuses where Spark answers	outcome	not yet: common table expressions read more often than the binding budget	answered
 x5.s9.grouped100x50	grouped100x	refuses where Spark answers	outcome	not yet: common table expressions read more often than the binding budget	answered

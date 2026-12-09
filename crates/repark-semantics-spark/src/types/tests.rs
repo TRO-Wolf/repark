@@ -1,4 +1,4 @@
-use repark_analyzer::{Branches, TypeRules};
+use repark_analyzer::{Branches, SetOperation, SetOperator, TypeRules};
 use repark_error::Condition;
 use repark_function_api::{Mode, Setting};
 use repark_types::DataType;
@@ -133,4 +133,81 @@ fn strings_of_two_collations_meet_only_where_spark_merges_their_shapes() {
         Some("[\"STRING COLLATE NULL\", \"ARRAY<STRING COLLATE NULL>\"]"),
         "case.u.shape:6,5"
     );
+}
+
+#[test]
+fn a_set_refusal_names_the_first_side_column_and_its_type() {
+    let names = ["k".to_string(), "a".to_string()];
+    let map = DataType::map(DataType::string(), DataType::Integer, true);
+    let intersect = SetOperation {
+        operator: SetOperator::Intersect,
+        distinct: true,
+    };
+    let refused = SparkTypes::default()
+        .set_output(intersect, &names, &[DataType::Integer, map])
+        .unwrap_err();
+    assert_eq!(
+        refused.condition(),
+        Condition::UnsupportedFeatureSetOperationOnMapType,
+        "f3.s3.set906"
+    );
+    assert_eq!(refused.parameter("colName"), Some("`a`"), "f3.s3.set906");
+    assert_eq!(
+        refused.parameter("dataType"),
+        Some("\"MAP<STRING, INT>\""),
+        "f3.s3.set906"
+    );
+    let except = SetOperation {
+        operator: SetOperator::Except,
+        distinct: false,
+    };
+    let refused = SparkTypes::default()
+        .set_output(except, &names, &[DataType::Integer, DataType::Variant])
+        .unwrap_err();
+    assert_eq!(
+        refused.condition(),
+        Condition::UnsupportedFeatureSetOperationOnVariantType,
+        "f2.s2.set226"
+    );
+    assert_eq!(refused.parameter("colName"), Some("`a`"), "f2.s2.set226");
+    assert_eq!(
+        refused.parameter("dataType"),
+        Some("\"VARIANT\""),
+        "f2.s2.set226"
+    );
+}
+
+#[test]
+fn a_set_refusal_names_the_first_banned_column() {
+    let map = DataType::map(DataType::string(), DataType::Integer, true);
+    let intersect = SetOperation {
+        operator: SetOperator::Intersect,
+        distinct: true,
+    };
+    let names = ["k".to_string(), "m".to_string(), "am".to_string()];
+    let types = [
+        DataType::Integer,
+        map.clone(),
+        DataType::array(map.clone(), true),
+    ];
+    let refused = SparkTypes::default()
+        .set_output(intersect, &names, &types)
+        .unwrap_err();
+    assert_eq!(
+        refused.condition(),
+        Condition::UnsupportedFeatureSetOperationOnMapType
+    );
+    assert_eq!(refused.parameter("colName"), Some("`m`"));
+    assert_eq!(refused.parameter("dataType"), Some("\"MAP<STRING, INT>\""));
+    let names = ["v1".to_string(), "v2".to_string()];
+    let types = [DataType::Variant, DataType::array(DataType::Variant, true)];
+    let refused = SparkTypes::default()
+        .set_output(intersect, &names, &types)
+        .unwrap_err();
+    assert_eq!(
+        refused.condition(),
+        Condition::UnsupportedFeatureSetOperationOnVariantType
+    );
+    assert_eq!(refused.parameter("colName"), Some("`v1`"));
+    assert_eq!(refused.parameter("dataType"), Some("\"VARIANT\""));
 }

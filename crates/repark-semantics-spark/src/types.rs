@@ -484,16 +484,28 @@ impl TypeRules for SparkTypes {
             .all(|other| first.same_type(other, self.case_sensitive))
     }
 
-    fn set_output(&self, operation: SetOperation, types: &[DataType]) -> Result<(), Error> {
+    fn set_output(
+        &self,
+        operation: SetOperation,
+        names: &[String],
+        types: &[DataType],
+    ) -> Result<(), Error> {
         if operation.operator == repark_analyzer::SetOperator::Union && !operation.distinct {
             return Ok(());
         }
         for (ban, condition) in crate::relations::SPARK_RELATIONS.set_distinct.rule {
-            if types
+            let banned = names
                 .iter()
-                .any(|found| crate::relations::holds(found, *ban))
-            {
-                return Err(crate::relations::spark_error(condition, &[]));
+                .zip(types)
+                .find(|(_, found)| crate::relations::holds(found, *ban));
+            if let Some((name, data_type)) = banned {
+                return Err(crate::relations::spark_error(
+                    condition,
+                    &[
+                        ("colName", format!("`{name}`")),
+                        ("dataType", quoted_type(&data_type.sql())),
+                    ],
+                ));
             }
         }
         Ok(())

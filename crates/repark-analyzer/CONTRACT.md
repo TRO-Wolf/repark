@@ -83,13 +83,13 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A3a-C2 | refuses where Spark answers | A `LIMIT` or `OFFSET` value that is foldable but no literal (`1 + 1`, `CAST(1 AS INT)`, `abs(-1)`) is refused by name: the analyzer evaluates nothing. Three corpus statements use a cast. |
 | A3a-C3 | refuses where Spark answers | A common table expression is bound again at each read, under a budget of 4,096 bindings. A chain in which each definition reads the one before it twice is refused from 11 deep, and so are 5,000 reads of one definition. Cost stays bounded. |
 | A3a-C4 | error text | `LIMIT ?`, `LIMIT :n` and `LIMIT (SELECT 1)` are refused by name, where Spark reports an unbound parameter or an unfoldable limit. |
-| A3a-C5 | wrong nested nullability, on a form the corpus never uses | `INTERSECT` or `EXCEPT` whose second side has wider nested nullability than the first keeps the wider type, where Spark keeps the first side's. The logical plan's validator requires every input to fit the output. Five cells. Close by letting the validator ignore nullability of the later inputs of these two operators. |
 | A3a-C6 | latent | The analyzer ignores the column list of a `Values` relation, which the SQL parser always leaves empty. |
 | A3b-C1 | refuses where Spark answers | `SORT BY` and `CLUSTER BY` are refused by name, and `DISTRIBUTE BY` as the relation Repartition. Four corpus statements. |
 | A3b-C2 | refuses where Spark answers | A sort key qualified by a table of the first side of a set operation (`... UNION ALL ... ORDER BY p.a`) is not found: Spark's union keeps the first side's qualifiers. Not in the corpus. |
 | A3b-C3 | refuses where Spark answers | A sort key the select list dropped is carried through one projection only. Spark carries it through every single-input node but `DISTINCT`, an alias and a pipe, so `(SELECT a FROM p LIMIT 1) ORDER BY b` answers there. Not in the corpus. |
 | A3b-C4 | latent | A dialect whose sort lookup does not start with the output columns gets an internal error; Spark's starts there. |
 | A3b-C5 | not measured | Which error wins when a sort key is wrong in two ways, or `DISTINCT` meets another error, belongs to unit A5. |
+| VAL1-C1 | tree shape | The later side of an `INTERSECT` or `EXCEPT` whose struct field names differ from the first side's only in letter case gets a cast Spark does not add. The cast cannot fail, the output type is Spark's, and the plan is valid. |
 
 ## Ideas this follows
 

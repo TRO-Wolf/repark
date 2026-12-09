@@ -3,10 +3,10 @@ use repark_function_api::{FunctionId, Mode, Output, ResolvedSignature};
 use repark_types::{DataType, Field, Scalar, Schema};
 
 use super::validate;
-use crate::expr::{Expr, Subquery, SubqueryKind};
+use crate::expr::{CastKind, Expr, Subquery, SubqueryKind};
 use crate::id::Ids;
 use crate::invariant::Invariant;
-use crate::plan::{DependentKind, JoinKind, Plan};
+use crate::plan::{DependentKind, JoinKind, Plan, SetKind};
 use crate::statement::{Delete, OutputColumn, Statement};
 use crate::table::{CatalogRef, Scan, ScanSource, TableRef};
 
@@ -144,6 +144,91 @@ fn invariant_3_an_argument_unlike_its_signature_is_rejected() {
     );
     let filtered = plan.filter(Expr::call(equals(), vec![id, wide]));
     assert_eq!(rejected(&Statement::query(filtered, &[])), Invariant::Types);
+}
+
+fn cast_over(input_nullable: bool, kind: CastKind, stored_nullable: bool) -> Statement {
+    let mut ids = Ids::new();
+    let value = if input_nullable {
+        Scalar::Null(DataType::Integer)
+    } else {
+        Scalar::Integer(1)
+    };
+    let column = ids.column("v", DataType::Integer, input_nullable);
+    let input = column.reference();
+    let values = Plan::values(vec![column], vec![vec![Expr::literal(value)]]);
+    let cast = input.cast(DataType::Long, stored_nullable, kind, Mode::default());
+    let defined = ids.column("c", DataType::Long, stored_nullable);
+    let id = defined.id;
+    Statement::query(values.project(vec![defined.define(cast)]), &[(id, "c")])
+}
+
+#[test]
+fn invariant_3_a_cast_stored_not_null_over_a_nullable_input_is_rejected() {
+    for kind in [CastKind::Explicit, CastKind::Implicit, CastKind::Store] {
+        assert_eq!(rejected(&cast_over(true, kind, false)), Invariant::Types);
+        validate(&cast_over(true, kind, true)).unwrap();
+        validate(&cast_over(false, kind, false)).unwrap();
+    }
+}
+
+#[test]
+fn invariant_3_a_try_cast_stored_not_null_over_a_nullable_input_is_rejected() {
+    assert_eq!(
+        rejected(&cast_over(true, CastKind::Try, false)),
+        Invariant::Types
+    );
+    validate(&cast_over(true, CastKind::Try, true)).unwrap();
+}
+
+#[test]
+fn invariant_3_a_try_cast_keeps_the_not_null_the_dialect_gives_a_not_null_input() {
+    validate(&cast_over(false, CastKind::Try, false)).unwrap();
+    validate(&cast_over(false, CastKind::Try, true)).unwrap();
+}
+
+fn set_side(ids: &mut Ids, contains_null: bool) -> Plan {
+    let data_type = DataType::array(DataType::Integer, contains_null);
+    let column = ids.column("v", data_type.clone(), true);
+    Plan::values(
+        vec![column],
+        vec![vec![Expr::literal(Scalar::Null(data_type))]],
+    )
+}
+
+fn set_of(kind: SetKind, first: bool, later: bool, output: bool) -> Statement {
+    let mut ids = Ids::new();
+    let inputs = vec![set_side(&mut ids, first), set_side(&mut ids, later)];
+    let column = ids.column("v", DataType::array(DataType::Integer, output), true);
+    let id = column.id;
+    let plan = Plan::set_operation(kind, true, inputs, vec![column]);
+    Statement::query(plan, &[(id, "v")])
+}
+
+#[test]
+fn invariant_3_a_union_input_wider_than_its_output_is_rejected() {
+    assert_eq!(
+        rejected(&set_of(SetKind::Union, false, true, false)),
+        Invariant::Types
+    );
+    validate(&set_of(SetKind::Union, false, true, true)).unwrap();
+}
+
+#[test]
+fn invariant_3_an_intersect_whose_first_input_does_not_fit_the_output_is_rejected() {
+    for kind in [SetKind::Intersect, SetKind::Except] {
+        assert_eq!(
+            rejected(&set_of(kind, true, false, false)),
+            Invariant::Types
+        );
+        validate(&set_of(kind, true, false, true)).unwrap();
+    }
+}
+
+#[test]
+fn invariant_3_a_later_intersect_or_except_input_is_compared_without_nullability() {
+    for kind in [SetKind::Intersect, SetKind::Except] {
+        validate(&set_of(kind, false, true, false)).unwrap();
+    }
 }
 
 #[test]
