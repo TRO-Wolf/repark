@@ -169,6 +169,10 @@ ASSEMBLED = (
     "DEV-ONLY: the test kit assembles the lookup of every built-in from the family tables and "
     "compares each declaration with its cells recorded from Spark"
 )
+DIALECT_ASSEMBLED = (
+    "DEV-ONLY: the dialect's statement tests bind against the lookup of every built-in, "
+    "assembled from the family tables as the test kit assembles it"
+)
 
 # The explicit edge table: (source, target) -> (permitted kinds, why the edge exists). EVERY
 # internal edge must appear here, so adding a dependency is a two-file change — the manifest
@@ -438,6 +442,13 @@ ALLOWED_EDGES: dict[tuple[str, str], tuple[frozenset[str], str]] = {
         frozenset({"dev"}),
         "DEV-ONLY: the tests describe the grid's tables and views to the analyzer",
     ),
+    ("repark-semantics-spark", "repark-fn-numeric"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
+    ("repark-semantics-spark", "repark-fn-string"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
+    ("repark-semantics-spark", "repark-fn-datetime"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
+    ("repark-semantics-spark", "repark-fn-nested"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
+    ("repark-semantics-spark", "repark-fn-semi"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
+    ("repark-semantics-spark", "repark-fn-cast"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
+    ("repark-semantics-spark", "repark-fn-aggregate"): (frozenset({"dev"}), DIALECT_ASSEMBLED),
     ("repark-function-api", "repark-parser-spark"): (
         frozenset({"dev"}),
         "DEV-ONLY: the measured cells name types as Spark writes them, and the parser is the one "

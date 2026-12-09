@@ -1,7 +1,6 @@
 cell	shape	kind	field	engine	spark
 a3b.k10	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k100	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3b.k102	corpus	refuses where Spark answers	outcome	not yet: the function double	answered
 a3b.k103	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k106	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k107	corpus	error text	condition	not yet: GROUP BY or an aggregate	AMBIGUOUS_REFERENCE
@@ -9,42 +8,39 @@ a3b.k108	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORT
 a3b.k11	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k110	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k111	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k112	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k112	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 a3b.k114	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_ROUTINE
 a3b.k116	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k118	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k12	corpus	error text	condition	not yet: GROUP BY or an aggregate	AMBIGUOUS_REFERENCE
 a3b.k120	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k121	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k124	corpus	refuses where Spark answers	outcome	not yet: the function from_csv	answered
 a3b.k125	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3b.k126	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k129	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.k13	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k13	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function json_tuple	answered
 a3b.k130	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k131	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k132	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3b.k133	corpus	refuses where Spark answers	outcome	not yet: the function map	answered
+a3b.k133	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3b.k136	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k137	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
+a3b.k137	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3b.k138	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3b.k140	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.k141	corpus	refuses where Spark answers	outcome	not yet: the function double	answered
-a3b.k142	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
-a3b.k144	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
+a3b.k142	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function posexplode	answered
+a3b.k144	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3b.k145	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.k146	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k146	corpus	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
 a3b.k147	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k148	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k149	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k15	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k150	corpus	refuses where Spark answers	outcome	not yet: the function split	answered
 a3b.k154	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k155	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k156	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k156	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 a3b.k157	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3b.k158	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k16	corpus	error text	condition	not yet: the function from_csv	FIELD_NOT_FOUND
+a3b.k16	corpus	error text	condition	not yet: a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks	FIELD_NOT_FOUND
 a3b.k160	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k161	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3b.k162	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
@@ -52,15 +48,12 @@ a3b.k165	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggr
 a3b.k166	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3b.k167	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k169	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k17	corpus	refuses where Spark answers	outcome	not yet: the function make_date	answered
 a3b.k171	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k172	corpus	error text	condition	not yet: GROUP BY or an aggregate	AMBIGUOUS_REFERENCE
 a3b.k173	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k174	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k177	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k178	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k18	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
-a3b.k181	corpus	refuses where Spark answers	outcome	not yet: the function double	answered
 a3b.k182	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k183	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k184	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
@@ -68,65 +61,61 @@ a3b.k186	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggr
 a3b.k187	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
 a3b.k188	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k19	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k191	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k191	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function posexplode	answered
 a3b.k192	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k194	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k196	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k198	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k199	corpus	error text	condition	not yet: the function my_double	UNRESOLVED_ROUTINE
 a3b.k2	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3b.k21	corpus	error text	condition	not yet: the function array	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
 a3b.k25	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k26	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k28	corpus	refuses where Spark answers	outcome	not yet: the function json_tuple	answered
+a3b.k28	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function json_tuple	answered
 a3b.k29	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k30	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k31	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k31	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3b.k34	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3b.k35	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k37	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k40	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
-a3b.k41	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k40	corpus	column	names	from_xml(xml, a INT, b STRING)	from_xml(xml)
+a3b.k41	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function posexplode_outer	answered
 a3b.k42	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k44	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k45	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k46	corpus	refuses where Spark answers	outcome	not yet: the function make_date	answered
+a3b.k46	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3b.k47	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k50	corpus	error text	condition	not yet: the function array	UDTF_ALIAS_NUMBER_MISMATCH
+a3b.k50	corpus	error text	condition	not yet: the non-scalar function posexplode	UDTF_ALIAS_NUMBER_MISMATCH
 a3b.k52	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3b.k56	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k58	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k61	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k61	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function posexplode	answered
 a3b.k62	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k63	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k64	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k66	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k67	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k70	corpus	refuses where Spark answers	outcome	not yet: the relation PipeOperator	answered
-a3b.k72	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
-a3b.k74	corpus	refuses where Spark answers	outcome	not yet: the function named_struct	answered
+a3b.k72	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
+a3b.k74	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3b.k75	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k76	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k77	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k78	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k80	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k80	corpus	refuses where Spark answers	outcome	not yet: a parser with options	answered
 a3b.k81	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
-a3b.k82	corpus	refuses where Spark answers	outcome	not yet: the function startswith	answered
-a3b.k85	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
 a3b.k88	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.k9	corpus	refuses where Spark answers	outcome	not yet: the function int	answered
 a3b.k90	corpus	error text	condition	not yet: GROUP BY or an aggregate	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k91	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k92	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k93	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k95	corpus	refuses where Spark answers	outcome	not yet: GROUP BY or an aggregate	answered
 a3b.k97	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3b.k98	corpus	refuses where Spark answers	outcome	not yet: the function array	answered
+a3b.k98	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 a3b.s1.above1007	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1041	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1048	above	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1076	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above1104	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above1104	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1154	above	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above116	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1177	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
@@ -134,21 +123,21 @@ a3b.s1.above1186	above	refuses where Spark answers	outcome	not yet: a subquery	a
 a3b.s1.above1190	above	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1203	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above121	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above1212	above	refuses where Spark answers	outcome	not yet: the function max	answered
+a3b.s1.above1212	above	refuses where Spark answers	outcome	not yet: the non-scalar function max	answered
 a3b.s1.above1242	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1257	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1278	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above1302	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.above1330	above	error text	condition	not yet: the function max	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3b.s1.above1330	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above1340	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1353	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1367	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.above1371	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above1371	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1454	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1469	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above166	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above179	above	refuses where Spark answers	outcome	not yet: the function max	answered
-a3b.s1.above184	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above166	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above179	above	refuses where Spark answers	outcome	not yet: the non-scalar function max	answered
+a3b.s1.above184	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above193	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above197	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above204	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
@@ -156,28 +145,28 @@ a3b.s1.above255	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN
 a3b.s1.above268	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above299	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3b.s1.above327	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above369	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above369	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above395	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3b.s1.above404	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.above417	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above43	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above417	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above43	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above431	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above447	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above449	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above454	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above470	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.s1.above49	above	error text	condition	not yet: the function max	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3b.s1.above49	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above501	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above535	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above537	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above559	above	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above577	above	refuses where Spark answers	outcome	not yet: a join	answered
-a3b.s1.above689	above	error text	condition	not yet: the function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above708	above	error text	condition	not yet: the function max	ORDER_BY_POS_OUT_OF_RANGE
+a3b.s1.above689	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above708	above	error text	condition	not yet: the non-scalar function max	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above755	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above818	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above850	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above859	above	error text	condition	not yet: the function max	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3b.s1.above859	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above884	above	error text	condition	not yet: a subquery	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above895	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above92	above	error text	condition	not yet: GROUP BY or an aggregate	UNRESOLVED_COLUMN.WITH_SUGGESTION
@@ -185,20 +174,6 @@ a3b.s1.above932	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.W
 a3b.s1.above98	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.all1368	all	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.all374	all	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.names1019	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names1026	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names1077	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names1436	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names21	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names22	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names230	names	error text	condition	not yet: the function coalesce	DATATYPE_MISMATCH.DATA_DIFF_TYPES
-a3b.s1.names556	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names560	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names738	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names750	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names823	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names874	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
-a3b.s1.names951	names	refuses where Spark answers	outcome	not yet: the function coalesce	answered
 a3b.s1.ordinals1	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.ordinals1013	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.ordinals1028	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
@@ -228,21 +203,15 @@ a3b.s1.ordinals897	ordinals	error text	condition	not yet: the error ORDER_BY_POS
 a3b.s1.ordinals937	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.ordinals986	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.paths103	paths	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3b.s1.paths1037	paths	refuses where Spark answers	outcome	not yet: the function element_at	answered
-a3b.s1.paths1149	paths	error text	condition	not yet: the function element_at	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
+a3b.s1.paths1149	paths	error text	condition	not yet: element_at over a map	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
 a3b.s1.paths1153	paths	refuses where Spark answers	outcome	not yet: the expression an extraction from a value that is no column	answered
 a3b.s1.paths1188	paths	refuses where Spark answers	outcome	not yet: the expression an extraction from a value that is no column	answered
-a3b.s1.paths1317	paths	error text	condition	not yet: the function element_at	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
-a3b.s1.paths1375	paths	refuses where Spark answers	outcome	not yet: the function element_at	answered
-a3b.s1.paths1429	paths	refuses where Spark answers	outcome	not yet: the function element_at	answered
+a3b.s1.paths1317	paths	error text	condition	not yet: element_at over a map	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
 a3b.s1.paths169	paths	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3b.s1.paths329	paths	error text	condition	not yet: the function element_at	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
-a3b.s1.paths360	paths	refuses where Spark answers	outcome	not yet: the function element_at	answered
+a3b.s1.paths329	paths	error text	condition	not yet: element_at over a map	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
 a3b.s1.paths423	paths	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3b.s1.paths641	paths	error text	condition	not yet: the function element_at	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
+a3b.s1.paths641	paths	error text	condition	not yet: element_at over a map	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
 a3b.s1.paths733	paths	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-a3b.s1.paths928	paths	refuses where Spark answers	outcome	not yet: the function element_at	answered
-a3b.s1.paths964	paths	refuses where Spark answers	outcome	not yet: the function element_at	answered
 a3b.s1.sortby1235	sortby	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3b.s1.sortby1283	sortby	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNSUPPORTED_FEATURE.PARTITION_BY_VARIANT
 a3b.s1.sortby1300	sortby	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered

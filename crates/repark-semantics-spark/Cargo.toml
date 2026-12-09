@@ -21,6 +21,13 @@ repark-types.workspace = true
 
 [dev-dependencies]
 repark-connector-api.workspace = true
+repark-fn-aggregate.workspace = true
+repark-fn-cast.workspace = true
+repark-fn-datetime.workspace = true
+repark-fn-nested.workspace = true
+repark-fn-numeric.workspace = true
+repark-fn-semi.workspace = true
+repark-fn-string.workspace = true
 repark-parser-spark.workspace = true
 repark-plan-logical.workspace = true
 repark-testkit.workspace = true

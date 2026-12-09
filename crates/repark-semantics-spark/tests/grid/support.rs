@@ -13,7 +13,7 @@ use repark_function_api::{
 };
 use repark_parser_spark::{ParseOptions, parse_statement};
 use repark_plan_logical::{ColumnId, Expr, Plan, Statement, validate};
-use repark_semantics_spark::Spark;
+use repark_semantics_spark::{Spark, declarations};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style, iceberg_metadata};
 use repark_testkit::function_lookup::MemoryFunctions;
 use repark_testkit::stored::AnswerSet;
@@ -185,6 +185,27 @@ pub fn functions() -> MemoryFunctions {
         function("isnotnull", test, 1, Vec::new()),
     ])
     .unwrap()
+}
+
+pub fn families() -> Vec<Declaration> {
+    [
+        repark_fn_numeric::declarations(),
+        repark_fn_string::declarations(),
+        repark_fn_datetime::declarations(),
+        repark_fn_nested::declarations(),
+        repark_fn_semi::declarations(),
+        repark_fn_cast::declarations(),
+        repark_fn_aggregate::declarations(),
+    ]
+    .into_iter()
+    .flat_map(Result::unwrap)
+    .collect()
+}
+
+pub fn every_function() -> MemoryFunctions {
+    let mut declared = declarations().unwrap();
+    declared.extend(families());
+    MemoryFunctions::new(declared).unwrap()
 }
 
 pub fn snapshot(case_sensitive: bool) -> Snapshot {
