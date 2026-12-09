@@ -5,6 +5,7 @@ use repark_analyzer::{
 use repark_conf::Snapshot;
 
 use crate::aggregates::SPARK_AGGREGATES;
+use crate::generators::SPARK_GENERATORS;
 use crate::identifiers::SparkIdentifiers;
 use crate::joins::SPARK_JOINS;
 use crate::names::SPARK_NAMES;
@@ -56,6 +57,10 @@ impl Dialect for Spark {
 
     fn subqueries(&self) -> &dyn repark_analyzer::SubqueryRules {
         &SPARK_SUBQUERIES
+    }
+
+    fn generators(&self) -> &dyn repark_analyzer::GeneratorRules {
+        &SPARK_GENERATORS
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {

@@ -111,6 +111,10 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A4a-C4 | plan shape | For struct and array pairs of an `IN` the engine adds a cast Spark leaves out; the result's type and nullability agree. Where only the value is cast Spark keeps a projection over the inner plan that the engine does not. |
 | A4b-C1 | printed name | Where the subject of a `BETWEEN` is an outer column, the engine lists that column twice in the subquery's printed name (`exists(a, a)`); Spark lists it once. The set of outer columns the plan carries is the same. Not in the corpus. |
 | A4b-C2 | error text | `HAVING EXISTS (... outer column ...)` where the outer column is not grouped, and an outer name two levels out or ambiguous: both engines refuse, with different conditions. |
+| A3f-C1 | refuses where Spark answers | A generator in an aggregate query; a generator over another generator's alias in the same select list (a lateral column alias); `range` over a foldable expression, a double or a string; a table function reading a column of an earlier relation; the DataFrame `Range` relation. `inline`, `inline_outer`, `stack` and three other table functions are declared by no crate. |
+| A3f-C2 | refuses where Spark fails | A generator whose argument holds a window function is refused by name; Spark fails on it too, most often with its own internal error. A statement that stacks more than 4,089 generators or `LATERAL VIEW`s is refused by name at the logical plan's depth limit; Spark was not measured at that size. |
+| A3f-C3 | error text | A generator in `GROUP BY`, `HAVING`, `ORDER BY` or inside an expression of a grouped select list keeps a refusal by name where Spark names its own condition. `range(0, (SELECT 1))` gives another condition than Spark's. |
+| A3f-C4 | latent | Spark's parser lowercases a `LATERAL VIEW` alias, so `T.X` under `spark.sql.caseSensitive` can differ from Spark. |
 
 ## Ideas this follows
 

@@ -150,7 +150,11 @@ impl Binder<'_> {
         stack: &crate::scope::ScopeStack,
     ) -> Result<Bound, Error> {
         let outer = self.window_place.replace(crate::rules::WindowPlace::Join);
+        let place = self
+            .generator_place
+            .replace(crate::rules::GeneratorPlace::Join);
         let bound = self.expr(condition, stack);
+        self.generator_place = place;
         self.window_place = outer;
         let bound = bound?;
         let boolean = bound.expr.data_type() == DataType::Boolean;

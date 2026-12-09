@@ -1,5 +1,5 @@
-use repark_error::Error;
 use repark_error::stack::{Depth, descend};
+use repark_error::{Condition, Error};
 use repark_function_api::{
     Argument, CallText, Conversion, Converted, Declaration, Facet, Fill, Kind, MAX_ARGUMENTS, Mode,
     Output, Refusal, ResolvedSignature, RuleInput, Slot, Written,
@@ -242,6 +242,11 @@ impl<'a> Binder<'a> {
         count: usize,
     ) -> Result<&'a Declaration, Error> {
         let declaration = self.declared_any(origin, name, count)?;
+        if let (Kind::Generator(_), Some(place)) = (declaration.kind(), self.generator_place) {
+            let refusal = crate::rules::GeneratorRefusal::Placed { place, sql: name };
+            let error = self.inputs.dialect.generators().refuse(&refusal);
+            return Err(self.place(error, origin));
+        }
         if !matches!(declaration.kind(), Kind::Scalar) {
             return Err(self.refuse(&Unsupported::FunctionKind(name.to_string()), origin));
         }
@@ -364,6 +369,10 @@ impl<'a> Binder<'a> {
         };
         let bound_rule = match declaration.rule().resolve(&input) {
             Ok(found) => found,
+            Err(refusal) if self.folds_later(&refusal, &bound) => {
+                let what = Unsupported::Expression("a foldable argument that is not a literal");
+                return Err(self.refuse(&what, origin));
+            }
             Err(refusal) => return Err(self.refused(declaration, &shape, texts, refusal, origin)),
         };
         if bound_rule.conversions.len() != bound.len() {
@@ -487,6 +496,13 @@ impl<'a> Binder<'a> {
                 None => expr,
             })
             .collect()
+    }
+
+    fn folds_later(&self, refusal: &Refusal, bound: &[Bound]) -> bool {
+        refusal.condition == Condition::DatatypeMismatchNonFoldableInput
+            && bound
+                .iter()
+                .any(|expr| !matches!(expr, Bound::Literal(_)) && self.may_fold(expr))
     }
 
     fn refused(

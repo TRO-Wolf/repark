@@ -586,6 +586,57 @@ pub trait SubqueryRules {
     fn refuse(&self, refusal: &SubqueryRefusal<'_>) -> Error;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GeneratorPlace {
+    Nested,
+    Where,
+    Grouping,
+    Having,
+    Order,
+    Aggregate,
+    Window,
+    Join,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TableFunction {
+    Range,
+    Generator,
+}
+
+pub enum GeneratorRefusal<'r> {
+    Placed {
+        place: GeneratorPlace,
+        sql: &'r str,
+    },
+    Aliases {
+        expected: usize,
+        names: &'r [String],
+    },
+    NotGenerator {
+        name: &'r str,
+    },
+    NotTableFunction {
+        name: &'r str,
+    },
+    TableAliases {
+        name: &'r str,
+        expected: usize,
+        found: usize,
+    },
+    RangeArity {
+        found: usize,
+    },
+}
+
+pub trait GeneratorRules {
+    fn table_function(&self, name: &str) -> Option<TableFunction>;
+
+    fn range_column(&self) -> &'static str;
+
+    fn refuse(&self, refusal: &GeneratorRefusal<'_>) -> Error;
+}
+
 pub trait Dialect {
     fn joins(&self) -> &dyn JoinRules;
 
@@ -606,6 +657,8 @@ pub trait Dialect {
     fn windows(&self) -> &dyn WindowRules;
 
     fn subqueries(&self) -> &dyn SubqueryRules;
+
+    fn generators(&self) -> &dyn GeneratorRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

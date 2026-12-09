@@ -17,7 +17,9 @@ PASSED = (
     "Offset",
     "Aggregate",
     "Window",
+    "Generate",
 )
+LEAF_WRAPPERS = ("SubqueryAlias", "Project")
 FRAME_UNITS = {"RowFrame": "rows", "RangeFrame": "range"}
 FRAME_WORDS = {
     "UnboundedPreceding": "unboundedpreceding",
@@ -81,20 +83,42 @@ def output_ids(node: Any) -> list[int]:
     return [int(output.apply(at).exprId().id()) for at in range(output.size())]
 
 
-def walk_join(node: Any, joins: list[Any], renamed: dict[int, Any], depth: int = 0) -> list[int]:
+def find_leaf(node: Any) -> Any | None:
+    """Return the Generate or Range under a relation's aliases and projections, or None."""
+    current = node
+    for _ in range(MAX_DEPTH):
+        kind = class_name(current)
+        if kind in ("Generate", "Range"):
+            return current
+        if kind not in LEAF_WRAPPERS or len(list_children(current)) != 1:
+            return None
+        current = current.child()
+    return None
+
+
+def walk_join(
+    node: Any,
+    joins: list[Any],
+    renamed: dict[int, Any],
+    depth: int = 0,
+    leaves: list[Any] | None = None,
+) -> list[int]:
     """Return the ids of every relation a join reads, left to right, and collect each join."""
     kind = class_name(node)
     if depth > MAX_DEPTH or not reaches_join(node):
+        leaf = find_leaf(node)
+        if leaves is not None and leaf is not None:
+            leaves.append(leaf)
         return output_ids(node)
     if kind == "Join":
         joins.append(node)
-        left = walk_join(node.left(), joins, renamed, depth + 1)
-        return left + walk_join(node.right(), joins, renamed, depth + 1)
+        left = walk_join(node.left(), joins, renamed, depth + 1, leaves)
+        return left + walk_join(node.right(), joins, renamed, depth + 1, leaves)
     if kind == "Project":
         for item in list_items(node):
             if class_name(item) == "Alias":
                 renamed[int(item.exprId().id())] = item.child()
-    return walk_join(node.child(), joins, renamed, depth + 1)
+    return walk_join(node.child(), joins, renamed, depth + 1, leaves)
 
 
 def list_relation_ids(
@@ -102,12 +126,43 @@ def list_relation_ids(
     tag: Any = None,
     joins: list[Any] | None = None,
     renamed: dict[int, Any] | None = None,
+    leaves: list[Any] | None = None,
 ) -> list[int]:
-    """Return the expression ids of the relations a query reads, in their column order."""
+    """Return the ids of the relations a query reads, then each generator's added columns."""
     node = unwrap_cte(plan)
+    generates = []
     while class_name(node) in PASSED and not is_using(node, tag):
+        if class_name(node) == "Generate":
+            generates.append(node)
         node = node.child()
-    return walk_join(node, [] if joins is None else joins, {} if renamed is None else renamed)
+    ids = walk_join(
+        node, [] if joins is None else joins, {} if renamed is None else renamed, 0, leaves
+    )
+    for generate in reversed(generates):
+        ids.extend(int(made.exprId().id()) for made in list_sequence(generate.generatorOutput()))
+    return ids
+
+
+def render_generate(node: Any, columns: list[int], renamed: dict[int, Any]) -> str:
+    """Return a generator as its class, whether it is outer, its arguments and added columns."""
+    generator = node.generator()
+    arguments = [render(child, columns, 1, renamed) for child in list_children(generator)]
+    made = [
+        f"(output {made.name()} {type_text(describe(made.dataType()))} "
+        f"{'true' if made.nullable() else 'false'})"
+        for made in list_sequence(node.nullableOutput())
+    ]
+    outer = "outer" if node.outer() else "inner"
+    return "(" + " ".join(["generate", class_name(generator), outer, *arguments, *made]) + ")"
+
+
+def render_leaf(leaf: Any, columns: list[int], renamed: dict[int, Any]) -> str:
+    """Return a relation's Generate as a generator, or its Range as its four values."""
+    if class_name(leaf) == "Generate":
+        return render_generate(leaf, columns, renamed)
+    slices = leaf.numSlices()
+    shown = str(slices.get()) if slices.isDefined() else "none"
+    return f"(range {leaf.start()} {leaf.end()} {leaf.step()} {shown})"
 
 
 def render_join(join: Any, columns: list[int], renamed: dict[int, Any]) -> str:
@@ -249,11 +304,13 @@ def render_aggregate(call: Any, columns: list[int], renamed: dict[int, Any]) -> 
     return "(" + " ".join(["aggregate", class_name(function), mode, *parts]) + ")"
 
 
-def level_columns(plan: Any, tag: Any = None) -> tuple[list[int], dict[int, Any], list[Any]]:
+def level_columns(
+    plan: Any, tag: Any = None, leaves: list[Any] | None = None
+) -> tuple[list[int], dict[int, Any], list[Any]]:
     """Return a level's relation ids, the aliases its chain defines by id, and its joins."""
     joins: list[Any] = []
     through: dict[int, Any] = {}
-    columns = list_relation_ids(plan, tag, joins, through)
+    columns = list_relation_ids(plan, tag, joins, through, leaves)
     chain = list_chain(plan, tag)
     windowed = any(class_name(node) == "Window" for node in chain)
     renamed = map_windowed_columns(chain) if windowed else map_renamed_columns(chain)
@@ -270,7 +327,8 @@ def resolve_outer(text: str, shown: dict[int, str]) -> str:
 
 def binding_lines(analyzed: Any, tag: Any = None, nested: bool = True) -> list[str]:
     """Return the output columns, then each item, sort key, join and filter as Spark bound it."""
-    columns, renamed, joins = level_columns(analyzed, tag)
+    leaves: list[Any] = []
+    columns, renamed, joins = level_columns(analyzed, tag, leaves)
     chain = list_chain(analyzed, tag)
     windowed = any(class_name(node) == "Window" for node in chain)
     lines = list(column_lines(analyzed.schema()))
@@ -293,6 +351,8 @@ def binding_lines(analyzed: Any, tag: Any = None, nested: bool = True) -> list[s
             )
         elif kind == "Distinct":
             bound.append("(distinct)")
+        elif kind == "Generate":
+            bound.append(render_generate(node, columns, renamed))
         elif kind == "Aggregate":
             bound.extend(
                 f"(group {render(key, columns, 0, renamed)})"
@@ -304,6 +364,7 @@ def binding_lines(analyzed: Any, tag: Any = None, nested: bool = True) -> list[s
                 for call in list_aggregate_calls(item)
             )
     bound.extend(render_join(join, columns, renamed) for join in joins)
+    bound.extend(render_leaf(leaf, columns, renamed) for leaf in leaves)
     lines.extend(line("bound", text) for text in bound)
     if nested:
         lines.extend(line("bound", text) for text in subquery_texts(analyzed, tag, 1))

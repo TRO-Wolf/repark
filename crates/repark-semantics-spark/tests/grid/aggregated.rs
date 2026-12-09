@@ -86,6 +86,8 @@ const SPARK_CLASSES: &[(&str, &str)] = &[
     ("bitand", "bitandagg"),
     ("bitor", "bitoragg"),
     ("bitxor", "bitxoragg"),
+    ("div", "integraldivide"),
+    ("split", "stringsplit"),
 ];
 
 fn canonical(head: &str) -> String {
@@ -199,10 +201,14 @@ pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
             format!("({kind} {} {})", inner(&access.input), inner(&access.key))
         }
         Expr::Literal(value) => format!("(lit {})", value.sql()),
-        Expr::Call(call) => headed(
-            call.signature.id().name(),
-            call.arguments.iter().map(inner).collect(),
-        ),
+        Expr::Call(call) => {
+            let name = call.signature.id().name();
+            let mut parts: Vec<String> = call.arguments.iter().map(inner).collect();
+            if name == "split" && parts.len() == 2 {
+                parts.push("(lit -1)".to_string());
+            }
+            headed(name, parts)
+        }
         Expr::Cast(cast) if seen.targets => {
             format!("(Cast {} {})", inner(&cast.input), cast.data_type.sql())
         }

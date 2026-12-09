@@ -4,6 +4,7 @@ mod corpus;
 mod correlated;
 mod depth;
 mod dml;
+mod generated;
 mod joined;
 mod rules;
 mod sorted;

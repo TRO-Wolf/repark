@@ -52,6 +52,10 @@ impl Binder<'_> {
         matches!(self.constancy(expr, false), Constancy::Constant)
     }
 
+    pub(crate) fn may_fold(&self, expr: &Bound) -> bool {
+        !matches!(self.constancy(expr, false), Constancy::Varies)
+    }
+
     fn constancy(&self, expr: &Bound, late: bool) -> Constancy {
         let mut found = Constancy::Constant;
         let mut pending = vec![expr];

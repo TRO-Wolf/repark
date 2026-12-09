@@ -49,14 +49,15 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
         | RelationKind::Project { .. }
         | RelationKind::OneRow {}
         | RelationKind::Aggregate { .. }
-        | RelationKind::WindowDefinitions { .. } => None,
+        | RelationKind::WindowDefinitions { .. }
+        | RelationKind::Generate { .. }
+        | RelationKind::Function { .. } => None,
         RelationKind::Tail { .. } => Some(Unsupported::Limit),
         RelationKind::SetOperation { by_name, .. } => by_name.then_some(Unsupported::SetByName),
         RelationKind::With { recursive, .. } => recursive.then_some(Unsupported::RecursiveCte),
-        RelationKind::Generate { .. } | RelationKind::Range { .. } => Some(Unsupported::Generator),
+        RelationKind::Range { .. } => Some(Unsupported::Generator),
         RelationKind::Source { .. }
         | RelationKind::Cached { .. }
-        | RelationKind::Function { .. }
         | RelationKind::Sample { .. }
         | RelationKind::Hint { .. }
         | RelationKind::Repartition { .. }

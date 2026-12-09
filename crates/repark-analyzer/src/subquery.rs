@@ -33,6 +33,8 @@ struct Enclosing {
     named_windows: Vec<(String, WindowSpec)>,
     own_where: Option<*const Expr>,
     reaching: bool,
+    generated: Option<Vec<crate::generate::Generated>>,
+    generator_place: Option<crate::rules::GeneratorPlace>,
 }
 
 struct Inner {
@@ -481,6 +483,8 @@ impl Binder<'_> {
             named_windows: std::mem::take(&mut self.named_windows),
             own_where: self.own_where.take(),
             reaching: std::mem::take(&mut self.reaching),
+            generated: self.generated.take(),
+            generator_place: self.generator_place.take(),
         }
     }
 
@@ -496,6 +500,8 @@ impl Binder<'_> {
         self.named_windows = enclosing.named_windows;
         self.own_where = enclosing.own_where;
         self.reaching = enclosing.reaching;
+        self.generated = enclosing.generated;
+        self.generator_place = enclosing.generator_place;
     }
 
     pub(crate) fn outer_holds(&self, parts: &[String]) -> bool {

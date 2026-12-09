@@ -163,11 +163,23 @@ impl Binder<'_> {
     fn listed(&mut self, from: From, items: &[Expr]) -> Result<Selected, Error> {
         let stack = stack_of(from.entries);
         let outer = self.windows.replace(Vec::new());
+        let generated = self.generated.replace(Vec::new());
+        let place = self
+            .generator_place
+            .replace(crate::rules::GeneratorPlace::Nested);
         let bound = self.listed_items(items, &stack);
+        self.generator_place = place;
+        let found = std::mem::replace(&mut self.generated, generated).unwrap_or_default();
         let defs = std::mem::replace(&mut self.windows, outer).unwrap_or_default();
         let (project, columns, renamed) = bound?;
+        if let Some(item) = items.first() {
+            self.stacks(found.len(), &item.origin)?;
+        }
+        let plan = found
+            .into_iter()
+            .fold(from.plan, |input, generated| generated.over(input));
         Ok(Selected {
-            from: crate::window::windowed(from.plan, defs),
+            from: crate::window::windowed(plan, defs),
             entries: entries_of(stack),
             items: project,
             columns,
@@ -180,7 +192,11 @@ impl Binder<'_> {
         let mut columns: Vec<OutputItem> = Vec::with_capacity(items.len());
         let mut renamed = Vec::with_capacity(items.len());
         for item in items {
-            for (bound, column) in self.items(item, stack)? {
+            let bound = match self.generator_item(item, stack)? {
+                Some(generated) => generated,
+                None => self.items(item, stack)?,
+            };
+            for (bound, column) in bound {
                 project.push(bound);
                 columns.push(column);
                 renamed.push(matches!(item.kind, ExprKind::Alias { .. }));
@@ -205,6 +221,20 @@ impl Binder<'_> {
         if let RelationKind::Table { name, .. } = &relation.kind {
             return self.named(&relation.origin, name, None, &[], ctes);
         }
+        if let RelationKind::Generate {
+            input,
+            generator,
+            outer,
+            alias,
+            columns,
+        } = &relation.kind
+        {
+            let written = (*outer, alias.as_ref(), columns.as_slice());
+            return self.lateral_view(input, generator, written, ctes);
+        }
+        if let RelationKind::Function { name, args } = &relation.kind {
+            return self.table_function(&relation.origin, (name, args), None, &[]);
+        }
         if let RelationKind::Alias {
             input,
             name: alias,
@@ -214,6 +244,9 @@ impl Binder<'_> {
         {
             if let RelationKind::Table { name, .. } = &input.kind {
                 return self.named(&input.origin, name, Some(alias), columns, ctes);
+            }
+            if let RelationKind::Function { name, args } = &input.kind {
+                return self.table_function(&input.origin, (name, args), Some(alias), columns);
             }
             if let RelationKind::Values { rows, .. } = &input.kind {
                 return self.inline_entry(&input.origin, rows, Some(alias), columns);
@@ -286,7 +319,11 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<repark_plan_logical::Expr, Error> {
         let outer = self.misplaced.replace(crate::rules::Misplaced::Where);
+        let place = self
+            .generator_place
+            .replace(crate::rules::GeneratorPlace::Where);
         let bound = self.expr(condition, stack);
+        self.generator_place = place;
         self.misplaced = outer;
         let bound = bound?;
         if bound.expr.data_type() != DataType::Boolean {

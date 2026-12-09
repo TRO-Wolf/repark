@@ -162,6 +162,7 @@ def command_statements(args: argparse.Namespace) -> int:
     from repark_parity.recorder import (
         aggregating,
         correlating,
+        generating,
         joining,
         sorting,
         statements,
@@ -188,6 +189,9 @@ def command_statements(args: argparse.Namespace) -> int:
     if args.family == "correlated":
         drawn = correlating.draw_correlated(args.seed, args.count) + correlating.every_form()
         drawn += correlating.every_pair() + correlating.every_outside()
+    if args.family == "generated":
+        drawn = generating.draw_generated(args.seed, args.count) + generating.every_function()
+        drawn += generating.every_form()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -200,6 +204,8 @@ def command_statements(args: argparse.Namespace) -> int:
             world = windowing.windowed_world()
         if args.family in ("subqueried", "correlated"):
             world = subquerying.subqueried_world()
+        if args.family == "generated":
+            world = generating.generated_world()
         cells.extend((f"{args.set}.w{at}", statement) for at, statement in enumerate(world))
         every.extend(world)
     if args.corpus is not None:
@@ -236,6 +242,7 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
             "windowed",
             "subqueried",
             "correlated",
+            "generated",
         ),
         default="relations",
         help="the shapes drawn",

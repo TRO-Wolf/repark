@@ -1,5 +1,6 @@
 use repark_analyzer::{CastForm, OutputNames, Shape, Subqueried};
 use repark_error::stack::{Depth, descend};
+use repark_function_api::{FunctionId, Origin};
 use repark_types::{DecimalValue, Scalar};
 
 use crate::operators::{Style, style_of};
@@ -138,6 +139,25 @@ fn call(function: &str, arguments: &[Shape], sql: bool, depth: Depth) -> Option<
     })
 }
 
+pub const CAST_FUNCTIONS: &[&str] = &[
+    "boolean",
+    "tinyint",
+    "smallint",
+    "int",
+    "bigint",
+    "float",
+    "double",
+    "decimal",
+    "string",
+    "binary",
+    "date",
+    "timestamp",
+];
+
+fn written_cast(function: &FunctionId) -> bool {
+    matches!(function.origin(), Origin::Builtin) && CAST_FUNCTIONS.contains(&function.name())
+}
+
 fn named(shape: &Shape) -> bool {
     matches!(shape, Shape::Column(_) | Shape::Path(_) | Shape::Alias(_))
 }
@@ -173,7 +193,10 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             function,
             arguments,
             spelled: None,
-        } => call(function.name(), arguments, sql, depth),
+        } => match arguments.as_slice() {
+            [input] if written_cast(function) => printed(input, sql, depth),
+            _ => call(function.name(), arguments, sql, depth),
+        },
         Shape::Cast {
             input,
             target,

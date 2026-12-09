@@ -644,7 +644,10 @@ fn a_function_of_no_scalar_kind_is_refused_by_its_name() {
     let world = world(&[format!("{GRID_TABLE}k INT)")]);
     let mut refused = 0;
     for declaration in families() {
-        if matches!(declaration.kind(), Kind::Scalar | Kind::Aggregate(_)) {
+        if matches!(
+            declaration.kind(),
+            Kind::Scalar | Kind::Aggregate(_) | Kind::Generator(_)
+        ) {
             continue;
         }
         let count = (0..=8)

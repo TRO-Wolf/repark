@@ -163,6 +163,22 @@ impl Operators for ToyOperators {
     }
 }
 
+struct ToyGenerators;
+
+impl repark_analyzer::GeneratorRules for ToyGenerators {
+    fn table_function(&self, _name: &str) -> Option<repark_analyzer::TableFunction> {
+        None
+    }
+
+    fn range_column(&self) -> &'static str {
+        "id"
+    }
+
+    fn refuse(&self, _refusal: &repark_analyzer::GeneratorRefusal<'_>) -> Error {
+        Error::internal("the toy dialect has no generator")
+    }
+}
+
 struct ToySubqueries;
 
 impl repark_analyzer::SubqueryRules for ToySubqueries {
@@ -226,6 +242,10 @@ impl Dialect for Toy {
 
     fn subqueries(&self) -> &dyn repark_analyzer::SubqueryRules {
         &ToySubqueries
+    }
+
+    fn generators(&self) -> &dyn repark_analyzer::GeneratorRules {
+        &ToyGenerators
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {

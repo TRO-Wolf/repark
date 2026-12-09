@@ -6,7 +6,6 @@ cr.k16	corpus	refuses where Spark answers	outcome	not yet: the output name of an
 cr.k17	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 cr.k18	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 cr.k19	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.k3	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 cr.k5	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.k6	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 cr.k7	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered

@@ -39,8 +39,7 @@ sq.f3.renamed34	renamed	refuses where Spark answers	outcome	not yet: a type conv
 sq.f3.renamed35	renamed	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
 sq.k0	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k1	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.k104	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
-sq.k105	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
+sq.k104	corpus	binding	subqueries	1 scalar BIGINT true outer 1 columns [BIGINT true] outers [(col 0)] items [] keys [] filters [(lessthan (col 0) (cast (outer (col 0)) BIGINT))] aggregates [(aggregate max all (col 0))]	1 scalar BIGINT true outer 1 columns [BIGINT true] items [] keys [] filters [(lessthan (col 0) (cast (outerreference) BIGINT))] aggregates [(aggregate max all (col 0))]
 sq.k108	corpus	binding	items	(scalarsubquery)	
 sq.k108	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT true] items [(scalarsubquery)] keys [] filters [] aggregates [] || 2 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT true] items [(scalarsubquery)] keys [] filters [] aggregates [] || 2 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
 sq.k119	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
@@ -71,7 +70,6 @@ sq.k16	corpus	error text	condition	not yet: a lambda	UNSUPPORTED_SUBQUERY_EXPRES
 sq.k160	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 sq.k161	corpus	binding	filters	(insubquery (cast (lit '-1e-20') DOUBLE) (listquery))	
 sq.k161	corpus	binding	items	(lit 1)	
-sq.k163	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 sq.k165	corpus	binding	filters	(insubquery (cast (lit '-0.0') DOUBLE) (listquery))	
 sq.k165	corpus	binding	items	(lit 1)	
 sq.k169	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates [] || 1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
@@ -83,7 +81,6 @@ sq.k181	corpus	binding	items	(lit 1)
 sq.k183	corpus	binding	filters	(insubquery (cast (lit '1e-20') DOUBLE) (listquery))	
 sq.k183	corpus	binding	items	(lit 1)	
 sq.k186	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
-sq.k189	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function json_tuple	answered
 sq.k19	corpus	error text	condition	not yet: the function arrow_cast	UNRESOLVED_ROUTINE
 sq.k197	corpus	binding	items	(col 0)	
 sq.k198	corpus	binding	filters	(insubquery (cast (lit '1e30') DOUBLE) (listquery))	
@@ -93,9 +90,7 @@ sq.k21	corpus	refuses where Spark answers	outcome	not yet: the function inline	a
 sq.k23	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k30	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE))) (commonexpressiondef (unaryminus (cast (lit 0) DOUBLE)))))] keys [] filters [] aggregates []
 sq.k33	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
-sq.k39	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 sq.k42	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-sq.k45	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 sq.k48	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 sq.k5	corpus	error text	condition	not yet: the expression IDENTIFIER	NOT_A_CONSTANT_STRING.NOT_CONSTANT
 sq.k51	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
@@ -107,8 +102,6 @@ sq.k65	corpus	binding	items	(scalarsubquery)
 sq.k65	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
 sq.k67	corpus	binding	filters	(insubquery (cast (lit '1e-16') DOUBLE) (listquery))	
 sq.k67	corpus	binding	items	(lit 1)	
-sq.k69	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
-sq.k7	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 sq.k71	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 sq.k78	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 sq.k79	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates [] || 1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates [] || 1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
