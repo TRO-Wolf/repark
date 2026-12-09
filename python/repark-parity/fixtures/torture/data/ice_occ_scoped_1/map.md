@@ -6,8 +6,13 @@ The measured Spark 4.1.2 answers for ICE-OCC-SCOPED-1 (rating row V2-20a / resid
 many of N concurrent Iceberg writes commit, what the losers raise, and the rows left behind.
 Recorded 2026-09-17 on PySpark 4.1.2 + `org.apache.iceberg:iceberg-spark-runtime-4.1_2.13:1.11.0`,
 Hadoop catalog, `local[8]`, each storm released by one `threading.Barrier` so the N statements
-race. The facade pins in `python/repark/tests/writes/test_ice_occ_scoped_1.py` read every expectation
-from these fixture files; no count, row or error text is a literal in a test body.
+race. The facade pins in `python/repark/tests/writes/test_ice_occ_scoped_1.py` read Spark's counts, rows and
+loser messages from these fixture files. Two storms are the exception: the eight disjoint-key MERGEs
+(`8_disjoint_merges_*`) and the two range-scoped merge-on-read MERGEs (`*_mergeonread_2_range_scoped_*`).
+Their commit count depends on how far the writers overlap, so there the pins read only Spark's loser
+messages and assert a serial outcome: one to all writers commit, the rows are those of the winners
+applied in series, and the snapshot chain is linear (owner ruling 2026-12-09). The recorded `committed`
+and `rows` cells of those storms stay in the fixtures as data.
 
 ## Contents
 
@@ -19,13 +24,16 @@ from these fixture files; no count, row or error text is a literal in a test bod
   `2_disjoint_partition_deletes` (`DELETE … WHERE k = 'a'` / `k = 'b'` on a two-row table
   partitioned by `k`, default copy-on-write). Each storm cell is `{committed, of, errors}`, each
   row cell is `{rows}`. `commit_retry_defaults` records the table properties Spark left (no
-  `commit.retry.*` override).
+  `commit.retry.*` override). The `committed` count and the rows after the disjoint-key storms (oracle)
+  and after the merge-on-read range-scoped storms (oracle2) are a record of one barrier run; no test
+  asserts them.
 - `spark_occ_oracle2.json` — the SCOPED storms, per `v{2,3}_{mergeonread,copyonwrite}`: the four
   partition-scoped MERGEs, UPDATE statements and DELETE statements on a table partitioned by `k` (100 rows,
   `k = ['a','b','c','d'][id % 4]`), one partition-scoped MERGE against a concurrent `INSERT INTO`
   another partition, and two range-scoped MERGEs (`t.id < 50` / `t.id >= 50`) on an
   unpartitioned table. Each storm cell embeds its exact `statements`; each row cell embeds its
-  `query`.
+  `query`. The `committed` count and the rows after the disjoint-key storms (oracle) and after the
+  merge-on-read range-scoped storms (oracle2) are a record of one barrier run; no test asserts them.
 - `spark_occ_oracle3.json` — recorded 2026-09-18 for review finding L-02: a MERGE that INSERTS
   (`… ON t.k = 'a' AND t.k = s.k AND t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT
   MATCHED THEN INSERT *`) racing one concurrent `INSERT INTO … VALUES (<id>, '<key>',
