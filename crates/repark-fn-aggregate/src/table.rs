@@ -104,7 +104,7 @@ fn ranking(name: &'static str, shown: &'static str, result: DataType) -> Entry {
 }
 
 pub(crate) fn more_entries() -> Vec<Entry> {
-    vec![
+    let mut entries = vec![
         entry(
             "max_by",
             one(&["x", "y"]),
@@ -192,6 +192,44 @@ pub(crate) fn more_entries() -> Vec<Entry> {
             function("any_value", any_value_rule, None),
         )
         .kind(nulls_ignored(aggregate())),
+    ];
+    entries.extend(foldable_entries());
+    entries
+}
+
+fn foldable_entries() -> Vec<Entry> {
+    vec![
+        entry(
+            "percentile_approx",
+            counts(&["col", "percentage", "accuracy"], 2),
+            function(
+                "percentile_approx",
+                crate::foldable::percentile_approx_rule,
+                None,
+            ),
+        )
+        .aliases(&["approx_percentile"])
+        .kind(aggregate()),
+        entry(
+            "histogram_numeric",
+            one(&["expr", "nb"]),
+            function(
+                "histogram_numeric",
+                crate::foldable::histogram_numeric_rule,
+                None,
+            ),
+        )
+        .kind(aggregate()),
+        entry(
+            "nth_value",
+            counts(&["input", "offset", "ignoreNulls"], 2),
+            function("nth_value", crate::foldable::nth_value_rule, None),
+        )
+        .kind(Kind::Window(WindowShape {
+            ignore_nulls: true,
+            order_required: false,
+            frame: Frame::Any,
+        })),
     ]
 }
 
@@ -201,6 +239,18 @@ pub(crate) fn entries() -> Vec<Entry> {
         entry("avg", one(&["expr"]), function("avg", avg_rule, None))
             .aliases(&["mean"])
             .kind(aggregate()),
+        entry(
+            "try_sum",
+            one(&["expr"]),
+            function("try_sum", sum_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "try_avg",
+            one(&["expr"]),
+            function("try_avg", avg_rule, None),
+        )
+        .kind(aggregate()),
         entry(
             "count",
             vec![Signature::repeated(&[], 0)],

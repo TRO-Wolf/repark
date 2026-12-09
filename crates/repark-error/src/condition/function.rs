@@ -243,6 +243,15 @@ pub(super) const DATATYPE_MISMATCH_VALUE_OUT_OF_RANGE: Entry = Entry {
     family: Family::Analysis,
 };
 
+pub(super) const DATATYPE_MISMATCH_UNEXPECTED_NULL: Entry = Entry {
+    name: "DATATYPE_MISMATCH.UNEXPECTED_NULL",
+    sql_state: Some("42K09"),
+    message: DATATYPE_MISMATCH,
+    sub_message: Some(&["The <exprName> must not be null."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
 pub(super) const DATATYPE_MISMATCH_INPUT_SIZE_NOT_ONE: Entry = Entry {
     name: "DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE",
     sql_state: Some("42K09"),

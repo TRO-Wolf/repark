@@ -73,9 +73,7 @@ b2	str_to_map	1038
 b2	substring_index	36
 b2	to_csv	84
 b2	translate	36
-b2	try_avg	98
 b2	try_mod	136
-b2	try_sum	98
 b3	date_part	1172
 b3	extract	586
 b3	rand	6
@@ -193,6 +191,9 @@ g1	try_subtract	8
 g1	try_to_binary	6
 g1	try_to_number	8
 g1	uuid	10
+n1	percentile_approx	25
+n2	histogram_numeric	20
+n2	nth_value	22
 p2a	array_except	76
 p2a	array_union	76
 p2a	contains	76

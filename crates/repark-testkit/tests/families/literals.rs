@@ -1,4 +1,4 @@
-use repark_types::Scalar;
+use repark_types::{ArrayValue, DataType, Scalar};
 
 use crate::cells::Written_;
 
@@ -56,7 +56,50 @@ fn dated(part: &str) -> Option<Written_> {
     None
 }
 
+pub fn array(inner: &str, written: &str) -> Option<Written_> {
+    let mut elements = Vec::new();
+    let mut shown = Vec::new();
+    for part in crate::arguments::split_arguments(inner) {
+        let (element, text) = match crate::cells::written(&part)? {
+            Written_::Null => (None, "NULL".to_string()),
+            Written_::Int(number) => (Some(Scalar::Integer(number)), number.to_string()),
+            Written_::Text(text) => (Some(Scalar::string(text.clone())), text),
+            Written_::Value(value, text) => (Some(value), text),
+            _ => return None,
+        };
+        elements.push(element);
+        shown.push(text);
+    }
+    let element_type = elements
+        .iter()
+        .flatten()
+        .map(Scalar::data_type)
+        .next()
+        .unwrap_or(DataType::Null);
+    let contains_null = elements.iter().any(Option::is_none);
+    let mut values = Vec::new();
+    for element in elements {
+        let value = element.unwrap_or_else(|| Scalar::Null(element_type.clone()));
+        if !value.is_null() && value.data_type() != element_type {
+            return None;
+        }
+        values.push(value);
+    }
+    let value = ArrayValue::new(element_type, contains_null, values).ok()?;
+    let name = written.split('(').next().unwrap_or("array");
+    Some(Written_::Value(
+        Scalar::Array(value),
+        format!("{name}({})", shown.join(", ")),
+    ))
+}
+
 pub fn number(part: &str) -> Option<Written_> {
+    if let Some(float) = part.strip_suffix('F').and_then(|n| n.parse::<f32>().ok()) {
+        return Some(Written_::Value(
+            Scalar::Float(float),
+            crate::printing::java_double(f64::from(float)),
+        ));
+    }
     if part.starts_with("INTERVAL ") {
         return interval(part);
     }

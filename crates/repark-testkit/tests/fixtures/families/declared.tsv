@@ -8,6 +8,7 @@ aes_encrypt	aes_encrypt	string	scalar	2,3,4,5,6	-
 any	bool_or	aggregate	aggregate	1	-
 any_value	any_value	aggregate	aggregate	1,2	-
 approx_count_distinct	approx_count_distinct	aggregate	aggregate	1,2	-
+approx_percentile	percentile_approx	aggregate	aggregate	2,3	-
 array	array	nested	scalar	0+	-
 array_agg	collect_list	aggregate	aggregate	1	-
 array_append	array_append	nested	scalar	2	-
@@ -132,6 +133,7 @@ get	get	nested	scalar	2	-
 getbit	getbit	numeric	scalar	2	-
 greatest	greatest	numeric	scalar	2+	-
 hex	hex	numeric	scalar	1	-
+histogram_numeric	histogram_numeric	aggregate	aggregate	2	-
 hour	hour	datetime	scalar	1	-
 hypot	hypot	numeric	scalar	2	-
 if	if	numeric	scalar	3	-
@@ -197,6 +199,7 @@ monthname	monthname	datetime	scalar	1	-
 months_between	months_between	datetime	scalar	2,3	-
 named_struct	named_struct	nested	scalar	0+	-
 next_day	next_day	datetime	scalar	2	-
+nth_value	nth_value	aggregate	window	2,3	-
 ntile	ntile	aggregate	window	0,1	-
 nvl	nvl	numeric	scalar	2	-
 nvl2	nvl2	numeric	scalar	3	-
@@ -204,6 +207,7 @@ octet_length	octet_length	string	scalar	1	-
 overlay	overlay	string	scalar	3,4	-
 parse_url	parse_url	semi	scalar	2,3	-
 percent_rank	percent_rank	aggregate	window	0	-
+percentile_approx	percentile_approx	aggregate	aggregate	2,3	-
 pi	pi	numeric	scalar	0	-
 pmod	pmod	numeric	scalar	2	-
 posexplode	posexplode	nested	generator	1	-
@@ -302,6 +306,7 @@ translate	translate	string	scalar	3	-
 trim	trim	string	scalar	1,2	-
 trunc	trunc	datetime	scalar	2	-
 try_add	try_add	numeric	scalar	2	-
+try_avg	try_avg	aggregate	aggregate	1	-
 try_divide	try_divide	numeric	scalar	2	-
 try_element_at	try_element_at	nested	scalar	2	-
 try_make_interval	try_make_interval	datetime	scalar	0,1,2,3,4,5,6,7	-
@@ -312,6 +317,7 @@ try_mod	try_mod	numeric	scalar	2	-
 try_multiply	try_multiply	numeric	scalar	2	-
 try_parse_url	try_parse_url	semi	scalar	2,3	-
 try_subtract	try_subtract	numeric	scalar	2	-
+try_sum	try_sum	aggregate	aggregate	1	-
 try_to_binary	try_to_binary	cast	scalar	1,2	-
 try_to_date	try_to_date	cast	scalar	1,2	-
 try_to_number	try_to_number	cast	scalar	2	-

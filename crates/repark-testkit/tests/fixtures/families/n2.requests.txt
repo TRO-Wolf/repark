@@ -1,0 +1,324 @@
+cell	fn2.histogram_numeric.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, '' COLLATE UTF8_LCASE AS c9, X'' AS c10, DATE'2000-01-01' AS c11, TIMESTAMP'2000-01-01 00:00:00' AS c12, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18, map('', 0) AS c19
+question	SELECT histogram_numeric({0}, 5) FROM p
+end
+cell	fn2.histogram_numeric.n
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, X'' AS c9, DATE'2000-01-01' AS c10, INTERVAL '1-1' YEAR TO MONTH AS c11, array(0) AS c12
+question	SELECT histogram_numeric(c3, {0}) FROM p
+end
+cell	fn2.histogram_numeric.w
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT histogram_numeric({0}, 5) OVER (ORDER BY c1) FROM p
+end
+cell	fn2.histogram_numeric.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5) FROM p
+end
+cell	fn2.histogram_numeric.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 2) FROM p
+end
+cell	fn2.histogram_numeric.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 1) FROM p
+end
+cell	fn2.histogram_numeric.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 0) FROM p
+end
+cell	fn2.histogram_numeric.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, -1) FROM p
+end
+cell	fn2.histogram_numeric.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, NULL) FROM p
+end
+cell	fn2.histogram_numeric.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, CAST(NULL AS INT)) FROM p
+end
+cell	fn2.histogram_numeric.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5L) FROM p
+end
+cell	fn2.histogram_numeric.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5S) FROM p
+end
+cell	fn2.histogram_numeric.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5Y) FROM p
+end
+cell	fn2.histogram_numeric.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5.0) FROM p
+end
+cell	fn2.histogram_numeric.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, '5') FROM p
+end
+cell	fn2.histogram_numeric.l12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 2147483647) FROM p
+end
+cell	fn2.histogram_numeric.l13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, true) FROM p
+end
+cell	fn2.histogram_numeric.v0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(1, 3) FROM p
+end
+cell	fn2.histogram_numeric.v1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(NULL, 3) FROM p
+end
+cell	fn2.histogram_numeric.v2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(1.5D, 3) FROM p
+end
+cell	fn2.histogram_numeric.v3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(DATE'2000-01-01', 3) FROM p
+end
+cell	fn2.histogram_numeric.v4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric('1', 3) FROM p
+end
+cell	fn2.nth_value.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' COLLATE UTF8_LCASE AS c4, X'' AS c5, CAST('1 day' AS INTERVAL) AS c6, INTERVAL '1-1' YEAR TO MONTH AS c7, parse_json('1') AS c8, array(0) AS c9, named_struct('a', 0) AS c10, map('', 0) AS c11
+question	SELECT nth_value({0}, 2) OVER (ORDER BY c2) FROM p
+end
+cell	fn2.nth_value.n
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, X'' AS c9, DATE'2000-01-01' AS c10, INTERVAL '1-1' YEAR TO MONTH AS c11, array(0) AS c12
+question	SELECT nth_value(c3, {0}) OVER (ORDER BY c3) FROM p
+end
+cell	fn2.nth_value.one
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(c0) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 0) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, -1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, CAST(NULL AS INT)) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2L) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2S) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2Y) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2.0) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, '2') OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2147483647) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, true) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.l13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 9223372036854775807L) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.t0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, true) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.t1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, false) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.t2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, NULL) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.t3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0, true AS c1
+question	SELECT nth_value(c0, 2, c1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.t4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, 1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.v0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(1, 1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.v1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(NULL, 1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.v2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value('a', 1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.v3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(CAST(NULL AS INT), 1) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.i0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, 0, true) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.i1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, true, true) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.i2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, NULL, true) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.i3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, 1, true) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.i4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, 1, false) OVER (ORDER BY c0) FROM p
+end
+cell	fn2.nth_value.i5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, -1, false) OVER (ORDER BY c0) FROM p
+end

@@ -2,6 +2,7 @@
 #![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
 
 mod build;
+mod foldable;
 mod offset;
 mod rules;
 mod table;

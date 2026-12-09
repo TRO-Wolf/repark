@@ -150,6 +150,7 @@ conditions! {
     LegacyErrorTemp1104 => function::LEGACY_ERROR_TEMP_1104,
     FailedFunctionCall => function::FAILED_FUNCTION_CALL,
     DatatypeMismatchValueOutOfRange => function::DATATYPE_MISMATCH_VALUE_OUT_OF_RANGE,
+    DatatypeMismatchUnexpectedNull => function::DATATYPE_MISMATCH_UNEXPECTED_NULL,
     ReparkTypeIntegerOutOfRange => REPARK_TYPE_INTEGER_OUT_OF_RANGE,
     ReparkTypeNestingTooDeep => REPARK_TYPE_NESTING_TOO_DEEP,
     ReparkScalarOutOfRange => REPARK_SCALAR_OUT_OF_RANGE,
