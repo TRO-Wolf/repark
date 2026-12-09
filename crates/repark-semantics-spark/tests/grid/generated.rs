@@ -8,7 +8,9 @@ use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::Scalar;
 
 use crate::aggregated::{Seen, call_parts, headed, render, written};
-use crate::composed::{Engine, Judged, compare_with_file, judge_all, lines, shape_of, world_cells};
+use crate::composed::{
+    Engine, Judged, compare_with_file, composed, judge_all, lines, shape_of, world_cells,
+};
 use crate::support::fixture;
 use crate::windowed::window_text;
 
@@ -413,4 +415,80 @@ fn generators_stack_to_the_plan_depth_limit_and_one_more_is_refused_by_name() {
         panic!("the refusal points at the list");
     };
     assert_eq!(fragment.span.start, "SELECT ".len());
+}
+
+const DEFAULTED: [(&str, &str); 22] = [
+    ("def1.k0", "(lit 2147483647)"),
+    ("def1.k2", "(lit 1)"),
+    ("def1.k3", "(lit 10000)"),
+    ("def1.k4", "(lit 10000)"),
+    ("def1.k5", "(lit 10000)"),
+    ("def1.k6", "(lit CAST(NULL AS STRING))"),
+    ("def1.k7", "(lit -1)"),
+    ("def1.k8", "(lit '')"),
+    ("def1.k9", "(lit 0)"),
+    ("def1.k10", "(lit 1)"),
+    ("def1.k11", "(lit -1)"),
+    ("def1.k15", "(lit 10000)"),
+    ("def1.k16", "(lit 10000)"),
+    ("def1.k17", "(lit 1)"),
+    ("def1f.k0", "(lit 1)"),
+    ("def1f.k2", "(lit 1)"),
+    ("def1f.k10", "(lit NULL)"),
+    ("def1f.k11", "(lit -1)"),
+    ("def1f.k12", "(lit 10000)"),
+    ("def1f.k13", "(lit -1)"),
+    ("def1f.k14", "(lit 10000)"),
+    ("def1f.k15", "(lit CAST(NULL AS STRING))"),
+];
+
+const CLASSES: [(&str, &str); 2] = [
+    ("(stringreplace ", "(replace "),
+    ("(stringlocate ", "(locate "),
+];
+
+fn same_but_class(row: &str) -> bool {
+    let fields: Vec<&str> = row.split('\t').collect();
+    let (Some(field), Some(mine), Some(spark)) = (fields.get(3), fields.get(4), fields.get(5))
+    else {
+        return false;
+    };
+    let spark = CLASSES
+        .iter()
+        .fold((*spark).to_string(), |text, (class, name)| {
+            text.replace(class, name)
+        });
+    *field == "items" && *mine == spark
+}
+
+#[test]
+fn every_defaulted_argument_is_in_the_bound_tree_as_spark_binds_it() {
+    let set = composed();
+    let engine = Engine::new(&world_cells(&set));
+    for (cell, literal) in DEFAULTED {
+        let answer = set
+            .answers()
+            .iter()
+            .find(|answer| answer.id() == cell)
+            .unwrap();
+        let spark = answer.binding().unwrap().bound().join(" ");
+        assert!(spark.contains(literal), "{cell}: Spark's tree {spark}");
+        let Ok(Ok(statement)) = engine.bind(answer) else {
+            panic!("{cell} does not bind");
+        };
+        let grouped = crate::aggregated::lines_seen(&statement, Seen::with_targets());
+        let items = engine_lines(&statement);
+        let mine: Vec<&String> = items.iter().chain(&grouped).flatten().collect();
+        assert!(
+            mine.iter().any(|line| line.contains(literal)),
+            "{cell}: {mine:?}"
+        );
+        assert_eq!(grouped, crate::aggregated::spark_lines(answer), "{cell}");
+        let rows: Vec<String> = judge_generated(&engine, [answer])
+            .rows
+            .into_iter()
+            .filter(|row| !same_but_class(row))
+            .collect();
+        assert!(rows.is_empty(), "{cell}: {rows:#?}");
+    }
 }
