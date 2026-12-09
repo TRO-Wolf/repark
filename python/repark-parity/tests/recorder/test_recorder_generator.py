@@ -260,9 +260,18 @@ def test_the_windowed_family_draws_every_shape_and_each_function_twice(tmp_path:
         "twice": 2 * len(windowing.TWICE),
         "checked": 2 * len(windowing.CHECKED),
     }
+    clauses = windowing.every_clause()
+    forms = len(windowing.CLAUSE_FORMS) * len(windowing.CLAUSE_CALLS)
+    unwindowed = len(windowing.UNWINDOWED_FORMS) * windowing.WINDOW_ONLY
+    assert len(clauses) == forms + unwindowed + len(windowing.CLAUSED)
+    assert statements.tally(clauses) == {"clauses": len(clauses)}
+    assert "SELECT row_number(DISTINCT a) OVER (ORDER BY a) FROM p" in {
+        s["question"] for s in clauses
+    }
     requests = parse_requests(first.read_text(encoding="utf-8"))
     world = 2 * len(statements.TYPING_VALUES)
-    assert len(requests) == len(each) + 300 + len(frames) + len(ranges) + len(checked) + world
+    drawn_all = len(each) + 300 + len(frames) + len(ranges) + len(checked) + len(clauses)
+    assert len(requests) == drawn_all + world
     text = " ".join(s["question"] for s in drawn)
     for written in ("WINDOW w AS", "QUALIFY", "RANGE BETWEEN", "PARTITION BY", "GROUP BY"):
         assert written in text

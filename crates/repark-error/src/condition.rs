@@ -149,6 +149,7 @@ conditions! {
     LegacyErrorTemp1035 => function::LEGACY_ERROR_TEMP_1035,
     LegacyErrorTemp1104 => function::LEGACY_ERROR_TEMP_1104,
     FailedFunctionCall => function::FAILED_FUNCTION_CALL,
+    InvalidSqlSyntaxFunctionWithUnsupportedSyntax => function::INVALID_SQL_SYNTAX_FUNCTION_WITH_UNSUPPORTED_SYNTAX,
     DatatypeMismatchValueOutOfRange => function::DATATYPE_MISMATCH_VALUE_OUT_OF_RANGE,
     DatatypeMismatchUnexpectedNull => function::DATATYPE_MISMATCH_UNEXPECTED_NULL,
     ReparkTypeIntegerOutOfRange => REPARK_TYPE_INTEGER_OUT_OF_RANGE,

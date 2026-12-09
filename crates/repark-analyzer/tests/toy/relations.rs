@@ -394,6 +394,14 @@ impl repark_analyzer::WindowRules for ToyWindows {
         Vec::new()
     }
 
+    fn null_flag(&self, _function: &str) -> Option<usize> {
+        None
+    }
+
+    fn flag_suffix(&self, _function: &str) -> Option<&'static str> {
+        None
+    }
+
     fn refuse(&self, _refusal: &repark_analyzer::WindowRefusal) -> repark_error::Error {
         repark_error::Error::internal("the toy dialect has no window rules")
     }

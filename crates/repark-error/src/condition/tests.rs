@@ -373,6 +373,11 @@ fn the_conditions_of_joins_and_windows_name_sparks_parameters() {
             vec!["wf", "required"],
         ),
         (Condition::LegacyWindowMustBeOrdered, None, vec!["wf"]),
+        (
+            Condition::InvalidSqlSyntaxFunctionWithUnsupportedSyntax,
+            Some("42000"),
+            vec!["prettyName", "syntax"],
+        ),
     ] {
         assert_eq!(condition.parameters(), parameters, "{}", condition.name());
         assert_eq!(condition.sql_state(), state, "{}", condition.name());

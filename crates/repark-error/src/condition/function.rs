@@ -221,6 +221,15 @@ pub(super) const LEGACY_ERROR_TEMP_1104: Entry = Entry {
     family: Family::Analysis,
 };
 
+pub(super) const INVALID_SQL_SYNTAX_FUNCTION_WITH_UNSUPPORTED_SYNTAX: Entry = Entry {
+    name: "INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX",
+    sql_state: Some("42000"),
+    message: &["Invalid SQL syntax:"],
+    sub_message: Some(&["The function <prettyName> does not support <syntax>."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
 pub(super) const FAILED_FUNCTION_CALL: Entry = Entry {
     name: "FAILED_FUNCTION_CALL",
     sql_state: Some("38000"),

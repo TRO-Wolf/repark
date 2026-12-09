@@ -5039,3 +5039,26 @@ message	[DATATYPE_MISMATCH.UNEXPECTED_NULL] Cannot resolve "percentile_approx(id
 printed	[DATATYPE_MISMATCH.UNEXPECTED_NULL] Cannot resolve "percentile_approx(id, 0.5, NULL)" due to data type mismatch: The accuracy must not be null. SQLSTATE: 42K09; line 1 pos 7
 plan	yes
 end
+cell	function_with_unsupported_syntax
+spark	4.1.2
+recorded	2026-12-09T20:10:36Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT rank(DISTINCT a) OVER (ORDER BY a) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+sqlstate	42000
+template	Invalid SQL syntax: The function <prettyName> does not support <syntax>.
+parameter	prettyName	`rank`
+parameter	syntax	DISTINCT
+context	fragment	7	40	1	7
+text	SELECT rank(DISTINCT a) OVER (ORDER BY a) FROM p
+fragment	rank(DISTINCT a) OVER (ORDER BY a)
+summary	== SQL (line 1, position 8) ==\nSELECT rank(DISTINCT a) OVER (ORDER BY a) FROM p\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX] Invalid SQL syntax: The function `rank` does not support DISTINCT. SQLSTATE: 42000
+printed	[INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX] Invalid SQL syntax: The function `rank` does not support DISTINCT. SQLSTATE: 42000; line 1 pos 7
+plan	no
+end

@@ -467,6 +467,9 @@ pub enum WindowRefusal {
     OffsetFrame(String),
     Distinct(String),
     Filter,
+    DistinctClause(String),
+    FilterClause(String),
+    NullsClause(String),
     Frame(Box<FrameFault>),
     Unorderable(String, DataType),
     LateralAlias,
@@ -525,6 +528,10 @@ pub trait WindowRules {
     fn takes_order(&self, function: &str) -> bool;
 
     fn padded(&self, function: &str, count: usize) -> Vec<Scalar>;
+
+    fn null_flag(&self, function: &str) -> Option<usize>;
+
+    fn flag_suffix(&self, function: &str) -> Option<&'static str>;
 
     fn refuse(&self, refusal: &WindowRefusal) -> Error;
 

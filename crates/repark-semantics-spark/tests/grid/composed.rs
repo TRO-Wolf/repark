@@ -243,7 +243,7 @@ pub fn engine_refusal(error: &Error) -> String {
     error.condition().name().to_string()
 }
 
-const PARAMETERS_COMPARED: [Condition; 49] = [
+const PARAMETERS_COMPARED: [Condition; 50] = [
     Condition::AssignmentArityMismatch,
     Condition::InvalidInlineTableNumColumnsMismatch,
     Condition::InvalidInlineTableCannotEvaluateExpressionInInlineTable,
@@ -293,6 +293,7 @@ const PARAMETERS_COMPARED: [Condition; 49] = [
     Condition::InvalidSubqueryExpressionScalarSubqueryReturnMoreThanOneOutputColumn,
     Condition::UnsupportedSubqueryExpressionCategoryUnsupportedInExistsSubquery,
     Condition::UnsupportedSubqueryExpressionCategoryScalarSubqueryInValues,
+    Condition::InvalidSqlSyntaxFunctionWithUnsupportedSyntax,
 ];
 
 fn differing_parameters(error: &Error, answer: &Answer) -> Option<(String, String)> {

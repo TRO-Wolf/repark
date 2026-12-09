@@ -43,6 +43,8 @@ struct Called<'e> {
     single: &'e str,
     arguments: Vec<&'e Expr>,
     distinct: bool,
+    filter: bool,
+    ignore: bool,
 }
 
 struct Applied {
@@ -344,6 +346,11 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Made, Error> {
         let rules = self.inputs.dialect.windows();
+        let called = self.window_called(origin, function)?;
+        let called = self.window_ordered(called, stack)?;
+        let declaration = self.declared_any(origin, called.single, called.arguments.len())?;
+        let canonical = declaration.id().name().to_string();
+        self.window_clauses(origin, declaration, &canonical, &called)?;
         let spec = self.spec_of(spec, origin)?;
         let WindowSpec::Inline {
             partition_by,
@@ -353,32 +360,10 @@ impl Binder<'_> {
         else {
             return Err(self.refuse(&Unsupported::Window, origin));
         };
-        let called = self.window_called(origin, function)?;
-        let called = self.window_ordered(called, stack)?;
-        let declaration = self.declared_any(origin, called.single, called.arguments.len())?;
-        let canonical = declaration.id().name().to_string();
+        self.window_flag(origin, declaration, &called, stack)?;
         let fixed = self.window_fixed(origin, declaration, &canonical, &called, stack)?;
         if matches!(declaration.kind(), Kind::Window(_)) && order_by.is_empty() {
-            let mut arguments: Vec<WindowArgument> = called
-                .arguments
-                .iter()
-                .map(|argument| match self.expr(argument, stack) {
-                    Ok(Typed {
-                        shape: Shape::Column(name),
-                        ..
-                    }) => WindowArgument::Column(name),
-                    Ok(Typed {
-                        shape: Shape::Literal(value),
-                        ..
-                    }) => WindowArgument::Literal(value),
-                    Ok(typed) => WindowArgument::Other(self.named_text(&typed.shape)),
-                    Err(_) => WindowArgument::Other(String::new()),
-                })
-                .collect();
-            let padded = rules.padded(&canonical, called.arguments.len());
-            arguments.extend(padded.into_iter().map(WindowArgument::Literal));
-            let refusal = WindowRefusal::NotOrdered(canonical, arguments);
-            return Err(self.place(rules.refuse(&refusal), origin));
+            return Err(self.not_ordered(origin, canonical, &called, stack));
         }
         if let (Some(fixed), Some(written)) = (fixed, frame.as_ref())
             && !fixed_matches(fixed, written, &called.arguments)
@@ -401,7 +386,7 @@ impl Binder<'_> {
         let (partition, partition_text) = self.window_partition(partition_by, stack)?;
         let (order, order_text) = self.window_order(order_by, stack)?;
         let padded = rules.padded(&canonical, called.arguments.len());
-        let function_text = self.function_text(&applied.shape, &padded);
+        let function_text = self.function_text(&canonical, &applied.shape, &padded);
         let (frame, texts) = match (fixed, frame) {
             (Some(fixed), _) => fixed_frame(fixed, &applied.function)
                 .ok_or_else(|| self.refuse(&Unsupported::Window, origin))?,
@@ -428,6 +413,12 @@ impl Binder<'_> {
             unit: frame.unit,
             bounds: texts,
         });
+        if let WindowFunction::Aggregate(call) = &applied.function
+            && call.distinct
+        {
+            let refusal = WindowRefusal::Distinct(format!("\"{name}\""));
+            return Err(self.place(rules.refuse(&refusal), origin));
+        }
         Ok(Made {
             call: WindowCall {
                 function: applied.function,
@@ -457,14 +448,7 @@ impl Binder<'_> {
                 origin,
             ));
         };
-        if filter.is_some() {
-            let rules = self.inputs.dialect.windows();
-            return Err(self.place(rules.refuse(&WindowRefusal::Filter), origin));
-        }
-        if !matches!(nulls, NullTreatment::Unspecified)
-            || !within_group.is_empty()
-            || matches!(scope, CallScope::Internal)
-        {
+        if !within_group.is_empty() || matches!(scope, CallScope::Internal) {
             return Err(self.refuse(&Unsupported::CallForm("this form of a window call"), origin));
         }
         let Some([single]) = name.parts() else {
@@ -474,7 +458,35 @@ impl Binder<'_> {
             single,
             arguments: args.iter().collect(),
             distinct: *distinct,
+            filter: filter.is_some(),
+            ignore: matches!(nulls, NullTreatment::Ignore),
         })
+    }
+
+    fn window_clauses(
+        &self,
+        origin: &Origin,
+        declaration: &Declaration,
+        canonical: &str,
+        called: &Called<'_>,
+    ) -> Result<(), Error> {
+        let name = || canonical.to_string();
+        let ignored = match declaration.kind() {
+            Kind::Aggregate(shape) => shape.ignore_nulls,
+            Kind::Window(shape) => shape.ignore_nulls,
+            Kind::Scalar | Kind::Generator(_) => false,
+        };
+        let refusal = match declaration.kind() {
+            Kind::Aggregate(_) if called.ignore && !ignored => WindowRefusal::NullsClause(name()),
+            Kind::Aggregate(_) if called.filter => WindowRefusal::Filter,
+            Kind::Aggregate(_) => return Ok(()),
+            _ if called.distinct => WindowRefusal::DistinctClause(name()),
+            _ if called.filter => WindowRefusal::FilterClause(name()),
+            _ if called.ignore && !ignored => WindowRefusal::NullsClause(name()),
+            Kind::Window(_) | Kind::Scalar | Kind::Generator(_) => return Ok(()),
+        };
+        let rules = self.inputs.dialect.windows();
+        Err(self.place(rules.refuse(&refusal), origin))
     }
 
     fn window_ordered<'e>(
@@ -516,6 +528,75 @@ impl Binder<'_> {
         }
     }
 
+    fn not_ordered(
+        &mut self,
+        origin: &Origin,
+        canonical: String,
+        called: &Called<'_>,
+        stack: &ScopeStack,
+    ) -> Error {
+        let mut arguments: Vec<WindowArgument> = called
+            .arguments
+            .iter()
+            .map(|argument| match self.expr(argument, stack) {
+                Ok(Typed {
+                    shape: Shape::Column(name),
+                    ..
+                }) => WindowArgument::Column(name),
+                Ok(Typed {
+                    shape: Shape::Literal(value),
+                    ..
+                }) => WindowArgument::Literal(value),
+                Ok(typed) => WindowArgument::Other(self.named_text(&typed.shape)),
+                Err(_) => WindowArgument::Other(String::new()),
+            })
+            .collect();
+        let rules = self.inputs.dialect.windows();
+        let padded = rules.padded(&canonical, called.arguments.len());
+        arguments.extend(padded.into_iter().map(WindowArgument::Literal));
+        if let Some(at) = rules.null_flag(&canonical).filter(|_| called.ignore) {
+            let set = WindowArgument::Literal(Scalar::Boolean(true));
+            arguments.truncate(at);
+            arguments.push(set);
+        }
+        let refusal = WindowRefusal::NotOrdered(canonical, arguments);
+        self.place(rules.refuse(&refusal), origin)
+    }
+
+    fn window_flag(
+        &mut self,
+        origin: &Origin,
+        declaration: &Declaration,
+        called: &Called<'_>,
+        stack: &ScopeStack,
+    ) -> Result<(), Error> {
+        let rules = self.inputs.dialect.windows();
+        let Some(written) = rules
+            .null_flag(declaration.id().name())
+            .and_then(|at| called.arguments.get(at))
+            .filter(|_| called.ignore)
+        else {
+            return Ok(());
+        };
+        if matches!(
+            written.kind,
+            ExprKind::Literal {
+                value: Scalar::Boolean(_)
+            }
+        ) {
+            return Ok(());
+        }
+        let plain = Called {
+            single: called.single,
+            arguments: called.arguments.clone(),
+            distinct: called.distinct,
+            filter: called.filter,
+            ignore: false,
+        };
+        self.window_function(origin, declaration, &plain, stack)?;
+        Err(self.refuse(&Unsupported::CallForm("this form of a window call"), origin))
+    }
+
     fn window_function(
         &mut self,
         origin: &Origin,
@@ -523,10 +604,24 @@ impl Binder<'_> {
         called: &Called<'_>,
         stack: &ScopeStack,
     ) -> Result<Applied, Error> {
+        let canonical = declaration.id().name();
+        let flag = self.inputs.dialect.windows().null_flag(canonical);
         if matches!(declaration.kind(), Kind::Window(_)) {
             let mut given = Vec::with_capacity(called.arguments.len());
             for argument in &called.arguments {
                 given.push(self.expr(argument, stack)?);
+            }
+            if called.ignore {
+                let Some(at) = flag else {
+                    let form = Unsupported::CallForm("this form of a window call");
+                    return Err(self.refuse(&form, origin));
+                };
+                let set = Scalar::Boolean(true);
+                given.truncate(at);
+                given.push(Typed {
+                    expr: Bound::Literal(set.clone()),
+                    shape: Shape::Literal(set),
+                });
             }
             let typed = self.call_typed(origin, declaration, given)?;
             let (data_type, nullable) = (typed.expr.data_type(), typed.expr.nullable());
@@ -540,20 +635,23 @@ impl Binder<'_> {
                 nullable,
             });
         }
-        let (call, shape, data_type, nullable) = self.aggregate_bound(
-            origin,
-            called.single,
-            &called.arguments,
-            called.distinct,
-            stack,
-            true,
-        )?;
-        if call.distinct {
-            let rules = self.inputs.dialect.windows();
-            let sql = self.sql_of(&shape).unwrap_or_default();
-            let refusal = WindowRefusal::Distinct(format!("\"{sql}\""));
-            return Err(self.place(rules.refuse(&refusal), origin));
-        }
+        let set = Expr {
+            origin: origin.clone(),
+            kind: ExprKind::Literal {
+                value: Scalar::Boolean(true),
+            },
+        };
+        let (single, arguments) = match flag.filter(|_| called.ignore) {
+            Some(at) => {
+                let mut arguments = called.arguments.clone();
+                arguments.truncate(at);
+                arguments.push(&set);
+                (canonical, arguments)
+            }
+            None => (called.single, called.arguments.clone()),
+        };
+        let (call, shape, data_type, nullable) =
+            self.aggregate_bound(origin, single, &arguments, called.distinct, stack, true)?;
         Ok(Applied {
             function: WindowFunction::Aggregate(Box::new(call)),
             shape,
@@ -621,7 +719,7 @@ impl Binder<'_> {
         input
     }
 
-    fn function_text(&self, shape: &Shape, padded: &[Scalar]) -> String {
+    fn function_text(&self, canonical: &str, shape: &Shape, padded: &[Scalar]) -> String {
         let Shape::Call {
             function,
             arguments,
@@ -630,6 +728,18 @@ impl Binder<'_> {
         else {
             return self.named_text(shape);
         };
+        let rules = self.inputs.dialect.windows();
+        if let (Some(at), Some(suffix)) = (rules.null_flag(canonical), rules.flag_suffix(canonical))
+            && arguments.len() > at
+        {
+            let set = matches!(arguments[at], Shape::Literal(Scalar::Boolean(true)));
+            let text = self.named_text(&Shape::Call {
+                function: function.clone(),
+                arguments: arguments[..at].to_vec(),
+                spelled: spelled.clone(),
+            });
+            return if set { format!("{text}{suffix}") } else { text };
+        }
         if padded.is_empty() {
             return self.named_text(shape);
         }

@@ -20,6 +20,8 @@ pub struct WindowTable {
     pub rows_type: Cited<&'static str>,
     pub range_types: Cited<&'static str>,
     pub negated_offset: Cited<&'static [(&'static str, usize)]>,
+    pub null_flag: Cited<&'static [(&'static str, usize)]>,
+    pub flag_suffix: Cited<&'static [(&'static str, &'static str)]>,
 }
 
 const ROWS_TO_ROW: FixedFrame =
@@ -110,7 +112,40 @@ pub static SPARK_WINDOWS: WindowTable = WindowTable {
         rule: &[("lag", 1)],
         cells: &[],
     },
+    null_flag: Cited {
+        rule: &[
+            ("nth_value", 2),
+            ("first", 1),
+            ("last", 1),
+            ("any_value", 1),
+        ],
+        cells: &[
+            "a3e.s1.clauses1833",
+            "a3e.s1.clauses1857",
+            "a3e.s1.clauses1864",
+            "a3e.s1.clauses1871",
+            "a3e.s1.clauses1886",
+        ],
+    },
+    flag_suffix: Cited {
+        rule: &[("nth_value", " ignore nulls")],
+        cells: &[
+            "a3e.s1.clauses1883",
+            "a3e.s1.clauses1884",
+            "a3e.s1.clauses1885",
+        ],
+    },
 };
+
+fn unsupported_syntax(name: &str, syntax: &str) -> Error {
+    spark_error(
+        "INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX",
+        &[
+            ("prettyName", format!("`{name}`")),
+            ("syntax", syntax.to_string()),
+        ],
+    )
+}
 
 fn edge_text(edge: Edge) -> &'static str {
     match edge {
@@ -183,6 +218,22 @@ impl WindowRules for WindowTable {
         .collect()
     }
 
+    fn null_flag(&self, function: &str) -> Option<usize> {
+        self.null_flag
+            .rule
+            .iter()
+            .find(|(name, _)| *name == function)
+            .map(|(_, at)| *at)
+    }
+
+    fn flag_suffix(&self, function: &str) -> Option<&'static str> {
+        self.flag_suffix
+            .rule
+            .iter()
+            .find(|(name, _)| *name == function)
+            .map(|(_, suffix)| *suffix)
+    }
+
     fn refuse(&self, refusal: &WindowRefusal) -> Error {
         match refusal {
             WindowRefusal::Misplaced(place, sql) => {
@@ -230,6 +281,9 @@ impl WindowRules for WindowTable {
                 &[("windowExpr", sql.clone())],
             ),
             WindowRefusal::Filter => spark_error("_LEGACY_ERROR_TEMP_1030", &[]),
+            WindowRefusal::DistinctClause(name) => unsupported_syntax(name, "DISTINCT"),
+            WindowRefusal::FilterClause(name) => unsupported_syntax(name, "FILTER CLAUSE"),
+            WindowRefusal::NullsClause(name) => unsupported_syntax(name, "IGNORE NULLS"),
             WindowRefusal::Frame(fault) => self.frame_fault(fault),
             WindowRefusal::Unorderable(sql, data_type) => spark_error(
                 "EXPRESSION_TYPE_IS_NOT_ORDERABLE",
@@ -391,6 +445,7 @@ impl WindowTable {
             WindowArgument::Literal(Scalar::Null(_)) => "null".to_string(),
             WindowArgument::Literal(Scalar::Integer(value)) => value.to_string(),
             WindowArgument::Literal(Scalar::Long(value)) => value.to_string(),
+            WindowArgument::Literal(Scalar::Boolean(value)) => value.to_string(),
             WindowArgument::Literal(_) => String::new(),
         };
         let negated = self
