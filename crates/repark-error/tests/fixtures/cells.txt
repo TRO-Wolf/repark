@@ -5018,3 +5018,24 @@ message	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES] Uns
 printed	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES] Unsupported subquery expression: Scalar subqueries in the VALUES clause. SQLSTATE: 0A000; line 1 pos 14
 plan	yes
 end
+cell	percentile_approx_null_accuracy
+spark	4.1.2
+recorded	2026-12-09T16:59:15Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT percentile_approx(id, 0.5, NULL) FROM range(1)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.UNEXPECTED_NULL
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The <exprName> must not be null.
+parameter	exprName	accuracy
+parameter	sqlExpr	"percentile_approx(id, 0.5, NULL)"
+context	fragment	7	38	1	7
+text	SELECT percentile_approx(id, 0.5, NULL) FROM range(1)
+fragment	percentile_approx(id, 0.5, NULL)
+summary	== SQL (line 1, position 8) ==\nSELECT percentile_approx(id, 0.5, NULL) FROM range(1)\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.UNEXPECTED_NULL] Cannot resolve "percentile_approx(id, 0.5, NULL)" due to data type mismatch: The accuracy must not be null. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.UNEXPECTED_NULL] Cannot resolve "percentile_approx(id, 0.5, NULL)" due to data type mismatch: The accuracy must not be null. SQLSTATE: 42K09; line 1 pos 7
+plan	yes
+end

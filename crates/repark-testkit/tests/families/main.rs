@@ -8,6 +8,7 @@ mod generated;
 mod known;
 mod literals;
 mod lookup;
+mod names;
 mod placement;
 mod printing;
 mod properties;

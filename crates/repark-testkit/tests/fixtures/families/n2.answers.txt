@@ -1,0 +1,1190 @@
+cell	fn2.histogram_numeric.x
+request	87d987da310cfa395df63f2a10de0ff6fd253e89d8411834dc5ae90cd4386fa2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:53:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, '' COLLATE UTF8_LCASE AS c9, X'' AS c10, DATE'2000-01-01' AS c11, TIMESTAMP'2000-01-01 00:00:00' AS c12, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18, map('', 0) AS c19
+question	SELECT histogram_numeric({0}, 5) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" float false)
+column	(field "c5" double false)
+column	(field "c6" (decimal 1 0) false)
+column	(field "c7" (decimal 38 18) false)
+column	(field "c8" string false)
+column	(field "c9" (string "UTF8_LCASE") false)
+column	(field "c10" binary false)
+column	(field "c11" date false)
+column	(field "c12" timestamp false)
+column	(field "c13" timestamp_ntz false)
+column	(field "c14" calendar_interval true)
+column	(field "c15" (year_month year month) false)
+column	(field "c16" (day_time day day) false)
+column	(field "c17" variant false)
+column	(field "c18" (array int false) false)
+column	(field "c19" (map string int false) false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c1, 5)"
+tuple	2	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" byte true) (field "y" double true)) true)	true	histogram_numeric(c2, 5)
+tuple	2	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" byte true) (field "y" double true)) true)	true	histogram_numeric(c2, 5)
+tuple	3	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" int true) (field "y" double true)) true)	true	histogram_numeric(c3, 5)
+tuple	3	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" int true) (field "y" double true)) true)	true	histogram_numeric(c3, 5)
+tuple	4	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" float true) (field "y" double true)) true)	true	histogram_numeric(c4, 5)
+tuple	4	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" float true) (field "y" double true)) true)	true	histogram_numeric(c4, 5)
+tuple	5	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c5, 5)
+tuple	5	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c5, 5)
+tuple	6	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" (decimal 1 0) true) (field "y" double true)) true)	true	histogram_numeric(c6, 5)
+tuple	6	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" (decimal 1 0) true) (field "y" double true)) true)	true	histogram_numeric(c6, 5)
+tuple	7	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" (decimal 38 18) true) (field "y" double true)) true)	true	histogram_numeric(c7, 5)
+tuple	7	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" (decimal 38 18) true) (field "y" double true)) true)	true	histogram_numeric(c7, 5)
+tuple	8	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c8, 5)
+tuple	8	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c8, 5)
+tuple	9	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c9, 5)
+tuple	9	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c9, 5)
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="BINARY"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c10, 5)"
+tuple	11	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" date true) (field "y" double true)) true)	true	histogram_numeric(c11, 5)
+tuple	11	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" date true) (field "y" double true)) true)	true	histogram_numeric(c11, 5)
+tuple	12	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" timestamp true) (field "y" double true)) true)	true	histogram_numeric(c12, 5)
+tuple	12	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" timestamp true) (field "y" double true)) true)	true	histogram_numeric(c12, 5)
+tuple	13	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" timestamp_ntz true) (field "y" double true)) true)	true	histogram_numeric(c13, 5)
+tuple	13	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" timestamp_ntz true) (field "y" double true)) true)	true	histogram_numeric(c13, 5)
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="INTERVAL"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c14, 5)"
+tuple	15	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" (year_month year month) true) (field "y" double true)) true)	true	histogram_numeric(c15, 5)
+tuple	15	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" (year_month year month) true) (field "y" double true)) true)	true	histogram_numeric(c15, 5)
+tuple	16	ansi	typed	(Aggregate (SubqueryAlias (View (cast null (attribute)))))	(array (struct (field "x" (day_time day day) true) (field "y" double true)) true)	true	histogram_numeric(c16, 5)
+tuple	16	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi null (attribute)))))	(array (struct (field "x" (day_time day day) true) (field "y" double true)) true)	true	histogram_numeric(c16, 5)
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="VARIANT"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c17, 5)"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c18, 5)"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c19, 5)"
+digest	0b87ae9e1cd7196516a0c9c5b9b4fde186912996283e9f72394f19e4c44af9a3
+end
+cell	fn2.histogram_numeric.n
+request	e35a31e5580529b2bb249cda533d1792f6ce7913d67ebed1850ecce6c3059c58
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:53:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, X'' AS c9, DATE'2000-01-01' AS c10, INTERVAL '1-1' YEAR TO MONTH AS c11, array(0) AS c12
+question	SELECT histogram_numeric(c3, {0}) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 38 18) false)
+column	(field "c8" string false)
+column	(field "c9" binary false)
+column	(field "c10" date false)
+column	(field "c11" (year_month year month) false)
+column	(field "c12" (array int false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=second	requiredType="INT"	sqlExpr="histogram_numeric(c3, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c7"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c8"	inputName=`nb`	inputType="INT"	sqlExpr="histogram_numeric(c3, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="BINARY"	paramIndex=second	requiredType="INT"	sqlExpr="histogram_numeric(c3, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DATE"	paramIndex=second	requiredType="INT"	sqlExpr="histogram_numeric(c3, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=second	requiredType="INT"	sqlExpr="histogram_numeric(c3, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="ARRAY<INT>"	paramIndex=second	requiredType="INT"	sqlExpr="histogram_numeric(c3, c12)"
+digest	0a586a877c8ef021f8ffd6823ef284e38779fbd63d9ed6e7f61811eb499bead6
+end
+cell	fn2.histogram_numeric.w
+request	6986a80d9a9df66f0eb671bdd9ab0c56c0341336af6354e0ff9b0bbbc1c75c4b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT histogram_numeric({0}, 5) OVER (ORDER BY c1) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" int false)
+column	(field "c2" double false)
+column	(field "c3" (decimal 38 18) false)
+column	(field "c4" string false)
+column	(field "c5" date false)
+column	(field "c6" (year_month year month) false)
+column	(field "c7" (array int false) false)
+tuple	0	both	typed	(attribute)	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	(array (struct (field "x" int true) (field "y" double true)) true)	true	histogram_numeric(c1, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	2	both	typed	(attribute)	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c2, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	3	both	typed	(attribute)	(array (struct (field "x" (decimal 38 18) true) (field "y" double true)) true)	true	histogram_numeric(c3, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	4	both	typed	(attribute)	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c4, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	5	both	typed	(attribute)	(array (struct (field "x" date true) (field "y" double true)) true)	true	histogram_numeric(c5, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	6	both	typed	(attribute)	(array (struct (field "x" (year_month year month) true) (field "y" double true)) true)	true	histogram_numeric(c6, 5) OVER (ORDER BY c1 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="ARRAY<INT>"	paramIndex=first	requiredType=("NUMERIC" or "DATE" or "TIMESTAMP" or "TIMESTAMP_NTZ" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND")	sqlExpr="histogram_numeric(c7, 5)"
+digest	c1bf746c353713c28d42d67ab41f394d40b080b31346390b1c38579029b47511
+end
+cell	fn2.histogram_numeric.l0
+request	66b1eb090c6331f9764901c12bada076b444582121bb1460a3fc55b672ba58c1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+digest	89cc63a4a0464420173cd9f74bedce5ea32cca758009de78b6ef34bc79002274
+end
+cell	fn2.histogram_numeric.l1
+request	4186be0fdd67526e793e6a3cb182bb9c0a4cf367dc1de05a795a75e20696f381
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 2) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 2)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 2)
+digest	ca1b4e85172d75d5f30380f94059af211835fa8230817f67d9f9e4203d72b95d
+end
+cell	fn2.histogram_numeric.l2
+request	da638e66810a2a3e24e592118ad6f1ae6f306ee24ac7421847c766607f508a74
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 1) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=1	exprName=nb	sqlExpr="histogram_numeric(c0, 1)"	valueRange=[2, 2147483647]
+digest	1811588d499184fcfa57cc7f9359984764ba3f24162afbb3437f2bcf44b0f02c
+end
+cell	fn2.histogram_numeric.l3
+request	b581662f0861f3cfeff3673298f9edc1c2d90cded258fbb02ab08cd22bc9db1a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0	exprName=nb	sqlExpr="histogram_numeric(c0, 0)"	valueRange=[2, 2147483647]
+digest	ad9dd2763dd23e4144b56d879015af30f8eafd400d7ad99cbf6c3fb69e929464
+end
+cell	fn2.histogram_numeric.l4
+request	9a315c35c3a252796a9651d3bc9e95466ab7d9c74e665f60c9598ef7078ef08d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, -1) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1	exprName=nb	sqlExpr="histogram_numeric(c0, -1)"	valueRange=[2, 2147483647]
+digest	d5f8df891e1e62d43401e92e1c6c1d22a5d329938ebbb6210022fade4741db1f
+end
+cell	fn2.histogram_numeric.l5
+request	f8538d16e75d96559aceff6d6763019e1c48fbfb33eef90d0874f700934155af
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, NULL) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=nb	sqlExpr="histogram_numeric(c0, NULL)"
+digest	3817d681d2fd2c9a78fbb60d5a9d91920103d59c1e07ddda99331e57e13f717f
+end
+cell	fn2.histogram_numeric.l6
+request	eef390ea221d05a39ac603ed3639cf0d292a5c49cc89f2f16c1453ad1777341d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, CAST(NULL AS INT)) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_NULL	exprName=nb	sqlExpr="histogram_numeric(c0, CAST(NULL AS INT))"
+digest	56040edbf2dd87c5921876436681c59c03f2b788da89d60af2a851695d6a97e4
+end
+cell	fn2.histogram_numeric.l7
+request	1fba02f54dbd9fcf9a6721bcffffc560f2c0bd83979052f3e710d06c9331cfa3
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5L) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+digest	2dd5f32d2269b0f41556a0b209fd341ae62f3b74dcab49e450f6cf65fe83b859
+end
+cell	fn2.histogram_numeric.l8
+request	8a82fffee73154ebe5098301898ab61e999eb0d893f77ab78d9535b036f8c2bc
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5S) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+digest	9b926e38bbe28be49a1b1be0e8409a900f6e66d8311af1525fea8c370369062b
+end
+cell	fn2.histogram_numeric.l9
+request	896e6c22961dd71c6d0bdecadcf007103410bc12b30e7d69413b58224aff3cc5
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5Y) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+digest	82ccefe449d5733c5bac4d6e83ca11317e2e70ab89174f7093379588d0f86fb3
+end
+cell	fn2.histogram_numeric.l10
+request	11d281a9ecd1d9f2b8fb3748708a842f8002ef21814da316b4781e1382a6b5b1
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 5.0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5.0)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5.0)
+digest	ee4983bdee236cb36e5d990681ebabcf2c6959f9ad5b43d2e63fa803bc3fd778
+end
+cell	fn2.histogram_numeric.l11
+request	729886748113e2849520112ef91b6eee534e25950e8b7c3d0e25caaf5b126f7b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, '5') FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 5)
+digest	42149eed52c43ec78327a24be6d52aa3286c5a5eb1f347164b7aeccba1998fc0
+end
+cell	fn2.histogram_numeric.l12
+request	e24a020dafd261433a99297b9b5b9f31b6579df8aa70190ae2c9bca5d1ea0e7f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, 2147483647) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 2147483647)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi double (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(c0, 2147483647)
+digest	f9b39c169c2c5b1dcfe635ad223d4a5c11d4dd2e1b9a462b99fb00e314816f82
+end
+cell	fn2.histogram_numeric.l13
+request	8ea4c4d8fbc5bd986373b15e2b83e9b2e93274d134c62ab39835d78600978b44
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT histogram_numeric(c0, true) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=second	requiredType="INT"	sqlExpr="histogram_numeric(c0, true)"
+digest	0bc698e4add5b77342758071b675778c071f563792bb2bbe72631bb848a3728d
+end
+cell	fn2.histogram_numeric.v0
+request	ff0eceba57ad609cc3945619d14798ea3d350b6d4c67f7397a8a1c30d5518377
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(1, 3) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array (struct (field "x" int true) (field "y" double true)) true)	true	histogram_numeric(1, 3)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array (struct (field "x" int true) (field "y" double true)) true)	true	histogram_numeric(1, 3)
+digest	32cb431e629737d7f3e5f371943a434363b11e266720bb002f27854697f78298
+end
+cell	fn2.histogram_numeric.v1
+request	ec73a62c4f08e5f2daee64feeff474c31e6674595b5c5cb03ab5055c7479bf97
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(NULL, 3) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(NULL, 3)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(NULL, 3)
+digest	cf8c038e53e0f406b82927699ff81c75788441df555b797b6a054331d7abbc42
+end
+cell	fn2.histogram_numeric.v2
+request	722a226eaebcffa0c0fa1d6a8487d1956cae42c62fe24f52cb431f13c8bca97b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(1.5D, 3) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(1.5, 3)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(1.5, 3)
+digest	5249306b97c48660df4b0ecd4895f1ff4add4475243b8d7cd056a133dbbf43c3
+end
+cell	fn2.histogram_numeric.v3
+request	4ab33a1f61946988afc056cc04756cada6c36b0880bf62a70be1c934c664e236
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric(DATE'2000-01-01', 3) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array (struct (field "x" date true) (field "y" double true)) true)	true	histogram_numeric(DATE '2000-01-01', 3)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array (struct (field "x" date true) (field "y" double true)) true)	true	histogram_numeric(DATE '2000-01-01', 3)
+digest	13fd4d944a574932485d0c0bd040a6864ad3289b4400cb837b023cf034246712
+end
+cell	fn2.histogram_numeric.v4
+request	74a03d4bd225cca4ce80f1e2b598d6579eed2259be03fb8447c885f302e2f4c7
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT histogram_numeric('1', 3) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	ansi	typed	(Aggregate (SubqueryAlias (View (cast int (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(1, 3)
+tuple	0	legacy	typed	(Aggregate (SubqueryAlias (View (cast:ansi int (attribute)))))	(array (struct (field "x" double true) (field "y" double true)) true)	true	histogram_numeric(1, 3)
+digest	928519f7309767e6d36d8406f23c02935bc40b0a57126395c2d938808a18ccbf
+end
+cell	fn2.nth_value.x
+request	2e597d36924c6d7ad0b69db30022ebaa6ce5e5664b7629004ea90c4e22c40468
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' COLLATE UTF8_LCASE AS c4, X'' AS c5, CAST('1 day' AS INTERVAL) AS c6, INTERVAL '1-1' YEAR TO MONTH AS c7, parse_json('1') AS c8, array(0) AS c9, named_struct('a', 0) AS c10, map('', 0) AS c11
+question	SELECT nth_value({0}, 2) OVER (ORDER BY c2) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" int false)
+column	(field "c3" (decimal 38 18) false)
+column	(field "c4" (string "UTF8_LCASE") false)
+column	(field "c5" binary false)
+column	(field "c6" calendar_interval true)
+column	(field "c7" (year_month year month) false)
+column	(field "c8" variant false)
+column	(field "c9" (array int false) false)
+column	(field "c10" (struct (field "a" int false)) false)
+column	(field "c11" (map string int false) false)
+tuple	0	both	typed	(attribute)	null	true	nth_value(c0, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	boolean	true	nth_value(c1, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	2	both	typed	(attribute)	int	true	nth_value(c2, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	3	both	typed	(attribute)	(decimal 38 18)	true	nth_value(c3, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	4	both	typed	(attribute)	(string "UTF8_LCASE")	true	nth_value(c4, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	5	both	typed	(attribute)	binary	true	nth_value(c5, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	6	both	typed	(attribute)	calendar_interval	true	nth_value(c6, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	7	both	typed	(attribute)	(year_month year month)	true	nth_value(c7, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	8	both	typed	(attribute)	variant	true	nth_value(c8, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	9	both	typed	(attribute)	(array int false)	true	nth_value(c9, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	10	both	typed	(attribute)	(struct (field "a" int false))	true	nth_value(c10, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	11	both	typed	(attribute)	(map string int false)	true	nth_value(c11, 2) OVER (ORDER BY c2 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	88571d03082128bdabef63ae5c808903442a0bc4c6ea649b702391a8d62c2444
+end
+cell	fn2.nth_value.n
+request	9505a8ae71b1ab42236f7b332119f5590ca216feb6e742c9bb86fc8240dc3a40
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, X'' AS c9, DATE'2000-01-01' AS c10, INTERVAL '1-1' YEAR TO MONTH AS c11, array(0) AS c12
+question	SELECT nth_value(c3, {0}) OVER (ORDER BY c3) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" int false)
+column	(field "c4" long false)
+column	(field "c5" float false)
+column	(field "c6" double false)
+column	(field "c7" (decimal 38 18) false)
+column	(field "c8" string false)
+column	(field "c9" binary false)
+column	(field "c10" date false)
+column	(field "c11" (year_month year month) false)
+column	(field "c12" (array int false) false)
+tuple	0	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c0"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c0)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c3, c1)"
+tuple	2	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c2"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c3"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c3)"
+tuple	4	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c4"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c4)"
+tuple	5	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c5"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c5)"
+tuple	6	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c6"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c6)"
+tuple	7	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c7"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c7)"
+tuple	8	both	refused	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	inputExpr="c8"	inputName=`offset`	inputType="INT"	sqlExpr="nth_value(c3, c8)"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="BINARY"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c3, c9)"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DATE"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c3, c10)"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c3, c11)"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="ARRAY<INT>"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c3, c12)"
+digest	ea7dcc5d72b0b080af50155a8a50633acde1c59d5308c7f03607c57588889980
+end
+cell	fn2.nth_value.one
+request	ca53913f5f9edabcc7fe93ebd712cf352471ef588b543cdc16335b1cc77db826
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(c0) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	refused	WRONG_NUM_ARGS.WITHOUT_SUGGESTION	actualNum=1	docroot=https://spark.apache.org/docs/latest	expectedNum=[2, 3]	functionName=`nth_value`
+digest	631a17ab67430bcb13d50a9d7d4f64815021339d8cfb5514abe91cead4b2d6e7
+end
+cell	fn2.nth_value.l0
+request	1ea7c75cb6e854d836953a566e88b7bcbe40bbc2fed5aefd675c666be25fdfb8
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	dd4683247e2e54da8cab097fd6c6c550e55d9da49649d44dbdc9166a529d6c32
+end
+cell	fn2.nth_value.l1
+request	ff87ebbc7b6011edaa8361eeb90fd6a84f71a8f5283003e157c2bbef7412429a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	fd52a07eb71c8a9b9940f1439c12f80032d0510eccf7e23f04c115768fc1b961
+end
+cell	fn2.nth_value.l2
+request	6898d72aaba49530caabcb5ec7350d66b2e87298ee4e2b34c413a6b8df2deb2b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 0) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, 0)"	valueRange=(0, 9223372036854775807]
+digest	d11fb4ebc97886565100f30671a2e4bbfc3cd2d8cbadb2b50cc8189146ecf4ab
+end
+cell	fn2.nth_value.l3
+request	1144333cd2ee51d11cdbd4058232f015088f616cdf4ae17174587b513850f687
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, -1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1L	exprName=offset	sqlExpr="nth_value(c0, -1)"	valueRange=(0, 9223372036854775807]
+digest	2a0187b1821194d35e195a44e86652e76a1ed8ec0b1a7705f1124a9a5ebd9249
+end
+cell	fn2.nth_value.l4
+request	76dc55731a2435b81ddda76152f5bccedf636e6d507fa78180c5f7087a82e47a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, NULL) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, NULL)"	valueRange=(0, 9223372036854775807]
+digest	3817a254a23a9efe00e6cccf2b0f05c578d2a2a690c41b501c6f8e11611be25c
+end
+cell	fn2.nth_value.l5
+request	b2367756065a7656c7e7c30651f742a3946061a737c5287e8650a994b456d33c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, CAST(NULL AS INT)) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, CAST(NULL AS INT))"	valueRange=(0, 9223372036854775807]
+digest	f8a237488475c16e55482dd6a49470c105f5e90281efd4dcaa183f59e5a96270
+end
+cell	fn2.nth_value.l6
+request	b456d9be54442230189adca02691fb5838217ab25f00e0f1574b448a2cc3ae84
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2L) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	669a37fb26085982a388e08a46e6af809ce668fe37423e8b2cc0ae15ca32fd15
+end
+cell	fn2.nth_value.l7
+request	65d3889f2df70dd27da9c24e9b78306c113b82e29eb32fedbb1b0a92ed175609
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2S) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	bcb458fc7fa9cbae0a97a7d6ac55e97f59ab68e3f7768b7a6bd3e169752a5725
+end
+cell	fn2.nth_value.l8
+request	392a3a2eb219ef88ee1f34576f5aa21e68074385e1410ce408e2d437d25eca67
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2Y) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	f611404cbce4311240616ff04edfcaa89acf0a9635fd1d54cbc8ec4c84fa6dc5
+end
+cell	fn2.nth_value.l9
+request	35dc6f57f25b0ecb089d7ea7bf26eec8cdf3c57518936b43a3c70259b235a560
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2.0) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2.0) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	c31ef7ded245f74d80d779efd9d3b699e906c1caa879a9e47c4f040bd9fcd57d
+end
+cell	fn2.nth_value.l10
+request	af29cca6fbb8bc11cb99d1899b95a1261d4b9ae9bd6f23cbf6471360dcf990c2
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, '2') OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	a41ad8e27f1a30690a639a6fbabda3aafeefafcb3261417eedd5c002001f79ba
+end
+cell	fn2.nth_value.l11
+request	bb3227b70fb3df9d2cede5bb98942eae1c0cc69869879ca762aba54897b61adb
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2147483647) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2147483647) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	86b6af350c3928ec8539cab69000cb8df6e8a7be913350189a9eef78df3c980a
+end
+cell	fn2.nth_value.l12
+request	78c65753d7ac4f3de4e3ded39e91fe3ff1dc31f697d6736377d68a2fea49e74c
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c0, true)"
+digest	ee48a94037aa21d04582b830bcdb5ff31db9c91a195e88aae8e5fcd75978be5e
+end
+cell	fn2.nth_value.l13
+request	cc48b3eda82cca0bb6276a10680544a2dcbdb1070c9674e6ec58919da662028a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 9223372036854775807L) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	ansi	refused	CAST_OVERFLOW	ansiConfig="spark.sql.ansi.enabled"	sourceType="BIGINT"	targetType="INT"	value=9223372036854775807L
+tuple	0	legacy	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1L	exprName=offset	sqlExpr="nth_value(c0, 9223372036854775807)"	valueRange=(0, 9223372036854775807]
+digest	4ca1e0a73b18bb40c5717adcccf8522898ca2e39024f79b9b1cea8f50d6f849f
+end
+cell	fn2.nth_value.t0
+request	2403cedaecee35bb648dc1ed20a30085a824280e031842c5b3ff6a4c38bdb242
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) ignore nulls OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	84361f0119cd948e1c786f458a304ed08e25aa387c7d61e358d1070540ce03fa
+end
+cell	fn2.nth_value.t1
+request	938d16320b14b941d16bc593ee18dea234bbf6d43fdaf6813545b483ee28296d
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, false) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 2) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	b78352ab44c5147242fe4de81dd29e106a75760b45a6d6ed25702853b56b0930
+end
+cell	fn2.nth_value.t2
+request	6b7f9afd74561c48c85357579a5dd5144de94d229d1ff1026284a402f2f110aa
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, NULL) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`nth_value`	invalidValue="NULL"	parameter=`ignoreNulls`
+digest	e36875faf8cf0a15203a4e6726bd7e7a4de5deac9dbe689863b634d35da7ff42
+end
+cell	fn2.nth_value.t3
+request	9cba6fb2a98ac0763cb81e83fc8c70ead1a85ed1a0c0f7fb9302f77ecb820c70
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0, true AS c1
+question	SELECT nth_value(c0, 2, c1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" boolean false)
+tuple	0	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`nth_value`	invalidValue="c1"	parameter=`ignoreNulls`
+tuple	1	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`nth_value`	invalidValue="c1"	parameter=`ignoreNulls`
+digest	c646058b842023ca7f9e4fb990634fda01981aa98948af3af19e4c597776f666
+end
+cell	fn2.nth_value.t4
+request	dbe43da54885137f50c9867fa20a9c3b6da5968e4d130a3abe67d8b7d3a76c14
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0D AS c0
+question	SELECT nth_value(c0, 2, 1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+tuple	0	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`nth_value`	invalidValue="1"	parameter=`ignoreNulls`
+digest	d783f192a4d6d26f5125ac4075797ee7ce6ba548d8a821e0baa0f0965d721f92
+end
+cell	fn2.nth_value.v0
+request	82a3dafc2a32785c07ec327bf0748338e6f5ca46bb5e0b45cf3c50e3bf71520a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(1, 1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(attribute)	int	true	nth_value(1, 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	3d290b024c770eb60af5c410f76b40c8efc4c188d33aee110a1f5986145617d2
+end
+cell	fn2.nth_value.v1
+request	e7458191e555a33f4dba154bfbe3c72cb99a614bb8d50f2e423be61e226355ad
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(NULL, 1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(attribute)	null	true	nth_value(NULL, 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	0c77f14b57463359b4f0ed73be9e19ad420c23843521abd51f78cbb75399d287
+end
+cell	fn2.nth_value.v2
+request	25e2c16f87c95de6b6e52fd04e490b8d59d3c12c04eb7fafb510654ee14c0872
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value('a', 1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(attribute)	string	true	nth_value(a, 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	cbdc44e8ff9c780914f312198bddbd48c59bebcb981039eec0d48dbfe7dd1ceb
+end
+cell	fn2.nth_value.v3
+request	4d8571191278e18a6ce48705fa12daa88d8cfb89772e456d5dcb1c14d87cb833
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T16:54:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT nth_value(CAST(NULL AS INT), 1) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+tuple	0	both	typed	(attribute)	int	true	nth_value(CAST(NULL AS INT), 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	d8784ca66133712ce13a9ef93bac6fab3028af2b4ddbef9d5512e92c94eca993
+end
+cell	fn2.nth_value.i0
+request	f5e1db55ddd07c12a468c13f1bfaf1700f12b187615b674649edc8b3ca527f5a
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T18:35:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, 0, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, 0) ignore nulls"	valueRange=(0, 9223372036854775807]
+tuple	1	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, 0) ignore nulls"	valueRange=(0, 9223372036854775807]
+digest	1c01f3d50ee411740a208790c837567e1d2fe73331fc2fd0692ac0a44b6e74b4
+end
+cell	fn2.nth_value.i1
+request	ee19d0f97a0ce1c19592f00ac2f0b84f760baf9e0aaccf14d67f7681556f64db
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T18:35:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, true, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c0, true) ignore nulls"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="true"	inputType="BOOLEAN"	paramIndex=second	requiredType="INT"	sqlExpr="nth_value(c0, true) ignore nulls"
+digest	b6db454a1f8496ee23e2283fd9b6d5eee46d597ddacb2dbf9a944b74272e4e24
+end
+cell	fn2.nth_value.i2
+request	605be893815dfa3140d6e098271c0e91b15ec1dc8ae9abf41df5250b9d946b48
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T18:35:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, NULL, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, NULL) ignore nulls"	valueRange=(0, 9223372036854775807]
+tuple	1	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=0L	exprName=offset	sqlExpr="nth_value(c0, NULL) ignore nulls"	valueRange=(0, 9223372036854775807]
+digest	1bffe9235881d10bde75d041d200408856029637229fce337cdb2ed14bc3c031
+end
+cell	fn2.nth_value.i3
+request	f23cec9f83a47e3087bc878b6cf4515f147ad002bafe55df0b881eefe693d67b
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T18:35:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, 1, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" int false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 1) ignore nulls OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	double	true	nth_value(c0, 1) ignore nulls OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	12062a2f46d1da35589ea1fabbbf0ed2e30216baa8727b408c341a131eeacd4e
+end
+cell	fn2.nth_value.i4
+request	6a3c7eabce6837419c0db96d9fd3cdea6229d11079c99bfda9069f0e90ca821f
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T18:35:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, 1, false) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" int false)
+tuple	0	both	typed	(attribute)	double	true	nth_value(c0, 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+tuple	1	both	typed	(attribute)	double	true	nth_value(c0, 1) OVER (ORDER BY c0 ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+digest	ba239d69e35d158cbd4c263bf1f7f303c85cc6c1516560334ba375c9ce1480a5
+end
+cell	fn2.nth_value.i5
+request	f995b8320434fd4a8d232f76cc811f275de4ca3ac24c38efa34b39804a1c4cb6
+spark	4.1.2
+recorder	1
+recorded	2026-12-09T18:35:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1.5D AS c0, 0 AS c1
+question	SELECT nth_value(c0, -1, false) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" double false)
+column	(field "c1" int false)
+tuple	0	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1L	exprName=offset	sqlExpr="nth_value(c0, -1)"	valueRange=(0, 9223372036854775807]
+tuple	1	both	refused	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE	currentValue=-1L	exprName=offset	sqlExpr="nth_value(c0, -1)"	valueRange=(0, 9223372036854775807]
+digest	d488537d767720a688b4b6700988406525abd0b98f90c670cab2dd6dff692d17
+end

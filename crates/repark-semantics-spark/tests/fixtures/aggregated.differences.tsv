@@ -24,12 +24,12 @@ a3c.k15	corpus	refuses where Spark answers	outcome	not yet: a lateral column ali
 a3c.k150	corpus	binding	filters		
 a3c.k151	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k157	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
-a3c.k158	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
+a3c.k158	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
 a3c.k161	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k162	corpus	binding	keys	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (rand)); (group (col 0))	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (attribute _nondeterministic)); (group (col 0))
 a3c.k168	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k170	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.k173	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
+a3c.k173	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
 a3c.k176	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3c.k179	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k18	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -39,7 +39,7 @@ a3c.k185	corpus	binding	filters
 a3c.k186	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k187	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k189	corpus	binding	filters		
-a3c.k19	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
+a3c.k19	corpus	binding	aggregates	(aggregate approximatepercentile all (col 1) (cast (lit 0.5BD)))	(aggregate approximatepercentile all (col 1) (cast (lit 0.5BD)) (lit 10000))
 a3c.k194	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k197	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k2	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
@@ -100,7 +100,7 @@ a3c.k315	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRE
 a3c.k322	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k326	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k327	corpus	binding	filters		
-a3c.k331	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
+a3c.k331	corpus	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
 a3c.k336	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
 a3c.k340	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k341	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
@@ -116,7 +116,6 @@ a3c.k357	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRE
 a3c.k359	corpus	error text	condition	not yet: the function nosuchfn	UNRESOLVED_ROUTINE
 a3c.k360	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k361	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k363	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3c.k365	corpus	binding	filters		
 a3c.k368	corpus	binding	keys	(group (col 0)); (group (col 1))	(group (attribute x)); (group (attribute y))
 a3c.k369	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
@@ -148,7 +147,6 @@ a3c.k410	corpus	refuses where Spark answers	outcome	not yet: the call named_stru
 a3c.k412	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k413	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
 a3c.k415	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k419	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3c.k42	corpus	binding	filters	(col 0) (col 0)	(col 0)
 a3c.k420	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k422	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered

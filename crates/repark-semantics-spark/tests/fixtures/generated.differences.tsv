@@ -676,14 +676,14 @@ gn.s1.views82	views	error text	condition	not yet: the function inline_outer	DATA
 gn.s1.views94	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.x0.call0	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x0.call1	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
-gn.x0.call11	call	refuses where Spark answers	outcome	not yet: the function nth_value	answered
+gn.x0.call11	call	refuses where Spark answers	outcome	not yet: an offset that is no literal, whose foldability the call does not carry	answered
 gn.x0.call12	call	refuses where Spark answers	outcome	not yet: a call with default arguments	answered
 gn.x0.call13	call	error text	condition	not yet: a call with default arguments	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
 gn.x0.call14	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x0.call15	call	refuses where Spark answers	outcome	not yet: the function to_char	answered
 gn.x0.call17	call	refuses where Spark answers	outcome	not yet: the function percentile	answered
-gn.x0.call18	call	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-gn.x0.call19	call	refuses where Spark answers	outcome	not yet: the function approx_percentile	answered
+gn.x0.call18	call	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
+gn.x0.call19	call	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
 gn.x0.call2	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x0.call21	call	column	names	split(b, concat(,, ))	split(b, concat(,, ), -1)
 gn.x0.call23	call	refuses where Spark answers	outcome	not yet: a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks	answered
@@ -750,14 +750,14 @@ gn.x0.shape89	shape	refuses where Spark answers	outcome	not yet: the function st
 gn.x0.shape9	shape	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
 gn.x1.call0	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x1.call1	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
-gn.x1.call11	call	refuses where Spark answers	outcome	not yet: the function nth_value	answered
+gn.x1.call11	call	refuses where Spark answers	outcome	not yet: an offset that is no literal, whose foldability the call does not carry	answered
 gn.x1.call12	call	refuses where Spark answers	outcome	not yet: a call with default arguments	answered
 gn.x1.call13	call	error text	condition	not yet: a call with default arguments	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
 gn.x1.call14	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x1.call15	call	refuses where Spark answers	outcome	not yet: the function to_char	answered
 gn.x1.call17	call	refuses where Spark answers	outcome	not yet: the function percentile	answered
-gn.x1.call18	call	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
-gn.x1.call19	call	refuses where Spark answers	outcome	not yet: the function approx_percentile	answered
+gn.x1.call18	call	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
+gn.x1.call19	call	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
 gn.x1.call2	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x1.call21	call	column	names	split(b, concat(,, ))	split(b, concat(,, ), -1)
 gn.x1.call23	call	refuses where Spark answers	outcome	not yet: a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks	answered

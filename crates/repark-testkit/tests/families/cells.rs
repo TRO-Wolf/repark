@@ -19,7 +19,7 @@ use crate::literals::number;
 
 pub const SETS: &[&str] = &[
     "b1a", "b1b", "b2", "b3", "b4", "b5", "b6", "b7", "p2a", "p2b", "p3a", "p3b", "p4a", "p4b",
-    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "v2", "f2", "f3",
+    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "v2", "f2", "f3", "n1", "n2",
 ];
 
 pub fn sets() -> Vec<AnswerSet> {
@@ -59,6 +59,24 @@ pub fn written(part: &str) -> Option<Written_> {
             Scalar::Null(DataType::Integer),
             part.to_string(),
         ));
+    }
+    if let Some(sql) = part
+        .strip_prefix("CAST(NULL AS ")
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
+        let shown = if sql.starts_with("ARRAY<") {
+            "NULL"
+        } else {
+            part
+        };
+        return crate::arguments::sql_type(sql)
+            .map(|data_type| Written_::Value(Scalar::Null(data_type), shown.to_string()));
+    }
+    if let Some(inner) = part
+        .strip_prefix("array(")
+        .and_then(|rest| rest.strip_suffix(')'))
+    {
+        return crate::literals::array(inner, part);
     }
     if part == "true" || part == "false" {
         return Some(Written_::Value(
@@ -709,6 +727,14 @@ fn outcome(lookup: &Assembled, case: &Case<'_>, answer: &Typed, found: &Ours) ->
         |typed: &Typed| judge(typed, found, case.call, case.display, &written, case.key).is_none();
     if let Some(name) = crate::known::recorded(case.id, case.ansi, answer, found, &rest) {
         return Outcome::Known(name);
+    }
+    let declared = lookup
+        .candidates(&written)
+        .first()
+        .map(|declaration| declaration.expected_counts())
+        .unwrap_or_default();
+    if let Some(reason) = crate::known::parameter_class(&written, &declared, answer, found) {
+        return Outcome::Known(reason);
     }
     match known(&written, &problem) {
         Some(reason) => Outcome::Known(reason),

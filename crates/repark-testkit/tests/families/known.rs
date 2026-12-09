@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use repark_testkit::stored::Typed;
 
 use crate::cells::{Ours, type_text};
@@ -64,6 +66,21 @@ pub const KNOWN: &[(&str, &str, &str)] = &[
         "Spark's expression builder reports only its largest argument count; the declaration's counts give every count it accepts",
     ),
     (
+        "percentile_approx",
+        "has the type \"ARRAY<INT>\". SQLSTATE: 42K09, Spark DATATYPE_MISMATCH.NON_FOLDABLE_INPUT",
+        LEGACY_ARRAY,
+    ),
+    (
+        "percentile_approx",
+        "has the type \"ARRAY<INT>\". SQLSTATE: 42K09, Spark typed (array ",
+        LEGACY_ARRAY,
+    ),
+    (
+        "percentile_approx",
+        "has the type \"ARRAY<DECIMAL(2,2)>\". SQLSTATE: 42K09, Spark typed (array ",
+        LEGACY_ARRAY,
+    ),
+    (
         "try_make_timestamp_ntz make_timestamp_ntz",
         "\"expectedNum\": \"[2, 6]\"",
         "Spark's expression builder reports only its largest argument count; the declaration's counts give every count it accepts",
@@ -84,6 +101,75 @@ pub const KNOWN: &[(&str, &str, &str)] = &[
         "the dialect's wider type without string promotion meets INT and FLOAT as DOUBLE under ANSI where Spark's array_contains meets them as FLOAT",
     ),
 ];
+
+const LEGACY_ARRAY: &str = "the dialect does not cast an ARRAY<INT> or ARRAY<DECIMAL> without null elements to ARRAY<DOUBLE> under legacy coercion, where Spark does: Spark refuses the column as not foldable and types the literal array";
+
+type Holds = fn(&str, &str, &str) -> bool;
+
+pub const KNOWN_PARAMETER: &[(&str, &str, Holds, &str)] = &[
+    (
+        "try_sum try_avg",
+        "expectedNum",
+        one_against_two,
+        "Spark's message counts the constructor that takes the evaluation mode, which SQL cannot call; Spark and the declaration take one argument",
+    ),
+    (
+        "approx_percentile",
+        "sqlExpr",
+        written_alias,
+        "a rule cannot see which alias was written: Spark prints a refused approx_percentile call under the written name",
+    ),
+];
+
+fn one_against_two(mine: &str, spark: &str, declared: &str) -> bool {
+    mine == "1" && spark == "[1, 2]" && declared == "1"
+}
+
+fn written_alias(mine: &str, spark: &str, _declared: &str) -> bool {
+    mine.strip_prefix("\"percentile_approx(")
+        .is_some_and(|rest| spark.strip_prefix("\"approx_percentile(") == Some(rest))
+}
+
+pub fn parameter_class(
+    function: &str,
+    declared: &str,
+    answer: &Typed,
+    found: &Ours,
+) -> Option<&'static str> {
+    let (
+        Typed::Refused {
+            condition,
+            parameters,
+        },
+        Ours::Refused(error),
+    ) = (answer, found)
+    else {
+        return None;
+    };
+    if error.condition().name() != condition {
+        return None;
+    }
+    let mine: BTreeMap<String, String> = error
+        .parameters()
+        .map(|(key, value)| (key.to_string(), value.to_string()))
+        .collect();
+    let spark: BTreeMap<String, String> = parameters.iter().cloned().collect();
+    KNOWN_PARAMETER
+        .iter()
+        .find(|(functions, differing, holds, _)| {
+            functions.split(' ').any(|name| name == function)
+                && mine.keys().eq(spark.keys())
+                && mine.iter().all(|(key, value)| {
+                    let theirs = spark.get(key).map_or("", String::as_str);
+                    if key == differing {
+                        holds(value, theirs, declared)
+                    } else {
+                        value == theirs
+                    }
+                })
+        })
+        .map(|(_, _, _, reason)| *reason)
+}
 
 pub fn known(function: &str, problem: &str) -> Option<&'static str> {
     KNOWN
