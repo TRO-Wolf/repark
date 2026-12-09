@@ -8,6 +8,7 @@ mod grouping;
 mod join;
 mod parsing;
 mod relation;
+mod subquery;
 mod typing;
 mod window;
 
@@ -295,6 +296,11 @@ conditions! {
     LegacyWindowInsideClause => window::LEGACY_1034,
     LegacyWindowFrameMustMatch => window::LEGACY_1036,
     LegacyWindowMustBeOrdered => window::LEGACY_1037,
+    DatatypeMismatchInSubqueryDataTypeMismatch => subquery::IN_SUBQUERY_DATA_TYPE_MISMATCH,
+    DatatypeMismatchInSubqueryLengthMismatch => subquery::IN_SUBQUERY_LENGTH_MISMATCH,
+    InvalidSubqueryExpressionScalarSubqueryReturnMoreThanOneOutputColumn => subquery::SCALAR_SUBQUERY_RETURN_MORE_THAN_ONE_OUTPUT_COLUMN,
+    UnsupportedSubqueryExpressionCategoryUnsupportedInExistsSubquery => subquery::UNSUPPORTED_IN_EXISTS_SUBQUERY,
+    UnsupportedSubqueryExpressionCategoryScalarSubqueryInValues => subquery::SCALAR_SUBQUERY_IN_VALUES,
 }
 
 struct Entry {

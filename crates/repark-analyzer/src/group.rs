@@ -942,7 +942,7 @@ pub(crate) struct Above<'k> {
     pub having: bool,
 }
 
-fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
+pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
     let mut out = shape.clone();
     let mut pending = vec![&mut out];
     while let Some(current) = pending.pop() {

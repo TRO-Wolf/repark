@@ -1,16 +1,25 @@
 use repark_analyzer::{SubqueryForm, SubqueryPlace, SubqueryRefusal, SubqueryRules, Unsupported};
-use repark_error::Error;
+use repark_error::{Condition, Error};
+use repark_function_api::quoted_type;
+use repark_types::DataType;
 
 use crate::names::Cited;
 use crate::relations::{not_yet, spark_error};
 
 pub type Placement = (SubqueryForm, SubqueryPlace, Option<&'static str>);
 
+pub struct InTypes {
+    pub mismatch: &'static str,
+    pub ordering: &'static str,
+    pub function: &'static str,
+    pub collation: &'static str,
+}
+
 pub struct SubqueryTable {
     pub placements: Cited<&'static [Placement]>,
     pub columns: Cited<&'static str>,
     pub arity: Cited<&'static str>,
-    pub types: Cited<&'static str>,
+    pub types: Cited<InTypes>,
 }
 
 const IN_EXISTS: &str = "UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY";
@@ -69,8 +78,13 @@ pub static SPARK_SUBQUERIES: SubqueryTable = SubqueryTable {
         cells: &["sq.s1.in12"],
     },
     types: Cited {
-        rule: "DATATYPE_MISMATCH.IN_SUBQUERY_DATA_TYPE_MISMATCH",
-        cells: &["sq.s1.in16"],
+        rule: InTypes {
+            mismatch: "DATATYPE_MISMATCH.IN_SUBQUERY_DATA_TYPE_MISMATCH",
+            ordering: "DATATYPE_MISMATCH.INVALID_ORDERING_TYPE",
+            function: "`insubquery`",
+            collation: "INDETERMINATE_COLLATION_IN_EXPRESSION",
+        },
+        cells: &["sq.s1.in16", "sq.f3.maps12", "sq.s1.pairs1242"],
     },
 };
 
@@ -81,6 +95,83 @@ impl SubqueryTable {
             .iter()
             .find(|(f, p, _)| *f == form && *p == place)
     }
+
+    fn mismatch(
+        &self,
+        expr: &str,
+        causes: &[Error],
+        values: &[(String, DataType)],
+        columns: &[(String, DataType)],
+    ) -> Error {
+        let rule = &self.types.rule;
+        let failed_with = |condition: Condition| {
+            causes
+                .iter()
+                .filter(move |cause| cause.condition() == condition)
+        };
+        if failed_with(Condition::IndeterminateCollationInExpression)
+            .next()
+            .is_some()
+        {
+            return spark_error(rule.collation, &[("expr", quoted(expr))]);
+        }
+        let unordered: Vec<&str> = failed_with(Condition::DatatypeMismatchInvalidOrderingType)
+            .filter_map(|cause| cause.parameter("dataType"))
+            .collect();
+        if unordered.len() == causes.len() {
+            let ([data_type], [_]) = (unordered.as_slice(), values) else {
+                return not_yet(&Unsupported::Expression(
+                    "the unordered type of an IN subquery of more than one column",
+                ));
+            };
+            return spark_error(
+                rule.ordering,
+                &[
+                    ("sqlExpr", quoted(expr)),
+                    ("functionName", rule.function.to_string()),
+                    ("dataType", (*data_type).to_string()),
+                ],
+            );
+        }
+        let mismatched: Vec<String> = values
+            .iter()
+            .zip(columns)
+            .filter(|((_, left), (_, right))| left != right)
+            .map(|((left, left_type), (right, right_type))| {
+                format!(
+                    "({left}:{}, {right}:{})",
+                    left_type.catalog_string(),
+                    right_type.catalog_string()
+                )
+            })
+            .collect();
+        spark_error(
+            rule.mismatch,
+            &[
+                ("sqlExpr", quoted(expr)),
+                ("mismatchedColumns", mismatched.join(", ")),
+                ("leftType", typed(values)),
+                ("rightType", typed(columns)),
+            ],
+        )
+    }
+}
+
+fn quoted(text: &str) -> String {
+    format!("\"{text}\"")
+}
+
+fn listed(texts: &[String]) -> String {
+    let quoted: Vec<String> = texts.iter().map(|text| quoted(text)).collect();
+    quoted.join(", ")
+}
+
+fn typed(sides: &[(String, DataType)]) -> String {
+    let types: Vec<String> = sides
+        .iter()
+        .map(|(_, data_type)| quoted_type(&data_type.sql()))
+        .collect();
+    types.join(", ")
 }
 
 impl SubqueryRules for SubqueryTable {
@@ -94,17 +185,26 @@ impl SubqueryRules for SubqueryTable {
             SubqueryRefusal::Columns { count } => {
                 spark_error(self.columns.rule, &[("number", count.to_string())])
             }
-            SubqueryRefusal::Arity { values, columns } => spark_error(
+            SubqueryRefusal::Arity {
+                expr,
+                values,
+                columns,
+            } => spark_error(
                 self.arity.rule,
                 &[
-                    ("leftLength", values.to_string()),
-                    ("rightLength", columns.to_string()),
+                    ("sqlExpr", quoted(expr)),
+                    ("leftLength", values.len().to_string()),
+                    ("leftColumns", listed(values)),
+                    ("rightLength", columns.len().to_string()),
+                    ("rightColumns", listed(columns)),
                 ],
             ),
-            SubqueryRefusal::Types { left, right } => spark_error(
-                self.types.rule,
-                &[("leftType", left.sql()), ("rightType", right.sql())],
-            ),
+            SubqueryRefusal::Types {
+                expr,
+                causes,
+                values,
+                columns,
+            } => self.mismatch(expr, causes, values, columns),
             SubqueryRefusal::Placed { form, place } => {
                 let name = self
                     .placement(*form, *place)

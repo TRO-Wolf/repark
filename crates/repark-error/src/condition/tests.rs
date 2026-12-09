@@ -379,3 +379,44 @@ fn the_conditions_of_joins_and_windows_name_sparks_parameters() {
         assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
     }
 }
+
+#[test]
+fn the_conditions_of_subqueries_name_sparks_parameters() {
+    for (condition, state, parameters) in [
+        (
+            Condition::DatatypeMismatchInSubqueryDataTypeMismatch,
+            "42K09",
+            vec!["sqlExpr", "mismatchedColumns", "leftType", "rightType"],
+        ),
+        (
+            Condition::DatatypeMismatchInSubqueryLengthMismatch,
+            "42K09",
+            vec![
+                "sqlExpr",
+                "leftLength",
+                "leftColumns",
+                "rightLength",
+                "rightColumns",
+            ],
+        ),
+        (
+            Condition::InvalidSubqueryExpressionScalarSubqueryReturnMoreThanOneOutputColumn,
+            "42823",
+            vec!["number"],
+        ),
+        (
+            Condition::UnsupportedSubqueryExpressionCategoryUnsupportedInExistsSubquery,
+            "0A000",
+            vec!["treeNode"],
+        ),
+        (
+            Condition::UnsupportedSubqueryExpressionCategoryScalarSubqueryInValues,
+            "0A000",
+            vec![],
+        ),
+    ] {
+        assert_eq!(condition.parameters(), parameters, "{}", condition.name());
+        assert_eq!(condition.sql_state(), Some(state), "{}", condition.name());
+        assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
+    }
+}

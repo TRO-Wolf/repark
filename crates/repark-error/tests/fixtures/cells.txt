@@ -4902,3 +4902,119 @@ message	[DISTINCT_WINDOW_FUNCTION_UNSUPPORTED] Distinct window functions are not
 printed	[DISTINCT_WINDOW_FUNCTION_UNSUPPORTED] Distinct window functions are not supported: "count(DISTINCT a) OVER (PARTITION BY b ORDER BY a ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)". SQLSTATE: 0A000; line 1 pos 7
 plan	yes
 end
+cell	in_subquery_data_type_mismatch
+spark	4.1.2
+recorded	2026-12-09T09:05:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, X'' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a IN (SELECT b FROM q) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.IN_SUBQUERY_DATA_TYPE_MISMATCH
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The data type of one or more elements in the left hand side of an IN subquery is not compatible with the data type of the output of the subquery. Mismatched columns: [<mismatchedColumns>], left side: [<leftType>], right side: [<rightType>].
+parameter	leftType	"INT"
+parameter	mismatchedColumns	(p.a:int, q.b:binary)
+parameter	rightType	"BINARY"
+parameter	sqlExpr	"(a IN (listquery()))"
+context	fragment	9	28	1	9
+text	SELECT a IN (SELECT b FROM q) FROM p
+fragment	IN (SELECT b FROM q)
+summary	== SQL (line 1, position 10) ==\nSELECT a IN (SELECT b FROM q) FROM p\n         ^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.IN_SUBQUERY_DATA_TYPE_MISMATCH] Cannot resolve "(a IN (listquery()))" due to data type mismatch: The data type of one or more elements in the left hand side of an IN subquery is not compatible with the data type of the output of the subquery. Mismatched columns: [(p.a:int, q.b:binary)], left side: ["INT"], right side: ["BINARY"]. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.IN_SUBQUERY_DATA_TYPE_MISMATCH] Cannot resolve "(a IN (listquery()))" due to data type mismatch: The data type of one or more elements in the left hand side of an IN subquery is not compatible with the data type of the output of the subquery. Mismatched columns: [(p.a:int, q.b:binary)], left side: ["INT"], right side: ["BINARY"]. SQLSTATE: 42K09; line 1 pos 9
+plan	yes
+end
+cell	in_subquery_length_mismatch
+spark	4.1.2
+recorded	2026-12-09T09:05:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT b IN (SELECT a, b FROM q) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.IN_SUBQUERY_LENGTH_MISMATCH
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The number of columns in the left hand side of an IN subquery does not match the number of columns in the output of subquery. Left hand side columns(length: <leftLength>): [<leftColumns>], right hand side columns(length: <rightLength>): [<rightColumns>].
+parameter	leftColumns	"b"
+parameter	leftLength	1
+parameter	rightColumns	"a", "b"
+parameter	rightLength	2
+parameter	sqlExpr	"(b IN (listquery()))"
+context	fragment	9	31	1	9
+text	SELECT b IN (SELECT a, b FROM q) FROM p
+fragment	IN (SELECT a, b FROM q)
+summary	== SQL (line 1, position 10) ==\nSELECT b IN (SELECT a, b FROM q) FROM p\n         ^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.IN_SUBQUERY_LENGTH_MISMATCH] Cannot resolve "(b IN (listquery()))" due to data type mismatch: The number of columns in the left hand side of an IN subquery does not match the number of columns in the output of subquery. Left hand side columns(length: 1): ["b"], right hand side columns(length: 2): ["a", "b"]. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.IN_SUBQUERY_LENGTH_MISMATCH] Cannot resolve "(b IN (listquery()))" due to data type mismatch: The number of columns in the left hand side of an IN subquery does not match the number of columns in the output of subquery. Left hand side columns(length: 1): ["b"], right hand side columns(length: 2): ["a", "b"]. SQLSTATE: 42K09; line 1 pos 9
+plan	yes
+end
+cell	scalar_subquery_return_more_than_one_output_column
+spark	4.1.2
+recorded	2026-12-09T09:05:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT (SELECT a, b FROM q) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_SUBQUERY_EXPRESSION.SCALAR_SUBQUERY_RETURN_MORE_THAN_ONE_OUTPUT_COLUMN
+sqlstate	42823
+template	Invalid subquery: Scalar subquery must return only one column, but got <number>.
+parameter	number	2
+context	fragment	7	26	1	7
+text	SELECT (SELECT a, b FROM q) FROM p
+fragment	(SELECT a, b FROM q)
+summary	== SQL (line 1, position 8) ==\nSELECT (SELECT a, b FROM q) FROM p\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_SUBQUERY_EXPRESSION.SCALAR_SUBQUERY_RETURN_MORE_THAN_ONE_OUTPUT_COLUMN] Invalid subquery: Scalar subquery must return only one column, but got 2. SQLSTATE: 42823
+printed	[INVALID_SUBQUERY_EXPRESSION.SCALAR_SUBQUERY_RETURN_MORE_THAN_ONE_OUTPUT_COLUMN] Invalid subquery: Scalar subquery must return only one column, but got 2. SQLSTATE: 42823; line 1 pos 7
+plan	yes
+end
+cell	unsupported_in_exists_subquery
+spark	4.1.2
+recorded	2026-12-09T09:05:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM p ORDER BY EXISTS (SELECT 1 FROM q)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY
+sqlstate	0A000
+template	Unsupported subquery expression: IN/EXISTS predicate subqueries can only be used in filters, joins, aggregations, window functions, projections, and UPDATE/MERGE/DELETE commands:\n<treeNode>
+parameter	treeNode	Sort [exists#65 [] ASC NULLS FIRST], true\n:  +- Project [1 AS 1#77]\n:     +- SubqueryAlias q\n:        +- View (`q`, [a#71, b#72])\n:           +- Project [cast(a#75 as int) AS a#71, cast(b#76 as string) AS b#72]\n:              +- Project [a#75, b#76]\n:                 +- Join LeftOuter, true\n:                    :- SubqueryAlias __auto_generated_subquery_name\n:                    :  +- Project [1 AS one#70]\n:                    :     +- OneRowRelation\n:                    +- SubqueryAlias p\n:                       +- View (`p`, [a#75, b#76])\n:                          +- Project [cast(a#73 as int) AS a#75, cast(b#74 as string) AS b#76]\n:                             +- Project [0 AS a#73,  AS b#74]\n:                                +- OneRowRelation\n+- Project [a#68]\n   +- SubqueryAlias p\n      +- View (`p`, [a#68, b#69])\n         +- Project [cast(a#66 as int) AS a#68, cast(b#67 as string) AS b#69]\n            +- Project [0 AS a#66,  AS b#67]\n               +- OneRowRelation\n
+context	fragment	25	48	1	25
+text	SELECT a FROM p ORDER BY EXISTS (SELECT 1 FROM q)
+fragment	EXISTS (SELECT 1 FROM q)
+summary	== SQL (line 1, position 26) ==\nSELECT a FROM p ORDER BY EXISTS (SELECT 1 FROM q)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY] Unsupported subquery expression: IN/EXISTS predicate subqueries can only be used in filters, joins, aggregations, window functions, projections, and UPDATE/MERGE/DELETE commands:\nSort [exists#65 [] ASC NULLS FIRST], true\n:  +- Project [1 AS 1#77]\n:     +- SubqueryAlias q\n:        +- View (`q`, [a#71, b#72])\n:           +- Project [cast(a#75 as int) AS a#71, cast(b#76 as string) AS b#72]\n:              +- Project [a#75, b#76]\n:                 +- Join LeftOuter, true\n:                    :- SubqueryAlias __auto_generated_subquery_name\n:                    :  +- Project [1 AS one#70]\n:                    :     +- OneRowRelation\n:                    +- SubqueryAlias p\n:                       +- View (`p`, [a#75, b#76])\n:                          +- Project [cast(a#73 as int) AS a#75, cast(b#74 as string) AS b#76]\n:                             +- Project [0 AS a#73,  AS b#74]\n:                                +- OneRowRelation\n+- Project [a#68]\n   +- SubqueryAlias p\n      +- View (`p`, [a#68, b#69])\n         +- Project [cast(a#66 as int) AS a#68, cast(b#67 as string) AS b#69]\n            +- Project [0 AS a#66,  AS b#67]\n               +- OneRowRelation\n SQLSTATE: 0A000
+printed	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY] Unsupported subquery expression: IN/EXISTS predicate subqueries can only be used in filters, joins, aggregations, window functions, projections, and UPDATE/MERGE/DELETE commands:\nSort [exists#65 [] ASC NULLS FIRST], true\n:  +- Project [1 AS 1#77]\n:     +- SubqueryAlias q\n:        +- View (`q`, [a#71, b#72])\n:           +- Project [cast(a#75 as int) AS a#71, cast(b#76 as string) AS b#72]\n:              +- Project [a#75, b#76]\n:                 +- Join LeftOuter, true\n:                    :- SubqueryAlias __auto_generated_subquery_name\n:                    :  +- Project [1 AS one#70]\n:                    :     +- OneRowRelation\n:                    +- SubqueryAlias p\n:                       +- View (`p`, [a#75, b#76])\n:                          +- Project [cast(a#73 as int) AS a#75, cast(b#74 as string) AS b#76]\n:                             +- Project [0 AS a#73,  AS b#74]\n:                                +- OneRowRelation\n+- Project [a#68]\n   +- SubqueryAlias p\n      +- View (`p`, [a#68, b#69])\n         +- Project [cast(a#66 as int) AS a#68, cast(b#67 as string) AS b#69]\n            +- Project [0 AS a#66,  AS b#67]\n               +- OneRowRelation\n SQLSTATE: 0A000; line 1 pos 25
+plan	yes
+end
+cell	scalar_subquery_in_values
+spark	4.1.2
+recorded	2026-12-09T09:05:30Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM VALUES ((SELECT 1)) AS v(x)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES
+sqlstate	0A000
+template	Unsupported subquery expression: Scalar subqueries in the VALUES clause.
+context	fragment	14	40	1	14
+text	SELECT * FROM VALUES ((SELECT 1)) AS v(x)
+fragment	VALUES ((SELECT 1)) AS v(x)
+summary	== SQL (line 1, position 15) ==\nSELECT * FROM VALUES ((SELECT 1)) AS v(x)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES] Unsupported subquery expression: Scalar subqueries in the VALUES clause. SQLSTATE: 0A000
+printed	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES] Unsupported subquery expression: Scalar subqueries in the VALUES clause. SQLSTATE: 0A000; line 1 pos 14
+plan	yes
+end
