@@ -276,6 +276,101 @@ TYPE_FORMS = (
     "SELECT collect_set(a) FROM {v}",
     "SELECT first(a), count(a) FROM {v} GROUP BY b",
 )
+HAVING_ORDERS = (
+    "SELECT sum(a) FROM p GROUP BY a HAVING sum(a) > 0 ORDER BY sum(a)",
+    "SELECT avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY avg(b)",
+    "SELECT try_sum(b) FROM p GROUP BY a HAVING try_sum(b) > 0 ORDER BY try_sum(b)",
+    "SELECT try_avg(b) FROM q GROUP BY a HAVING try_avg(b) > 0 ORDER BY try_avg(b) DESC",
+    "SELECT percentile_approx(b, 0.5) FROM p GROUP BY a"
+    " HAVING percentile_approx(b, 0.5) > 0 ORDER BY percentile_approx(b, 0.5)",
+    "SELECT a, count(*) FROM p GROUP BY a HAVING count(*) > 0 ORDER BY count(*) DESC",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(b)",
+    "SELECT a, sum(b), max(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(b)",
+    "SELECT a FROM p GROUP BY a HAVING max(b) > 0 ORDER BY min(b)",
+    "SELECT a FROM p GROUP BY a HAVING max(b) > 0 ORDER BY max(a)",
+    "SELECT a, count(*) FROM p GROUP BY a HAVING count(*) > 0 ORDER BY sum(b)",
+    "SELECT count(*) FROM p GROUP BY a HAVING count(*) > 1 ORDER BY max(a)",
+    "SELECT sum(b) FROM p GROUP BY a HAVING a > 0 ORDER BY sum(b)",
+    "SELECT sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY a",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING a > 0 ORDER BY sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING a > 0 AND sum(b) > 0 ORDER BY a, sum(b) DESC",
+    "SELECT sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b)",
+    "SELECT sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY s",
+    "SELECT a AS x, sum(b) AS s FROM p GROUP BY a HAVING x > 0 ORDER BY s, max(b)",
+    "SELECT sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY s + max(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY 2",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY 2",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY ALL",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY ALL",
+    "SELECT DISTINCT sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)",
+    "SELECT DISTINCT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) DESC",
+    "SELECT sum(b) FROM p HAVING sum(b) > 0 ORDER BY sum(b)",
+    "SELECT count(*) AS c FROM p HAVING count(*) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY sum(b) * 2",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0"
+    " ORDER BY CASE WHEN sum(b) > 1 THEN 0 ELSE 1 END",
+    "SELECT a, sum(b) FROM p GROUP BY a"
+    " HAVING CASE WHEN sum(b) > 0 THEN true ELSE false END ORDER BY sum(b)",
+    "SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY sum(b) + 1",
+    "SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)",
+    "SELECT a, sum(b), rank() OVER (ORDER BY sum(b)) FROM p GROUP BY a"
+    " HAVING sum(b) > 0 ORDER BY sum(b)",
+    "SELECT a, sum(b) OVER () FROM p GROUP BY a, b HAVING max(b) > 0 ORDER BY a",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > (SELECT 0) ORDER BY sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) IN (SELECT b FROM q) ORDER BY sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) LIMIT 1",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b) LIMIT 1 OFFSET 1",
+    "SELECT * FROM (SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)) t",
+    "WITH c AS (SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b))"
+    " SELECT * FROM c",
+    "(SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) LIMIT 1)"
+    " UNION ALL SELECT a, 1L FROM q",
+    "SELECT a, 1L FROM q UNION ALL"
+    " (SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b))",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0"
+    " QUALIFY rank() OVER (ORDER BY sum(b)) = 1 ORDER BY sum(b)",
+    "SELECT avg(b), try_avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY try_avg(b)",
+    "SELECT a, count(DISTINCT b) FROM p GROUP BY a"
+    " HAVING count(DISTINCT b) > 0 ORDER BY count(DISTINCT b)",
+    "SELECT a, max(b) FROM q GROUP BY a HAVING max(b) IS NOT NULL ORDER BY max(b) NULLS LAST",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b), count(*)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING count(*) > 0 AND sum(b) > 0 ORDER BY sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY SUM(B)",
+    "SELECT a AS k, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY k, sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 SORT BY sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(a)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(a)",
+    "SELECT a, sum(b) FROM q GROUP BY a HAVING max(a) > 0 ORDER BY sum(b)",
+    "SELECT sum(b) FROM p GROUP BY a"
+    " HAVING EXISTS (SELECT 1 FROM q WHERE q.a = p.a) ORDER BY sum(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a"
+    " HAVING EXISTS (SELECT 1 FROM q WHERE q.a = p.a) ORDER BY sum(b)",
+    "SELECT a, 1 + sum(b) AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY count(*)",
+    "SELECT a + 1 AS k, sum(b) FROM p GROUP BY a + 1 HAVING sum(b) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0"
+    " ORDER BY sum(b) + max(b), a DESC NULLS FIRST",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY count(*)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY a",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(DISTINCT b)",
+    "SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY count(*)",
+    "SELECT a, sum(b) + rand(1) AS r FROM p GROUP BY a HAVING sum(b) + rand(1) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) + rand(1) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) + rand(1) AS r FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b + rand(1)) AS r FROM p GROUP BY a HAVING sum(b + rand(1)) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b + rand(1)) > 0 ORDER BY max(b)",
+    "SELECT a, sum(b) + rand() AS r FROM p GROUP BY a HAVING sum(b) + rand() > 0 ORDER BY count(*)",
+    "SELECT a, concat(uuid(), sum(b)) AS r FROM p GROUP BY a"
+    " HAVING concat(uuid(), sum(b)) IS NOT NULL ORDER BY max(b)",
+    "SELECT a, if(current_timestamp() IS NULL, 0, sum(b)) AS r FROM p GROUP BY a"
+    " HAVING if(current_timestamp() IS NULL, 0, sum(b)) > 0 ORDER BY max(b)",
+    "SELECT b AS a, sum(b) FROM q GROUP BY a, b HAVING sum(b) > 0 ORDER BY a DESC, max(a)",
+    "SELECT a, sum(b) AS b FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)",
+    "SELECT a AS b, sum(b) FROM p GROUP BY a HAVING b > 0 ORDER BY max(b)",
+    "SELECT a, max(b) AS b FROM p GROUP BY a HAVING max(b) > 0 ORDER BY count(b)",
+    "SELECT a, sum(b) AS b FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(p.b)",
+    "SELECT a AS b, sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b) DESC",
+)
 AGG_SHAPES = ("keys", "ordinals", "paths", "checks", "calls", "having", "ordered", "above", "types")
 AGG_WEIGHTS = {
     "keys": 6,
@@ -427,5 +522,16 @@ def aggregated_world() -> list[Statement]:
         for name in ("p", "q"):
             statement = _cell(pair_view(value, "0"), f"SELECT * FROM {name}", [])
             statement["shape"] = "world"
+            out.append(statement)
+    return out
+
+
+def every_having_order() -> list[Statement]:
+    """Return each HAVING and ORDER BY form over the pair views in both ANSI settings."""
+    out: list[Statement] = []
+    for question in HAVING_ORDERS:
+        for ansi in ("true", "false"):
+            statement = _cell(pair_view("0", "1"), question, [(ANSI_KEY, ansi)])
+            statement["shape"] = "havingorder"
             out.append(statement)
     return out

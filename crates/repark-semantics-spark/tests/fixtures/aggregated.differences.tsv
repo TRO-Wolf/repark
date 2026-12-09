@@ -274,39 +274,87 @@ a3c.s1.keys598	keys	error text	parameters	expression="a"; expressionAnyValue="an
 a3c.s1.keys740	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
 a3c.s1.keys807	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
 a3c.s1.ordered106	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered1084	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered1124	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
 a3c.s1.ordered1171	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered124	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered152	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered166	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered185	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered328	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered351	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered166	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered365	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered400	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
 a3c.s1.ordered413	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered418	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered523	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered534	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered523	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered666	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered702	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered714	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered742	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered714	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered811	ordered	error text	condition	not yet: the non-scalar function min	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.s1.ordered816	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered819	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered836	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered816	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered819	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered844	ordered	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered848	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered893	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered938	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
 a3c.s1.ordered979	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.paths546	paths	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	FIELD_NOT_FOUND
 a3c2.s2.types642	types	column	types	ARRAY<STRUCT<a: INT>> elements not null	ARRAY<STRUCT<a: INT COMMENT 'x'>> elements not null
 a3cf1.n.varying0	varying	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3cv.s11.calls671	calls	column	types	STRUCT<a: INT>,INTERVAL HOUR TO SECOND	STRUCT<a: INT COMMENT 'x'>,INTERVAL HOUR TO SECOND
 a3cv.s12.types421	types	column	types	TINYINT,STRUCT<a: INT>	TINYINT,STRUCT<a: INT COMMENT 'x'>
+agg2.s1.havingorder104	havingorder	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
+agg2.s1.havingorder105	havingorder	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
+agg2.s1.havingorder110	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder111	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder112	havingorder	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder113	havingorder	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder114	havingorder	refuses where Spark answers	outcome	not yet: an outer reference	answered
+agg2.s1.havingorder115	havingorder	refuses where Spark answers	outcome	not yet: an outer reference	answered
+agg2.s1.havingorder116	havingorder	refuses where Spark answers	outcome	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	answered
+agg2.s1.havingorder117	havingorder	refuses where Spark answers	outcome	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	answered
+agg2.s1.havingorder130	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder131	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder134	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder135	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder14	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder140	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNSUPPORTED_EXPR_FOR_OPERATOR
+agg2.s1.havingorder141	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNSUPPORTED_EXPR_FOR_OPERATOR
+agg2.s1.havingorder142	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder143	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder146	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder147	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder148	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder149	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder15	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder150	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder151	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder152	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder153	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder156	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder157	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that names a select alias	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_APPEAR_IN_OPERATION
+agg2.s1.havingorder18	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder19	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder26	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder27	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder4	havingorder	binding	aggregates	(aggregate trysum all (col 1))	(aggregate sum all (col 1))
+agg2.s1.havingorder4	havingorder	binding	keys	(order asc nulls_first (aggregateexpression (trysum (col 1)))); (group (col 0))	(order asc nulls_first (aggregateexpression (sum (col 1)))); (group (col 0))
+agg2.s1.havingorder5	havingorder	binding	aggregates	(aggregate trysum all (col 1))	(aggregate sum all (col 1))
+agg2.s1.havingorder5	havingorder	binding	keys	(order asc nulls_first (aggregateexpression (trysum (col 1)))); (group (col 0))	(order asc nulls_first (aggregateexpression (sum (col 1)))); (group (col 0))
+agg2.s1.havingorder50	havingorder	error text	condition	not yet: the non-scalar function sum	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder51	havingorder	error text	condition	not yet: the non-scalar function sum	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder52	havingorder	error text	condition	not yet: the non-scalar function sum	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder53	havingorder	error text	condition	not yet: the non-scalar function sum	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder6	havingorder	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
+agg2.s1.havingorder6	havingorder	binding	keys	(order desc nulls_last (aggregateexpression (tryavg (col 1)))); (group (col 0))	(order desc nulls_last (aggregateexpression (average (col 1)))); (group (col 0))
+agg2.s1.havingorder62	havingorder	binding	filters	(col 1) BIGINT	(col 1) BIGINT BOOLEAN
+agg2.s1.havingorder63	havingorder	binding	filters	(col 1) BIGINT	(col 1) BIGINT BOOLEAN
+agg2.s1.havingorder66	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder67	havingorder	error text	condition	not yet: the expression an aggregate in ORDER BY over a HAVING that may hide one	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder68	havingorder	error text	condition	not yet: the expression a window in a query with HAVING	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder69	havingorder	error text	condition	not yet: the expression a window in a query with HAVING	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder7	havingorder	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
+agg2.s1.havingorder7	havingorder	binding	keys	(order desc nulls_last (aggregateexpression (tryavg (col 1)))); (group (col 0))	(order desc nulls_last (aggregateexpression (average (col 1)))); (group (col 0))
+agg2.s1.havingorder70	havingorder	refuses where Spark answers	outcome	not yet: the expression a window in a query with HAVING	answered
+agg2.s1.havingorder71	havingorder	refuses where Spark answers	outcome	not yet: the expression a window in a query with HAVING	answered
+agg2.s1.havingorder90	havingorder	binding	aggregates	(aggregate average all (col 1)); (aggregate tryavg all (col 1))	(aggregate average all (col 1))
+agg2.s1.havingorder90	havingorder	binding	keys	(order asc nulls_first (aggregateexpression (tryavg (col 1)))); (group (col 0))	(order asc nulls_first (aggregateexpression (average (col 1)))); (group (col 0))
+agg2.s1.havingorder91	havingorder	binding	aggregates	(aggregate average all (col 1)); (aggregate tryavg all (col 1))	(aggregate average all (col 1))
+agg2.s1.havingorder91	havingorder	binding	keys	(order asc nulls_first (aggregateexpression (tryavg (col 1)))); (group (col 0))	(order asc nulls_first (aggregateexpression (average (col 1)))); (group (col 0))
+agg2.s1.havingorder98	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+agg2.s1.havingorder99	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 va3.d.danger242	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger243	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger244	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered

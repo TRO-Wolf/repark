@@ -400,3 +400,17 @@ def test_the_unitforms_family_writes_each_unit_form_in_four_settings(tmp_path: P
         assert f"TIMESTAMPDIFF({unit}, " in text
     for written in ("DATEADD(", "DATE_ADD(", "DATEDIFF(", "DATE_DIFF(", "TIMEDIFF(", "interval ("):
         assert written in text
+
+
+def test_the_havingorder_family_writes_each_form_in_both_ansi_settings(tmp_path: Path) -> None:
+    path = tmp_path / "havingorder.txt"
+    assert main(["statements", "t", "1", "0", str(path), "--family", "havingorder"]) == 0
+    requests = parse_requests(path.read_text(encoding="utf-8"))
+    assert len(requests) == 2 * len(aggregating.HAVING_ORDERS) == 158
+    assert requests[0]["id"] == "t.s1.havingorder0"
+    settings = {tuple(map(tuple, request["settings"])) for request in requests}
+    assert settings == {
+        (("spark.sql.ansi.enabled", "true"),),
+        (("spark.sql.ansi.enabled", "false"),),
+    }
+    assert all(" HAVING " in request["question"] for request in requests)
