@@ -4476,3 +4476,429 @@ message	[ORDER_BY_POS_OUT_OF_RANGE] ORDER BY position 2 is not in select list (v
 printed	[ORDER_BY_POS_OUT_OF_RANGE] ORDER BY position 2 is not in select list (valid range is [1, 1]). SQLSTATE: 42805; line 1 pos 25
 plan	no
 end
+cell	join_condition_is_not_boolean_type
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM p INNER JOIN q ON NULL
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
+sqlstate	42K0E
+template	The join condition <joinCondition> has the invalid type <conditionType>, expected "BOOLEAN".
+parameter	conditionType	"VOID"
+parameter	joinCondition	"NULL"
+context	fragment	16	35	1	16
+text	SELECT * FROM p INNER JOIN q ON NULL
+fragment	INNER JOIN q ON NULL
+summary	== SQL (line 1, position 17) ==\nSELECT * FROM p INNER JOIN q ON NULL\n                ^^^^^^^^^^^^^^^^^^^^\n
+message	[JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE] The join condition "NULL" has the invalid type "VOID", expected "BOOLEAN". SQLSTATE: 42K0E
+printed	[JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE] The join condition "NULL" has the invalid type "VOID", expected "BOOLEAN". SQLSTATE: 42K0E; line 1 pos 16
+plan	yes
+end
+cell	unresolved_using_column_for_join
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT b FROM p JOIN q USING (c)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNRESOLVED_USING_COLUMN_FOR_JOIN
+sqlstate	42703
+template	USING column <colName> cannot be resolved on the <side> side of the join. The <side>-side columns: [<suggestion>].
+parameter	colName	`c`
+parameter	side	left
+parameter	suggestion	`a`, `b`
+message	[UNRESOLVED_USING_COLUMN_FOR_JOIN] USING column `c` cannot be resolved on the left side of the join. The left-side columns: [`a`, `b`]. SQLSTATE: 42703
+printed	[UNRESOLVED_USING_COLUMN_FOR_JOIN] USING column `c` cannot be resolved on the left side of the join. The left-side columns: [`a`, `b`]. SQLSTATE: 42703
+plan	no
+end
+cell	invalid_non_deterministic_expressions
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM p JOIN q ON rand() > 0.5
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_NON_DETERMINISTIC_EXPRESSIONS
+sqlstate	42K0E
+template	The operator expects a deterministic expression, but the actual expression is <sqlExprs>.
+parameter	sqlExprs	"(rand() > 0.5)"
+context	fragment	16	37	1	16
+text	SELECT * FROM p JOIN q ON rand() > 0.5
+fragment	JOIN q ON rand() > 0.5
+summary	== SQL (line 1, position 17) ==\nSELECT * FROM p JOIN q ON rand() > 0.5\n                ^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_NON_DETERMINISTIC_EXPRESSIONS] The operator expects a deterministic expression, but the actual expression is "(rand() > 0.5)". SQLSTATE: 42K0E
+printed	[INVALID_NON_DETERMINISTIC_EXPRESSIONS] The operator expects a deterministic expression, but the actual expression is "(rand() > 0.5)". SQLSTATE: 42K0E; line 1 pos 16
+plan	yes
+end
+cell	specified_window_frame_invalid_bound
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT max(b) OVER (ORDER BY a ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_INVALID_BOUND
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Window frame upper bound <upper> does not follow the lower bound <lower>.
+parameter	lower	"CURRENT ROW"
+parameter	sqlExpr	"ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING"
+parameter	upper	"UNBOUNDED PRECEDING"
+context	fragment	19	79	1	19
+text	SELECT max(b) OVER (ORDER BY a ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING) FROM p
+fragment	(ORDER BY a ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING)
+summary	== SQL (line 1, position 20) ==\nSELECT max(b) OVER (ORDER BY a ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING) FROM p\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_INVALID_BOUND] Cannot resolve "ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING" due to data type mismatch: Window frame upper bound "UNBOUNDED PRECEDING" does not follow the lower bound "CURRENT ROW". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_INVALID_BOUND] Cannot resolve "ROWS BETWEEN CURRENT ROW AND UNBOUNDED PRECEDING" due to data type mismatch: Window frame upper bound "UNBOUNDED PRECEDING" does not follow the lower bound "CURRENT ROW". SQLSTATE: 42K09; line 1 pos 19
+plan	yes
+end
+cell	specified_window_frame_unaccepted_type
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT sum(a) OVER (ORDER BY a ROWS BETWEEN '1' FOLLOWING AND CURRENT ROW) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_UNACCEPTED_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The data type of the <location> bound <exprType> does not match the expected data type <expectedType>.
+parameter	expectedType	"INT"
+parameter	exprType	"STRING"
+parameter	location	lower
+parameter	sqlExpr	"ROWS BETWEEN 1 FOLLOWING AND CURRENT ROW"
+context	fragment	19	73	1	19
+text	SELECT sum(a) OVER (ORDER BY a ROWS BETWEEN '1' FOLLOWING AND CURRENT ROW) FROM p
+fragment	(ORDER BY a ROWS BETWEEN '1' FOLLOWING AND CURRENT ROW)
+summary	== SQL (line 1, position 20) ==\nSELECT sum(a) OVER (ORDER BY a ROWS BETWEEN '1' FOLLOWING AND CURRENT ROW) FROM p\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_UNACCEPTED_TYPE] Cannot resolve "ROWS BETWEEN 1 FOLLOWING AND CURRENT ROW" due to data type mismatch: The data type of the lower bound "STRING" does not match the expected data type "INT". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_UNACCEPTED_TYPE] Cannot resolve "ROWS BETWEEN 1 FOLLOWING AND CURRENT ROW" due to data type mismatch: The data type of the lower bound "STRING" does not match the expected data type "INT". SQLSTATE: 42K09; line 1 pos 19
+plan	yes
+end
+cell	specified_window_frame_wrong_comparison
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT avg(a) OVER (ORDER BY a ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The lower bound of a window frame must be <comparison> to the upper bound.
+parameter	comparison	less than or equal
+parameter	sqlExpr	"ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING"
+context	fragment	19	71	1	19
+text	SELECT avg(a) OVER (ORDER BY a ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING) FROM p
+fragment	(ORDER BY a ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING)
+summary	== SQL (line 1, position 20) ==\nSELECT avg(a) OVER (ORDER BY a ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING) FROM p\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON] Cannot resolve "ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING" due to data type mismatch: The lower bound of a window frame must be less than or equal to the upper bound. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON] Cannot resolve "ROWS BETWEEN 1 FOLLOWING AND 1 PRECEDING" due to data type mismatch: The lower bound of a window frame must be less than or equal to the upper bound. SQLSTATE: 42K09; line 1 pos 19
+plan	yes
+end
+cell	specified_window_frame_diff_types
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(*) OVER (ORDER BY d RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING) FROM (SELECT DATE'2020-01-01' AS d)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_DIFF_TYPES
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: Window frame bounds <lower> and <upper> do not have the same type: <lowerType> <> <upperType>.
+parameter	lower	"(- 1)"
+parameter	lowerType	"INT"
+parameter	sqlExpr	"RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING"
+parameter	upper	"INTERVAL '1' DAY"
+parameter	upperType	"INTERVAL DAY"
+context	fragment	21	89	1	21
+text	SELECT count(*) OVER (ORDER BY d RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING) FROM (SELECT DATE'2020-01-01' AS d)
+fragment	(ORDER BY d RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING)
+summary	== SQL (line 1, position 22) ==\nSELECT count(*) OVER (ORDER BY d RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING) FROM (SELECT DATE'2020-01-01' A...\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_DIFF_TYPES] Cannot resolve "RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING" due to data type mismatch: Window frame bounds "(- 1)" and "INTERVAL '1' DAY" do not have the same type: "INT" <> "INTERVAL DAY". SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_DIFF_TYPES] Cannot resolve "RANGE BETWEEN 1 PRECEDING AND INTERVAL '1' DAY FOLLOWING" due to data type mismatch: Window frame bounds "(- 1)" and "INTERVAL '1' DAY" do not have the same type: "INT" <> "INTERVAL DAY". SQLSTATE: 42K09; line 1 pos 21
+plan	yes
+end
+cell	range_frame_without_order
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT sum(a) OVER (PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.RANGE_FRAME_WITHOUT_ORDER
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: A range window frame cannot be used in an unordered window specification.
+parameter	sqlExpr	"(PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)"
+context	fragment	19	76	1	19
+text	SELECT sum(a) OVER (PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM p
+fragment	(PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)
+summary	== SQL (line 1, position 20) ==\nSELECT sum(a) OVER (PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM p\n                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.RANGE_FRAME_WITHOUT_ORDER] Cannot resolve "(PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)" due to data type mismatch: A range window frame cannot be used in an unordered window specification. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.RANGE_FRAME_WITHOUT_ORDER] Cannot resolve "(PARTITION BY b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)" due to data type mismatch: A range window frame cannot be used in an unordered window specification. SQLSTATE: 42K09; line 1 pos 19
+plan	yes
+end
+cell	range_frame_invalid_type
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(*) OVER (ORDER BY a RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (SELECT TIMESTAMP'2020-01-01 00:00:00' AS a)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The data type <orderSpecType> used in the order specification does not support the data type <valueBoundaryType> which is used in the range frame.
+parameter	orderSpecType	"TIMESTAMP"
+parameter	sqlExpr	"(ORDER BY a ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)"
+parameter	valueBoundaryType	"INT"
+context	fragment	21	74	1	21
+text	SELECT count(*) OVER (ORDER BY a RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (SELECT TIMESTAMP'2020-01-01 00:00:00' AS a)
+fragment	(ORDER BY a RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)
+summary	== SQL (line 1, position 22) ==\nSELECT count(*) OVER (ORDER BY a RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM (SELECT TIMESTAMP'2020-01-...\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE] Cannot resolve "(ORDER BY a ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)" due to data type mismatch: The data type "TIMESTAMP" used in the order specification does not support the data type "INT" which is used in the range frame. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE] Cannot resolve "(ORDER BY a ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)" due to data type mismatch: The data type "TIMESTAMP" used in the order specification does not support the data type "INT" which is used in the range frame. SQLSTATE: 42K09; line 1 pos 21
+plan	yes
+end
+cell	range_frame_multi_order
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(*) OVER (ORDER BY a, b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.RANGE_FRAME_MULTI_ORDER
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: A range window frame with value boundaries cannot be used in a window specification with multiple order by expressions: <orderSpec>.
+parameter	orderSpec	a#147 ASC NULLS FIRST,b#148 ASC NULLS FIRST
+parameter	sqlExpr	"(ORDER BY a ASC NULLS FIRST, b ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)"
+context	fragment	21	77	1	21
+text	SELECT count(*) OVER (ORDER BY a, b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM p
+fragment	(ORDER BY a, b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)
+summary	== SQL (line 1, position 22) ==\nSELECT count(*) OVER (ORDER BY a, b RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) FROM p\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.RANGE_FRAME_MULTI_ORDER] Cannot resolve "(ORDER BY a ASC NULLS FIRST, b ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)" due to data type mismatch: A range window frame with value boundaries cannot be used in a window specification with multiple order by expressions: a#147 ASC NULLS FIRST,b#148 ASC NULLS FIRST. SQLSTATE: 42K09
+printed	[DATATYPE_MISMATCH.RANGE_FRAME_MULTI_ORDER] Cannot resolve "(ORDER BY a ASC NULLS FIRST, b ASC NULLS FIRST RANGE BETWEEN 1 PRECEDING AND CURRENT ROW)" due to data type mismatch: A range window frame with value boundaries cannot be used in a window specification with multiple order by expressions: a#147 ASC NULLS FIRST,b#148 ASC NULLS FIRST. SQLSTATE: 42K09; line 1 pos 21
+plan	yes
+end
+cell	missing_window_specification
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, rank() OVER v FROM p WINDOW w AS (ORDER BY a)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	MISSING_WINDOW_SPECIFICATION
+sqlstate	42P20
+template	Window specification is not defined in the WINDOW clause for <windowName>. For more information about WINDOW clauses, please refer to '<docroot>/sql-ref-syntax-qry-select-window.html'.
+parameter	docroot	https://spark.apache.org/docs/latest
+parameter	windowName	v
+message	[MISSING_WINDOW_SPECIFICATION] Window specification is not defined in the WINDOW clause for v. For more information about WINDOW clauses, please refer to 'https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html'. SQLSTATE: 42P20
+printed	[MISSING_WINDOW_SPECIFICATION] Window specification is not defined in the WINDOW clause for v. For more information about WINDOW clauses, please refer to 'https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select-window.html'. SQLSTATE: 42P20
+plan	no
+end
+cell	unsupported_expr_for_window
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, upper(b) OVER (ORDER BY a) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_EXPR_FOR_WINDOW
+sqlstate	42P20
+template	Expression <sqlExpr> not supported within a window function.
+parameter	sqlExpr	"upper(b)"
+context	fragment	10	35	1	10
+text	SELECT a, upper(b) OVER (ORDER BY a) FROM p
+fragment	upper(b) OVER (ORDER BY a)
+summary	== SQL (line 1, position 11) ==\nSELECT a, upper(b) OVER (ORDER BY a) FROM p\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_EXPR_FOR_WINDOW] Expression "upper(b)" not supported within a window function. SQLSTATE: 42P20
+printed	[UNSUPPORTED_EXPR_FOR_WINDOW] Expression "upper(b)" not supported within a window function. SQLSTATE: 42P20; line 1 pos 10
+plan	yes
+end
+cell	lateral_column_alias_in_window
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT b AS x, sum(a) OVER (PARTITION BY x) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW
+sqlstate	0A000
+template	The feature is not supported: Referencing a lateral column alias <lca> in window expression <windowExpr>.
+parameter	lca	`x`
+parameter	windowExpr	"sum(a) OVER (PARTITION BY lateralAliasReference(x) unspecifiedframe$())"
+message	[UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW] The feature is not supported: Referencing a lateral column alias `x` in window expression "sum(a) OVER (PARTITION BY lateralAliasReference(x) unspecifiedframe$())". SQLSTATE: 0A000
+printed	[UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW] The feature is not supported: Referencing a lateral column alias `x` in window expression "sum(a) OVER (PARTITION BY lateralAliasReference(x) unspecifiedframe$())". SQLSTATE: 0A000
+plan	no
+end
+cell	expression_type_is_not_orderable
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(*) OVER (PARTITION BY m) FROM (SELECT map('a', 1) AS m)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	EXPRESSION_TYPE_IS_NOT_ORDERABLE
+sqlstate	42822
+template	Column expression <expr> cannot be sorted because its type <exprType> is not orderable.
+parameter	expr	"m"
+parameter	exprType	"MAP<STRING, INT>"
+context	fragment	35	35	1	35
+text	SELECT count(*) OVER (PARTITION BY m) FROM (SELECT map('a', 1) AS m)
+fragment	m
+summary	== SQL (line 1, position 36) ==\n...ECT count(*) OVER (PARTITION BY m) FROM (SELECT map('a', 1) AS m)...\n                                   ^\n
+message	[EXPRESSION_TYPE_IS_NOT_ORDERABLE] Column expression "m" cannot be sorted because its type "MAP<STRING, INT>" is not orderable. SQLSTATE: 42822
+printed	[EXPRESSION_TYPE_IS_NOT_ORDERABLE] Column expression "m" cannot be sorted because its type "MAP<STRING, INT>" is not orderable. SQLSTATE: 42822; line 1 pos 35
+plan	yes
+end
+cell	legacy_window_aggregate_with_filter
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT max(a) FILTER (WHERE a > 0) OVER (PARTITION BY b ORDER BY a) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1030
+sqlstate	
+template	Window aggregate function with filter predicate is not supported yet.
+message	Window aggregate function with filter predicate is not supported yet.
+printed	Window aggregate function with filter predicate is not supported yet.
+plan	no
+end
+cell	legacy_window_inside_aggregate
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT sum(rank() OVER (ORDER BY a)) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1031
+sqlstate	
+template	It is not allowed to use a window function inside an aggregate function. Please use the inner window function in a sub-query.
+message	It is not allowed to use a window function inside an aggregate function. Please use the inner window function in a sub-query.
+printed	It is not allowed to use a window function inside an aggregate function. Please use the inner window function in a sub-query.
+plan	no
+end
+cell	legacy_window_inside_clause
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM p WHERE rank() OVER (ORDER BY a) > 1
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1034
+sqlstate	
+template	It is not allowed to use window functions inside <clauseName> clause.
+parameter	clauseName	WHERE
+message	It is not allowed to use window functions inside WHERE clause.
+printed	It is not allowed to use window functions inside WHERE clause.
+plan	no
+end
+cell	legacy_window_frame_must_match
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT rank() OVER (PARTITION BY b ORDER BY a RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1036
+sqlstate	
+template	Window Frame <wf> must match the required frame <required>.
+parameter	required	specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$())
+parameter	wf	specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$())
+message	Window Frame specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$()) must match the required frame specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$()).
+printed	Window Frame specifiedwindowframe(RangeFrame, unboundedpreceding$(), currentrow$()) must match the required frame specifiedwindowframe(RowFrame, unboundedpreceding$(), currentrow$()).
+plan	no
+end
+cell	legacy_window_must_be_ordered
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT row_number() OVER (PARTITION BY b) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	_LEGACY_ERROR_TEMP_1037
+sqlstate	
+template	Window function <wf> requires window to be ordered, please add ORDER BY clause. For example SELECT <wf>(value_expr) OVER (PARTITION BY window_partition ORDER BY window_ordering) from table.
+parameter	wf	row_number()
+message	Window function row_number() requires window to be ordered, please add ORDER BY clause. For example SELECT row_number()(value_expr) OVER (PARTITION BY window_partition ORDER BY window_ordering) from table.
+printed	Window function row_number() requires window to be ordered, please add ORDER BY clause. For example SELECT row_number()(value_expr) OVER (PARTITION BY window_partition ORDER BY window_ordering) from table.
+plan	no
+end
+cell	distinct_window_function_unsupported
+spark	4.1.2
+recorded	2026-12-09T06:04:01Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(DISTINCT a) OVER (PARTITION BY b ORDER BY a) FROM p
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DISTINCT_WINDOW_FUNCTION_UNSUPPORTED
+sqlstate	0A000
+template	Distinct window functions are not supported: <windowExpr>.
+parameter	windowExpr	"count(DISTINCT a) OVER (PARTITION BY b ORDER BY a ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)"
+context	fragment	7	56	1	7
+text	SELECT count(DISTINCT a) OVER (PARTITION BY b ORDER BY a) FROM p
+fragment	count(DISTINCT a) OVER (PARTITION BY b ORDER BY a)
+summary	== SQL (line 1, position 8) ==\nSELECT count(DISTINCT a) OVER (PARTITION BY b ORDER BY a) FROM p\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DISTINCT_WINDOW_FUNCTION_UNSUPPORTED] Distinct window functions are not supported: "count(DISTINCT a) OVER (PARTITION BY b ORDER BY a ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)". SQLSTATE: 0A000
+printed	[DISTINCT_WINDOW_FUNCTION_UNSUPPORTED] Distinct window functions are not supported: "count(DISTINCT a) OVER (PARTITION BY b ORDER BY a ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)". SQLSTATE: 0A000; line 1 pos 7
+plan	yes
+end

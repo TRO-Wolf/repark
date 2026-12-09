@@ -413,7 +413,7 @@ pub enum CommonNames {
 }
 
 pub trait JoinRules {
-    fn not_boolean(&self, sql: &str) -> Error;
+    fn not_boolean(&self, sql: &str, data_type: &DataType) -> Error;
 
     fn not_deterministic(&self, sql: &str) -> Error;
 
@@ -454,27 +454,51 @@ pub enum FixedFrame {
     Offset(i64),
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum WindowRefusal {
-    Misplaced(WindowPlace),
+    Misplaced(WindowPlace, String),
     NotWindowFunction(String),
-    NotOrdered(String),
-    FrameMismatch(String),
+    NotOrdered(String, Vec<WindowArgument>),
+    FrameMismatch(FixedFrame, FrameUnit, [BoundText; 2]),
     OffsetFrame(String),
     Distinct(String),
     Filter,
-    InvalidBound(String),
-    WrongComparison(String),
-    UnacceptedType(String),
-    RangeWithoutOrder(String),
-    RangeMultiOrder(String),
-    RangeInvalidType(String),
-    Unorderable(String),
+    Frame(Box<FrameFault>),
+    Unorderable(String, DataType),
     LateralAlias,
     Missing(String),
     Qualify,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum WindowArgument {
+    Column(String),
+    Literal(Scalar),
+    Other(String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FrameCheck {
+    InvalidBound,
+    WrongComparison,
+    UnacceptedType(usize),
+    RangeWithoutOrder,
+    RangeMultiOrder,
+    RangeInvalidType,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FrameFault {
+    pub check: FrameCheck,
+    pub partition: Vec<String>,
+    pub order: Vec<(String, bool, bool)>,
+    pub unit: FrameUnit,
+    pub bounds: [BoundText; 2],
+    pub types: [Option<DataType>; 2],
+    pub key: Option<DataType>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BoundText {
     Edge(Edge),
     Preceding(String),

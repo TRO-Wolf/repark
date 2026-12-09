@@ -5,9 +5,11 @@ mod catalog;
 mod command;
 mod function;
 mod grouping;
+mod join;
 mod parsing;
 mod relation;
 mod typing;
+mod window;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Family {
@@ -273,6 +275,26 @@ conditions! {
     UnsupportedExprForOperator => grouping::UNSUPPORTED_EXPR_FOR_OPERATOR,
     AggregateFunctionWithNondeterministicExpression => grouping::AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION,
     OrderByPosOutOfRange => grouping::ORDER_BY_POS_OUT_OF_RANGE,
+    JoinConditionIsNotBooleanType => join::JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE,
+    UnresolvedUsingColumnForJoin => join::UNRESOLVED_USING_COLUMN_FOR_JOIN,
+    InvalidNonDeterministicExpressions => join::INVALID_NON_DETERMINISTIC_EXPRESSIONS,
+    DatatypeMismatchSpecifiedWindowFrameInvalidBound => window::SPECIFIED_WINDOW_FRAME_INVALID_BOUND,
+    DatatypeMismatchSpecifiedWindowFrameUnacceptedType => window::SPECIFIED_WINDOW_FRAME_UNACCEPTED_TYPE,
+    DatatypeMismatchSpecifiedWindowFrameWrongComparison => window::SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON,
+    DatatypeMismatchSpecifiedWindowFrameDiffTypes => window::SPECIFIED_WINDOW_FRAME_DIFF_TYPES,
+    DatatypeMismatchRangeFrameWithoutOrder => window::RANGE_FRAME_WITHOUT_ORDER,
+    DatatypeMismatchRangeFrameInvalidType => window::RANGE_FRAME_INVALID_TYPE,
+    DatatypeMismatchRangeFrameMultiOrder => window::RANGE_FRAME_MULTI_ORDER,
+    MissingWindowSpecification => window::MISSING_WINDOW_SPECIFICATION,
+    UnsupportedExprForWindow => window::UNSUPPORTED_EXPR_FOR_WINDOW,
+    UnsupportedFeatureLateralColumnAliasInWindow => window::UNSUPPORTED_FEATURE_LATERAL_COLUMN_ALIAS_IN_WINDOW,
+    ExpressionTypeIsNotOrderable => window::EXPRESSION_TYPE_IS_NOT_ORDERABLE,
+    DistinctWindowFunctionUnsupported => window::DISTINCT_WINDOW_FUNCTION_UNSUPPORTED,
+    LegacyWindowAggregateWithFilter => window::LEGACY_1030,
+    LegacyWindowInsideAggregate => window::LEGACY_1031,
+    LegacyWindowInsideClause => window::LEGACY_1034,
+    LegacyWindowFrameMustMatch => window::LEGACY_1036,
+    LegacyWindowMustBeOrdered => window::LEGACY_1037,
 }
 
 struct Entry {

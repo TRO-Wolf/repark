@@ -2,7 +2,7 @@ use super::{Entry, Family};
 
 const INVALID_INLINE_TABLE: &[&str] = &["Invalid inline table."];
 const INVALID_LIMIT_LIKE_EXPRESSION: &[&str] = &["The limit like expression <expr> is invalid."];
-const UNSUPPORTED_FEATURE: &[&str] = &["The feature is not supported:"];
+pub(super) const UNSUPPORTED_FEATURE: &[&str] = &["The feature is not supported:"];
 
 pub(super) const ASSIGNMENT_ARITY_MISMATCH: Entry = Entry {
     name: "ASSIGNMENT_ARITY_MISMATCH",

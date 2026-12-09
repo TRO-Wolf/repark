@@ -281,3 +281,101 @@ fn the_conditions_of_grouping_and_sorting_name_sparks_parameters() {
         assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
     }
 }
+
+#[test]
+fn the_conditions_of_joins_and_windows_name_sparks_parameters() {
+    for (condition, state, parameters) in [
+        (
+            Condition::JoinConditionIsNotBooleanType,
+            Some("42K0E"),
+            vec!["joinCondition", "conditionType"],
+        ),
+        (
+            Condition::UnresolvedUsingColumnForJoin,
+            Some("42703"),
+            vec!["colName", "side", "suggestion"],
+        ),
+        (
+            Condition::InvalidNonDeterministicExpressions,
+            Some("42K0E"),
+            vec!["sqlExprs"],
+        ),
+        (
+            Condition::DatatypeMismatchSpecifiedWindowFrameInvalidBound,
+            Some("42K09"),
+            vec!["sqlExpr", "upper", "lower"],
+        ),
+        (
+            Condition::DatatypeMismatchSpecifiedWindowFrameUnacceptedType,
+            Some("42K09"),
+            vec!["sqlExpr", "location", "exprType", "expectedType"],
+        ),
+        (
+            Condition::DatatypeMismatchSpecifiedWindowFrameWrongComparison,
+            Some("42K09"),
+            vec!["sqlExpr", "comparison"],
+        ),
+        (
+            Condition::DatatypeMismatchSpecifiedWindowFrameDiffTypes,
+            Some("42K09"),
+            vec!["sqlExpr", "lower", "upper", "lowerType", "upperType"],
+        ),
+        (
+            Condition::DatatypeMismatchRangeFrameWithoutOrder,
+            Some("42K09"),
+            vec!["sqlExpr"],
+        ),
+        (
+            Condition::DatatypeMismatchRangeFrameInvalidType,
+            Some("42K09"),
+            vec!["sqlExpr", "orderSpecType", "valueBoundaryType"],
+        ),
+        (
+            Condition::DatatypeMismatchRangeFrameMultiOrder,
+            Some("42K09"),
+            vec!["sqlExpr", "orderSpec"],
+        ),
+        (
+            Condition::MissingWindowSpecification,
+            Some("42P20"),
+            vec!["windowName", "docroot"],
+        ),
+        (
+            Condition::UnsupportedExprForWindow,
+            Some("42P20"),
+            vec!["sqlExpr"],
+        ),
+        (
+            Condition::UnsupportedFeatureLateralColumnAliasInWindow,
+            Some("0A000"),
+            vec!["lca", "windowExpr"],
+        ),
+        (
+            Condition::ExpressionTypeIsNotOrderable,
+            Some("42822"),
+            vec!["expr", "exprType"],
+        ),
+        (
+            Condition::DistinctWindowFunctionUnsupported,
+            Some("0A000"),
+            vec!["windowExpr"],
+        ),
+        (Condition::LegacyWindowAggregateWithFilter, None, vec![]),
+        (Condition::LegacyWindowInsideAggregate, None, vec![]),
+        (
+            Condition::LegacyWindowInsideClause,
+            None,
+            vec!["clauseName"],
+        ),
+        (
+            Condition::LegacyWindowFrameMustMatch,
+            None,
+            vec!["wf", "required"],
+        ),
+        (Condition::LegacyWindowMustBeOrdered, None, vec!["wf"]),
+    ] {
+        assert_eq!(condition.parameters(), parameters, "{}", condition.name());
+        assert_eq!(condition.sql_state(), state, "{}", condition.name());
+        assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
+    }
+}

@@ -14,8 +14,8 @@ use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::output::Shape;
 use crate::rules::{
-    BoundText, CastForm, Edge, FixedFrame, Misplaced, Operand, WindowName, WindowPlace,
-    WindowRefusal,
+    BoundText, CastForm, Edge, FixedFrame, FrameCheck, FrameFault, Misplaced, Operand,
+    WindowArgument, WindowName, WindowPlace, WindowRefusal,
 };
 use crate::scope::ScopeStack;
 use crate::unsupported::Unsupported;
@@ -53,6 +53,8 @@ struct Applied {
 }
 
 type Ordered = (Vec<SortKey>, Vec<(String, bool, bool)>);
+
+type Texts<'t> = (&'t [String], &'t [(String, bool, bool)]);
 
 fn edge(edge: Edge) -> FrameBound {
     match edge {
@@ -300,7 +302,10 @@ impl Binder<'_> {
                 Some(Misplaced::Nested) => WindowPlace::Aggregate,
                 _ => self.window_place.unwrap_or(WindowPlace::Order),
             };
-            return Err(self.place(rules.refuse(&WindowRefusal::Misplaced(place)), origin));
+            let named = self.window_made(origin, function, spec, stack);
+            let sql = named.map(|made| made.name).unwrap_or_default();
+            let refusal = WindowRefusal::Misplaced(place, sql);
+            return Err(self.place(rules.refuse(&refusal), origin));
         };
         let outer = self.window_place.replace(WindowPlace::Window);
         let made = self.window_made(origin, function, spec, stack);
@@ -354,7 +359,25 @@ impl Binder<'_> {
         let canonical = declaration.id().name().to_string();
         let fixed = self.window_fixed(origin, declaration, &canonical, &called, stack)?;
         if matches!(declaration.kind(), Kind::Window(_)) && order_by.is_empty() {
-            let refusal = WindowRefusal::NotOrdered(format!("{canonical}()"));
+            let mut arguments: Vec<WindowArgument> = called
+                .arguments
+                .iter()
+                .map(|argument| match self.expr(argument, stack) {
+                    Ok(Typed {
+                        shape: Shape::Column(name),
+                        ..
+                    }) => WindowArgument::Column(name),
+                    Ok(Typed {
+                        shape: Shape::Literal(value),
+                        ..
+                    }) => WindowArgument::Literal(value),
+                    Ok(typed) => WindowArgument::Other(self.named_text(&typed.shape)),
+                    Err(_) => WindowArgument::Other(String::new()),
+                })
+                .collect();
+            let padded = rules.padded(&canonical, called.arguments.len());
+            arguments.extend(padded.into_iter().map(WindowArgument::Literal));
+            let refusal = WindowRefusal::NotOrdered(canonical, arguments);
             return Err(self.place(rules.refuse(&refusal), origin));
         }
         if let (Some(fixed), Some(written)) = (fixed, frame.as_ref())
@@ -362,7 +385,15 @@ impl Binder<'_> {
         {
             let refusal = match fixed {
                 FixedFrame::Offset(_) => WindowRefusal::OffsetFrame(canonical),
-                FixedFrame::Edges(..) => WindowRefusal::FrameMismatch(canonical),
+                FixedFrame::Edges(..) => {
+                    let unit = unit_of(&written.kind);
+                    let lower = self.frame_edge(&written.lower, unit, None, stack);
+                    let upper = self.frame_edge(&written.upper, unit, None, stack);
+                    let text = |edged: Result<Edged, Error>| {
+                        edged.map_or(BoundText::Following(String::new()), |edged| edged.text)
+                    };
+                    WindowRefusal::FrameMismatch(fixed, unit, [text(lower), text(upper)])
+                }
             };
             return Err(self.place(rules.refuse(&refusal), origin));
         }
@@ -385,7 +416,10 @@ impl Binder<'_> {
                     [BoundText::Edge(start), BoundText::Edge(end)],
                 )
             }
-            (None, Some(written)) => self.written_frame(written, &order, origin, stack)?,
+            (None, Some(written)) => {
+                let texts = (partition_text.as_slice(), order_text.as_slice());
+                self.written_frame(written, &order, texts, origin, stack)?
+            }
         };
         let name = rules.name(&WindowName {
             function: function_text,
@@ -546,7 +580,8 @@ impl Binder<'_> {
                 .is_err()
             {
                 let rules = self.inputs.dialect.windows();
-                let refusal = WindowRefusal::Unorderable(format!("\"{sql}\""));
+                let refusal =
+                    WindowRefusal::Unorderable(format!("\"{sql}\""), typed.expr.data_type());
                 return Err(self.place(rules.refuse(&refusal), &key.origin));
             }
             texts.push(sql);
@@ -637,6 +672,7 @@ impl Binder<'_> {
         &mut self,
         written: &WindowFrame,
         order: &[SortKey],
+        texts: Texts<'_>,
         origin: &Origin,
         stack: &ScopeStack,
     ) -> Result<(Frame, [BoundText; 2]), Error> {
@@ -648,25 +684,36 @@ impl Binder<'_> {
         };
         let lower = self.frame_edge(&written.lower, unit, key.as_ref(), stack)?;
         let upper = self.frame_edge(&written.upper, unit, key.as_ref(), stack)?;
-        let sql = String::new();
+        let fault = |check: FrameCheck| {
+            WindowRefusal::Frame(Box::new(FrameFault {
+                check,
+                partition: texts.0.to_vec(),
+                order: texts.1.to_vec(),
+                unit,
+                bounds: [lower.text.clone(), upper.text.clone()],
+                types: [&lower.bound, &upper.bound]
+                    .map(|bound| bound.offset().map(Bound::data_type)),
+                key: key.clone(),
+            }))
+        };
         let fail =
             |binder: &Self, refusal: WindowRefusal| binder.place(rules.refuse(&refusal), origin);
-        for edged in [&lower, &upper] {
+        for (at, edged) in [&lower, &upper].into_iter().enumerate() {
             if let FrameBound::Preceding(value) | FrameBound::Following(value) = &edged.bound
                 && !rules.accepts(unit, &value.data_type())
             {
-                return Err(fail(self, WindowRefusal::UnacceptedType(sql)));
+                return Err(fail(self, fault(FrameCheck::UnacceptedType(at))));
             }
         }
         if matches!(lower.bound, FrameBound::UnboundedFollowing)
             || matches!(upper.bound, FrameBound::UnboundedPreceding)
         {
-            return Err(fail(self, WindowRefusal::InvalidBound(sql)));
+            return Err(fail(self, fault(FrameCheck::InvalidBound)));
         }
         if let (Some(low), Some(high)) = (lower.bound.offset(), upper.bound.offset()) {
             match greater(low, high) {
                 Some(false) => {}
-                Some(true) => return Err(fail(self, WindowRefusal::WrongComparison(sql))),
+                Some(true) => return Err(fail(self, fault(FrameCheck::WrongComparison))),
                 None => {
                     let unread = Unsupported::Expression("in a frame bound that is no literal");
                     return Err(self.refuse(&unread, origin));
@@ -681,15 +728,15 @@ impl Binder<'_> {
             let unbounded = matches!(lower.bound, FrameBound::UnboundedPreceding)
                 && matches!(upper.bound, FrameBound::UnboundedFollowing);
             if order.is_empty() && !unbounded {
-                return Err(fail(self, WindowRefusal::RangeWithoutOrder(sql)));
+                return Err(fail(self, fault(FrameCheck::RangeWithoutOrder)));
             }
             if !valued.is_empty() && order.len() > 1 {
-                return Err(fail(self, WindowRefusal::RangeMultiOrder(sql)));
+                return Err(fail(self, fault(FrameCheck::RangeMultiOrder)));
             }
             if let (Some(key), Some(found)) = (&key, valued.first())
                 && !rules.range_pair(key, found)
             {
-                return Err(fail(self, WindowRefusal::RangeInvalidType(sql)));
+                return Err(fail(self, fault(FrameCheck::RangeInvalidType)));
             }
         }
         Ok((

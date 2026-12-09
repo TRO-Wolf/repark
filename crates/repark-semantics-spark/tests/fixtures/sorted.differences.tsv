@@ -76,40 +76,34 @@ a3b.k95	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLU
 a3b.k98	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 a3b.s1.above1007	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1041	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above1076	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above1076	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1104	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above116	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1177	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1186	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above1203	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above121	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above1257	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above1257	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1330	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above1340	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1353	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1454	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1469	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above193	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.s1.above197	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above197	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above255	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above268	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above327	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above369	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above417	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above43	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above431	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above447	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above470	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3b.s1.above431	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above447	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above49	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.s1.above535	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above535	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above689	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above755	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.s1.above818	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above850	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above859	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above884	above	error text	condition	not yet: a subquery	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above895	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above932	above	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.s1.above932	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.all1368	all	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.all374	all	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.paths103	paths	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE

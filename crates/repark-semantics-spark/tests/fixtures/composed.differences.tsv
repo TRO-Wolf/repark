@@ -427,7 +427,6 @@ a3.k2308	corpus	refuses where Spark answers	outcome	not yet: the function percen
 a3.k231	corpus	refuses where Spark answers	outcome	not yet: the function regr_r2	answered
 a3.k2311	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
 a3.k2316	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k232	corpus	error text	condition	not yet: the error DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_UNACCEPTED_TYPE	DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_UNACCEPTED_TYPE
 a3.k2325	corpus	error text	condition	not yet: the function bitmap_or_agg	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3.k2333	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
 a3.k2336	corpus	refuses where Spark answers	outcome	not yet: a generator	answered

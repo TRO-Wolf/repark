@@ -1,5 +1,6 @@
 use repark_analyzer::{CommonNames, JoinKind, JoinRules, JoinSide, UsingKey};
 use repark_error::Error;
+use repark_types::DataType;
 
 use crate::names::Cited;
 use crate::relations::spark_error;
@@ -74,8 +75,14 @@ fn quoted(name: &str) -> String {
 }
 
 impl JoinRules for JoinTable {
-    fn not_boolean(&self, sql: &str) -> Error {
-        spark_error(self.not_boolean.rule, &[("joinCondition", sql.to_string())])
+    fn not_boolean(&self, sql: &str, data_type: &DataType) -> Error {
+        spark_error(
+            self.not_boolean.rule,
+            &[
+                ("joinCondition", format!("\"{sql}\"")),
+                ("conditionType", format!("\"{}\"", data_type.sql())),
+            ],
+        )
     }
 
     fn not_deterministic(&self, sql: &str) -> Error {

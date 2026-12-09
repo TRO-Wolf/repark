@@ -1,7 +1,9 @@
 use repark_analyzer::{
-    BoundText, Edge, FixedFrame, FrameUnit, WindowName, WindowPlace, WindowRefusal, WindowRules,
+    BoundText, Edge, FixedFrame, FrameCheck, FrameFault, FrameUnit, WindowArgument, WindowName,
+    WindowPlace, WindowRefusal, WindowRules,
 };
 use repark_error::Error;
+use repark_function_api::DOC_ROOT;
 use repark_types::{DataType, Scalar};
 
 use crate::names::Cited;
@@ -16,6 +18,8 @@ pub struct WindowTable {
     pub frame_checks: Cited<&'static [&'static str]>,
     pub range_kept: Cited<&'static [&'static str]>,
     pub rows_type: Cited<&'static str>,
+    pub range_types: Cited<&'static str>,
+    pub negated_offset: Cited<&'static [(&'static str, usize)]>,
 }
 
 const ROWS_TO_ROW: FixedFrame =
@@ -98,6 +102,14 @@ pub static SPARK_WINDOWS: WindowTable = WindowTable {
         rule: "INT",
         cells: &[],
     },
+    range_types: Cited {
+        rule: "(\"NUMERIC\" or \"INTERVAL DAY TO SECOND\" or \"INTERVAL YEAR TO MONTH\" or \"INTERVAL\")",
+        cells: &[],
+    },
+    negated_offset: Cited {
+        rule: &[("lag", 1)],
+        cells: &[],
+    },
 };
 
 fn edge_text(edge: Edge) -> &'static str {
@@ -172,39 +184,44 @@ impl WindowRules for WindowTable {
     }
 
     fn refuse(&self, refusal: &WindowRefusal) -> Error {
-        let checks = self.frame_checks.rule;
         match refusal {
-            WindowRefusal::Misplaced(place) => {
+            WindowRefusal::Misplaced(place, sql) => {
                 let name = self
                     .misplaced
                     .rule
                     .iter()
                     .find(|(found, _)| found == place)
                     .map_or("UNSUPPORTED_EXPR_FOR_OPERATOR", |(_, name)| *name);
-                let clause = match place {
-                    WindowPlace::Where => "WHERE",
-                    WindowPlace::Having => "HAVING",
-                    WindowPlace::Grouping
-                    | WindowPlace::Join
-                    | WindowPlace::Order
-                    | WindowPlace::Aggregate
-                    | WindowPlace::Window => "",
-                };
-                if clause.is_empty() {
-                    spark_error(name, &[])
-                } else {
-                    spark_error(name, &[("clauseName", clause.to_string())])
+                match place {
+                    WindowPlace::Where => spark_error(name, &[("clauseName", "WHERE".to_string())]),
+                    WindowPlace::Having => {
+                        spark_error(name, &[("clauseName", "HAVING".to_string())])
+                    }
+                    WindowPlace::Grouping | WindowPlace::Join | WindowPlace::Order => {
+                        spark_error(name, &[("invalidExprSqls", quoted(sql))])
+                    }
+                    WindowPlace::Aggregate | WindowPlace::Window => spark_error(name, &[]),
                 }
             }
             WindowRefusal::NotWindowFunction(sql) => {
                 spark_error("UNSUPPORTED_EXPR_FOR_WINDOW", &[("sqlExpr", sql.clone())])
             }
-            WindowRefusal::NotOrdered(wf) => {
-                spark_error("_LEGACY_ERROR_TEMP_1037", &[("wf", wf.clone())])
+            WindowRefusal::NotOrdered(function, arguments) => {
+                let printed: Vec<String> = arguments
+                    .iter()
+                    .enumerate()
+                    .map(|(at, argument)| self.argument_tree(function, at, argument))
+                    .collect();
+                let wf = format!("{function}({})", printed.join(", "));
+                spark_error("_LEGACY_ERROR_TEMP_1037", &[("wf", wf)])
             }
-            WindowRefusal::FrameMismatch(wf) => {
-                spark_error("_LEGACY_ERROR_TEMP_1036", &[("wf", wf.clone())])
-            }
+            WindowRefusal::FrameMismatch(required, unit, bounds) => spark_error(
+                "_LEGACY_ERROR_TEMP_1036",
+                &[
+                    ("wf", frame_tree(*unit, bounds)),
+                    ("required", required_tree(*required)),
+                ],
+            ),
             WindowRefusal::OffsetFrame(name) => {
                 spark_error("_LEGACY_ERROR_TEMP_1035", &[("prettyName", name.clone())])
             }
@@ -213,31 +230,23 @@ impl WindowRules for WindowTable {
                 &[("windowExpr", sql.clone())],
             ),
             WindowRefusal::Filter => spark_error("_LEGACY_ERROR_TEMP_1030", &[]),
-            WindowRefusal::InvalidBound(sql) => spark_error(checks[0], &[("sqlExpr", sql.clone())]),
-            WindowRefusal::WrongComparison(sql) => {
-                spark_error(checks[1], &[("sqlExpr", sql.clone())])
-            }
-            WindowRefusal::UnacceptedType(sql) => {
-                spark_error(checks[2], &[("sqlExpr", sql.clone())])
-            }
-            WindowRefusal::RangeWithoutOrder(sql) => {
-                spark_error(checks[3], &[("sqlExpr", sql.clone())])
-            }
-            WindowRefusal::RangeMultiOrder(sql) => {
-                spark_error(checks[4], &[("sqlExpr", sql.clone())])
-            }
-            WindowRefusal::RangeInvalidType(sql) => {
-                spark_error(checks[5], &[("sqlExpr", sql.clone())])
-            }
-            WindowRefusal::Unorderable(sql) => {
-                spark_error("EXPRESSION_TYPE_IS_NOT_ORDERABLE", &[("expr", sql.clone())])
-            }
+            WindowRefusal::Frame(fault) => self.frame_fault(fault),
+            WindowRefusal::Unorderable(sql, data_type) => spark_error(
+                "EXPRESSION_TYPE_IS_NOT_ORDERABLE",
+                &[
+                    ("expr", sql.clone()),
+                    ("exprType", quoted(&data_type.sql())),
+                ],
+            ),
             WindowRefusal::LateralAlias => {
                 spark_error("UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW", &[])
             }
             WindowRefusal::Missing(name) => spark_error(
                 "MISSING_WINDOW_SPECIFICATION",
-                &[("windowName", name.clone())],
+                &[
+                    ("windowName", name.clone()),
+                    ("docroot", DOC_ROOT.to_string()),
+                ],
             ),
             WindowRefusal::Qualify => spark_error(
                 "PARSE_SYNTAX_ERROR",
@@ -269,37 +278,208 @@ impl WindowRules for WindowTable {
     }
 
     fn name(&self, name: &WindowName<'_>) -> String {
-        let mut parts: Vec<String> = Vec::new();
-        if !name.partition.is_empty() {
-            parts.push(format!("PARTITION BY {}", name.partition.join(", ")));
-        }
-        if !name.order.is_empty() {
-            let keys: Vec<String> = name
-                .order
-                .iter()
-                .map(|(key, ascending, nulls_first)| {
-                    format!(
-                        "{key} {} {}",
-                        if *ascending { "ASC" } else { "DESC" },
-                        if *nulls_first {
-                            "NULLS FIRST"
-                        } else {
-                            "NULLS LAST"
-                        }
-                    )
-                })
-                .collect();
-            parts.push(format!("ORDER BY {}", keys.join(", ")));
-        }
-        let unit = match name.unit {
-            FrameUnit::Rows => "ROWS",
-            FrameUnit::Range => "RANGE",
+        let spec = spec_text(name.partition, name.order, name.unit, &name.bounds);
+        format!("{} OVER ({spec})", name.function)
+    }
+}
+
+fn spec_text(
+    partition: &[String],
+    order: &[(String, bool, bool)],
+    unit: FrameUnit,
+    bounds: &[BoundText; 2],
+) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    if !partition.is_empty() {
+        parts.push(format!("PARTITION BY {}", partition.join(", ")));
+    }
+    if !order.is_empty() {
+        parts.push(format!("ORDER BY {}", order_keys(order).join(", ")));
+    }
+    parts.push(frame_text(unit, bounds));
+    parts.join(" ")
+}
+
+fn order_keys(order: &[(String, bool, bool)]) -> Vec<String> {
+    order
+        .iter()
+        .map(|(key, ascending, nulls_first)| {
+            let direction = if *ascending { "ASC" } else { "DESC" };
+            let nulls = if *nulls_first {
+                "NULLS FIRST"
+            } else {
+                "NULLS LAST"
+            };
+            format!("{key} {direction} {nulls}")
+        })
+        .collect()
+}
+
+fn frame_text(unit: FrameUnit, bounds: &[BoundText; 2]) -> String {
+    format!(
+        "{} BETWEEN {} AND {}",
+        unit_text(unit),
+        bound_text(&bounds[0]),
+        bound_text(&bounds[1])
+    )
+}
+
+fn unit_text(unit: FrameUnit) -> &'static str {
+    match unit {
+        FrameUnit::Rows => "ROWS",
+        FrameUnit::Range => "RANGE",
+    }
+}
+
+fn quoted(text: &str) -> String {
+    format!("\"{text}\"")
+}
+
+fn bound_value(bound: &BoundText) -> String {
+    match bound {
+        BoundText::Edge(edge) => edge_text(*edge).to_string(),
+        BoundText::Preceding(value) => format!("(- {value})"),
+        BoundText::Following(value) => value.clone(),
+    }
+}
+
+fn edge_tree(edge: Edge) -> &'static str {
+    match edge {
+        Edge::UnboundedPreceding => "unboundedpreceding$()",
+        Edge::CurrentRow => "currentrow$()",
+        Edge::UnboundedFollowing => "unboundedfollowing$()",
+    }
+}
+
+fn unit_tree(unit: FrameUnit) -> &'static str {
+    match unit {
+        FrameUnit::Rows => "RowFrame",
+        FrameUnit::Range => "RangeFrame",
+    }
+}
+
+fn frame_tree(unit: FrameUnit, bounds: &[BoundText; 2]) -> String {
+    let tree = |bound: &BoundText| match bound {
+        BoundText::Edge(edge) => edge_tree(*edge).to_string(),
+        BoundText::Preceding(value) => format!("-{value}"),
+        BoundText::Following(value) => value.clone(),
+    };
+    format!(
+        "specifiedwindowframe({}, {}, {})",
+        unit_tree(unit),
+        tree(&bounds[0]),
+        tree(&bounds[1])
+    )
+}
+
+fn required_tree(required: FixedFrame) -> String {
+    match required {
+        FixedFrame::Edges(unit, start, end) => format!(
+            "specifiedwindowframe({}, {}, {})",
+            unit_tree(unit),
+            edge_tree(start),
+            edge_tree(end)
+        ),
+        FixedFrame::Offset(offset) => offset.to_string(),
+    }
+}
+
+impl WindowTable {
+    fn argument_tree(&self, function: &str, at: usize, argument: &WindowArgument) -> String {
+        let text = match argument {
+            WindowArgument::Column(name) | WindowArgument::Other(name) => name.clone(),
+            WindowArgument::Literal(Scalar::Null(_)) => "null".to_string(),
+            WindowArgument::Literal(Scalar::Integer(value)) => value.to_string(),
+            WindowArgument::Literal(Scalar::Long(value)) => value.to_string(),
+            WindowArgument::Literal(_) => String::new(),
         };
-        parts.push(format!(
-            "{unit} BETWEEN {} AND {}",
-            bound_text(&name.bounds[0]),
-            bound_text(&name.bounds[1])
+        let negated = self
+            .negated_offset
+            .rule
+            .iter()
+            .any(|(name, position)| *name == function && *position == at);
+        if negated { format!("-{text}") } else { text }
+    }
+
+    fn frame_fault(&self, fault: &FrameFault) -> Error {
+        let checks = self.frame_checks.rule;
+        let frame = quoted(&frame_text(fault.unit, &fault.bounds));
+        let spec = quoted(&format!(
+            "({})",
+            spec_text(&fault.partition, &fault.order, fault.unit, &fault.bounds)
         ));
-        format!("{} OVER ({})", name.function, parts.join(" "))
+        let type_of = |at: usize| {
+            fault
+                .types
+                .get(at)
+                .and_then(Option::as_ref)
+                .map(|found| quoted(&found.sql()))
+                .unwrap_or_default()
+        };
+        match fault.check {
+            FrameCheck::InvalidBound => spark_error(
+                checks[0],
+                &[
+                    ("sqlExpr", frame),
+                    ("lower", quoted(&bound_value(&fault.bounds[0]))),
+                    ("upper", quoted(&bound_value(&fault.bounds[1]))),
+                ],
+            ),
+            FrameCheck::WrongComparison => spark_error(
+                checks[1],
+                &[
+                    ("sqlExpr", frame),
+                    ("comparison", "less than or equal".to_string()),
+                ],
+            ),
+            FrameCheck::UnacceptedType(at) => {
+                let expected = match fault.unit {
+                    FrameUnit::Rows => quoted(self.rows_type.rule),
+                    FrameUnit::Range => self.range_types.rule.to_string(),
+                };
+                spark_error(
+                    checks[2],
+                    &[
+                        ("sqlExpr", frame),
+                        (
+                            "location",
+                            if at == 0 { "lower" } else { "upper" }.to_string(),
+                        ),
+                        ("exprType", type_of(at)),
+                        ("expectedType", expected),
+                    ],
+                )
+            }
+            FrameCheck::RangeWithoutOrder => spark_error(checks[3], &[("sqlExpr", spec)]),
+            FrameCheck::RangeMultiOrder => spark_error(
+                checks[4],
+                &[
+                    ("sqlExpr", spec),
+                    ("orderSpec", order_keys(&fault.order).join(",")),
+                ],
+            ),
+            FrameCheck::RangeInvalidType => {
+                let key = fault
+                    .key
+                    .as_ref()
+                    .map(|key| quoted(&key.sql()))
+                    .unwrap_or_default();
+                let bound = fault
+                    .types
+                    .iter()
+                    .flatten()
+                    .next()
+                    .map(|found| quoted(&found.sql()))
+                    .unwrap_or_default();
+                spark_error(
+                    checks[5],
+                    &[
+                        ("sqlExpr", spec),
+                        ("orderSpecType", key),
+                        ("valueBoundaryType", bound),
+                    ],
+                )
+            }
+        }
     }
 }
