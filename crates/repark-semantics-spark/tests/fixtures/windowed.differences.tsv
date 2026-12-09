@@ -61,8 +61,6 @@ a3e.s1.checked1733	checked	refuses where Spark answers	outcome	not yet: the expr
 a3e.s1.checked1734	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 a3e.s1.checked1735	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 a3e.s1.checked1736	checked	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
-a3e.s1.checked1737	checked	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
-a3e.s1.checked1738	checked	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
 a3e.s1.checked1739	checked	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
 a3e.s1.checked1740	checked	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
 a3e.s1.checked1741	checked	binding	aggregates	(aggregate count all (lit 1))	
@@ -75,6 +73,46 @@ a3e.s1.checked1747	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEM
 a3e.s1.checked1748	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
 a3e.s1.checked1749	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
 a3e.s1.checked1750	checked	refuses where Spark answers	outcome	_LEGACY_ERROR_TEMP_1031	answered
+a3e.s1.clauses1751	clauses	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1755	clauses	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1756	clauses	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1758	clauses	error text	condition	not yet: the non-scalar function row_number	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1759	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1760	clauses	error text	condition	not yet: a call with DISTINCT	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1768	clauses	error text	condition	not yet: the non-scalar function rank	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1769	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1770	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1778	clauses	error text	condition	not yet: the non-scalar function dense_rank	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1779	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1780	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1788	clauses	error text	condition	not yet: the non-scalar function percent_rank	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1789	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1790	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1791	clauses	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1795	clauses	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1796	clauses	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1798	clauses	error text	condition	not yet: the non-scalar function cume_dist	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1799	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1800	clauses	error text	condition	not yet: a call with DISTINCT	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1808	clauses	error text	condition	not yet: the non-scalar function ntile	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1809	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1810	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1813	clauses	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.clauses1818	clauses	error text	condition	not yet: the non-scalar function lag	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1819	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1820	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1823	clauses	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.clauses1828	clauses	error text	condition	not yet: the non-scalar function lead	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1829	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1830	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1838	clauses	error text	condition	not yet: the non-scalar function nth_value	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1839	clauses	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1840	clauses	error text	condition	not yet: a call with DISTINCT	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
+a3e.s1.clauses1890	clauses	error text	condition	not yet: the non-scalar function nth_value	WINDOW_FUNCTION_WITHOUT_OVER_CLAUSE
+a3e.s1.clauses1892	clauses	error text	condition	not yet: the function nth_value	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3e.s1.clauses1899	clauses	refuses where Spark answers	outcome	not yet: a call with this form of a window call	answered
+a3e.s1.clauses1903	clauses	error text	parameters	wf=nth_value(a, 1, true)	wf=nth_value(a#x, 1, true)
+a3e.s1.clauses1906	clauses	error text	condition	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX	FAILED_FUNCTION_CALL
 a3e.s1.fixed1222	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, null)
 a3e.s1.fixed188	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
 a3e.s1.fixed318	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
@@ -88,7 +126,6 @@ a3e.s1.fixed839	fixed	error text	parameters	wf=lag(a, -1, null)	wf=lag(a#x, -1, 
 a3e.s1.fixed917	fixed	error text	parameters	wf=lead(a, 1, null)	wf=lead(a#x, 1, null)
 a3e.s1.functions1	functions	error text	condition	not yet: the function row_number	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 a3e.s1.functions19	functions	binding	items	(window (lead (lit 1) (lit NULL)) (partition (col 1)) (order asc nulls_first (col 0)) (frame rows (lit 1) (lit 1)))	(window (lead (lit NULL) (lit 1) (lit NULL)) (partition (col 1)) (order asc nulls_first (col 0)) (frame rows (lit 1) (lit 1)))
-a3e.s1.functions21	functions	error text	parameters	windowExpr="count(DISTINCT a)"	windowExpr="count(DISTINCT a) OVER (PARTITION BY b ORDER BY a ASC NULLS FIRST RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)"
 a3e.s1.functions9	functions	error text	condition	not yet: the function cume_dist	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 a3e.s1.places1113	places	error text	parameters	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)"	invalidExprSqls="sum(a) OVER (PARTITION BY b ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)", "sum(a)"
 a3e.s1.places115	places	binding	items	(col 0); (window (aggregate sum all (rand)) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))	(col 0); (window (aggregate sum all (rand (lit 6354681155661789043L))) (partition) (order asc nulls_first (col 0)) (frame range unboundedpreceding currentrow))

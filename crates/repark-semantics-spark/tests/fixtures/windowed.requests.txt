@@ -15483,3 +15483,1467 @@ cell	a3e.k74
 kind	binding
 question	SELECT COUNT(NULL) OVER () FROM VALUES 1, 2, 3
 end
+cell	a3e.s1.clauses1751
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1752
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number() FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1753
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number() IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1754
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number() RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1755
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1756
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1757
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1758
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number() FROM p
+end
+cell	a3e.s1.clauses1759
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number() IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1760
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT row_number(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1761
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1762
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1763
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1764
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1765
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1766
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1767
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1768
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() FROM p
+end
+cell	a3e.s1.clauses1769
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1770
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1771
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1772
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank() FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1773
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank() IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1774
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank() RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1775
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1776
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1777
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1778
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank() FROM p
+end
+cell	a3e.s1.clauses1779
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank() IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1780
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT dense_rank(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1781
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1782
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank() FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1783
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank() IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1784
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank() RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1785
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1786
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1787
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1788
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank() FROM p
+end
+cell	a3e.s1.clauses1789
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank() IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1790
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percent_rank(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1791
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1792
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist() FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1793
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist() IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1794
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist() RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1795
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1796
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1797
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1798
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist() FROM p
+end
+cell	a3e.s1.clauses1799
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist() IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1800
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT cume_dist(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1801
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(DISTINCT 2) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1802
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(2) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1803
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(2) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1804
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(2) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1805
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(DISTINCT 2) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1806
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(DISTINCT 2) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1807
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(2) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1808
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(2) FROM p
+end
+cell	a3e.s1.clauses1809
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(2) IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1810
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(DISTINCT 2) FROM p
+end
+cell	a3e.s1.clauses1811
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1812
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1813
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1814
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1815
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1816
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1817
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1818
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) FROM p
+end
+cell	a3e.s1.clauses1819
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1820
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1821
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1822
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1823
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1824
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1825
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1826
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1827
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1828
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(a) FROM p
+end
+cell	a3e.s1.clauses1829
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(a) IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1830
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lead(DISTINCT a) FROM p
+end
+cell	a3e.s1.clauses1831
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(DISTINCT a, 1) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1832
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1833
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1834
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1835
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(DISTINCT a, 1) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1836
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(DISTINCT a, 1) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1837
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1838
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) FROM p
+end
+cell	a3e.s1.clauses1839
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) IGNORE NULLS FROM p
+end
+cell	a3e.s1.clauses1840
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(DISTINCT a, 1) FROM p
+end
+cell	a3e.s1.clauses1841
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1842
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1843
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1844
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1845
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1846
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1847
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1848
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1849
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1850
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1851
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1852
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1853
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1854
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT count(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1855
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1856
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1857
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1858
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1859
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1860
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1861
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1862
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1863
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1864
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1865
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1866
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1867
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1868
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1869
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1870
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1871
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1872
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1873
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1874
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1875
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1876
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1877
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1878
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1879
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(a) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1880
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(DISTINCT a) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1881
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(DISTINCT a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1882
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT collect_list(a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1883
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, true) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1884
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, false) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1885
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, true) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1886
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, false) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1887
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, true) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1888
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 0, true) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1889
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1890
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, true) FROM p
+end
+cell	a3e.s1.clauses1891
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(DISTINCT a, 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1892
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(DISTINCT a) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1893
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) IGNORE NULLS OVER (PARTITION BY b ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1894
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a, true) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1895
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a, false) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1896
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a, true) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1897
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a, true) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1898
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first_value(a) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1899
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a, 1, 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1900
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank(DISTINCT a) OVER () FROM p
+end
+cell	a3e.s1.clauses1901
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) FILTER (WHERE a > 0) OVER () FROM p
+end
+cell	a3e.s1.clauses1902
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() IGNORE NULLS OVER () FROM p
+end
+cell	a3e.s1.clauses1903
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1) IGNORE NULLS OVER () FROM p
+end
+cell	a3e.s1.clauses1904
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(DISTINCT a) OVER (ORDER BY a ROWS CURRENT ROW) FROM p
+end
+cell	a3e.s1.clauses1905
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() FILTER (WHERE a > 0) OVER (ORDER BY a ROWS CURRENT ROW) FROM p
+end
+cell	a3e.s1.clauses1906
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(DISTINCT a, 'x') OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1907
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT upper(DISTINCT b) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1908
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT upper(b) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1909
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT sum(DISTINCT a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1910
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank(DISTINCT a) OVER w FROM p
+end
+cell	a3e.s1.clauses1911
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percentile_approx(a, 0.5) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1912
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percentile_approx(DISTINCT a, 0.5) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1913
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percentile_approx(a, 0.5) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1914
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT percentile_approx(a, 0.5) RESPECT NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1915
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT lag(a) RESPECT NULLS OVER (PARTITION BY b ORDER BY a) FROM q
+end
+cell	a3e.s1.clauses1916
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a, 'x') IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1917
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a, b = '') IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1918
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a, 1) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1919
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a, 'x') IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1920
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, 'x') IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1921
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, b = '') IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1922
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, null) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1923
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a, 'x') OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1924
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a, 1) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1925
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, 'x') OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1926
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, null) OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1927
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 1, 'x') IGNORE NULLS OVER () FROM p
+end
+cell	a3e.s1.clauses1928
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT first(a, 'x') IGNORE NULLS OVER () FROM p
+end
+cell	a3e.s1.clauses1929
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT last(a, false) IGNORE NULLS OVER (ORDER BY a) FROM q
+end
+cell	a3e.s1.clauses1930
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT any_value(a, TRUE) IGNORE NULLS OVER (ORDER BY a) FROM q
+end
+cell	a3e.s1.clauses1931
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT nth_value(a, 2, false) IGNORE NULLS OVER (PARTITION BY b ORDER BY a) FROM q
+end
+cell	a3e.s1.clauses1932
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT rank() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end
+cell	a3e.s1.clauses1933
+kind	binding
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+setup	CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p
+setup	CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q
+question	SELECT ntile(DISTINCT 2) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p
+end

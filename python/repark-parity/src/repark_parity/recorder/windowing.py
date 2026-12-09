@@ -234,6 +234,87 @@ CHECKED = (
     "SELECT lag(row_number() OVER (ORDER BY a)) OVER (ORDER BY a) FROM p",
     "SELECT sum(a) OVER (PARTITION BY rank() OVER (ORDER BY a)) FROM p",
 )
+CLAUSE_CALLS = (
+    ("row_number", ""),
+    ("rank", ""),
+    ("dense_rank", ""),
+    ("percent_rank", ""),
+    ("cume_dist", ""),
+    ("ntile", "2"),
+    ("lag", "a"),
+    ("lead", "a"),
+    ("nth_value", "a, 1"),
+    ("sum", "a"),
+    ("count", "a"),
+    ("first", "a"),
+    ("last", "a"),
+    ("any_value", "a"),
+    ("collect_list", "a"),
+)
+WINDOW_ONLY = 9
+CLAUSE_FORMS = (
+    "{d} OVER (ORDER BY a)",
+    "{p} FILTER (WHERE a > 0) OVER (ORDER BY a)",
+    "{p} IGNORE NULLS OVER (ORDER BY a)",
+    "{p} RESPECT NULLS OVER (ORDER BY a)",
+    "{d} FILTER (WHERE a > 0) OVER (ORDER BY a)",
+    "{d} IGNORE NULLS OVER (ORDER BY a)",
+    "{p} FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a)",
+)
+UNWINDOWED_FORMS = ("{p}", "{p} IGNORE NULLS", "{d}")
+CLAUSED = (
+    "SELECT nth_value(a, 1, true) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, false) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, true) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, false) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, true) RESPECT NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 0, true) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 0) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, true) FROM p",
+    "SELECT nth_value(DISTINCT a, 0) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(DISTINCT a) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1) IGNORE NULLS OVER (PARTITION BY b ORDER BY a) FROM p",
+    "SELECT first(a, true) OVER (ORDER BY a) FROM p",
+    "SELECT first(a, false) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT last(a, true) OVER (ORDER BY a) FROM p",
+    "SELECT any_value(a, true) OVER (ORDER BY a) FROM p",
+    "SELECT first_value(a) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT lag(a, 1, 0) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT rank(DISTINCT a) OVER () FROM p",
+    "SELECT lag(a) FILTER (WHERE a > 0) OVER () FROM p",
+    "SELECT rank() IGNORE NULLS OVER () FROM p",
+    "SELECT nth_value(a, 1) IGNORE NULLS OVER () FROM p",
+    "SELECT lag(DISTINCT a) OVER (ORDER BY a ROWS CURRENT ROW) FROM p",
+    "SELECT rank() FILTER (WHERE a > 0) OVER (ORDER BY a ROWS CURRENT ROW) FROM p",
+    "SELECT lag(DISTINCT a, 'x') OVER (ORDER BY a) FROM p",
+    "SELECT upper(DISTINCT b) OVER (ORDER BY a) FROM p",
+    "SELECT upper(b) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT sum(DISTINCT a) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT rank(DISTINCT a) OVER w FROM p",
+    "SELECT percentile_approx(a, 0.5) FILTER (WHERE a > 0) OVER (ORDER BY a) FROM p",
+    "SELECT percentile_approx(DISTINCT a, 0.5) OVER (ORDER BY a) FROM p",
+    "SELECT percentile_approx(a, 0.5) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT percentile_approx(a, 0.5) RESPECT NULLS OVER (ORDER BY a) FROM p",
+    "SELECT lag(a) RESPECT NULLS OVER (PARTITION BY b ORDER BY a) FROM q",
+    "SELECT first(a, 'x') IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT first(a, b = '') IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT last(a, 1) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT any_value(a, 'x') IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, 'x') IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, b = '') IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, null) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT first(a, 'x') OVER (ORDER BY a) FROM p",
+    "SELECT last(a, 1) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, 'x') OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, null) OVER (ORDER BY a) FROM p",
+    "SELECT nth_value(a, 1, 'x') IGNORE NULLS OVER () FROM p",
+    "SELECT first(a, 'x') IGNORE NULLS OVER () FROM p",
+    "SELECT last(a, false) IGNORE NULLS OVER (ORDER BY a) FROM q",
+    "SELECT any_value(a, TRUE) IGNORE NULLS OVER (ORDER BY a) FROM q",
+    "SELECT nth_value(a, 2, false) IGNORE NULLS OVER (PARTITION BY b ORDER BY a) FROM q",
+    "SELECT rank() FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p",
+    "SELECT ntile(DISTINCT 2) FILTER (WHERE a > 0) IGNORE NULLS OVER (ORDER BY a) FROM p",
+)
 WINDOW_SHAPES = (
     "calls",
     "specs",
@@ -397,6 +478,21 @@ def every_checked() -> list[Statement]:
                 statement = _cell(_plain(), question, [(ANSI_KEY, mode)])
                 statement["shape"] = shape
                 out.append(statement)
+    return out
+
+
+def every_clause() -> list[Statement]:
+    """Return each window function and six aggregates under DISTINCT, FILTER and null clauses."""
+    out: list[Statement] = []
+    for at, (name, given) in enumerate(CLAUSE_CALLS):
+        plain, distinct = f"{name}({given})", f"{name}(DISTINCT {given or 'a'})"
+        forms = CLAUSE_FORMS + (UNWINDOWED_FORMS if at < WINDOW_ONLY else ())
+        for form in forms:
+            question = f"SELECT {form.format(p=plain, d=distinct)} FROM p"
+            out.append(_cell(_plain(), question, []))
+    out.extend(_cell(_plain(), question, []) for question in CLAUSED)
+    for statement in out:
+        statement["shape"] = "clauses"
     return out
 
 

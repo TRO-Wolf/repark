@@ -6,7 +6,7 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 |---|---|
 | `../condition.rs` | The `conditions!` list (one line per condition), `Family`, `Entry`, and the entries of units F1, P1 and the types fix round. |
 | `parsing.rs` | The 65 entries only the Spark SQL parser raises (units P2, P3 and P4). |
-| `function.rs` | The 18 function entries of unit F5a, `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` of unit F2's fix round 3, and the 6 of the FN1 fix round (UNSUPPORTED_INPUT_TYPE, VALUE_OUT_OF_RANGE, _LEGACY_ERROR_TEMP_1035, _LEGACY_ERROR_TEMP_1104, FAILED_FUNCTION_CALL, INVALID_PARAMETER_VALUE.BOOLEAN) and `DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE` of unit ERR1. |
+| `function.rs` | The 18 function entries of unit F5a, `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` of unit F2's fix round 3, and the 6 of the FN1 fix round (UNSUPPORTED_INPUT_TYPE, VALUE_OUT_OF_RANGE, _LEGACY_ERROR_TEMP_1035, _LEGACY_ERROR_TEMP_1104, FAILED_FUNCTION_CALL, INVALID_PARAMETER_VALUE.BOOLEAN) and `DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE` of unit ERR1, `DATATYPE_MISMATCH.UNEXPECTED_NULL` of unit FN2 and `INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX` of unit WIN2. |
 | `catalog.rs` | The 3 catalog entries of unit F5b. |
 | `command.rs` | The 39 entries of unit P5's command grammar. |
 | `analysis.rs` | The 4 entries of unit A1. |
@@ -16,7 +16,7 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 | `join.rs` | The 3 join entries of unit ERR3. |
 | `window.rs` | The 17 window entries of unit ERR3 (detailed below); `mismatch` and `plain`, two `const fn` builders, fill the shared fields. |
 | `subquery.rs` | The 5 subquery entries of unit ERR4; `mismatch` and `category`, two `const fn` builders, fill the shared fields of `DATATYPE_MISMATCH` and `UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY`. |
-| `tests.rs` | The table's unit tests; `the_conditions_of_joins_and_windows_name_sparks_parameters` pins the 20 parameter lists and states of unit ERR3, and `the_conditions_of_subqueries_name_sparks_parameters` pins the 5 parameter lists and states of unit ERR4. |
+| `tests.rs` | The table's unit tests; `the_conditions_of_joins_and_windows_name_sparks_parameters` pins the 21 parameter lists and states of units ERR3 and WIN2, and `the_conditions_of_subqueries_name_sparks_parameters` pins the 5 parameter lists and states of unit ERR4. |
 
 ## Which unit added which condition
 

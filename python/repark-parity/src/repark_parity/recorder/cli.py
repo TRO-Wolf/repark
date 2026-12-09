@@ -182,7 +182,7 @@ def command_statements(args: argparse.Namespace) -> int:
     if args.family == "windowed":
         drawn = windowing.each_function() + windowing.draw_windowed(args.seed, args.count)
         drawn += windowing.every_frame() + windowing.every_range_type()
-        drawn += windowing.every_checked()
+        drawn += windowing.every_checked() + windowing.every_clause()
     if args.family == "subqueried":
         drawn = subquerying.draw_subqueried(args.seed, args.count) + subquerying.every_place()
         drawn += subquerying.every_type() + subquerying.every_pair()

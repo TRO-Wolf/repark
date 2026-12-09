@@ -12,6 +12,7 @@ use crate::composed::{Engine, compare_with_file, judge_all, lines, shape_of, wor
 use crate::joined::walk;
 use crate::support::fixture;
 use repark_semantics_spark::{SPARK_AGGREGATES, SPARK_WINDOWS};
+use repark_types::Scalar;
 
 pub fn windowed() -> AnswerSet {
     AnswerSet::load(
@@ -128,6 +129,10 @@ pub fn window_text(call: &WindowCall, columns: &[ColumnId], seen: &Seen) -> Stri
                 {
                     parts.push((*filler).to_string());
                 }
+            }
+            let flagged = SPARK_WINDOWS.null_flag.rule.iter();
+            if let Some((_, at)) = flagged.into_iter().find(|(found, _)| *found == name) {
+                parts.truncate(*at);
             }
             headed(name, parts)
         }
@@ -443,6 +448,38 @@ fn every_window_rule_cites_a_windowed_cell_that_agrees() {
     let judged = judge_windowed(&engine, chosen(&set, &wanted));
     assert!(judged.crashes.is_empty(), "{:?}", judged.crashes);
     assert!(judged.rows.is_empty(), "{:#?}", judged.rows);
+}
+
+#[test]
+fn an_ignore_nulls_clause_sets_the_flag_argument_the_rule_names() {
+    let set = windowed();
+    let engine = Engine::new(&world_cells(&set));
+    for answer in chosen(&set, SPARK_WINDOWS.null_flag.cells) {
+        let Ok(Ok(Statement::Query(query))) = engine.bind(answer) else {
+            panic!("{} is not bound", answer.id());
+        };
+        let (nodes, _) = chain(&query.input);
+        let calls: Vec<&WindowCall> = nodes
+            .iter()
+            .filter_map(|node| match node {
+                Plan::Window(window) => Some(window.functions.iter().map(|def| &def.call)),
+                _ => None,
+            })
+            .flatten()
+            .collect();
+        assert_eq!(calls.len(), 1, "{}", answer.id());
+        let (name, arguments) = match &calls[0].function {
+            WindowFunction::Aggregate(call) => (call.signature.id().name(), &call.arguments),
+            WindowFunction::Window(call) => (call.signature.id().name(), &call.arguments),
+        };
+        let at = repark_analyzer::WindowRules::null_flag(&SPARK_WINDOWS, name);
+        let flag = at.and_then(|at| arguments.get(at));
+        assert!(
+            matches!(flag, Some(Expr::Literal(Scalar::Boolean(true)))),
+            "{}: {name} {at:?}",
+            answer.id()
+        );
+    }
 }
 
 #[test]
