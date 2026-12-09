@@ -5,17 +5,18 @@ use repark_plan_logical::{
     AggregateDef, Expr as Bound, Plan, Project, ProjectItem, Reference, Subquery, SubqueryKind,
     WindowDef,
 };
-use repark_plan_spec::{Cte, Expr, ExprKind, Origin, Relation, WindowSpec};
+use repark_plan_spec::{Cte, Expr, ExprKind, Origin, Relation, RelationKind, WindowSpec};
 use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
+use crate::group::qualified;
 use crate::lookup::{Found, Lookup};
 use crate::output::{Shape, Subqueried};
-use crate::relation::Output;
+use crate::relation::{Output, OutputItem};
 use crate::rules::{Misplaced, SubqueryForm, SubqueryPlace, SubqueryRefusal, WindowPlace};
 use crate::scope::ScopeStack;
-use crate::sort::Fallback;
+use crate::sort::{Fallback, Qualifiers};
 use crate::unsupported::Unsupported;
 
 struct Enclosing {
@@ -125,22 +126,22 @@ impl Binder<'_> {
             given.push(self.expr(value, stack)?);
         }
         let output = self.inner(query, stack)?;
+        let shapes: Vec<Shape> = given.iter().map(|value| value.shape.clone()).collect();
         if given.len() != output.columns.len() {
-            let rules = self.inputs.dialect.subqueries();
-            let refusal = SubqueryRefusal::Arity {
-                values: given.len(),
-                columns: output.columns.len(),
-            };
-            return Err(self.place(rules.refuse(&refusal), origin));
+            return Err(self.lengths_differ(origin, shapes, &output.columns));
         }
         let resolved = given.iter().zip(&output.columns).all(|(value, column)| {
             let own = value.expr.data_type();
             own.equals_structurally(&column.data_type, true)
                 && own.equals_ignore_compatible_nullability(&column.data_type)
         });
-        let mut shapes = Vec::with_capacity(given.len());
-        let mut converted = Vec::with_capacity(given.len());
-        let mut items = Vec::with_capacity(given.len());
+        let left: Vec<(Shape, DataType)> = shapes
+            .iter()
+            .zip(&given)
+            .map(|(shape, value)| (shape.clone(), value.expr.data_type()))
+            .collect();
+        let mut causes = Vec::new();
+        let mut pairs = Vec::with_capacity(given.len());
         for (value, column) in given.into_iter().zip(&output.columns) {
             let reference = Reference {
                 id: column.id,
@@ -151,9 +152,18 @@ impl Binder<'_> {
                 expr: Bound::Column(reference.clone()),
                 shape: Shape::Column(column.name.clone()),
             };
-            shapes.push(value.shape.clone());
             let kept = value.expr.clone();
-            let (left, right) = self.compared(origin, value, inner)?;
+            match self.compared(origin, value, inner)? {
+                Ok((bound, right)) => pairs.push((kept, bound, right, reference, column)),
+                Err(cause) => causes.push(cause),
+            }
+        }
+        if !causes.is_empty() {
+            return Err(self.mismatched(origin, query, stack, &left, &causes, &output.columns));
+        }
+        let mut converted = Vec::with_capacity(pairs.len());
+        let mut items = Vec::with_capacity(pairs.len());
+        for (kept, left, right, reference, column) in pairs {
             let same = |bound: &Bound, own: &DataType| resolved || bound.data_type() == *own;
             converted.push(if same(&left, &kept.data_type()) {
                 kept
@@ -212,23 +222,96 @@ impl Binder<'_> {
         })
     }
 
+    fn lengths_differ(&self, origin: &Origin, shapes: Vec<Shape>, columns: &[OutputItem]) -> Error {
+        let printed: Option<Vec<String>> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
+        let expr = self.sql_of(&Shape::Subquery(Subqueried::In(shapes)));
+        let (Some(values), Some(expr)) = (printed, expr) else {
+            return self.unprinted(origin);
+        };
+        let columns: Vec<String> = columns.iter().map(|c| c.name.clone()).collect();
+        let rules = self.inputs.dialect.subqueries();
+        let refusal = SubqueryRefusal::Arity {
+            expr: &expr,
+            values: &values,
+            columns: &columns,
+        };
+        self.place(rules.refuse(&refusal), origin)
+    }
+
+    fn mismatched(
+        &mut self,
+        origin: &Origin,
+        query: &Relation,
+        stack: &ScopeStack,
+        left: &[(Shape, DataType)],
+        causes: &[Error],
+        columns: &[OutputItem],
+    ) -> Error {
+        let qualifiers = self.output_qualifiers(query, stack);
+        let values: Option<Vec<(String, DataType)>> = left
+            .iter()
+            .map(|(shape, data_type)| {
+                Some((self.sql_of(&qualified(shape, stack))?, data_type.clone()))
+            })
+            .collect();
+        let right: Option<Vec<(String, DataType)>> = columns
+            .iter()
+            .enumerate()
+            .map(|(at, column)| {
+                let longest = qualifiers
+                    .get(at)
+                    .and_then(|found| found.iter().max_by_key(|parts| parts.len()));
+                let shape = match longest {
+                    Some(qualifier) => {
+                        let mut path = qualifier.clone();
+                        path.push(column.name.clone());
+                        Shape::Path(path)
+                    }
+                    None => Shape::Column(column.name.clone()),
+                };
+                Some((self.sql_of(&shape)?, column.data_type.clone()))
+            })
+            .collect();
+        let shapes = left.iter().map(|(shape, _)| shape.clone()).collect();
+        let expr = self.sql_of(&Shape::Subquery(Subqueried::In(shapes)));
+        let (Some(values), Some(columns), Some(expr)) = (values, right, expr) else {
+            return self.unprinted(origin);
+        };
+        let rules = self.inputs.dialect.subqueries();
+        let refusal = SubqueryRefusal::Types {
+            expr: &expr,
+            causes,
+            values: &values,
+            columns: &columns,
+        };
+        self.place(rules.refuse(&refusal), origin)
+    }
+
+    fn output_qualifiers(&mut self, query: &Relation, stack: &ScopeStack) -> Qualifiers {
+        let mut current = query;
+        while let RelationKind::Sort { input, .. }
+        | RelationKind::Limit { input, .. }
+        | RelationKind::Offset { input, .. } = &current.kind
+        {
+            current = input;
+        }
+        let RelationKind::Project { input, items } = &current.kind else {
+            return Vec::new();
+        };
+        self.entered(stack, |binder, ctes| {
+            binder
+                .selected(input, items, ctes)
+                .map(|selected| selected.qualifiers())
+                .unwrap_or_default()
+        })
+    }
+
     fn compared(
         &mut self,
         origin: &Origin,
         value: Typed,
         column: Typed,
-    ) -> Result<(Bound, Bound), Error> {
-        let types = [value.expr.data_type(), column.expr.data_type()];
-        let mismatch = |binder: &Self| {
-            let rules = binder.inputs.dialect.subqueries();
-            binder.place(
-                rules.refuse(&SubqueryRefusal::Types {
-                    left: &types[0],
-                    right: &types[1],
-                }),
-                origin,
-            )
-        };
+    ) -> Result<Result<(Bound, Bound), Error>, Error> {
         let Some(name) = self.inputs.dialect.operators().in_list() else {
             return Err(self.refuse(&Unsupported::Expression("IN"), origin));
         };
@@ -238,7 +321,7 @@ impl Binder<'_> {
             Err(error) if error.condition() == repark_error::Condition::ReparkNotSupportedYet => {
                 return Err(error);
             }
-            Err(_) => return Err(mismatch(self)),
+            Err(error) => return Ok(Err(error)),
         };
         let Bound::Call(call) = resolved.expr else {
             return Err(self.refuse(
@@ -248,12 +331,16 @@ impl Binder<'_> {
         };
         let mut arguments = call.arguments.into_iter();
         match (arguments.next(), arguments.next(), arguments.next()) {
-            (Some(left), Some(right), None) => Ok((left, right)),
-            (_, _, _) => Err(mismatch(self)),
+            (Some(left), Some(right), None) => Ok(Ok((left, right))),
+            (_, _, _) => Ok(Err(Error::internal("an IN comparison takes two arguments"))),
         }
     }
 
     fn inner(&mut self, query: &Relation, stack: &ScopeStack) -> Result<Output, Error> {
+        self.entered(stack, |binder, ctes| binder.query(query, ctes))
+    }
+
+    fn entered<T>(&mut self, stack: &ScopeStack, bind: impl FnOnce(&mut Self, &[&Cte]) -> T) -> T {
         let visible = self.visible.clone();
         let ctes: Vec<&Cte> = visible.iter().map(Rc::as_ref).collect();
         let enclosing = self.enclosing();
@@ -263,7 +350,7 @@ impl Binder<'_> {
                 .extend(enclosing.aliases.iter().cloned());
         }
         self.outer.push(stack.clone());
-        let output = self.query(query, &ctes);
+        let output = bind(self, &ctes);
         self.outer.pop();
         self.having_aliases.truncate(held);
         self.restore(enclosing);

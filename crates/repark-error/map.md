@@ -13,12 +13,12 @@ change, made before the code that needs it.
 | Path | Holds |
 |---|---|
 | `src/lib.rs` | The modules and the public names. |
-| `src/condition.rs`, `src/condition/*.rs` | The condition table: one constant per condition, `Condition` (closed, 242 entries) and `Family`; `parsing.rs` holds the 65 of the query and row-change grammars, `command.rs` the 39 of the command grammar (unit P5), `function.rs` 26, `relation.rs` the 13 of unit ERR1, `grouping.rs` the 11 of unit ERR2, `catalog.rs` 3, `analysis.rs` 4, `typing.rs` the 7 type-rule conditions of unit A2, `join.rs` the 3 join conditions of unit ERR3 and `window.rs` the 17 window conditions of unit ERR3. |
+| `src/condition.rs`, `src/condition/*.rs` | The condition table: one constant per condition, `Condition` (closed, 247 entries) and `Family`; `parsing.rs` holds the 65 of the query and row-change grammars, `command.rs` the 39 of the command grammar (unit P5), `function.rs` 26, `relation.rs` the 13 of unit ERR1, `grouping.rs` the 11 of unit ERR2, `catalog.rs` 3, `analysis.rs` 4, `typing.rs` the 7 type-rule conditions of unit A2, `join.rs` the 3 join conditions of unit ERR3, `window.rs` the 17 window conditions of unit ERR3 and `subquery.rs` the 5 of unit ERR4. |
 | `src/template.rs` | Placeholders `<name>` (letters, digits, `_`, `-`) and rendering. |
 | `src/context.rs` | `Span`, `SqlObject`, `Fragment`, `Position`, `QueryContext` (a fragment, a position, or a command alone); Spark's context summary and the parser's `== SQL ==` block. |
 | `src/error.rs` | `Error`, `ParameterError`; the message and the printed text. |
 | `src/codec.rs` | The error's text form and its reader. |
-| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 244 measured cells of the 229 Spark conditions. |
+| `tests/cells.rs`, `tests/fixtures/cells.txt` | The 249 measured cells of the 234 Spark conditions. |
 | `src/text.rs` | The stored text form: `Text`, `print_value` (fallible), `read_value`, `MAX_DEPTH`; and the tab escaping of the line forms (`escape`, `unescape`), which `repark-conf` uses. |
 | `src/text/doc.rs`, `src/text/read.rs`, `src/text/forms.rs` | `Writer` and the printer; `Token`, the tokenizer and `Reader`; the primitives' forms and `Span`'s. Tests in `src/text/tests.rs` and `src/text/tests/`. |
 | `src/stack.rs` | `PLAN_NESTING_LIMIT` and `with_depth`, the stack for deep work (unit T2); notes in [src/stack/map.md](src/stack/map.md), tests in `src/stack/tests.rs`. |

@@ -558,12 +558,15 @@ pub enum SubqueryRefusal<'r> {
         count: usize,
     },
     Arity {
-        values: usize,
-        columns: usize,
+        expr: &'r str,
+        values: &'r [String],
+        columns: &'r [String],
     },
     Types {
-        left: &'r DataType,
-        right: &'r DataType,
+        expr: &'r str,
+        causes: &'r [Error],
+        values: &'r [(String, DataType)],
+        columns: &'r [(String, DataType)],
     },
     Placed {
         form: SubqueryForm,
