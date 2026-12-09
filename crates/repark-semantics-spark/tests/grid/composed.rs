@@ -236,7 +236,7 @@ fn engine_refusal(error: &Error) -> String {
     error.condition().name().to_string()
 }
 
-const PARAMETERS_COMPARED: [Condition; 24] = [
+const PARAMETERS_COMPARED: [Condition; 44] = [
     Condition::AssignmentArityMismatch,
     Condition::InvalidInlineTableNumColumnsMismatch,
     Condition::InvalidInlineTableCannotEvaluateExpressionInInlineTable,
@@ -261,6 +261,26 @@ const PARAMETERS_COMPARED: [Condition; 24] = [
     Condition::UnsupportedExprForOperator,
     Condition::AggregateFunctionWithNondeterministicExpression,
     Condition::OrderByPosOutOfRange,
+    Condition::JoinConditionIsNotBooleanType,
+    Condition::UnresolvedUsingColumnForJoin,
+    Condition::InvalidNonDeterministicExpressions,
+    Condition::DatatypeMismatchSpecifiedWindowFrameInvalidBound,
+    Condition::DatatypeMismatchSpecifiedWindowFrameUnacceptedType,
+    Condition::DatatypeMismatchSpecifiedWindowFrameWrongComparison,
+    Condition::DatatypeMismatchSpecifiedWindowFrameDiffTypes,
+    Condition::DatatypeMismatchRangeFrameWithoutOrder,
+    Condition::DatatypeMismatchRangeFrameInvalidType,
+    Condition::DatatypeMismatchRangeFrameMultiOrder,
+    Condition::MissingWindowSpecification,
+    Condition::UnsupportedExprForWindow,
+    Condition::UnsupportedFeatureLateralColumnAliasInWindow,
+    Condition::ExpressionTypeIsNotOrderable,
+    Condition::DistinctWindowFunctionUnsupported,
+    Condition::LegacyWindowAggregateWithFilter,
+    Condition::LegacyWindowInsideAggregate,
+    Condition::LegacyWindowInsideClause,
+    Condition::LegacyWindowFrameMustMatch,
+    Condition::LegacyWindowMustBeOrdered,
 ];
 
 fn differing_parameters(error: &Error, answer: &Answer) -> Option<(String, String)> {

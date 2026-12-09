@@ -28,11 +28,12 @@ pub use prepass::{Refers, Written, refers, refers_in};
 pub use repark_plan_logical::{FrameUnit, JoinKind};
 pub use rules::{
     AggregateRules, Between, BoundText, Branches, CastForm, Collating, CommonNames, Container,
-    Dialect, Edge, FixedFrame, GroupSource, HavingSource, Identifiers, Interpretation, JoinRules,
-    JoinSide, KeyKind, LimitClause, LimitValue, Misplaced, NameRules, Naming, Offending, OnFailure,
-    Operand, Operators, OutputNames, QualifierMatch, RelationKind, RelationRules, RelationSource,
-    Replaced, Rewrite, Rules, SetOperation, SetOperator, SortRules, SortSource, StarTarget, Step,
-    Strength, TypeRules, UsingKey, WindowName, WindowPlace, WindowRefusal, WindowRules,
+    Dialect, Edge, FixedFrame, FrameCheck, FrameFault, GroupSource, HavingSource, Identifiers,
+    Interpretation, JoinRules, JoinSide, KeyKind, LimitClause, LimitValue, Misplaced, NameRules,
+    Naming, Offending, OnFailure, Operand, Operators, OutputNames, QualifierMatch, RelationKind,
+    RelationRules, RelationSource, Replaced, Rewrite, Rules, SetOperation, SetOperator, SortRules,
+    SortSource, StarTarget, Step, Strength, TypeRules, UsingKey, WindowArgument, WindowName,
+    WindowPlace, WindowRefusal, WindowRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

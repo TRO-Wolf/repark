@@ -463,12 +463,6 @@ fn a_table_read_twice_gets_new_column_ids() {
     assert_ne!(output[0].column.id, output[1].column.id);
 }
 
-fn refused_by_name(row: &str) -> bool {
-    let fields: Vec<&str> = row.split('\t').collect();
-    matches!(fields.get(4..6), Some([engine, spark])
-        if *engine == format!("not yet: the error {spark}"))
-}
-
 #[test]
 fn every_join_rule_cites_a_joined_cell_that_agrees() {
     let set = joined();
@@ -496,12 +490,7 @@ fn every_join_rule_cites_a_joined_cell_that_agrees() {
     assert_eq!(chosen.len(), wanted.len(), "a cited cell is missing");
     let judged = judge_joined(&engine, chosen);
     assert!(judged.crashes.is_empty(), "{:?}", judged.crashes);
-    let disagreeing: Vec<&String> = judged
-        .rows
-        .iter()
-        .filter(|row| !refused_by_name(row))
-        .collect();
-    assert!(disagreeing.is_empty(), "{disagreeing:#?}");
+    assert!(judged.rows.is_empty(), "{:#?}", judged.rows);
 }
 
 #[test]
@@ -516,10 +505,15 @@ fn a_join_condition_that_differs_per_row_is_refused_and_a_filter_over_the_join_i
         .collect();
     assert_eq!(chosen.len(), cited.len());
     let judged = judge_joined(&engine, chosen);
-    assert_eq!(judged.rows.len(), cited.len(), "{:#?}", judged.rows);
-    for row in &judged.rows {
-        assert!(refused_by_name(row), "{row}");
-        assert!(row.ends_with(SPARK_JOINS.not_deterministic.rule), "{row}");
+    assert!(judged.rows.is_empty(), "{:#?}", judged.rows);
+    for cell in cited {
+        let (mine, _) = bound_cell(cell);
+        let refused = mine.unwrap_err();
+        assert_eq!(
+            refused.condition().name(),
+            SPARK_JOINS.not_deterministic.rule,
+            "{cell}"
+        );
     }
     for cell in ["a3df1.s1.clauses0", "a3df1.s1.clauses2"] {
         let (mine, answer) = bound_cell(cell);

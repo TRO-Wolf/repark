@@ -160,7 +160,7 @@ impl Binder<'_> {
             let error = if boolean {
                 rules.not_deterministic(&sql)
             } else {
-                rules.not_boolean(&sql)
+                rules.not_boolean(&sql, &bound.expr.data_type())
             };
             return Err(self.place(error, &condition.origin));
         }

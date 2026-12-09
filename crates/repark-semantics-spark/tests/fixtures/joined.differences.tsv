@@ -49,157 +49,37 @@ a3d.k80	corpus	error text	condition	not yet: a LATERAL join	UNRESOLVABLE_TABLE_V
 a3d.k86	corpus	binding	joins	(join left_outer (and (equalto (col 0) (col 1)) (and (greaterthanorequal (cast (lit '-0.0') DOUBLE) (cast (lit '0.0') DOUBLE)) (lessthanorequal (cast (lit '-0.0') DOUBLE) (cast (lit '0.0') DOUBLE)))))	(join left_outer (and (equalto (col 0) (col 1)) (between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE))) (commonexpressiondef (cast (lit '-0.0') DOUBLE))))))
 a3d.k96	corpus	error text	condition	not yet: a LATERAL join	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 a3d.k98	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-a3d.s1.catalog1220	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog1324	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.catalog235	catalog	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	AMBIGUOUS_REFERENCE
 a3d.s1.catalog333	catalog	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	AMBIGUOUS_REFERENCE
-a3d.s1.catalog411	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog505	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog605	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog634	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog693	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog704	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog731	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.catalog941	catalog	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.clauses601	clauses	binding	keys		(distinct)
-a3d.s1.kinds1016	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1026	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1031	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1059	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1072	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1083	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1107	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1117	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds1144	kinds	error text	condition	not yet: a type conversion for a filter condition	DATATYPE_MISMATCH.FILTER_NOT_BOOLEAN
-a3d.s1.kinds1166	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1195	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1223	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1230	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1317	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds1339	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds146	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds168	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds171	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds181	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds206	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds211	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds222	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds227	kinds	error text	condition	not yet: a type conversion for a filter condition	AMBIGUOUS_REFERENCE
-a3d.s1.kinds253	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds297	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds298	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds315	kinds	error text	condition	not yet: a type conversion for a filter condition	DATATYPE_MISMATCH.FILTER_NOT_BOOLEAN
-a3d.s1.kinds374	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds393	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds409	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds458	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds529	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds562	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds577	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds621	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds637	kinds	error text	condition	not yet: a type conversion for a filter condition	DATATYPE_MISMATCH.FILTER_NOT_BOOLEAN
-a3d.s1.kinds656	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds694	kinds	error text	condition	not yet: a type conversion for a filter condition	DATATYPE_MISMATCH.FILTER_NOT_BOOLEAN
-a3d.s1.kinds722	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds728	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds740	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds766	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds770	kinds	error text	condition	not yet: a type conversion for a filter condition	DATATYPE_MISMATCH.FILTER_NOT_BOOLEAN
-a3d.s1.kinds786	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.kinds816	kinds	error text	condition	not yet: a type conversion for a filter condition	DATATYPE_MISMATCH.FILTER_NOT_BOOLEAN
-a3d.s1.kinds819	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds865	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds868	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds880	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds900	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds955	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3d.s1.kinds983	kinds	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
 a3d.s1.names1029	names	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	AMBIGUOUS_REFERENCE
-a3d.s1.using1025	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using1041	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using1065	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using1094	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using1137	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using1141	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using1208	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using1229	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using1237	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using1244	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using1254	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using1259	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using1282	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using1284	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using1293	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using1300	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using1325	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using162	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using166	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using188	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using191	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using219	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using230	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using233	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using246	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using267	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using321	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using406	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using410	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using420	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using488	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using508	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using521	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using556	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using567	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using571	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using573	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using581	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
 a3d.s1.using613	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using617	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using619	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using624	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
 a3d.s1.using627	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
 a3d.s1.using632	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using638	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using671	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using742	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using764	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using767	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using780	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using799	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using838	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using840	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using842	using	column	names	a,b	a,a,b
 a3d.s1.using842	using	column	nullability	true,true	true,true,true
 a3d.s1.using842	using	column	types	INT,STRING	INT,INT,STRING
-a3d.s1.using852	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using861	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using874	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
 a3d.s1.using889	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using932	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
 a3d.s1.using949	using	error text	condition	not yet: the relation NATURAL with a semi or anti join	answered
-a3d.s1.using954	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3d.s1.using964	using	error text	condition	not yet: the error UNRESOLVED_USING_COLUMN_FOR_JOIN	UNRESOLVED_USING_COLUMN_FOR_JOIN
-a3df1.k0	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k1	corpus	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3df1.k10	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k11	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k12	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k13	corpus	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3df1.k14	corpus	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3df1.k15	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k16	corpus	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3df1.k17	corpus	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3df1.k18	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k19	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k2	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k20	corpus	error text	condition	not yet: the error JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE
-a3df1.k3	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k4	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k5	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k6	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k7	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k8	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-a3df1.k9	corpus	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
 c.s9.mine130	mine	column	nullability	true,false,false,false,true,false	false,true,false,false,true,false
 c.s9.mine131	mine	column	nullability	true,false,false,false,true,false	false,true,false,false,true,false
 c.s9.mine28	mine	refuses where Spark answers	outcome	not yet: the relation Join	answered
@@ -218,9 +98,3 @@ c.s9.mine80	mine	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH
 c.s9.mine81	mine	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 c.s9.more0	more	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 c.s9.more1	more	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
-c.s9.more2	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-c.s9.more3	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-c.s9.more4	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-c.s9.more5	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-c.s9.more6	more	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-c.s9.more7	more	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR

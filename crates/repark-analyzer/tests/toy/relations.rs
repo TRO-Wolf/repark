@@ -331,7 +331,7 @@ fn the_toy_looks_up_a_sort_key_in_the_output_only_and_puts_nulls_last() {
 pub struct ToyJoins;
 
 impl JoinRules for ToyJoins {
-    fn not_boolean(&self, sql: &str) -> Error {
+    fn not_boolean(&self, sql: &str, _data_type: &DataType) -> Error {
         Error::internal(format!("toy: {sql} is no condition"))
     }
 
