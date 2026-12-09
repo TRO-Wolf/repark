@@ -157,6 +157,14 @@ impl Engine {
     }
 
     pub fn bind(&self, answer: &Answer) -> Result<Result<Statement, Error>, String> {
+        self.bind_text(answer, answer.request().question())
+    }
+
+    pub fn bind_text(
+        &self,
+        answer: &Answer,
+        text: &str,
+    ) -> Result<Result<Statement, Error>, String> {
         let request = answer.request();
         let world = self.world(request.setup())?;
         let provenance = answer.provenance();
@@ -166,7 +174,6 @@ impl Engine {
             .iter()
             .filter_map(|key| provenance.setting(key).map(|value| (*key, value)))
             .collect();
-        let text = request.question();
         let bound = catch_unwind(AssertUnwindSafe(|| {
             bind_in(
                 &world,
@@ -225,7 +232,7 @@ fn bind_in(
     Ok(bound)
 }
 
-fn engine_refusal(error: &Error) -> String {
+pub fn engine_refusal(error: &Error) -> String {
     if error.condition() == Condition::ReparkNotSupportedYet {
         let construct = error.parameter("construct").unwrap_or("?");
         return format!(
@@ -305,7 +312,7 @@ fn differing_parameters(error: &Error, answer: &Answer) -> Option<(String, Strin
 
 type Columns = Vec<(String, DataType, bool)>;
 
-fn full_type(data_type: &DataType) -> String {
+pub fn full_type(data_type: &DataType) -> String {
     let mut text = data_type.sql();
     let mut pending = vec![data_type];
     while let Some(current) = pending.pop() {

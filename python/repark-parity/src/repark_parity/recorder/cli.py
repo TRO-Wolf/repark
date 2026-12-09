@@ -159,7 +159,14 @@ def command_generate(args: argparse.Namespace) -> int:
 
 def command_statements(args: argparse.Namespace) -> int:
     """Write a requests file of statements drawn from a seed, the pair views and corpus lines."""
-    from repark_parity.recorder import aggregating, joining, sorting, statements, windowing
+    from repark_parity.recorder import (
+        aggregating,
+        joining,
+        sorting,
+        statements,
+        subquerying,
+        windowing,
+    )
 
     sorted_family = args.family != "relations"
     drawn = statements.draw_statements(args.seed, args.count) if not sorted_family else []
@@ -174,6 +181,9 @@ def command_statements(args: argparse.Namespace) -> int:
         drawn = windowing.each_function() + windowing.draw_windowed(args.seed, args.count)
         drawn += windowing.every_frame() + windowing.every_range_type()
         drawn += windowing.every_checked()
+    if args.family == "subqueried":
+        drawn = subquerying.draw_subqueried(args.seed, args.count) + subquerying.every_place()
+        drawn += subquerying.every_type() + subquerying.every_pair()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -184,12 +194,17 @@ def command_statements(args: argparse.Namespace) -> int:
             world = joining.joined_world()
         if args.family == "windowed":
             world = windowing.windowed_world()
+        if args.family == "subqueried":
+            world = subquerying.subqueried_world()
         cells.extend((f"{args.set}.w{at}", statement) for at, statement in enumerate(world))
         every.extend(world)
     if args.corpus is not None:
         corpus = statements.corpus_statements(args.corpus)
-        cells.extend((f"{args.set}.k{at}", statement) for at, statement in enumerate(corpus))
-        every.extend(corpus)
+        numbered = [(f"{args.set}.k{at}", statement) for at, statement in enumerate(corpus)]
+        if args.longest is not None:
+            numbered = [cell for cell in numbered if len(cell[1]["question"]) <= args.longest]
+        cells.extend(numbered)
+        every.extend(statement for _, statement in numbered)
     args.requests.write_text(statements.statements_text(cells), encoding="utf-8")
     print(" ".join(f"{key}={value}" for key, value in statements.tally(every).items()))
     return 0
@@ -205,8 +220,11 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
     sub.add_argument("--world", action="store_true", help="add the columns of the pair views")
     sub.add_argument("--corpus", type=Path, default=None, help="one escaped statement a line")
     sub.add_argument(
+        "--longest", type=int, default=None, help="the longest corpus statement kept, in characters"
+    )
+    sub.add_argument(
         "--family",
-        choices=("relations", "sorted", "aggregated", "joined", "windowed"),
+        choices=("relations", "sorted", "aggregated", "joined", "windowed", "subqueried"),
         default="relations",
         help="the shapes drawn",
     )

@@ -100,7 +100,8 @@ impl OutputNames for ToyOutput {
             | Shape::Call { .. }
             | Shape::Cast { .. }
             | Shape::Case { .. }
-            | Shape::Collate { .. } => None,
+            | Shape::Collate { .. }
+            | Shape::Subquery(_) => None,
         }
     }
 
@@ -162,6 +163,22 @@ impl Operators for ToyOperators {
     }
 }
 
+struct ToySubqueries;
+
+impl repark_analyzer::SubqueryRules for ToySubqueries {
+    fn allowed(
+        &self,
+        _form: repark_analyzer::SubqueryForm,
+        _place: repark_analyzer::SubqueryPlace,
+    ) -> bool {
+        true
+    }
+
+    fn refuse(&self, _refusal: &repark_analyzer::SubqueryRefusal<'_>) -> repark_error::Error {
+        repark_error::Error::internal("the toy refuses no subquery")
+    }
+}
+
 impl Dialect for Toy {
     fn joins(&self) -> &dyn repark_analyzer::JoinRules {
         &relations::ToyJoins
@@ -197,6 +214,10 @@ impl Dialect for Toy {
 
     fn windows(&self) -> &dyn repark_analyzer::WindowRules {
         &relations::ToyWindows
+    }
+
+    fn subqueries(&self) -> &dyn repark_analyzer::SubqueryRules {
+        &ToySubqueries
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
@@ -377,8 +398,8 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A3",
         ),
         (
-            "SELECT k FROM ice.ns.t WHERE EXISTS (SELECT 1)",
-            "a subquery",
+            "SELECT k FROM ice.ns.t WHERE EXISTS (SELECT k)",
+            "an outer reference",
             "A4",
         ),
         (

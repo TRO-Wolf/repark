@@ -99,10 +99,10 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         | ExprKind::Case { .. }
         | ExprKind::Collate { .. }
         | ExprKind::Like { .. }
-        | ExprKind::Window { .. } => None,
-        ExprKind::InSubquery { .. } | ExprKind::Exists { .. } | ExprKind::ScalarSubquery { .. } => {
-            Some(Unsupported::Subquery)
-        }
+        | ExprKind::Window { .. }
+        | ExprKind::InSubquery { .. }
+        | ExprKind::Exists { .. }
+        | ExprKind::ScalarSubquery { .. } => None,
         ExprKind::Lambda { .. } | ExprKind::LambdaVariable { .. } => Some(Unsupported::Lambda),
         ExprKind::NamedArgument { .. } => Some(Unsupported::CallForm("named arguments")),
         ExprKind::GroupingSet { .. } => Some(Unsupported::GroupingSets),

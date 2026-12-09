@@ -26,7 +26,7 @@ const RANKED: [&str; 3] = ["rank", "dense_rank", "percent_rank"];
 const OFFSETS: [&str; 2] = ["lag", "lead"];
 const WRONG_COMPARISON: &str = "DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_COMPARISON";
 
-type Lines = [Vec<String>; 4];
+pub type Lines = [Vec<String>; 4];
 
 fn hides(project: &Project) -> bool {
     let mut current = project.input.as_ref();
@@ -78,7 +78,7 @@ fn chain(plan: &Plan) -> (Vec<&Plan>, &Plan) {
     }
 }
 
-fn item_value(item: &ProjectItem) -> Expr {
+pub fn item_value(item: &ProjectItem) -> Expr {
     match item {
         ProjectItem::Keep(reference) => Expr::Column(reference.clone()),
         ProjectItem::Define(definition) => definition.value.clone(),
@@ -205,7 +205,16 @@ pub fn engine_lines(statement: &Statement) -> Lines {
     let Statement::Query(query) = statement else {
         return Lines::default();
     };
-    let (nodes, relation) = chain(&query.input);
+    plan_lines(&query.input)
+}
+
+pub fn relation_columns(plan: &Plan) -> Vec<ColumnId> {
+    let (_, relation) = chain(plan);
+    walk(relation, &mut Vec::new(), &mut Vec::new())
+}
+
+pub fn plan_lines(plan: &Plan) -> Lines {
+    let (nodes, relation) = chain(plan);
     let mut joins = Vec::new();
     let mut through = Vec::new();
     let columns = walk(relation, &mut joins, &mut through);
@@ -274,9 +283,13 @@ pub fn spark_lines(answer: &Answer) -> Lines {
     let Ok(binding) = answer.binding() else {
         return Lines::default();
     };
+    split_lines(binding.bound().iter(), binding.filters())
+}
+
+pub fn split_lines<'a>(bound: impl Iterator<Item = &'a String>, filters: &[String]) -> Lines {
     let mut out = Lines::default();
     let mut aggregates = Vec::new();
-    for line in binding.bound() {
+    for line in bound {
         if line.starts_with("(order ") || line.starts_with("(group ") || line == "(distinct)" {
             out[1].push(written(line));
         } else if line.starts_with("(aggregate ") {
@@ -285,7 +298,7 @@ pub fn spark_lines(answer: &Answer) -> Lines {
             out[0].push(written(line));
         }
     }
-    out[2] = binding.filters().iter().map(|line| written(line)).collect();
+    out[2] = filters.iter().map(|line| written(line)).collect();
     out[3] = calls(aggregates.into_iter());
     out
 }

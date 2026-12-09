@@ -12,6 +12,7 @@ use crate::operators::SparkOperators;
 use crate::output::SparkOutputNames;
 use crate::relations::SPARK_RELATIONS;
 use crate::sorts::SPARK_SORTS;
+use crate::subqueries::SPARK_SUBQUERIES;
 use crate::windows::SPARK_WINDOWS;
 
 pub struct Spark;
@@ -51,6 +52,10 @@ impl Dialect for Spark {
 
     fn windows(&self) -> &dyn WindowRules {
         &SPARK_WINDOWS
+    }
+
+    fn subqueries(&self) -> &dyn repark_analyzer::SubqueryRules {
+        &SPARK_SUBQUERIES
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {

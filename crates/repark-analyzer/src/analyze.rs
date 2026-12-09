@@ -67,6 +67,9 @@ pub(crate) struct Binder<'a> {
     pub windows: Option<Vec<repark_plan_logical::WindowDef>>,
     pub window_place: Option<crate::rules::WindowPlace>,
     pub named_windows: Vec<(String, repark_plan_spec::WindowSpec)>,
+    pub visible: Vec<std::rc::Rc<repark_plan_spec::Cte>>,
+    pub outer: Vec<crate::scope::ScopeStack>,
+    pub having_aliases: Vec<String>,
 }
 
 impl<'a> Binder<'a> {
@@ -93,6 +96,9 @@ impl<'a> Binder<'a> {
             windows: None,
             window_place: None,
             named_windows: Vec::new(),
+            visible: Vec::new(),
+            outer: Vec::new(),
+            having_aliases: Vec::new(),
         })
     }
 

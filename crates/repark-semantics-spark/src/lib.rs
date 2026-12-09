@@ -16,6 +16,7 @@ mod output;
 mod relations;
 mod settings;
 mod sorts;
+mod subqueries;
 mod types;
 mod windows;
 
@@ -41,5 +42,6 @@ pub use output::{OUTPUT_CELLS, SPELLINGS, SparkOutputNames, Spelling};
 pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};
 pub use settings::{Modelled, SETTINGS, SettingRow};
 pub use sorts::{ORDER_BY_ORDINAL, SPARK_SORTS, SortTable, Unsortable};
+pub use subqueries::{Placement, SPARK_SUBQUERIES, SubqueryTable};
 pub use types::SparkTypes;
 pub use windows::{SPARK_WINDOWS, WindowTable};

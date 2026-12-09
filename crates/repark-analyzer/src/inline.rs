@@ -1,4 +1,5 @@
 use repark_error::Error;
+use repark_function_api::Determinism;
 use repark_plan_logical::{Expr as Bound, Limit, Plan, Values};
 use repark_plan_spec::{Cte, Expr, Origin, Relation};
 use repark_types::{DataType, Scalar};
@@ -10,6 +11,12 @@ use crate::relation::{From, Output, OutputItem, stack_of};
 use crate::rules::{LimitClause, LimitValue, Naming, RelationKind as Named};
 use crate::scope::ScopeStack;
 use crate::unsupported::Unsupported;
+
+enum Constancy {
+    Constant,
+    Undeclared(String),
+    Varies,
+}
 
 fn literal_value(expr: &Bound) -> Option<Scalar> {
     match expr {
@@ -42,10 +49,11 @@ fn literal_value(expr: &Bound) -> Option<Scalar> {
 
 impl Binder<'_> {
     pub(crate) fn foldable(&self, expr: &Bound) -> bool {
-        self.constant(expr, false)
+        matches!(self.constancy(expr, false), Constancy::Constant)
     }
 
-    fn constant(&self, expr: &Bound, late: bool) -> bool {
+    fn constancy(&self, expr: &Bound, late: bool) -> Constancy {
+        let mut found = Constancy::Constant;
         let mut pending = vec![expr];
         while let Some(current) = pending.pop() {
             match current {
@@ -53,17 +61,23 @@ impl Binder<'_> {
                 | Bound::Outer(_)
                 | Bound::Variable(_)
                 | Bound::Lambda(_)
-                | Bound::Subquery(_) => return false,
+                | Bound::Subquery(_) => return Constancy::Varies,
                 Bound::Call(call) => {
                     let id = call.signature.id();
-                    let foldable = self
+                    let declared = self
                         .inputs
                         .functions
                         .by_id(id)
-                        .is_some_and(|declared| declared.properties().foldable)
+                        .map(repark_function_api::Declaration::properties);
+                    if declared
+                        .is_some_and(|properties| properties.determinism == Determinism::PerRow)
+                    {
+                        return Constancy::Varies;
+                    }
+                    let foldable = declared.is_some_and(|properties| properties.foldable)
                         || (late && self.inputs.dialect.relations().evaluated_late(id.name()));
-                    if !foldable {
-                        return false;
+                    if !foldable && matches!(found, Constancy::Constant) {
+                        found = Constancy::Undeclared(id.name().to_string());
                     }
                 }
                 Bound::Literal(_)
@@ -74,7 +88,7 @@ impl Binder<'_> {
             }
             pending.extend(current.children());
         }
-        true
+        found
     }
 
     pub(crate) fn inline(
@@ -110,9 +124,15 @@ impl Binder<'_> {
             }
         }
         for (value, place, shape) in bound.iter().flatten() {
-            if !self.constant(value, true) {
-                let sql = self.sql_of(shape).ok_or_else(|| self.unprinted(place))?;
-                return Err(self.place(rules.inline_value(&sql), place));
+            match self.constancy(value, true) {
+                Constancy::Constant => {}
+                Constancy::Undeclared(name) => {
+                    return Err(self.refuse(&Unsupported::InlineCall(name), place));
+                }
+                Constancy::Varies => {
+                    let sql = self.sql_of(shape).ok_or_else(|| self.unprinted(place))?;
+                    return Err(self.place(rules.inline_value(&sql), place));
+                }
             }
         }
         let mut columns = Vec::with_capacity(width);

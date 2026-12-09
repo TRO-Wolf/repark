@@ -31,6 +31,7 @@ pub enum Unsupported {
     CallForm(&'static str),
     FunctionKind(String),
     Conversion(String),
+    InlineCall(String),
     OutputName(&'static str),
     MetadataColumn(String),
     DataFrameReference,
@@ -79,6 +80,9 @@ impl Unsupported {
             Unsupported::CallForm(form) => format!("a call with {form}"),
             Unsupported::FunctionKind(name) => format!("the non-scalar function {name}"),
             Unsupported::Conversion(what) => format!("a type conversion for {what}"),
+            Unsupported::InlineCall(name) => {
+                format!("the call {name} in an inline table, whose foldability is not declared")
+            }
             Unsupported::OutputName(kind) => format!("the output name of {kind}"),
             Unsupported::MetadataColumn(name) => format!("the metadata column {name}"),
             Unsupported::DataFrameReference => "a DataFrame column reference".to_string(),
@@ -127,6 +131,7 @@ impl Unsupported {
             | Unsupported::Expression(_)
             | Unsupported::UnknownFunction(_)
             | Unsupported::Conversion(_)
+            | Unsupported::InlineCall(_)
             | Unsupported::OutputName(_)
             | Unsupported::ViewSchema(_)
             | Unsupported::ColumnAliases

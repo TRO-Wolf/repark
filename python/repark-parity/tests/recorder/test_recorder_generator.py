@@ -10,6 +10,7 @@ from repark_parity.recorder import (
     joining,
     sorting,
     statements,
+    subquerying,
     windowing,
 )
 from repark_parity.recorder.cli import main
@@ -263,3 +264,38 @@ def test_the_windowed_family_draws_every_shape_and_each_function_twice(tmp_path:
     text = " ".join(s["question"] for s in drawn)
     for written in ("WINDOW w AS", "QUALIFY", "RANGE BETWEEN", "PARTITION BY", "GROUP BY"):
         assert written in text
+
+
+def test_the_subqueried_family_draws_every_shape_each_type_and_each_pair(tmp_path: Path) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        command = ["statements", "t", "1", "200", str(path), "--world", "--family", "subqueried"]
+        assert main(command) == 0
+    assert first.read_bytes() == second.read_bytes()
+    drawn = subquerying.draw_subqueried(1, 200)
+    assert set(statements.tally(drawn)) == set(subquerying.SUBQUERY_SHAPES)
+    assert len({repr((s["settings"], s["setup"], s["question"])) for s in drawn}) == 200
+    count = len(statements.TYPING_VALUES)
+    assert len(subquerying.every_type()) == count
+    assert len(subquerying.every_pair()) == count * count
+    placed = subquerying.every_place()
+    forms = len(subquerying.PLACES) + len(subquerying.SEES) + len(subquerying.SHAPES_FORMS)
+    assert len(placed) == 2 * forms
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    assert len(requests) == 200 + len(placed) + count + count * count + 2 * count
+    text = " ".join(s["question"] for s in drawn)
+    for written in ("NOT IN (", "EXISTS (", "IN (SELECT", "(SELECT max(a) FROM q)"):
+        assert written in text
+
+
+def test_a_corpus_statement_longer_than_the_limit_is_left_out_and_keeps_its_number(
+    tmp_path: Path,
+) -> None:
+    corpus = tmp_path / "corpus.txt"
+    long_line = "SELECT " + "1 + " * 50 + "1"
+    corpus.write_text(f"SELECT (SELECT 1)\n{long_line}\nSELECT 2\n", encoding="utf-8")
+    out = tmp_path / "out.txt"
+    command = ["statements", "t", "1", "1", str(out), "--corpus", str(corpus), "--longest", "40"]
+    assert main([*command, "--family", "subqueried"]) == 0
+    cells = [r["id"] for r in parse_requests(out.read_text(encoding="utf-8"))]
+    assert [cell for cell in cells if ".k" in cell] == ["t.k0", "t.k2"]

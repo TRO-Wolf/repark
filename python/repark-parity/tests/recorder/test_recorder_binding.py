@@ -3,7 +3,12 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-from repark_parity.recorder.binding import binding_lines, list_relation_ids, render
+from repark_parity.recorder.binding import (
+    binding_lines,
+    list_relation_ids,
+    list_subqueries,
+    render,
+)
 from repark_parity.recorder.form import parse_requests
 
 
@@ -16,6 +21,7 @@ def make_node(kind: str, children: list[Any], facts: dict[str, Any]) -> SimpleNa
         "getClass": lambda: SimpleNamespace(getSimpleName=lambda: kind),
         "children": lambda: make_seq(children),
         "child": lambda: children[0],
+        "expressions": lambda: make_seq([]),
     }
     for name, value in facts.items():
         calls[name] = lambda value=value: value
@@ -231,4 +237,38 @@ def test_a_window_records_its_function_keys_and_frame_and_only_the_top_projectio
         "bound\t(window (Rank (Add (col 0) (lit 1))) (partition (col 1))"
         " (order asc nulls_first (Add (col 0) (lit 1)))"
         " (frame rows unboundedpreceding (UnaryMinus (lit 1))))",
+    ]
+
+
+def make_type(kind: str) -> SimpleNamespace:
+    return make_node(kind, [], {})
+
+
+def test_a_subquery_is_recorded_with_its_kind_type_and_its_own_binding() -> None:
+    schema = SimpleNamespace(fields=lambda: [])
+    inner_relation = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(7, "a")])})
+    inner = make_node(
+        "Project",
+        [inner_relation],
+        {"projectList": make_seq([make_attribute(7, "a")]), "schema": schema},
+    )
+    facts = {
+        "plan": inner,
+        "dataType": make_type("IntegerType"),
+        "nullable": True,
+        "outerAttrs": make_seq([]),
+    }
+    scalar = make_node("ScalarSubquery", [], facts)
+    relation = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(5, "k")])})
+    items = make_seq([make_alias(scalar, 9)])
+    outer = make_node(
+        "Project",
+        [relation],
+        {"projectList": items, "schema": schema, "expressions": items},
+    )
+    assert list_subqueries(outer) == [scalar]
+    assert binding_lines(outer) == [
+        "bound\t(ScalarSubquery)",
+        "bound\t(subquery 1 scalar int true outer 0)",
+        "bound\t(subquery 1 bound (col 0))",
     ]
