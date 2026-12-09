@@ -174,7 +174,10 @@ pub(crate) fn matching_entries() -> Vec<Entry> {
         ),
         entry(
             "overlay",
-            counts(&["input", "replace", "pos", "len"], 3),
+            optional(
+                &["input", "replace", "pos", "len"],
+                vec![Scalar::Integer(-1)],
+            ),
             function("overlay", crate::rules::overlay_rule, None),
         ),
         entry(
@@ -225,7 +228,7 @@ pub(crate) fn joined_entries() -> Vec<Entry> {
         ),
         entry(
             "replace",
-            counts(&["str", "search", "replace"], 2),
+            optional(&["str", "search", "replace"], vec![text("")]),
             function("replace", replace_rule, None),
         ),
         entry(
@@ -290,7 +293,10 @@ pub(crate) fn more_entries() -> Vec<Entry> {
         ),
         entry(
             "regexp_replace",
-            counts(&["str", "regexp", "rep", "position"], 3),
+            optional(
+                &["str", "regexp", "rep", "position"],
+                vec![Scalar::Integer(1)],
+            ),
             function("regexp_replace", regexp_replace_rule, None),
         ),
         typed(
@@ -324,7 +330,7 @@ pub(crate) fn more_entries() -> Vec<Entry> {
         ),
         entry(
             "substring",
-            counts(&["str", "pos", "len"], 2),
+            optional(&["str", "pos", "len"], vec![Scalar::Integer(i32::MAX)]),
             function("substring", substring_rule, None),
         )
         .aliases(&["substr"]),
@@ -438,17 +444,17 @@ pub(crate) fn pattern_entries() -> Vec<Entry> {
     vec![
         entry(
             "split",
-            counts(&["str", "regex", "limit"], 2),
+            optional(&["str", "regex", "limit"], vec![Scalar::Integer(-1)]),
             function("split", split_rule, None),
         ),
         entry(
             "regexp_extract",
-            counts(&["str", "regexp", "idx"], 2),
+            optional(&["str", "regexp", "idx"], vec![Scalar::Integer(1)]),
             function("regexp_extract", regexp_extract_rule, None),
         ),
         entry(
             "regexp_extract_all",
-            counts(&["str", "regexp", "idx"], 2),
+            optional(&["str", "regexp", "idx"], vec![Scalar::Integer(1)]),
             function("regexp_extract_all", regexp_extract_all_rule, None),
         ),
         entry(
@@ -463,7 +469,7 @@ pub(crate) fn pattern_entries() -> Vec<Entry> {
         ),
         entry(
             "regexp_instr",
-            counts(&["str", "regexp", "idx"], 2),
+            optional(&["str", "regexp", "idx"], vec![Scalar::Integer(0)]),
             function("regexp_instr", regexp_instr_rule, None),
         ),
         entry(

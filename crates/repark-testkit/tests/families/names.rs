@@ -1,66 +1,196 @@
 use std::collections::BTreeMap;
 
-use repark_function_api::{FunctionLookup, Output, Slot, Written};
+use repark_analyzer::{Dialect, Shape};
+use repark_function_api::{
+    CallStyle, Declaration, FunctionLookup, Kind, Mode, Output, Setting, Slot, Written,
+};
+use repark_semantics_spark::Spark;
 use repark_testkit::stored::Typed;
-use repark_types::Scalar;
+use repark_types::{DataType, Scalar};
 
 use crate::arguments::split_call;
 use crate::assembled::Assembled;
-use crate::cells::{Call, Ours, call_for, ours, sets, shown_and_key, written};
+use crate::cells::{Call, Ours, call_for, ours, sets, shown_and_key, snapshot, written};
 
-const UNIT_FN2: &[&str] = &[
-    "percentile_approx",
-    "try_sum",
-    "try_avg",
-    "histogram_numeric",
-    "nth_value",
+const ALIAS: &str = "Spark prints an alias registered with setAlias as written; the analyzer prints the declaration's name";
+
+const DATEPART: &str =
+    "Spark prints datepart as datepart(FIELD FROM source) and date_part by its written alias";
+
+const LOWER_CASE: &str =
+    "Spark prints the two-argument floor and ceil, and the ceiling alias, in lower case";
+
+const TRIM: &str = "Spark prints a two-argument trim as TRIM(LEADING, TRAILING or BOTH x FROM y)";
+
+const UNDECLARED: &str =
+    "a literal default Spark's constructor fills in is not yet declared optional";
+
+const BY_TYPE: &str =
+    "the pad default depends on the input's type, a space for a string and X'00' for a binary";
+
+const EXPRESSION: &str =
+    "Spark's default is an expression or a text made from the call, not a literal";
+
+const ENTRIES: &str = "Spark names from_json with a MAP schema entries";
+
+const LAMBDA: &str =
+    "Spark prints a lambda variable as namedlambdavariable(); the test kit's text names x";
+
+const COLLATED: &str =
+    "Spark prints a string literal cast to another argument's collation as 'x' collate NAME";
+
+const FLAG: &str = "Spark prints an ignoreNulls flag as ignore nulls after the call, or not at all";
+
+const INTERVAL: &str = "Spark prints a SECOND interval literal with two digits";
+
+const NULL_TEXT: &str = "a NULL-typed argument: the test kit's text for it is not Spark's";
+
+const OPEN: &[(&str, usize, &str)] = &[
+    ("aes_decrypt", 286, UNDECLARED),
+    ("aes_encrypt", 286, UNDECLARED),
+    ("array_append", 8, COLLATED),
+    ("array_contains", 8, COLLATED),
+    ("array_join", 22, COLLATED),
+    ("array_position", 8, COLLATED),
+    ("array_sort", 46, EXPRESSION),
+    ("assert_true", 6, EXPRESSION),
+    ("bit_and", 2, NULL_TEXT),
+    ("bit_or", 2, NULL_TEXT),
+    ("bit_xor", 2, NULL_TEXT),
+    ("bround", 40, UNDECLARED),
+    ("ceil", 320, LOWER_CASE),
+    ("chr", 80, ALIAS),
+    ("concat_ws", 32, COLLATED),
+    ("convert_timezone", 200, EXPRESSION),
+    ("current_time", 2, UNDECLARED),
+    ("date_part", 410, DATEPART),
+    ("datediff", 142, ALIAS),
+    ("dayofmonth", 50, ALIAS),
+    ("exists", 34, LAMBDA),
+    ("filter", 48, LAMBDA),
+    ("floor", 168, LOWER_CASE),
+    ("forall", 34, LAMBDA),
+    ("format_string", 495, ALIAS),
+    ("from_json", 104, ENTRIES),
+    ("from_unixtime", 112, UNDECLARED),
+    ("getbit", 236, ALIAS),
+    ("lag", 32, FLAG),
+    ("lead", 16, FLAG),
+    ("length", 590, ALIAS),
+    ("locate", 656, ALIAS),
+    ("log", 76, EXPRESSION),
+    ("lower", 216, ALIAS),
+    ("lpad", 282, BY_TYPE),
+    ("ltrim", 286, TRIM),
+    ("make_dt_interval", 422, UNDECLARED),
+    ("make_interval", 78, UNDECLARED),
+    ("make_ym_interval", 42, UNDECLARED),
+    ("mask", 32, COLLATED),
+    ("months_between", 78, UNDECLARED),
+    ("nth_value", 12, FLAG),
+    ("ntile", 20, UNDECLARED),
+    ("nvl", 296, ALIAS),
+    ("power", 188, ALIAS),
+    ("raise_error", 78, EXPRESSION),
+    ("regexp_like", 20, ALIAS),
+    ("round", 76, UNDECLARED),
+    ("rpad", 218, BY_TYPE),
+    ("rtrim", 286, TRIM),
+    ("sequence", 38, INTERVAL),
+    ("sha1", 38, ALIAS),
+    ("signum", 178, ALIAS),
+    ("size", 42, ALIAS),
+    ("sort_array", 76, UNDECLARED),
+    ("substring", 594, ALIAS),
+    ("to_number", 12, COLLATED),
+    ("to_unix_timestamp", 46, UNDECLARED),
+    ("transform", 48, LAMBDA),
+    ("trim", 284, TRIM),
+    ("try_add", 6, NULL_TEXT),
+    ("try_make_interval", 76, UNDECLARED),
+    ("try_mod", 6, NULL_TEXT),
+    ("try_multiply", 6, NULL_TEXT),
+    ("try_parse_url", 20, NULL_TEXT),
+    ("try_subtract", 6, NULL_TEXT),
+    ("try_to_number", 6, COLLATED),
+    ("try_to_time", 12, NULL_TEXT),
+    ("unix_timestamp", 48, EXPRESSION),
+    ("upper", 158, ALIAS),
 ];
-
-const DEFAULT_ACCURACY: &str = "the analyzer binds no defaulted argument, so a two-argument percentile_approx names no accuracy 10000";
-
-const IGNORE_NULLS: &str = "the dialect prints nth_value's flag as an argument where Spark prints ignore nulls after the call";
 
 #[derive(Default)]
 struct Compared {
-    unit: Vec<String>,
-    open: BTreeMap<&'static str, usize>,
-    others: BTreeMap<String, (usize, String)>,
+    off: BTreeMap<String, (usize, String)>,
 }
 
-fn whole_name(lookup: &Assembled, name: &str, call: &Call) -> Option<String> {
+fn template(name: &str, count: usize) -> String {
+    let slots: Vec<String> = (0..count).map(|at| format!("\u{1}{at}\u{1}")).collect();
+    format!("{name}({})", slots.join(", "))
+}
+
+fn displayed(declaration: &Declaration, count: usize) -> Option<String> {
+    let (display, style) = declaration.display();
+    (display != declaration.id().name() && matches!(style, CallStyle::Function))
+        .then(|| template(display, count))
+}
+
+fn whole_name(
+    lookup: &Assembled,
+    name: &str,
+    call: &Call,
+    conversions: &[Vec<String>],
+    ansi: bool,
+) -> Option<String> {
     let positional = vec![Written::Positional; call.arguments.len()];
     let resolved = lookup.resolve(name, &positional).ok()?;
-    let (display, key) = shown_and_key(lookup, name);
-    let written = name.to_lowercase();
-    let shown = if written == key { display } else { written };
-    let parts: Vec<String> = resolved
-        .slots
-        .iter()
-        .map(|slot| match slot {
-            Slot::Given(index) => call.pretty.get(*index).cloned().unwrap_or_default(),
-            Slot::Default(Scalar::String(text, _)) => text.clone(),
-            Slot::Default(Scalar::Null(_)) => "NULL".to_string(),
-            Slot::Default(value) => value.sql(),
-        })
-        .collect();
-    Some(format!("{shown}({})", parts.join(", ")))
-}
-
-fn open_class(mine: &str, spark: &str) -> Option<&'static str> {
-    let head = mine.strip_suffix(')')?;
-    let percentile =
-        mine.starts_with("percentile_approx(") || mine.starts_with("approx_percentile(");
-    if percentile && spark == format!("{head}, 10000)") {
-        return Some(DEFAULT_ACCURACY);
+    let declaration = resolved.declaration;
+    let mut types: Vec<DataType> = Vec::new();
+    let mut arguments: Vec<Shape> = Vec::new();
+    for (at, slot) in resolved.slots.iter().enumerate() {
+        match slot {
+            Slot::Given(index) => {
+                types.push(call.arguments.get(*index)?.data_type.clone());
+                let nulled = conversions
+                    .get(at)
+                    .and_then(|chain| chain.first())
+                    .is_some_and(|step| step.starts_with("null "));
+                arguments.push(if nulled {
+                    Shape::Literal(Scalar::Null(DataType::Null))
+                } else {
+                    Shape::Alias(call.pretty.get(*index)?.clone())
+                });
+            }
+            Slot::Default(value) => {
+                types.push(value.data_type());
+                arguments.push(Shape::Literal(value.clone()));
+            }
+        }
     }
-    if !mine.starts_with("nth_value(") {
-        return None;
+    let rules = Spark.rules(&snapshot(ansi)).ok()?;
+    let cast_mode = Mode::new(vec![Setting::Ansi(ansi)]).ok()?;
+    let mut spelled = rules
+        .types
+        .spelled(declaration.id(), &types, &cast_mode)
+        .or_else(|| displayed(declaration, types.len()));
+    match declaration.kind() {
+        Kind::Aggregate(_) => {
+            if let Some((shown, count)) = Spark.aggregates().spelled(name, arguments.len()) {
+                spelled = Some(template(&shown, count));
+            }
+        }
+        Kind::Window(_) => {
+            let padded = Spark
+                .windows()
+                .padded(declaration.id().name(), call.arguments.len());
+            arguments.extend(padded.into_iter().map(Shape::Literal));
+        }
+        Kind::Scalar | Kind::Generator(_) => {}
     }
-    let flagged = head
-        .strip_suffix(", true")
-        .map(|call| format!("{call}) ignore nulls"))
-        .or_else(|| head.strip_suffix(", false").map(|call| format!("{call})")));
-    (flagged.as_deref() == Some(spark)).then_some(IGNORE_NULLS)
+    Spark.output().name(&Shape::Call {
+        function: declaration.id().clone(),
+        arguments,
+        spelled,
+    })
 }
 
 fn compared() -> Compared {
@@ -95,35 +225,28 @@ fn compared() -> Compared {
                     let call = call_for(typing, &parts, &tuple.tuple);
                     let Some(Ours::Bound {
                         output: Output::Value { .. },
-                        ..
+                        conversions,
                     }) = ours(&lookup, &name, &call, ansi, ntz)
                     else {
                         continue;
                     };
-                    let Some(mine) = whole_name(&lookup, &name, &call) else {
+                    let Some(mine) = whole_name(&lookup, &name, &call, &conversions, ansi) else {
                         continue;
                     };
                     let theirs = spark.split(" OVER (").next().unwrap_or_default();
                     if mine == theirs {
                         continue;
                     }
-                    if !UNIT_FN2.contains(&key.as_str()) {
-                        let entry = out
-                            .others
-                            .entry(key.clone())
-                            .or_insert((0, format!("ours {mine}, Spark {theirs}")));
-                        entry.0 += 1;
-                        continue;
-                    }
-                    match open_class(&mine, theirs) {
-                        Some(class) => *out.open.entry(class).or_default() += 1,
-                        None => out.unit.push(format!(
+                    let entry = out.off.entry(key.clone()).or_insert((
+                        0,
+                        format!(
                             "{} {:?} {}: ours {mine}, Spark {theirs}",
                             answer.id(),
                             tuple.tuple,
                             if ansi { "ansi" } else { "legacy" }
-                        )),
-                    }
+                        ),
+                    ));
+                    entry.0 += 1;
                 }
             }
         }
@@ -132,31 +255,26 @@ fn compared() -> Compared {
 }
 
 #[test]
-fn the_functions_of_unit_fn2_name_their_column_as_spark_does() {
+fn every_declared_function_names_its_column_as_spark_does_outside_the_stored_classes() {
     let found = compared();
-    let total: usize = found.others.values().map(|(count, _)| count).sum();
+    let total: usize = found.off.values().map(|(count, _)| count).sum();
     eprintln!(
-        "other declared functions whose whole name differs: {} functions, {total} cell-modes",
-        found.others.len()
+        "declared functions whose whole name differs: {} functions, {total} cell-modes",
+        found.off.len()
     );
-    let mut classes: Vec<(&String, &(usize, String))> = found.others.iter().collect();
+    let mut classes: Vec<(&String, &(usize, String))> = found.off.iter().collect();
     classes.sort_by(|a, b| b.1.0.cmp(&a.1.0).then(a.0.cmp(b.0)));
-    for (key, (count, example)) in classes.iter().take(10) {
+    for (key, (count, example)) in &classes {
         eprintln!("  {count} {key}: {example}");
     }
-    for (class, count) in &found.open {
-        eprintln!("open {count}: {class}");
-    }
-    for line in &found.unit {
-        eprintln!("  off {line}");
-    }
-    assert!(
-        found.unit.is_empty(),
-        "{} cell-modes of unit FN2's functions differ in their whole name",
-        found.unit.len()
-    );
-    assert_eq!(
-        found.open,
-        BTreeMap::from([(DEFAULT_ACCURACY, 94), (IGNORE_NULLS, 12)])
-    );
+    let counted: BTreeMap<String, usize> = found
+        .off
+        .iter()
+        .map(|(key, (count, _))| (key.clone(), *count))
+        .collect();
+    let stored: BTreeMap<String, usize> = OPEN
+        .iter()
+        .map(|(key, count, _)| ((*key).to_string(), *count))
+        .collect();
+    assert_eq!(counted, stored);
 }

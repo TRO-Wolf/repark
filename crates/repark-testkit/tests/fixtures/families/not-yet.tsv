@@ -208,7 +208,7 @@ p2a	map_contains_key	76
 p2a	pmod	16
 p2a	rand	4
 p2a	regexp_replace	78
-p2a	replace	76
+p2a	replace	78
 p2a	sequence	66
 p2a	split_part	6
 p2a	to_binary	78

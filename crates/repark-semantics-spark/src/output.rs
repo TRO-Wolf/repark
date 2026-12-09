@@ -301,9 +301,53 @@ pub struct Spelling {
     pub cells: &'static [&'static str],
 }
 
-pub const SPELLINGS: &[Spelling] = &[Spelling {
-    function: "if",
-    arity: 3,
-    template: "(IF(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}))",
-    cells: &["common.if:0,0"],
-}];
+pub const SPELLINGS: &[Spelling] = &[
+    Spelling {
+        function: "if",
+        arity: 3,
+        template: "(IF(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}))",
+        cells: &["common.if:0,0"],
+    },
+    Spelling {
+        function: "from_json",
+        arity: 2,
+        template: "from_json(\u{1}0\u{1})",
+        cells: &["fn.from_json.0:0"],
+    },
+    Spelling {
+        function: "from_json",
+        arity: 3,
+        template: "from_json(\u{1}0\u{1})",
+        cells: &["fn.from_json.0:0"],
+    },
+    Spelling {
+        function: "from_csv",
+        arity: 2,
+        template: "from_csv(\u{1}0\u{1})",
+        cells: &["fn.from_csv.0:0"],
+    },
+    Spelling {
+        function: "from_csv",
+        arity: 3,
+        template: "from_csv(\u{1}0\u{1})",
+        cells: &["fn.from_csv.0:0"],
+    },
+    Spelling {
+        function: "from_xml",
+        arity: 2,
+        template: "from_xml(\u{1}0\u{1})",
+        cells: &["fn.from_xml.0:0"],
+    },
+    Spelling {
+        function: "from_xml",
+        arity: 3,
+        template: "from_xml(\u{1}0\u{1})",
+        cells: &["fn.from_xml.0:0"],
+    },
+    Spelling {
+        function: "try_make_timestamp",
+        arity: 7,
+        template: "try_make_timestamp(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}, \u{1}3\u{1}, \u{1}4\u{1}, \u{1}5\u{1})",
+        cells: &["fn.try_make_timestamp.7.0:0"],
+    },
+];

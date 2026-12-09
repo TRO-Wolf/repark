@@ -303,8 +303,13 @@ impl Binder<'_> {
         let Bound::Call(call) = typed.expr else {
             return Err(self.refuse(&Unsupported::Aggregate, origin));
         };
+        let count = if let Shape::Call { arguments, .. } = &typed.shape {
+            arguments.len()
+        } else {
+            args.len()
+        };
         let shape = match (
-            self.inputs.dialect.aggregates().spelled(name, args.len()),
+            self.inputs.dialect.aggregates().spelled(name, count),
             typed.shape,
         ) {
             (

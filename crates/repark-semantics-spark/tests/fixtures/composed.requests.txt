@@ -23457,3 +23457,147 @@ setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, tru
 setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
 question	SELECT TIMESTAMPADD(DAY, b, a) FROM p
 end
+cell	def1.k0
+kind	binding
+question	SELECT substring(s, 2) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k1
+kind	binding
+question	SELECT substr(s, 2) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k2
+kind	binding
+question	SELECT regexp_replace(s, 'a', 'b') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k3
+kind	binding
+question	SELECT approx_percentile(v, 0.5) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k4
+kind	binding
+question	SELECT percentile_approx(DISTINCT v, 0.5) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k5
+kind	binding
+question	SELECT percentile_approx(v, 0.5) OVER (ORDER BY k) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k6
+kind	binding
+question	SELECT mask(s) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k7
+kind	binding
+question	SELECT split(s, ',') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k8
+kind	binding
+question	SELECT replace(s, 'a') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k9
+kind	binding
+question	SELECT regexp_instr(s, 'a') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k10
+kind	binding
+question	SELECT regexp_extract(s, 'a') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k11
+kind	binding
+question	SELECT overlay(s, 'x', 2) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k12
+kind	binding
+question	SELECT from_json(s, 'a INT') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k13
+kind	binding
+question	SELECT from_csv(s, 'a INT') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k14
+kind	binding
+question	SELECT try_make_timestamp(2020, 1, 1, 0, 0, 0, 'UTC') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k15
+kind	binding
+question	SELECT percentile_approx(v, 0.5) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s) GROUP BY k
+end
+cell	def1.k16
+kind	binding
+question	SELECT k, approx_percentile(v, 0.5) OVER (PARTITION BY k) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1.k17
+kind	binding
+question	SELECT regexp_extract_all(s, 'a') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k0
+kind	binding
+question	SELECT locate('a', s) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k1
+kind	binding
+question	SELECT position('a', s) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k2
+kind	binding
+question	SELECT position('a' IN s) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k3
+kind	binding
+question	SELECT mask(s COLLATE UTF8_LCASE) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k4
+kind	binding
+question	SELECT mask(s COLLATE UTF8_LCASE, 'Y') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k5
+kind	binding
+question	SELECT replace(s COLLATE UTF8_LCASE, 'a') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k6
+kind	binding
+question	SELECT mask(s COLLATE UTF8_BINARY) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k7
+kind	binding
+question	SELECT mask(c) FROM (SELECT s COLLATE UTF8_LCASE AS c FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s))
+end
+cell	def1f.k8
+kind	binding
+question	SELECT split(s COLLATE UTF8_LCASE, ',') FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k9
+kind	binding
+question	SELECT substring(s COLLATE UTF8_LCASE, 2) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k10
+kind	binding
+question	SELECT lag(v) OVER (ORDER BY k) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k11
+kind	binding
+question	SELECT explode(split(s, ',')) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k12
+kind	binding
+question	SELECT k, percentile_approx(v, 0.5) OVER (PARTITION BY k) AS w FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k13
+kind	binding
+question	SELECT overlay(s PLACING 'x' FROM 2) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k14
+kind	binding
+question	SELECT k, approx_percentile(DISTINCT v, 0.5) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s) GROUP BY k
+end
+cell	def1f.k15
+kind	binding
+question	SELECT mask(NULL) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k16
+kind	binding
+question	SELECT POSITION('a', s) FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end
+cell	def1f.k17
+kind	binding
+question	SELECT substr(s, 2) AS t FROM VALUES (1, 1.5D, 'a,b') AS p(k, v, s)
+end

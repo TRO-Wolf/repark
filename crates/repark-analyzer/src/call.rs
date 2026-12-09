@@ -2,11 +2,11 @@ use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
 use repark_function_api::{
     Argument, CallText, Conversion, Converted, Declaration, Facet, Fill, Kind, MAX_ARGUMENTS, Mode,
-    Output, Refusal, ResolvedSignature, RuleInput, Slot, Written,
+    Output, Refusal, ResolvedSignature, RuleInput, Written,
 };
 use repark_plan_logical::{Call, Cast, CastKind, Expr as Bound};
 use repark_plan_spec::{CallScope, Expr, ExprKind, NullTreatment, Origin};
-use repark_types::{DataType, Field, Scalar};
+use repark_types::{Collation, DataType, Field, Scalar};
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
@@ -149,6 +149,22 @@ enum Prepared {
     Arguments(Vec<Bound>, Vec<Shape>),
 }
 
+fn defaulted(declaration: &Declaration, count: usize) -> Vec<Typed> {
+    let Some(signature) = declaration.signature_for(count) else {
+        return Vec::new();
+    };
+    signature
+        .parameters
+        .iter()
+        .skip(count)
+        .map_while(|parameter| parameter.default.clone())
+        .map(|value| Typed {
+            expr: Bound::Literal(value.clone()),
+            shape: Shape::Literal(value),
+        })
+        .collect()
+}
+
 fn argument(expr: &Bound) -> Argument {
     if let Bound::Literal(value) = expr {
         return Argument::constant(value.clone());
@@ -274,14 +290,19 @@ impl<'a> Binder<'a> {
         let Ok(resolved) = functions.resolve(name, &positional) else {
             return Err(self.refuse(&Unsupported::UnknownFunction(name.to_string()), origin));
         };
-        if resolved
-            .slots
-            .iter()
-            .any(|slot| matches!(slot, Slot::Default(_)))
+        let declaration = resolved.declaration;
+        let aliased = !self
+            .inputs
+            .dialect
+            .identifiers()
+            .same(name, declaration.id().name(), false);
+        if aliased
+            && !matches!(declaration.kind(), Kind::Aggregate(_))
+            && !defaulted(declaration, count).is_empty()
         {
             return Err(self.refuse(&Unsupported::CallForm("default arguments"), origin));
         }
-        Ok(resolved.declaration)
+        Ok(declaration)
     }
 
     fn prepared(
@@ -341,8 +362,19 @@ impl<'a> Binder<'a> {
         &mut self,
         origin: &Origin,
         declaration: &Declaration,
-        given: Vec<Typed>,
+        mut given: Vec<Typed>,
     ) -> Result<Typed, Error> {
+        let defaults = defaulted(declaration, given.len());
+        let text_default = defaults
+            .iter()
+            .any(|typed| matches!(typed.expr, Bound::Literal(Scalar::String(..))));
+        let collated = given.iter().any(|typed| {
+            matches!(typed.expr.data_type(), DataType::String(collation) if collation != Collation::utf8_binary())
+        });
+        if text_default && collated {
+            return Err(self.refuse(&Unsupported::CallForm("default arguments"), origin));
+        }
+        given.extend(defaults);
         let (bound, shapes) = match self.prepared(origin, declaration, given)? {
             Prepared::Done(typed) => return Ok(*typed),
             Prepared::Arguments(bound, shapes) => (bound, shapes),

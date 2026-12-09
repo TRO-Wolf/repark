@@ -1,7 +1,8 @@
 use repark_function_api::{
-    AggregateShape, Expect, Frame, Kind, Nullable, ResultType, Signature, WindowShape, WithinGroup,
+    AggregateShape, Expect, Frame, Kind, Nullable, Parameter, ResultType, Signature, WindowShape,
+    WithinGroup,
 };
-use repark_types::DataType;
+use repark_types::{DataType, Scalar};
 
 use crate::build::{Entry, counts, data, each, entry, function, one};
 use crate::rules::{
@@ -201,7 +202,14 @@ fn foldable_entries() -> Vec<Entry> {
     vec![
         entry(
             "percentile_approx",
-            counts(&["col", "percentage", "accuracy"], 2),
+            vec![Signature {
+                parameters: vec![
+                    Parameter::required("col"),
+                    Parameter::required("percentage"),
+                    Parameter::optional("accuracy", Scalar::Integer(10_000)),
+                ],
+                repeated: None,
+            }],
             function(
                 "percentile_approx",
                 crate::foldable::percentile_approx_rule,

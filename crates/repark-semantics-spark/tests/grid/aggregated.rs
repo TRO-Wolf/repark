@@ -331,12 +331,15 @@ fn define(seen: &mut Seen, items: &[ProjectItem], columns: &[ColumnId]) {
 }
 
 pub fn engine_lines(statement: &Statement) -> [Vec<String>; 3] {
+    lines_seen(statement, Seen::new())
+}
+
+pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
     let Statement::Query(query) = statement else {
         return [Vec::new(), Vec::new(), Vec::new()];
     };
     let (nodes, relation) = chain(&query.input);
     let columns: Vec<ColumnId> = relation.shows().iter().map(|shown| shown.id).collect();
-    let mut seen = Seen::new();
     for node in nodes.iter().rev() {
         match node {
             Plan::Project(project) => define(&mut seen, &project.items, &columns),

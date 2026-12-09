@@ -371,8 +371,14 @@ fn every_collating_row_cites_a_recorded_cell() {
 #[test]
 fn every_spelling_row_agrees_with_its_cells() {
     use repark_semantics_spark::SPELLINGS;
-    use repark_testkit::stored::Typed;
-    let sets = typing_sets();
+    use repark_testkit::stored::{AnswerSet, Typed};
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../repark-testkit/tests/fixtures/families");
+    let mut sets = typing_sets();
+    for set in ["b2", "b4"] {
+        let file = |kind: &str| root.join(format!("{set}.{kind}.txt"));
+        sets.push(AnswerSet::load(&file("requests"), &file("answers")).expect("a family set"));
+    }
     for row in SPELLINGS {
         let opening: String = row.template.chars().take_while(|c| *c != '\u{1}').collect();
         let closing: String = row
