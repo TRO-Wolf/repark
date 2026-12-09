@@ -10,15 +10,7 @@ change, made before the code that needs it.
 
 ## Notes for the next unit
 
-Not contract text. Unit A1, 2026-12-07. The grid is `tests/fixtures/binding.requests.txt` and
-`binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`
-kind (analysis alone: each projected item and filter with every column as its ordinal in the one relation
-read, and each extraction as a step). `b.*` (2,890): a table `ice.ns.t` with columns named like the table,
-an alias, the namespace and the catalog, read ten ways (no alias; aliased `q`, `a`, `k`, `st`, `t`; a
-temporary view `t` with and without an alias; an alias list; `USE ice.ns` then `t`), 132 spellings in the
-`SELECT` list and 25 in `WHERE`, under both `spark.sql.caseSensitive` settings. `n.*` (210): output names of
-105 written items. `g.*` (16): the SELECT forms of the 337-cell grid's eight top-level cells. `x.*` (24):
-lateral aliases, literal functions, metadata columns, extraction refusals, filters, a duplicate alias name.
+Not contract text. Unit A1, 2026-12-07. The grid and its cells are in [tests/grid/map.md](tests/grid/map.md).
 
 **The rule table** (`names.rs`, each row with the cells that justify it; the tests check every cited cell):
 
@@ -42,23 +34,6 @@ date, binary or interval literal as Spark's pretty form. Unit A2 adds calls and 
 postfix, `LIKE`, `IN`, function form, a kernel's spelling), casts (a cast of a named value keeps the name),
 `CASE`, `COLLATE`, and float, double (Java's text) and timestamp literals (`name.*`).
 
-**Measured results.** Grid (`b`, `x`): 2,914 cells, 855 bound equal, 2,051 refused with Spark's condition, 8
-reported not supported yet (a lateral alias, a literal function, a metadata column, a non-boolean filter, each
-under both settings), 0 off. Output names (`n`): 79 equal (73 named, 6 refused with Spark's condition), 131
-reported for a later unit. The 337 cells: 8 bound in full, 329 with the outer statement bound and the
-subquery reported for A4, none bound differently.
-
-**The corpus** (`tests/grid/corpus.rs`, ignored; `REPARK_ANALYZER_CORPUS` names a file of the P0 corpus's
-70,201 accepted query texts, one per line, escaped): counted by what stops each, and its single-relation
-projection items by output-name class. `REPARK_ANALYZER_CORPUS_STOP` (the stop to keep) and `REPARK_ANALYZER_CORPUS_PLANS` (a file for the plan of each statement bound in full) are read by the same test. The corpus records no catalog, so a statement that reads a table stops
-at the table's description; its count is the in-reach upper bound, not a bound count. It binds against `every_function` (the dialect's declarations and the seven `repark-fn-*` crates), not the test kit's suite.
-
-**Unit A2, 2026-12-07: types.** Measured by the recorder's `typing` kind (analysis alone, both ANSI settings
-per tuple, one stored answer when they agree): `tests/fixtures/typing.{ops1,ops2,more,extra}`. A citation is
-`cell:tuple` (`op.add:4,5` is `c4 + c5` over the 47-column population `p`; `edge.020.ansi` a `rows` cell).
-The population and the reason for each instance, the grids and their counts: the PR body and step 0's
-design. A tuple whose Spark type RePark cannot hold (`IndeterminateStringType`) is stored `unheld`.
-
 | File | Holds |
 |---|---|
 | `src/class.rs` | `Class`, the 26 type classes a row names; `class_of`; the numeric precedence |
@@ -72,8 +47,8 @@ design. A tuple whose Spark type RePark cannot hold (`IndeterminateStringType`) 
 | `src/output.rs` | names and error text of calls, casts and `CASE`; `SPELLINGS` (a function Spark prints another way: `(IF(a, b, c))`) |
 | `src/relations.rs` | the relation rule table (unit A3a): `RelationTable`, `SPARK_RELATIONS`, `spark_error`, `LimitCheck`, `SetBan`, `SetMerge` and `merged` (Spark's set output type), `operator_name`, `holds` |
 | `src/sorts.rs` | `SPARK_SORTS`: where a sort key is looked up, that a failed or ambiguous lookup falls through, the default direction and null order, the ordinal setting and its condition, `ORDER BY ALL`, the types that cannot be sorted and the types `DISTINCT` refuses; each rule cites cells of the sorted set |
-| `tests/grid/composed.rs`, `tests/fixtures/composed.*` | the composed set: 4,189 cells (unit A3a), binding against `every_function`; `REPARK_REWRITE_DIFFERENCES=1` rewrites `composed.differences.tsv`, `REPARK_COMPOSED_FRESH=<prefix>` compares a set recorded outside. ERR1's thirteen relation conditions compare parameters (`differing_parameters`, field `parameters`), others by name. Tests: `the_statement_lookup_holds_a_function_of_every_placed_family` (the kit's `placement.tsv`); `a_function_of_no_scalar_kind_is_refused_by_its_name`. the typing and composed harnesses tolerate no `TRY` message of the validator (no `TRY_LOWER_BOUND`); every bound plan of the typing, composed and sorted grids passes the validator. |
-| `tests/grid/sorted.rs`, `tests/fixtures/sorted.*` | the sorted set beside the composed set, on the same lookup; `REPARK_SORTED_FRESH` names a fresh set |
+| `src/aggregates.rs` | `SPARK_AGGREGATES` (unit A3c): the aggregate table with its cited cells, and the flags `GROUP_BY_ORDINAL` and `GROUP_BY_ALIASES`. `misplaced` raises each condition with Spark's parameters, `AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION` among them; `Misplaced::Where` stays refused by name as "the output name of an expression in an error", since Spark's `condition` parameter prints the whole WHERE condition, which the analyzer cannot print before the condition binds. `quoted_if_needed` is Spark's `QuotingUtils.quoteIfNeeded` for the alias in `aggExpr`. `approx_count_distinct` shows its first argument only. |
+| `tests/grid/`, `tests/fixtures/` | The grids, their harnesses and fixtures: [tests/grid/map.md](tests/grid/map.md). |
 
 **Relation conditions, unit ERR1.** The relation rules' `limit` refusals carry Spark's `dataType` (for `DATA_TYPE`) and `v` (for `IS_NEGATIVE`). `operator_name` prints `EXCEPT ALL` and `INTERSECT ALL` for the ALL forms (Spark's `Except.nodeName` and `Intersect.nodeName` add " All"); `UNION ALL` stays `UNION`. `INCOMPATIBLE_COLUMN_TYPE`'s `hint` is `relations::ANSI_OFF_HINT` when ANSI is on and the column's two types have a common type with ANSI off (Spark's `TypeCoercionValidation.getHintForOperatorCoercion`). Spark asks this of every column of the operation; `TypeRules::set_column` sees one column, so a statement whose later column also has no common type with ANSI off gets the hint where Spark gives none (no stored cell has that shape).
 
@@ -81,9 +56,7 @@ Example rows and their cells. Cast: `both(STRINGS, NUMERIC)` — `cast.int:15` (
 modes). Nullability: `forced(FLOATING, INTEGRAL, Yes)` — `cast.int:7` (nullable over a non-null double).
 Operator: `arith("+", .., Accepts::NumericOrInterval, Failure::WITH_ANSI)` — `op.add:4,5`, `edge.020.ansi`.
 
-**Generating rules, proved by the grid cell by cell** (`tests/grid/typing.rs` walks every tuple of every cell
-through the analyzer in both modes and fails on an answer that differs; `REPARK_NOT_SUPPORTED_YET` is counted
-apart and never as equal): a cast exists when the first row holding (from class, to class) says so for the mode
+**Generating rules, proved by the grid cell by cell** (the harness is in [tests/grid/map.md](tests/grid/map.md)): a cast exists when the first row holding (from class, to class) says so for the mode
 (`TRY_CAST`: ANSI's flat rows, legacy's nested rule); a pair no row holds is refused with Spark's condition and
 suggestion. An operator applies Spark's coercion steps in order until nothing changes; a step that would cast a
 value twice is reported to the analyzer as a chain (`TypeRules::chained`), so `c2 = c9` stores both casts.
@@ -97,11 +70,7 @@ shared reference, has default collation strength, so a bound's implicit collatio
 Not measured: the strength of a cast to a collated string and of a call over strings of two strengths (the
 table says default and strongest).
 
-**Fix round of A2, 2026-12-08** (`typing.fix`: `lit`, `set`, `tdef`, `case`, `names`, `char`, `mapkey`,
-`fail` cells). All grids: 216,186 cell-modes, 66,617 equal, 109,904 refused equal, 39,637 not yet, 28 known,
-0 off (these counts do not cover `typing.fix2`; see Fix 2 of A2 at the end); every not-yet and known class has its exact count in `tests/grid/typing/excuses.rs`, and a function the
-test declares (`coalesce`, `array`, `map`, `greatest`, `IF`) is counted not yet, never equal. Spark's rules
-also turn on things a column's type does not show; each is a table here.
+**Fix round of A2, 2026-12-08.** Spark's rules also turn on things a column's type does not show; each is a table here.
 - *Literals.* An integral literal beside a decimal is cast to `DECIMAL(digits, 0)` (`Side::minimum_decimal`;
   a `TINYINT` literal keeps its type's width, as `DataTypeUtils.fromLiteral`). An integral value compared by
   `<`, `<=`, `>`, `>=` with a decimal literal meets a `BIGINT` literal, floored or ceiled, or the call is
@@ -122,7 +91,7 @@ also turn on things a column's type does not show; each is a table here.
 - *Collation by shape.* Inputs' collations merge by shape (`mergeStructurally`): a string meets an array's
   strings, structs merge by position, other pairs must be equal; where that fails no collation step runs and
   the type error stands (`coll.shape.*`); a `CASE` whose values merge but stay unlike lists them with Spark's
-  `STRING COLLATE NULL` (`indeterminate_sql`). The harness's `COLLATE NULL` excuse now excuses only the `dataType` parameter (every other parameter is compared, and Spark's text must hold `COLLATE NULL` and the engine's must not).
+  `STRING COLLATE NULL` (`indeterminate_sql`).
 - *Can fail* (`FAIL_ROWS` for casts, `FAILING` for operators, each row citing executed `fail.*` edges in both
   modes): interval arithmetic and interval casts fail in both modes, a cast between an interval and a number
   when the ranges allow it (`Fails::Range`); a `VARIANT` source in both; `LIKE`, `ILIKE`, `RLIKE` in both
@@ -130,5 +99,3 @@ also turn on things a column's type does not show; each is a table here.
 - *Depth.* Every recursive walk over a type or a printed shape takes `stack::Depth` and `descend`, or is a loop.
 - *Not yet, by name:* `CHAR`/`VARCHAR` columns (the analyzer's `CharColumn`), a `CASE` whose literal `TRUE`
   makes it not nullable (the plan validator's rule), refusal text the dialect cannot print.
-
-**Fix 2 of A2.** `typing.fix2` holds 18 executed edges, `fail.163`-`fail.165` and `fail.167`-`fail.181` (both modes), the max-date edges `fail.118max` and `fail.119max` (both modes), 8 `over.*` edges (ANSI), 28 typing cells of the second review (`va.*`, `vd.*`, `vf.*`, `vg.*`, `vh.*`, `vk.*`, `vl.*`) and 3 `vw.` cells (a nested `CASE`; a string reference only in `ELSE`). The known differences live in `tests/grid/typing/differences.rs` (each with its reason, kind, the one field it excuses and its cells) and are counted in `tests/grid/typing/excuses.rs`; the over-declared failures of S3-3 are `OVER_DECLARED` in `tests/grid/typing/differences.rs`.

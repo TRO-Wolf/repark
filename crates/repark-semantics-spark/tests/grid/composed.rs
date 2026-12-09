@@ -209,7 +209,7 @@ fn engine_refusal(error: &Error) -> String {
     error.condition().name().to_string()
 }
 
-const PARAMETERS_COMPARED: [Condition; 13] = [
+const PARAMETERS_COMPARED: [Condition; 24] = [
     Condition::AssignmentArityMismatch,
     Condition::InvalidInlineTableNumColumnsMismatch,
     Condition::InvalidInlineTableCannotEvaluateExpressionInInlineTable,
@@ -223,6 +223,17 @@ const PARAMETERS_COMPARED: [Condition; 13] = [
     Condition::IncompatibleColumnType,
     Condition::UnsupportedFeatureSetOperationOnMapType,
     Condition::UnsupportedFeatureSetOperationOnVariantType,
+    Condition::MissingAggregation,
+    Condition::MissingGroupBy,
+    Condition::GroupByPosAggregate,
+    Condition::StarGroupByPos,
+    Condition::NestedAggregateFunction,
+    Condition::GroupByPosOutOfRange,
+    Condition::GroupByAggregate,
+    Condition::InvalidWhereCondition,
+    Condition::UnsupportedExprForOperator,
+    Condition::AggregateFunctionWithNondeterministicExpression,
+    Condition::OrderByPosOutOfRange,
 ];
 
 fn differing_parameters(error: &Error, answer: &Answer) -> Option<(String, String)> {

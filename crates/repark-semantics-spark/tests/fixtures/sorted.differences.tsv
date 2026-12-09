@@ -79,7 +79,7 @@ a3b.k75	corpus	refuses where Spark answers	outcome	not yet: a lateral column ali
 a3b.k78	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3b.k80	corpus	refuses where Spark answers	outcome	not yet: a parser with options	answered
 a3b.k81	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3b.k88	corpus	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3b.k88	corpus	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k90	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.k91	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3b.k93	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
@@ -97,12 +97,9 @@ a3b.s1.above1203	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_F
 a3b.s1.above121	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1242	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1257	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above1278	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.above1302	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above1330	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above1340	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1353	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above1367	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above1454	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1469	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above193	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
@@ -114,21 +111,16 @@ a3b.s1.above299	above	refuses where Spark answers	outcome	not yet: a join	answer
 a3b.s1.above327	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above369	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above395	above	refuses where Spark answers	outcome	not yet: a join	answered
-a3b.s1.above404	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above417	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above43	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above431	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above447	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above449	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above454	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above470	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above49	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.s1.above501	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above535	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above537	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above577	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3b.s1.above689	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above708	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above755	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above818	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above850	above	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -136,37 +128,8 @@ a3b.s1.above859	above	error text	condition	not yet: the non-scalar function max	
 a3b.s1.above884	above	error text	condition	not yet: a subquery	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.above895	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above932	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above98	above	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.all1368	all	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.all374	all	error text	condition	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.ordinals1	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1013	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1028	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1045	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1106	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1265	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals135	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1424	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1464	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals1480	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals297	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals304	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals348	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals350	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals375	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals426	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals482	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals485	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals488	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals523	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals546	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals65	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals692	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals713	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals745	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals897	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals937	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3b.s1.ordinals986	ordinals	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
 a3b.s1.paths103	paths	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3b.s1.paths1149	paths	error text	condition	not yet: element_at over a map	DATATYPE_MISMATCH.MAP_FUNCTION_DIFF_TYPES
 a3b.s1.paths1153	paths	refuses where Spark answers	outcome	not yet: the expression an extraction from a value that is no column	answered

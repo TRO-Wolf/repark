@@ -1,11 +1,13 @@
-use repark_analyzer::{AggregateRules, GroupSource, HavingSource, Misplaced};
+use repark_analyzer::{
+    AggregateRules, GroupSource, HavingSource, Misplaced, Offending, Unsupported,
+};
 use repark_conf::{Flag, Snapshot};
 use repark_error::Error;
-use repark_function_api::quoted_type;
+use repark_function_api::{quoted_id, quoted_type};
 use repark_types::{DataType, Scalar};
 
 use crate::names::Cited;
-use crate::relations::spark_error;
+use crate::relations::{not_yet, spark_error};
 use crate::sorts::{Unsortable, holds};
 
 pub const GROUP_BY_ORDINAL: Flag = Flag {
@@ -117,6 +119,21 @@ pub static SPARK_AGGREGATES: AggregateTable = AggregateTable {
     },
 };
 
+fn quoted_if_needed(name: &str) -> String {
+    let plain = name
+        .chars()
+        .next()
+        .is_some_and(|first| !first.is_ascii_digit())
+        && name
+            .chars()
+            .all(|letter| letter.is_ascii_alphanumeric() || letter == '_');
+    if plain {
+        name.to_string()
+    } else {
+        quoted_id(name)
+    }
+}
+
 impl AggregateRules for AggregateTable {
     fn sources(&self) -> &[GroupSource] {
         self.sources.rule
@@ -160,14 +177,44 @@ impl AggregateRules for AggregateTable {
         spark_error(without, &[])
     }
 
-    fn misplaced(&self, place: Misplaced) -> Error {
+    fn misplaced(&self, place: Misplaced, offending: &Offending) -> Error {
         let name = self
             .misplaced
             .rule
             .iter()
             .find(|(found, _)| *found == place)
             .map_or("INTERNAL_ERROR", |(_, name)| *name);
-        spark_error(name, &[])
+        let quoted = |sql: &String| format!("\"{sql}\"");
+        let parameters = match place {
+            Misplaced::Nested | Misplaced::StarOrdinal => Some(Vec::new()),
+            Misplaced::Grouping => offending
+                .qualified
+                .clone()
+                .map(|sql| vec![("sqlExpr", sql)]),
+            Misplaced::Ordinal => offending
+                .position
+                .as_ref()
+                .zip(offending.qualified.as_ref())
+                .map(|((index, alias), sql)| {
+                    vec![
+                        ("index", index.to_string()),
+                        ("aggExpr", format!("{sql} AS {}", quoted_if_needed(alias))),
+                    ]
+                }),
+            Misplaced::SortOverHaving => offending
+                .sql
+                .as_ref()
+                .map(|sql| vec![("invalidExprSqls", quoted(sql))]),
+            Misplaced::Nondeterministic => offending
+                .sql
+                .as_ref()
+                .map(|sql| vec![("sqlExpr", quoted(sql))]),
+            Misplaced::Where => None,
+        };
+        match parameters {
+            Some(parameters) => spark_error(name, &parameters),
+            None => not_yet(&Unsupported::OutputName("an expression in an error")),
+        }
     }
 
     fn groupable(&self, data_type: &DataType, sql: &str) -> Result<(), Error> {

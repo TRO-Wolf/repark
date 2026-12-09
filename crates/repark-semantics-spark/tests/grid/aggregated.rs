@@ -495,12 +495,13 @@ fn aggregate_cells() -> Vec<&'static str> {
     cells
 }
 
-fn named_by_spark(row: &str) -> bool {
+fn unprinted_where(row: &str) -> bool {
     let fields: Vec<&str> = row.split('\t').collect();
-    match (fields.get(4), fields.get(5)) {
-        (Some(engine), Some(spark)) => *engine == format!("not yet: the error {spark}"),
-        _ => false,
-    }
+    fields.get(4..6)
+        == Some(&[
+            "not yet: the output name of an expression in an error",
+            "INVALID_WHERE_CONDITION",
+        ])
 }
 
 #[test]
@@ -519,7 +520,7 @@ fn every_aggregate_rule_cites_an_aggregated_cell_that_agrees() {
     let disagreeing: Vec<&String> = judged
         .rows
         .iter()
-        .filter(|row| !named_by_spark(row))
+        .filter(|row| !unprinted_where(row))
         .collect();
     assert!(disagreeing.is_empty(), "{disagreeing:#?}");
 }

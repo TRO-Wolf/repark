@@ -4,6 +4,7 @@ mod analysis;
 mod catalog;
 mod command;
 mod function;
+mod grouping;
 mod parsing;
 mod relation;
 mod typing;
@@ -261,6 +262,17 @@ conditions! {
     UnsupportedFeatureSetOperationOnMapType => relation::UNSUPPORTED_FEATURE_SET_OPERATION_ON_MAP_TYPE,
     UnsupportedFeatureSetOperationOnVariantType => relation::UNSUPPORTED_FEATURE_SET_OPERATION_ON_VARIANT_TYPE,
     DatatypeMismatchInputSizeNotOne => function::DATATYPE_MISMATCH_INPUT_SIZE_NOT_ONE,
+    MissingAggregation => grouping::MISSING_AGGREGATION,
+    MissingGroupBy => grouping::MISSING_GROUP_BY,
+    GroupByPosAggregate => grouping::GROUP_BY_POS_AGGREGATE,
+    StarGroupByPos => grouping::STAR_GROUP_BY_POS,
+    NestedAggregateFunction => grouping::NESTED_AGGREGATE_FUNCTION,
+    GroupByPosOutOfRange => grouping::GROUP_BY_POS_OUT_OF_RANGE,
+    GroupByAggregate => grouping::GROUP_BY_AGGREGATE,
+    InvalidWhereCondition => grouping::INVALID_WHERE_CONDITION,
+    UnsupportedExprForOperator => grouping::UNSUPPORTED_EXPR_FOR_OPERATOR,
+    AggregateFunctionWithNondeterministicExpression => grouping::AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION,
+    OrderByPosOutOfRange => grouping::ORDER_BY_POS_OUT_OF_RANGE,
 }
 
 struct Entry {

@@ -14,7 +14,7 @@ use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::output::Shape;
 use crate::relation::{Output, OutputItem, stack_of};
-use crate::rules::{GroupSource, HavingSource, Misplaced, SortSource};
+use crate::rules::{GroupSource, HavingSource, Misplaced, Offending, SortSource};
 use crate::scope::{Entry, ScopeStack};
 use crate::sort::{Fallback, shown};
 use crate::unsupported::Unsupported;
@@ -182,9 +182,12 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
         let Some(mut defs) = self.collected.take() else {
-            let rules = self.inputs.dialect.aggregates();
             return Err(match self.misplaced {
-                Some(place) => self.place(rules.misplaced(place), origin),
+                Some(place) => {
+                    let offending = self.offending(origin, name, args, distinct, stack);
+                    let rules = self.inputs.dialect.aggregates();
+                    self.place(rules.misplaced(place, &offending), origin)
+                }
                 None => self.refuse(&Unsupported::FunctionKind(name.to_string()), origin),
             });
         };
@@ -253,10 +256,6 @@ impl Binder<'_> {
         let Bound::Call(call) = typed.expr else {
             return Err(self.refuse(&Unsupported::Aggregate, origin));
         };
-        if call.arguments.iter().any(|argument| self.per_row(argument)) {
-            let rules = self.inputs.dialect.aggregates();
-            return Err(self.place(rules.misplaced(Misplaced::Nondeterministic), origin));
-        }
         let shape = match (
             self.inputs.dialect.aggregates().spelled(name, args.len()),
             typed.shape,
@@ -280,6 +279,17 @@ impl Binder<'_> {
         } else {
             shape
         };
+        if call.arguments.iter().any(|argument| self.per_row(argument)) {
+            let offending = Offending {
+                sql: self.sql_of(&shape),
+                ..Offending::default()
+            };
+            let rules = self.inputs.dialect.aggregates();
+            return Err(self.place(
+                rules.misplaced(Misplaced::Nondeterministic, &offending),
+                origin,
+            ));
+        }
         let call = AggregateCall {
             signature: call.signature,
             arguments: call.arguments,
@@ -487,7 +497,10 @@ impl Binder<'_> {
                 && let Some(position) = rules.ordinal(value, self.inputs.settings)
             {
                 if star {
-                    return Err(self.place(rules.misplaced(Misplaced::StarOrdinal), &key.origin));
+                    return Err(self.place(
+                        rules.misplaced(Misplaced::StarOrdinal, &Offending::default()),
+                        &key.origin,
+                    ));
                 }
                 let found = usize::try_from(position)
                     .ok()
@@ -497,7 +510,10 @@ impl Binder<'_> {
                     return Err(self.place(rules.out_of_range(position, items.len()), &key.origin));
                 };
                 if uses(&item.value, made) {
-                    return Err(self.place(rules.misplaced(Misplaced::Ordinal), &key.origin));
+                    let offending = self.ordinal_offending(position, item, written, made, stack);
+                    return Err(
+                        self.place(rules.misplaced(Misplaced::Ordinal, &offending), &key.origin)
+                    );
                 }
                 out.push(self.keyed(item.value.clone(), &key.origin)?);
                 continue;
@@ -508,6 +524,57 @@ impl Binder<'_> {
             out.push(self.keyed(bound?.expr, &key.origin)?);
         }
         Ok(out)
+    }
+
+    fn offending(
+        &mut self,
+        origin: &Origin,
+        name: &str,
+        args: &[&Expr],
+        distinct: bool,
+        stack: &ScopeStack,
+    ) -> Offending {
+        match self.aggregate_bound(origin, name, args, distinct, stack) {
+            Ok((_, shape, _, _)) => Offending {
+                sql: self.sql_of(&shape),
+                qualified: self.sql_of(&qualified(&shape, stack)),
+                position: None,
+            },
+            Err(_) => Offending::default(),
+        }
+    }
+
+    fn ordinal_offending(
+        &mut self,
+        position: i64,
+        item: &Item,
+        written: &[Expr],
+        made: &[ColumnId],
+        stack: &ScopeStack,
+    ) -> Offending {
+        let aggregate = matches!(&item.value, Bound::Column(found) if made.contains(&found.id));
+        let at = usize::try_from(position)
+            .ok()
+            .and_then(|at| at.checked_sub(1));
+        let Some(value) = at.and_then(|at| written.get(at)).filter(|_| aggregate) else {
+            return Offending::default();
+        };
+        let value = if let ExprKind::Alias { value, .. } = &value.kind {
+            value.as_ref()
+        } else {
+            value
+        };
+        let saved = (self.collected.replace(Vec::new()), self.misplaced.take());
+        let bound = self.expr(value, stack);
+        (self.collected, self.misplaced) = saved;
+        let Ok(bound) = bound else {
+            return Offending::default();
+        };
+        Offending {
+            sql: self.sql_of(&bound.shape),
+            qualified: self.sql_of(&qualified(&bound.shape, stack)),
+            position: Some((position, item.name.clone())),
+        }
     }
 
     fn is_all(
@@ -789,4 +856,58 @@ pub(crate) struct Above<'k> {
     pub keys: &'k [Keyed],
     pub grouped: bool,
     pub having: bool,
+}
+
+fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
+    let mut out = shape.clone();
+    let mut pending = vec![&mut out];
+    while let Some(current) = pending.pop() {
+        if let Shape::Column(name) = &*current {
+            if let Some(path) = qualifier_of(name, stack) {
+                *current = Shape::Path(path);
+            }
+            continue;
+        }
+        match current {
+            Shape::Field { input, .. }
+            | Shape::Cast { input, .. }
+            | Shape::Collate { input, .. } => {
+                pending.push(input);
+            }
+            Shape::Element { input, key } => {
+                pending.push(input);
+                pending.push(key);
+            }
+            Shape::Call { arguments, .. } => pending.extend(arguments.iter_mut()),
+            Shape::Case {
+                branches,
+                otherwise,
+            } => {
+                for (condition, value) in branches {
+                    pending.push(condition);
+                    pending.push(value);
+                }
+                if let Some(value) = otherwise {
+                    pending.push(value);
+                }
+            }
+            Shape::Alias(_)
+            | Shape::Column(_)
+            | Shape::Path(_)
+            | Shape::Expanded(_)
+            | Shape::Literal(_) => {}
+        }
+    }
+    out
+}
+
+fn qualifier_of(name: &str, stack: &ScopeStack) -> Option<Vec<String>> {
+    let (entry, _) = stack
+        .innermost()?
+        .columns()
+        .find(|(_, column)| column.name.eq_ignore_ascii_case(name))?;
+    let qualifier = entry.qualifiers.iter().max_by_key(|parts| parts.len())?;
+    let mut path = qualifier.clone();
+    path.push(name.to_string());
+    Some(path)
 }

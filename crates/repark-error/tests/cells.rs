@@ -131,7 +131,7 @@ fn python_class(family: Family) -> &'static str {
 #[test]
 fn every_cell_renders_the_text_spark_printed() {
     let cells = read_cells();
-    assert_eq!(cells.len(), 213);
+    assert_eq!(cells.len(), 224);
     for cell in &cells {
         let error = build(cell);
         let condition = error.condition();

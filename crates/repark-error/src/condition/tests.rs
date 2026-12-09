@@ -232,3 +232,52 @@ fn the_conditions_of_relations_and_mask_name_sparks_parameters() {
         assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
     }
 }
+
+#[test]
+fn the_conditions_of_grouping_and_sorting_name_sparks_parameters() {
+    for (condition, state, parameters) in [
+        (
+            Condition::MissingAggregation,
+            "42803",
+            vec!["expression", "expressionAnyValue"],
+        ),
+        (Condition::MissingGroupBy, "42803", vec![]),
+        (
+            Condition::GroupByPosAggregate,
+            "42903",
+            vec!["index", "aggExpr"],
+        ),
+        (Condition::StarGroupByPos, "0A000", vec![]),
+        (Condition::NestedAggregateFunction, "42607", vec![]),
+        (
+            Condition::GroupByPosOutOfRange,
+            "42805",
+            vec!["index", "size"],
+        ),
+        (Condition::GroupByAggregate, "42903", vec!["sqlExpr"]),
+        (
+            Condition::InvalidWhereCondition,
+            "42903",
+            vec!["condition", "expressionList"],
+        ),
+        (
+            Condition::UnsupportedExprForOperator,
+            "42K0E",
+            vec!["invalidExprSqls"],
+        ),
+        (
+            Condition::AggregateFunctionWithNondeterministicExpression,
+            "42845",
+            vec!["sqlExpr"],
+        ),
+        (
+            Condition::OrderByPosOutOfRange,
+            "42805",
+            vec!["index", "size"],
+        ),
+    ] {
+        assert_eq!(condition.parameters(), parameters, "{}", condition.name());
+        assert_eq!(condition.sql_state(), Some(state), "{}", condition.name());
+        assert_eq!(condition.family(), Family::Analysis, "{}", condition.name());
+    }
+}

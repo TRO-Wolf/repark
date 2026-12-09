@@ -268,7 +268,7 @@ pub fn merged(operation: SetOperation, left: &DataType, right: &DataType) -> Dat
     }
 }
 
-fn not_yet(what: &Unsupported) -> Error {
+pub(crate) fn not_yet(what: &Unsupported) -> Error {
     Error::new(
         Condition::ReparkNotSupportedYet,
         [

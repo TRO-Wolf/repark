@@ -56,7 +56,7 @@ a3c.k204	corpus	binding	filters
 a3c.k205	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3c.k206	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k208	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k212	corpus	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.k212	corpus	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k213	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k214	corpus	binding	filters		
 a3c.k216	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
@@ -147,7 +147,6 @@ a3c.k376	corpus	error text	condition	not yet: the expression an extraction from 
 a3c.k377	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k381	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k382	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3c.k383	corpus	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
 a3c.k39	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k390	corpus	binding	filters		
 a3c.k393	corpus	binding	filters		
@@ -228,7 +227,6 @@ a3c.k72	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERA
 a3c.k74	corpus	binding	filters		
 a3c.k76	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k78	corpus	error text	condition	not yet: the non-scalar function count	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
-a3c.k81	corpus	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
 a3c.k82	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k83	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k86	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
@@ -281,363 +279,81 @@ a3c.s1.calls443	calls	error text	condition	not yet: a call with IGNORE or RESPEC
 a3c.s1.calls505	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls506	calls	error text	condition	not yet: a call with WITHIN GROUP	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 a3c.s1.calls605	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.calls621	calls	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
 a3c.s1.calls655	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls745	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.calls985	calls	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.checks1016	checks	error text	condition	not yet: the error GROUP_BY_AGGREGATE	GROUP_BY_AGGREGATE
-a3c.s1.checks1034	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
 a3c.s1.checks1061	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1063	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks1073	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1080	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks1100	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1113	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1118	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
 a3c.s1.checks1132	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1141	checks	error text	condition	not yet: a window	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES
-a3c.s1.checks1174	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1176	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks1188	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1204	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1210	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks1211	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
 a3c.s1.checks1220	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks1232	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks1241	checks	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
+a3c.s1.checks1241	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks1259	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1261	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks154	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks171	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.s1.checks182	checks	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
-a3c.s1.checks223	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
+a3c.s1.checks182	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks227	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.s1.checks239	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks249	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
 a3c.s1.checks263	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks314	checks	error text	condition	not yet: the error GROUP_BY_AGGREGATE	GROUP_BY_AGGREGATE
 a3c.s1.checks319	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks321	checks	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.checks356	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks376	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks388	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks390	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks399	checks	error text	condition	not yet: the error GROUP_BY_AGGREGATE	GROUP_BY_AGGREGATE
-a3c.s1.checks448	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks463	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks482	checks	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.checks483	checks	error text	condition	not yet: the error GROUP_BY_AGGREGATE	GROUP_BY_AGGREGATE
 a3c.s1.checks489	checks	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.checks497	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks499	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks529	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
 a3c.s1.checks554	checks	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.checks561	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks565	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks581	checks	error text	condition	not yet: the error INVALID_WHERE_CONDITION	INVALID_WHERE_CONDITION
-a3c.s1.checks638	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
+a3c.s1.checks581	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks650	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.s1.checks656	checks	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
-a3c.s1.checks664	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks671	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.checks672	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks679	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks691	checks	error text	condition	not yet: the error GROUP_BY_AGGREGATE	GROUP_BY_AGGREGATE
-a3c.s1.checks752	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
+a3c.s1.checks656	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks773	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks775	checks	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
+a3c.s1.checks775	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks776	checks	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.checks788	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks806	checks	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.checks839	checks	error text	condition	not yet: the error INVALID_WHERE_CONDITION	INVALID_WHERE_CONDITION
-a3c.s1.checks882	checks	error text	condition	not yet: the error GROUP_BY_AGGREGATE	GROUP_BY_AGGREGATE
-a3c.s1.checks947	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.checks963	checks	error text	condition	not yet: the error INVALID_WHERE_CONDITION	INVALID_WHERE_CONDITION
-a3c.s1.checks970	checks	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
+a3c.s1.checks839	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
+a3c.s1.checks963	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks982	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks99	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.s1.checks995	checks	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
-a3c.s1.having1024	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having1033	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having1064	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having1122	having	error text	condition	not yet: the error MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having1123	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having1152	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having1162	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having120	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having122	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having1263	having	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.having252	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having257	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having308	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having343	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having355	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having384	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
+a3c.s1.having1122	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having425	having	error text	condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having451	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having476	having	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having526	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having575	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having596	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having601	having	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.having645	having	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having750	having	error text	condition	not yet: the error MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.having476	having	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.having645	having	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.having750	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having759	having	error text	condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having785	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having804	having	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.having814	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having838	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having84	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having86	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having862	having	error text	condition	not yet: the error MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having933	having	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.having941	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.having987	having	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.keys1000	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1006	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1017	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1051	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1054	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys1055	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys1095	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1109	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1165	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys1197	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1209	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys1229	keys	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
+a3c.s1.having862	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.keys1240	keys	error text	condition	not yet: a lateral column alias	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.keys1243	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys126	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys1266	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys150	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys155	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
 a3c.s1.keys232	keys	error text	condition	not yet: a lateral column alias	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.keys244	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys298	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys316	keys	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.keys335	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys386	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys398	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys404	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys407	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys414	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys484	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys503	keys	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.keys504	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys577	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys598	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys622	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys627	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys653	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys662	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys667	keys	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.keys680	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys700	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys740	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys762	keys	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.keys778	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys789	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys807	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys827	keys	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.keys85	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys869	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys898	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys904	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys910	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys924	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys95	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys962	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.keys969	keys	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.keys97	keys	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordered1044	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1046	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered106	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered1070	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1082	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1084	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered1086	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1090	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1105	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.s1.ordered1114	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1124	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered1169	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1171	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered1180	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1182	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.s1.ordered1206	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1223	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered1226	ordered	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3c.s1.ordered124	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered152	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered166	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered172	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered184	ordered	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3c.s1.ordered185	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered218	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered238	ordered	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3c.s1.ordered301	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered315	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered328	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered332	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered338	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered351	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered365	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered400	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered413	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered418	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered458	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered496	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered523	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered534	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered583	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered641	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.s1.ordered666	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered702	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered714	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered742	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered746	ordered	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
+a3c.s1.keys598	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
+a3c.s1.keys740	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
+a3c.s1.keys807	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
+a3c.s1.ordered106	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered1084	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered1124	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered1171	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered124	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered152	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered166	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered185	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered328	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered351	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered365	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered400	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered413	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered418	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered523	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered534	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered666	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered702	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered714	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered742	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
 a3c.s1.ordered811	ordered	error text	condition	not yet: the non-scalar function min	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.s1.ordered816	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered819	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered836	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered842	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered844	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered848	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered851	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered863	ordered	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.s1.ordered876	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered893	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered931	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered938	ordered	refuses where Spark answers	outcome	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	answered
-a3c.s1.ordered939	ordered	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3c.s1.ordered945	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordered956	ordered	error text	condition	not yet: the error ORDER_BY_POS_OUT_OF_RANGE	ORDER_BY_POS_OUT_OF_RANGE
-a3c.s1.ordered979	ordered	error text	condition	not yet: the error MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered989	ordered	error text	condition	not yet: the error MISSING_GROUP_BY	MISSING_GROUP_BY
-a3c.s1.ordinals1001	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1013	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1019	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1025	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1026	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1037	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals1038	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1047	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1066	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals109	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1093	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1137	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals114	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals1149	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals1159	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1166	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals118	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals1201	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1202	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1212	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1219	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals1228	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals1260	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals1274	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals136	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals138	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals142	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals180	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals192	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals196	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals207	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals214	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals229	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals234	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals237	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals245	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals256	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals267	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals274	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals278	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals283	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals288	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals305	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals311	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals334	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals337	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals340	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals341	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals359	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals361	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals379	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals397	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals401	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals428	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals433	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals444	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals455	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals485	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals488	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals511	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals547	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals552	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals588	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals609	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals625	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals686	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals694	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals709	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals727	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals743	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals751	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals783	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals79	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals791	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals809	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals83	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals835	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals853	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals88	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals881	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals891	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals896	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals901	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals917	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals955	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals96	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals960	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals964	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals971	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals975	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.ordinals983	ordinals	error text	condition	not yet: the error STAR_GROUP_BY_POS	STAR_GROUP_BY_POS
-a3c.s1.ordinals988	ordinals	error text	condition	not yet: the error GROUP_BY_POS_OUT_OF_RANGE	GROUP_BY_POS_OUT_OF_RANGE
-a3c.s1.ordinals997	ordinals	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.ordinals999	ordinals	error text	condition	not yet: the error GROUP_BY_POS_AGGREGATE	GROUP_BY_POS_AGGREGATE
-a3c.s1.paths350	paths	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
+a3c.s1.ordered816	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered819	ordered	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered836	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered844	ordered	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered848	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered893	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered938	ordered	refuses where Spark answers	outcome	UNSUPPORTED_EXPR_FOR_OPERATOR	answered
+a3c.s1.ordered979	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.paths546	paths	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	FIELD_NOT_FOUND
-a3c.s1.paths682	paths	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.paths732	paths	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.paths780	paths	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3c.s1.paths958	paths	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
 a3c2.s2.types642	types	column	types	ARRAY<STRUCT<a: INT>> elements not null	ARRAY<STRUCT<a: INT COMMENT 'x'>> elements not null
-a3cf1.n.fields0	fields	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3cf1.n.fields3	fields	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3cf1.n.fields4	fields	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-a3cf1.n.varying0	varying	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
-a3cf1.n.varying1	varying	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+a3cf1.n.varying0	varying	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3cv.s11.calls671	calls	column	types	STRUCT<a: INT>,INTERVAL HOUR TO SECOND	STRUCT<a: INT COMMENT 'x'>,INTERVAL HOUR TO SECOND
 a3cv.s12.types421	types	column	types	TINYINT,STRUCT<a: INT>	TINYINT,STRUCT<a: INT COMMENT 'x'>
-va3.d.danger156	danger	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-va3.d.danger157	danger	error text	condition	not yet: the error MISSING_AGGREGATION	MISSING_AGGREGATION
-va3.d.danger222	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger223	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger224	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger225	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger226	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger227	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger228	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger229	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger230	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger231	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger232	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger233	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger236	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
-va3.d.danger237	danger	error text	condition	not yet: the error AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
 va3.d.danger242	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger243	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger244	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
@@ -646,7 +362,7 @@ va3.d.danger248	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WIT
 va3.d.danger249	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
 va3.d.danger250	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
 va3.d.danger251	danger	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
-va3.d.danger46	danger	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
-va3.d.danger47	danger	refuses where Spark answers	outcome	not yet: the error MISSING_AGGREGATION	answered
+va3.d.danger46	danger	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
+va3.d.danger47	danger	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 va3.d.danger74	danger	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 va3.d.danger75	danger	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
