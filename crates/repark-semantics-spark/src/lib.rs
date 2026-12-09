@@ -9,6 +9,7 @@ mod collation;
 mod common;
 mod dialect;
 mod identifiers;
+mod joins;
 mod names;
 mod operators;
 mod output;
@@ -28,6 +29,7 @@ pub use collation::{COLLATING, CollatingRow};
 pub use common::{Merge, Width, tightest, wider, wider_common};
 pub use dialect::Spark;
 pub use identifiers::SparkIdentifiers;
+pub use joins::{JoinTable, SPARK_JOINS};
 pub use names::{Answer, Cited, NameTable, QualifierRow, SPARK_NAMES, StepRow};
 pub use operators::{
     BOOLEAN_EQUALITY, Beyond, BooleanRow, FAILING, FailingRow, LITERAL_FUNCTIONS, LITERAL_REWRITES,

@@ -32,7 +32,8 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
                 Some(Unsupported::Relation("Alias with a qualifier"))
             }
         }
-        RelationKind::Join { .. } | RelationKind::AsOfJoin { .. } => Some(Unsupported::Join),
+        RelationKind::Join { lateral, .. } => lateral.then_some(Unsupported::LateralJoin),
+        RelationKind::AsOfJoin { .. } => Some(Unsupported::Join),
         RelationKind::Pivot { .. } | RelationKind::Unpivot { .. } => {
             Some(Unsupported::Relation(kind.tag()))
         }

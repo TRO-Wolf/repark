@@ -9,6 +9,7 @@ pub enum Unsupported {
     RowChange(&'static str),
     Relation(&'static str),
     Join,
+    LateralJoin,
     Aggregate,
     GroupingSets,
     Window,
@@ -52,6 +53,7 @@ impl Unsupported {
             Unsupported::RowChange(kind) => format!("the row change {kind}"),
             Unsupported::Relation(kind) => format!("the relation {kind}"),
             Unsupported::Join => "a join".to_string(),
+            Unsupported::LateralJoin => "a LATERAL join".to_string(),
             Unsupported::Aggregate => "GROUP BY or an aggregate".to_string(),
             Unsupported::GroupingSets => "GROUPING SETS, ROLLUP or CUBE".to_string(),
             Unsupported::Window => "a window".to_string(),
@@ -119,7 +121,7 @@ impl Unsupported {
             | Unsupported::ArrayOfStructField
             | Unsupported::LongQualifier
             | Unsupported::LateralAlias => "A3",
-            Unsupported::Subquery | Unsupported::OuterReference => "A4",
+            Unsupported::Subquery | Unsupported::OuterReference | Unsupported::LateralJoin => "A4",
             Unsupported::Condition(_) => "A5",
             Unsupported::Lambda
             | Unsupported::Expression(_)

@@ -21,6 +21,10 @@ use crate::support::{
 pub const SETS: &[&str] = &["a3.", "f2.", "f3."];
 const PAIR: &str = "CREATE TEMPORARY VIEW p AS SELECT ";
 const NAMESPACE: &str = "CREATE NAMESPACE ice.ns";
+const DERIVED_VIEWS: [&str; 2] = [
+    "CREATE TEMPORARY VIEW r AS SELECT a, b AS c FROM p",
+    "CREATE TEMPORARY VIEW s AS SELECT b AS c, a AS d FROM q",
+];
 const HEADER: &str = "cell\tshape\tkind\tfield\tengine\tspark";
 const REWRITE: &str = "REPARK_REWRITE_DIFFERENCES";
 const PASSED: [&str; 3] = [
@@ -94,9 +98,15 @@ impl Engine {
         }
     }
 
-    fn table(&self, name: &str, values: [&str; 2], nullable: bool) -> Option<Relation> {
+    fn table(
+        &self,
+        name: &str,
+        values: [&str; 2],
+        names: [&str; 2],
+        nullable: bool,
+    ) -> Option<Relation> {
         let mut columns = Vec::new();
-        for (value, column) in values.iter().zip(["a", "b"]) {
+        for (value, column) in values.iter().zip(names) {
             let (data_type, held) = self.fields.get(*value)?;
             columns.push(Field::new(column, data_type.clone(), *held || nullable));
         }
@@ -108,25 +118,42 @@ impl Engine {
     }
 
     fn world(&self, setup: &[String]) -> Result<World, String> {
-        if setup.iter().any(|statement| statement == NAMESPACE) {
-            return Ok(world(setup));
-        }
-        let mut catalog = MemoryCatalog::new();
-        catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
+        let mut built = if setup.iter().any(|statement| statement == NAMESPACE) {
+            world(setup)
+        } else {
+            let mut catalog = MemoryCatalog::new();
+            catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
+            World {
+                catalog,
+                context: Context::spark(&[]),
+            }
+        };
+        let mut last = None;
         for statement in setup {
-            if let Some((left, right)) = pair(statement) {
-                for (name, nullable) in [("p", false), ("q", true)] {
-                    let table = self
-                        .table(name, [left, right], nullable)
-                        .ok_or_else(|| format!("no recorded column for {statement}"))?;
-                    catalog.temporary(table).map_err(|e| e.message())?;
-                }
+            let tables: &[(&str, [usize; 2], [&str; 2], bool)] = if pair(statement).is_some() {
+                &[
+                    ("p", [0, 1], ["a", "b"], false),
+                    ("q", [0, 1], ["a", "b"], true),
+                ]
+            } else if statement == DERIVED_VIEWS[0] {
+                &[("r", [0, 1], ["a", "c"], false)]
+            } else if statement == DERIVED_VIEWS[1] {
+                &[("s", [1, 0], ["c", "d"], true)]
+            } else {
+                &[]
+            };
+            if let Some(found) = pair(statement) {
+                last = Some([found.0, found.1]);
+            }
+            for (name, [first, second], names, nullable) in tables {
+                let values = last.ok_or_else(|| format!("no pair before {statement}"))?;
+                let table = self
+                    .table(name, [values[*first], values[*second]], *names, *nullable)
+                    .ok_or_else(|| format!("no recorded column for {statement}"))?;
+                built.catalog.temporary(table).map_err(|e| e.message())?;
             }
         }
-        Ok(World {
-            catalog,
-            context: Context::spark(&[]),
-        })
+        Ok(built)
     }
 
     pub fn bind(&self, answer: &Answer) -> Result<Result<Statement, Error>, String> {

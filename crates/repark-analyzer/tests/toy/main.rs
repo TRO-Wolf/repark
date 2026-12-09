@@ -163,6 +163,10 @@ impl Operators for ToyOperators {
 }
 
 impl Dialect for Toy {
+    fn joins(&self) -> &dyn repark_analyzer::JoinRules {
+        &relations::ToyJoins
+    }
+
     fn names(&self) -> &dyn NameRules {
         &ToyNames
     }
@@ -374,9 +378,9 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A4",
         ),
         (
-            "SELECT a.k FROM ice.ns.t a JOIN ice.ns.t b ON a.k = b.k",
-            "a join",
-            "A3",
+            "SELECT a.k FROM ice.ns.t a JOIN LATERAL (SELECT a.k) b",
+            "a LATERAL join",
+            "A4",
         ),
         (
             "WITH RECURSIVE c AS (SELECT 1) SELECT * FROM c",

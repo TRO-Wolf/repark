@@ -96,6 +96,10 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A3c-C4 | refuses where Spark answers | `GROUPING SETS`, `ROLLUP`, `CUBE`, `PIVOT`, `UNPIVOT` and `FILTER (WHERE ...)` are refused by name. About 340 corpus statements stop there first. |
 | A3c-C5 | cost | Binding an aggregate query grows with the square of the select list's length: about 4.5 seconds for 2,000 items in a debug build. It ends, and the answers are right. |
 | A3c-C6 | latent | The check of a select item against the keys does not look inside a lambda or a subquery. Both are refused before it today. |
+| A3d-C1 | wrong column order, on a form the corpus never uses | A qualified star whose qualifier names three `USING` sides lists the hidden keys in the order of the relations; Spark lists the newest first. Two stored cells. |
+| A3d-C2 | wrong columns, on a form the corpus never uses | `USING (a, a)`: Spark lists the hidden key twice under a qualified star, the engine once. |
+| A3d-C3 | refuses where Spark answers | An aliased join in parentheses, `(q JOIN r USING (a)) x`, is refused by name. A `LATERAL` join is refused by name; it is the first stop of 212 corpus statements and belongs to the subquery unit. `NATURAL` with `LEFT SEMI` or `LEFT ANTI` is refused by name, where Spark fails without a condition. |
+| A3d-C4 | error text | After `FULL JOIN ... USING`, `HAVING` over a qualified key gives another condition than Spark's. An aggregate or a window in a join's `ON` is refused by name, where Spark reports an unsupported expression. Where a name is ambiguous and wrong in a second way, which error wins belongs to unit A5. |
 
 ## Ideas this follows
 

@@ -1,6 +1,7 @@
 use repark_analyzer::{
-    AggregateRules, GroupSource, LimitValue, Misplaced, Offending, OnFailure, RelationKind,
-    RelationRules, RelationSource, SetOperation, SortRules, SortSource,
+    AggregateRules, CommonNames, GroupSource, JoinKind, JoinRules, JoinSide, LimitValue, Misplaced,
+    Offending, OnFailure, RelationKind, RelationRules, RelationSource, SetOperation, SortRules,
+    SortSource, UsingKey,
 };
 use repark_conf::Snapshot;
 use repark_error::Error;
@@ -325,4 +326,44 @@ fn the_toy_looks_up_a_sort_key_in_the_output_only_and_puts_nulls_last() {
     );
     let refused = bind_with(&Toy, &functions, "SELECT b FROM ice.ns.t ORDER BY b").unwrap_err();
     assert!(refused.message().contains("toy: booleans have no order"));
+}
+
+pub struct ToyJoins;
+
+impl JoinRules for ToyJoins {
+    fn not_boolean(&self, sql: &str) -> Error {
+        Error::internal(format!("toy: {sql} is no condition"))
+    }
+
+    fn not_deterministic(&self, sql: &str) -> Error {
+        Error::internal(format!("toy: {sql} differs per row"))
+    }
+
+    fn using_missing(&self, name: &str, _side: JoinSide, _columns: &[String]) -> Error {
+        Error::internal(format!("toy: no {name} to join on"))
+    }
+
+    fn using_key(&self, kind: JoinKind) -> UsingKey {
+        match kind {
+            JoinKind::Full => UsingKey::Merged,
+            JoinKind::Right => UsingKey::Right,
+            JoinKind::Inner | JoinKind::Left | JoinKind::Semi | JoinKind::Anti => UsingKey::Left,
+        }
+    }
+
+    fn merge(&self) -> &'static str {
+        "coalesce"
+    }
+
+    fn natural(&self) -> CommonNames {
+        CommonNames::Lookup
+    }
+
+    fn natural_kinds(&self) -> &[JoinKind] {
+        &[JoinKind::Inner, JoinKind::Left]
+    }
+
+    fn qualified_star_hidden(&self) -> bool {
+        false
+    }
 }

@@ -392,7 +392,46 @@ pub trait AggregateRules {
     fn spelled(&self, written: &str, count: usize) -> Option<(String, usize)>;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JoinSide {
+    Left,
+    Right,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum UsingKey {
+    Left,
+    Right,
+    Merged,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CommonNames {
+    Exact,
+    Lookup,
+}
+
+pub trait JoinRules {
+    fn not_boolean(&self, sql: &str) -> Error;
+
+    fn not_deterministic(&self, sql: &str) -> Error;
+
+    fn using_missing(&self, name: &str, side: JoinSide, columns: &[String]) -> Error;
+
+    fn using_key(&self, kind: crate::JoinKind) -> UsingKey;
+
+    fn merge(&self) -> &'static str;
+
+    fn natural(&self) -> CommonNames;
+
+    fn natural_kinds(&self) -> &[crate::JoinKind];
+
+    fn qualified_star_hidden(&self) -> bool;
+}
+
 pub trait Dialect {
+    fn joins(&self) -> &dyn JoinRules;
+
     fn names(&self) -> &dyn NameRules;
 
     fn identifiers(&self) -> &dyn Identifiers;

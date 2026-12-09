@@ -79,7 +79,12 @@ impl Lookup<'_> {
                         continue;
                     }
                     for column in &entry.columns {
-                        if column.access == wanted
+                        let access = if column.access == Access::Qualified && at > 0 {
+                            Access::Hidden
+                        } else {
+                            column.access
+                        };
+                        if access == wanted
                             && self.same(name, &column.name)
                             && !found.iter().any(|seen| seen.column.id == column.id)
                         {

@@ -46,6 +46,12 @@ def test_a_resolved_expression_renders_columns_by_ordinal_and_each_extraction() 
     assert render(added, columns) == "(Add (col 0) (lit 1))"
 
 
+def test_a_cast_records_its_target_type() -> None:
+    target = make_node("DecimalType", [], {"sql": "DECIMAL(20,0)"})
+    cast = make_node("Cast", [make_attribute(11, "k")], {"dataType": target})
+    assert render(cast, [11]) == "(Cast (col 0) DECIMAL(20,0))"
+
+
 def test_the_relation_is_the_first_node_under_the_projections_and_filters() -> None:
     output = make_seq([make_attribute(5, "k"), make_attribute(6, "v")])
     relation = make_node("SubqueryAlias", [], {"output": output})
@@ -136,4 +142,36 @@ def test_an_aggregate_records_its_keys_and_a_sort_key_sees_through_its_aggregate
         "bound\t(group (col 0))",
         "bound\t(aggregate Count all (col 1))",
         "bound\t(aggregate Sum distinct (col 1))",
+    ]
+
+
+def make_join(left: Any, right: Any, kind: str, condition: Any) -> SimpleNamespace:
+    join_type = SimpleNamespace(sql=lambda: kind)
+    present = SimpleNamespace(isDefined=lambda: condition is not None, get=lambda: condition)
+    facts = {"left": left, "right": right, "joinType": join_type, "condition": present}
+    return make_node("Join", [left, right], facts)
+
+
+def test_a_join_numbers_the_columns_of_each_side_in_turn_and_records_each_join() -> None:
+    left = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(5, "a")])})
+    right = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(7, "a")])})
+    third = make_node("SubqueryAlias", [], {"output": make_seq([make_attribute(9, "c")])})
+    equal = make_node("EqualTo", [make_attribute(5, "a"), make_attribute(7, "a")], {})
+    inner = make_join(left, right, "LEFT OUTER", equal)
+    merged = make_alias(
+        make_node("Coalesce", [make_attribute(5, "a"), make_attribute(7, "a")], {}), 11
+    )
+    using = make_node("Project", [inner], {"projectList": make_seq([merged])})
+    using.getTagValue = lambda tag: SimpleNamespace(isDefined=lambda: tag == "hidden")
+    outer = make_join(using, third, "CROSS", None)
+    schema = SimpleNamespace(fields=lambda: [])
+    items = make_seq([make_attribute(11, "a"), make_attribute(9, "c")])
+    project = make_node("Project", [outer], {"projectList": items, "schema": schema})
+    project.getTagValue = lambda tag: SimpleNamespace(isDefined=lambda: False)
+    assert list_relation_ids(project, "hidden") == [5, 7, 9]
+    assert binding_lines(project, "hidden") == [
+        "bound\t(Coalesce (col 0) (col 1))",
+        "bound\t(col 2)",
+        "bound\t(join cross none)",
+        "bound\t(join left_outer (EqualTo (col 0) (col 1)))",
     ]

@@ -5,6 +5,7 @@ use repark_types::DataType;
 pub enum Access {
     Visible,
     Hidden,
+    Qualified,
     Unreachable,
 }
 
@@ -51,7 +52,7 @@ impl ScopeColumn {
     #[must_use]
     pub fn reachable(&self) -> bool {
         match self.access {
-            Access::Visible | Access::Hidden => true,
+            Access::Visible | Access::Hidden | Access::Qualified => true,
             Access::Unreachable => false,
         }
     }
@@ -60,7 +61,7 @@ impl ScopeColumn {
     pub fn expanded(&self) -> bool {
         match self.access {
             Access::Visible => true,
-            Access::Hidden | Access::Unreachable => false,
+            Access::Hidden | Access::Qualified | Access::Unreachable => false,
         }
     }
 }

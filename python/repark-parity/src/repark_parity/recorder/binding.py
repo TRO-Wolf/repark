@@ -19,6 +19,7 @@ UNWRAPPED = ("Alias",)
 STEPS = {"GetStructField": "field", "GetArrayStructFields": "fields"}
 LOOKUPS = {"GetArrayItem": "item", "GetMapValue": "value"}
 MAX_DEPTH = 64
+THROUGH_JOIN = ("Project", "SubqueryAlias")
 
 
 def list_children(node: Any) -> list[Any]:
@@ -27,23 +28,76 @@ def list_children(node: Any) -> list[Any]:
     return [children.apply(at) for at in range(children.size())]
 
 
-def list_chain(plan: Any) -> list[Any]:
+def is_using(node: Any, tag: Any) -> bool:
+    """Return whether a node is the projection Spark puts over a USING or NATURAL join."""
+    return (
+        tag is not None
+        and class_name(node) == "Project"
+        and bool(node.getTagValue(tag).isDefined())
+    )
+
+
+def list_chain(plan: Any, tag: Any = None) -> list[Any]:
     """Return the nodes above the relation that the binding form walks through, top first."""
     chain = []
     node = plan
-    while class_name(node) in PASSED:
+    while class_name(node) in PASSED and not is_using(node, tag):
         chain.append(node)
         node = node.child()
     return chain
 
 
-def list_relation_ids(plan: Any) -> list[int]:
-    """Return the expression ids of the one relation a query reads, in its column order."""
-    node = plan
-    while class_name(node) in PASSED:
-        node = node.child()
+def reaches_join(node: Any) -> bool:
+    """Return whether a node is a join, or projections and aliases over one."""
+    current = node
+    while class_name(current) in THROUGH_JOIN:
+        children = list_children(current)
+        if len(children) != 1:
+            return False
+        current = children[0]
+    return class_name(current) == "Join"
+
+
+def output_ids(node: Any) -> list[int]:
+    """Return the expression ids of a node's output, in its column order."""
     output = node.output()
     return [int(output.apply(at).exprId().id()) for at in range(output.size())]
+
+
+def walk_join(node: Any, joins: list[Any], renamed: dict[int, Any], depth: int = 0) -> list[int]:
+    """Return the ids of every relation a join reads, left to right, and collect each join."""
+    kind = class_name(node)
+    if depth > MAX_DEPTH or not reaches_join(node):
+        return output_ids(node)
+    if kind == "Join":
+        joins.append(node)
+        left = walk_join(node.left(), joins, renamed, depth + 1)
+        return left + walk_join(node.right(), joins, renamed, depth + 1)
+    if kind == "Project":
+        for item in list_items(node):
+            if class_name(item) == "Alias":
+                renamed[int(item.exprId().id())] = item.child()
+    return walk_join(node.child(), joins, renamed, depth + 1)
+
+
+def list_relation_ids(
+    plan: Any,
+    tag: Any = None,
+    joins: list[Any] | None = None,
+    renamed: dict[int, Any] | None = None,
+) -> list[int]:
+    """Return the expression ids of the relations a query reads, in their column order."""
+    node = plan
+    while class_name(node) in PASSED and not is_using(node, tag):
+        node = node.child()
+    return walk_join(node, [] if joins is None else joins, {} if renamed is None else renamed)
+
+
+def render_join(join: Any, columns: list[int], renamed: dict[int, Any]) -> str:
+    """Return one join as its type and its resolved condition, or none."""
+    condition = join.condition()
+    shown = render(condition.get(), columns, 0, renamed) if condition.isDefined() else "none"
+    return f"(join {str(join.joinType().sql()).lower().replace(' ', '_')} {shown})"
 
 
 def map_renamed_columns(chain: list[Any]) -> dict[int, Any]:
@@ -91,6 +145,8 @@ def render(
         return f"({STEPS[name]} {parts[0]} {int(expression.ordinal())})"
     if name in LOOKUPS:
         return f"({LOOKUPS[name]} {parts[0]} {parts[1]})"
+    if name == "Cast":
+        return f"(Cast {parts[0]} {expression.dataType().sql()})"
     return "(" + " ".join([name, *parts]) + ")"
 
 
@@ -122,11 +178,14 @@ def render_aggregate(call: Any, columns: list[int], renamed: dict[int, Any]) -> 
     return "(" + " ".join(["aggregate", class_name(function), mode, *parts]) + ")"
 
 
-def binding_lines(analyzed: Any) -> list[str]:
-    """Return the output columns, then each item, sort key and filter as Spark bound it."""
-    columns = list_relation_ids(analyzed)
-    chain = list_chain(analyzed)
+def binding_lines(analyzed: Any, tag: Any = None) -> list[str]:
+    """Return the output columns, then each item, sort key, join and filter as Spark bound it."""
+    joins: list[Any] = []
+    through: dict[int, Any] = {}
+    columns = list_relation_ids(analyzed, tag, joins, through)
+    chain = list_chain(analyzed, tag)
     renamed = map_renamed_columns(chain)
+    renamed.update(through)
     lines = list(column_lines(analyzed.schema()))
     bound: list[str] = []
     filters: list[str] = []
@@ -153,6 +212,7 @@ def binding_lines(analyzed: Any) -> list[str]:
                 for item in list_sequence(node.aggregateExpressions())
                 for call in list_aggregate_calls(item)
             )
+    bound.extend(render_join(join, columns, renamed) for join in joins)
     lines.extend(line("bound", text) for text in bound)
     lines.extend(line("where", text) for text in filters)
     return lines

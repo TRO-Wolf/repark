@@ -612,7 +612,7 @@ impl Binder<'_> {
             return Err(self.refuse(&Unsupported::OuterReference, origin));
         }
         let column = candidate.column;
-        if column.access != Access::Visible {
+        if !matches!(column.access, Access::Visible | Access::Qualified) {
             return Err(self.refuse(&Unsupported::MetadataColumn(column.name.clone()), origin));
         }
 

@@ -27,7 +27,7 @@ enum Below {
     Projected {
         from: Plan,
         items: Vec<ProjectItem>,
-        input: Option<Entry>,
+        input: Vec<Entry>,
     },
     Fixed(Plan),
 }
@@ -85,7 +85,7 @@ impl Binder<'_> {
                     let below = Below::Projected {
                         from: selected.from,
                         items: selected.items,
-                        input: selected.entry,
+                        input: selected.entries,
                     };
                     (below, selected.columns, stack)
                 }

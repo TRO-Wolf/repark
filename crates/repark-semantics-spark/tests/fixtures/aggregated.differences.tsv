@@ -249,12 +249,10 @@ a3c.s1.above121	above	refuses where Spark answers	outcome	not yet: GROUPING SETS
 a3c.s1.above1272	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above146	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above148	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
-a3c.s1.above255	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3c.s1.above260	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above362	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above402	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3c.s1.above430	above	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.above454	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3c.s1.above462	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above469	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above473	above	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -266,9 +264,7 @@ a3c.s1.above595	above	refuses where Spark answers	outcome	not yet: GROUPING SETS
 a3c.s1.above632	above	error text	condition	not yet: the function grouping	UNSUPPORTED_GROUPING_EXPRESSION
 a3c.s1.above717	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above787	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3c.s1.above80	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3c.s1.above859	above	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.above866	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3c.s1.above892	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above993	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.calls1056	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered

@@ -9,7 +9,7 @@ use crate::lookup::Found;
 use crate::output::Shape;
 use crate::relation::OutputItem;
 use crate::rules::StarTarget;
-use crate::scope::{ScopeColumn, ScopeStack};
+use crate::scope::{Access, ScopeColumn, ScopeStack};
 use crate::unsupported::Unsupported;
 
 type Item = (ProjectItem, OutputItem);
@@ -147,22 +147,30 @@ impl Binder<'_> {
             return Ok(items);
         }
         let lookup = self.lookup();
+        let hidden = self.inputs.dialect.joins().qualified_star_hidden();
         for target in self.inputs.dialect.names().star() {
             match target {
                 StarTarget::Relation => {
                     let mut items = Vec::new();
-                    for entry in scope.entries.iter().filter(|entry| {
-                        entry.sees.qualified
-                            && entry
-                                .qualifiers
-                                .iter()
-                                .any(|written| lookup.matches(qualifier, written))
-                    }) {
-                        for column in entry.columns.iter().filter(|column| column.expanded()) {
-                            let name = self
-                                .output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
-                            items.push(kept(column, name));
-                        }
+                    let matching: Vec<&ScopeColumn> = scope
+                        .entries
+                        .iter()
+                        .filter(|entry| {
+                            entry.sees.qualified
+                                && entry
+                                    .qualifiers
+                                    .iter()
+                                    .any(|written| lookup.matches(qualifier, written))
+                        })
+                        .flat_map(|entry| entry.columns.iter())
+                        .collect();
+                    let first = matching
+                        .iter()
+                        .filter(|column| hidden && column.access == Access::Qualified);
+                    for column in first.chain(matching.iter().filter(|column| column.expanded())) {
+                        let name =
+                            self.output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
+                        items.push(kept(column, name));
                     }
                     if !items.is_empty() {
                         return Ok(items);
@@ -172,8 +180,14 @@ impl Binder<'_> {
                     let found = lookup.find(stack, qualifier, |candidate| {
                         self.path(&item.origin, candidate, &qualifier[candidate.at..])
                     })?;
-                    if let Found::Bound(typed) = found {
-                        return self.struct_star(item, qualifier, &typed.expr);
+                    match found {
+                        Found::Bound(typed) => {
+                            return self.struct_star(item, qualifier, &typed.expr);
+                        }
+                        Found::Ambiguous(candidates) => {
+                            return Err(self.ambiguous(&item.origin, qualifier, &candidates));
+                        }
+                        Found::Missing => {}
                     }
                 }
             }
