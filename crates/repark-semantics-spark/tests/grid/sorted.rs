@@ -428,10 +428,5 @@ fn every_sort_rule_cites_a_sorted_cell_that_agrees() {
     assert_eq!(chosen.len(), wanted.len(), "a cited cell is missing");
     let judged = judge_sorted(&engine, chosen);
     assert!(judged.crashes.is_empty(), "{:?}", judged.crashes);
-    let disagreeing: Vec<&String> = judged
-        .rows
-        .iter()
-        .filter(|row| !row.contains("\tnot yet: the error ORDER_BY_POS_OUT_OF_RANGE\t"))
-        .collect();
-    assert!(disagreeing.is_empty(), "{disagreeing:#?}");
+    assert!(judged.rows.is_empty(), "{:#?}", judged.rows);
 }

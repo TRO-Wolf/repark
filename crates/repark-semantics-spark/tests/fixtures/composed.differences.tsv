@@ -399,7 +399,6 @@ a3.k2184	corpus	refuses where Spark answers	outcome	not yet: the function struct
 a3.k2190	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2195	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_agg	answered
 a3.k2196	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3.k2198	corpus	error text	condition	not yet: the error NESTED_AGGREGATE_FUNCTION	NESTED_AGGREGATE_FUNCTION
 a3.k22	corpus	error text	condition	not yet: the relation Function	NUM_TABLE_VALUE_ALIASES_MISMATCH
 a3.k2200	corpus	error text	condition	not yet: a call with default arguments	DATATYPE_MISMATCH.NON_FOLDABLE_INPUT
 a3.k2203	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered

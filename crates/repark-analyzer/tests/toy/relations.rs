@@ -1,6 +1,6 @@
 use repark_analyzer::{
-    AggregateRules, GroupSource, LimitValue, Misplaced, OnFailure, RelationKind, RelationRules,
-    RelationSource, SetOperation, SortRules, SortSource,
+    AggregateRules, GroupSource, LimitValue, Misplaced, Offending, OnFailure, RelationKind,
+    RelationRules, RelationSource, SetOperation, SortRules, SortSource,
 };
 use repark_conf::Snapshot;
 use repark_error::Error;
@@ -41,7 +41,7 @@ impl AggregateRules for ToyAggregates {
         Error::internal(format!("toy: {sql} is no key"))
     }
 
-    fn misplaced(&self, place: Misplaced) -> Error {
+    fn misplaced(&self, place: Misplaced, _offending: &Offending) -> Error {
         Error::internal(format!("toy: an aggregate in {place:?}"))
     }
 

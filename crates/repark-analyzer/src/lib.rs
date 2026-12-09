@@ -26,9 +26,9 @@ pub use prepass::{Refers, Written, refers, refers_in};
 pub use rules::{
     AggregateRules, Between, Branches, CastForm, Collating, Container, Dialect, GroupSource,
     HavingSource, Identifiers, Interpretation, KeyKind, LimitClause, LimitValue, Misplaced,
-    NameRules, Naming, OnFailure, Operand, Operators, OutputNames, QualifierMatch, RelationKind,
-    RelationRules, RelationSource, Replaced, Rewrite, Rules, SetOperation, SetOperator, SortRules,
-    SortSource, StarTarget, Step, Strength, TypeRules,
+    NameRules, Naming, Offending, OnFailure, Operand, Operators, OutputNames, QualifierMatch,
+    RelationKind, RelationRules, RelationSource, Replaced, Rewrite, Rules, SetOperation,
+    SetOperator, SortRules, SortSource, StarTarget, Step, Strength, TypeRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

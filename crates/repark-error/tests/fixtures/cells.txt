@@ -4240,3 +4240,239 @@ message	[DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE] Cannot resolve "mask(abc, X, , n,
 printed	[DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE] Cannot resolve "mask(abc, X, , n, NULL)" due to data type mismatch: Length of lowerChar should be 1. SQLSTATE: 42K09; line 1 pos 7
 plan	yes
 end
+cell	missing_aggregation
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, count(*) FROM p GROUP BY b
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	MISSING_AGGREGATION
+sqlstate	42803
+template	The non-aggregating expression <expression> is based on columns which are not participating in the GROUP BY clause.\nAdd the columns or the expression to the GROUP BY, aggregate the expression, or use <expressionAnyValue> if you do not care which of the values within a group is returned.
+parameter	expression	"a"
+parameter	expressionAnyValue	"any_value(a)"
+message	[MISSING_AGGREGATION] The non-aggregating expression "a" is based on columns which are not participating in the GROUP BY clause.\nAdd the columns or the expression to the GROUP BY, aggregate the expression, or use "any_value(a)" if you do not care which of the values within a group is returned. SQLSTATE: 42803
+printed	[MISSING_AGGREGATION] The non-aggregating expression "a" is based on columns which are not participating in the GROUP BY clause.\nAdd the columns or the expression to the GROUP BY, aggregate the expression, or use "any_value(a)" if you do not care which of the values within a group is returned. SQLSTATE: 42803
+plan	yes
+end
+cell	missing_group_by
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a AS x FROM q HAVING a > 0
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	MISSING_GROUP_BY
+sqlstate	42803
+template	The query does not include a GROUP BY clause. Add GROUP BY or turn it into the window functions using OVER clauses.
+context	fragment	0	32	1	0
+text	SELECT a AS x FROM q HAVING a > 0
+fragment	SELECT a AS x FROM q HAVING a > 0
+summary	== SQL (line 1, position 1) ==\nSELECT a AS x FROM q HAVING a > 0\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[MISSING_GROUP_BY] The query does not include a GROUP BY clause. Add GROUP BY or turn it into the window functions using OVER clauses. SQLSTATE: 42803
+printed	[MISSING_GROUP_BY] The query does not include a GROUP BY clause. Add GROUP BY or turn it into the window functions using OVER clauses. SQLSTATE: 42803; line 1 pos 0
+plan	yes
+end
+cell	group_by_pos_aggregate
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, count(*) FROM p GROUP BY 1, 2
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	GROUP_BY_POS_AGGREGATE
+sqlstate	42903
+template	GROUP BY <index> refers to an expression <aggExpr> that contains an aggregate function. Aggregate functions are not allowed in GROUP BY.
+parameter	aggExpr	count(1) AS `count(1)`
+parameter	index	2
+context	fragment	38	38	1	38
+text	SELECT a, count(*) FROM p GROUP BY 1, 2
+fragment	2
+summary	== SQL (line 1, position 39) ==\n... a, count(*) FROM p GROUP BY 1, 2\n                                   ^\n
+message	[GROUP_BY_POS_AGGREGATE] GROUP BY 2 refers to an expression count(1) AS `count(1)` that contains an aggregate function. Aggregate functions are not allowed in GROUP BY. SQLSTATE: 42903
+printed	[GROUP_BY_POS_AGGREGATE] GROUP BY 2 refers to an expression count(1) AS `count(1)` that contains an aggregate function. Aggregate functions are not allowed in GROUP BY. SQLSTATE: 42903; line 1 pos 38
+plan	no
+end
+cell	star_group_by_pos
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT * FROM p GROUP BY 1, 2
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	STAR_GROUP_BY_POS
+sqlstate	0A000
+template	Star (*) is not allowed in a select list when GROUP BY an ordinal position is used.
+message	[STAR_GROUP_BY_POS] Star (*) is not allowed in a select list when GROUP BY an ordinal position is used. SQLSTATE: 0A000
+printed	[STAR_GROUP_BY_POS] Star (*) is not allowed in a select list when GROUP BY an ordinal position is used. SQLSTATE: 0A000
+plan	no
+end
+cell	nested_aggregate_function
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(count(b)) FROM q
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	NESTED_AGGREGATE_FUNCTION
+sqlstate	42607
+template	It is not allowed to use an aggregate function in the argument of another aggregate function. Please use the inner aggregate function in a sub-query.
+context	fragment	13	20	1	13
+text	SELECT count(count(b)) FROM q
+fragment	count(b)
+summary	== SQL (line 1, position 14) ==\nSELECT count(count(b)) FROM q\n             ^^^^^^^^\n
+message	[NESTED_AGGREGATE_FUNCTION] It is not allowed to use an aggregate function in the argument of another aggregate function. Please use the inner aggregate function in a sub-query. SQLSTATE: 42607
+printed	[NESTED_AGGREGATE_FUNCTION] It is not allowed to use an aggregate function in the argument of another aggregate function. Please use the inner aggregate function in a sub-query. SQLSTATE: 42607; line 1 pos 13
+plan	yes
+end
+cell	group_by_pos_out_of_range
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a, b FROM q GROUP BY 3
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	GROUP_BY_POS_OUT_OF_RANGE
+sqlstate	42805
+template	GROUP BY position <index> is not in select list (valid range is [1, <size>]).
+parameter	index	3
+parameter	size	2
+context	fragment	28	28	1	28
+text	SELECT a, b FROM q GROUP BY 3
+fragment	3
+summary	== SQL (line 1, position 29) ==\nSELECT a, b FROM q GROUP BY 3\n                            ^\n
+message	[GROUP_BY_POS_OUT_OF_RANGE] GROUP BY position 3 is not in select list (valid range is [1, 2]). SQLSTATE: 42805
+printed	[GROUP_BY_POS_OUT_OF_RANGE] GROUP BY position 3 is not in select list (valid range is [1, 2]). SQLSTATE: 42805; line 1 pos 28
+plan	no
+end
+cell	group_by_aggregate
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT count(*) FROM p GROUP BY max(a)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	GROUP_BY_AGGREGATE
+sqlstate	42903
+template	Aggregate functions are not allowed in GROUP BY, but found <sqlExpr>.
+parameter	sqlExpr	max(p.a)
+context	fragment	32	37	1	32
+text	SELECT count(*) FROM p GROUP BY max(a)
+fragment	max(a)
+summary	== SQL (line 1, position 33) ==\n...SELECT count(*) FROM p GROUP BY max(a)\n                                   ^^^^^^\n
+message	[GROUP_BY_AGGREGATE] Aggregate functions are not allowed in GROUP BY, but found max(p.a). SQLSTATE: 42903
+printed	[GROUP_BY_AGGREGATE] Aggregate functions are not allowed in GROUP BY, but found max(p.a). SQLSTATE: 42903; line 1 pos 32
+plan	yes
+end
+cell	invalid_where_condition
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM p WHERE count(b) > 0 GROUP BY a
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	INVALID_WHERE_CONDITION
+sqlstate	42903
+template	The WHERE condition <condition> contains invalid expressions: <expressionList>.\nRewrite the query to avoid window functions, aggregate functions, and generator functions in the WHERE clause.
+parameter	condition	"(count(b) > 0)"
+parameter	expressionList	count(p.b)
+context	fragment	0	44	1	0
+text	SELECT a FROM p WHERE count(b) > 0 GROUP BY a
+fragment	SELECT a FROM p WHERE count(b) > 0 GROUP BY a
+summary	== SQL (line 1, position 1) ==\nSELECT a FROM p WHERE count(b) > 0 GROUP BY a\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_WHERE_CONDITION] The WHERE condition "(count(b) > 0)" contains invalid expressions: count(p.b).\nRewrite the query to avoid window functions, aggregate functions, and generator functions in the WHERE clause. SQLSTATE: 42903
+printed	[INVALID_WHERE_CONDITION] The WHERE condition "(count(b) > 0)" contains invalid expressions: count(p.b).\nRewrite the query to avoid window functions, aggregate functions, and generator functions in the WHERE clause. SQLSTATE: 42903; line 1 pos 0
+plan	yes
+end
+cell	unsupported_expr_for_operator
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM p GROUP BY a HAVING count(*) > 0 ORDER BY count(*)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_EXPR_FOR_OPERATOR
+sqlstate	42K0E
+template	A query operator contains one or more unsupported expressions.\nConsider to rewrite it to avoid window functions, aggregate functions, and generator functions in the WHERE clause.\nInvalid expressions: [<invalidExprSqls>]
+parameter	invalidExprSqls	"count(1)"
+context	fragment	47	63	1	47
+text	SELECT a FROM p GROUP BY a HAVING count(*) > 0 ORDER BY count(*)
+fragment	ORDER BY count(*)
+summary	== SQL (line 1, position 48) ==\n... GROUP BY a HAVING count(*) > 0 ORDER BY count(*)\n                                   ^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_EXPR_FOR_OPERATOR] A query operator contains one or more unsupported expressions.\nConsider to rewrite it to avoid window functions, aggregate functions, and generator functions in the WHERE clause.\nInvalid expressions: ["count(1)"] SQLSTATE: 42K0E
+printed	[UNSUPPORTED_EXPR_FOR_OPERATOR] A query operator contains one or more unsupported expressions.\nConsider to rewrite it to avoid window functions, aggregate functions, and generator functions in the WHERE clause.\nInvalid expressions: ["count(1)"] SQLSTATE: 42K0E; line 1 pos 47
+plan	yes
+end
+cell	aggregate_function_with_nondeterministic_expression
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT max(a + rand(1)) FROM p GROUP BY b
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION
+sqlstate	42845
+template	Non-deterministic expression <sqlExpr> should not appear in the arguments of an aggregate function.
+parameter	sqlExpr	"max((a + rand(1)))"
+context	fragment	11	21	1	11
+text	SELECT max(a + rand(1)) FROM p GROUP BY b
+fragment	a + rand(1)
+summary	== SQL (line 1, position 12) ==\nSELECT max(a + rand(1)) FROM p GROUP BY b\n           ^^^^^^^^^^^\n
+message	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max((a + rand(1)))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845
+printed	[AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION] Non-deterministic expression "max((a + rand(1)))" should not appear in the arguments of an aggregate function. SQLSTATE: 42845; line 1 pos 11
+plan	yes
+end
+cell	order_by_pos_out_of_range
+spark	4.1.2
+recorded	2026-12-09T02:14:35Z
+settings	spark.sql.adaptive.enabled=false	spark.sql.ansi.enabled=true	spark.sql.artifact.isolation.enabled=false	spark.sql.session.timeZone=UTC	spark.sql.shuffle.partitions=1
+door	sql
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, '' AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+statement	SELECT a FROM q ORDER BY 2
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	ORDER_BY_POS_OUT_OF_RANGE
+sqlstate	42805
+template	ORDER BY position <index> is not in select list (valid range is [1, <size>]).
+parameter	index	2
+parameter	size	1
+context	fragment	25	25	1	25
+text	SELECT a FROM q ORDER BY 2
+fragment	2
+summary	== SQL (line 1, position 26) ==\nSELECT a FROM q ORDER BY 2\n                         ^\n
+message	[ORDER_BY_POS_OUT_OF_RANGE] ORDER BY position 2 is not in select list (valid range is [1, 1]). SQLSTATE: 42805
+printed	[ORDER_BY_POS_OUT_OF_RANGE] ORDER BY position 2 is not in select list (valid range is [1, 1]). SQLSTATE: 42805; line 1 pos 25
+plan	no
+end

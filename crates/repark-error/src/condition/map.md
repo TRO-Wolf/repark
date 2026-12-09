@@ -12,6 +12,7 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 | `analysis.rs` | The 4 entries of unit A1. |
 | `typing.rs` | The 7 entries of unit A2. |
 | `relation.rs` | The 13 relation entries of unit ERR1 (alias arity, inline tables, `LIMIT`/`OFFSET`, set operations). |
+| `grouping.rs` | The 11 grouping and sorting entries of unit ERR2. |
 | `tests.rs` | The table's unit tests. |
 
 ## Which unit added which condition
@@ -83,6 +84,8 @@ statement in the cell: `DATATYPE_MISMATCH.CAST_WITH_CONF_SUGGESTION` (`cast_with
 **Added by the F2 fix round 3.** Spark's: `DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE` (cell `invalid_map_key_type_map`). RePark's own: `REPARK_SCALAR_TEXT_TOO_LONG` and `REPARK_DATETIME_ZONE_UNKNOWN`.
 
 **Added by unit ERR1 (2026-12-08), one cell each, recorded live through the Spark wrapper with the statement in the cell:** `ASSIGNMENT_ARITY_MISMATCH` (`assignment_arity_mismatch_derived`), `INVALID_INLINE_TABLE.NUM_COLUMNS_MISMATCH` (`inline_table_num_columns_mismatch`), `.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE` (`inline_table_cannot_evaluate`), `.INCOMPATIBLE_TYPES_IN_INLINE_TABLE` (`inline_table_incompatible_types`), `INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE`, `.DATA_TYPE`, `.IS_NULL`, `.IS_NEGATIVE` (`limit_like_*`), `SUM_OF_LIMIT_AND_OFFSET_EXCEEDS_MAX_INT` (`sum_of_limit_and_offset`), `NUM_COLUMNS_MISMATCH` (`set_num_columns_mismatch`), `INCOMPATIBLE_COLUMN_TYPE` (`set_incompatible_column_type`), `UNSUPPORTED_FEATURE.SET_OPERATION_ON_MAP_TYPE`, `.SET_OPERATION_ON_VARIANT_TYPE` (`set_operation_on_*`), all in `relation.rs`; `DATATYPE_MISMATCH.INPUT_SIZE_NOT_ONE` (`input_size_not_one_mask`) in `function.rs`. All are `Family::Analysis`. Spark raises the three `INVALID_INLINE_TABLE` conditions from its parser as a `ParseException` when the parser evaluates the inline table eagerly (every value resolved at parse time: all 26 `NUM_COLUMNS_MISMATCH` cells and 24 of 66 `INCOMPATIBLE_TYPES_IN_INLINE_TABLE` cells of the composed set), and from the analyzer as an `AnalysisException` otherwise; the cells are the analyzer's form (`VALUES (abs(1), 2), (3)`). A door that must raise the parser's class needs a family per raise site; no door is wired to the new analyzer yet.
+
+**Added by unit ERR2 (2026-12-09).** Spark's, all `Family::Analysis`, one cell each: `MISSING_AGGREGATION` (42803: expression, expressionAnyValue), `MISSING_GROUP_BY` (42803), `GROUP_BY_POS_AGGREGATE` (42903: index, aggExpr), `STAR_GROUP_BY_POS` (0A000), `NESTED_AGGREGATE_FUNCTION` (42607), `GROUP_BY_POS_OUT_OF_RANGE` (42805: index, size), `GROUP_BY_AGGREGATE` (42903: sqlExpr), `INVALID_WHERE_CONDITION` (42903: condition, expressionList), `UNSUPPORTED_EXPR_FOR_OPERATOR` (42K0E: invalidExprSqls), `AGGREGATE_FUNCTION_WITH_NONDETERMINISTIC_EXPRESSION` (42845: sqlExpr), `ORDER_BY_POS_OUT_OF_RANGE` (42805: index, size). The table test is `the_conditions_of_grouping_and_sorting_name_sparks_parameters`.
 
 ## Adding a condition
 

@@ -356,6 +356,13 @@ pub enum Misplaced {
     Nondeterministic,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Offending {
+    pub sql: Option<String>,
+    pub qualified: Option<String>,
+    pub position: Option<(i64, String)>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HavingSource {
     Keys,
@@ -376,7 +383,7 @@ pub trait AggregateRules {
 
     fn missing(&self, sql: &str, grouped: bool) -> Error;
 
-    fn misplaced(&self, place: Misplaced) -> Error;
+    fn misplaced(&self, place: Misplaced, offending: &Offending) -> Error;
 
     fn groupable(&self, data_type: &DataType, sql: &str) -> Result<(), Error>;
 
