@@ -117,6 +117,9 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A3f-C4 | latent | Spark's parser lowercases a `LATERAL VIEW` alias, so `T.X` under `spark.sql.caseSensitive` can differ from Spark. |
 | SET2-C1 | error text | `ORDER BY ALL` over `GROUP BY` where the input holds a column named `all` that is not grouped, with `spark.sql.caseSensitive` off: the engine reports `MISSING_AGGREGATION`, Spark `UNRESOLVED_COLUMN.WITH_SUGGESTION`. Two stored cells (`set2f1.s1.orderall12`, `13`). |
 | SET2-C2 | refuses by name | A `UNION` of inline tables whose values are `named_struct` calls is refused as not supported yet (the call in an inline table), where Spark answers; it falls back. |
+| GR1-C1 | refuses where Spark refuses | A call written by name to a function only the grammar builds (`` `timestampadd`(HOUR, ..) ``, a unit Spark's grammar lacks, a backticked, qualified or computed unit, two or four arguments, named arguments, `DISTINCT`), `interval (a + 1) days` (which Spark reads as a call to `interval`), and a parameter marker in the unit's place are refused as not supported yet, so they fall back; Spark refuses each with `UNRESOLVED_ROUTINE`, `UNRESOLVED_COLUMN`, `WRONG_NUM_ARGS` or `INVALID_PARAMETER_VALUE.DATETIME_UNIT`. Refusing as Spark does needs the registry and the session's functions. |
+| GR1-C2 | error text | A unit form followed by `FILTER (...)` or `OVER (...)` is a parse error in the engine's parser; Spark reads an ordinary call and reports `UNRESOLVED_ROUTINE`. Both refuse. Not in the corpus. |
+| GR1-C3 | test gap | No test pins which argument of `TIMESTAMPDIFF` the `TIME` refusal names, and no bind-time code reads the time-zone facet of the unit forms, so two seeded defects there pass every test; neither changes an answer today. |
 
 ## Ideas this follows
 

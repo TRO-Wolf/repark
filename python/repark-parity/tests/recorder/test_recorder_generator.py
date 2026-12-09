@@ -377,3 +377,17 @@ def test_the_widened_and_orderall_families_write_each_statement_in_four_settings
         settings = {tuple(map(tuple, request["settings"])) for request in requests}
         assert len(settings) == 4
         assert all(written in request["question"] for request in requests)
+
+
+def test_the_unitforms_family_writes_each_unit_form_in_four_settings(tmp_path: Path) -> None:
+    path = tmp_path / "unitforms.txt"
+    assert main(["statements", "t", "1", "0", str(path), "--family", "unitforms"]) == 0
+    requests = parse_requests(path.read_text(encoding="utf-8"))
+    assert len(requests) == 4 * len(statements.UNIT_FORM_STATEMENTS) == 124
+    assert requests[0]["id"] == "t.s1.unitforms0"
+    text = " ".join(request["question"] for request in requests)
+    for unit in statements.DATETIME_UNITS:
+        assert f"TIMESTAMPADD({unit}, 1," in text
+        assert f"TIMESTAMPDIFF({unit}, " in text
+    for written in ("DATEADD(", "DATE_ADD(", "DATEDIFF(", "DATE_DIFF(", "TIMEDIFF(", "interval ("):
+        assert written in text

@@ -22617,3 +22617,843 @@ setting	spark.sql.ansi.enabled	false
 setting	spark.sql.caseSensitive	true
 question	SELECT a AS `ALL`, sum(b) FROM VALUES (1, 2), (1, 3), (2, NULL) t(a, b) GROUP BY a ORDER BY ALL
 end
+cell	gr1.s1.unitforms0
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(YEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(QUARTER, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MONTH, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(WEEK, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAY, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAYOFYEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MINUTE, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(SECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MILLISECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MICROSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms1
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(YEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(QUARTER, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MONTH, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(WEEK, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAY, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAYOFYEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MINUTE, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(SECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MILLISECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MICROSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms2
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(YEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(QUARTER, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MONTH, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(WEEK, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAY, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAYOFYEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MINUTE, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(SECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MILLISECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MICROSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms3
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(YEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(QUARTER, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MONTH, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(WEEK, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAY, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(DAYOFYEAR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MINUTE, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(SECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MILLISECOND, 1, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(MICROSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms4
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPDIFF(YEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(QUARTER, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MONTH, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(WEEK, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAY, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAYOFYEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MINUTE, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(SECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MILLISECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MICROSECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms5
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPDIFF(YEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(QUARTER, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MONTH, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(WEEK, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAY, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAYOFYEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MINUTE, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(SECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MILLISECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MICROSECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms6
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPDIFF(YEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(QUARTER, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MONTH, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(WEEK, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAY, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAYOFYEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MINUTE, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(SECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MILLISECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MICROSECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms7
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPDIFF(YEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(QUARTER, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MONTH, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(WEEK, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAY, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(DAYOFYEAR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MINUTE, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(SECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MILLISECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPDIFF(MICROSECOND, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms8
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT DATEADD(hour, 1, DATE'2000-01-01'), DATE_ADD(Minute, 1, TIMESTAMP_NTZ'2000-01-01 00:00:00'), timestampadd(day, 1, '2000-01-01 00:00:00'), dateadd(MicroSecond, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms9
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT DATEADD(hour, 1, DATE'2000-01-01'), DATE_ADD(Minute, 1, TIMESTAMP_NTZ'2000-01-01 00:00:00'), timestampadd(day, 1, '2000-01-01 00:00:00'), dateadd(MicroSecond, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms10
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT DATEADD(hour, 1, DATE'2000-01-01'), DATE_ADD(Minute, 1, TIMESTAMP_NTZ'2000-01-01 00:00:00'), timestampadd(day, 1, '2000-01-01 00:00:00'), dateadd(MicroSecond, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms11
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT DATEADD(hour, 1, DATE'2000-01-01'), DATE_ADD(Minute, 1, TIMESTAMP_NTZ'2000-01-01 00:00:00'), timestampadd(day, 1, '2000-01-01 00:00:00'), dateadd(MicroSecond, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms12
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT DATEDIFF(HOUR, DATE'2000-01-01', TIMESTAMP'2000-01-01 00:00:00'), DATE_DIFF(day, TIMESTAMP_NTZ'2000-01-01 00:00:00', TIMESTAMP_NTZ'2000-01-01 00:00:00'), TIMEDIFF(Second, '2000-01-01', NULL), timestampdiff(week, DATE'2000-01-01', TIMESTAMP_NTZ'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms13
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT DATEDIFF(HOUR, DATE'2000-01-01', TIMESTAMP'2000-01-01 00:00:00'), DATE_DIFF(day, TIMESTAMP_NTZ'2000-01-01 00:00:00', TIMESTAMP_NTZ'2000-01-01 00:00:00'), TIMEDIFF(Second, '2000-01-01', NULL), timestampdiff(week, DATE'2000-01-01', TIMESTAMP_NTZ'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms14
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT DATEDIFF(HOUR, DATE'2000-01-01', TIMESTAMP'2000-01-01 00:00:00'), DATE_DIFF(day, TIMESTAMP_NTZ'2000-01-01 00:00:00', TIMESTAMP_NTZ'2000-01-01 00:00:00'), TIMEDIFF(Second, '2000-01-01', NULL), timestampdiff(week, DATE'2000-01-01', TIMESTAMP_NTZ'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms15
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT DATEDIFF(HOUR, DATE'2000-01-01', TIMESTAMP'2000-01-01 00:00:00'), DATE_DIFF(day, TIMESTAMP_NTZ'2000-01-01 00:00:00', TIMESTAMP_NTZ'2000-01-01 00:00:00'), TIMEDIFF(Second, '2000-01-01', NULL), timestampdiff(week, DATE'2000-01-01', TIMESTAMP_NTZ'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms16
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT date_add(DATE'2000-01-01', 1), DATE_ADD(DAY, 1, DATE'2000-01-01'), dateadd(DATE'2000-01-01', 1), DATEADD(DAY, 1, DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms17
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT date_add(DATE'2000-01-01', 1), DATE_ADD(DAY, 1, DATE'2000-01-01'), dateadd(DATE'2000-01-01', 1), DATEADD(DAY, 1, DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms18
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT date_add(DATE'2000-01-01', 1), DATE_ADD(DAY, 1, DATE'2000-01-01'), dateadd(DATE'2000-01-01', 1), DATEADD(DAY, 1, DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms19
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT date_add(DATE'2000-01-01', 1), DATE_ADD(DAY, 1, DATE'2000-01-01'), dateadd(DATE'2000-01-01', 1), DATEADD(DAY, 1, DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms20
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT datediff(DATE'2000-01-01', DATE'2000-01-01'), DATEDIFF(DAY, DATE'2000-01-01', DATE'2000-01-01'), date_diff(DATE'2000-01-01', DATE'2000-01-01'), DATE_DIFF(DAY, DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms21
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT datediff(DATE'2000-01-01', DATE'2000-01-01'), DATEDIFF(DAY, DATE'2000-01-01', DATE'2000-01-01'), date_diff(DATE'2000-01-01', DATE'2000-01-01'), DATE_DIFF(DAY, DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms22
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT datediff(DATE'2000-01-01', DATE'2000-01-01'), DATEDIFF(DAY, DATE'2000-01-01', DATE'2000-01-01'), date_diff(DATE'2000-01-01', DATE'2000-01-01'), DATE_DIFF(DAY, DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms23
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT datediff(DATE'2000-01-01', DATE'2000-01-01'), DATEDIFF(DAY, DATE'2000-01-01', DATE'2000-01-01'), date_diff(DATE'2000-01-01', DATE'2000-01-01'), DATE_DIFF(DAY, DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms24
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, 1L, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5D, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, '2', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, NULL, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS TINYINT), TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS FLOAT), TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms25
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, 1L, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5D, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, '2', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, NULL, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS TINYINT), TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS FLOAT), TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms26
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, 1L, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5D, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, '2', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, NULL, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS TINYINT), TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS FLOAT), TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms27
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, 1L, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, 1.5D, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, '2', TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, NULL, TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS TINYINT), TIMESTAMP'2000-01-01 00:00:00'), TIMESTAMPADD(HOUR, CAST(1 AS FLOAT), TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms28
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(DAY, 1, NULL), TIMESTAMPDIFF(DAY, NULL, NULL), TIMESTAMPDIFF(DAY, '2000-01-01', DATE'2000-01-01'), TIMESTAMPADD(MONTH, 1, '2000-01-31')
+end
+cell	gr1.s1.unitforms29
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(DAY, 1, NULL), TIMESTAMPDIFF(DAY, NULL, NULL), TIMESTAMPDIFF(DAY, '2000-01-01', DATE'2000-01-01'), TIMESTAMPADD(MONTH, 1, '2000-01-31')
+end
+cell	gr1.s1.unitforms30
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(DAY, 1, NULL), TIMESTAMPDIFF(DAY, NULL, NULL), TIMESTAMPDIFF(DAY, '2000-01-01', DATE'2000-01-01'), TIMESTAMPADD(MONTH, 1, '2000-01-31')
+end
+cell	gr1.s1.unitforms31
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(DAY, 1, NULL), TIMESTAMPDIFF(DAY, NULL, NULL), TIMESTAMPDIFF(DAY, '2000-01-01', DATE'2000-01-01'), TIMESTAMPADD(MONTH, 1, '2000-01-31')
+end
+cell	gr1.s1.unitforms32
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, true, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms33
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, true, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms34
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, true, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms35
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, true, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms36
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, 1, 1)
+end
+cell	gr1.s1.unitforms37
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, 1, 1)
+end
+cell	gr1.s1.unitforms38
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, 1, 1)
+end
+cell	gr1.s1.unitforms39
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, 1, 1)
+end
+cell	gr1.s1.unitforms40
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPDIFF(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms41
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPDIFF(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms42
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPDIFF(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms43
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPDIFF(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms44
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', X'00')
+end
+cell	gr1.s1.unitforms45
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', X'00')
+end
+cell	gr1.s1.unitforms46
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', X'00')
+end
+cell	gr1.s1.unitforms47
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPDIFF(HOUR, TIMESTAMP'2000-01-01 00:00:00', X'00')
+end
+cell	gr1.s1.unitforms48
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD('HOUR', 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms49
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD('HOUR', 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms50
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD('HOUR', 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms51
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD('HOUR', 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms52
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT DATE_DIFF("DAY", DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms53
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT DATE_DIFF("DAY", DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms54
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT DATE_DIFF("DAY", DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms55
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT DATE_DIFF("DAY", DATE'2000-01-01', DATE'2000-01-01')
+end
+cell	gr1.s1.unitforms56
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(NANOSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms57
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(NANOSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms58
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(NANOSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms59
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(NANOSECOND, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms60
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT `timestampadd`(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms61
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT `timestampadd`(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms62
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT `timestampadd`(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms63
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT `timestampadd`(HOUR, 1, TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms64
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT timestampdiff(WEEKS, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms65
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT timestampdiff(WEEKS, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms66
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT timestampdiff(WEEKS, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms67
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT timestampdiff(WEEKS, TIMESTAMP'2000-01-01 00:00:00', TIMESTAMP'2000-01-01 00:00:00')
+end
+cell	gr1.s1.unitforms68
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, 1, TIME'10:00:00')
+end
+cell	gr1.s1.unitforms69
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT TIMESTAMPADD(HOUR, 1, TIME'10:00:00')
+end
+cell	gr1.s1.unitforms70
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, 1, TIME'10:00:00')
+end
+cell	gr1.s1.unitforms71
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT TIMESTAMPADD(HOUR, 1, TIME'10:00:00')
+end
+cell	gr1.s1.unitforms72
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+question	SELECT interval (-30) day
+end
+cell	gr1.s1.unitforms73
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+question	SELECT interval (-30) day
+end
+cell	gr1.s1.unitforms74
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+question	SELECT interval (-30) day
+end
+cell	gr1.s1.unitforms75
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+question	SELECT interval (-30) day
+end
+cell	gr1.s1.unitforms76
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT interval (a + 1) days FROM p
+end
+cell	gr1.s1.unitforms77
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT interval (a + 1) days FROM p
+end
+cell	gr1.s1.unitforms78
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT interval (a + 1) days FROM p
+end
+cell	gr1.s1.unitforms79
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT interval (a + 1) days FROM p
+end
+cell	gr1.s1.unitforms80
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM p
+end
+cell	gr1.s1.unitforms81
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM p
+end
+cell	gr1.s1.unitforms82
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM p
+end
+cell	gr1.s1.unitforms83
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM p
+end
+cell	gr1.s1.unitforms84
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM q
+end
+cell	gr1.s1.unitforms85
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM q
+end
+cell	gr1.s1.unitforms86
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM q
+end
+cell	gr1.s1.unitforms87
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM q
+end
+cell	gr1.s1.unitforms88
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT DATE'2000-01-01' AS a, 0L AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DATEADD(DAY, b, a), DATEDIFF(DAY, a, a), TIMESTAMPDIFF(MONTH, a, TIMESTAMP'2000-01-01 00:00:00') FROM q
+end
+cell	gr1.s1.unitforms89
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT DATE'2000-01-01' AS a, 0L AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DATEADD(DAY, b, a), DATEDIFF(DAY, a, a), TIMESTAMPDIFF(MONTH, a, TIMESTAMP'2000-01-01 00:00:00') FROM q
+end
+cell	gr1.s1.unitforms90
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT DATE'2000-01-01' AS a, 0L AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DATEADD(DAY, b, a), DATEDIFF(DAY, a, a), TIMESTAMPDIFF(MONTH, a, TIMESTAMP'2000-01-01 00:00:00') FROM q
+end
+cell	gr1.s1.unitforms91
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT DATE'2000-01-01' AS a, 0L AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DATEADD(DAY, b, a), DATEDIFF(DAY, a, a), TIMESTAMPDIFF(MONTH, a, TIMESTAMP'2000-01-01 00:00:00') FROM q
+end
+cell	gr1.s1.unitforms92
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP_NTZ'2000-01-01 00:00:00' AS a, CAST(0.0BD AS DECIMAL(10,2)) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(MONTH, b, a), TIMESTAMPDIFF(MONTH, a, a), DATE_DIFF(YEAR, a, TIMESTAMP'2000-01-01 00:00:00') FROM p
+end
+cell	gr1.s1.unitforms93
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP_NTZ'2000-01-01 00:00:00' AS a, CAST(0.0BD AS DECIMAL(10,2)) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(MONTH, b, a), TIMESTAMPDIFF(MONTH, a, a), DATE_DIFF(YEAR, a, TIMESTAMP'2000-01-01 00:00:00') FROM p
+end
+cell	gr1.s1.unitforms94
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP_NTZ'2000-01-01 00:00:00' AS a, CAST(0.0BD AS DECIMAL(10,2)) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(MONTH, b, a), TIMESTAMPDIFF(MONTH, a, a), DATE_DIFF(YEAR, a, TIMESTAMP'2000-01-01 00:00:00') FROM p
+end
+cell	gr1.s1.unitforms95
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP_NTZ'2000-01-01 00:00:00' AS a, CAST(0.0BD AS DECIMAL(10,2)) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(MONTH, b, a), TIMESTAMPDIFF(MONTH, a, a), DATE_DIFF(YEAR, a, TIMESTAMP'2000-01-01 00:00:00') FROM p
+end
+cell	gr1.s1.unitforms96
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS a, 0D AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a), TIMESTAMPDIFF(DAY, a, a) FROM p
+end
+cell	gr1.s1.unitforms97
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS a, 0D AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a), TIMESTAMPDIFF(DAY, a, a) FROM p
+end
+cell	gr1.s1.unitforms98
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS a, 0D AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a), TIMESTAMPDIFF(DAY, a, a) FROM p
+end
+cell	gr1.s1.unitforms99
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT '' AS a, 0D AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a), TIMESTAMPDIFF(DAY, a, a) FROM p
+end
+cell	gr1.s1.unitforms100
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, CAST(NULL AS INT) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(SECOND, b, a) AS x, TIMESTAMPDIFF(SECOND, a, a) AS y FROM p
+end
+cell	gr1.s1.unitforms101
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, CAST(NULL AS INT) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(SECOND, b, a) AS x, TIMESTAMPDIFF(SECOND, a, a) AS y FROM p
+end
+cell	gr1.s1.unitforms102
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, CAST(NULL AS INT) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(SECOND, b, a) AS x, TIMESTAMPDIFF(SECOND, a, a) AS y FROM p
+end
+cell	gr1.s1.unitforms103
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, CAST(NULL AS INT) AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(SECOND, b, a) AS x, TIMESTAMPDIFF(SECOND, a, a) AS y FROM p
+end
+cell	gr1.s1.unitforms104
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(hour, hour, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms105
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(hour, hour, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms106
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(hour, hour, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms107
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(hour, hour, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms108
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(`hour`, 1, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms109
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(`hour`, 1, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms110
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(`hour`, 1, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms111
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(`hour`, 1, a) FROM (SELECT a, b AS hour FROM p)
+end
+cell	gr1.s1.unitforms112
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p WHERE TIMESTAMPADD(DAY, b, a) > a ORDER BY TIMESTAMPDIFF(DAY, a, a)
+end
+cell	gr1.s1.unitforms113
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p WHERE TIMESTAMPADD(DAY, b, a) > a ORDER BY TIMESTAMPDIFF(DAY, a, a)
+end
+cell	gr1.s1.unitforms114
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p WHERE TIMESTAMPADD(DAY, b, a) > a ORDER BY TIMESTAMPDIFF(DAY, a, a)
+end
+cell	gr1.s1.unitforms115
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p WHERE TIMESTAMPADD(DAY, b, a) > a ORDER BY TIMESTAMPDIFF(DAY, a, a)
+end
+cell	gr1.s1.unitforms116
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT max(TIMESTAMPADD(DAY, b, a)) FROM q
+end
+cell	gr1.s1.unitforms117
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT max(TIMESTAMPADD(DAY, b, a)) FROM q
+end
+cell	gr1.s1.unitforms118
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT max(TIMESTAMPADD(DAY, b, a)) FROM q
+end
+cell	gr1.s1.unitforms119
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, 0 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT max(TIMESTAMPADD(DAY, b, a)) FROM q
+end
+cell	gr1.s1.unitforms120
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, true AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a) FROM p
+end
+cell	gr1.s1.unitforms121
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	false
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, true AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a) FROM p
+end
+cell	gr1.s1.unitforms122
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, true AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a) FROM p
+end
+cell	gr1.s1.unitforms123
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.caseSensitive	true
+setup	CREATE TEMPORARY VIEW p AS SELECT TIMESTAMP'2000-01-01 00:00:00' AS a, true AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT TIMESTAMPADD(DAY, b, a) FROM p
+end

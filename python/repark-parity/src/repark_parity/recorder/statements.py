@@ -385,6 +385,102 @@ GROUPED_ORDERS_ALL = (
 )
 
 
+UNIT_TS = "TIMESTAMP'2000-01-01 00:00:00'"
+UNIT_NTZ = "TIMESTAMP_NTZ'2000-01-01 00:00:00'"
+UNIT_DATE = "DATE'2000-01-01'"
+DATETIME_UNITS = (
+    "YEAR",
+    "QUARTER",
+    "MONTH",
+    "WEEK",
+    "DAY",
+    "DAYOFYEAR",
+    "HOUR",
+    "MINUTE",
+    "SECOND",
+    "MILLISECOND",
+    "MICROSECOND",
+)
+UNIT_ADDS = ", ".join(f"TIMESTAMPADD({unit}, 1, {UNIT_TS})" for unit in DATETIME_UNITS)
+UNIT_DIFFS = ", ".join(f"TIMESTAMPDIFF({unit}, {UNIT_TS}, {UNIT_TS})" for unit in DATETIME_UNITS)
+UNIT_QUANTITIES = ", ".join(
+    f"TIMESTAMPADD(HOUR, {quantity}, {UNIT_TS})"
+    for quantity in ("1L", "1.5", "1.5D", "'2'", "NULL", "CAST(1 AS TINYINT)", "CAST(1 AS FLOAT)")
+)
+UNIT_FORM_STATEMENTS: tuple[tuple[tuple[int, int] | None, str], ...] = (
+    (None, f"SELECT {UNIT_ADDS}"),
+    (None, f"SELECT {UNIT_DIFFS}"),
+    (
+        None,
+        f"SELECT DATEADD(hour, 1, {UNIT_DATE}), DATE_ADD(Minute, 1, {UNIT_NTZ}), "
+        f"timestampadd(day, 1, '2000-01-01 00:00:00'), dateadd(MicroSecond, 1, {UNIT_TS})",
+    ),
+    (
+        None,
+        f"SELECT DATEDIFF(HOUR, {UNIT_DATE}, {UNIT_TS}), DATE_DIFF(day, {UNIT_NTZ}, {UNIT_NTZ}), "
+        f"TIMEDIFF(Second, '2000-01-01', NULL), timestampdiff(week, {UNIT_DATE}, {UNIT_NTZ})",
+    ),
+    (
+        None,
+        f"SELECT date_add({UNIT_DATE}, 1), DATE_ADD(DAY, 1, {UNIT_DATE}), "
+        f"dateadd({UNIT_DATE}, 1), DATEADD(DAY, 1, {UNIT_DATE})",
+    ),
+    (
+        None,
+        f"SELECT datediff({UNIT_DATE}, {UNIT_DATE}), DATEDIFF(DAY, {UNIT_DATE}, {UNIT_DATE}), "
+        f"date_diff({UNIT_DATE}, {UNIT_DATE}), DATE_DIFF(DAY, {UNIT_DATE}, {UNIT_DATE})",
+    ),
+    (None, f"SELECT {UNIT_QUANTITIES}"),
+    (
+        None,
+        f"SELECT TIMESTAMPADD(DAY, 1, NULL), TIMESTAMPDIFF(DAY, NULL, NULL), "
+        f"TIMESTAMPDIFF(DAY, '2000-01-01', {UNIT_DATE}), TIMESTAMPADD(MONTH, 1, '2000-01-31')",
+    ),
+    (None, f"SELECT TIMESTAMPADD(HOUR, true, {UNIT_TS})"),
+    (None, "SELECT TIMESTAMPADD(HOUR, 1, 1)"),
+    (None, f"SELECT TIMESTAMPDIFF(HOUR, 1, {UNIT_TS})"),
+    (None, f"SELECT TIMESTAMPDIFF(HOUR, {UNIT_TS}, X'00')"),
+    (None, f"SELECT TIMESTAMPADD('HOUR', 1, {UNIT_TS})"),
+    (None, f'SELECT DATE_DIFF("DAY", {UNIT_DATE}, {UNIT_DATE})'),
+    (None, f"SELECT TIMESTAMPADD(NANOSECOND, 1, {UNIT_TS})"),
+    (None, f"SELECT `timestampadd`(HOUR, 1, {UNIT_TS})"),
+    (None, f"SELECT timestampdiff(WEEKS, {UNIT_TS}, {UNIT_TS})"),
+    (None, "SELECT TIMESTAMPADD(HOUR, 1, TIME'10:00:00')"),
+    (None, "SELECT interval (-30) day"),
+    ((4, 4), "SELECT interval (a + 1) days FROM p"),
+    (
+        (21, 4),
+        "SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), "
+        "DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM p",
+    ),
+    (
+        (21, 4),
+        "SELECT TIMESTAMPADD(HOUR, b, a), TIMESTAMPDIFF(HOUR, a, a), "
+        "DATEADD(DAY, b + 1, a + INTERVAL 1 DAY) FROM q",
+    ),
+    (
+        (20, 5),
+        "SELECT DATEADD(DAY, b, a), DATEDIFF(DAY, a, a), "
+        f"TIMESTAMPDIFF(MONTH, a, {UNIT_TS}) FROM q",
+    ),
+    (
+        (22, 10),
+        "SELECT TIMESTAMPADD(MONTH, b, a), TIMESTAMPDIFF(MONTH, a, a), "
+        f"DATE_DIFF(YEAR, a, {UNIT_TS}) FROM p",
+    ),
+    ((15, 7), "SELECT TIMESTAMPADD(DAY, b, a), TIMESTAMPDIFF(DAY, a, a) FROM p"),
+    ((21, 46), "SELECT TIMESTAMPADD(SECOND, b, a) AS x, TIMESTAMPDIFF(SECOND, a, a) AS y FROM p"),
+    ((21, 4), "SELECT TIMESTAMPADD(hour, hour, a) FROM (SELECT a, b AS hour FROM p)"),
+    ((21, 4), "SELECT TIMESTAMPADD(`hour`, 1, a) FROM (SELECT a, b AS hour FROM p)"),
+    (
+        (21, 4),
+        "SELECT a FROM p WHERE TIMESTAMPADD(DAY, b, a) > a ORDER BY TIMESTAMPDIFF(DAY, a, a)",
+    ),
+    ((21, 4), "SELECT max(TIMESTAMPADD(DAY, b, a)) FROM q"),
+    ((21, 1), "SELECT TIMESTAMPADD(DAY, b, a) FROM p"),
+)
+
+
 DRAWERS = {"derived": _derived, "cte": _cte, "inline": _inline, "limit": _limit, "set": _set}
 WEIGHTS = {"derived": 3, "cte": 3, "inline": 3, "limit": 2, "set": 6}
 
@@ -474,3 +570,17 @@ def every_widened_struct_set() -> list[Statement]:
 def every_grouped_order_all() -> list[Statement]:
     """Return each ORDER BY ALL over GROUP BY, with or without a column named all."""
     return _ask_in_four_settings(GROUPED_ORDERS_ALL, "orderall")
+
+
+def every_unit_form() -> list[Statement]:
+    """Return each grammar unit form and interval call in both case and both ANSI settings."""
+    out: list[Statement] = []
+    for pair, question in UNIT_FORM_STATEMENTS:
+        setup = [] if pair is None else _pair_view(*pair)
+        for case in ("false", "true"):
+            for ansi in ("true", "false"):
+                statement = _plain(list(setup), question, ansi)
+                statement["settings"].append((CASE_KEY, case))
+                statement["shape"] = "unitforms"
+                out.append(statement)
+    return out

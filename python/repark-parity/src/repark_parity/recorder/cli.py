@@ -198,6 +198,8 @@ def command_statements(args: argparse.Namespace) -> int:
         drawn = statements.every_widened_struct_set()
     if args.family == "orderall":
         drawn = statements.every_grouped_order_all()
+    if args.family == "unitforms":
+        drawn = statements.every_unit_form()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -252,6 +254,7 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
             "structs",
             "widened",
             "orderall",
+            "unitforms",
         ),
         default="relations",
         help="the shapes drawn",

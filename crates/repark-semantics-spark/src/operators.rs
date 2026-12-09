@@ -5,6 +5,7 @@ mod literals;
 mod rules;
 mod steps;
 mod table;
+mod units;
 
 pub(crate) use steps::{atomic, numeric};
 
@@ -21,6 +22,7 @@ use repark_types::DataType;
 pub use failing::{FAILING, FailingRow, failing_row};
 pub use literals::{BOOLEAN_EQUALITY, Beyond, BooleanRow, LITERAL_REWRITES, RewriteRow, Round};
 pub use table::{Accepts, OPERATORS, OperatorRow};
+pub use units::UNIT_FORMS;
 
 pub struct SparkOperators;
 
@@ -75,6 +77,12 @@ pub fn style_of(name: &str) -> Style {
 }
 
 impl Operators for SparkOperators {
+    fn grammar_only(&self, name: &str) -> bool {
+        UNIT_FORMS
+            .iter()
+            .any(|form| form.eq_ignore_ascii_case(name))
+    }
+
     fn unary(&self, op: &UnaryOp) -> Option<&'static str> {
         match op {
             UnaryOp::Negate => Some("negative"),
@@ -343,6 +351,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         )?);
     }
     all.extend(unary_declarations()?);
+    all.extend(units::declarations()?);
     all.push(lists::like_declaration(
         "like",
         "LIKE",

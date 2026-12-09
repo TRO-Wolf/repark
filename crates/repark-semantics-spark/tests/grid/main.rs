@@ -11,6 +11,7 @@ mod sorted;
 mod subqueried;
 mod support;
 mod typing;
+mod units;
 mod windowed;
 
 use std::collections::BTreeMap;
