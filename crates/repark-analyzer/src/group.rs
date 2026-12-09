@@ -113,6 +113,36 @@ fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Re
     }
 }
 
+fn lift(
+    condition: Option<&Bound>,
+    selected: &[ProjectItem],
+    varies: impl Fn(&Bound) -> bool,
+) -> Lift {
+    let Some(condition) = condition else {
+        return Lift::Nothing;
+    };
+    let mut pending = vec![condition];
+    while let Some(current) = pending.pop() {
+        if !varies(current)
+            && selected.iter().any(
+                |item| matches!(item, ProjectItem::Define(definition) if definition.value == *current),
+            )
+        {
+            continue;
+        }
+        if let Bound::Column(found) = current
+            && !selected.iter().any(|item| item.id() == found.id)
+        {
+            let defined = selected
+                .iter()
+                .any(|item| matches!(item, ProjectItem::Define(_)));
+            return if defined { Lift::Unsure } else { Lift::Hidden };
+        }
+        pending.extend(current.children());
+    }
+    Lift::Nothing
+}
+
 fn regroup_window(
     call: &mut WindowCall,
     keys: &[Keyed],
@@ -417,22 +447,15 @@ impl Binder<'_> {
             columns.push(column);
         }
         self.collected = Some(defs);
-        let above = Above {
+        let mut above = Above {
             entries: from.entries,
             keys: &keys,
             grouped: grouped.keys.is_some(),
             having: grouped.having.is_some(),
+            lifted: Lift::Nothing,
             windowed: !windows.is_empty(),
         };
-        let condition = match grouped.having {
-            Some(condition) => {
-                let outer = self.window_place.replace(crate::rules::WindowPlace::Having);
-                let bound = self.having(condition, &columns, &above, &mut project);
-                self.window_place = outer;
-                Some(bound?)
-            }
-            None => None,
-        };
+        let condition = self.having_lifted(grouped.having, &columns, &mut above, &mut project)?;
         let sorted = if order.is_empty() {
             Vec::new()
         } else {
@@ -742,26 +765,7 @@ impl Binder<'_> {
         let mut stacks: Vec<ScopeStack> = order
             .iter()
             .map(|source| match source {
-                HavingSource::Keys => stack_of(
-                    above
-                        .entries
-                        .iter()
-                        .map(|entry| Entry {
-                            qualifiers: entry.qualifiers.clone(),
-                            columns: entry
-                                .columns
-                                .iter()
-                                .filter(|column| {
-                                    above.keys.iter().any(|key| {
-                                matches!(&key.item, ProjectItem::Keep(kept) if kept.id == column.id)
-                            })
-                                })
-                                .cloned()
-                                .collect(),
-                            sees: entry.sees,
-                        })
-                        .collect(),
-                ),
+                HavingSource::Keys => keys_of(above),
                 HavingSource::Output => shown(columns, &[]),
                 HavingSource::Input => stack_of(above.entries.clone()),
             })
@@ -780,7 +784,11 @@ impl Binder<'_> {
         let outer = self.fallbacks.replace(fallbacks);
         let input = self
             .aggregate_input
-            .replace(stack_of(above.entries.clone()));
+            .replace(if above.lifted == Lift::Hidden {
+                keys_of(above)
+            } else {
+                stack_of(above.entries.clone())
+            });
         let bound = self.expr(value, &first);
         self.aggregate_input = input;
         self.fallbacks = outer;
@@ -836,6 +844,26 @@ impl Binder<'_> {
         Ok(())
     }
 
+    fn having_lifted(
+        &mut self,
+        having: Option<&Expr>,
+        columns: &[OutputItem],
+        above: &mut Above<'_>,
+        project: &mut Vec<ProjectItem>,
+    ) -> Result<Option<Bound>, Error> {
+        let Some(condition) = having else {
+            return Ok(None);
+        };
+        let outer = self.window_place.replace(crate::rules::WindowPlace::Having);
+        let bound = self.having(condition, columns, above, project);
+        self.window_place = outer;
+        let bound = bound?;
+        above.lifted = lift(Some(&bound), &project[..columns.len()], |value| {
+            self.per_row(value)
+        });
+        Ok(Some(bound))
+    }
+
     fn having(
         &mut self,
         condition: &Expr,
@@ -866,6 +894,37 @@ pub(crate) struct Above<'k> {
     pub keys: &'k [Keyed],
     pub grouped: bool,
     pub having: bool,
+    pub lifted: Lift,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Lift {
+    Nothing,
+    Hidden,
+    Unsure,
+}
+
+fn keys_of(above: &Above<'_>) -> ScopeStack {
+    stack_of(
+        above
+            .entries
+            .iter()
+            .map(|entry| Entry {
+                qualifiers: entry.qualifiers.clone(),
+                columns: entry
+                    .columns
+                    .iter()
+                    .filter(|column| {
+                        above.keys.iter().any(
+                            |key| matches!(&key.item, ProjectItem::Keep(kept) if kept.id == column.id),
+                        )
+                    })
+                    .cloned()
+                    .collect(),
+                sees: entry.sees,
+            })
+            .collect(),
+    )
 }
 
 pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {

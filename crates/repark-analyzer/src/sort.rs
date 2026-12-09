@@ -3,13 +3,14 @@ use repark_plan_logical::{
     Aggregate, Expr as Bound, Grouping, Plan, Project, ProjectItem, Reference, Sort, SortKey,
 };
 use repark_plan_spec::{
-    Cte, ExprKind, NullOrder, Origin, Relation, RelationKind, SortDirection, SortItem,
+    Cte, Expr, ExprKind, NullOrder, Origin, Relation, RelationKind, SortDirection, SortItem, Visit,
+    Walk,
 };
 use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
-use crate::group::Above;
+use crate::group::{Above, Lift};
 use crate::lookup::Found;
 use crate::output::Shape;
 use crate::relation::{Output, OutputItem, stack_of};
@@ -408,6 +409,45 @@ impl Binder<'_> {
             .collect()
     }
 
+    fn shadowed(&self, value: &Expr, columns: &[OutputItem], entries: &[Entry]) -> bool {
+        let aliases: Vec<&str> = columns
+            .iter()
+            .filter(|column| {
+                let mut named = entries
+                    .iter()
+                    .flat_map(|entry| entry.columns.iter())
+                    .filter(|input| input.name.eq_ignore_ascii_case(&column.name))
+                    .peekable();
+                named.peek().is_some() && named.all(|input| input.id != column.id)
+            })
+            .map(|column| column.name.as_str())
+            .collect();
+        if aliases.is_empty() {
+            return false;
+        }
+        let mut found = false;
+        value.walk(&mut |visit| {
+            if let Visit::Expr(expr) = visit
+                && let ExprKind::Call { name, args, .. } = &expr.kind
+                && let Some([single]) = name.parts()
+                && self.is_aggregate(single, args.len())
+            {
+                for argument in args {
+                    argument.walk(&mut |inner| {
+                        if let Visit::Expr(inner) = inner
+                            && let ExprKind::Column { name, .. } = &inner.kind
+                            && let Some([part]) = name.parts()
+                            && aliases.iter().any(|alias| alias.eq_ignore_ascii_case(part))
+                        {
+                            found = true;
+                        }
+                    });
+                }
+            }
+        });
+        found
+    }
+
     fn grouped_key(
         &mut self,
         item: &SortItem,
@@ -442,7 +482,15 @@ impl Binder<'_> {
                 Shape::Column(column.name.clone()),
             )
         } else {
-            let held = if above.having || above.windowed {
+            if above.having && self.shadowed(&item.value, columns, &above.entries) {
+                return Err(self.refuse(
+                    &Unsupported::Expression(
+                        "an aggregate in ORDER BY over a HAVING that names a select alias",
+                    ),
+                    &item.value.origin,
+                ));
+            }
+            let held = if above.lifted != Lift::Nothing || above.windowed {
                 self.collected.take()
             } else {
                 None
@@ -463,7 +511,20 @@ impl Binder<'_> {
             if held.is_some() {
                 self.collected = held;
             }
-            let value = value?;
+            let value = match value {
+                Err(error)
+                    if above.lifted == Lift::Unsure
+                        && error.condition() == Condition::UnsupportedExprForOperator =>
+                {
+                    return Err(self.refuse(
+                        &Unsupported::Expression(
+                            "an aggregate in ORDER BY over a HAVING that may hide one",
+                        ),
+                        &item.value.origin,
+                    ));
+                }
+                other => other?,
+            };
             let shape = Shape::Column(String::new());
             (value, shape)
         };

@@ -11179,3 +11179,1109 @@ setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 0 AS b
 setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
 question	SELECT rand(1) FROM p GROUP BY a
 end
+cell	agg2.s1.havingorder0
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(a) FROM p GROUP BY a HAVING sum(a) > 0 ORDER BY sum(a)
+end
+cell	agg2.s1.havingorder1
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(a) FROM p GROUP BY a HAVING sum(a) > 0 ORDER BY sum(a)
+end
+cell	agg2.s1.havingorder2
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY avg(b)
+end
+cell	agg2.s1.havingorder3
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY avg(b)
+end
+cell	agg2.s1.havingorder4
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT try_sum(b) FROM p GROUP BY a HAVING try_sum(b) > 0 ORDER BY try_sum(b)
+end
+cell	agg2.s1.havingorder5
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT try_sum(b) FROM p GROUP BY a HAVING try_sum(b) > 0 ORDER BY try_sum(b)
+end
+cell	agg2.s1.havingorder6
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT try_avg(b) FROM q GROUP BY a HAVING try_avg(b) > 0 ORDER BY try_avg(b) DESC
+end
+cell	agg2.s1.havingorder7
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT try_avg(b) FROM q GROUP BY a HAVING try_avg(b) > 0 ORDER BY try_avg(b) DESC
+end
+cell	agg2.s1.havingorder8
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT percentile_approx(b, 0.5) FROM p GROUP BY a HAVING percentile_approx(b, 0.5) > 0 ORDER BY percentile_approx(b, 0.5)
+end
+cell	agg2.s1.havingorder9
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT percentile_approx(b, 0.5) FROM p GROUP BY a HAVING percentile_approx(b, 0.5) > 0 ORDER BY percentile_approx(b, 0.5)
+end
+cell	agg2.s1.havingorder10
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY a HAVING count(*) > 0 ORDER BY count(*) DESC
+end
+cell	agg2.s1.havingorder11
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY a HAVING count(*) > 0 ORDER BY count(*) DESC
+end
+cell	agg2.s1.havingorder12
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder13
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder14
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder15
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder16
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b), max(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder17
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b), max(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder18
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY a HAVING max(b) > 0 ORDER BY min(b)
+end
+cell	agg2.s1.havingorder19
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY a HAVING max(b) > 0 ORDER BY min(b)
+end
+cell	agg2.s1.havingorder20
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY a HAVING max(b) > 0 ORDER BY max(a)
+end
+cell	agg2.s1.havingorder21
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY a HAVING max(b) > 0 ORDER BY max(a)
+end
+cell	agg2.s1.havingorder22
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY a HAVING count(*) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder23
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY a HAVING count(*) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder24
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY a HAVING count(*) > 1 ORDER BY max(a)
+end
+cell	agg2.s1.havingorder25
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY a HAVING count(*) > 1 ORDER BY max(a)
+end
+cell	agg2.s1.havingorder26
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p GROUP BY a HAVING a > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder27
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p GROUP BY a HAVING a > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder28
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY a
+end
+cell	agg2.s1.havingorder29
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY a
+end
+cell	agg2.s1.havingorder30
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING a > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder31
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING a > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder32
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING a > 0 AND sum(b) > 0 ORDER BY a, sum(b) DESC
+end
+cell	agg2.s1.havingorder33
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING a > 0 AND sum(b) > 0 ORDER BY a, sum(b) DESC
+end
+cell	agg2.s1.havingorder34
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder35
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder36
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY s
+end
+cell	agg2.s1.havingorder37
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY s
+end
+cell	agg2.s1.havingorder38
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS x, sum(b) AS s FROM p GROUP BY a HAVING x > 0 ORDER BY s, max(b)
+end
+cell	agg2.s1.havingorder39
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS x, sum(b) AS s FROM p GROUP BY a HAVING x > 0 ORDER BY s, max(b)
+end
+cell	agg2.s1.havingorder40
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY s + max(b)
+end
+cell	agg2.s1.havingorder41
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY s + max(b)
+end
+cell	agg2.s1.havingorder42
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY 2
+end
+cell	agg2.s1.havingorder43
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY 2
+end
+cell	agg2.s1.havingorder44
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY 2
+end
+cell	agg2.s1.havingorder45
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY 2
+end
+cell	agg2.s1.havingorder46
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY ALL
+end
+cell	agg2.s1.havingorder47
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY ALL
+end
+cell	agg2.s1.havingorder48
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY ALL
+end
+cell	agg2.s1.havingorder49
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY ALL
+end
+cell	agg2.s1.havingorder50
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder51
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder52
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) DESC
+end
+cell	agg2.s1.havingorder53
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) DESC
+end
+cell	agg2.s1.havingorder54
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder55
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder56
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) AS c FROM p HAVING count(*) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder57
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) AS c FROM p HAVING count(*) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder58
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY sum(b) * 2
+end
+cell	agg2.s1.havingorder59
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY sum(b) * 2
+end
+cell	agg2.s1.havingorder60
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY CASE WHEN sum(b) > 1 THEN 0 ELSE 1 END
+end
+cell	agg2.s1.havingorder61
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY CASE WHEN sum(b) > 1 THEN 0 ELSE 1 END
+end
+cell	agg2.s1.havingorder62
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING CASE WHEN sum(b) > 0 THEN true ELSE false END ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder63
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING CASE WHEN sum(b) > 0 THEN true ELSE false END ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder64
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY sum(b) + 1
+end
+cell	agg2.s1.havingorder65
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY sum(b) + 1
+end
+cell	agg2.s1.havingorder66
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder67
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder68
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b), rank() OVER (ORDER BY sum(b)) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder69
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b), rank() OVER (ORDER BY sum(b)) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder70
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) OVER () FROM p GROUP BY a, b HAVING max(b) > 0 ORDER BY a
+end
+cell	agg2.s1.havingorder71
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) OVER () FROM p GROUP BY a, b HAVING max(b) > 0 ORDER BY a
+end
+cell	agg2.s1.havingorder72
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > (SELECT 0) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder73
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > (SELECT 0) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder74
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) IN (SELECT b FROM q) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder75
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) IN (SELECT b FROM q) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder76
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) LIMIT 1
+end
+cell	agg2.s1.havingorder77
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) LIMIT 1
+end
+cell	agg2.s1.havingorder78
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b) LIMIT 1 OFFSET 1
+end
+cell	agg2.s1.havingorder79
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b) LIMIT 1 OFFSET 1
+end
+cell	agg2.s1.havingorder80
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT * FROM (SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)) t
+end
+cell	agg2.s1.havingorder81
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT * FROM (SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b)) t
+end
+cell	agg2.s1.havingorder82
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	WITH c AS (SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)) SELECT * FROM c
+end
+cell	agg2.s1.havingorder83
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	WITH c AS (SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)) SELECT * FROM c
+end
+cell	agg2.s1.havingorder84
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	(SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) LIMIT 1) UNION ALL SELECT a, 1L FROM q
+end
+cell	agg2.s1.havingorder85
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	(SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) LIMIT 1) UNION ALL SELECT a, 1L FROM q
+end
+cell	agg2.s1.havingorder86
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, 1L FROM q UNION ALL (SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b))
+end
+cell	agg2.s1.havingorder87
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, 1L FROM q UNION ALL (SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b))
+end
+cell	agg2.s1.havingorder88
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 QUALIFY rank() OVER (ORDER BY sum(b)) = 1 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder89
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 QUALIFY rank() OVER (ORDER BY sum(b)) = 1 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder90
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT avg(b), try_avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY try_avg(b)
+end
+cell	agg2.s1.havingorder91
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT avg(b), try_avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY try_avg(b)
+end
+cell	agg2.s1.havingorder92
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(DISTINCT b) FROM p GROUP BY a HAVING count(DISTINCT b) > 0 ORDER BY count(DISTINCT b)
+end
+cell	agg2.s1.havingorder93
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(DISTINCT b) FROM p GROUP BY a HAVING count(DISTINCT b) > 0 ORDER BY count(DISTINCT b)
+end
+cell	agg2.s1.havingorder94
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, max(b) FROM q GROUP BY a HAVING max(b) IS NOT NULL ORDER BY max(b) NULLS LAST
+end
+cell	agg2.s1.havingorder95
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, max(b) FROM q GROUP BY a HAVING max(b) IS NOT NULL ORDER BY max(b) NULLS LAST
+end
+cell	agg2.s1.havingorder96
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b), count(*)
+end
+cell	agg2.s1.havingorder97
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b), count(*)
+end
+cell	agg2.s1.havingorder98
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING count(*) > 0 AND sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder99
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING count(*) > 0 AND sum(b) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder100
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY SUM(B)
+end
+cell	agg2.s1.havingorder101
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY SUM(B)
+end
+cell	agg2.s1.havingorder102
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS k, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY k, sum(b)
+end
+cell	agg2.s1.havingorder103
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS k, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY k, sum(b)
+end
+cell	agg2.s1.havingorder104
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 SORT BY sum(b)
+end
+cell	agg2.s1.havingorder105
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 SORT BY sum(b)
+end
+cell	agg2.s1.havingorder106
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(a)
+end
+cell	agg2.s1.havingorder107
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(a)
+end
+cell	agg2.s1.havingorder108
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(a)
+end
+cell	agg2.s1.havingorder109
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY sum(a)
+end
+cell	agg2.s1.havingorder110
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM q GROUP BY a HAVING max(a) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder111
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM q GROUP BY a HAVING max(a) > 0 ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder112
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p GROUP BY a HAVING EXISTS (SELECT 1 FROM q WHERE q.a = p.a) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder113
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT sum(b) FROM p GROUP BY a HAVING EXISTS (SELECT 1 FROM q WHERE q.a = p.a) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder114
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING EXISTS (SELECT 1 FROM q WHERE q.a = p.a) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder115
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING EXISTS (SELECT 1 FROM q WHERE q.a = p.a) ORDER BY sum(b)
+end
+cell	agg2.s1.havingorder116
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, 1 + sum(b) AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder117
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, 1 + sum(b) AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder118
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + 1 AS k, sum(b) FROM p GROUP BY a + 1 HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder119
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + 1 AS k, sum(b) FROM p GROUP BY a + 1 HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder120
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) + max(b), a DESC NULLS FIRST
+end
+cell	agg2.s1.havingorder121
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(b) + max(b), a DESC NULLS FIRST
+end
+cell	agg2.s1.havingorder122
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder123
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder124
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY a
+end
+cell	agg2.s1.havingorder125
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING max(b) > 0 ORDER BY a
+end
+cell	agg2.s1.havingorder126
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(DISTINCT b)
+end
+cell	agg2.s1.havingorder127
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY sum(DISTINCT b)
+end
+cell	agg2.s1.havingorder128
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder129
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + 1 AS s FROM p GROUP BY a HAVING sum(b) + 1 > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder130
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + rand(1) AS r FROM p GROUP BY a HAVING sum(b) + rand(1) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder131
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + rand(1) AS r FROM p GROUP BY a HAVING sum(b) + rand(1) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder132
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) + rand(1) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder133
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) AS s FROM p GROUP BY a HAVING sum(b) + rand(1) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder134
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + rand(1) AS r FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder135
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + rand(1) AS r FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder136
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b + rand(1)) AS r FROM p GROUP BY a HAVING sum(b + rand(1)) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder137
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b + rand(1)) AS r FROM p GROUP BY a HAVING sum(b + rand(1)) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder138
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b + rand(1)) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder139
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) FROM p GROUP BY a HAVING sum(b + rand(1)) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder140
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + rand() AS r FROM p GROUP BY a HAVING sum(b) + rand() > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder141
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) + rand() AS r FROM p GROUP BY a HAVING sum(b) + rand() > 0 ORDER BY count(*)
+end
+cell	agg2.s1.havingorder142
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, concat(uuid(), sum(b)) AS r FROM p GROUP BY a HAVING concat(uuid(), sum(b)) IS NOT NULL ORDER BY max(b)
+end
+cell	agg2.s1.havingorder143
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, concat(uuid(), sum(b)) AS r FROM p GROUP BY a HAVING concat(uuid(), sum(b)) IS NOT NULL ORDER BY max(b)
+end
+cell	agg2.s1.havingorder144
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, if(current_timestamp() IS NULL, 0, sum(b)) AS r FROM p GROUP BY a HAVING if(current_timestamp() IS NULL, 0, sum(b)) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder145
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, if(current_timestamp() IS NULL, 0, sum(b)) AS r FROM p GROUP BY a HAVING if(current_timestamp() IS NULL, 0, sum(b)) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder146
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b AS a, sum(b) FROM q GROUP BY a, b HAVING sum(b) > 0 ORDER BY a DESC, max(a)
+end
+cell	agg2.s1.havingorder147
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b AS a, sum(b) FROM q GROUP BY a, b HAVING sum(b) > 0 ORDER BY a DESC, max(a)
+end
+cell	agg2.s1.havingorder148
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) AS b FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder149
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) AS b FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder150
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS b, sum(b) FROM p GROUP BY a HAVING b > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder151
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS b, sum(b) FROM p GROUP BY a HAVING b > 0 ORDER BY max(b)
+end
+cell	agg2.s1.havingorder152
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, max(b) AS b FROM p GROUP BY a HAVING max(b) > 0 ORDER BY count(b)
+end
+cell	agg2.s1.havingorder153
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, max(b) AS b FROM p GROUP BY a HAVING max(b) > 0 ORDER BY count(b)
+end
+cell	agg2.s1.havingorder154
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) AS b FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(p.b)
+end
+cell	agg2.s1.havingorder155
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) AS b FROM p GROUP BY a HAVING sum(b) > 0 ORDER BY max(p.b)
+end
+cell	agg2.s1.havingorder156
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS b, sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b) DESC
+end
+cell	agg2.s1.havingorder157
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS b, sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b) DESC
+end

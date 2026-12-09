@@ -442,6 +442,42 @@ pub fn spark_lines(answer: &Answer) -> [Vec<String>; 3] {
     [keys, filters, aggregates]
 }
 
+fn typed_cast(line: &str) -> bool {
+    let bytes = line.as_bytes();
+    let mut from = 0;
+    while let Some(found) = line[from..].find("(Cast (") {
+        let start = from + found + "(Cast ".len();
+        let mut depth = 0usize;
+        let mut at = start;
+        while let Some(&byte) = bytes.get(at) {
+            at += 1;
+            depth = match byte {
+                b'(' => depth + 1,
+                b')' => depth.saturating_sub(1),
+                _ => depth,
+            };
+            if depth == 0 {
+                break;
+            }
+        }
+        if bytes.get(at) == Some(&b' ') {
+            return true;
+        }
+        from = start;
+    }
+    false
+}
+
+fn typed_casts(answer: &Answer) -> bool {
+    answer.binding().is_ok_and(|binding| {
+        binding
+            .bound()
+            .iter()
+            .chain(binding.filters().iter())
+            .any(|line| typed_cast(line))
+    })
+}
+
 #[derive(Default)]
 pub struct Aggregated {
     pub rows: BTreeSet<String>,
@@ -471,7 +507,12 @@ pub fn judge_aggregated<'a>(
             && walked
             && let Ok(Ok(statement)) = engine.bind(answer)
         {
-            let [keys, filters, aggregates] = engine_lines(&statement);
+            let seen = if typed_casts(answer) {
+                Seen::with_targets()
+            } else {
+                Seen::new()
+            };
+            let [keys, filters, aggregates] = lines_seen(&statement, seen);
             let [spark_keys, spark_filters, spark_aggregates] = spark_lines(answer);
             for (field, mine, spark) in [
                 ("keys", keys, spark_keys),
