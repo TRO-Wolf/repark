@@ -149,7 +149,10 @@ impl Binder<'_> {
         condition: &Expr,
         stack: &crate::scope::ScopeStack,
     ) -> Result<Bound, Error> {
-        let bound = self.expr(condition, stack)?;
+        let outer = self.window_place.replace(crate::rules::WindowPlace::Join);
+        let bound = self.expr(condition, stack);
+        self.window_place = outer;
+        let bound = bound?;
         let boolean = bound.expr.data_type() == DataType::Boolean;
         if !boolean || self.per_row(&bound.expr) {
             let sql = self.sql_of(&bound.shape).unwrap_or_default();

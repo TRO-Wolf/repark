@@ -195,6 +195,10 @@ impl Dialect for Toy {
         &relations::ToyAggregates
     }
 
+    fn windows(&self) -> &dyn repark_analyzer::WindowRules {
+        &relations::ToyWindows
+    }
+
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
         let ansi = settings.get(&repark_conf::keys::ANSI_ENABLED);
         let mode = Mode::new(vec![Setting::Ansi(ansi)])

@@ -13,6 +13,8 @@ use crate::rules::{Interpretation, LimitClause, Naming, RelationKind as Named, R
 use crate::scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 use crate::unsupported::Unsupported;
 
+type Listed = (Vec<ProjectItem>, Vec<OutputItem>, Vec<bool>);
+
 pub(crate) struct OutputItem {
     pub id: ColumnId,
     pub name: String,
@@ -135,6 +137,7 @@ impl Binder<'_> {
                 .distinct(&query.origin, input, ctes)
                 .map(|(output, _)| output);
         }
+        let query = self.defining(query);
         if let Some(grouped) = self.grouped_shape(query) {
             return self.grouped(&grouped, &[], ctes);
         }
@@ -159,24 +162,32 @@ impl Binder<'_> {
 
     fn listed(&mut self, from: From, items: &[Expr]) -> Result<Selected, Error> {
         let stack = stack_of(from.entries);
+        let outer = self.windows.replace(Vec::new());
+        let bound = self.listed_items(items, &stack);
+        let defs = std::mem::replace(&mut self.windows, outer).unwrap_or_default();
+        let (project, columns, renamed) = bound?;
+        Ok(Selected {
+            from: crate::window::windowed(from.plan, defs),
+            entries: entries_of(stack),
+            items: project,
+            columns,
+            renamed,
+        })
+    }
+
+    fn listed_items(&mut self, items: &[Expr], stack: &ScopeStack) -> Result<Listed, Error> {
         let mut project = Vec::with_capacity(items.len());
         let mut columns: Vec<OutputItem> = Vec::with_capacity(items.len());
         let mut renamed = Vec::with_capacity(items.len());
         for item in items {
-            for (bound, column) in self.items(item, &stack)? {
+            for (bound, column) in self.items(item, stack)? {
                 project.push(bound);
                 columns.push(column);
                 renamed.push(matches!(item.kind, ExprKind::Alias { .. }));
             }
             self.aliases = columns.iter().map(|column| column.name.clone()).collect();
         }
-        Ok(Selected {
-            from: from.plan,
-            entries: entries_of(stack),
-            items: project,
-            columns,
-            renamed,
-        })
+        Ok((project, columns, renamed))
     }
 
     pub(crate) fn source<'q>(

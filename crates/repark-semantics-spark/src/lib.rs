@@ -17,6 +17,7 @@ mod relations;
 mod settings;
 mod sorts;
 mod types;
+mod windows;
 
 pub use aggregates::{AggregateTable, GROUP_BY_ALIASES, GROUP_BY_ORDINAL, SPARK_AGGREGATES};
 pub use casts::{
@@ -41,3 +42,4 @@ pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};
 pub use settings::{Modelled, SETTINGS, SettingRow};
 pub use sorts::{ORDER_BY_ORDINAL, SPARK_SORTS, SortTable, Unsortable};
 pub use types::SparkTypes;
+pub use windows::{SPARK_WINDOWS, WindowTable};

@@ -1,10 +1,8 @@
 cell	shape	kind	field	engine	spark
 a3c.k100	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3c.k103	corpus	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.k103	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k104	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3c.k106	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k110	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.k112	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k113	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k115	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3c.k117	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
@@ -17,7 +15,6 @@ a3c.k133	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLL
 a3c.k134	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k136	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k137	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.k139	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k140	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k142	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k143	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
@@ -28,15 +25,12 @@ a3c.k150	corpus	binding	filters
 a3c.k151	corpus	error text	condition	not yet: the relation Function	UNRESOLVED_ROUTINE
 a3c.k157	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3c.k158	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
-a3c.k160	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k161	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k162	corpus	binding	keys	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (rand)); (group (col 0))	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (attribute _nondeterministic)); (group (col 0))
 a3c.k168	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
-a3c.k17	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k170	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k173	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 a3c.k176	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
-a3c.k177	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k179	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k18	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k181	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
@@ -54,13 +48,11 @@ a3c.k20	corpus	refuses where Spark answers	outcome	not yet: the relation Functio
 a3c.k200	corpus	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.k204	corpus	binding	filters		
 a3c.k205	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
-a3c.k206	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k208	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k212	corpus	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k213	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k214	corpus	binding	filters		
 a3c.k216	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
-a3c.k218	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k22	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
 a3c.k225	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k226	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
@@ -86,7 +78,6 @@ a3c.k260	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_
 a3c.k263	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k265	corpus	refuses where Spark answers	outcome	UNRESOLVED_COLUMN.WITH_SUGGESTION	answered
 a3c.k267	corpus	error text	condition	not yet: a lateral column alias	AMBIGUOUS_REFERENCE
-a3c.k269	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k28	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k280	corpus	binding	filters		
 a3c.k281	corpus	binding	filters		
@@ -100,7 +91,6 @@ a3c.k293	corpus	refuses where Spark answers	outcome	not yet: a lateral column al
 a3c.k294	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k296	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k299	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3c.k301	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k302	corpus	binding	filters		
 a3c.k303	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k306	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
@@ -114,8 +104,6 @@ a3c.k315	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRE
 a3c.k322	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k326	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k327	corpus	binding	filters		
-a3c.k328	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.k33	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k331	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3c.k336	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
 a3c.k340	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
@@ -125,7 +113,7 @@ a3c.k343	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3c.k344	corpus	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 a3c.k345	corpus	error text	condition	not yet: the relation Function	MISSING_GROUP_BY
 a3c.k349	corpus	error text	condition	not yet: the relation Function	UNRESOLVED_ROUTINE
-a3c.k353	corpus	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.k353	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k354	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3c.k355	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k356	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -139,15 +127,14 @@ a3c.k368	corpus	binding	keys	(group (col 0)); (group (col 1))	(group (attribute 
 a3c.k369	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k370	corpus	error text	condition	not yet: the function grouping_id	UNSUPPORTED_GROUPING_EXPRESSION
 a3c.k371	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3c.k372	corpus	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.k372	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k373	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3c.k374	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k375	corpus	refuses where Spark answers	outcome	not yet: the expression Alias	answered
 a3c.k376	corpus	error text	condition	not yet: the expression an extraction from a value that is no column	INVALID_EXTRACT_BASE_FIELD_TYPE
-a3c.k377	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3c.k377	corpus	error text	condition	not yet: the expression a window in a query with HAVING	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k381	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k382	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
-a3c.k39	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k390	corpus	binding	filters		
 a3c.k393	corpus	binding	filters		
 a3c.k394	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
@@ -179,7 +166,7 @@ a3c.k433	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLL
 a3c.k434	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k435	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	MISSING_AGGREGATION
 a3c.k437	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.k438	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
+a3c.k438	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
 a3c.k442	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k443	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3c.k444	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
@@ -191,8 +178,8 @@ a3c.k451	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_
 a3c.k456	corpus	binding	filters		
 a3c.k458	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k462	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k463	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.k465	corpus	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.k463	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
+a3c.k465	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k466	corpus	binding	filters		
 a3c.k467	corpus	binding	filters		
 a3c.k469	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
@@ -204,7 +191,6 @@ a3c.k477	corpus	refuses where Spark answers	outcome	not yet: a lateral column al
 a3c.k481	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k482	corpus	error text	condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k484	corpus	binding	filters		
-a3c.k485	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.k487	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k49	corpus	binding	filters		
 a3c.k490	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
@@ -223,7 +209,6 @@ a3c.k69	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_
 a3c.k7	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
 a3c.k70	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k71	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k72	corpus	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.k74	corpus	binding	filters		
 a3c.k76	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k78	corpus	error text	condition	not yet: the non-scalar function count	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
@@ -250,10 +235,7 @@ a3c.s1.above1272	above	refuses where Spark answers	outcome	not yet: SORT BY, DIS
 a3c.s1.above146	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above148	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above260	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.s1.above362	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above402	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3c.s1.above430	above	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.above462	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above469	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above473	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3c.s1.above509	above	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -262,10 +244,7 @@ a3c.s1.above585	above	refuses where Spark answers	outcome	not yet: GROUPING SETS
 a3c.s1.above589	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above595	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above632	above	error text	condition	not yet: the function grouping	UNSUPPORTED_GROUPING_EXPRESSION
-a3c.s1.above717	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above787	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3c.s1.above859	above	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.above892	above	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.above993	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.calls1056	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls1147	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
@@ -280,7 +259,6 @@ a3c.s1.calls745	calls	error text	condition	not yet: a call with IGNORE or RESPEC
 a3c.s1.checks1061	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1063	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks1132	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.s1.checks1141	checks	error text	condition	not yet: a window	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES
 a3c.s1.checks1220	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks1241	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks1259	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
@@ -291,15 +269,11 @@ a3c.s1.checks182	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	
 a3c.s1.checks227	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks263	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks319	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks321	checks	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.checks489	checks	refuses where Spark answers	outcome	not yet: a window	answered
-a3c.s1.checks554	checks	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.checks581	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks650	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks656	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks773	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks775	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
-a3c.s1.checks776	checks	refuses where Spark answers	outcome	not yet: a window	answered
 a3c.s1.checks839	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks963	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks982	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered

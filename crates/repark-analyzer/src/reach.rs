@@ -48,11 +48,11 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
         | RelationKind::Values { .. }
         | RelationKind::Project { .. }
         | RelationKind::OneRow {}
-        | RelationKind::Aggregate { .. } => None,
+        | RelationKind::Aggregate { .. }
+        | RelationKind::WindowDefinitions { .. } => None,
         RelationKind::Tail { .. } => Some(Unsupported::Limit),
         RelationKind::SetOperation { by_name, .. } => by_name.then_some(Unsupported::SetByName),
         RelationKind::With { recursive, .. } => recursive.then_some(Unsupported::RecursiveCte),
-        RelationKind::WindowDefinitions { .. } => Some(Unsupported::Window),
         RelationKind::Generate { .. } | RelationKind::Range { .. } => Some(Unsupported::Generator),
         RelationKind::Source { .. }
         | RelationKind::Cached { .. }
@@ -98,11 +98,11 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         | ExprKind::Cast { .. }
         | ExprKind::Case { .. }
         | ExprKind::Collate { .. }
-        | ExprKind::Like { .. } => None,
+        | ExprKind::Like { .. }
+        | ExprKind::Window { .. } => None,
         ExprKind::InSubquery { .. } | ExprKind::Exists { .. } | ExprKind::ScalarSubquery { .. } => {
             Some(Unsupported::Subquery)
         }
-        ExprKind::Window { .. } => Some(Unsupported::Window),
         ExprKind::Lambda { .. } | ExprKind::LambdaVariable { .. } => Some(Unsupported::Lambda),
         ExprKind::NamedArgument { .. } => Some(Unsupported::CallForm("named arguments")),
         ExprKind::GroupingSet { .. } => Some(Unsupported::GroupingSets),
@@ -133,8 +133,8 @@ pub(crate) fn first_unsupported(query: &Relation) -> Option<(Unsupported, Origin
                 Unsupported::Statement(statement.kind.tag()),
                 statement.origin.clone(),
             )),
-            Visit::NamedWindow(window) => Some((Unsupported::Window, window.origin.clone())),
-            Visit::SortItem(_)
+            Visit::NamedWindow(_)
+            | Visit::SortItem(_)
             | Visit::Cte(_)
             | Visit::Assignment(_)
             | Visit::MergeClause(_)

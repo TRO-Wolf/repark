@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import decimal
 import json
+import re
 from typing import Any
 
 from repark_parity.recorder.form import line
@@ -23,6 +24,7 @@ LEAF_CLASSES = {
     "CalendarIntervalType": "calendar_interval",
     "VariantType": "variant",
 }
+EXPRESSION_ID = re.compile(r"#\d+")
 YEAR_MONTH = ("year", "month")
 DAY_TIME = ("day", "hour", "minute", "second")
 PASSED_VALUES = (
@@ -244,12 +246,15 @@ def error_lines(exc: BaseException, text: str) -> list[str]:
     if template:
         lines.append(line("template", str(template)))
     parameters = _call(exc, "getMessageParameters") or {}
-    lines.extend(line("parameter", str(key), str(parameters[key])) for key in sorted(parameters))
+    lines.extend(
+        line("parameter", str(key), EXPRESSION_ID.sub("#x", str(parameters[key])))
+        for key in sorted(parameters)
+    )
     lines.extend(_context_lines(exc, origin, text))
     message = _call(exc, "getMessage") or _call(origin, "getMessage") or str(exc)
-    lines.append(line("message", str(message)))
+    lines.append(line("message", EXPRESSION_ID.sub("#x", str(message))))
     shown = _call(origin, "getSimpleMessage") or _call(origin, "getMessage") or str(exc)
-    lines.append(line("shown", str(shown)))
+    lines.append(line("shown", EXPRESSION_ID.sub("#x", str(shown))))
     return lines
 
 

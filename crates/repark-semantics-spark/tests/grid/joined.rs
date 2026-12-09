@@ -29,7 +29,7 @@ fn reaches_join(plan: &Plan) -> bool {
     matches!(current, Plan::Join(_))
 }
 
-fn walk<'p>(
+pub fn walk<'p>(
     plan: &'p Plan,
     joins: &mut Vec<&'p Join>,
     through: &mut Vec<&'p ProjectItem>,

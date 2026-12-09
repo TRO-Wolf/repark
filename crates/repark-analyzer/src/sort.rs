@@ -74,6 +74,7 @@ impl Binder<'_> {
         order: &[SortItem],
         ctes: &[&'q Cte],
     ) -> Result<Output, Error> {
+        let input = self.defining(input);
         if let Some(grouped) = self.grouped_shape(input) {
             return self.grouped(&grouped, order, ctes);
         }
@@ -277,6 +278,7 @@ impl Binder<'_> {
         input: &'q Relation,
         ctes: &[&'q Cte],
     ) -> Result<(Output, Qualifiers), Error> {
+        let input = self.defining(input);
         if let Some(grouped) = self.grouped_shape(input) {
             let output = self.grouped(&grouped, &[], ctes)?;
             let rules = self.inputs.dialect.sorts();

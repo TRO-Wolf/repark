@@ -4,7 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from repark_parity.recorder import aggregating, generator, joining, sorting, statements
+from repark_parity.recorder import (
+    aggregating,
+    generator,
+    joining,
+    sorting,
+    statements,
+    windowing,
+)
 from repark_parity.recorder.cli import main
 from repark_parity.recorder.form import parse_requests
 
@@ -227,3 +234,32 @@ def test_the_joined_family_draws_every_shape_and_each_typing_value_on_both_sides
     for written in ("LEFT SEMI JOIN", "FULL JOIN", "USING (", "NATURAL", "FROM p, q", "ice.ns.t"):
         assert written in text
     assert all(joining.R_VIEW in s["setup"] for s in drawn)
+
+
+def test_the_windowed_family_draws_every_shape_and_each_function_twice(tmp_path: Path) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        command = ["statements", "t", "1", "300", str(path), "--world", "--family", "windowed"]
+        assert main(command) == 0
+    assert first.read_bytes() == second.read_bytes()
+    drawn = windowing.draw_windowed(1, 300)
+    assert set(statements.tally(drawn)) == set(windowing.WINDOW_SHAPES)
+    assert len({repr((s["settings"], s["setup"], s["question"])) for s in drawn}) == 300
+    each = windowing.each_function()
+    assert len(each) == 2 * len(windowing.FUNCTIONS)
+    frames = windowing.every_frame()
+    assert len(frames) == 2 * len(windowing.BOUNDS) ** 2
+    ranges = windowing.every_range_type()
+    assert len(ranges) == len(statements.TYPING_VALUES) + 4
+    checked = windowing.every_checked()
+    assert len(checked) == 2 * (len(windowing.TWICE) + len(windowing.CHECKED))
+    assert statements.tally(checked) == {
+        "twice": 2 * len(windowing.TWICE),
+        "checked": 2 * len(windowing.CHECKED),
+    }
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    world = 2 * len(statements.TYPING_VALUES)
+    assert len(requests) == len(each) + 300 + len(frames) + len(ranges) + len(checked) + world
+    text = " ".join(s["question"] for s in drawn)
+    for written in ("WINDOW w AS", "QUALIFY", "RANGE BETWEEN", "PARTITION BY", "GROUP BY"):
+        assert written in text

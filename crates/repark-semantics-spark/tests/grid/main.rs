@@ -8,6 +8,7 @@ mod rules;
 mod sorted;
 mod support;
 mod typing;
+mod windowed;
 
 use std::collections::BTreeMap;
 

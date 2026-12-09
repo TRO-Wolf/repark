@@ -1,6 +1,6 @@
 use repark_analyzer::{
     AggregateRules, Dialect, Identifiers, JoinRules, NameRules, Operators, OutputNames,
-    RelationRules, Rules, SortRules, Unsupported,
+    RelationRules, Rules, SortRules, Unsupported, WindowRules,
 };
 use repark_conf::Snapshot;
 
@@ -12,6 +12,7 @@ use crate::operators::SparkOperators;
 use crate::output::SparkOutputNames;
 use crate::relations::SPARK_RELATIONS;
 use crate::sorts::SPARK_SORTS;
+use crate::windows::SPARK_WINDOWS;
 
 pub struct Spark;
 
@@ -46,6 +47,10 @@ impl Dialect for Spark {
 
     fn aggregates(&self) -> &dyn AggregateRules {
         &SPARK_AGGREGATES
+    }
+
+    fn windows(&self) -> &dyn WindowRules {
+        &SPARK_WINDOWS
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {

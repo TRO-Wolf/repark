@@ -14,7 +14,14 @@ PASSED = (
     "LocalLimit",
     "Offset",
     "Aggregate",
+    "Window",
 )
+FRAME_UNITS = {"RowFrame": "rows", "RangeFrame": "range"}
+FRAME_WORDS = {
+    "UnboundedPreceding": "unboundedpreceding",
+    "CurrentRow": "currentrow",
+    "UnboundedFollowing": "unboundedfollowing",
+}
 UNWRAPPED = ("Alias",)
 STEPS = {"GetStructField": "field", "GetArrayStructFields": "fields"}
 LOOKUPS = {"GetArrayItem": "item", "GetMapValue": "value"}
@@ -116,6 +123,56 @@ def map_renamed_columns(chain: list[Any]) -> dict[int, Any]:
     return renamed
 
 
+def list_named(node: Any) -> list[Any]:
+    """Return the named expressions a projection, a window or an aggregate defines."""
+    kind = class_name(node)
+    if kind == "Project":
+        return list_items(node)
+    if kind == "Window":
+        return list_sequence(node.windowExpressions())
+    if kind == "Aggregate":
+        return list_sequence(node.aggregateExpressions())
+    return []
+
+
+def map_windowed_columns(chain: list[Any]) -> dict[int, Any]:
+    """Return every alias of the chain's projections, windows and aggregates, by the alias's id."""
+    renamed: dict[int, Any] = {}
+    for node in chain:
+        for item in list_named(node):
+            if class_name(item) == "Alias":
+                renamed[int(item.exprId().id())] = item.child()
+    return renamed
+
+
+def render_bound(bound: Any, columns: list[int], depth: int, renamed: dict[int, Any]) -> str:
+    """Return one frame bound as its word, or its resolved offset."""
+    word = FRAME_WORDS.get(class_name(bound))
+    return word if word is not None else render(bound, columns, depth + 1, renamed)
+
+
+def render_window(expression: Any, columns: list[int], depth: int, renamed: dict[int, Any]) -> str:
+    """Return one window call as its function, partition keys, sort keys and frame."""
+    function = expression.windowFunction()
+    if class_name(function) == "AggregateExpression":
+        head = render_aggregate(function, columns, renamed)
+    else:
+        head = render(function, columns, depth + 1, renamed)
+    spec = expression.windowSpec()
+    keys = [render(key, columns, depth + 1, renamed) for key in list_sequence(spec.partitionSpec())]
+    orders = [render_order(order, columns, renamed) for order in list_sequence(spec.orderSpec())]
+    frame = spec.frameSpecification()
+    unit = class_name(frame)
+    bounds: list[str] = []
+    if unit == "SpecifiedWindowFrame":
+        unit = FRAME_UNITS.get(class_name(frame.frameType()), class_name(frame.frameType()))
+        bounds = [render_bound(frame.lower(), columns, depth, renamed)]
+        bounds.append(render_bound(frame.upper(), columns, depth, renamed))
+    shown = "(" + " ".join(["frame", unit, *bounds]) + ")"
+    partition = "(" + " ".join(["partition", *keys]) + ")"
+    return "(" + " ".join(["window", head, partition, *orders, shown]) + ")"
+
+
 def render_reference(expression: Any, columns: list[int]) -> str:
     """Return a resolved column as its ordinal in the relation, or its name when none matches."""
     found = int(expression.exprId().id())
@@ -138,6 +195,8 @@ def render(
         return render_reference(expression if seen is None else seen, columns)
     if name == "Literal":
         return f"(lit {expression.sql()})"
+    if name == "WindowExpression":
+        return render_window(expression, columns, depth, renamed or {})
     parts = [render(child, columns, depth + 1, renamed) for child in list_children(expression)]
     if name in UNWRAPPED:
         return parts[0]
@@ -184,14 +243,19 @@ def binding_lines(analyzed: Any, tag: Any = None) -> list[str]:
     through: dict[int, Any] = {}
     columns = list_relation_ids(analyzed, tag, joins, through)
     chain = list_chain(analyzed, tag)
-    renamed = map_renamed_columns(chain)
+    windowed = any(class_name(node) == "Window" for node in chain)
+    renamed = map_windowed_columns(chain) if windowed else map_renamed_columns(chain)
     renamed.update(through)
     lines = list(column_lines(analyzed.schema()))
     bound: list[str] = []
     filters: list[str] = []
+    projected = False
     for node in chain:
         kind = class_name(node)
+        if kind == "Project" and windowed and projected:
+            continue
         if kind == "Project":
+            projected = True
             bound.extend(render(item, columns, 0, renamed) for item in list_items(node))
         elif kind == "Filter":
             filters.append(render(node.condition(), columns, 0, renamed))

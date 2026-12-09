@@ -64,6 +64,9 @@ pub(crate) struct Binder<'a> {
     pub misplaced: Option<crate::rules::Misplaced>,
     pub group_aliases: Option<Vec<(String, repark_plan_spec::Expr)>>,
     pub aggregate_input: Option<crate::scope::ScopeStack>,
+    pub windows: Option<Vec<repark_plan_logical::WindowDef>>,
+    pub window_place: Option<crate::rules::WindowPlace>,
+    pub named_windows: Vec<(String, repark_plan_spec::WindowSpec)>,
 }
 
 impl<'a> Binder<'a> {
@@ -87,6 +90,9 @@ impl<'a> Binder<'a> {
             misplaced: None,
             group_aliases: None,
             aggregate_input: None,
+            windows: None,
+            window_place: None,
+            named_windows: Vec::new(),
         })
     }
 

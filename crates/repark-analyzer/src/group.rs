@@ -2,7 +2,7 @@ use repark_error::Error;
 use repark_function_api::Determinism;
 use repark_plan_logical::{
     Aggregate, AggregateCall, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan,
-    Project, ProjectItem, Reference, Sort, SortKey,
+    Project, ProjectItem, Reference, Sort, SortKey, WindowCall, WindowFunction,
 };
 use repark_plan_spec::{
     CastMode, Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit,
@@ -111,6 +111,32 @@ fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Re
     }
 }
 
+fn regroup_window(
+    call: &mut WindowCall,
+    keys: &[Keyed],
+    made: &[ColumnId],
+) -> Result<(), Reference> {
+    match &mut call.function {
+        WindowFunction::Aggregate(aggregate) => {
+            for argument in &mut aggregate.arguments {
+                regroup(argument, keys, made)?;
+            }
+        }
+        WindowFunction::Window(function) => {
+            for argument in &mut function.arguments {
+                regroup(argument, keys, made)?;
+            }
+        }
+    }
+    for value in &mut call.partition {
+        regroup(value, keys, made)?;
+    }
+    for key in &mut call.order {
+        regroup(&mut key.value, keys, made)?;
+    }
+    Ok(())
+}
+
 impl Binder<'_> {
     pub(crate) fn grouped_shape<'q>(&self, relation: &'q Relation) -> Option<Grouped<'q>> {
         if let RelationKind::Aggregate {
@@ -159,14 +185,20 @@ impl Binder<'_> {
 
     fn holds_aggregate(&self, items: &[Expr]) -> bool {
         let mut found = false;
+        let mut framed: Vec<*const Expr> = Vec::new();
         for item in items {
             item.walk(&mut |visit| {
-                if let Visit::Expr(expr) = visit
-                    && let ExprKind::Call { name, args, .. } = &expr.kind
-                    && let Some([single]) = name.parts()
-                    && self.is_aggregate(single, args.len())
-                {
-                    found = true;
+                if let Visit::Expr(expr) = visit {
+                    if let ExprKind::Window { function, .. } = &expr.kind {
+                        framed.push(std::ptr::from_ref(function.as_ref()));
+                    }
+                    if let ExprKind::Call { name, args, .. } = &expr.kind
+                        && let Some([single]) = name.parts()
+                        && !framed.contains(&std::ptr::from_ref(expr))
+                        && self.is_aggregate(single, args.len())
+                    {
+                        found = true;
+                    }
                 }
             });
         }
@@ -192,7 +224,9 @@ impl Binder<'_> {
             });
         };
         let outer = self.misplaced.replace(Misplaced::Nested);
-        let bound = self.aggregate_bound(origin, name, args, distinct, stack);
+        let outer_windows = self.windows.take();
+        let bound = self.aggregate_bound(origin, name, args, distinct, stack, false);
+        self.windows = outer_windows;
         self.misplaced = outer;
         let result = bound.map(|(call, shape, data_type, nullable)| {
             let found = defs
@@ -217,13 +251,14 @@ impl Binder<'_> {
         result
     }
 
-    fn aggregate_bound(
+    pub(crate) fn aggregate_bound(
         &mut self,
         origin: &Origin,
         name: &str,
         args: &[&Expr],
         distinct: bool,
         stack: &ScopeStack,
+        windowed: bool,
     ) -> Result<(AggregateCall, Shape, DataType, bool), Error> {
         let declaration = self.declared_any(origin, name, args.len())?;
         let input = self.aggregate_input.take();
@@ -279,7 +314,7 @@ impl Binder<'_> {
         } else {
             shape
         };
-        if call.arguments.iter().any(|argument| self.per_row(argument)) {
+        if !windowed && call.arguments.iter().any(|argument| self.per_row(argument)) {
             let offending = Offending {
                 sql: self.sql_of(&shape),
                 ..Offending::default()
@@ -323,9 +358,12 @@ impl Binder<'_> {
         let from = self.source(grouped.input, ctes)?;
         let stack = stack_of(from.entries.clone());
         self.collected = Some(Vec::new());
-        let items = self.grouped_items(grouped.items, &stack)?;
+        let outer_windows = self.windows.replace(Vec::new());
+        let items = self.grouped_items(grouped.items, &stack);
+        let mut windows = std::mem::replace(&mut self.windows, outer_windows).unwrap_or_default();
+        let items = items?;
         let defs = self.collected.take().unwrap_or_default();
-        let made: Vec<ColumnId> = defs.iter().map(|def| def.column.id).collect();
+        let mut made: Vec<ColumnId> = defs.iter().map(|def| def.column.id).collect();
         self.misplaced = Some(Misplaced::Grouping);
         let keys = match grouped.keys {
             Some(keys) => self.grouping_keys(keys, grouped.items, &items, &made, &stack)?,
@@ -333,6 +371,22 @@ impl Binder<'_> {
         };
         self.misplaced = None;
         let rules = self.inputs.dialect.aggregates();
+        if !windows.is_empty() && grouped.having.is_some() {
+            return Err(self.refuse(
+                &Unsupported::Expression("a window in a query with HAVING"),
+                &grouped.input.origin,
+            ));
+        }
+        for window in &mut windows {
+            if let Err(missing) = regroup_window(&mut window.call, &keys, &made) {
+                let sql = self.column_sql(&from.entries, missing.id);
+                return Err(self.place(
+                    rules.missing(&sql, grouped.keys.is_some()),
+                    &grouped.input.origin,
+                ));
+            }
+        }
+        made.extend(windows.iter().map(|window| window.column.id));
         let mut columns = Vec::with_capacity(items.len());
         let mut project = Vec::with_capacity(items.len());
         for item in items {
@@ -351,9 +405,15 @@ impl Binder<'_> {
             keys: &keys,
             grouped: grouped.keys.is_some(),
             having: grouped.having.is_some(),
+            windowed: !windows.is_empty(),
         };
         let condition = match grouped.having {
-            Some(condition) => Some(self.having(condition, &columns, &above, &mut project)?),
+            Some(condition) => {
+                let outer = self.window_place.replace(crate::rules::WindowPlace::Having);
+                let bound = self.having(condition, &columns, &above, &mut project);
+                self.window_place = outer;
+                Some(bound?)
+            }
             None => None,
         };
         let sorted = if order.is_empty() {
@@ -368,6 +428,7 @@ impl Binder<'_> {
             grouping: Grouping::Plain,
             aggregates,
         });
+        plan = crate::window::windowed(plan, windows);
         let hidden = project.len() > columns.len();
         plan = Plan::Project(Project {
             input: Box::new(plan),
@@ -534,7 +595,7 @@ impl Binder<'_> {
         distinct: bool,
         stack: &ScopeStack,
     ) -> Offending {
-        match self.aggregate_bound(origin, name, args, distinct, stack) {
+        match self.aggregate_bound(origin, name, args, distinct, stack, false) {
             Ok((_, shape, _, _)) => Offending {
                 sql: self.sql_of(&shape),
                 qualified: self.sql_of(&qualified(&shape, stack)),
@@ -822,7 +883,7 @@ impl Binder<'_> {
                     Shape::Column(column.name.clone()),
                 )
             } else {
-                let held = if above.having {
+                let held = if above.having || above.windowed {
                     self.collected.take()
                 } else {
                     None
@@ -833,7 +894,11 @@ impl Binder<'_> {
                     columns,
                     above,
                     project,
-                    &[HavingSource::Output, HavingSource::Input],
+                    if above.windowed {
+                        &[HavingSource::Output]
+                    } else {
+                        &[HavingSource::Output, HavingSource::Input]
+                    },
                 );
                 self.misplaced = outer;
                 if held.is_some() {
@@ -858,6 +923,7 @@ impl Binder<'_> {
 }
 
 pub(crate) struct Above<'k> {
+    windowed: bool,
     pub entries: Vec<Entry>,
     pub keys: &'k [Keyed],
     pub grouped: bool,

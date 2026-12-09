@@ -1,6 +1,7 @@
 use repark_conf::Snapshot;
 use repark_error::Error;
 use repark_function_api::{Argument, Coercion, FunctionId, Mode};
+use repark_plan_logical::FrameUnit;
 use repark_plan_spec::{BinaryOp, LikeKind, UnaryOp};
 use repark_types::{DataType, Scalar};
 
@@ -429,6 +430,85 @@ pub trait JoinRules {
     fn qualified_star_hidden(&self) -> bool;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WindowPlace {
+    Where,
+    Grouping,
+    Having,
+    Join,
+    Order,
+    Aggregate,
+    Window,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Edge {
+    UnboundedPreceding,
+    CurrentRow,
+    UnboundedFollowing,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FixedFrame {
+    Edges(FrameUnit, Edge, Edge),
+    Offset(i64),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum WindowRefusal {
+    Misplaced(WindowPlace),
+    NotWindowFunction(String),
+    NotOrdered(String),
+    FrameMismatch(String),
+    OffsetFrame(String),
+    Distinct(String),
+    Filter,
+    InvalidBound(String),
+    WrongComparison(String),
+    UnacceptedType(String),
+    RangeWithoutOrder(String),
+    RangeMultiOrder(String),
+    RangeInvalidType(String),
+    Unorderable(String),
+    LateralAlias,
+    Missing(String),
+    Qualify,
+}
+
+pub enum BoundText {
+    Edge(Edge),
+    Preceding(String),
+    Following(String),
+}
+
+pub struct WindowName<'n> {
+    pub function: String,
+    pub partition: &'n [String],
+    pub order: &'n [(String, bool, bool)],
+    pub unit: FrameUnit,
+    pub bounds: [BoundText; 2],
+}
+
+pub trait WindowRules {
+    fn default_frame(&self, ordered: bool) -> (FrameUnit, Edge, Edge);
+
+    fn fixed(&self, function: &str) -> Option<FixedFrame>;
+
+    fn takes_order(&self, function: &str) -> bool;
+
+    fn padded(&self, function: &str, count: usize) -> Vec<Scalar>;
+
+    fn refuse(&self, refusal: &WindowRefusal) -> Error;
+
+    fn range_cast(&self, key: &DataType) -> bool;
+
+    fn range_pair(&self, key: &DataType, bound: &DataType) -> bool;
+
+    fn accepts(&self, unit: FrameUnit, bound: &DataType) -> bool;
+
+    fn name(&self, name: &WindowName<'_>) -> String;
+}
+
 pub trait Dialect {
     fn joins(&self) -> &dyn JoinRules;
 
@@ -445,6 +525,8 @@ pub trait Dialect {
     fn sorts(&self) -> &dyn SortRules;
 
     fn aggregates(&self) -> &dyn AggregateRules;
+
+    fn windows(&self) -> &dyn WindowRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }
