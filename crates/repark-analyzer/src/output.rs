@@ -37,6 +37,14 @@ pub enum Shape {
         input: Box<Shape>,
         collation: String,
     },
+    Subquery(Subqueried),
+}
+
+#[derive(Clone)]
+pub enum Subqueried {
+    Scalar,
+    Exists,
+    In(Vec<Shape>),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -52,6 +60,7 @@ pub enum ShapeKind {
     Cast,
     Case,
     Collate,
+    Subquery,
 }
 
 fn holds_string(data_type: &DataType) -> bool {
@@ -140,7 +149,7 @@ impl Shape {
         while let Some(shape) = pending.pop() {
             let found = match shape {
                 Shape::Collate { .. } => Strength::Explicit,
-                Shape::Literal(_) | Shape::Cast { .. } => Strength::Default,
+                Shape::Literal(_) | Shape::Cast { .. } | Shape::Subquery(_) => Strength::Default,
                 Shape::Alias(_)
                 | Shape::Column(_)
                 | Shape::Path(_)
@@ -179,6 +188,7 @@ impl Shape {
             Shape::Cast { .. } => ShapeKind::Cast,
             Shape::Case { .. } => ShapeKind::Case,
             Shape::Collate { .. } => ShapeKind::Collate,
+            Shape::Subquery(_) => ShapeKind::Subquery,
         }
     }
 }
@@ -198,6 +208,7 @@ impl ShapeKind {
             ShapeKind::Cast => "a cast",
             ShapeKind::Case => "a CASE",
             ShapeKind::Collate => "a COLLATE",
+            ShapeKind::Subquery => "a subquery",
         }
     }
 }

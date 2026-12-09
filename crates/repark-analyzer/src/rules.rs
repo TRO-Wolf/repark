@@ -533,6 +533,50 @@ pub trait WindowRules {
     fn name(&self, name: &WindowName<'_>) -> String;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubqueryForm {
+    Scalar,
+    In,
+    Exists,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubqueryPlace {
+    Select,
+    Where,
+    Having,
+    Join,
+    Grouping,
+    Aggregate,
+    Order,
+    Window,
+    Values,
+}
+
+pub enum SubqueryRefusal<'r> {
+    Columns {
+        count: usize,
+    },
+    Arity {
+        values: usize,
+        columns: usize,
+    },
+    Types {
+        left: &'r DataType,
+        right: &'r DataType,
+    },
+    Placed {
+        form: SubqueryForm,
+        place: SubqueryPlace,
+    },
+}
+
+pub trait SubqueryRules {
+    fn allowed(&self, form: SubqueryForm, place: SubqueryPlace) -> bool;
+
+    fn refuse(&self, refusal: &SubqueryRefusal<'_>) -> Error;
+}
+
 pub trait Dialect {
     fn joins(&self) -> &dyn JoinRules;
 
@@ -551,6 +595,8 @@ pub trait Dialect {
     fn aggregates(&self) -> &dyn AggregateRules;
 
     fn windows(&self) -> &dyn WindowRules;
+
+    fn subqueries(&self) -> &dyn SubqueryRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

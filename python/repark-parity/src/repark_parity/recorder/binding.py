@@ -2,8 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from repark_parity.recorder.form import line
-from repark_parity.recorder.jvm import class_name, column_lines
+from repark_parity.recorder.form import fields_of, line
+from repark_parity.recorder.jvm import class_name, column_lines, describe, describe_field
+from repark_parity.recorder.values import field_text, type_text
 
 PASSED = (
     "Project",
@@ -26,6 +27,8 @@ UNWRAPPED = ("Alias",)
 STEPS = {"GetStructField": "field", "GetArrayStructFields": "fields"}
 LOOKUPS = {"GetArrayItem": "item", "GetMapValue": "value"}
 MAX_DEPTH = 64
+SUBQUERIES = {"ScalarSubquery": "scalar", "InSubquery": "in", "Exists": "exists"}
+UNWALKED = ("ListQuery", "LateralSubquery")
 THROUGH_JOIN = ("Project", "SubqueryAlias")
 
 
@@ -237,7 +240,7 @@ def render_aggregate(call: Any, columns: list[int], renamed: dict[int, Any]) -> 
     return "(" + " ".join(["aggregate", class_name(function), mode, *parts]) + ")"
 
 
-def binding_lines(analyzed: Any, tag: Any = None) -> list[str]:
+def binding_lines(analyzed: Any, tag: Any = None, nested: bool = True) -> list[str]:
     """Return the output columns, then each item, sort key, join and filter as Spark bound it."""
     joins: list[Any] = []
     through: dict[int, Any] = {}
@@ -278,8 +281,53 @@ def binding_lines(analyzed: Any, tag: Any = None) -> list[str]:
             )
     bound.extend(render_join(join, columns, renamed) for join in joins)
     lines.extend(line("bound", text) for text in bound)
+    if nested:
+        lines.extend(line("bound", text) for text in subquery_texts(analyzed, tag, 1))
     lines.extend(line("where", text) for text in filters)
     return lines
+
+
+def list_subqueries(plan: Any) -> list[Any]:
+    """Return every scalar, IN and EXISTS subquery in a plan's nodes, top node first."""
+    found = []
+    nodes = [plan]
+    while nodes:
+        node = nodes.pop()
+        pending = list(reversed(list_sequence(node.expressions())))
+        while pending:
+            current = pending.pop()
+            name = class_name(current)
+            if name in SUBQUERIES:
+                found.append(current)
+            if name not in UNWALKED:
+                pending.extend(reversed(list_children(current)))
+        nodes.extend(reversed(list_children(node)))
+    return found
+
+
+def subquery_texts(plan: Any, tag: Any, depth: int) -> list[str]:
+    """Return each subquery's kind, type, nullability and outer references, then its own binding."""
+    texts: list[str] = []
+    if depth > MAX_DEPTH:
+        return ["(subquery deep)"]
+    for expression in list_subqueries(plan):
+        kind = SUBQUERIES[class_name(expression)]
+        held = expression.query() if kind == "in" else expression
+        inner = held.plan()
+        nullable = "true" if expression.nullable() else "false"
+        shown = type_text(describe(expression.dataType()))
+        outer = int(held.outerAttrs().size())
+        texts.append(f"(subquery {depth} {kind} {shown} {nullable} outer {outer})")
+        texts.extend(
+            f"(subquery {depth} column {field_text(describe_field(field))})"
+            for field in inner.schema().fields()
+        )
+        for raw in binding_lines(inner, tag, nested=False):
+            key, *fields = fields_of(raw)
+            if key in ("bound", "where"):
+                texts.append(f"(subquery {depth} {key} {fields[0]})")
+        texts.extend(subquery_texts(inner, tag, depth + 1))
+    return texts
 
 
 def list_items(project: Any) -> list[Any]:

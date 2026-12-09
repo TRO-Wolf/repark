@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 use repark_plan_logical::{
     AggregateDef, ColumnId, Expr, Grouping, Plan, Project, ProjectItem, SetKind, Statement,
+    SubqueryKind,
 };
 use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::DataType;
@@ -215,9 +216,17 @@ pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
             parts.extend(case.otherwise.as_deref().map(inner));
             headed("CaseWhen", parts)
         }
-        Expr::Outer(_) | Expr::Variable(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
-            "(fn)".to_string()
-        }
+        Expr::Subquery(subquery) => match &subquery.kind {
+            SubqueryKind::Scalar => "(ScalarSubquery)".to_string(),
+            SubqueryKind::Exists => "(Exists)".to_string(),
+            SubqueryKind::In { values } => {
+                let mut parts: Vec<String> = values.iter().map(inner).collect();
+                parts.push("(ListQuery)".to_string());
+                headed("InSubquery", parts)
+            }
+            SubqueryKind::Quantified { .. } => "(fn)".to_string(),
+        },
+        Expr::Outer(_) | Expr::Variable(_) | Expr::Lambda(_) => "(fn)".to_string(),
     }
 }
 

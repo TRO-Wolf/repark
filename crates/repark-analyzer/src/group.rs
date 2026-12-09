@@ -2,7 +2,7 @@ use repark_error::Error;
 use repark_function_api::Determinism;
 use repark_plan_logical::{
     Aggregate, AggregateCall, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan,
-    Project, ProjectItem, Reference, Sort, SortKey, WindowCall, WindowFunction,
+    Project, ProjectItem, Reference, Sort, SortKey, SubqueryKind, WindowCall, WindowFunction,
 };
 use repark_plan_spec::{
     CastMode, Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit,
@@ -12,7 +12,7 @@ use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
-use crate::output::Shape;
+use crate::output::{Shape, Subqueried};
 use crate::relation::{Output, OutputItem, stack_of};
 use crate::rules::{GroupSource, HavingSource, Misplaced, Offending, SortSource};
 use crate::scope::{Entry, ScopeStack};
@@ -83,11 +83,13 @@ fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Re
     match expr {
         Bound::Column(found) if made.contains(&found.id) => Ok(()),
         Bound::Column(found) => Err(found.clone()),
-        Bound::Literal(_)
-        | Bound::Outer(_)
-        | Bound::Variable(_)
-        | Bound::Lambda(_)
-        | Bound::Subquery(_) => Ok(()),
+        Bound::Subquery(subquery) => match &mut subquery.kind {
+            SubqueryKind::In { values } => values
+                .iter_mut()
+                .try_for_each(|value| regroup(value, keys, made)),
+            SubqueryKind::Scalar | SubqueryKind::Exists | SubqueryKind::Quantified { .. } => Ok(()),
+        },
+        Bound::Literal(_) | Bound::Outer(_) | Bound::Variable(_) | Bound::Lambda(_) => Ok(()),
         Bound::Call(call) => call
             .arguments
             .iter_mut()
@@ -191,6 +193,16 @@ impl Binder<'_> {
                 if let Visit::Expr(expr) = visit {
                     if let ExprKind::Window { function, .. } = &expr.kind {
                         framed.push(std::ptr::from_ref(function.as_ref()));
+                    }
+                    if let ExprKind::ScalarSubquery { query }
+                    | ExprKind::Exists { query }
+                    | ExprKind::InSubquery { query, .. } = &expr.kind
+                    {
+                        query.walk(&mut |inner| {
+                            if let Visit::Expr(inner) = inner {
+                                framed.push(std::ptr::from_ref(inner));
+                            }
+                        });
                     }
                     if let ExprKind::Call { name, args, .. } = &expr.kind
                         && let Some([single]) = name.parts()
@@ -950,7 +962,9 @@ fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
                 pending.push(input);
                 pending.push(key);
             }
-            Shape::Call { arguments, .. } => pending.extend(arguments.iter_mut()),
+            Shape::Call { arguments, .. } | Shape::Subquery(Subqueried::In(arguments)) => {
+                pending.extend(arguments.iter_mut());
+            }
             Shape::Case {
                 branches,
                 otherwise,
@@ -967,7 +981,8 @@ fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
             | Shape::Column(_)
             | Shape::Path(_)
             | Shape::Expanded(_)
-            | Shape::Literal(_) => {}
+            | Shape::Literal(_)
+            | Shape::Subquery(Subqueried::Scalar | Subqueried::Exists) => {}
         }
     }
     out

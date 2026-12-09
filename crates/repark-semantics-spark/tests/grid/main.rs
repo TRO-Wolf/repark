@@ -6,6 +6,7 @@ mod dml;
 mod joined;
 mod rules;
 mod sorted;
+mod subqueried;
 mod support;
 mod typing;
 mod windowed;

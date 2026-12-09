@@ -465,7 +465,11 @@ impl Binder<'_> {
         let case_sensitive = inside.case_sensitive;
         let outer = std::mem::replace(&mut self.context, inside);
         let outer_case = std::mem::replace(&mut self.case_sensitive, case_sensitive);
+        let visible = std::mem::take(&mut self.visible);
+        let enclosing = std::mem::take(&mut self.outer);
         let output = self.query(body, &[]);
+        self.visible = visible;
+        self.outer = enclosing;
         self.context = outer;
         self.case_sensitive = outer_case;
         let output = output?;

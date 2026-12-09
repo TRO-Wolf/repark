@@ -19,11 +19,12 @@ mod scope;
 mod setop;
 mod sort;
 mod star;
+mod subquery;
 mod unsupported;
 mod window;
 
 pub use analyze::{Inputs, ViewBodies, analyze};
-pub use output::{Shape, ShapeKind};
+pub use output::{Shape, ShapeKind, Subqueried};
 pub use prepass::{Refers, Written, refers, refers_in};
 pub use repark_plan_logical::{FrameUnit, JoinKind};
 pub use rules::{
@@ -32,8 +33,9 @@ pub use rules::{
     Interpretation, JoinRules, JoinSide, KeyKind, LimitClause, LimitValue, Misplaced, NameRules,
     Naming, Offending, OnFailure, Operand, Operators, OutputNames, QualifierMatch, RelationKind,
     RelationRules, RelationSource, Replaced, Rewrite, Rules, SetOperation, SetOperator, SortRules,
-    SortSource, StarTarget, Step, Strength, TypeRules, UsingKey, WindowArgument, WindowName,
-    WindowPlace, WindowRefusal, WindowRules,
+    SortSource, StarTarget, Step, Strength, SubqueryForm, SubqueryPlace, SubqueryRefusal,
+    SubqueryRules, TypeRules, UsingKey, WindowArgument, WindowName, WindowPlace, WindowRefusal,
+    WindowRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

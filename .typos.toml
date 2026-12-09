@@ -37,6 +37,7 @@ extend-exclude = [
   "crates/repark-semantics-spark/tests/fixtures/composed.answers.txt",
   "crates/repark-semantics-spark/tests/fixtures/sorted.answers.txt",
   "crates/repark-semantics-spark/tests/fixtures/joined.answers.txt",
+  "crates/repark-semantics-spark/tests/fixtures/subqueried.answers.txt",
 ]
 
 [default.extend-identifiers]

@@ -144,6 +144,12 @@ impl Binder<'_> {
         if let ExprKind::Call { .. } = &expr.kind {
             return self.written_call(expr, stack);
         }
+        if let ExprKind::ScalarSubquery { .. }
+        | ExprKind::Exists { .. }
+        | ExprKind::InSubquery { .. } = &expr.kind
+        {
+            return self.subquery(expr, stack);
+        }
         if let ExprKind::Window { function, spec } = &expr.kind {
             return self.window(&expr.origin, function, spec, stack);
         }
@@ -583,6 +589,9 @@ impl Binder<'_> {
     }
 
     fn unresolved(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
+        if self.outer_holds(parts) {
+            return self.refuse(&Unsupported::OuterReference, origin);
+        }
         let proposal: Vec<String> = stack
             .innermost()
             .map(|scope| {

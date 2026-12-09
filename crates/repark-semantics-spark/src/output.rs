@@ -1,4 +1,4 @@
-use repark_analyzer::{CastForm, OutputNames, Shape};
+use repark_analyzer::{CastForm, OutputNames, Shape, Subqueried};
 use repark_error::stack::{Depth, descend};
 use repark_types::{DecimalValue, Scalar};
 
@@ -219,7 +219,32 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             "collate({}, {collation})",
             printed(input, sql, depth)?
         )),
+        Shape::Subquery(Subqueried::Scalar) => Some("scalarsubquery()".to_string()),
+        Shape::Subquery(Subqueried::Exists) => Some("exists()".to_string()),
+        Shape::Subquery(Subqueried::In(values)) => {
+            let value = match values.as_slice() {
+                [single] => printed(single, sql, depth)?,
+                _ => format!("named_struct({})", named_values(values, sql, depth)?),
+            };
+            Some(format!("({value} IN (listquery()))"))
+        }
     }
+}
+
+fn named_values(values: &[Shape], sql: bool, depth: Depth) -> Option<String> {
+    let mut parts = Vec::with_capacity(values.len());
+    for value in values {
+        let text = printed(value, sql, depth)?;
+        let key = if let Shape::Column(name) | Shape::Alias(name) = value {
+            name.clone()
+        } else if let Shape::Path(path) = value {
+            path.last().cloned().unwrap_or_default()
+        } else {
+            text.clone()
+        };
+        parts.push(format!("'{key}', {text}"));
+    }
+    Some(parts.join(", "))
 }
 
 impl OutputNames for SparkOutputNames {
@@ -234,7 +259,8 @@ impl OutputNames for SparkOutputNames {
             | Shape::Call { .. }
             | Shape::Cast { .. }
             | Shape::Case { .. }
-            | Shape::Collate { .. } => printed(shape, false, Depth::START),
+            | Shape::Collate { .. }
+            | Shape::Subquery(_) => printed(shape, false, Depth::START),
         }
     }
 

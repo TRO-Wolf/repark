@@ -94,11 +94,19 @@ impl Binder<'_> {
         ctes: &[&'q Cte],
     ) -> Result<Output, Error> {
         let mut visible = ctes.to_vec();
+        let held = self.visible.len();
+        let mut bound = Ok(());
         for cte in defined {
-            self.cte_body(cte, &visible)?;
+            bound = self.cte_body(cte, &visible).map(|_| ());
+            if bound.is_err() {
+                break;
+            }
             visible.push(cte);
+            self.visible.push(std::rc::Rc::new(cte.clone()));
         }
-        self.query(input, &visible)
+        let output = bound.and_then(|()| self.query(input, &visible));
+        self.visible.truncate(held);
+        output
     }
 
     pub(crate) fn derived<'q>(
@@ -138,7 +146,10 @@ impl Binder<'_> {
                 origin,
             ));
         };
-        let output = self.cte_body(cte, ctes.get(..at).unwrap_or_default())?;
+        let later = self.visible.split_off(at.min(self.visible.len()));
+        let output = self.cte_body(cte, ctes.get(..at).unwrap_or_default());
+        self.visible.extend(later);
+        let output = output?;
         let qualifiers = self.inputs.dialect.names().qualifiers(Naming {
             kind: Named::CommonTable,
             name: &[written.to_string()],
