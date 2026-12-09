@@ -173,7 +173,7 @@ impl Binder<'_> {
         });
         Ok(From {
             plan,
-            entry: Some(entry_of(&items, qualifiers)),
+            entries: vec![entry_of(&items, qualifiers)],
         })
     }
 
@@ -188,7 +188,7 @@ impl Binder<'_> {
         let Some(count) = count else {
             return Ok(output);
         };
-        let stack = stack_of(Some(entry_of(&output.columns, Vec::new())));
+        let stack = stack_of(vec![entry_of(&output.columns, Vec::new())]);
         let typed = self.expr(count, &stack)?;
         let sql = self.sql_of(&typed.shape);
         let value = literal_value(&typed.expr);

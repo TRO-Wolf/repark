@@ -179,7 +179,8 @@ def ask_binding(session: Any, request: Request) -> list[str]:
         analyzed = _analyzed(session, text)
     except Exception as exc:
         return _refused(exc, text)
-    return [line("outcome", "answered"), *binding_lines(analyzed)]
+    tag = session._jvm.org.apache.spark.sql.catalyst.plans.logical.Project.hiddenOutputTag()
+    return [line("outcome", "answered"), *binding_lines(analyzed, tag)]
 
 
 def ask_rows(session: Any, request: Request) -> list[str]:

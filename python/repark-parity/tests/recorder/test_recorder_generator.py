@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from repark_parity.recorder import aggregating, generator, sorting, statements
+from repark_parity.recorder import aggregating, generator, joining, sorting, statements
 from repark_parity.recorder.cli import main
 from repark_parity.recorder.form import parse_requests
 
@@ -204,3 +204,26 @@ def test_the_aggregated_family_draws_every_shape_and_each_function_once_a_type(
         assert written in text
     keys = {key for s in drawn for key, _ in s["settings"]}
     assert {aggregating.ALIASES_KEY, aggregating.ORDINAL_KEY} <= keys
+
+
+def test_the_joined_family_draws_every_shape_and_each_typing_value_on_both_sides(
+    tmp_path: Path,
+) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        command = ["statements", "t", "1", "400", str(path), "--world", "--family", "joined"]
+        assert main(command) == 0
+    assert first.read_bytes() == second.read_bytes()
+    drawn = joining.draw_joined(1, 400)
+    assert set(statements.tally(drawn)) == set(joining.JOIN_SHAPES)
+    assert len({repr((s["settings"], s["setup"], s["question"])) for s in drawn}) == 400
+    pairs = joining.every_type()
+    assert len(pairs) == 3 * len(statements.TYPING_VALUES)
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    kinds = joining.every_kind()
+    assert len(kinds) == 2 * (len(joining.KINDS) + 1)
+    assert len(requests) == len(pairs) + 400 + len(kinds) + 2 * len(statements.TYPING_VALUES)
+    text = " ".join(s["question"] for s in drawn)
+    for written in ("LEFT SEMI JOIN", "FULL JOIN", "USING (", "NATURAL", "FROM p, q", "ice.ns.t"):
+        assert written in text
+    assert all(joining.R_VIEW in s["setup"] for s in drawn)

@@ -1,5 +1,5 @@
 cell	shape	kind	field	engine	spark
-a3.k0	corpus	refuses where Spark answers	outcome	not yet: a join	answered
+a3.k0	corpus	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 a3.k100	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k1000	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1001	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
@@ -35,7 +35,6 @@ a3.k1092	corpus	refuses where Spark answers	outcome	not yet: the relation Functi
 a3.k1093	corpus	refuses where Spark answers	outcome	not yet: a call with default arguments	answered
 a3.k1096	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3.k1097	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
-a3.k11	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k1107	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k1108	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k111	corpus	error text	condition	not yet: the function percentile_approx	DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE
@@ -297,12 +296,10 @@ a3.k1870	corpus	error text	condition	not yet: a subquery	TABLE_OR_VIEW_NOT_FOUND
 a3.k1871	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k1874	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k1875	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
-a3.k1878	corpus	error text	condition	not yet: a join	TABLE_OR_VIEW_NOT_FOUND
 a3.k1880	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3.k1882	corpus	error text	condition	not yet: a subquery	NOT_A_CONSTANT_STRING.NOT_CONSTANT
 a3.k1891	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k1892	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_CTE
-a3.k1894	corpus	error text	condition	not yet: a join	AMBIGUOUS_REFERENCE
 a3.k1898	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
 a3.k19	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k190	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -315,7 +312,6 @@ a3.k191	corpus	refuses where Spark answers	outcome	not yet: a recursive common t
 a3.k1911	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
 a3.k1913	corpus	error text	condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	UNRESOLVED_ROUTINE
 a3.k1919	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3.k1926	corpus	error text	condition	not yet: a join	TABLE_OR_VIEW_NOT_FOUND
 a3.k1940	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k1942	corpus	error text	condition	not yet: a recursive common table expression	CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE
 a3.k1947	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
@@ -432,7 +428,6 @@ a3.k2289	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2291	corpus	refuses where Spark answers	outcome	not yet: the function theta_sketch_agg	answered
 a3.k2292	corpus	refuses where Spark answers	outcome	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	answered
 a3.k2293	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
-a3.k2294	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k2296	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k23	corpus	refuses where Spark answers	outcome	not yet: the function listagg	answered
 a3.k2301	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -525,7 +520,6 @@ a3.k2601	corpus	refuses where Spark answers	outcome	not yet: the function bitmap
 a3.k2603	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k2605	corpus	refuses where Spark answers	outcome	not yet: the function approx_top_k	answered
 a3.k2606	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3.k2607	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k2614	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_and_agg	answered
 a3.k2616	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2617	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxx	answered
@@ -588,7 +582,6 @@ a3.k2787	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k279	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
 a3.k2793	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k2797	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k2801	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k2802	corpus	refuses where Spark answers	outcome	not yet: the function hll_sketch_agg	answered
 a3.k2805	corpus	refuses where Spark answers	outcome	not yet: a window	answered
 a3.k2809	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -601,7 +594,6 @@ a3.k284	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_
 a3.k288	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k289	corpus	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3.k296	corpus	refuses where Spark answers	outcome	not yet: a window	answered
-a3.k301	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k303	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3.k304	corpus	refuses where Spark answers	outcome	not yet: the function regr_syy	answered
 a3.k308	corpus	refuses where Spark answers	outcome	INCOMPATIBLE_COLUMN_TYPE	answered
@@ -786,7 +778,6 @@ a3.k841	corpus	refuses where Spark answers	outcome	not yet: the function regr_av
 a3.k852	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 a3.k855	corpus	refuses where Spark answers	outcome	not yet: the function percentile_approx	answered
 a3.k858	corpus	error text	condition	not yet: the function mode	NON_FOLDABLE_ARGUMENT
-a3.k865	corpus	refuses where Spark answers	outcome	not yet: a join	answered
 a3.k87	corpus	refuses where Spark answers	outcome	not yet: the function try_sum	answered
 a3.k873	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxy	answered
 a3.k874	corpus	error text	condition	not yet: the function theta_difference	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE

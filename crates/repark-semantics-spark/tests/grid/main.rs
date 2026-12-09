@@ -3,6 +3,7 @@ mod composed;
 mod corpus;
 mod depth;
 mod dml;
+mod joined;
 mod rules;
 mod sorted;
 mod support;

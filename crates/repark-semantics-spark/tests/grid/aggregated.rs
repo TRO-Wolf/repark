@@ -20,7 +20,28 @@ pub fn aggregated() -> AnswerSet {
     .unwrap()
 }
 
-type Seen = BTreeMap<ColumnId, String>;
+#[derive(Default)]
+pub struct Seen {
+    names: BTreeMap<ColumnId, String>,
+    targets: bool,
+}
+
+impl Seen {
+    pub fn new() -> Seen {
+        Seen::default()
+    }
+
+    pub fn with_targets() -> Seen {
+        Seen {
+            names: BTreeMap::new(),
+            targets: true,
+        }
+    }
+
+    pub fn insert(&mut self, id: ColumnId, text: String) {
+        self.names.insert(id, text);
+    }
+}
 
 const SPARK_CLASSES: &[(&str, &str)] = &[
     ("+", "add"),
@@ -129,13 +150,13 @@ pub fn written(text: &str) -> String {
     out
 }
 
-fn headed(head: &str, parts: Vec<String>) -> String {
+pub fn headed(head: &str, parts: Vec<String>) -> String {
     let mut all = vec![head.to_string()];
     all.extend(parts);
     format!("({})", all.join(" "))
 }
 
-fn call_parts(
+pub fn call_parts(
     definition: &AggregateDef,
     columns: &[ColumnId],
     seen: &Seen,
@@ -156,12 +177,13 @@ fn call_parts(
     (name.to_string(), parts)
 }
 
-fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
+pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
     let inner = |value: &Expr| render(value, columns, seen);
     match expr {
         Expr::Column(reference) => match columns.iter().position(|id| *id == reference.id) {
             Some(at) => format!("(col {at})"),
             None => seen
+                .names
                 .get(&reference.id)
                 .cloned()
                 .unwrap_or_else(|| "(attribute ?)".to_string()),
@@ -180,6 +202,9 @@ fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
             call.signature.id().name(),
             call.arguments.iter().map(inner).collect(),
         ),
+        Expr::Cast(cast) if seen.targets => {
+            format!("(Cast {} {})", inner(&cast.input), cast.data_type.sql())
+        }
         Expr::Cast(cast) => format!("(Cast {})", inner(&cast.input)),
         Expr::Case(case) => {
             let mut parts = Vec::new();
@@ -340,7 +365,7 @@ pub fn engine_lines(statement: &Statement) -> [Vec<String>; 3] {
     ]
 }
 
-fn calls<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<String> {
+pub fn calls<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<String> {
     let found: BTreeSet<String> = lines.map(written).collect();
     found.into_iter().collect()
 }

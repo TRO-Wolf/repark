@@ -321,7 +321,7 @@ impl Binder<'_> {
         ctes: &[&'q Cte],
     ) -> Result<Output, Error> {
         let from = self.source(grouped.input, ctes)?;
-        let stack = stack_of(from.entry.clone());
+        let stack = stack_of(from.entries.clone());
         self.collected = Some(Vec::new());
         let items = self.grouped_items(grouped.items, &stack)?;
         let defs = self.collected.take().unwrap_or_default();
@@ -338,7 +338,7 @@ impl Binder<'_> {
         for item in items {
             let mut value = item.value;
             if let Err(missing) = regroup(&mut value, &keys, &made) {
-                let sql = self.column_sql(from.entry.as_ref(), missing.id);
+                let sql = self.column_sql(&from.entries, missing.id);
                 return Err(self.place(rules.missing(&sql, grouped.keys.is_some()), &item.origin));
             }
             let (kept, column) = self.output_item(value, item.name);
@@ -347,7 +347,7 @@ impl Binder<'_> {
         }
         self.collected = Some(defs);
         let above = Above {
-            entry: from.entry,
+            entries: from.entries,
             keys: &keys,
             grouped: grouped.keys.is_some(),
             having: grouped.having.is_some(),
@@ -394,8 +394,8 @@ impl Binder<'_> {
         Ok(Output { plan, columns })
     }
 
-    fn column_sql(&self, entry: Option<&Entry>, id: ColumnId) -> String {
-        entry
+    fn column_sql(&self, entries: &[Entry], id: ColumnId) -> String {
+        entries
             .iter()
             .flat_map(|entry| entry.columns.iter())
             .find(|column| column.id == id)
@@ -635,7 +635,7 @@ impl Binder<'_> {
         })
     }
 
-    fn per_row(&self, value: &Bound) -> bool {
+    pub(crate) fn per_row(&self, value: &Bound) -> bool {
         let functions = self.inputs.functions;
         let mut pending = vec![value];
         while let Some(current) = pending.pop() {
@@ -664,24 +664,28 @@ impl Binder<'_> {
         let mut stacks: Vec<ScopeStack> = order
             .iter()
             .map(|source| match source {
-                HavingSource::Keys => stack_of(above.entry.as_ref().map(|entry| {
-                    Entry {
-                        qualifiers: entry.qualifiers.clone(),
-                        columns: entry
-                            .columns
-                            .iter()
-                            .filter(|column| {
-                                above.keys.iter().any(|key| {
+                HavingSource::Keys => stack_of(
+                    above
+                        .entries
+                        .iter()
+                        .map(|entry| Entry {
+                            qualifiers: entry.qualifiers.clone(),
+                            columns: entry
+                                .columns
+                                .iter()
+                                .filter(|column| {
+                                    above.keys.iter().any(|key| {
                                 matches!(&key.item, ProjectItem::Keep(kept) if kept.id == column.id)
                             })
-                            })
-                            .cloned()
-                            .collect(),
-                        sees: entry.sees,
-                    }
-                })),
+                                })
+                                .cloned()
+                                .collect(),
+                            sees: entry.sees,
+                        })
+                        .collect(),
+                ),
                 HavingSource::Output => shown(columns, &[]),
-                HavingSource::Input => stack_of(above.entry.clone()),
+                HavingSource::Input => stack_of(above.entries.clone()),
             })
             .collect();
         if stacks.is_empty() {
@@ -696,7 +700,9 @@ impl Binder<'_> {
             })
             .collect();
         let outer = self.fallbacks.replace(fallbacks);
-        let input = self.aggregate_input.replace(stack_of(above.entry.clone()));
+        let input = self
+            .aggregate_input
+            .replace(stack_of(above.entries.clone()));
         let bound = self.expr(value, &first);
         self.aggregate_input = input;
         self.fallbacks = outer;
@@ -716,7 +722,7 @@ impl Binder<'_> {
         let mut made: Vec<ColumnId> = columns.iter().map(|column| column.id).collect();
         made.extend(self.collected.iter().flatten().map(|def| def.column.id));
         let input: Vec<ColumnId> = above
-            .entry
+            .entries
             .iter()
             .flat_map(|entry| entry.columns.iter().map(|column| column.id))
             .collect();
@@ -734,7 +740,7 @@ impl Binder<'_> {
         }
         if let Err(missing) = regroup(bound, above.keys, &made) {
             let rules = self.inputs.dialect.aggregates();
-            let sql = self.column_sql(above.entry.as_ref(), missing.id);
+            let sql = self.column_sql(&above.entries, missing.id);
             return Err(self.place(rules.missing(&sql, above.grouped), origin));
         }
         let mut pending = vec![&*bound];
@@ -852,7 +858,7 @@ impl Binder<'_> {
 }
 
 pub(crate) struct Above<'k> {
-    pub entry: Option<Entry>,
+    pub entries: Vec<Entry>,
     pub keys: &'k [Keyed],
     pub grouped: bool,
     pub having: bool,

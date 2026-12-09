@@ -95,7 +95,6 @@ a3b.s1.above1177	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUM
 a3b.s1.above1186	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above1203	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above121	above	refuses where Spark answers	outcome	not yet: a subquery	answered
-a3b.s1.above1242	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1257	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1330	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above1340	above	refuses where Spark answers	outcome	not yet: a subquery	answered
@@ -104,22 +103,17 @@ a3b.s1.above1454	above	refuses where Spark answers	outcome	not yet: a subquery	a
 a3b.s1.above1469	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above193	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above197	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above204	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above255	above	error text	condition	not yet: a subquery	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above268	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.s1.above299	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3b.s1.above327	above	refuses where Spark answers	outcome	not yet: a subquery	answered
 a3b.s1.above369	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above395	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3b.s1.above417	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above43	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above431	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above447	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above449	above	error text	condition	not yet: a join	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above470	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above49	above	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above535	above	error text	condition	not yet: a window	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3b.s1.above577	above	refuses where Spark answers	outcome	not yet: a join	answered
 a3b.s1.above689	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above755	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3b.s1.above818	above	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR

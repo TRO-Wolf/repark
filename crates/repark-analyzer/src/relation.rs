@@ -27,12 +27,12 @@ pub(crate) struct Output {
 
 pub(crate) struct From {
     pub plan: Plan,
-    pub entry: Option<Entry>,
+    pub entries: Vec<Entry>,
 }
 
 pub(crate) struct Selected {
     pub from: Plan,
-    pub entry: Option<Entry>,
+    pub entries: Vec<Entry>,
     pub items: Vec<ProjectItem>,
     pub columns: Vec<OutputItem>,
     pub renamed: Vec<bool>,
@@ -43,13 +43,14 @@ impl Selected {
         self.items
             .iter()
             .zip(&self.renamed)
-            .map(|(item, renamed)| match (item, &self.entry) {
-                (ProjectItem::Keep(reference), Some(entry))
-                    if !renamed && entry.columns.iter().any(|column| column.id == reference.id) =>
-                {
-                    entry.qualifiers.clone()
-                }
-                (ProjectItem::Keep(_) | ProjectItem::Define(_), _) => Vec::new(),
+            .map(|(item, renamed)| match item {
+                ProjectItem::Keep(reference) if !renamed => self
+                    .entries
+                    .iter()
+                    .find(|entry| entry.columns.iter().any(|column| column.id == reference.id))
+                    .map(|entry| entry.qualifiers.clone())
+                    .unwrap_or_default(),
+                ProjectItem::Keep(_) | ProjectItem::Define(_) => Vec::new(),
             })
             .collect()
     }
@@ -75,16 +76,14 @@ pub(crate) fn full_name(name: &RelationName) -> Vec<String> {
     parts
 }
 
-pub(crate) fn stack_of(entry: Option<Entry>) -> ScopeStack {
+pub(crate) fn stack_of(entries: Vec<Entry>) -> ScopeStack {
     let mut stack = ScopeStack::new();
-    stack.push(Scope {
-        entries: entry.into_iter().collect(),
-    });
+    stack.push(Scope { entries });
     stack
 }
 
-pub(crate) fn entry_of(mut stack: ScopeStack) -> Option<Entry> {
-    stack.pop().and_then(|mut scope| scope.entries.pop())
+pub(crate) fn entries_of(mut stack: ScopeStack) -> Vec<Entry> {
+    stack.pop().map(|scope| scope.entries).unwrap_or_default()
 }
 
 impl Binder<'_> {
@@ -159,7 +158,7 @@ impl Binder<'_> {
     }
 
     fn listed(&mut self, from: From, items: &[Expr]) -> Result<Selected, Error> {
-        let stack = stack_of(from.entry);
+        let stack = stack_of(from.entries);
         let mut project = Vec::with_capacity(items.len());
         let mut columns: Vec<OutputItem> = Vec::with_capacity(items.len());
         let mut renamed = Vec::with_capacity(items.len());
@@ -173,7 +172,7 @@ impl Binder<'_> {
         }
         Ok(Selected {
             from: from.plan,
-            entry: entry_of(stack),
+            entries: entries_of(stack),
             items: project,
             columns,
             renamed,
@@ -213,6 +212,16 @@ impl Binder<'_> {
         if let RelationKind::Values { rows, .. } = &relation.kind {
             return self.inline_entry(&relation.origin, rows, None, &[]);
         }
+        if let RelationKind::Join {
+            left,
+            right,
+            kind,
+            condition,
+            lateral: false,
+        } = &relation.kind
+        {
+            return self.join(&relation.origin, [left, right], kind, condition, ctes);
+        }
         if let RelationKind::Filter {
             input,
             condition,
@@ -220,20 +229,20 @@ impl Binder<'_> {
         } = &relation.kind
         {
             let from = self.source(input, ctes)?;
-            let stack = stack_of(from.entry);
+            let stack = stack_of(from.entries);
             let condition = self.condition(condition, &stack)?;
             return Ok(From {
                 plan: Plan::Filter(Filter {
                     input: Box::new(from.plan),
                     condition,
                 }),
-                entry: entry_of(stack),
+                entries: entries_of(stack),
             });
         }
         if let RelationKind::OneRow {} = &relation.kind {
             return Ok(From {
                 plan: Plan::one_row(),
-                entry: None,
+                entries: Vec::new(),
             });
         }
         if let RelationKind::Project { .. }
@@ -391,7 +400,7 @@ impl Binder<'_> {
         }
         Ok(From {
             plan: entry.1,
-            entry: Some(entry.0),
+            entries: vec![entry.0],
         })
     }
 

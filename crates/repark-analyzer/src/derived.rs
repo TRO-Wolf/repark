@@ -119,7 +119,7 @@ impl Binder<'_> {
         self.rename(&mut entry, Named::Derived, written, names, &body.origin)?;
         Ok(From {
             plan: output.plan,
-            entry: Some(entry),
+            entries: vec![entry],
         })
     }
 
@@ -149,7 +149,7 @@ impl Binder<'_> {
         self.rename(&mut entry, Named::CommonTable, shown, renames, origin)?;
         Ok(From {
             plan: output.plan,
-            entry: Some(entry),
+            entries: vec![entry],
         })
     }
 }
