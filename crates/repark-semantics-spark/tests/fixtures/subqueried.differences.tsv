@@ -39,12 +39,10 @@ sq.f3.renamed34	renamed	refuses where Spark answers	outcome	not yet: a type conv
 sq.f3.renamed35	renamed	refuses where Spark answers	outcome	not yet: a type conversion for an IN subquery whose field names differ	answered
 sq.k0	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k1	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.k10	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k104	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 sq.k105	corpus	refuses where Spark answers	outcome	not yet: the relation Function	answered
 sq.k108	corpus	binding	items	(scalarsubquery)	
 sq.k108	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT true] items [(scalarsubquery)] keys [] filters [] aggregates [] || 2 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT true] items [(scalarsubquery)] keys [] filters [] aggregates [] || 2 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
-sq.k11	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k119	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k120	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (cast (lit '-0.0') DOUBLE) (cast (lit '0.0') DOUBLE)) (lessthanorequal (cast (lit '-0.0') DOUBLE) (cast (lit '0.0') DOUBLE)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE))) (commonexpressiondef (cast (lit '-0.0') DOUBLE))))] keys [] filters [] aggregates []
 sq.k121	corpus	binding	subqueries	1 exists BOOLEAN false outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates [] || 1 exists BOOLEAN false outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 exists BOOLEAN false outer 0 columns [INT false] items [] keys [] filters [] aggregates [] || 1 exists BOOLEAN false outer 0 columns [INT false] items [] keys [] filters [] aggregates []
@@ -79,7 +77,6 @@ sq.k165	corpus	binding	items	(lit 1)
 sq.k169	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates [] || 1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
 sq.k174	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 sq.k176	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (cast (cast (lit '-0.0') FLOAT) DOUBLE) (cast (lit '0.0') DOUBLE)) (lessthanorequal (cast (cast (lit '-0.0') FLOAT) DOUBLE) (cast (lit '0.0') DOUBLE)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') DOUBLE))) (commonexpressiondef (cast (cast (lit '-0.0') FLOAT) DOUBLE))))] keys [] filters [] aggregates []
-sq.k178	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k179	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (cast (lit '-0.0') FLOAT) (cast (lit '0.0') FLOAT)) (lessthanorequal (cast (lit '-0.0') FLOAT) (cast (lit '0.0') FLOAT)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (lit '0.0') FLOAT)) (lessthanorequal (commonexpressionref) (cast (lit '0.0') FLOAT))) (commonexpressiondef (cast (lit '-0.0') FLOAT))))] keys [] filters [] aggregates []
 sq.k181	corpus	binding	filters	(insubquery (cast (lit 0.0BD) DOUBLE) (listquery))	
 sq.k181	corpus	binding	items	(lit 1)	
@@ -88,16 +85,12 @@ sq.k183	corpus	binding	items	(lit 1)
 sq.k186	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
 sq.k189	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function json_tuple	answered
 sq.k19	corpus	error text	condition	not yet: the function arrow_cast	UNRESOLVED_ROUTINE
-sq.k192	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.k194	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k197	corpus	binding	items	(col 0)	
 sq.k198	corpus	binding	filters	(insubquery (cast (lit '1e30') DOUBLE) (listquery))	
 sq.k198	corpus	binding	items	(lit 1)	
-sq.k2	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k20	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (cast (cast (lit '-0.0') DOUBLE) FLOAT) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT)) (lessthanorequal (cast (cast (lit '-0.0') DOUBLE) FLOAT) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT))) (commonexpressiondef (cast (cast (lit '-0.0') DOUBLE) FLOAT))))] keys [] filters [] aggregates []
 sq.k21	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 sq.k23	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.k24	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.k30	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE))) (commonexpressiondef (unaryminus (cast (lit 0) DOUBLE)))))] keys [] filters [] aggregates []
 sq.k33	corpus	refuses where Spark answers	outcome	not yet: the function try_avg	answered
 sq.k39	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
@@ -372,26 +365,12 @@ sq.s1.seen400	seen	binding	subqueries	1 in BOOLEAN true outer 0 columns [BIGINT 
 sq.s1.seen401	seen	binding	items	(insubquery (cast (col 0) STRING) (listquery))	
 sq.s1.seen402	seen	binding	subqueries	1 scalar INT true outer 0 columns [INT true] items [] keys [] filters [] aggregates [(aggregate max all (col 0))]	1 scalar INT true outer 0 columns [INT true] items [] keys [] filters [] aggregates []
 sq.s1.seen403	seen	binding	subqueries	1 scalar INT true outer 0 columns [INT true] items [] keys [] filters [] aggregates [(aggregate max all (col 0))]	1 scalar INT true outer 0 columns [INT true] items [] keys [] filters [] aggregates []
-sq.s1.seen418	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen419	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen420	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen421	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen422	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen423	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen424	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen425	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen426	seen	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
 sq.s1.seen427	seen	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-sq.s1.seen428	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen429	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen430	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen431	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen432	seen	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 sq.s1.seen433	seen	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-sq.s1.seen434	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen435	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen436	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.seen437	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen440	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen441	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.seen442	seen	refuses where Spark answers	outcome	not yet: an outer reference	answered
@@ -399,22 +378,16 @@ sq.s1.seen443	seen	refuses where Spark answers	outcome	not yet: an outer referen
 sq.s1.sees107	sees	binding	items	(scalarsubquery)	
 sq.s1.sees107	sees	binding	subqueries	1 scalar STRING true outer 0 columns [STRING false] items [(col 0)] keys [] filters [] aggregates []	1 scalar STRING true outer 0 columns [STRING false] items [] keys [] filters [] aggregates []
 sq.s1.sees113	sees	binding	subqueries	1 scalar INT true outer 0 columns [INT true] items [] keys [] filters [] aggregates [(aggregate max all (col 0))]	1 scalar INT true outer 0 columns [INT true] items [] keys [] filters [] aggregates []
-sq.s1.sees141	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.sees152	sees	binding	items	(insubquery (cast (col 0) BIGINT) (listquery))	
 sq.s1.sees152	sees	binding	subqueries	1 in BOOLEAN true outer 0 columns [BIGINT true] items [(cast (col 0) BIGINT); (col 0)] keys [] filters [] aggregates []	1 in BOOLEAN true outer 0 columns [BIGINT true] items [(cast (col 0) BIGINT)] keys [] filters [] aggregates []
 sq.s1.sees186	sees	binding	items	(scalarsubquery)	
 sq.s1.sees186	sees	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
 sq.s1.sees193	sees	binding	items	(insubquery (cast (col 0) STRING) (listquery))	
-sq.s1.sees195	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.sees209	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.sees246	sees	binding	items	(scalarsubquery)	
 sq.s1.sees251	sees	binding	items	(scalarsubquery)	
 sq.s1.sees251	sees	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
 sq.s1.sees274	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.sees29	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.sees291	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.sees36	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
-sq.s1.sees71	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.sees73	sees	binding	items	(exists)	
 sq.s1.sees81	sees	refuses where Spark answers	outcome	not yet: an outer reference	answered
 sq.s1.sees99	sees	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE

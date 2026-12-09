@@ -1,10 +1,12 @@
 use repark_error::{Condition, Error};
-use repark_plan_logical::{Case, CastKind, ElementAccess, Expr as Bound, Reference, When};
+use repark_plan_logical::{
+    Case, CastKind, ElementAccess, Expr as Bound, OuterReference, Reference, When,
+};
 use repark_plan_spec::{CastMode, Expr, ExprKind, Name, Origin, WhenThen, WrittenType};
 use repark_types::{DataType, Scalar};
 
 use crate::analyze::Binder;
-use crate::lookup::{Candidate, Found};
+use crate::lookup::{Candidate, Found, Lookup};
 use crate::output::Shape;
 use crate::rules::{Branches, CastForm, Collating, Container, KeyKind, Operand, Step};
 use crate::scope::{Access, ScopeStack};
@@ -487,6 +489,11 @@ impl Binder<'_> {
                 if let Some(carried) = self.carried(origin, parts)? {
                     return Ok(carried);
                 }
+                if self.reaching
+                    && let Some(reached) = self.reached(origin, parts)?
+                {
+                    return Ok(reached);
+                }
                 Err(self.missing(origin, parts, stack))
             }
         }
@@ -634,12 +641,52 @@ impl Binder<'_> {
         if !matches!(column.access, Access::Visible | Access::Qualified) {
             return Err(self.refuse(&Unsupported::MetadataColumn(column.name.clone()), origin));
         }
-
-        let mut expr = Bound::Column(Reference {
+        let base = Bound::Column(Reference {
             id: column.id,
             data_type: column.data_type.clone(),
             nullable: column.nullable,
         });
+        self.stepped(origin, base, parts)
+    }
+
+    fn outer_path(
+        &self,
+        origin: &Origin,
+        candidate: &Candidate<'_>,
+        parts: &[String],
+    ) -> Result<Typed, Error> {
+        let column = candidate.column;
+        if candidate.depth > 0 || !matches!(column.access, Access::Visible | Access::Qualified) {
+            return Err(self.refuse(&Unsupported::OuterReference, origin));
+        }
+        let base = Bound::Outer(OuterReference {
+            id: column.id,
+            depth: 1,
+            data_type: column.data_type.clone(),
+            nullable: column.nullable,
+        });
+        self.stepped(origin, base, parts)
+    }
+
+    fn reached(&self, origin: &Origin, parts: &[String]) -> Result<Option<Typed>, Error> {
+        let Some(stack) = self.outer.last() else {
+            return Ok(None);
+        };
+        let lookup = Lookup {
+            soft: true,
+            ..self.lookup()
+        };
+        let found = lookup.find(stack, parts, |candidate| {
+            self.outer_path(origin, candidate, &parts[candidate.at..])
+        })?;
+        match found {
+            Found::Bound(typed) => Ok(Some(typed)),
+            Found::Ambiguous(_) | Found::Missing => Ok(None),
+        }
+    }
+
+    fn stepped(&self, origin: &Origin, base: Bound, parts: &[String]) -> Result<Typed, Error> {
+        let mut expr = base;
         let Some((written, fields)) = parts.split_first() else {
             return Err(Error::internal("a column was found with no name part"));
         };

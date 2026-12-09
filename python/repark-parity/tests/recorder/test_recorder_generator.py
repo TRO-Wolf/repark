@@ -6,6 +6,7 @@ import pytest
 
 from repark_parity.recorder import (
     aggregating,
+    correlating,
     generator,
     joining,
     sorting,
@@ -299,3 +300,28 @@ def test_a_corpus_statement_longer_than_the_limit_is_left_out_and_keeps_its_numb
     assert main([*command, "--family", "subqueried"]) == 0
     cells = [r["id"] for r in parse_requests(out.read_text(encoding="utf-8"))]
     assert [cell for cell in cells if ".k" in cell] == ["t.k0", "t.k2"]
+
+
+def test_the_correlated_family_draws_every_shape_each_form_and_each_pair(tmp_path: Path) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        command = ["statements", "t", "1", "100", str(path), "--world", "--family", "correlated"]
+        assert main(command) == 0
+    assert first.read_bytes() == second.read_bytes()
+    drawn = correlating.draw_correlated(1, 100)
+    assert set(statements.tally(drawn)) == set(correlating.CORRELATED_SHAPES)
+    assert len({repr((s["settings"], s["setup"], s["question"])) for s in drawn}) == 100
+    fixed = correlating.every_form()
+    pairs = correlating.every_pair()
+    assert len(pairs) == 2 * len(correlating.PAIRS) * len(correlating.TYPED)
+    outside = correlating.every_outside()
+    assert len(outside) == 4 * len(correlating.OUTSIDE)
+    assert len({repr((s["settings"], s["question"])) for s in outside}) == len(outside)
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    count = len(statements.TYPING_VALUES)
+    assert len(requests) == 100 + len(fixed) + len(pairs) + len(outside) + 2 * count
+    first_outside = next(r["id"] for r in requests if ".outside" in r["id"])
+    assert first_outside == f"t.s1.outside{100 + len(fixed) + len(pairs)}"
+    text = " ".join(s["question"] for s in fixed)
+    for written in ("NOT EXISTS (", "NOT IN (", "LATERAL", "HAVING", "p.a['']"):
+        assert written in text

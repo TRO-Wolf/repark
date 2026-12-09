@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use repark_connector_api::{
     Context, Relation, RelationName, TableDescription, ViewDescription, ViewKind,
 };
+use repark_plan_logical::{CatalogRef, ColumnId, Expr, Node, Plan, Statement, walk};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style, iceberg_metadata};
 use repark_types::{DataType, Field, Schema};
 
@@ -116,30 +117,6 @@ fn target_schema(statement: &str) -> Schema {
     Schema::new(fields)
 }
 
-fn subquery_text(select: &str) -> &str {
-    let start = select.find("(SELECT").unwrap_or(0);
-    let mut depth = 0usize;
-    for (at, character) in select[start..].char_indices() {
-        match character {
-            '(' => depth += 1,
-            ')' => {
-                depth = depth.saturating_sub(1);
-                if depth == 0 {
-                    return &select[start..=start + at];
-                }
-            }
-            _ => {}
-        }
-    }
-    &select[start..]
-}
-
-fn names_table(text: &str, table: &str) -> bool {
-    text.match_indices(table).any(|(at, _)| {
-        !text[..at].ends_with(|character: char| character.is_alphanumeric() || character == '_')
-    })
-}
-
 fn spark_world(statement: &str) -> World {
     let mut catalog = MemoryCatalog::new();
     catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
@@ -195,33 +172,88 @@ fn spark_world(statement: &str) -> World {
     }
 }
 
+fn spark_outer() -> BTreeMap<String, (String, String)> {
+    let text = std::fs::read_to_string(fixture("grid337.outer.tsv")).unwrap();
+    let mut lines = text.lines();
+    assert_eq!(lines.next(), Some("cell\tspark\touter"));
+    lines
+        .map(|line| {
+            let parts: Vec<&str> = line.split('\t').collect();
+            assert_eq!(parts.len(), 3, "{line}");
+            let answer = (parts[1].to_string(), parts[2].to_string());
+            (parts[0].to_string(), answer)
+        })
+        .collect()
+}
+
+fn outer_columns(statement: &Statement) -> String {
+    let mut read: Vec<(ColumnId, String)> = Vec::new();
+    let mut outer = Vec::new();
+    walk(statement, &mut |node| match node {
+        Node::Scan(scan) | Node::Plan(Plan::Scan(scan)) => {
+            let catalog = match &scan.table.catalog {
+                CatalogRef::Named(name) => name.as_str(),
+                CatalogRef::Session => "spark_catalog",
+            };
+            let table = format!("{catalog}.{}", scan.table.name.join("."));
+            read.extend(scan.columns.iter().map(|scanned| {
+                let column = &scanned.column;
+                (column.id, format!("{table}.{}", column.label))
+            }));
+        }
+        Node::Expr(Expr::Outer(reference)) => outer.push(reference.id),
+        Node::Plan(_) | Node::Expr(_) => {}
+    });
+    let mut columns: Vec<String> = outer
+        .iter()
+        .map(|id| {
+            read.iter()
+                .find(|(held, _)| held == id)
+                .map_or_else(|| format!("{id:?}"), |(_, name)| name.clone())
+        })
+        .collect();
+    columns.sort();
+    columns.dedup();
+    if columns.is_empty() {
+        return "-".to_string();
+    }
+    columns.join(",")
+}
+
 #[test]
 fn the_337_cells_bind_in_full_or_stop_at_their_subquery() {
     let lookup = every_function();
-    let mut full = 0;
+    let spark = spark_outer();
+    let mut compared = 0;
+    let mut refusals = 0;
     let mut stopped = 0;
     let mut off = Vec::new();
     let mut refused: BTreeMap<String, usize> = BTreeMap::new();
     for cell in cells() {
+        let (answer, columns) = &spark[&cell.id];
+        let spark_condition = cell.spark.strip_prefix("refuse:");
+        assert_eq!(
+            answer.strip_prefix("refused "),
+            spark_condition,
+            "{}",
+            cell.id
+        );
         let (select, outer) = select_forms(&cell.statement);
         let world = spark_world(&cell.statement);
-        let found = bind(&world, &select, false, &lookup);
-        let has_subquery = select.contains("(SELECT");
-        match (has_subquery, found) {
-            (true, Ok(_)) if ["inner", "ambiguous"].contains(&cell.spark.as_str()) => full += 1,
-            (true, Ok(_))
-                if cell.spark == "target"
-                    && !names_table(subquery_text(&select), &format!("t_{}", cell.id)) =>
-            {
-                full += 1;
+        match bind(&world, &select, false, &lookup) {
+            Ok(bound) if spark_condition.is_none() => {
+                let engine = outer_columns(&bound);
+                if engine == *columns {
+                    compared += 1;
+                } else {
+                    off.push(format!(
+                        "{}: outer [{engine}] where Spark reads [{columns}]: {select}",
+                        cell.id
+                    ));
+                }
             }
-            (false, Ok(_)) if cell.spark == "target" => full += 1,
-            (_, Err(error))
-                if cell.spark.strip_prefix("refuse:") == Some(error.condition().name()) =>
-            {
-                full += 1;
-            }
-            (true, Err(error)) => {
+            Err(error) if spark_condition == Some(error.condition().name()) => refusals += 1,
+            Err(error) if select.contains("(SELECT") => {
                 if bind(&world, &outer, false, &lookup).is_ok() {
                     stopped += 1;
                     *refused.entry(engine_refusal(&error)).or_default() += 1;
@@ -232,11 +264,11 @@ fn the_337_cells_bind_in_full_or_stop_at_their_subquery() {
                     ));
                 }
             }
-            (_, Ok(_)) => off.push(format!(
+            Ok(_) => off.push(format!(
                 "{}: bound, Spark {}: {select}",
                 cell.id, cell.spark
             )),
-            (_, Err(error)) => off.push(format!(
+            Err(error) => off.push(format!(
                 "{}: {} where Spark {}: {select}",
                 cell.id,
                 error.message(),
@@ -244,9 +276,12 @@ fn the_337_cells_bind_in_full_or_stop_at_their_subquery() {
             )),
         }
     }
-    eprintln!("337 cells: bound in full {full}, outer bound and subquery for A4 {stopped}");
+    eprintln!(
+        "337 cells: outer references equal to Spark's {compared}, Spark's refusal {refusals}, \
+         outer bound and subquery for A4 {stopped}"
+    );
     assert!(off.is_empty(), "{}", off.join("\n"));
-    assert_eq!((full, stopped), (177, 160));
+    assert_eq!((compared, refusals, stopped), (302, 31, 4));
     let refused: Vec<(&str, usize)> = refused.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-    assert_eq!(refused, vec![("not yet: an outer reference", 160)]);
+    assert_eq!(refused, vec![("not yet: an outer reference", 4)]);
 }

@@ -2,10 +2,12 @@ use std::rc::Rc;
 
 use repark_error::Error;
 use repark_plan_logical::{
-    AggregateDef, Expr as Bound, Plan, Project, ProjectItem, Reference, Subquery, SubqueryKind,
-    WindowDef,
+    AggregateDef, ColumnId, Expr as Bound, Plan, Project, ProjectItem, Reference, Subquery,
+    SubqueryKind, WindowDef,
 };
-use repark_plan_spec::{Cte, Expr, ExprKind, Origin, Relation, RelationKind, WindowSpec};
+use repark_plan_spec::{
+    Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, WindowSpec,
+};
 use repark_types::DataType;
 
 use crate::analyze::Binder;
@@ -29,6 +31,73 @@ struct Enclosing {
     windows: Option<Vec<WindowDef>>,
     window_place: Option<WindowPlace>,
     named_windows: Vec<(String, WindowSpec)>,
+    own_where: Option<*const Expr>,
+    reaching: bool,
+}
+
+struct Inner {
+    output: Output,
+    correlation: Vec<ColumnId>,
+    names: Vec<String>,
+}
+
+fn own_where(query: &Relation) -> Option<*const Expr> {
+    let mut current = query;
+    while let RelationKind::Sort { input, .. }
+    | RelationKind::Limit { input, .. }
+    | RelationKind::Offset { input, .. }
+    | RelationKind::Distinct { input, .. }
+    | RelationKind::WindowDefinitions { input, .. }
+    | RelationKind::Filter {
+        input,
+        clause: FilterClause::Having,
+        ..
+    } = &current.kind
+    {
+        current = input;
+    }
+    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) =
+        &current.kind
+    else {
+        return None;
+    };
+    let RelationKind::Filter {
+        condition,
+        clause: FilterClause::Where,
+        ..
+    } = &input.kind
+    else {
+        return None;
+    };
+    Some(std::ptr::from_ref(condition))
+}
+
+fn correlated(plan: &Plan, stack: &ScopeStack) -> (Vec<ColumnId>, Vec<String>) {
+    let mut ids = Vec::new();
+    let mut names = Vec::new();
+    let mut nodes = vec![plan];
+    while let Some(node) = nodes.pop() {
+        let mut pending: Vec<&Bound> = node.expressions().into_iter().rev().collect();
+        while let Some(expr) = pending.pop() {
+            if let Bound::Outer(reference) = expr
+                && reference.depth == 1
+            {
+                ids.push(reference.id);
+                let name = stack.innermost().and_then(|scope| {
+                    scope
+                        .columns()
+                        .find(|(_, column)| column.id == reference.id)
+                        .map(|(_, column)| column.name.clone())
+                });
+                names.push(name.unwrap_or_default());
+            }
+            pending.extend(expr.children().into_iter().rev());
+        }
+        nodes.extend(node.inputs().into_iter().rev());
+    }
+    ids.sort_unstable();
+    ids.dedup();
+    (ids, names)
 }
 
 impl Binder<'_> {
@@ -45,16 +114,16 @@ impl Binder<'_> {
             return Err(self.place(Error::internal("a subquery was expected"), origin));
         };
         self.placed(SubqueryForm::Exists, origin, stack)?;
-        let output = self.inner(query, stack)?;
+        let inner = self.inner(SubqueryForm::Exists, origin, query, stack)?;
         Ok(Typed {
             expr: Bound::Subquery(Subquery {
                 kind: SubqueryKind::Exists,
-                plan: Box::new(output.plan),
-                correlation: Vec::new(),
+                plan: Box::new(inner.output.plan),
+                correlation: inner.correlation,
                 data_type: DataType::Boolean,
                 nullable: false,
             }),
-            shape: Shape::Subquery(Subqueried::Exists),
+            shape: Shape::Subquery(Subqueried::Exists(inner.names)),
         })
     }
 
@@ -93,7 +162,8 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
         self.placed(SubqueryForm::Scalar, origin, stack)?;
-        let output = self.inner(query, stack)?;
+        let inner = self.inner(SubqueryForm::Scalar, origin, query, stack)?;
+        let output = inner.output;
         let [column] = output.columns.as_slice() else {
             let rules = self.inputs.dialect.subqueries();
             let refusal = SubqueryRefusal::Columns {
@@ -106,11 +176,11 @@ impl Binder<'_> {
             expr: Bound::Subquery(Subquery {
                 kind: SubqueryKind::Scalar,
                 plan: Box::new(output.plan),
-                correlation: Vec::new(),
+                correlation: inner.correlation,
                 data_type,
                 nullable: true,
             }),
-            shape: Shape::Subquery(Subqueried::Scalar),
+            shape: Shape::Subquery(Subqueried::Scalar(inner.names)),
         })
     }
 
@@ -125,10 +195,14 @@ impl Binder<'_> {
         for value in values {
             given.push(self.expr(value, stack)?);
         }
-        let output = self.inner(query, stack)?;
+        let Inner {
+            output,
+            correlation,
+            names,
+        } = self.inner(SubqueryForm::In, origin, query, stack)?;
         let shapes: Vec<Shape> = given.iter().map(|value| value.shape.clone()).collect();
         if given.len() != output.columns.len() {
-            return Err(self.lengths_differ(origin, shapes, &output.columns));
+            return Err(self.lengths_differ(origin, shapes, names, &output.columns));
         }
         let resolved = given.iter().zip(&output.columns).all(|(value, column)| {
             let own = value.expr.data_type();
@@ -159,7 +233,15 @@ impl Binder<'_> {
             }
         }
         if !causes.is_empty() {
-            return Err(self.mismatched(origin, query, stack, &left, &causes, &output.columns));
+            let printed = Shape::Subquery(Subqueried::In(shapes, names));
+            return Err(self.mismatched(
+                origin,
+                (query, stack),
+                &printed,
+                &left,
+                &causes,
+                &output.columns,
+            ));
         }
         let mut converted = Vec::with_capacity(pairs.len());
         let mut items = Vec::with_capacity(pairs.len());
@@ -194,37 +276,28 @@ impl Binder<'_> {
                 origin,
             ));
         }
-        let floor = converted.iter().any(Bound::nullable)
-            || items.iter().any(|item| match item {
-                ProjectItem::Keep(reference) => reference.nullable,
-                ProjectItem::Define(definition) => definition.column.nullable,
-            });
-        let plan = if items
-            .iter()
-            .any(|item| matches!(item, ProjectItem::Define(_)))
-        {
-            Plan::Project(Project {
-                input: Box::new(output.plan),
-                items,
-            })
-        } else {
-            output.plan
-        };
+        let (plan, floor) = topped(output.plan, items, &converted);
         Ok(Typed {
             expr: Bound::Subquery(Subquery {
                 kind: SubqueryKind::In { values: converted },
                 plan: Box::new(plan),
-                correlation: Vec::new(),
+                correlation,
                 data_type: DataType::Boolean,
                 nullable: floor,
             }),
-            shape: Shape::Subquery(Subqueried::In(shapes)),
+            shape: Shape::Subquery(Subqueried::In(shapes, names)),
         })
     }
 
-    fn lengths_differ(&self, origin: &Origin, shapes: Vec<Shape>, columns: &[OutputItem]) -> Error {
+    fn lengths_differ(
+        &self,
+        origin: &Origin,
+        shapes: Vec<Shape>,
+        names: Vec<String>,
+        columns: &[OutputItem],
+    ) -> Error {
         let printed: Option<Vec<String>> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
-        let expr = self.sql_of(&Shape::Subquery(Subqueried::In(shapes)));
+        let expr = self.sql_of(&Shape::Subquery(Subqueried::In(shapes, names)));
         let (Some(values), Some(expr)) = (printed, expr) else {
             return self.unprinted(origin);
         };
@@ -241,8 +314,8 @@ impl Binder<'_> {
     fn mismatched(
         &mut self,
         origin: &Origin,
-        query: &Relation,
-        stack: &ScopeStack,
+        (query, stack): (&Relation, &ScopeStack),
+        printed: &Shape,
         left: &[(Shape, DataType)],
         causes: &[Error],
         columns: &[OutputItem],
@@ -272,8 +345,7 @@ impl Binder<'_> {
                 Some((self.sql_of(&shape)?, column.data_type.clone()))
             })
             .collect();
-        let shapes = left.iter().map(|(shape, _)| shape.clone()).collect();
-        let expr = self.sql_of(&Shape::Subquery(Subqueried::In(shapes)));
+        let expr = self.sql_of(printed);
         let (Some(values), Some(columns), Some(expr)) = (values, right, expr) else {
             return self.unprinted(origin);
         };
@@ -298,7 +370,7 @@ impl Binder<'_> {
         let RelationKind::Project { input, items } = &current.kind else {
             return Vec::new();
         };
-        self.entered(stack, |binder, ctes| {
+        self.entered(stack, own_where(query), |binder, ctes| {
             binder
                 .selected(input, items, ctes)
                 .map(|selected| selected.qualifiers())
@@ -336,14 +408,53 @@ impl Binder<'_> {
         }
     }
 
-    fn inner(&mut self, query: &Relation, stack: &ScopeStack) -> Result<Output, Error> {
-        self.entered(stack, |binder, ctes| binder.query(query, ctes))
+    fn opens(&self, stack: &ScopeStack) -> Option<SubqueryPlace> {
+        let place = self.subquery_place(stack);
+        let open = self.collected.is_none()
+            && matches!(
+                place,
+                SubqueryPlace::Where | SubqueryPlace::Select | SubqueryPlace::Join
+            );
+        open.then_some(place)
     }
 
-    fn entered<T>(&mut self, stack: &ScopeStack, bind: impl FnOnce(&mut Self, &[&Cte]) -> T) -> T {
+    fn inner(
+        &mut self,
+        form: SubqueryForm,
+        origin: &Origin,
+        query: &Relation,
+        stack: &ScopeStack,
+    ) -> Result<Inner, Error> {
+        let open = self.opens(stack);
+        let own = open.and_then(|_| own_where(query));
+        let output = self.entered(stack, own, |binder, ctes| binder.query(query, ctes))?;
+        let (correlation, names) = correlated(&output.plan, stack);
+        if let Some(place) = open
+            && !correlation.is_empty()
+        {
+            let rules = self.inputs.dialect.subqueries();
+            if !rules.correlated(form, place) {
+                let refusal = SubqueryRefusal::Correlated { form, place };
+                return Err(self.place(rules.refuse(&refusal), origin));
+            }
+        }
+        Ok(Inner {
+            output,
+            correlation,
+            names,
+        })
+    }
+
+    fn entered<T>(
+        &mut self,
+        stack: &ScopeStack,
+        own: Option<*const Expr>,
+        bind: impl FnOnce(&mut Self, &[&Cte]) -> T,
+    ) -> T {
         let visible = self.visible.clone();
         let ctes: Vec<&Cte> = visible.iter().map(Rc::as_ref).collect();
         let enclosing = self.enclosing();
+        self.own_where = own;
         let held = self.having_aliases.len();
         if enclosing.window_place == Some(WindowPlace::Having) {
             self.having_aliases
@@ -368,6 +479,8 @@ impl Binder<'_> {
             windows: self.windows.take(),
             window_place: self.window_place.take(),
             named_windows: std::mem::take(&mut self.named_windows),
+            own_where: self.own_where.take(),
+            reaching: std::mem::take(&mut self.reaching),
         }
     }
 
@@ -381,6 +494,8 @@ impl Binder<'_> {
         self.windows = enclosing.windows;
         self.window_place = enclosing.window_place;
         self.named_windows = enclosing.named_windows;
+        self.own_where = enclosing.own_where;
+        self.reaching = enclosing.reaching;
     }
 
     pub(crate) fn outer_holds(&self, parts: &[String]) -> bool {
@@ -401,4 +516,20 @@ impl Binder<'_> {
                 )
             })
     }
+}
+
+fn topped(plan: Plan, items: Vec<ProjectItem>, converted: &[Bound]) -> (Plan, bool) {
+    let floor = converted.iter().any(Bound::nullable)
+        || items.iter().any(|item| match item {
+            ProjectItem::Keep(reference) => reference.nullable,
+            ProjectItem::Define(definition) => definition.column.nullable,
+        });
+    if items
+        .iter()
+        .any(|item| matches!(item, ProjectItem::Define(_)))
+    {
+        let input = Box::new(plan);
+        return (Plan::Project(Project { input, items }), floor);
+    }
+    (plan, floor)
 }

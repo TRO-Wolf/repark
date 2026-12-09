@@ -70,6 +70,8 @@ pub(crate) struct Binder<'a> {
     pub visible: Vec<std::rc::Rc<repark_plan_spec::Cte>>,
     pub outer: Vec<crate::scope::ScopeStack>,
     pub having_aliases: Vec<String>,
+    pub own_where: Option<*const repark_plan_spec::Expr>,
+    pub reaching: bool,
 }
 
 impl<'a> Binder<'a> {
@@ -99,6 +101,8 @@ impl<'a> Binder<'a> {
             visible: Vec::new(),
             outer: Vec::new(),
             having_aliases: Vec::new(),
+            own_where: None,
+            reaching: false,
         })
     }
 

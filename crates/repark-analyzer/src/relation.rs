@@ -241,7 +241,13 @@ impl Binder<'_> {
         {
             let from = self.source(input, ctes)?;
             let stack = stack_of(from.entries);
-            let condition = self.condition(condition, &stack)?;
+            let own = self
+                .own_where
+                .is_some_and(|own| std::ptr::eq(own, std::ptr::from_ref(condition)));
+            let held = std::mem::replace(&mut self.reaching, own);
+            let condition = self.condition(condition, &stack);
+            self.reaching = held;
+            let condition = condition?;
             return Ok(From {
                 plan: Plan::Filter(Filter {
                     input: Box::new(from.plan),

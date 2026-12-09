@@ -572,10 +572,16 @@ pub enum SubqueryRefusal<'r> {
         form: SubqueryForm,
         place: SubqueryPlace,
     },
+    Correlated {
+        form: SubqueryForm,
+        place: SubqueryPlace,
+    },
 }
 
 pub trait SubqueryRules {
     fn allowed(&self, form: SubqueryForm, place: SubqueryPlace) -> bool;
+
+    fn correlated(&self, form: SubqueryForm, place: SubqueryPlace) -> bool;
 
     fn refuse(&self, refusal: &SubqueryRefusal<'_>) -> Error;
 }

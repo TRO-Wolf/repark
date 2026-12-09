@@ -20,11 +20,14 @@ pub struct SubqueryTable {
     pub columns: Cited<&'static str>,
     pub arity: Cited<&'static str>,
     pub types: Cited<InTypes>,
+    pub correlated: Cited<&'static [Placement]>,
 }
 
 const IN_EXISTS: &str = "UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY";
 const IN_VALUES: &str = "UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES";
 const SPARK_FAILS: &str = "INTERNAL_ERROR";
+const CORRELATED_SCALAR: &str =
+    "UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY";
 
 pub static SPARK_SUBQUERIES: SubqueryTable = SubqueryTable {
     placements: Cited {
@@ -85,6 +88,34 @@ pub static SPARK_SUBQUERIES: SubqueryTable = SubqueryTable {
             collation: "INDETERMINATE_COLLATION_IN_EXPRESSION",
         },
         cells: &["sq.s1.in16", "sq.f3.maps12", "sq.s1.pairs1242"],
+    },
+    correlated: Cited {
+        rule: &[
+            (SubqueryForm::Scalar, SubqueryPlace::Select, None),
+            (SubqueryForm::Scalar, SubqueryPlace::Where, None),
+            (
+                SubqueryForm::Scalar,
+                SubqueryPlace::Join,
+                Some(CORRELATED_SCALAR),
+            ),
+            (SubqueryForm::In, SubqueryPlace::Select, None),
+            (SubqueryForm::In, SubqueryPlace::Where, None),
+            (SubqueryForm::In, SubqueryPlace::Join, None),
+            (SubqueryForm::Exists, SubqueryPlace::Select, None),
+            (SubqueryForm::Exists, SubqueryPlace::Where, None),
+            (SubqueryForm::Exists, SubqueryPlace::Join, None),
+        ],
+        cells: &[
+            "cr.s1.kinds659",
+            "cr.s1.predicates191",
+            "cr.s1.places112",
+            "cr.s1.kinds754",
+            "cr.s1.predicates239",
+            "cr.s1.places75",
+            "cr.s1.predicates59",
+            "cr.s1.kinds564",
+            "cr.s1.places24",
+        ],
     },
 };
 
@@ -180,6 +211,13 @@ impl SubqueryRules for SubqueryTable {
             .is_some_and(|(_, _, refused)| refused.is_none())
     }
 
+    fn correlated(&self, form: SubqueryForm, place: SubqueryPlace) -> bool {
+        self.correlated
+            .rule
+            .iter()
+            .any(|(f, p, refused)| *f == form && *p == place && refused.is_none())
+    }
+
     fn refuse(&self, refusal: &SubqueryRefusal<'_>) -> Error {
         match refusal {
             SubqueryRefusal::Columns { count } => {
@@ -215,6 +253,16 @@ impl SubqueryRules for SubqueryTable {
                         "an IN or EXISTS subquery in an inline table, where Spark fails",
                     ));
                 }
+                spark_error(name, &[])
+            }
+            SubqueryRefusal::Correlated { form, place } => {
+                let name = self
+                    .correlated
+                    .rule
+                    .iter()
+                    .find(|(f, p, _)| f == form && p == place)
+                    .and_then(|(_, _, refused)| *refused)
+                    .unwrap_or(CORRELATED_SCALAR);
                 spark_error(name, &[])
             }
         }
