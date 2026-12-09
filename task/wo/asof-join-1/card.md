@@ -8,7 +8,7 @@ proposal ([sketch.md](sketch.md) Q1).
 **ASOF-JOIN-1 — `DataFrame._joinAsOf` (PySpark's private as-of join) has no door on RePark.** Proposed rating
 **S3** (a missing capability with a working, slower workaround; not on the label path). Step 0 measured
 2026-11-20 on main `9a48932f` (product of `a4d8857f`) against Spark 4.1.2:
-[task/wo/asof-join-1/](../../wo/asof-join-1/map.md).
+[task/wo/asof-join-1/](map.md).
 
 - **Spark:** `left._joinAsOf(right, leftAsOfColumn, rightAsOfColumn, on, how, *, tolerance, allowExactMatches,
   direction)` matches each left row to the right row with the smallest distance that satisfies the as-of condition
