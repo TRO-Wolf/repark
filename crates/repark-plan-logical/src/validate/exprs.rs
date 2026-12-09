@@ -27,9 +27,7 @@ impl<'a> Check<'a> {
             Expr::Call(call) => self.call(call, sees),
             Expr::Cast(cast) => {
                 self.expr(&cast.input, sees)?;
-                if (cast.input.nullable() || cast.kind == crate::expr::CastKind::Try)
-                    && !cast.nullable
-                {
+                if cast.input.nullable() && !cast.nullable {
                     return Err(self.fail(
                         Invariant::Types,
                         format!(

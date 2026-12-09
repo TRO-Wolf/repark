@@ -1,7 +1,8 @@
-use repark_plan_logical::{Plan, Statement};
+use repark_plan_logical::{Expr, Plan, ProjectItem, Statement};
 use repark_semantics_spark::{OUTPUT_CELLS, SPARK_NAMES};
+use repark_types::DataType;
 
-use crate::support::{GRID_TABLE, answers, bind, functions, is_not_yet, world};
+use crate::support::{GRID_TABLE, answers, bind, every_function, functions, is_not_yet, world};
 use crate::{Tally, judge};
 
 fn cell(question: &str, case_sensitive: bool) -> String {
@@ -162,4 +163,45 @@ fn every_rule_row_cites_a_recorded_cell_that_agrees() {
     ];
     lists.push(SPARK_NAMES.order.cells);
     assert!(lists.iter().all(|cells| !cells.is_empty()));
+}
+
+fn later_side_cast(statement: &Statement) -> (DataType, DataType) {
+    let Statement::Query(query) = statement else {
+        panic!("a query");
+    };
+    let Plan::SetOperation(node) = &query.input else {
+        panic!("a set operation");
+    };
+    let Some(Plan::Project(project)) = node.inputs.get(1) else {
+        panic!("a projection over the later side");
+    };
+    let Some(ProjectItem::Define(defined)) = project.items.first() else {
+        panic!("a defined column");
+    };
+    let Expr::Cast(cast) = &defined.value else {
+        panic!("a cast");
+    };
+    (cast.data_type.clone(), node.columns[0].data_type.clone())
+}
+
+fn first_field(data_type: &DataType) -> (String, bool) {
+    let DataType::Struct(fields) = data_type else {
+        panic!("a struct");
+    };
+    (fields[0].name().to_string(), fields[0].nullable())
+}
+
+#[test]
+fn a_later_set_side_cast_only_for_name_case_never_narrows_its_nullability() {
+    let world = world(&[]);
+    let lookup = every_function();
+    for operator in ["INTERSECT", "EXCEPT"] {
+        let text = format!(
+            "SELECT named_struct('a', 0) AS c {operator} SELECT named_struct('A', CAST(NULL AS INT)) AS c"
+        );
+        let bound = bind(&world, &text, false, &lookup).unwrap();
+        let (cast, output) = later_side_cast(&bound);
+        assert_eq!(first_field(&cast), ("a".to_string(), true), "{operator}");
+        assert_eq!(first_field(&output), ("a".to_string(), false), "{operator}");
+    }
 }

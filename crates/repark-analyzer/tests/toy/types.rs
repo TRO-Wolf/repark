@@ -132,7 +132,12 @@ impl TypeRules for ToyTypes {
         self.inline_column(types, "", mode)
     }
 
-    fn set_output(&self, _operation: SetOperation, _types: &[DataType]) -> Result<(), Error> {
+    fn set_output(
+        &self,
+        _operation: SetOperation,
+        _names: &[String],
+        _types: &[DataType],
+    ) -> Result<(), Error> {
         Ok(())
     }
 

@@ -16,19 +16,14 @@ pub struct Count {
     pub not_yet: BTreeMap<String, usize>,
     pub off: Vec<String>,
     pub names_off: Vec<String>,
-    pub validator: usize,
     pub known: BTreeMap<&'static str, usize>,
 }
 
 impl Count {
     fn add(&mut self, outcome: Outcome) {
         match outcome {
-            Outcome::Equal {
-                name_off,
-                validator,
-            } => {
+            Outcome::Equal { name_off } => {
                 self.equal += 1;
-                self.validator += usize::from(validator);
                 if let Some(off) = name_off {
                     self.names_off.push(off);
                 }
@@ -99,9 +94,8 @@ fn report(prefix: &str) -> (usize, usize, usize) {
         not_yet += count.not_yet.values().sum::<usize>();
         total += count.total();
         eprintln!(
-            "{id}: {} equal ({} the validator's TRY bound refuses), {} refused equal, {} not yet {:?}, known {:?}, {} off, {} names off",
+            "{id}: {} equal, {} refused equal, {} not yet {:?}, known {:?}, {} off, {} names off",
             count.equal,
-            count.validator,
             count.refused_equal,
             count.not_yet.values().sum::<usize>(),
             count.not_yet,

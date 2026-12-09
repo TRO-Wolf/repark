@@ -272,10 +272,14 @@ impl<'a> Check<'a> {
         for (position, column) in node.columns.iter().enumerate() {
             self.produce(column)?;
             let at: Vec<&Shown<'a>> = shown.iter().filter_map(|s| s.get(position)).collect();
-            if let Some(found) = at
-                .iter()
-                .find(|s| !same_type(s.data_type, &column.data_type))
-            {
+            let later_loose = matches!(node.kind, SetKind::Intersect | SetKind::Except);
+            if let Some((_, found)) = at.iter().enumerate().find(|(index, s)| {
+                if later_loose && *index > 0 {
+                    !s.data_type.equals_ignore_nullability(&column.data_type)
+                } else {
+                    !same_type(s.data_type, &column.data_type)
+                }
+            }) {
                 return Err(self.fail(
                     Invariant::Types,
                     format!(

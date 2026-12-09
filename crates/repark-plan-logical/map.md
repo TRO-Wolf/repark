@@ -87,7 +87,7 @@ refuse past it with invariant 10, the reader refuses at the tokenizer. Nodes clo
 **Validator checks** (`validate`, `REPARK_PLAN_INVALID` naming the invariant, the operator path and the id):
 2 a second producer, a reference no input shows; 3 a type or nullability unlike what is shown, call arguments
 unlike the signature (`equals_ignore_compatible_nullability`), a non-boolean condition, store and set-operation
-types; 4 an outer reference at the wrong depth, a correlation list unlike the uses; 5 a target without exactly one
+types; a cast of any kind (explicit, try, store, implicit) stored not null over an input that may be null; a `TRY` cast over a not-null input keeps the not null the dialect gives (Spark types it so when the cast cannot fail); a set operation's first input fits its output (`equals_ignore_compatible_nullability`), every input of `UNION` too, the later input of `INTERSECT` and `EXCEPT` with nullability ignored (`equals_ignore_nullability`), because their rows come from the first side (VAL1). 4 an outer reference at the wrong depth, a correlation list unlike the uses; 5 a target without exactly one
 row identifier, an output or insertion naming one, overlapping assignments, a merge action that does not fit its
 clause, an inserted row that misses a field; 6 a scan or assignment of a field the table lacks or types
 differently; 8 an output naming an id its input does not show; 10 the bound. Invariants 1, 7 and 9 hold by

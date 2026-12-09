@@ -158,18 +158,7 @@ pub fn test_declaration(question: &str) -> Option<&'static str> {
     })
 }
 
-pub const TRY_LOWER_BOUND: &str = "stores not null over an input that may be null";
-
 pub fn bind(grid: &Grid<'_>, mine: &Mine, text: &str, ansi: bool) -> Result<Statement, Error> {
-    bind_checked(grid, mine, text, ansi).map(|(statement, _)| statement)
-}
-
-pub fn bind_checked(
-    grid: &Grid<'_>,
-    mine: &Mine,
-    text: &str,
-    ansi: bool,
-) -> Result<(Statement, Option<String>), Error> {
     let statement = parse(text)?;
     let context = grid.world.context.clone();
     let loaded = loaded(&grid.world, &context, &statement);
@@ -185,16 +174,9 @@ pub fn bind_checked(
         text: Some(text),
     };
     let bound = analyze(&statement, &inputs)?;
-    match validate(&bound) {
-        Ok(()) => Ok((bound, None)),
-        Err(error) if error.message().contains(TRY_LOWER_BOUND) && text.contains("TRY_CAST") => {
-            Ok((bound, Some(error.message())))
-        }
-        Err(error) => Err(Error::internal(format!(
-            "invalid plan: {}",
-            error.message()
-        ))),
-    }
+    validate(&bound)
+        .map_err(|error| Error::internal(format!("invalid plan: {}", error.message())))?;
+    Ok(bound)
 }
 
 fn columns_of(plan: &Plan) -> Vec<ColumnId> {
@@ -540,10 +522,7 @@ pub fn normalized(tree: &str) -> String {
 }
 
 pub enum Outcome {
-    Equal {
-        name_off: Option<String>,
-        validator: bool,
-    },
+    Equal { name_off: Option<String> },
     RefusedEqual,
     NotYet(String),
     Known(&'static str),
@@ -616,7 +595,7 @@ fn parameters(error: &Error) -> Vec<(String, String)> {
     all
 }
 
-fn judge_typed(id: &str, spark: &Typed, statement: &Statement, validator: bool) -> Outcome {
+fn judge_typed(id: &str, spark: &Typed, statement: &Statement) -> Outcome {
     let Typed::Typed {
         tree,
         data_type,
@@ -669,10 +648,7 @@ fn judge_typed(id: &str, spark: &Typed, statement: &Statement, validator: bool) 
     }
     let name_off =
         (mine.name != *name).then(|| format!("{id}: spark {name:?} mine {:?}", mine.name));
-    Outcome::Equal {
-        name_off,
-        validator,
-    }
+    Outcome::Equal { name_off }
 }
 
 pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &Typed) -> Outcome {
@@ -687,10 +663,7 @@ pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &
             .join(","),
         if ansi { "ansi" } else { "legacy" }
     );
-    let (found, validator) = match bind_checked(grid, mine, &text, ansi) {
-        Ok((statement, refused)) => (Ok(statement), refused.is_some()),
-        Err(error) => (Err(error), false),
-    };
+    let found = bind(grid, mine, &text, ansi);
     if let Some(name) = test_declaration(grid.answer.request().question()) {
         return Outcome::NotYet(format!("{name}, whose rule here is a test's own"));
     }
@@ -700,7 +673,7 @@ pub fn judge(grid: &Grid<'_>, mine: &Mine, tuple: &[usize], ansi: bool, spark: &
         }
         (Typed::Unheld(reason), Ok(_) | Err(_)) => Outcome::NotYet(format!("unheld {reason}")),
         (Typed::Typed { .. }, Ok(statement)) => {
-            judge_typed(&format!("{id}: {text}"), spark, statement, validator)
+            judge_typed(&format!("{id}: {text}"), spark, statement)
         }
         (Typed::Typed { tree, .. }, Err(error)) => Outcome::Off(format!(
             "{id}: {text}: spark {}; mine refused {}",

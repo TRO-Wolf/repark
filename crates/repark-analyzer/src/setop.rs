@@ -9,61 +9,21 @@ use crate::analyze::Binder;
 use crate::relation::{Output, OutputItem};
 use crate::rules::{SetOperation, SetOperator};
 
-fn narrows(from: &DataType, to: &DataType) -> bool {
-    let mut pending = vec![(from, to)];
-    while let Some(pair) = pending.pop() {
-        match pair {
-            (
-                DataType::Array {
-                    element,
-                    contains_null,
-                },
-                DataType::Array {
-                    element: other,
-                    contains_null: other_null,
-                },
-            ) => {
-                if *contains_null && !*other_null {
-                    return true;
-                }
-                pending.push((element, other));
-            }
-            (
-                DataType::Map {
-                    key,
-                    value,
-                    value_contains_null,
-                },
-                DataType::Map {
-                    key: other_key,
-                    value: other_value,
-                    value_contains_null: other_null,
-                },
-            ) => {
-                if *value_contains_null && !*other_null {
-                    return true;
-                }
-                pending.push((key, other_key));
-                pending.push((value, other_value));
-            }
-            (DataType::Struct(fields), DataType::Struct(others)) => {
-                for (field, other) in fields.iter().zip(others.iter()) {
-                    if field.nullable() && !other.nullable() {
-                        return true;
-                    }
-                    pending.push((field.data_type(), other.data_type()));
-                }
-            }
-            (_, _) => {}
-        }
-    }
-    false
-}
-
 impl Binder<'_> {
-    fn widened(&mut self, side: Output, types: &[DataType], widening: bool) -> (Plan, Vec<bool>) {
+    fn widened(
+        &mut self,
+        side: Output,
+        types: &[DataType],
+        widening: bool,
+        loose: bool,
+    ) -> (Plan, Vec<bool>) {
         let kept = |found: &DataType, wanted: &DataType| {
-            found.equals_ignore_compatible_nullability(wanted) && (!widening || found == wanted)
+            let fits = if loose {
+                found.equals_ignore_nullability(wanted)
+            } else {
+                found.equals_ignore_compatible_nullability(wanted)
+            };
+            fits && (!widening || found == wanted)
         };
         let fits = side
             .columns
@@ -88,12 +48,19 @@ impl Binder<'_> {
                 items.push(ProjectItem::Keep(reference));
                 continue;
             }
-            let may_be_null = self.types().may_be_null(&column.data_type, wanted, &mode);
-            let cast = self.implicit(Bound::Column(reference), wanted.clone(), may_be_null);
+            let target = if loose && !widening {
+                let union = SetOperation {
+                    operator: SetOperator::Union,
+                    distinct: false,
+                };
+                self.types().set_merged(union, wanted, &column.data_type)
+            } else {
+                wanted.clone()
+            };
+            let may_be_null = self.types().may_be_null(&column.data_type, &target, &mode);
+            let cast = self.implicit(Bound::Column(reference), target.clone(), may_be_null);
             nullable.push(cast.nullable());
-            let defined = self
-                .ids
-                .column(&column.name, wanted.clone(), cast.nullable());
+            let defined = self.ids.column(&column.name, target, cast.nullable());
             items.push(defined.define(cast));
         }
         let plan = Plan::Project(Project {
@@ -141,8 +108,9 @@ impl Binder<'_> {
                 .map_err(|error| self.place(error, origin))?;
             types.push(wider);
         }
+        let names: Vec<String> = first.columns.iter().map(|c| c.name.clone()).collect();
         self.types()
-            .set_output(operation, &types)
+            .set_output(operation, &names, &types)
             .map_err(|error| self.place(error, origin))?;
         let widening = !first.columns.iter().zip(&second.columns).all(|(one, two)| {
             self.types()
@@ -150,17 +118,14 @@ impl Binder<'_> {
         });
         if !widening {
             for ((one, two), wider) in first.columns.iter().zip(&second.columns).zip(&mut types) {
-                let merged = self
+                *wider = self
                     .types()
                     .set_merged(operation, &one.data_type, &two.data_type);
-                if !narrows(&one.data_type, &merged) && !narrows(&two.data_type, &merged) {
-                    *wider = merged;
-                }
             }
         }
-        let names: Vec<String> = first.columns.iter().map(|c| c.name.clone()).collect();
-        let (one, one_nullable) = self.widened(first, &types, widening);
-        let (two, two_nullable) = self.widened(second, &types, widening);
+        let loose = matches!(kind, SetKind::Intersect | SetKind::Except);
+        let (one, one_nullable) = self.widened(first, &types, widening, false);
+        let (two, two_nullable) = self.widened(second, &types, widening, loose);
         let mut columns = Vec::with_capacity(types.len());
         let mut items = Vec::with_capacity(types.len());
         for (position, (name, data_type)) in names.iter().zip(&types).enumerate() {
