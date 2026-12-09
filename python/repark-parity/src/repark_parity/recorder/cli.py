@@ -159,15 +159,20 @@ def command_generate(args: argparse.Namespace) -> int:
 
 def command_statements(args: argparse.Namespace) -> int:
     """Write a requests file of statements drawn from a seed, the pair views and corpus lines."""
-    from repark_parity.recorder import sorting, statements
+    from repark_parity.recorder import aggregating, sorting, statements
 
-    sorted_family = args.family == "sorted"
-    draw = sorting.draw_sorted if sorted_family else statements.draw_statements
-    drawn = draw(args.seed, args.count)
+    sorted_family = args.family != "relations"
+    drawn = statements.draw_statements(args.seed, args.count) if not sorted_family else []
+    if args.family == "sorted":
+        drawn = sorting.draw_sorted(args.seed, args.count)
+    if args.family == "aggregated":
+        drawn = aggregating.each_function() + aggregating.draw_aggregated(args.seed, args.count)
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
         world = sorting.sorted_world() if sorted_family else statements.world_statements()
+        if args.family == "aggregated":
+            world = aggregating.aggregated_world()
         cells.extend((f"{args.set}.w{at}", statement) for at, statement in enumerate(world))
         every.extend(world)
     if args.corpus is not None:
@@ -189,7 +194,10 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
     sub.add_argument("--world", action="store_true", help="add the columns of the pair views")
     sub.add_argument("--corpus", type=Path, default=None, help="one escaped statement a line")
     sub.add_argument(
-        "--family", choices=("relations", "sorted"), default="relations", help="the shapes drawn"
+        "--family",
+        choices=("relations", "sorted", "aggregated"),
+        default="relations",
+        help="the shapes drawn",
     )
 
 

@@ -5,7 +5,16 @@ from typing import Any
 from repark_parity.recorder.form import line
 from repark_parity.recorder.jvm import class_name, column_lines
 
-PASSED = ("Project", "Filter", "Sort", "Distinct", "GlobalLimit", "LocalLimit", "Offset")
+PASSED = (
+    "Project",
+    "Filter",
+    "Sort",
+    "Distinct",
+    "GlobalLimit",
+    "LocalLimit",
+    "Offset",
+    "Aggregate",
+)
 UNWRAPPED = ("Alias",)
 STEPS = {"GetStructField": "field", "GetArrayStructFields": "fields"}
 LOOKUPS = {"GetArrayItem": "item", "GetMapValue": "value"}
@@ -41,6 +50,10 @@ def map_renamed_columns(chain: list[Any]) -> dict[int, Any]:
     """Return each alias of a plain column in the chain's projections, by the alias's id."""
     renamed: dict[int, Any] = {}
     for node in chain:
+        if class_name(node) == "Aggregate":
+            for item in list_sequence(node.aggregateExpressions()):
+                if class_name(item) == "Alias":
+                    renamed[int(item.exprId().id())] = item.child()
         if class_name(node) != "Project":
             continue
         for item in list_items(node):
@@ -66,6 +79,8 @@ def render(
     name = class_name(expression)
     if name == "AttributeReference":
         seen = (renamed or {}).get(int(expression.exprId().id()))
+        if seen is not None and class_name(seen) != "AttributeReference":
+            return render(seen, columns, depth + 1, renamed)
         return render_reference(expression if seen is None else seen, columns)
     if name == "Literal":
         return f"(lit {expression.sql()})"
@@ -84,6 +99,27 @@ def render_order(order: Any, columns: list[int], renamed: dict[int, Any]) -> str
     direction = str(order.direction().sql()).lower()
     nulls = str(order.nullOrdering().sql()).lower().replace(" ", "_")
     return f"(order {direction} {nulls} {render(order.child(), columns, 0, renamed)})"
+
+
+def list_aggregate_calls(expression: Any) -> list[Any]:
+    """Return every aggregate call in an expression, in the order a reader meets them."""
+    found = []
+    pending = [expression]
+    while pending:
+        current = pending.pop()
+        if class_name(current) == "AggregateExpression":
+            found.append(current)
+        else:
+            pending.extend(reversed(list_children(current)))
+    return found
+
+
+def render_aggregate(call: Any, columns: list[int], renamed: dict[int, Any]) -> str:
+    """Return one aggregate call as its function, DISTINCT or ALL, and each argument."""
+    function = call.aggregateFunction()
+    mode = "distinct" if call.isDistinct() else "all"
+    parts = [render(child, columns, 1, renamed) for child in list_children(function)]
+    return "(" + " ".join(["aggregate", class_name(function), mode, *parts]) + ")"
 
 
 def binding_lines(analyzed: Any) -> list[str]:
@@ -107,6 +143,16 @@ def binding_lines(analyzed: Any) -> list[str]:
             )
         elif kind == "Distinct":
             bound.append("(distinct)")
+        elif kind == "Aggregate":
+            bound.extend(
+                f"(group {render(key, columns, 0, renamed)})"
+                for key in list_sequence(node.groupingExpressions())
+            )
+            bound.extend(
+                render_aggregate(call, columns, renamed)
+                for item in list_sequence(node.aggregateExpressions())
+                for call in list_aggregate_calls(item)
+            )
     lines.extend(line("bound", text) for text in bound)
     lines.extend(line("where", text) for text in filters)
     return lines
@@ -114,5 +160,9 @@ def binding_lines(analyzed: Any) -> list[str]:
 
 def list_items(project: Any) -> list[Any]:
     """Return a projection's items as a Python list."""
-    items = project.projectList()
+    return list_sequence(project.projectList())
+
+
+def list_sequence(items: Any) -> list[Any]:
+    """Return a JVM sequence as a Python list."""
     return [items.apply(at) for at in range(items.size())]

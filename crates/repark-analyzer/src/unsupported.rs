@@ -10,6 +10,7 @@ pub enum Unsupported {
     Relation(&'static str),
     Join,
     Aggregate,
+    GroupingSets,
     Window,
     SetByName,
     RecursiveCte,
@@ -52,6 +53,7 @@ impl Unsupported {
             Unsupported::Relation(kind) => format!("the relation {kind}"),
             Unsupported::Join => "a join".to_string(),
             Unsupported::Aggregate => "GROUP BY or an aggregate".to_string(),
+            Unsupported::GroupingSets => "GROUPING SETS, ROLLUP or CUBE".to_string(),
             Unsupported::Window => "a window".to_string(),
             Unsupported::SetByName => "a set operation by name".to_string(),
             Unsupported::RecursiveCte => "a recursive common table expression".to_string(),
@@ -99,6 +101,7 @@ impl Unsupported {
             Unsupported::RowChange(_) | Unsupported::MetadataColumn(_) => "A6",
             Unsupported::Join
             | Unsupported::Aggregate
+            | Unsupported::GroupingSets
             | Unsupported::Window
             | Unsupported::SetByName
             | Unsupported::RecursiveCte

@@ -21,10 +21,8 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
                 None
             }
         }
-        RelationKind::Project { .. } | RelationKind::OneRow {} => None,
         RelationKind::Filter { clause, .. } => match clause {
-            FilterClause::Where => None,
-            FilterClause::Having => Some(Unsupported::Aggregate),
+            FilterClause::Where | FilterClause::Having => None,
             FilterClause::Qualify => Some(Unsupported::Window),
         },
         RelationKind::Alias { qualifier, .. } => {
@@ -35,18 +33,21 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
             }
         }
         RelationKind::Join { .. } | RelationKind::AsOfJoin { .. } => Some(Unsupported::Join),
-        RelationKind::Aggregate { .. }
-        | RelationKind::Pivot { .. }
-        | RelationKind::Unpivot { .. } => Some(Unsupported::Aggregate),
+        RelationKind::Pivot { .. } | RelationKind::Unpivot { .. } => {
+            Some(Unsupported::Relation(kind.tag()))
+        }
         RelationKind::Distinct {
             columns,
             within_watermark,
             ..
         } => (columns.is_some() || *within_watermark).then_some(Unsupported::Relation(kind.tag())),
         RelationKind::Sort { global, .. } => (!global).then_some(Unsupported::PartitionOrder),
-        RelationKind::Limit { .. } | RelationKind::Offset { .. } | RelationKind::Values { .. } => {
-            None
-        }
+        RelationKind::Limit { .. }
+        | RelationKind::Offset { .. }
+        | RelationKind::Values { .. }
+        | RelationKind::Project { .. }
+        | RelationKind::OneRow {}
+        | RelationKind::Aggregate { .. } => None,
         RelationKind::Tail { .. } => Some(Unsupported::Limit),
         RelationKind::SetOperation { by_name, .. } => by_name.then_some(Unsupported::SetByName),
         RelationKind::With { recursive, .. } => recursive.then_some(Unsupported::RecursiveCte),
@@ -103,7 +104,7 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         ExprKind::Window { .. } => Some(Unsupported::Window),
         ExprKind::Lambda { .. } | ExprKind::LambdaVariable { .. } => Some(Unsupported::Lambda),
         ExprKind::NamedArgument { .. } => Some(Unsupported::CallForm("named arguments")),
-        ExprKind::GroupingSet { .. } => Some(Unsupported::Aggregate),
+        ExprKind::GroupingSet { .. } => Some(Unsupported::GroupingSets),
         ExprKind::TableArgument { .. } => Some(Unsupported::Relation("TableArgument")),
         ExprKind::Regex { .. }
         | ExprKind::Parameter { .. }

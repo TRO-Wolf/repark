@@ -4623,7 +4623,7 @@ cell	a3b.s1.above179
 request	717adc8d589bf5c63e5154c1c51afbf059c5a2579645e216d45066543025b1da
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:52:08Z
+recorded	2026-12-09T01:55:53Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -4636,8 +4636,9 @@ question	SELECT max(a) AS a FROM p ORDER BY 1
 outcome	answered
 column	(field "a" int true)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-digest	537dac22381adcfe2601e4d8de966fd82ae5211c8f83596b820f2a3ac1671ba0
+bound	(order asc nulls_first (AggregateExpression (Max (col 0))))
+bound	(aggregate Max all (col 0))
+digest	91bbdf2eb74d945b487091e95a0cc2a7b9d41109f1233f7b259d38f2bcd9d94b
 end
 cell	a3b.s1.names180
 request	e132fdada29e28f2813d0f68675299db4ca9d87359c79b69e04d0b59e2d404d2
@@ -31147,7 +31148,7 @@ cell	a3b.s1.above1212
 request	fe52db18c869765882efe1fc829548a15f36f865c139c7c62a5d604b40599b24
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:54:19Z
+recorded	2026-12-09T01:55:54Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -31160,8 +31161,9 @@ question	SELECT max(a) AS a FROM p ORDER BY A
 outcome	answered
 column	(field "a" int true)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-digest	43dafc3c7a53372f17d707d2fa3dc7c1e4825ff4ca79bd45d868e28061aa5ce0
+bound	(order asc nulls_first (AggregateExpression (Max (col 0))))
+bound	(aggregate Max all (col 0))
+digest	198b815a114fd485c8eba0dab8602d7ba12cbd7cadf09d148da17f814b0421c3
 end
 cell	a3b.s1.distinct1213
 request	0fc1e9eb7ecabfb92467ebaff620e9bcc2aa08a9a9de15317925147d034ea53e
@@ -41276,7 +41278,7 @@ cell	a3b.k10
 request	99d47b992024b772fd7e416d876dbee263e2fa5a1755222ee2732af400077f82
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:07Z
+recorded	2026-12-09T01:55:55Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41287,8 +41289,9 @@ question	SELECT NAMED_STRUCT('b', 1) AS col1 FROM VALUES (NAMED_STRUCT('a', 0)) 
 outcome	answered
 column	(field "col1" (struct (field "b" int false)) false)
 printed	struct<b:int>	struct<b:int>	STRUCT<b: INT NOT NULL>
-bound	(order asc nulls_first (field (col 0) 0))
-digest	eb4a564e274d5dc8ccde8ca346aee1f00ced195446fe7cfcaac01160cd89ebb2
+bound	(order asc nulls_first (field (CreateNamedStruct (lit 'b') (lit 1)) 0))
+bound	(group (col 0))
+digest	6e3dfe671cc44a550ae4e5cd11da50ae1a15be550fa28a3735d6e8fef5b63775
 end
 cell	a3b.k11
 request	a9dee0e37b962508acf03426c32285c0c6e0be5bb45edccb89c4f699ba7c6dc5
@@ -41393,7 +41396,7 @@ cell	a3b.k15
 request	cfda07ea4d7c88fc88ff325e8feb4ee2d792d13f16188bc4751b376732f10496
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:08Z
+recorded	2026-12-09T01:29:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41404,8 +41407,9 @@ question	SELECT NAMED_STRUCT('a', NAMED_STRUCT('b', 1)) AS col1 FROM VALUES ('a'
 outcome	answered
 column	(field "col1" (struct (field "a" (struct (field "b" int false)) false)) false)
 printed	struct<a:struct<b:int>>	struct<a:struct<b:int>>	STRUCT<a: STRUCT<b: INT NOT NULL> NOT NULL>
-bound	(order asc nulls_first (field (field (col 0) 0) 0))
-digest	47687480bc54734381260fa28466662abd63f09a538108f4371ee02619da7e62
+bound	(order asc nulls_first (field (field (CreateNamedStruct (lit 'a') (CreateNamedStruct (lit 'b') (lit 1))) 0) 0))
+bound	(group (col 0))
+digest	12809a80b185b279443ebd3530e7927f8cd63c013ad60bd12d1d7107f4815e95
 end
 cell	a3b.k16
 request	d76cb0e2693ded71494dbde136f21b2054f66b49ff4cfec370538709bd5d70ef
@@ -41504,7 +41508,7 @@ cell	a3b.k19
 request	ddc37e11e3a486841415911e769aa1595cb458b412bd10abfa97d94bde986a88
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:09Z
+recorded	2026-12-09T01:55:55Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41515,12 +41519,13 @@ question	SELECT col1.name\nFROM VALUES (NAMED_STRUCT('name', 'test', 'id', 1)) t
 outcome	answered
 column	(field "name" string false)
 printed	string	string	STRING
+bound	(field (col 0) 0)
+bound	(order asc nulls_first (field (col 0) 0))
+bound	(field (col 0) 0)
 bound	(col 0)
-bound	(order asc nulls_first (field (col 1) 0))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (field (col 1) 1) (lit 0))
-digest	f0472d5e1f8cede0144b95c134538d3a4ff303dcbbe2985861ea21ad941bacde
+bound	(group (col 0))
+where	(GreaterThan (field (col 0) 1) (lit 0))
+digest	42e097581b2c69295cbbd3a4a3d314a7e31e0d4b9920425ec06f0c4be5e7d369
 end
 cell	a3b.k20
 request	a6588928f5bf57ea3476284ac7e3d3ef09a99a5736b90592471e14fc8ed763d1
@@ -41662,7 +41667,7 @@ cell	a3b.k26
 request	1d4da82013efe172b37e8020198ebb17969ab52d40c769a4859816e644c50459
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:09Z
+recorded	2026-12-09T01:55:56Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41676,7 +41681,9 @@ printed	int	int	INT
 column	(field "count(a)" long false :metadata [(entry "__autoGeneratedAlias" "true")])
 printed	bigint	bigint	BIGINT
 bound	(order asc nulls_first (col 0))
-digest	c1b6f1f69a7ff94a0e5b7100ff2a8a39c4ddf7efca1bdef295fb7bd30fbce6a4
+bound	(group (col 0))
+bound	(aggregate Count all (col 0))
+digest	4e6423d751419e17266f0cb9469ab0cbd9f24c763031598a526e4e4b8515948c
 end
 cell	a3b.k27
 request	01d1fb2e5d18fe8c5858aca46120938a1a32075ff9aa279ef37d788917ab0a91
@@ -41729,7 +41736,7 @@ cell	a3b.k29
 request	c6e2fd7278f880ffccea5a3e454aeabf6c3e55f3596b239db68ab3ee682d2916
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:10Z
+recorded	2026-12-09T01:55:56Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41740,18 +41747,19 @@ question	SELECT col1.person.address.city\nFROM VALUES (\n             NAMED_STRU
 outcome	answered
 column	(field "city" string false)
 printed	string	string	STRING
+bound	(field (field (field (col 0) 0) 0) 0)
+bound	(order asc nulls_first (field (field (field (col 0) 0) 0) 0))
+bound	(field (field (field (col 0) 0) 0) 0)
 bound	(col 0)
-bound	(order asc nulls_first (field (field (field (col 1) 0) 0) 0))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (field (field (field (col 1) 0) 0) 1) (lit 10000))
-digest	8277e3ed2807c1d4b3afa64a468bb83a5b7bd11f2302f72a21f5dda5495c31df
+bound	(group (col 0))
+where	(GreaterThan (field (field (field (col 0) 0) 0) 1) (lit 10000))
+digest	9f14b39dd8134234d8e73c3a6aa3f2815d4715de0d312f3fcf2fb1e858ceda5c
 end
 cell	a3b.k30
 request	68f41183c64b039524ede229195aa8cd0e8e2a1ae926035c7a4d7666896e9542
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:10Z
+recorded	2026-12-09T01:55:56Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41762,9 +41770,10 @@ question	SELECT NAMED_STRUCT('b', 1) AS col1 FROM VALUES (NAMED_STRUCT('a', 0)) 
 outcome	answered
 column	(field "col1" (struct (field "b" int false)) false)
 printed	struct<b:int>	struct<b:int>	STRUCT<b: INT NOT NULL>
-bound	(col 0)
-bound	(order asc nulls_first (field (col 1) 0))
-digest	c25f72bc8a97a98f5e45d0a6bac373ebfed7b46b4d489f58e2e1e8bab057d9dd
+bound	(CreateNamedStruct (lit 'b') (lit 1))
+bound	(order asc nulls_first (field (col 0) 0))
+bound	(group (col 0))
+digest	6ecccc486a1b096fdf6f530214049673640326bd3910bfe8e1191c641f3154d8
 end
 cell	a3b.k31
 request	c0f2d6b91ad48413a6a6774c716023f863a6e03754e006e0af73b21e356df54b
@@ -41856,7 +41865,7 @@ cell	a3b.k35
 request	b31263cf508d86f446e076b33f6226b295c72a4643b21cc2d5f7a08fd17f3da0
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:10Z
+recorded	2026-12-09T01:55:57Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41867,10 +41876,11 @@ question	SELECT NAMED_STRUCT('a', 1) AS col1 FROM VALUES (NAMED_STRUCT('a', 0)) 
 outcome	answered
 column	(field "col1" (struct (field "a" int false)) false)
 printed	struct<a:int>	struct<a:int>	STRUCT<a: INT NOT NULL>
-bound	(order asc nulls_first (field (col 0) 0))
-bound	(col 0)
-where	(GreaterThan (field (col 1) 0) (lit 0))
-digest	091e9222bc13a7958d867f8e3e3dac82aa3732ad4c5a55ee93b8a93ae4c4e260
+bound	(order asc nulls_first (field (CreateNamedStruct (lit 'a') (lit 1)) 0))
+bound	(CreateNamedStruct (lit 'a') (lit 1))
+bound	(group (col 0))
+where	(GreaterThan (field (col 0) 0) (lit 0))
+digest	6f8eeb93629e0f9bcfad02034151ce64a0f974adedca9ee6e2053aa7ddcccc4d
 end
 cell	a3b.k36
 request	ffd21e8951e451fbc4b1152ec08b8ff161dc653df5eb2b897e24d8c8181677a6
@@ -41898,7 +41908,7 @@ cell	a3b.k37
 request	9dfb94d9cee508e769ed7e6f96c26ce2a59f9ba7c9baa7030f327665c1d40a9a
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:10Z
+recorded	2026-12-09T01:55:57Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -41911,9 +41921,11 @@ column	(field "b" int false)
 printed	int	int	INT
 column	(field "col2" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
 bound	(order asc nulls_first (col 1))
-digest	322cd20add59d573b5be6d9cf7682381d567f1fba314e73faf02481ab52b133c
+bound	(order asc nulls_first (col 1))
+bound	(group (col 1))
+bound	(group (col 1))
+digest	18b8002ade2f207b7f82fa0dc8f952ceb28652a77ecdc88c9ad6169685ee32d4
 end
 cell	a3b.k38
 request	aec1b28b433a4f228224d7b04279b5babf3a07fd8b67d9941dd617e42570f131
@@ -42046,7 +42058,7 @@ cell	a3b.k44
 request	01062eb67aebc446702c07911b9b183422a5a6a575d902ce78ebcd294de34414
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:11Z
+recorded	2026-12-09T01:55:57Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42060,13 +42072,15 @@ printed	int	int	INT
 bound	(col 0)
 bound	(order asc nulls_first (col 1))
 bound	(order asc nulls_first (col 1))
-digest	f7adf2f04ba38da5323cf104bbecf8a760c57a65e95a326cbe78a75828df518b
+bound	(group (col 0))
+bound	(group (col 1))
+digest	5cf413c26535dfb8098cef7ebffb4a1d4ea39d561cb2950971ddc188be122ea7
 end
 cell	a3b.k45
 request	99e099c426aaffd4354cecb39817d3fc19c408ad7a193ec6b38d9ac2fdd4153a
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:11Z
+recorded	2026-12-09T01:55:57Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42081,16 +42095,18 @@ column	(field "col2" int false)
 printed	int	int	INT
 column	(field "c" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-bound	(order asc nulls_first (col 0))
+bound	(order asc nulls_first (col 1))
+bound	(order asc nulls_first (col 1))
 bound	(order asc nulls_first (attribute b))
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-where	(GreaterThan (col 0) (lit 0))
-digest	8b29c4b51051ea9405f8613d88c2773771dd4a2d6683e03252bcc80a22eba886
+bound	(col 1)
+bound	(col 1)
+bound	(col 1)
+bound	(col 1)
+bound	(col 1)
+bound	(group (col 1))
+bound	(group (col 1))
+where	(GreaterThan (col 1) (lit 0))
+digest	277a3b53ce88a190150808912929e860958d8996f36af956a594f6f3806671ad
 end
 cell	a3b.k46
 request	7ed32d5d2b3d58afeea04083b61863b1bdcb4783ecaf9257ba8e6f09eb629af4
@@ -42127,7 +42143,7 @@ cell	a3b.k47
 request	3a5abc1a06d120c5258bbeb44f5df9fccaf625f2976e0e30335460ba2761ff35
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:11Z
+recorded	2026-12-09T01:55:58Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42142,9 +42158,13 @@ column	(field "CASE WHEN (grouping(concat(v, a)) = 1) THEN 1 ELSE 0 END" int fal
 printed	int	int	INT
 column	(field "count(1)" long false :metadata [(entry "__autoGeneratedAlias" "true")])
 printed	bigint	bigint	BIGINT
-bound	(order asc nulls_first (col 0))
-bound	(order asc nulls_first (col 2))
-digest	d0b971ac362fa6b0ac06bfdb0ea219919fa50f43027472bf7bdc171cc9676872
+bound	(order asc nulls_first (col 3))
+bound	(order asc nulls_first (AggregateExpression (Count (lit 1))))
+bound	(group (col 2))
+bound	(group (col 3))
+bound	(group (col 4))
+bound	(aggregate Count all (lit 1))
+digest	a7412ed57dd1f98c35fc240f654df0e6e88d7875d572b9fe2b4f6e7bffb56609
 end
 cell	a3b.k48
 request	70576498d0cb799a42ba3ae0d69b41b35249f1132ff85472073c78dc315bfc2d
@@ -42324,7 +42344,7 @@ cell	a3b.k56
 request	f554cfaf7706540acc1edd6e0ae06d0cd160c0c2da9a2e00a9bc5a36c4105bdd
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:12Z
+recorded	2026-12-09T01:55:58Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42337,12 +42357,13 @@ column	(field "a" int false)
 printed	int	int	INT
 column	(field "b" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-digest	76ba0e11b614301a18d87e4e4ed5733f70acac08150bd2e7b5584af31bb9ef33
+bound	(order asc nulls_first (attribute (col1 + 1)))
+bound	(attribute (col1 + 1))
+bound	(attribute (col1 + 1))
+bound	(Add (col 0) (lit 1))
+bound	(Add (col 0) (lit 1))
+bound	(group (Add (col 0) (lit 1)))
+digest	6c9d1ba869526ae68b3fc5675d76ff0726796cd946566bd4760cad9ba808578a
 end
 cell	a3b.k57
 request	5444210fc1f754255d39baa411c484a8f96d11d5ec4718194a0f531cb4bb5d82
@@ -42367,7 +42388,7 @@ cell	a3b.k58
 request	a056acc6b076868bf6e0320330ffd738068b638460f0c16fa6cd3de21cbacd9f
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:13Z
+recorded	2026-12-09T01:29:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42382,8 +42403,10 @@ column	(field "b" long true)
 printed	bigint	bigint	BIGINT
 column	(field "c" int true)
 printed	int	int	INT
-bound	(order asc nulls_first (col 2))
-digest	c646ae17aa1f0a2c000ff6bfe5cb6abc0c2602de33e25ea48801f6930559f26c
+bound	(order asc nulls_first (CaseWhen (EqualTo (col 0) (lit 1)) (lit 1)))
+bound	(group (col 0))
+bound	(aggregate Sum all (col 1))
+digest	6bde0fd562ccfe6ab182613107266b0ab6aef578e94132b451bda3ac2ff644da
 end
 cell	a3b.k59
 request	4f4e7b0391c5b50f6483df73c42ba38c1e3649abba0db96c9f95cee7d2a94821
@@ -42458,7 +42481,7 @@ cell	a3b.k62
 request	b1980f8c5e679263de68667dbeb118a8bb7d350ae0d68af483510f602dd71bc8
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:13Z
+recorded	2026-12-09T01:55:58Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42469,8 +42492,9 @@ question	SELECT 3 AS col1 FROM (SELECT 1 AS col1, 2 AS col1) GROUP BY ALL ORDER 
 outcome	answered
 column	(field "col1" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-digest	b2cb9fd8927f0e8153e22a8bb015642dd9b6ffde8e4a9d2eae71ce68246ac4c9
+bound	(order asc nulls_first (lit 3))
+bound	(group (lit 3))
+digest	3bdf498edc7efb5198c918c89d44f2209ed9d4387e71a4c37509300acc7e0775
 end
 cell	a3b.k63
 request	67f1b64eed52735f425878c5315c28fcb08b473d942f92384cac556270bac177
@@ -42502,7 +42526,7 @@ cell	a3b.k64
 request	f9deb11b5b9f7002a4ac735bf84484f59dafdd268dd5352222a9e4dcbe4febcd
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:13Z
+recorded	2026-12-09T01:55:58Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42518,13 +42542,15 @@ printed	double	double	DOUBLE
 column	(field "zeroifnull(sum(col1))" long false :metadata [(entry "__autoGeneratedAlias" "true")])
 printed	bigint	bigint	BIGINT
 bound	(order asc nulls_first (attribute zeroifnull(sum(col1))))
-bound	(col 0)
-bound	(Divide (Cast (col 0)) (Cast (col 0)))
-bound	(ZeroIfNull (Nvl (Coalesce (col 1) (Cast (lit 0)))))
-bound	(col 0)
-bound	(col 1)
-bound	(col 0)
-digest	3c47955bb16f01806fc14935f5378af89eba1b86fa2a671b47ce7e34751a45fc
+bound	(attribute 1)
+bound	(Divide (Cast (lit 1)) (Cast (attribute 1)))
+bound	(ZeroIfNull (Nvl (Coalesce (AggregateExpression (Sum (col 0))) (Cast (lit 0)))))
+bound	(lit 1)
+bound	(AggregateExpression (Sum (col 0)))
+bound	(lit 1)
+bound	(group (lit 1))
+bound	(aggregate Sum all (col 0))
+digest	e0d63e83c9178e094d06841004bcd8c00c16557d990d66688df9f21efdd8ab6d
 end
 cell	a3b.k65
 request	35847d9998172a9943efe68adcca8d3e71aeb4f374d2b7061fc64964405c81c2
@@ -42552,7 +42578,7 @@ cell	a3b.k66
 request	fc671c9944412bd52852c8a27a4beb02b867bb932398857c4d0365ea611b6ee9
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:13Z
+recorded	2026-12-09T01:55:59Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42563,18 +42589,19 @@ question	SELECT col1.data['key']\nFROM VALUES (NAMED_STRUCT('data', MAP('key', '
 outcome	answered
 column	(field "col1.data[key]" string true)
 printed	string	string	STRING
+bound	(value (field (col 0) 0) (lit 'key'))
+bound	(order asc nulls_first (value (field (col 0) 0) (lit 'key')))
+bound	(value (field (col 0) 0) (lit 'key'))
 bound	(col 0)
-bound	(order asc nulls_first (value (field (col 1) 0) (lit 'key')))
-bound	(col 0)
-bound	(col 1)
-where	(IsNotNull (value (field (col 1) 0) (lit 'num')))
-digest	6d02b1b956df384c257aace1fc863b14e6675a0ca4f798d59edef7567a75195e
+bound	(group (col 0))
+where	(IsNotNull (value (field (col 0) 0) (lit 'num')))
+digest	ef7f901e9d5fe859f27e818e937fb5037ecc4ebe213ebc386e426e28336c26ad
 end
 cell	a3b.k67
 request	eceb8adfd6d1a2f88c9f482d877644dc11291ca97a57936ac8a808a1e0d61798
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:13Z
+recorded	2026-12-09T01:29:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42587,13 +42614,15 @@ column	(field "col1" int false)
 printed	int	int	INT
 bound	(col 0)
 bound	(col 0)
-bound	(col 1)
-bound	(order asc nulls_first (col 1))
+bound	(AggregateExpression (Max (col 1)))
+bound	(order asc nulls_first (AggregateExpression (Max (col 1))))
 bound	(order asc nulls_first (attribute _nondeterministic))
 bound	(col 0)
-bound	(col 1)
-bound	(Rand (lit -141501521764155275L))
-digest	c6d4a77f5815bce13ebb1be7e92aa2d0936adb18ec0359e4c763350ff25daff4
+bound	(AggregateExpression (Max (col 1)))
+bound	(Rand (lit -4146542857220252728L))
+bound	(group (col 0))
+bound	(aggregate Max all (col 1))
+digest	27160b4b67b15d7e9e3ef3cb9747575f5c16a245c299cb213d69945f7fce0e6d
 end
 cell	a3b.k68
 request	f038dd82a226cb18f95f765cbd0ed36a0a84376fcc965ff594d6aeb6ae463d39
@@ -42743,7 +42772,7 @@ cell	a3b.k75
 request	edd412e35f12925b52855a0c70ea5bff89e4d7a3579c4bf249a8e20180a915e5
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:14Z
+recorded	2026-12-09T01:55:59Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42766,13 +42795,15 @@ bound	(col 1)
 bound	(col 0)
 bound	(col 1)
 bound	(col 0)
-digest	bf5ea16beb2ed9abc0156778f44bafe5570de9d210a80760b471146b9161e67b
+bound	(group (col 0))
+bound	(group (col 1))
+digest	2d90be3ce6911fec5e011352a8b426c9ebefe9cb77c59798c3ddbf54b28f792c
 end
 cell	a3b.k76
 request	392b1f773a9a6a00f43339e976b53cfe7a3422b2bc765288ec56b3ad4ef27bd3
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:14Z
+recorded	2026-12-09T01:55:59Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42786,13 +42817,15 @@ printed	string	string	STRING
 column	(field "a" double true)
 printed	double	double	DOUBLE
 bound	(order asc nulls_first (col 0))
-digest	efc44b58f0d150b4064ebd680fa191dd07f96cb9d5d28b39c231b4426d95279c
+bound	(group (col 0))
+bound	(aggregate Average all (col 1))
+digest	2b8beb8e8c33b71be5f27766e96a7d825ffc65c4bee34bf479049e1c0320527a
 end
 cell	a3b.k77
 request	6696fe260f7d0b8b3d066fc00dac38a78142d7d452b465044f1f8aaf6033415f
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:14Z
+recorded	2026-12-09T01:29:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42804,17 +42837,19 @@ outcome	answered
 column	(field "a" int false)
 printed	int	int	INT
 bound	(col 0)
-bound	(order asc nulls_first (col 2))
+bound	(order asc nulls_first (col 0))
 bound	(col 0)
-bound	(col 2)
+bound	(col 0)
+bound	(group (col 0))
+bound	(group (col 1))
 where	(GreaterThan (col 1) (lit 1))
-digest	bb61ec8eed14439f503bf7089bd2af70cccf4ca454c8c37e1f18a4348307f933
+digest	c93d67d3feee9af419b6ceb89d6e6627f1506ad3b7d65ae5ce59bd62418233e8
 end
 cell	a3b.k78
 request	d22f45b86442f94bc47a68d0eb337766821e123784643bfe37070b2562b1f0df
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:14Z
+recorded	2026-12-09T01:55:59Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42825,9 +42860,10 @@ question	SELECT 'a' AS col1 FROM VALUES (ARRAY(1)) t (col1) GROUP BY col1 ORDER 
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
-bound	(col 0)
-bound	(order asc nulls_first (item (col 1) (lit 0)))
-digest	c26349b583ca5388997737802b12902842e624aa08b89e5de18a3c88843644a5
+bound	(lit 'a')
+bound	(order asc nulls_first (item (col 0) (lit 0)))
+bound	(group (col 0))
+digest	98338e7284aa1aa7dca28066021e204f2c1a6f4cf4e2c031bb434372fb846620
 end
 cell	a3b.k79
 request	16f1edf5006a11521d82de0c002101acbb6e2762635823e5481be3b8932dcf15
@@ -42876,7 +42912,7 @@ cell	a3b.k81
 request	2cda08493246953a5f8f0cade2e06a7cbf2976b0b8178dd4be68064da81bb1f6
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:15Z
+recorded	2026-12-09T01:55:59Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -42887,9 +42923,10 @@ question	SELECT NAMED_STRUCT('b', 1) AS col1 FROM VALUES (NAMED_STRUCT('a', 0)) 
 outcome	answered
 column	(field "col1" (struct (field "b" int false)) false)
 printed	struct<b:int>	struct<b:int>	STRUCT<b: INT NOT NULL>
-bound	(order asc nulls_first (field (col 0) 0))
-where	(GreaterThan (field (col 0) 0) (lit 0))
-digest	cf8c150434455c0d1f068fea9ae07b48d0ee9884b71d89b99556b418ca8c53d8
+bound	(order asc nulls_first (field (CreateNamedStruct (lit 'b') (lit 1)) 0))
+bound	(group (col 0))
+where	(GreaterThan (field (CreateNamedStruct (lit 'b') (lit 1)) 0) (lit 0))
+digest	86c353ada8a1e059acb41cae0d064a066e743ada6090a0e4d568e6f35b618804
 end
 cell	a3b.k82
 request	c3b0f3f693d985ac9135039d2aae2210e26b2a1945600d440a30bb8f04d755e2
@@ -43080,7 +43117,7 @@ cell	a3b.k91
 request	417e7ddaebecb3acdd65af4e1186306c2f1fca308013c80dcf057f429b7bbf08
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:16Z
+recorded	2026-12-09T01:56:00Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43095,21 +43132,23 @@ column	(field "col2" int false)
 printed	int	int	INT
 column	(field "c" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-bound	(order asc nulls_first (col 0))
+bound	(order asc nulls_first (col 1))
+bound	(order asc nulls_first (col 1))
 bound	(order asc nulls_first (attribute b))
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-digest	77f188c27bc24e2de60a98d5ec3217ef5a2a842a2483dfc5f03af7788cb26e63
+bound	(col 1)
+bound	(col 1)
+bound	(col 1)
+bound	(col 1)
+bound	(col 1)
+bound	(group (col 1))
+bound	(group (col 1))
+digest	d37eea75a537db65b590b94a9fffe432c48ebb56dfbca88b1f84e6d684c5435a
 end
 cell	a3b.k92
 request	671b8aa04c75af01fdb1e01067ec0aabb831b03023ccfa609201cf5c0cefa750
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:16Z
+recorded	2026-12-09T01:29:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43120,14 +43159,15 @@ question	SELECT ARRAY(NAMED_STRUCT('a', 1)) AS col1 FROM VALUES ('a') t (col1) G
 outcome	answered
 column	(field "col1" (array (struct (field "a" int false)) false) false)
 printed	array<struct<a:int>>	array<struct<a:int>>	ARRAY<STRUCT<a: INT NOT NULL>>
-bound	(order asc nulls_first (field (item (col 0) (lit 0)) 0))
-digest	2167e61f8fe0dfea37b9f95b78b2032f0158e4dca4f4c89a497b5f05a8cc2dde
+bound	(order asc nulls_first (field (item (CreateArray (CreateNamedStruct (lit 'a') (lit 1))) (lit 0)) 0))
+bound	(group (col 0))
+digest	97cfe0fbdbcc48718dccbf0d24d6b72a65b19dd3ac8d56ee8d063af0d4ea198b
 end
 cell	a3b.k93
 request	f962d19ceb43f60f6a22a2aa18024eed540d3094161ec5d68f27fdddb8820ace
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:16Z
+recorded	2026-12-09T01:56:00Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43140,12 +43180,13 @@ column	(field "a" date false)
 printed	date	date	DATE
 column	(field "b" date false)
 printed	date	date	DATE
-bound	(order asc nulls_first (col 0))
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-bound	(col 0)
-digest	35955fd3cbef60b11bc7b398c021a73828a91c3531c71b905a21fe8b078888b1
+bound	(order asc nulls_first (attribute make_date(col1, col2, col3)))
+bound	(attribute make_date(col1, col2, col3))
+bound	(attribute make_date(col1, col2, col3))
+bound	(MakeDate (col 0) (col 1) (col 2))
+bound	(MakeDate (col 0) (col 1) (col 2))
+bound	(group (MakeDate (col 0) (col 1) (col 2)))
+digest	708cf7853a8d53f5b1a0488fc16d7ebb8e4f029e196d89ebd88c41076e646142
 end
 cell	a3b.k94
 request	5cd4d257652e15e7b415d3d358dc0730735881cf6ab3c5a66f6cc79a7720a749
@@ -43178,7 +43219,7 @@ cell	a3b.k95
 request	e11cdfe1a3b95a6750a43bf90184d93f1f05b92334b2693cb98cbe33141161c3
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:16Z
+recorded	2026-12-09T01:56:00Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43197,9 +43238,12 @@ column	(field "grouping_id(g, k)" long false :metadata [(entry "__autoGeneratedA
 printed	bigint	bigint	BIGINT
 column	(field "grouping(g)" byte false :metadata [(entry "__autoGeneratedAlias" "true")])
 printed	tinyint	tinyint	TINYINT
-bound	(order asc nulls_first (col 0))
-bound	(order asc nulls_first (col 1))
-digest	b7cf4d25695472fea13ac6bcce68bcdaa8d91532424363f4e556d700c9d40ec3
+bound	(order asc nulls_first (col 6))
+bound	(order asc nulls_first (col 7))
+bound	(group (col 6))
+bound	(group (col 7))
+bound	(group (col 8))
+digest	b17ba92beed0973e248c260be0fc0da4f50145ab6967ef7112a40515030e4c68
 end
 cell	a3b.k96
 request	f820638cb4f27c06a400b4da2bee30ba649620dfa69f9abcf42d01268836b3ed
@@ -43367,7 +43411,7 @@ cell	a3b.k103
 request	93f79a6c0247545c698b2b7f30b48924e768bd68a5b6bb1d4ff43eec888f6e9d
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:17Z
+recorded	2026-12-09T01:56:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43378,12 +43422,13 @@ question	SELECT 'a' AS col1 FROM VALUES (MAP('key', 1)) t (col1) GROUP BY col1 H
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
+bound	(lit 'a')
+bound	(order asc nulls_first (value (col 0) (lit 'key')))
+bound	(lit 'a')
 bound	(col 0)
-bound	(order asc nulls_first (value (col 1) (lit 'key')))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (value (col 1) (lit 'key')) (lit 0))
-digest	cc6d01afd3dd39f7791a6349a6dceb6d026c85125a328ef50c3e0daa9c5e933e
+bound	(group (col 0))
+where	(GreaterThan (value (col 0) (lit 'key')) (lit 0))
+digest	bc3cb3c8deb8afa059447e43ac031b6f1e07fd6b224dbc44c65e5d0125012aab
 end
 cell	a3b.k104
 request	f5a96f567e59ad3d85a52f52e86f36bebc38d7634be81a750822f3c06b9deb56
@@ -43433,7 +43478,7 @@ cell	a3b.k106
 request	7153f0880b975b9e18378610066903f44e09e080c76f5c767429d76baa3c9840
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:17Z
+recorded	2026-12-09T01:56:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43446,10 +43491,12 @@ column	(field "b" int false)
 printed	int	int	INT
 column	(field "col2" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
 bound	(order asc nulls_first (col 1))
+bound	(order asc nulls_first (col 1))
+bound	(group (col 1))
+bound	(group (col 1))
 where	(GreaterThan (col 1) (lit 0))
-digest	a640cc7b7dd2f9eca7d2f943a039d5d97bfca6bc88a66767ffab81c21b00fc66
+digest	a10190ba8f5b8b073c8213c8dc8713f23c787d91e357c0805db12aa05055f754
 end
 cell	a3b.k107
 request	ed1c49950d1471c7c0b4126173b1b65972c2eaf63e9459d13ac7b2366add7cf5
@@ -43536,7 +43583,7 @@ cell	a3b.k110
 request	709bbd1d02444b0dca1bf15638471100e8226faebd98af80134986edf9ab7cae
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:18Z
+recorded	2026-12-09T01:29:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43547,15 +43594,16 @@ question	SELECT NAMED_STRUCT('a', NAMED_STRUCT('b', 1)) AS col1 FROM VALUES ('a'
 outcome	answered
 column	(field "col1" (struct (field "a" (struct (field "b" int false)) false)) false)
 printed	struct<a:struct<b:int>>	struct<a:struct<b:int>>	STRUCT<a: STRUCT<b: INT NOT NULL> NOT NULL>
-bound	(order asc nulls_first (field (field (col 0) 0) 0))
-where	(GreaterThan (field (field (col 0) 0) 0) (lit 0))
-digest	3ae195c99bea3da17a19bdeb659c17b95cb3f47bf85091a34c859845850f4b0c
+bound	(order asc nulls_first (field (field (CreateNamedStruct (lit 'a') (CreateNamedStruct (lit 'b') (lit 1))) 0) 0))
+bound	(group (col 0))
+where	(GreaterThan (field (field (CreateNamedStruct (lit 'a') (CreateNamedStruct (lit 'b') (lit 1))) 0) 0) (lit 0))
+digest	699c6c08419fa8764f394ba5e170f170f16eff22d0ec1672f68c20b75f3e3484
 end
 cell	a3b.k111
 request	a1382bee08a83d52772d96b9cb73f830fc7384efea70e7f000a8ec4adc1a0ed9
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:18Z
+recorded	2026-12-09T01:29:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43566,8 +43614,9 @@ question	SELECT NAMED_STRUCT('a', 1) AS col1 FROM VALUES ('a') t (col1) GROUP BY
 outcome	answered
 column	(field "col1" (struct (field "a" int false)) false)
 printed	struct<a:int>	struct<a:int>	STRUCT<a: INT NOT NULL>
-bound	(order asc nulls_first (field (col 0) 0))
-digest	977b9c7bfd9024fa302f0bb3167b2b95a9695040f0855b295f909e82b3bf66d3
+bound	(order asc nulls_first (field (CreateNamedStruct (lit 'a') (lit 1)) 0))
+bound	(group (col 0))
+digest	bcfec76c547f1925cd660708622d90f36f7648073901296a9cdd8022c3c48802
 end
 cell	a3b.k112
 request	e68faa2b3bc09ae4cd933bfc3257ee99fa4e9f3978581a84d7d78af7e06fbdcc
@@ -43662,7 +43711,7 @@ cell	a3b.k116
 request	c19266ed583782593dc24b464f1de51a0ee8f61f3bfee9dc1f15a71612ab053b
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:18Z
+recorded	2026-12-09T01:29:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43675,8 +43724,9 @@ column	(field "a" int false)
 printed	int	int	INT
 column	(field "col1" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 1))
-digest	8d6609654c8ee8380e6953b23b8d9c81b3f3acf3cf49b5a0922f623b8f6c6b87
+bound	(order asc nulls_first (col 0))
+bound	(group (col 0))
+digest	b177d7f9a897bb5a2f9fccb8cd76a549b094aec9d7d77c5c4501825e8ac1976b
 end
 cell	a3b.k117
 request	bd22f1c7d368ab6f36b63f92615c77a608d56f00a341a085c60084bb0b8b5658
@@ -43701,7 +43751,7 @@ cell	a3b.k118
 request	718efb867268a256116605bcb37a57200edf3dfe12bd8b963e83a10eceda06f7
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:19Z
+recorded	2026-12-09T01:56:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43715,7 +43765,8 @@ printed	int	int	INT
 column	(field "a" int false)
 printed	int	int	INT
 bound	(order asc nulls_first (col 0))
-digest	55451cdf1ab62056b3415a399678d21bfe03140cbb27d7231fb152e3b46c3839
+bound	(group (col 0))
+digest	0fd85980fd5a67f5b615971c60f2eaa36100f959cc1c85496e0391ba07c68e28
 end
 cell	a3b.k119
 request	73259e963f16b905a62cb96417c585bbbc19eeb2f3683b9554a7c827dccc57c8
@@ -43739,7 +43790,7 @@ cell	a3b.k120
 request	0c2f8ba781a8f12d4072fdd42e0a7ed72d86b45c9b1185f59a0dae69815793b9
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:19Z
+recorded	2026-12-09T01:56:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43752,15 +43803,18 @@ column	(field "col1" int false)
 printed	int	int	INT
 column	(field "col2" int true)
 printed	int	int	INT
-bound	(order asc nulls_first (UnaryMinus (col 0)))
-where	(IsNotNull (col 1))
-digest	13407d646b1e65c46664653eee8c02aaaf49c26629651400ab2fd53916fc0476
+bound	(order asc nulls_first (UnaryMinus (col 2)))
+bound	(group (col 2))
+bound	(group (col 3))
+bound	(group (col 4))
+where	(IsNotNull (col 3))
+digest	9fc92d823b8387d90c71840f15edf998cb19811613d68b8d548ddb65a12fc30e
 end
 cell	a3b.k121
 request	e4ca33eab772456d99b8ff07b7c3d6c763b8425dfdfcd8c781d6101018fd411a
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:19Z
+recorded	2026-12-09T01:29:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43773,14 +43827,15 @@ column	(field "a" int false)
 printed	int	int	INT
 column	(field "a" int false)
 printed	int	int	INT
+bound	(lit 1)
+bound	(lit 2)
+bound	(order asc nulls_first (col 0))
+bound	(lit 1)
+bound	(lit 2)
 bound	(col 0)
-bound	(col 1)
-bound	(order asc nulls_first (col 2))
-bound	(col 0)
-bound	(col 1)
-bound	(col 2)
-where	(GreaterThan (col 2) (col 0))
-digest	eec9bff53a55eb5de4dca8553f527ff436c3e2b9bc6f7581f80c25457d63cea5
+bound	(group (col 0))
+where	(GreaterThan (col 0) (lit 1))
+digest	4d39804f8768aa766b3759bde2b25221db0c02729a3801d259ad8ef13f171c94
 end
 cell	a3b.k122
 request	2c654ca0b75f47e835cfec6010f069660f8edfa13d06eda1fa73e88e6f77e42a
@@ -43877,7 +43932,7 @@ cell	a3b.k126
 request	42c967216ee6622afb921433c38fd4582b86dff9fbd11fa0289cb94d33abdeaf
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:19Z
+recorded	2026-12-09T01:56:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43888,9 +43943,10 @@ question	SELECT 'a' AS col1 FROM VALUES (MAP('key', 1)) t (col1) GROUP BY col1 O
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
-bound	(col 0)
-bound	(order asc nulls_first (value (col 1) (lit 'key')))
-digest	b0a1bd557b4787ef08817743368b7da0a8162d96182445c0b461fc8f83272641
+bound	(lit 'a')
+bound	(order asc nulls_first (value (col 0) (lit 'key')))
+bound	(group (col 0))
+digest	d33e4b95baf3bd7e7bc194c15ae608279078fc8a0b16124bb36434d1ff7da10b
 end
 cell	a3b.k127
 request	63b3102d07645c0fb1eb9eaf81954a1ff5a5d27411ea368af8cc965dcccfa627
@@ -43967,7 +44023,7 @@ cell	a3b.k130
 request	a41cd57647287ff0fb369489a9d8f00581cb7c1b2d331c5b8cd76cdbe32f17c9
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:20Z
+recorded	2026-12-09T01:56:01Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43980,14 +44036,15 @@ column	(field "ltrl2" int false)
 printed	int	int	INT
 column	(field "ltrl1" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-digest	aaf85a3c04270d3ddf65e684c06b05b320e3e9722d55a184649d5b48227ae7e4
+bound	(order asc nulls_first (Add (col 0) (lit 1)))
+bound	(group (Add (col 0) (lit 1)))
+digest	19a448ba53963ed219b50c41639b00370cd38b145114f1bae525431895b40352
 end
 cell	a3b.k131
 request	19852c054b2f40b627faedfa927848d790b71a312c3a6c2acc89b2871cfaa08b
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:20Z
+recorded	2026-12-09T01:29:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -43998,8 +44055,9 @@ question	SELECT ARRAY(1) AS col1 FROM VALUES ('a') t (col1) GROUP BY col1 ORDER 
 outcome	answered
 column	(field "col1" (array int false) false)
 printed	array<int>	array<int>	ARRAY<INT>
-bound	(order asc nulls_first (item (col 0) (lit 0)))
-digest	b1706af6d51b24bc23232c0b35982452fbb533e2c4731a56f54b212c7425dfd6
+bound	(order asc nulls_first (item (CreateArray (lit 1)) (lit 0)))
+bound	(group (col 0))
+digest	d2d28d8a218f28118d76328074eb8c3765e6a1f5c75b9b8b33865a0f9e6c8f43
 end
 cell	a3b.k132
 request	eb403300ffda79d32f46364560399ef7ed166d51bea7f0d1eaae13f2be33510d
@@ -44098,7 +44156,7 @@ cell	a3b.k136
 request	52c09556fa8f6d65b1839744666abc44e4353d034a7f00a6f5d3bb24c1ba7044
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:20Z
+recorded	2026-12-09T01:56:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44109,12 +44167,13 @@ question	SELECT 'a' AS col1 FROM VALUES (ARRAY(1)) t (col1) GROUP BY col1 HAVING
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
+bound	(lit 'a')
+bound	(order asc nulls_first (item (col 0) (lit 0)))
+bound	(lit 'a')
 bound	(col 0)
-bound	(order asc nulls_first (item (col 1) (lit 0)))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (item (col 1) (lit 0)) (lit 0))
-digest	84a377545459dd7aa17051ace73b55c4f6edcaa1d2580a4dfc34b0df984b5512
+bound	(group (col 0))
+where	(GreaterThan (item (col 0) (lit 0)) (lit 0))
+digest	7ba5d6be5c029d116586b6027ddf973320fc56c144934d8b1ae2f7a0883f578a
 end
 cell	a3b.k137
 request	fa604bb840bf8a55c046c0ae2873a4d51975fd8cd8a91e3ea68e77d49a8635c1
@@ -44368,7 +44427,7 @@ cell	a3b.k148
 request	033bb8518a40d7b96aae414bf0674221cd42405c80ce54ecdfe36de1724525e4
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:21Z
+recorded	2026-12-09T01:56:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44380,13 +44439,14 @@ outcome	answered
 column	(field "c0" int false)
 printed	int	int	INT
 bound	(order asc nulls_first (col 0))
-digest	5f3eef18d8ed35ff28147bfbb36e06bcfa394a1c13c7de157a40964e5f9f6af3
+bound	(group (col 0))
+digest	f125c5190c78c979683120e750df490d6a6500e59bca1537f68dd4166c12eb13
 end
 cell	a3b.k149
 request	96e023f820eec2bca37e32f62dcbea4498d04d64526fef846629349488c004f1
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:22Z
+recorded	2026-12-09T01:56:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44397,8 +44457,9 @@ question	SELECT 'col1' FROM (SELECT 'a' AS col1, 'b' AS col1) GROUP BY ALL ORDER
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
-bound	(order asc nulls_first (col 0))
-digest	54971a29b3e4ec1ec9e06ad033f8185ff86ed402d5994c0cf624e34bde554cac
+bound	(order asc nulls_first (lit 'col1'))
+bound	(group (lit 'col1'))
+digest	74d6a49eb0f338a62f70fb3655a2440835cbafde269b4e164d41e4eab5c83ac1
 end
 cell	a3b.k150
 request	4e980ca4055f4b75b66f39bf28a76cd3e91ac7018352967effb0534ee6ff4628
@@ -44496,7 +44557,7 @@ cell	a3b.k154
 request	55c3191db758865e48e6a6b0115126c17521616ac15dd0e42eb6b38ac878b2a9
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:22Z
+recorded	2026-12-09T01:56:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44511,15 +44572,19 @@ column	(field "CASE WHEN (grouping(concat(v, a)) = 1) THEN 1 ELSE 0 END" int fal
 printed	int	int	INT
 column	(field "count(1)" long false :metadata [(entry "__autoGeneratedAlias" "true")])
 printed	bigint	bigint	BIGINT
-bound	(order asc nulls_first (col 0))
-bound	(order asc nulls_first (col 2))
-digest	ce3835129b2cd4bf52f4d5f83360843c38fbcc7b291ea565ed85aa2a61d4b53b
+bound	(order asc nulls_first (col 3))
+bound	(order asc nulls_first (AggregateExpression (Count (lit 1))))
+bound	(group (col 2))
+bound	(group (col 3))
+bound	(group (col 4))
+bound	(aggregate Count all (lit 1))
+digest	fb2acdc7b85637c2bba5969797ea39f0a844ac07f082ed0fee9391054d893f60
 end
 cell	a3b.k155
 request	931a3a8c0fff8f50dbe902eb0532b9943b75c57529e0315e5abf219e6694e539
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:22Z
+recorded	2026-12-09T01:56:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44533,7 +44598,9 @@ printed	int	int	INT
 column	(field "a" (decimal 14 6) true)
 printed	decimal(14,6)	decimal(14,6)	DECIMAL(14,6)
 bound	(order asc nulls_first (col 0))
-digest	75c4ac1180f3fb5ec93595db06c4e53563b1f39d4d4c48e8f9066cf23c7cfb76
+bound	(group (col 0))
+bound	(aggregate Average all (col 1))
+digest	bfcf1de1c5ac45c5f7bb3b838df7f8d8909d7601ca36065f036d2e3966c3310a
 end
 cell	a3b.k156
 request	673e924802014a5de44227c4bfe93f6e1061033dbb3be5dfb0ef359b0aff4d4e
@@ -44581,7 +44648,7 @@ cell	a3b.k158
 request	ee86416e42c5fecd3daa2f9b364c41134c30d0cea47f2e7615da27aa223ca791
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:22Z
+recorded	2026-12-09T01:56:02Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44592,8 +44659,9 @@ question	SELECT NAMED_STRUCT('a', 1) AS col1 FROM VALUES (NAMED_STRUCT('a', 0)) 
 outcome	answered
 column	(field "col1" (struct (field "a" int false)) false)
 printed	struct<a:int>	struct<a:int>	STRUCT<a: INT NOT NULL>
-bound	(order asc nulls_first (field (col 0) 0))
-digest	5dd896bde79c8f713e255df24428445020f24cc2435062002ab2f40cdd896e7f
+bound	(order asc nulls_first (field (CreateNamedStruct (lit 'a') (lit 1)) 0))
+bound	(group (col 0))
+digest	c507ebf9b0b4c4525d460aa36a48b9b3cb2b1cbec751e63a33c734356ba12c6e
 end
 cell	a3b.k159
 request	f98116677d0744b49d3ac95adeeebcebd17934808053f67a9381a2608c8ac50b
@@ -44621,7 +44689,7 @@ cell	a3b.k160
 request	2eb4339ec708843a3b26c5c348a0f4464ea2f49dee54dbfe827fed3e600091d5
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:23Z
+recorded	2026-12-09T01:56:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44632,9 +44700,10 @@ question	SELECT col1.items[0]\nFROM VALUES (NAMED_STRUCT('items', ARRAY(1, 2, 3)
 outcome	answered
 column	(field "col1.items[0]" int true)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-where	(GreaterThan (col 0) (lit 0))
-digest	fc528cd74340469598a5e223a46554c9bcfbb09d87175e35be2d2476a0b61274
+bound	(order asc nulls_first (item (field (col 0) 0) (lit 0)))
+bound	(group (col 0))
+where	(GreaterThan (item (field (col 0) 0) (lit 0)) (lit 0))
+digest	3e327f87003b6bc9d5b8de503b1f2be0b838dd0df5a64536f5c15f5597df295f
 end
 cell	a3b.k161
 request	2f7506e9cb739b3c03d3151cb55e348612a8453b4520d89f9e28777988f426d7
@@ -44666,7 +44735,7 @@ cell	a3b.k162
 request	6c4eb2eb766432bd1e7b49b626b307d23db3d24f679119f229753eaf544831d2
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:23Z
+recorded	2026-12-09T01:56:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44677,12 +44746,13 @@ question	SELECT col1.users[0].name\nFROM VALUES (\n             NAMED_STRUCT('us
 outcome	answered
 column	(field "col1.users[0].name" string true)
 printed	string	string	STRING
+bound	(field (item (field (col 0) 0) (lit 0)) 0)
+bound	(order asc nulls_first (field (item (field (col 0) 0) (lit 0)) 0))
+bound	(field (item (field (col 0) 0) (lit 0)) 0)
 bound	(col 0)
-bound	(order asc nulls_first (field (item (field (col 1) 0) (lit 0)) 0))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (field (item (field (col 1) 0) (lit 0)) 1) (lit 25))
-digest	faa8a6caac701424be524619cee6ace4dc6c82c450b894a8b9a65f70e0eccb07
+bound	(group (col 0))
+where	(GreaterThan (field (item (field (col 0) 0) (lit 0)) 1) (lit 25))
+digest	b8ce34b91e3d6b2c7c0e60724a3afd697ece28eb6bb7e248974578b7a274fee8
 end
 cell	a3b.k163
 request	0dfda623bc4e4992fffc98193799a32df39b02ab21d6ac8bf0f08fbd63de57ac
@@ -44726,7 +44796,7 @@ cell	a3b.k165
 request	00be89b34c079fbedeb32d96c081eaf52adbf49c18055579f22bd5eb03d42620
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:23Z
+recorded	2026-12-09T01:56:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44737,12 +44807,13 @@ question	SELECT 'a' AS col1 FROM VALUES (NAMED_STRUCT('a', 1)) t (col1) GROUP BY
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
+bound	(lit 'a')
+bound	(order asc nulls_first (field (col 0) 0))
+bound	(lit 'a')
 bound	(col 0)
-bound	(order asc nulls_first (field (col 1) 0))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (field (col 1) 0) (lit 0))
-digest	76e0cc767dd6cc3613a5fa365b66b58d43a841dbce30c4c5d031b8248b47b44f
+bound	(group (col 0))
+where	(GreaterThan (field (col 0) 0) (lit 0))
+digest	e912cdf6d2abbca52dbcbd21c9d176be658a826133cd6cd237347ce333039c7b
 end
 cell	a3b.k166
 request	86d38e8d71ae10a7ea998a04153e2d0bc1ebbab2cb954cd8d7f22b49d5845ec6
@@ -44774,7 +44845,7 @@ cell	a3b.k167
 request	f5384ff28cecafddaee308c0b28490700c0ceb63572de0a0d1f0dbb08f4e3944
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:23Z
+recorded	2026-12-09T01:56:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44785,12 +44856,13 @@ question	SELECT NAMED_STRUCT('b', 1) AS col1 FROM VALUES (NAMED_STRUCT('a', 0)) 
 outcome	answered
 column	(field "col1" (struct (field "b" int false)) false)
 printed	struct<b:int>	struct<b:int>	STRUCT<b: INT NOT NULL>
+bound	(CreateNamedStruct (lit 'b') (lit 1))
+bound	(order asc nulls_first (field (col 0) 0))
+bound	(CreateNamedStruct (lit 'b') (lit 1))
 bound	(col 0)
-bound	(order asc nulls_first (field (col 1) 0))
-bound	(col 0)
-bound	(col 1)
-where	(GreaterThan (field (col 1) 0) (lit 0))
-digest	6e5eff0f28c739cb990ea601263fe08e37a0ba14ef1bb935ebc045c4e50a5e10
+bound	(group (col 0))
+where	(GreaterThan (field (col 0) 0) (lit 0))
+digest	a66c271de8644e76fd26bccf3a648374f76e745418b28deed4ced9899dcd1c2d
 end
 cell	a3b.k168
 request	92563e84b2da5e75b38a94f710bd5dba9b8c7e038ebc8b9df6c94a3148e39734
@@ -44816,7 +44888,7 @@ cell	a3b.k169
 request	d0cfe6d452523866a377ae8d978426796cbfcf9f7b718a6ea5979d5cf1673f50
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:23Z
+recorded	2026-12-09T01:56:03Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44834,14 +44906,15 @@ printed	int	int	INT
 bound	(attribute a)
 bound	(attribute b)
 bound	(attribute b)
-bound	(order asc nulls_first (col 0))
-bound	(Length (col 0))
+bound	(order asc nulls_first (attribute lower(X)))
+bound	(Length (Lower (lit 'X')))
 bound	(attribute b)
 bound	(attribute b)
-bound	(col 0)
-bound	(col 0)
+bound	(Lower (lit 'X'))
+bound	(Lower (lit 'X'))
 bound	(lit 1)
-digest	d1e1deda7a0cc2a4b4f79a2d1f998ef58c7fd82c7a01515a8994e65c35a4183a
+bound	(group (Lower (lit 'X')))
+digest	bb00021575ed87f52e7fa995bc2fcea0abf268b22b57db3a0c5a2583c8805cce
 end
 cell	a3b.k170
 request	e3d4f467f4f560e6ca3d928255f26d51487bed062e30dca0604a8be53017e7bc
@@ -44919,7 +44992,7 @@ cell	a3b.k173
 request	7e5bea40eebcbbdad961480439f57e69b31394ca3a313d9083236b86d07f5966
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:24Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44930,14 +45003,15 @@ question	SELECT col1 + 1 AS a FROM VALUES(1) GROUP BY a ORDER BY col1 + 1
 outcome	answered
 column	(field "a" int false)
 printed	int	int	INT
-bound	(order asc nulls_first (col 0))
-digest	5c5e6efb45e2d8caa8707b95480207d138b5095e71d94079a9217352b04ec55f
+bound	(order asc nulls_first (Add (col 0) (lit 1)))
+bound	(group (Add (col 0) (lit 1)))
+digest	f3be7784ba16d53f036c79bc425f8fd79e30f55a7a72eb90ba4839feebc63471
 end
 cell	a3b.k174
 request	94e83f79f829e39b7f580924492c0cae1ab1c3e230678f667316f3f9d73ba9e4
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:24Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -44948,10 +45022,11 @@ question	SELECT col1.nums[0] + col1.nums[1] AS sum_val\nFROM VALUES (NAMED_STRUC
 outcome	answered
 column	(field "sum_val" int true)
 printed	int	int	INT
-bound	(col 0)
-bound	(order asc nulls_first (item (field (col 1) 0) (lit 0)))
-where	(GreaterThan (col 0) (lit 25))
-digest	47db5d7db7d38e1ac31115b1c8594608ca97e6517ac6342d04a868d1c2239138
+bound	(Add (item (field (col 0) 0) (lit 0)) (item (field (col 0) 0) (lit 1)))
+bound	(order asc nulls_first (item (field (col 0) 0) (lit 0)))
+bound	(group (col 0))
+where	(GreaterThan (Add (item (field (col 0) 0) (lit 0)) (item (field (col 0) 0) (lit 1))) (lit 25))
+digest	dc6286bb7fc0c44607ec441ae84be4fc44b15d5d61776798d6dcc4e4ccf180c1
 end
 cell	a3b.k175
 request	96159e4181eade5e212933cf4f11dd38f45b3e598cb53e1d60537ea4943cad27
@@ -44998,7 +45073,7 @@ cell	a3b.k177
 request	31a35c8db6f18905ff1ac071dcd0f588fd60917620f6e0dde1cd47bf0ae47fcf
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:24Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45012,13 +45087,15 @@ printed	double	double	DOUBLE
 column	(field "cnt" long false)
 printed	bigint	bigint	BIGINT
 bound	(order asc nulls_first (col 0))
-digest	bc622153cc6f624f2ddbbf768a45be0eec4ae9d110175db19d35a1c6749281bb
+bound	(group (col 0))
+bound	(aggregate Count all (lit 1))
+digest	93e49c908d1733cd3fc1b067149f6827d33cb909fa0abfe630eac090e323f8e6
 end
 cell	a3b.k178
 request	b6b26b21bec3e898ca7e5c151eab6943dafc1001e8b491308ff21bb210fb56bb
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:24Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45029,9 +45106,10 @@ question	SELECT 'a' AS col1 FROM VALUES (NAMED_STRUCT('a', 1)) t (col1) GROUP BY
 outcome	answered
 column	(field "col1" string false)
 printed	string	string	STRING
-bound	(col 0)
-bound	(order asc nulls_first (field (col 1) 0))
-digest	4285cc6d859d2da35c31bf114942a6700df327504c1555da5d886407feab402c
+bound	(lit 'a')
+bound	(order asc nulls_first (field (col 0) 0))
+bound	(group (col 0))
+digest	d6d6cc10389cf3e6a11d66274439843e86e7e45e248c5f387767beca25263f4e
 end
 cell	a3b.k179
 request	3ff741bca6996f9dbad6a426b54d47c4ff2f72cf8086e617836101f4303ca83c
@@ -45127,7 +45205,7 @@ cell	a3b.k182
 request	37eb262548df405a7de6e9b29d4133ac35c20cb537ddf6dc7e0d05c22ab36db5
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:25Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45153,14 +45231,16 @@ bound	(col 0)
 bound	(col 0)
 bound	(col 1)
 bound	(col 0)
+bound	(group (col 0))
+bound	(group (col 1))
 where	(GreaterThan (col 1) (lit 1))
-digest	456f15af8058d59d9625484823fd0a81675eb3fe78b149d88eb5776f1bf95b37
+digest	23433665515e36498a3e6bfb169bfa057e6f7e6a20f9beb1dd4f5b6dc6bcbb0d
 end
 cell	a3b.k183
 request	ba555d79df713b6c4f7f41046f999f80d9a2b99c2e5b244333c65299f4689724
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:25Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45171,8 +45251,9 @@ question	SELECT make_date(col1, col2, col3) AS a FROM VALUES(1,2,3) GROUP BY mak
 outcome	answered
 column	(field "a" date false)
 printed	date	date	DATE
-bound	(order asc nulls_first (col 0))
-digest	b6fc2d098df231a97f4fd71b3be2eb73e2747b474e751295c68c23869dcffc48
+bound	(order asc nulls_first (MakeDate (col 0) (col 1) (col 2)))
+bound	(group (MakeDate (col 0) (col 1) (col 2)))
+digest	69d668731e3441513e0aca702364fcde811b62a50d74a8735debe25855e23073
 end
 cell	a3b.k184
 request	1d56704245424c6090f0270417633d4acff4eb67fd37b3fbe742ff81601865b8
@@ -45224,7 +45305,7 @@ cell	a3b.k186
 request	b18cbfef72413058ae0d1703a046c2de2844d8b5356f78c9e83538babc5a804f
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:25Z
+recorded	2026-12-09T01:29:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45235,8 +45316,9 @@ question	SELECT MAP('key', 1) AS col1 FROM VALUES ('a') t (col1) GROUP BY col1 O
 outcome	answered
 column	(field "col1" (map string int false) false)
 printed	map<string,int>	map<string,int>	MAP<STRING, INT>
-bound	(order asc nulls_first (value (col 0) (lit 'key')))
-digest	60ef03e3160914607fa4ba21685c74e35fb3d6a8f0c0d3dc0bd93271ef3ffa55
+bound	(order asc nulls_first (value (CreateMap (lit 'key') (lit 1)) (lit 'key')))
+bound	(group (col 0))
+digest	ee402bcbabd2806a180fba64cbd82ce7316b3bc0f24d445ca9d26125cf5bd722
 end
 cell	a3b.k187
 request	2ed71b2e671d8346eb193050e764ba9570c32bbca2c5a7483f40a9cfcd27f883
@@ -45358,7 +45440,7 @@ cell	a3b.k192
 request	dcc8c49ca67b99e8dc5d8297bf791172088cb0753990fddd839b91eae5c032a1
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:26Z
+recorded	2026-12-09T01:56:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45369,12 +45451,13 @@ question	SELECT col1.matrix[0][1]\nFROM VALUES (\n             NAMED_STRUCT('mat
 outcome	answered
 column	(field "col1.matrix[0][1]" int true)
 printed	int	int	INT
+bound	(item (item (field (col 0) 0) (lit 0)) (lit 1))
+bound	(order asc nulls_first (item (item (field (col 0) 0) (lit 0)) (lit 1)))
+bound	(item (item (field (col 0) 0) (lit 0)) (lit 1))
 bound	(col 0)
-bound	(order asc nulls_first (item (item (field (col 1) 0) (lit 0)) (lit 1)))
-bound	(col 0)
-bound	(col 1)
-where	(LessThan (item (item (field (col 1) 0) (lit 0)) (lit 0)) (lit 5))
-digest	3b0253eebc58267158bdb320c43f8e0ff09bff8ad3512421a97e52a2a6282ad0
+bound	(group (col 0))
+where	(LessThan (item (item (field (col 0) 0) (lit 0)) (lit 0)) (lit 5))
+digest	0675584b9e257804aa4e606cea8bdf1a57c84b77884859032271bb3826ed124c
 end
 cell	a3b.k193
 request	5008acbb8c13d40c0c6fa298eec06b591ee2c9f5ae557806d267cb1fbedb0ed8
@@ -45399,7 +45482,7 @@ cell	a3b.k194
 request	33ef130b9ef76947720aea88a6371c10e4fc47420784e536e9d2af60f5830b96
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:26Z
+recorded	2026-12-09T01:56:05Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45414,8 +45497,11 @@ column	(field "col2" int true)
 printed	int	int	INT
 column	(field "grouping(col1)" byte false :metadata [(entry "__autoGeneratedAlias" "true")])
 printed	tinyint	tinyint	TINYINT
-bound	(order asc nulls_first (col 2))
-digest	043aa5ff365a15473fa0ccffe17ad1db211c1c5dd98a041927b0f4f064a26e03
+bound	(order asc nulls_first (Cast (BitwiseAnd (ShiftRight (col 4) (lit 1)) (lit 1L))))
+bound	(group (col 2))
+bound	(group (col 3))
+bound	(group (col 4))
+digest	0235227395fd1980eb2b37a74a756219e5922564d34181e3c9edae611f516e2e
 end
 cell	a3b.k195
 request	2045b07c4532609eef68906754757872fa4ae4cbf8ee181194bd69b8f0acb4ed
@@ -45443,7 +45529,7 @@ cell	a3b.k196
 request	da100fad17e45cee899d9b95a68199b36e5c8a7e593101466ccb76ab1ebb60cd
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:26Z
+recorded	2026-12-09T01:29:04Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45454,9 +45540,10 @@ question	SELECT NAMED_STRUCT('a', 1) AS col1 FROM VALUES ('a') t (col1) GROUP BY
 outcome	answered
 column	(field "col1" (struct (field "a" int false)) false)
 printed	struct<a:int>	struct<a:int>	STRUCT<a: INT NOT NULL>
-bound	(order asc nulls_first (field (col 0) 0))
-where	(GreaterThan (field (col 0) 0) (lit 0))
-digest	b48919e9cddda9f00aac200d8ecd65b3f1151a029711c3a9ae5102905b642509
+bound	(order asc nulls_first (field (CreateNamedStruct (lit 'a') (lit 1)) 0))
+bound	(group (col 0))
+where	(GreaterThan (field (CreateNamedStruct (lit 'a') (lit 1)) 0) (lit 0))
+digest	b105f12492f7bd86ac4fdb91f5b77885b214bd2435e7f2270028f3557201c273
 end
 cell	a3b.k197
 request	5f047a8fc76f7ff097608c395ac543ba660837523ffa02b15d04937da8e49396
@@ -45505,7 +45592,7 @@ cell	a3b.k198
 request	dbbd67d80de53442e99c57ffab12a572aca2eb95101b59850d7d54fbc1a92dd9
 spark	4.1.2
 recorder	1
-recorded	2026-12-08T21:55:26Z
+recorded	2026-12-09T01:56:05Z
 setting	spark.sql.adaptive.enabled	false
 setting	spark.sql.artifact.isolation.enabled	false
 setting	spark.sql.session.timeZone	UTC
@@ -45519,7 +45606,9 @@ printed	string	string	STRING
 column	(field "a" double true)
 printed	double	double	DOUBLE
 bound	(order asc nulls_first (col 0))
-digest	b9e2b48e0b4507078d559ee2091c6282ec39734bb4bbc0abe8501f82c8ccab96
+bound	(group (col 0))
+bound	(aggregate Average all (col 1))
+digest	3dc319838c157d6ff7f3e606f98589dce2f1515247ffe7d5ce7377b7fdc7ed43
 end
 cell	a3b.k199
 request	193a424804da3287b1075d2dcd45ef99272cb75b018ed2bf7a523c365b7b08d2

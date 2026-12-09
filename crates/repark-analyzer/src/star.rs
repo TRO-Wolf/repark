@@ -50,6 +50,24 @@ impl Binder<'_> {
     }
 
     pub(crate) fn item(&mut self, item: &Expr, stack: &ScopeStack) -> Result<Item, Error> {
+        let (typed, name) = self.item_typed(item, stack)?;
+        if let Bound::Column(reference) = typed.expr {
+            let output = OutputItem {
+                id: reference.id,
+                name,
+                data_type: reference.data_type.clone(),
+                nullable: reference.nullable,
+            };
+            return Ok((ProjectItem::Keep(reference), output));
+        }
+        Ok(self.defined(typed.expr, name))
+    }
+
+    pub(crate) fn item_typed(
+        &mut self,
+        item: &Expr,
+        stack: &ScopeStack,
+    ) -> Result<(crate::expr::Typed, String), Error> {
         let (value, alias) = match &item.kind {
             ExprKind::Alias {
                 value,
@@ -98,24 +116,11 @@ impl Binder<'_> {
             | ExprKind::PipeOrdinal { .. } => (item, None),
         };
         let typed = self.expr(value, stack)?;
-        let shape = match alias {
-            Some(name) => Shape::Alias(name.clone()),
-            None => typed.shape,
+        let name = match alias {
+            Some(name) => self.output_name(&Shape::Alias(name.clone()), &item.origin)?,
+            None => self.output_name(&typed.shape, &item.origin)?,
         };
-        let name = self.output_name(&shape, &item.origin)?;
-        if let Bound::Column(reference) = &typed.expr {
-            let output = OutputItem {
-                id: reference.id,
-                name,
-                data_type: reference.data_type.clone(),
-                nullable: reference.nullable,
-            };
-            let Bound::Column(reference) = typed.expr else {
-                return Err(Error::internal("a column reference changed its kind"));
-            };
-            return Ok((ProjectItem::Keep(reference), output));
-        }
-        Ok(self.defined(typed.expr, name))
+        Ok((typed, name))
     }
 
     pub(crate) fn star(

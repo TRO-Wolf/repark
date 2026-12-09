@@ -4,7 +4,7 @@ use repark_connector_api::{
 };
 use repark_error::Error;
 use repark_plan_logical::{CatalogRef, ColumnId, Filter, Plan, Project, ProjectItem};
-use repark_plan_spec::{Cte, Expr, ExprKind, Name, Origin, Relation, RelationKind};
+use repark_plan_spec::{Cte, Expr, ExprKind, FilterClause, Name, Origin, Relation, RelationKind};
 use repark_types::DataType;
 
 use crate::analyze::Binder;
@@ -136,6 +136,9 @@ impl Binder<'_> {
                 .distinct(&query.origin, input, ctes)
                 .map(|(output, _)| output);
         }
+        if let Some(grouped) = self.grouped_shape(query) {
+            return self.grouped(&grouped, &[], ctes);
+        }
         let RelationKind::Project { input, items } = &query.kind else {
             return Err(self.refuse(&Unsupported::Relation(query.kind.tag()), &query.origin));
         };
@@ -177,7 +180,11 @@ impl Binder<'_> {
         })
     }
 
-    fn source<'q>(&mut self, relation: &'q Relation, ctes: &[&'q Cte]) -> Result<From, Error> {
+    pub(crate) fn source<'q>(
+        &mut self,
+        relation: &'q Relation,
+        ctes: &[&'q Cte],
+    ) -> Result<From, Error> {
         self.enter(&relation.origin)?;
         let result = self.source_here(relation, ctes);
         self.leave();
@@ -207,7 +214,9 @@ impl Binder<'_> {
             return self.inline_entry(&relation.origin, rows, None, &[]);
         }
         if let RelationKind::Filter {
-            input, condition, ..
+            input,
+            condition,
+            clause: FilterClause::Where,
         } = &relation.kind
         {
             let from = self.source(input, ctes)?;
@@ -228,6 +237,8 @@ impl Binder<'_> {
             });
         }
         if let RelationKind::Project { .. }
+        | RelationKind::Aggregate { .. }
+        | RelationKind::Filter { .. }
         | RelationKind::Sort { .. }
         | RelationKind::Distinct { .. }
         | RelationKind::With { .. }
@@ -248,7 +259,10 @@ impl Binder<'_> {
         condition: &Expr,
         stack: &ScopeStack,
     ) -> Result<repark_plan_logical::Expr, Error> {
-        let bound = self.expr(condition, stack)?;
+        let outer = self.misplaced.replace(crate::rules::Misplaced::Where);
+        let bound = self.expr(condition, stack);
+        self.misplaced = outer;
+        let bound = bound?;
         if bound.expr.data_type() != DataType::Boolean {
             return Err(self.refuse(
                 &Unsupported::Conversion("a filter condition".to_string()),
@@ -463,7 +477,7 @@ impl Binder<'_> {
         Ok((entry, output.plan))
     }
 
-    fn items(
+    pub(crate) fn items(
         &mut self,
         item: &Expr,
         stack: &ScopeStack,

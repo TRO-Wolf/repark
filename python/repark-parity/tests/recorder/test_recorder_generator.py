@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from repark_parity.recorder import generator, sorting, statements
+from repark_parity.recorder import aggregating, generator, sorting, statements
 from repark_parity.recorder.cli import main
 from repark_parity.recorder.form import parse_requests
 
@@ -181,3 +181,26 @@ def test_the_sorted_family_draws_every_shape_once_per_statement_and_its_world(
     for written in ("ORDER BY ALL", "SELECT DISTINCT", "SORT BY", "UNION", "ORDER BY 0"):
         assert written in text
     assert any(s["settings"] == [(sorting.ORDINAL_KEY, "false")] for s in drawn)
+
+
+def test_the_aggregated_family_draws_every_shape_and_each_function_once_a_type(
+    tmp_path: Path,
+) -> None:
+    first, second = tmp_path / "first.txt", tmp_path / "second.txt"
+    for path in (first, second):
+        command = ["statements", "t", "1", "400", str(path), "--world", "--family", "aggregated"]
+        assert main(command) == 0
+    assert first.read_bytes() == second.read_bytes()
+    drawn = aggregating.draw_aggregated(1, 400)
+    assert set(statements.tally(drawn)) == set(aggregating.AGG_SHAPES)
+    assert len({repr((s["settings"], s["setup"], s["question"])) for s in drawn}) == 400
+    each = aggregating.each_function()
+    assert len(each) == 2 * (len(aggregating.ONE_ARGUMENT) + len(aggregating.TWO_ARGUMENTS))
+    requests = parse_requests(first.read_text(encoding="utf-8"))
+    world = 2 * (len(sorting.SORT_VALUES) + len(aggregating.EXTRA_VALUES))
+    assert len(requests) == len(each) + 400 + world
+    text = " ".join(s["question"] for s in drawn)
+    for written in ("GROUP BY ALL", "HAVING", "ORDER BY", "count(DISTINCT", "GROUP BY 0"):
+        assert written in text
+    keys = {key for s in drawn for key, _ in s["settings"]}
+    assert {aggregating.ALIASES_KEY, aggregating.ORDINAL_KEY} <= keys

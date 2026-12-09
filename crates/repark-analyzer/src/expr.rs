@@ -469,6 +469,9 @@ impl Binder<'_> {
             Found::Bound(typed) => Ok(typed),
             Found::Ambiguous(candidates) => Err(self.ambiguous(origin, parts, &candidates)),
             Found::Missing => {
+                if let Some(found) = self.group_alias(parts, stack)? {
+                    return Ok(found);
+                }
                 if let Some(function) = self.literal_function(parts) {
                     return self.call(origin, function, &[], stack);
                 }
@@ -509,6 +512,29 @@ impl Binder<'_> {
             ),
             origin,
         )
+    }
+
+    fn group_alias(
+        &mut self,
+        parts: &[String],
+        stack: &ScopeStack,
+    ) -> Result<Option<Typed>, Error> {
+        let [single] = parts else {
+            return Ok(None);
+        };
+        let lookup = self.lookup();
+        let Some(value) = self.group_aliases.as_ref().and_then(|named| {
+            named
+                .iter()
+                .find(|(alias, _)| lookup.same(single, alias))
+                .map(|(_, value)| value.clone())
+        }) else {
+            return Ok(None);
+        };
+        let outer = self.group_aliases.take();
+        let bound = self.expr(&value, stack);
+        self.group_aliases = outer;
+        bound.map(Some)
     }
 
     fn literal_function(&self, parts: &[String]) -> Option<&'static str> {

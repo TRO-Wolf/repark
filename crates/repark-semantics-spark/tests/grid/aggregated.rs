@@ -1,0 +1,539 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::PathBuf;
+
+use repark_plan_logical::{
+    AggregateDef, ColumnId, Expr, Grouping, Plan, Project, ProjectItem, SetKind, Statement,
+};
+use repark_testkit::stored::{Answer, AnswerSet};
+use repark_types::DataType;
+
+use crate::composed::{Engine, compare_with_file, judge_all, lines, shape_of, world_cells};
+use crate::sorted::{normal, raw_end};
+use crate::support::fixture;
+use repark_semantics_spark::SPARK_AGGREGATES;
+
+pub fn aggregated() -> AnswerSet {
+    AnswerSet::load(
+        &fixture("aggregated.requests.txt"),
+        &fixture("aggregated.answers.txt"),
+    )
+    .unwrap()
+}
+
+type Seen = BTreeMap<ColumnId, String>;
+
+const SPARK_CLASSES: &[(&str, &str)] = &[
+    ("+", "add"),
+    ("-", "subtract"),
+    ("*", "multiply"),
+    ("/", "divide"),
+    ("%", "remainder"),
+    ("=", "equalto"),
+    ("==", "equalto"),
+    ("<=>", "equalnullsafe"),
+    (">", "greaterthan"),
+    (">=", "greaterthanorequal"),
+    ("<", "lessthan"),
+    ("<=", "lessthanorequal"),
+    ("&", "bitwiseand"),
+    ("|", "bitwiseor"),
+    ("^", "bitwisexor"),
+    ("~", "bitwisenot"),
+    ("negative", "unaryminus"),
+    ("avg", "average"),
+    ("mean", "average"),
+    ("arrayagg", "collectlist"),
+    ("approxcountdistinct", "hyperloglogplusplus"),
+    ("firstvalue", "first"),
+    ("lastvalue", "last"),
+    ("namedstruct", "createnamedstruct"),
+    ("array", "createarray"),
+    ("map", "createmap"),
+    ("std", "stddevsamp"),
+    ("stddev", "stddevsamp"),
+    ("variance", "variancesamp"),
+    ("varsamp", "variancesamp"),
+    ("varpop", "variancepop"),
+    ("every", "booland"),
+    ("some", "boolor"),
+    ("any", "boolor"),
+    ("covarpop", "covpopulation"),
+    ("covarsamp", "covsample"),
+    ("percentileapprox", "approximatepercentile"),
+    ("approxpercentile", "approximatepercentile"),
+    ("bitand", "bitandagg"),
+    ("bitor", "bitoragg"),
+    ("bitxor", "bitxoragg"),
+];
+
+fn canonical(head: &str) -> String {
+    let flat: String = head
+        .chars()
+        .filter(|found| *found != '_')
+        .flat_map(char::to_lowercase)
+        .collect();
+    SPARK_CLASSES
+        .iter()
+        .find(|(name, _)| *name == flat)
+        .map_or(flat, |(_, class)| (*class).to_string())
+}
+
+fn word_end(chars: &[char], mut end: usize) -> usize {
+    while chars
+        .get(end)
+        .is_some_and(|found| *found != ' ' && *found != ')')
+    {
+        end += 1;
+    }
+    end
+}
+
+pub fn written(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let mut out = String::new();
+    let mut at = 0;
+    while let Some(&found) = chars.get(at) {
+        if found != '(' {
+            out.push(found);
+            at += 1;
+            continue;
+        }
+        let end = word_end(&chars, at + 1);
+        let head: String = chars[at + 1..end].iter().collect();
+        if head == "lit" || head == "attribute" {
+            let close = raw_end(&chars, end);
+            let raw: String = chars[end..close].iter().collect();
+            let raw = if head == "lit" {
+                raw
+            } else {
+                raw.to_lowercase()
+            };
+            out.push('(');
+            out.push_str(&head);
+            out.push_str(&raw);
+            out.push(')');
+            at = close + 1;
+            continue;
+        }
+        out.push('(');
+        out.push_str(&canonical(&head));
+        at = end;
+        if head == "aggregate" {
+            let named = word_end(&chars, end + 1);
+            let name: String = chars[end + 1..named].iter().collect();
+            out.push(' ');
+            out.push_str(&canonical(&name));
+            at = named;
+        }
+    }
+    out
+}
+
+fn headed(head: &str, parts: Vec<String>) -> String {
+    let mut all = vec![head.to_string()];
+    all.extend(parts);
+    format!("({})", all.join(" "))
+}
+
+fn call_parts(
+    definition: &AggregateDef,
+    columns: &[ColumnId],
+    seen: &Seen,
+) -> (String, Vec<String>) {
+    let name = definition.call.signature.id().name();
+    let shown = if SPARK_AGGREGATES.spelled.rule.1.contains(&name) {
+        1
+    } else {
+        usize::MAX
+    };
+    let parts = definition
+        .call
+        .arguments
+        .iter()
+        .take(shown)
+        .map(|argument| render(argument, columns, seen))
+        .collect();
+    (name.to_string(), parts)
+}
+
+fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
+    let inner = |value: &Expr| render(value, columns, seen);
+    match expr {
+        Expr::Column(reference) => match columns.iter().position(|id| *id == reference.id) {
+            Some(at) => format!("(col {at})"),
+            None => seen
+                .get(&reference.id)
+                .cloned()
+                .unwrap_or_else(|| "(attribute ?)".to_string()),
+        },
+        Expr::Field(access) => format!("(field {} {})", inner(&access.input), access.ordinal),
+        Expr::Element(access) => {
+            let kind = if matches!(access.input.data_type(), DataType::Map { .. }) {
+                "value"
+            } else {
+                "item"
+            };
+            format!("({kind} {} {})", inner(&access.input), inner(&access.key))
+        }
+        Expr::Literal(value) => format!("(lit {})", value.sql()),
+        Expr::Call(call) => headed(
+            call.signature.id().name(),
+            call.arguments.iter().map(inner).collect(),
+        ),
+        Expr::Cast(cast) => format!("(Cast {})", inner(&cast.input)),
+        Expr::Case(case) => {
+            let mut parts = Vec::new();
+            for when in &case.branches {
+                parts.push(inner(&when.condition));
+                parts.push(inner(&when.value));
+            }
+            parts.extend(case.otherwise.as_deref().map(inner));
+            headed("CaseWhen", parts)
+        }
+        Expr::Outer(_) | Expr::Variable(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
+            "(fn)".to_string()
+        }
+    }
+}
+
+pub fn is_distinct(node: &Plan, parent: Option<&Plan>) -> bool {
+    matches!(node, Plan::Aggregate(aggregate)
+        if aggregate.aggregates.is_empty()
+            && matches!(aggregate.grouping, Grouping::Plain)
+            && !matches!(parent, Some(Plan::Project(_))))
+}
+
+fn hides(project: &Project) -> bool {
+    let mut current = project.input.as_ref();
+    loop {
+        current = match current {
+            Plan::Sort(node) => &node.input,
+            Plan::Filter(node) => &node.input,
+            Plan::Limit(node) => &node.input,
+            Plan::Project(below) => {
+                return below.items.len() > project.items.len()
+                    && project
+                        .items
+                        .iter()
+                        .all(|kept| below.items.iter().any(|shown| shown.id() == kept.id()));
+            }
+            _ => return false,
+        };
+    }
+}
+
+fn chain(plan: &Plan) -> (Vec<&Plan>, &Plan) {
+    let mut nodes: Vec<&Plan> = Vec::new();
+    let mut current = plan;
+    let mut selected = false;
+    let mut grouped = false;
+    loop {
+        let parent = nodes.last().copied();
+        let next = match current {
+            Plan::Filter(node) => &node.input,
+            Plan::Project(node) if !selected => {
+                selected = !hides(node);
+                &node.input
+            }
+            Plan::Sort(node) if !selected => &node.input,
+            Plan::Limit(node) if !selected => &node.input,
+            Plan::Aggregate(node)
+                if !grouped && (!selected || matches!(parent, Some(Plan::Project(_)))) =>
+            {
+                grouped = !is_distinct(current, parent);
+                &node.input
+            }
+            _ => return (nodes, current),
+        };
+        nodes.push(current);
+        current = next;
+    }
+}
+
+fn define(seen: &mut Seen, items: &[ProjectItem], columns: &[ColumnId]) {
+    for item in items {
+        if let ProjectItem::Define(definition) = item {
+            let text = render(&definition.value, columns, seen);
+            seen.insert(definition.column.id, text);
+        }
+    }
+}
+
+pub fn engine_lines(statement: &Statement) -> [Vec<String>; 3] {
+    let Statement::Query(query) = statement else {
+        return [Vec::new(), Vec::new(), Vec::new()];
+    };
+    let (nodes, relation) = chain(&query.input);
+    let columns: Vec<ColumnId> = relation.shows().iter().map(|shown| shown.id).collect();
+    let mut seen = Seen::new();
+    for node in nodes.iter().rev() {
+        match node {
+            Plan::Project(project) => define(&mut seen, &project.items, &columns),
+            Plan::Aggregate(aggregate) => {
+                define(&mut seen, &aggregate.keys, &columns);
+                for definition in &aggregate.aggregates {
+                    let (name, parts) = call_parts(definition, &columns, &seen);
+                    let call = headed("AggregateExpression", vec![headed(&name, parts)]);
+                    seen.insert(definition.column.id, call);
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut keys = Vec::new();
+    let mut filters = Vec::new();
+    let mut aggregates = Vec::new();
+    for (at, node) in nodes.iter().enumerate() {
+        let parent = at
+            .checked_sub(1)
+            .and_then(|above| nodes.get(above))
+            .copied();
+        match node {
+            Plan::Sort(sort) => {
+                for key in &sort.keys {
+                    keys.push(format!(
+                        "(order {} {} {})",
+                        if key.ascending { "asc" } else { "desc" },
+                        if key.nulls_first {
+                            "nulls_first"
+                        } else {
+                            "nulls_last"
+                        },
+                        render(&key.value, &columns, &seen)
+                    ));
+                }
+            }
+            Plan::Aggregate(_) if is_distinct(node, parent) => {
+                keys.push("(distinct)".to_string());
+            }
+            Plan::Aggregate(aggregate) => {
+                for definition in &aggregate.aggregates {
+                    let (name, parts) = call_parts(definition, &columns, &seen);
+                    let mode = if definition.call.distinct {
+                        "distinct"
+                    } else {
+                        "all"
+                    };
+                    aggregates.push(headed(&format!("aggregate {name} {mode}"), parts));
+                }
+                for key in &aggregate.keys {
+                    let value = match key {
+                        ProjectItem::Keep(reference) => Expr::Column(reference.clone()),
+                        ProjectItem::Define(definition) => definition.value.clone(),
+                    };
+                    keys.push(format!("(group {})", render(&value, &columns, &seen)));
+                }
+            }
+            Plan::Filter(filter) => filters.push(render(&filter.condition, &columns, &seen)),
+            _ => {}
+        }
+    }
+    if nodes.is_empty()
+        && matches!(relation, Plan::SetOperation(node) if node.distinct && node.kind == SetKind::Union)
+    {
+        keys.push("(distinct)".to_string());
+    }
+    [
+        keys.iter().map(|key| written(key)).collect(),
+        filters.iter().map(|filter| normal(filter)).collect(),
+        calls(aggregates.iter().map(String::as_str)),
+    ]
+}
+
+fn calls<'a>(lines: impl Iterator<Item = &'a str>) -> Vec<String> {
+    let found: BTreeSet<String> = lines.map(written).collect();
+    found.into_iter().collect()
+}
+
+pub fn spark_lines(answer: &Answer) -> [Vec<String>; 3] {
+    let Ok(binding) = answer.binding() else {
+        return [Vec::new(), Vec::new(), Vec::new()];
+    };
+    let keys = binding
+        .bound()
+        .iter()
+        .filter(|line| {
+            line.starts_with("(order ") || line.starts_with("(group ") || *line == "(distinct)"
+        })
+        .map(|line| written(line))
+        .collect();
+    let filters = binding.filters().iter().map(|line| normal(line)).collect();
+    let aggregates = calls(
+        binding
+            .bound()
+            .iter()
+            .map(String::as_str)
+            .filter(|line| line.starts_with("(aggregate ")),
+    );
+    [keys, filters, aggregates]
+}
+
+#[derive(Default)]
+pub struct Aggregated {
+    pub rows: BTreeSet<String>,
+    pub crashes: Vec<String>,
+    pub tally: BTreeMap<String, [usize; 3]>,
+}
+
+pub fn judge_aggregated<'a>(
+    engine: &Engine,
+    answers: impl IntoIterator<Item = &'a Answer>,
+) -> Aggregated {
+    let mut judged = Aggregated::default();
+    for answer in answers {
+        let shape = shape_of(answer.id());
+        let one = judge_all(engine, [answer]);
+        judged.crashes.extend(one.crashes.iter().cloned());
+        if !one.crashes.is_empty() {
+            continue;
+        }
+        let counts = judged.tally.entry(shape.clone()).or_default();
+        let mut rows = one.rows;
+        let walked = answer
+            .binding()
+            .is_ok_and(|binding| !binding.bound().is_empty() || !binding.filters().is_empty());
+        if rows.is_empty()
+            && !answer.is_refused()
+            && walked
+            && let Ok(Ok(statement)) = engine.bind(answer)
+        {
+            let [keys, filters, aggregates] = engine_lines(&statement);
+            let [spark_keys, spark_filters, spark_aggregates] = spark_lines(answer);
+            for (field, mine, spark) in [
+                ("keys", keys, spark_keys),
+                ("filters", filters, spark_filters),
+                ("aggregates", aggregates, spark_aggregates),
+            ] {
+                if mine != spark {
+                    rows.insert(format!(
+                        "{}\t{shape}\tbinding\t{field}\t{}\t{}",
+                        answer.id(),
+                        mine.join("; "),
+                        spark.join("; ")
+                    ));
+                }
+            }
+        }
+        let [equal, refused, _] = one.tally.values().next().copied().unwrap_or_default();
+        if rows.is_empty() {
+            counts[0] += equal;
+            counts[1] += refused;
+        } else {
+            counts[2] += 1;
+        }
+        judged.rows.extend(rows);
+    }
+    judged
+}
+
+#[test]
+fn every_aggregated_cell_is_equal_to_spark_or_a_stored_difference() {
+    let set = aggregated();
+    let engine = Engine::new(&world_cells(&set));
+    let judged = judge_aggregated(&engine, set.answers());
+    for (shape, [equal, refused, differ]) in &judged.tally {
+        eprintln!("aggregated {shape}: equal {equal} refused-equal {refused} differ {differ}");
+    }
+    assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
+    let cells: usize = judged.tally.values().map(|c| c[0] + c[1] + c[2]).sum();
+    assert_eq!(cells, set.answers().len());
+    compare_with_file(&fixture("aggregated.differences.tsv"), &judged.rows);
+}
+
+#[test]
+fn a_fresh_aggregated_set_named_by_the_environment_is_compared_by_field() {
+    let Some(prefix) = std::env::var_os("REPARK_AGGREGATED_FRESH") else {
+        return;
+    };
+    let prefix = PathBuf::from(prefix);
+    let with = |end: &str| PathBuf::from(format!("{}{end}", prefix.display()));
+    let set = AnswerSet::load(&with(".requests.txt"), &with(".answers.txt")).unwrap();
+    let stored = aggregated();
+    let mut worlds = world_cells(&stored);
+    worlds.extend(world_cells(&set));
+    let engine = Engine::new(&worlds);
+    let judged = judge_aggregated(&engine, set.answers());
+    let mut by_field: BTreeMap<String, usize> = BTreeMap::new();
+    for row in &judged.rows {
+        let fields: Vec<&str> = row.split('\t').collect();
+        *by_field
+            .entry(format!("{} {} {}", fields[1], fields[2], fields[3]))
+            .or_default() += 1;
+    }
+    eprintln!(
+        "fresh {}: {} cells, {} rows, crashes {}, by shape kind field {by_field:#?}",
+        prefix.display(),
+        set.answers().len(),
+        judged.rows.len(),
+        judged.crashes.len()
+    );
+    std::fs::write(
+        with(".differences.tsv"),
+        lines(judged.rows.iter().map(String::as_str)),
+    )
+    .unwrap();
+    assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
+}
+
+fn aggregate_cells() -> Vec<&'static str> {
+    let mut cells: Vec<&'static str> = Vec::new();
+    for cited in [
+        SPARK_AGGREGATES.sources.cells,
+        SPARK_AGGREGATES.aliases.cells,
+        SPARK_AGGREGATES.ordinal.cells,
+        SPARK_AGGREGATES.all.cells,
+        SPARK_AGGREGATES.missing.cells,
+        SPARK_AGGREGATES.misplaced.cells,
+        SPARK_AGGREGATES.ungroupable.cells,
+        SPARK_AGGREGATES.having.cells,
+        SPARK_AGGREGATES.spelled.cells,
+    ] {
+        cells.extend(cited.iter().copied());
+    }
+    cells.sort_unstable();
+    cells.dedup();
+    cells
+}
+
+fn named_by_spark(row: &str) -> bool {
+    let fields: Vec<&str> = row.split('\t').collect();
+    match (fields.get(4), fields.get(5)) {
+        (Some(engine), Some(spark)) => *engine == format!("not yet: the error {spark}"),
+        _ => false,
+    }
+}
+
+#[test]
+fn every_aggregate_rule_cites_an_aggregated_cell_that_agrees() {
+    let set = aggregated();
+    let engine = Engine::new(&world_cells(&set));
+    let wanted = aggregate_cells();
+    let chosen: Vec<&Answer> = set
+        .answers()
+        .iter()
+        .filter(|answer| wanted.contains(&answer.id()))
+        .collect();
+    assert_eq!(chosen.len(), wanted.len(), "a cited cell is missing");
+    let judged = judge_aggregated(&engine, chosen);
+    assert!(judged.crashes.is_empty(), "{:?}", judged.crashes);
+    let disagreeing: Vec<&String> = judged
+        .rows
+        .iter()
+        .filter(|row| !named_by_spark(row))
+        .collect();
+    assert!(disagreeing.is_empty(), "{disagreeing:#?}");
+}
+
+#[test]
+fn a_count_is_never_null_and_a_minimum_of_a_column_that_is_never_null_is_nullable() {
+    let set = aggregated();
+    let engine = Engine::new(&world_cells(&set));
+    for (cell, wanted) in [("a3c.s1.each6", false), ("a3c.s1.each8", true)] {
+        let answer = set.answers().iter().find(|a| a.id() == cell).unwrap();
+        let Ok(Ok(statement)) = engine.bind(answer) else {
+            panic!("{cell} did not bind");
+        };
+        assert_eq!(statement.output()[0].column.nullable, wanted, "{cell}");
+        assert_eq!(answer.columns().unwrap()[0].nullable(), wanted, "{cell}");
+    }
+}

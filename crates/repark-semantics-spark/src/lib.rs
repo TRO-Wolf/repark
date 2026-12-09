@@ -1,6 +1,7 @@
 #![deny(clippy::wildcard_enum_match_arm)]
 #![allow(clippy::missing_errors_doc, clippy::missing_panics_doc)]
 
+mod aggregates;
 mod casts;
 mod class;
 mod coercion;
@@ -16,6 +17,7 @@ mod settings;
 mod sorts;
 mod types;
 
+pub use aggregates::{AggregateTable, GROUP_BY_ALIASES, GROUP_BY_ORDINAL, SPARK_AGGREGATES};
 pub use casts::{
     CAST_ROWS, CastRow, Context, FAIL_ROWS, FailRow, Fails, Forced, NULL_ROWS, NullRow, When,
     can_cast, can_fail, fail_row, force_nullable, up_cast,

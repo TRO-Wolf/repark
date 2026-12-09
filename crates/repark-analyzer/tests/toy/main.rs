@@ -187,6 +187,10 @@ impl Dialect for Toy {
         &relations::ToySorts
     }
 
+    fn aggregates(&self) -> &dyn repark_analyzer::AggregateRules {
+        &relations::ToyAggregates
+    }
+
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
         let ansi = settings.get(&repark_conf::keys::ANSI_ENABLED);
         let mode = Mode::new(vec![Setting::Ansi(ansi)])
@@ -360,8 +364,8 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A3",
         ),
         (
-            "SELECT count(*) FROM ice.ns.t GROUP BY k",
-            "GROUP BY or an aggregate",
+            "SELECT count(*) FROM ice.ns.t GROUP BY ROLLUP(k)",
+            "GROUPING SETS, ROLLUP or CUBE",
             "A3",
         ),
         (

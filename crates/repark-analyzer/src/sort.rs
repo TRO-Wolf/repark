@@ -32,7 +32,7 @@ enum Below {
     Fixed(Plan),
 }
 
-fn kept(column: &OutputItem) -> ProjectItem {
+pub(crate) fn kept(column: &OutputItem) -> ProjectItem {
     ProjectItem::Keep(Reference {
         id: column.id,
         data_type: column.data_type.clone(),
@@ -74,6 +74,9 @@ impl Binder<'_> {
         order: &[SortItem],
         ctes: &[&'q Cte],
     ) -> Result<Output, Error> {
+        if let Some(grouped) = self.grouped_shape(input) {
+            return self.grouped(&grouped, order, ctes);
+        }
         let (below, columns, stack) =
             if let RelationKind::Project { input: from, items } = &input.kind {
                 {
@@ -206,7 +209,7 @@ impl Binder<'_> {
             .collect()
     }
 
-    fn direction(&self, item: &SortItem) -> (bool, bool) {
+    pub(crate) fn direction(&self, item: &SortItem) -> (bool, bool) {
         let rules = self.inputs.dialect.sorts();
         let ascending = match item.direction {
             Some(SortDirection::Ascending) => true,
@@ -274,6 +277,30 @@ impl Binder<'_> {
         input: &'q Relation,
         ctes: &[&'q Cte],
     ) -> Result<(Output, Qualifiers), Error> {
+        if let Some(grouped) = self.grouped_shape(input) {
+            let output = self.grouped(&grouped, &[], ctes)?;
+            let rules = self.inputs.dialect.sorts();
+            let names: Vec<String> = output.columns.iter().map(|c| c.name.clone()).collect();
+            let types: Vec<DataType> = output.columns.iter().map(|c| c.data_type.clone()).collect();
+            rules
+                .distinct(&names, &types)
+                .map_err(|error| self.place(error, origin))?;
+            let keys = output.columns.iter().map(kept).collect();
+            let plan = Plan::Aggregate(Aggregate {
+                input: Box::new(output.plan),
+                keys,
+                grouping: Grouping::Plain,
+                aggregates: Vec::new(),
+            });
+            let qualifiers = vec![Vec::new(); output.columns.len()];
+            return Ok((
+                Output {
+                    plan,
+                    columns: output.columns,
+                },
+                qualifiers,
+            ));
+        }
         let RelationKind::Project { input: from, items } = &input.kind else {
             return Err(self.refuse(&Unsupported::Relation(input.kind.tag()), &input.origin));
         };
