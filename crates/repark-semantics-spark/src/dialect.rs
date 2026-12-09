@@ -1,9 +1,10 @@
 use repark_analyzer::{
-    Dialect, Identifiers, NameRules, Operators, OutputNames, RelationRules, Rules, SortRules,
-    Unsupported,
+    AggregateRules, Dialect, Identifiers, NameRules, Operators, OutputNames, RelationRules, Rules,
+    SortRules, Unsupported,
 };
 use repark_conf::Snapshot;
 
+use crate::aggregates::SPARK_AGGREGATES;
 use crate::identifiers::SparkIdentifiers;
 use crate::names::SPARK_NAMES;
 use crate::operators::SparkOperators;
@@ -36,6 +37,10 @@ impl Dialect for Spark {
 
     fn sorts(&self) -> &dyn SortRules {
         &SPARK_SORTS
+    }
+
+    fn aggregates(&self) -> &dyn AggregateRules {
+        &SPARK_AGGREGATES
     }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {

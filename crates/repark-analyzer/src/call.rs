@@ -170,7 +170,12 @@ impl<'a> Binder<'a> {
         else {
             return Err(Error::internal("a call was expected"));
         };
-        let form = if *distinct {
+        let single = match name.parts() {
+            Some([single]) => Some(single.as_str()),
+            Some(_) | None => None,
+        };
+        let aggregate = single.is_some_and(|single| self.is_aggregate(single, args.len()));
+        let form = if *distinct && !aggregate {
             Some("DISTINCT")
         } else if filter.is_some() {
             Some("FILTER")
@@ -190,6 +195,9 @@ impl<'a> Binder<'a> {
             return Err(self.refuse(&Unsupported::CallForm("a qualified name"), &expr.origin));
         };
         let arguments: Vec<&Expr> = args.iter().collect();
+        if aggregate {
+            return self.aggregate(&expr.origin, single, &arguments, *distinct, stack);
+        }
         if let Some(form) = self.inputs.dialect.operators().between()
             && arguments.len() == 3
             && self
@@ -218,7 +226,29 @@ impl<'a> Binder<'a> {
         self.call_typed(origin, declaration, given)
     }
 
+    pub(crate) fn is_aggregate(&self, name: &str, count: usize) -> bool {
+        count <= MAX_ARGUMENTS
+            && self
+                .inputs
+                .functions
+                .resolve(name, &vec![Written::Positional; count])
+                .is_ok_and(|resolved| matches!(resolved.declaration.kind(), Kind::Aggregate(_)))
+    }
+
     pub(crate) fn declared(
+        &self,
+        origin: &Origin,
+        name: &str,
+        count: usize,
+    ) -> Result<&'a Declaration, Error> {
+        let declaration = self.declared_any(origin, name, count)?;
+        if !matches!(declaration.kind(), Kind::Scalar) {
+            return Err(self.refuse(&Unsupported::FunctionKind(name.to_string()), origin));
+        }
+        Ok(declaration)
+    }
+
+    pub(crate) fn declared_any(
         &self,
         origin: &Origin,
         name: &str,
@@ -235,9 +265,6 @@ impl<'a> Binder<'a> {
         let Ok(resolved) = functions.resolve(name, &positional) else {
             return Err(self.refuse(&Unsupported::UnknownFunction(name.to_string()), origin));
         };
-        if !matches!(resolved.declaration.kind(), Kind::Scalar) {
-            return Err(self.refuse(&Unsupported::FunctionKind(name.to_string()), origin));
-        }
         if resolved
             .slots
             .iter()
@@ -540,4 +567,32 @@ impl<'a> Binder<'a> {
             mode: self.cast_mode(),
         })
     }
+}
+
+pub(crate) fn distinct_shape(shape: Shape) -> Shape {
+    let Shape::Call {
+        function,
+        arguments,
+        spelled,
+    } = shape
+    else {
+        return shape;
+    };
+    let template = spelled.unwrap_or_else(|| {
+        let slots: Vec<String> = (0..arguments.len())
+            .map(|at| format!("{SLOT}{at}{SLOT}"))
+            .collect();
+        format!("{}({})", function.name(), slots.join(", "))
+    });
+    let spelled = template.replacen('(', "(DISTINCT ", 1);
+    Shape::Call {
+        function,
+        arguments,
+        spelled: Some(spelled),
+    }
+}
+
+pub(crate) fn template(name: &str, count: usize) -> String {
+    let slots: Vec<String> = (0..count).map(|at| format!("{SLOT}{at}{SLOT}")).collect();
+    format!("{name}({})", slots.join(", "))
 }

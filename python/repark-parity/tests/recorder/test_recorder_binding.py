@@ -107,3 +107,33 @@ def test_a_sort_key_sees_through_a_renamed_column_and_a_hidden_column_is_walked(
         "bound\t(col 1)",
         "bound\t(col 0)",
     ]
+
+
+def test_an_aggregate_records_its_keys_and_a_sort_key_sees_through_its_aggregate() -> None:
+    relation = make_node(
+        "SubqueryAlias", [], {"output": make_seq([make_attribute(5, "a"), make_attribute(6, "b")])}
+    )
+    schema = SimpleNamespace(fields=lambda: [])
+    counted = make_node("Count", [make_attribute(6, "b")], {})
+    call = make_node("AggregateExpression", [counted], {"aggregateFunction": counted})
+    call.isDistinct = lambda: False
+    total = make_alias(call, 9)
+    summed = make_node("Sum", [make_attribute(6, "b")], {})
+    distinct = make_node("AggregateExpression", [summed], {"aggregateFunction": summed})
+    distinct.isDistinct = lambda: True
+    shifted = make_alias(make_node("Add", [distinct, make_literal("1")], {}), 10)
+    facts = {
+        "groupingExpressions": make_seq([make_attribute(5, "a")]),
+        "aggregateExpressions": make_seq([make_attribute(5, "a"), total, shifted]),
+        "schema": schema,
+    }
+    aggregate = make_node("Aggregate", [relation], facts)
+    orders = make_seq([make_order(make_attribute(9, "count(b)"), "DESC", "NULLS LAST")])
+    sort = make_node("Sort", [aggregate], {"order": orders, "schema": schema})
+    assert list_relation_ids(sort) == [5, 6]
+    assert binding_lines(sort) == [
+        "bound\t(order desc nulls_last (AggregateExpression (Count (col 1))))",
+        "bound\t(group (col 0))",
+        "bound\t(aggregate Count all (col 1))",
+        "bound\t(aggregate Sum distinct (col 1))",
+    ]

@@ -23,7 +23,11 @@ const PAIR: &str = "CREATE TEMPORARY VIEW p AS SELECT ";
 const NAMESPACE: &str = "CREATE NAMESPACE ice.ns";
 const HEADER: &str = "cell\tshape\tkind\tfield\tengine\tspark";
 const REWRITE: &str = "REPARK_REWRITE_DIFFERENCES";
-const ORDINAL: &str = "spark.sql.orderByOrdinal";
+const PASSED: [&str; 3] = [
+    "spark.sql.orderByOrdinal",
+    "spark.sql.groupByOrdinal",
+    "spark.sql.groupByAliases",
+];
 const PLACEMENT: &str =
     include_str!("../../../repark-testkit/tests/fixtures/families/placement.tsv");
 
@@ -131,13 +135,16 @@ impl Engine {
         let provenance = answer.provenance();
         let case_sensitive = provenance.setting("spark.sql.caseSensitive") == Some("true");
         let ansi = provenance.setting("spark.sql.ansi.enabled") != Some("false");
-        let ordinal = provenance.setting(ORDINAL);
+        let passed: Vec<(&str, &str)> = PASSED
+            .iter()
+            .filter_map(|key| provenance.setting(key).map(|value| (*key, value)))
+            .collect();
         let text = request.question();
         let bound = catch_unwind(AssertUnwindSafe(|| {
             bind_in(
                 &world,
                 text,
-                (case_sensitive, ansi, ordinal),
+                (case_sensitive, ansi, &passed),
                 &self.functions,
             )
         }))
@@ -152,15 +159,15 @@ impl Engine {
     }
 }
 
-fn snapshot(case_sensitive: bool, ansi: bool, ordinal: Option<&str>) -> Snapshot {
+fn snapshot(case_sensitive: bool, ansi: bool, passed: &[(&str, &str)]) -> Snapshot {
     let mut settings = Settings::new();
     let word = |on: bool| if on { "true" } else { "false" };
     settings
         .set("spark.sql.caseSensitive", word(case_sensitive))
         .unwrap();
     settings.set("spark.sql.ansi.enabled", word(ansi)).unwrap();
-    if let Some(ordinal) = ordinal {
-        settings.set(ORDINAL, ordinal).unwrap();
+    for (key, value) in passed {
+        settings.set(key, value).unwrap();
     }
     settings.snapshot()
 }
@@ -168,13 +175,13 @@ fn snapshot(case_sensitive: bool, ansi: bool, ordinal: Option<&str>) -> Snapshot
 fn bind_in(
     world: &World,
     text: &str,
-    (case_sensitive, ansi, ordinal): (bool, bool, Option<&str>),
+    (case_sensitive, ansi, passed): (bool, bool, &[(&str, &str)]),
     functions: &MemoryFunctions,
 ) -> Result<Statement, Error> {
     let statement = parse(text)?;
     let context = world.context.clone().with_case_sensitive(case_sensitive);
     let loaded = loaded(world, &context, &statement);
-    let settings = snapshot(case_sensitive, ansi, ordinal);
+    let settings = snapshot(case_sensitive, ansi, passed);
     let inputs = Inputs {
         relations: &loaded.descriptions,
         context: &context,
@@ -567,7 +574,7 @@ fn a_function_of_no_scalar_kind_is_refused_by_its_name() {
     let world = world(&[format!("{GRID_TABLE}k INT)")]);
     let mut refused = 0;
     for declaration in families() {
-        if matches!(declaration.kind(), Kind::Scalar) {
+        if matches!(declaration.kind(), Kind::Scalar | Kind::Aggregate(_)) {
             continue;
         }
         let count = (0..=8)

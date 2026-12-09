@@ -60,6 +60,10 @@ pub(crate) struct Binder<'a> {
     pub aliases: Vec<String>,
     pub expansions: usize,
     pub fallbacks: Option<Vec<crate::sort::Fallback>>,
+    pub collected: Option<Vec<repark_plan_logical::AggregateDef>>,
+    pub misplaced: Option<crate::rules::Misplaced>,
+    pub group_aliases: Option<Vec<(String, repark_plan_spec::Expr)>>,
+    pub aggregate_input: Option<crate::scope::ScopeStack>,
 }
 
 impl<'a> Binder<'a> {
@@ -79,6 +83,10 @@ impl<'a> Binder<'a> {
             aliases: Vec::new(),
             expansions: 0,
             fallbacks: None,
+            collected: None,
+            misplaced: None,
+            group_aliases: None,
+            aggregate_input: None,
         })
     }
 

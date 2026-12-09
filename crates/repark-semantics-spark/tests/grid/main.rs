@@ -1,3 +1,4 @@
+mod aggregated;
 mod composed;
 mod corpus;
 mod depth;

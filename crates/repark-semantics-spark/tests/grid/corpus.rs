@@ -192,7 +192,7 @@ fn the_corpus_queries_counted_by_what_stops_them() {
                 if needs_no_table(&statement) {
                     *tableless.entry(found.clone()).or_default() += 1;
                     let kept_stop = match &stop {
-                        Some(stop) => found == *stop,
+                        Some(stop) => stop.split('|').any(|one| found.eq_ignore_ascii_case(one)),
                         None => COMPOSED.contains(&found.as_str()),
                     };
                     if kept_stop {

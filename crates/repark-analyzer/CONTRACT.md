@@ -90,6 +90,12 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A3b-C4 | latent | A dialect whose sort lookup does not start with the output columns gets an internal error; Spark's starts there. |
 | A3b-C5 | not measured | Which error wins when a sort key is wrong in two ways, or `DISTINCT` meets another error, belongs to unit A5. |
 | VAL1-C1 | tree shape | The later side of an `INTERSECT` or `EXCEPT` whose struct field names differ from the first side's only in letter case gets a cast Spark does not add. The cast cannot fail, the output type is Spark's, and the plan is valid. |
+| A3c-C1 | refuses where Spark answers | A select expression equal to a grouping key only after Spark reorders operands (`1 + a` or `1 + a + 1` against the key `a + 1`) is refused as missing from the keys. Not in the corpus. |
+| A3c-C2 | refuses where Spark answers | With `HAVING`, every aggregate call in `ORDER BY` is refused. Spark answers when the aggregate is already computed for the select list. Not in the corpus. |
+| A3c-C3 | refuses where Spark answers | In an aggregate query: a lateral column alias (14 corpus statements); `ORDER BY ALL`; a `GROUP BY` name that is only a generated select name; a pipe `AGGREGATE` with an expression key; a select item equal to a non-deterministic key written with the same seed (`a + rand(1)`). |
+| A3c-C4 | refuses where Spark answers | `GROUPING SETS`, `ROLLUP`, `CUBE`, `PIVOT`, `UNPIVOT` and `FILTER (WHERE ...)` are refused by name. About 340 corpus statements stop there first. |
+| A3c-C5 | cost | Binding an aggregate query grows with the square of the select list's length: about 4.5 seconds for 2,000 items in a debug build. It ends, and the answers are right. |
+| A3c-C6 | latent | The check of a select item against the keys does not look inside a lambda or a subquery. Both are refused before it today. |
 
 ## Ideas this follows
 

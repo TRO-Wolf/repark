@@ -339,6 +339,52 @@ pub trait SortRules {
     fn distinct(&self, names: &[String], types: &[DataType]) -> Result<(), Error>;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GroupSource {
+    Input,
+    Alias,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Misplaced {
+    Where,
+    Grouping,
+    Nested,
+    Ordinal,
+    StarOrdinal,
+    SortOverHaving,
+    Nondeterministic,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HavingSource {
+    Keys,
+    Output,
+    Input,
+}
+
+pub trait AggregateRules {
+    fn sources(&self) -> &[GroupSource];
+
+    fn aliases(&self, settings: &Snapshot) -> bool;
+
+    fn ordinal(&self, value: &Scalar, settings: &Snapshot) -> Option<i64>;
+
+    fn out_of_range(&self, ordinal: i64, count: usize) -> Error;
+
+    fn all(&self) -> Option<&'static str>;
+
+    fn missing(&self, sql: &str, grouped: bool) -> Error;
+
+    fn misplaced(&self, place: Misplaced) -> Error;
+
+    fn groupable(&self, data_type: &DataType, sql: &str) -> Result<(), Error>;
+
+    fn having(&self) -> &[HavingSource];
+
+    fn spelled(&self, written: &str, count: usize) -> Option<(String, usize)>;
+}
+
 pub trait Dialect {
     fn names(&self) -> &dyn NameRules;
 
@@ -351,6 +397,8 @@ pub trait Dialect {
     fn relations(&self) -> &dyn RelationRules;
 
     fn sorts(&self) -> &dyn SortRules;
+
+    fn aggregates(&self) -> &dyn AggregateRules;
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

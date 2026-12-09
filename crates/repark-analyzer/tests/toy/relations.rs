@@ -1,6 +1,6 @@
 use repark_analyzer::{
-    LimitValue, OnFailure, RelationKind, RelationRules, RelationSource, SetOperation, SortRules,
-    SortSource,
+    AggregateRules, GroupSource, LimitValue, Misplaced, OnFailure, RelationKind, RelationRules,
+    RelationSource, SetOperation, SortRules, SortSource,
 };
 use repark_conf::Snapshot;
 use repark_error::Error;
@@ -13,6 +13,50 @@ use crate::{Toy, bind_with};
 pub struct ToyRelations;
 
 pub struct ToySorts;
+
+pub struct ToyAggregates;
+
+impl AggregateRules for ToyAggregates {
+    fn sources(&self) -> &[GroupSource] {
+        &[GroupSource::Input]
+    }
+
+    fn aliases(&self, _settings: &Snapshot) -> bool {
+        false
+    }
+
+    fn ordinal(&self, _value: &Scalar, _settings: &Snapshot) -> Option<i64> {
+        None
+    }
+
+    fn out_of_range(&self, ordinal: i64, count: usize) -> Error {
+        Error::internal(format!("toy: key {ordinal} of {count}"))
+    }
+
+    fn all(&self) -> Option<&'static str> {
+        None
+    }
+
+    fn missing(&self, sql: &str, _grouped: bool) -> Error {
+        Error::internal(format!("toy: {sql} is no key"))
+    }
+
+    fn misplaced(&self, place: Misplaced) -> Error {
+        Error::internal(format!("toy: an aggregate in {place:?}"))
+    }
+
+    fn groupable(&self, _data_type: &DataType, _sql: &str) -> Result<(), Error> {
+        Ok(())
+    }
+
+    fn having(&self) -> &[repark_analyzer::HavingSource] {
+        &[repark_analyzer::HavingSource::Output]
+    }
+
+    fn spelled(&self, _written: &str, _count: usize) -> Option<(String, usize)> {
+        None
+    }
+}
 
 impl SortRules for ToySorts {
     fn sources(&self) -> &[SortSource] {

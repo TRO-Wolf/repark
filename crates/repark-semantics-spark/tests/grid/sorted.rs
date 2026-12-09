@@ -7,6 +7,7 @@ use repark_plan_logical::{
 use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::DataType;
 
+use crate::aggregated::{engine_lines, is_distinct};
 use crate::composed::{Engine, compare_with_file, judge_all, lines, shape_of, world_cells};
 use crate::support::fixture;
 use repark_semantics_spark::SPARK_SORTS;
@@ -20,6 +21,7 @@ const KEPT: &[&str] = &[
     "value",
     "order",
     "distinct",
+    "group",
 ];
 
 pub fn sorted() -> AnswerSet {
@@ -110,10 +112,36 @@ fn render(expr: &Expr, columns: &[ColumnId], names: &BTreeMap<ColumnId, String>)
     }
 }
 
+fn grouped(plan: &Plan) -> bool {
+    let mut current = plan;
+    let mut parent: Option<&Plan> = None;
+    loop {
+        let next = match current {
+            Plan::Project(node) => &node.input,
+            Plan::Sort(node) => &node.input,
+            Plan::Filter(node) => &node.input,
+            Plan::Limit(node) => &node.input,
+            Plan::Aggregate(node) if is_distinct(current, parent) => &node.input,
+            Plan::Aggregate(_) => return true,
+            _ => return false,
+        };
+        parent = Some(current);
+        current = next;
+    }
+}
+
 pub fn engine_keys(statement: &Statement) -> Vec<String> {
     let Statement::Query(query) = statement else {
         return Vec::new();
     };
+    if grouped(&query.input) {
+        let [keys, _, _] = engine_lines(statement);
+        return keys
+            .iter()
+            .filter(|key| key.starts_with("(order ") || *key == "(distinct)")
+            .map(|key| normal(key))
+            .collect();
+    }
     let (nodes, relation, selected) = chain(&query.input);
     let union = !selected
         && matches!(relation, Plan::SetOperation(node) if node.distinct && node.kind == SetKind::Union);
@@ -168,7 +196,7 @@ pub fn spark_keys(answer: &Answer) -> Vec<String> {
         .unwrap_or_default()
 }
 
-fn raw_end(chars: &[char], mut at: usize) -> usize {
+pub fn raw_end(chars: &[char], mut at: usize) -> usize {
     let mut depth = 0usize;
     let mut quote: Option<char> = None;
     while let Some(&found) = chars.get(at) {
