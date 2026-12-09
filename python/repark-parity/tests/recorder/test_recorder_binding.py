@@ -175,3 +175,60 @@ def test_a_join_numbers_the_columns_of_each_side_in_turn_and_records_each_join()
         "bound\t(join cross none)",
         "bound\t(join left_outer (EqualTo (col 0) (col 1)))",
     ]
+
+
+def make_window(function: Any, keys: list[Any], orders: list[Any], frame: Any) -> SimpleNamespace:
+    spec = make_node(
+        "WindowSpecDefinition",
+        [],
+        {
+            "partitionSpec": make_seq(keys),
+            "orderSpec": make_seq(orders),
+            "frameSpecification": frame,
+        },
+    )
+    return make_node(
+        "WindowExpression", [function], {"windowFunction": function, "windowSpec": spec}
+    )
+
+
+def test_a_window_records_its_function_keys_and_frame_and_only_the_top_projection() -> None:
+    relation = make_node(
+        "SubqueryAlias", [], {"output": make_seq([make_attribute(5, "a"), make_attribute(6, "b")])}
+    )
+    plus = make_alias(make_node("Add", [make_attribute(5, "a"), make_literal("1")], {}), 8)
+    regular = make_node("Project", [relation], {"projectList": make_seq([plus])})
+    order = make_node(
+        "SortOrder",
+        [make_attribute(8, "_w0")],
+        {
+            "direction": SimpleNamespace(sql=lambda: "ASC"),
+            "nullOrdering": SimpleNamespace(sql=lambda: "NULLS FIRST"),
+            "child": make_attribute(8, "_w0"),
+        },
+    )
+    frame = make_node(
+        "SpecifiedWindowFrame",
+        [],
+        {
+            "frameType": make_node("RowFrame", [], {}),
+            "lower": make_node("UnboundedPreceding", [], {}),
+            "upper": make_node("UnaryMinus", [make_literal("1")], {}),
+        },
+    )
+    rank = make_node("Rank", [make_attribute(8, "_w0")], {})
+    window = make_window(rank, [make_attribute(6, "b")], [order], frame)
+    windows = make_node(
+        "Window", [regular], {"windowExpressions": make_seq([make_alias(window, 9)])}
+    )
+    middle = make_node("Project", [windows], {"projectList": make_seq([make_attribute(9, "r")])})
+    schema = SimpleNamespace(fields=lambda: [])
+    items = make_seq([make_attribute(9, "r")])
+    project = make_node("Project", [middle], {"projectList": items, "schema": schema})
+    for node in (project, middle, regular):
+        node.getTagValue = lambda tag: SimpleNamespace(isDefined=lambda: False)
+    assert binding_lines(project) == [
+        "bound\t(window (Rank (Add (col 0) (lit 1))) (partition (col 1))"
+        " (order asc nulls_first (Add (col 0) (lit 1)))"
+        " (frame rows unboundedpreceding (UnaryMinus (lit 1))))",
+    ]

@@ -367,3 +367,54 @@ impl JoinRules for ToyJoins {
         false
     }
 }
+
+pub struct ToyWindows;
+
+impl repark_analyzer::WindowRules for ToyWindows {
+    fn default_frame(
+        &self,
+        _ordered: bool,
+    ) -> (
+        repark_analyzer::FrameUnit,
+        repark_analyzer::Edge,
+        repark_analyzer::Edge,
+    ) {
+        (
+            repark_analyzer::FrameUnit::Rows,
+            repark_analyzer::Edge::UnboundedPreceding,
+            repark_analyzer::Edge::UnboundedFollowing,
+        )
+    }
+
+    fn fixed(&self, _function: &str) -> Option<repark_analyzer::FixedFrame> {
+        None
+    }
+
+    fn padded(&self, _function: &str, _count: usize) -> Vec<repark_types::Scalar> {
+        Vec::new()
+    }
+
+    fn refuse(&self, _refusal: &repark_analyzer::WindowRefusal) -> repark_error::Error {
+        repark_error::Error::internal("the toy dialect has no window rules")
+    }
+
+    fn range_cast(&self, _key: &repark_types::DataType) -> bool {
+        false
+    }
+
+    fn takes_order(&self, _function: &str) -> bool {
+        false
+    }
+
+    fn range_pair(&self, _key: &repark_types::DataType, _bound: &repark_types::DataType) -> bool {
+        false
+    }
+
+    fn accepts(&self, _unit: repark_analyzer::FrameUnit, _bound: &repark_types::DataType) -> bool {
+        false
+    }
+
+    fn name(&self, name: &repark_analyzer::WindowName<'_>) -> String {
+        name.function.clone()
+    }
+}

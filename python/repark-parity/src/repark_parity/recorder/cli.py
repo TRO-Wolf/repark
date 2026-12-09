@@ -159,7 +159,7 @@ def command_generate(args: argparse.Namespace) -> int:
 
 def command_statements(args: argparse.Namespace) -> int:
     """Write a requests file of statements drawn from a seed, the pair views and corpus lines."""
-    from repark_parity.recorder import aggregating, joining, sorting, statements
+    from repark_parity.recorder import aggregating, joining, sorting, statements, windowing
 
     sorted_family = args.family != "relations"
     drawn = statements.draw_statements(args.seed, args.count) if not sorted_family else []
@@ -170,6 +170,10 @@ def command_statements(args: argparse.Namespace) -> int:
     if args.family == "joined":
         drawn = joining.every_type() + joining.draw_joined(args.seed, args.count)
         drawn += joining.every_kind()
+    if args.family == "windowed":
+        drawn = windowing.each_function() + windowing.draw_windowed(args.seed, args.count)
+        drawn += windowing.every_frame() + windowing.every_range_type()
+        drawn += windowing.every_checked()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -178,6 +182,8 @@ def command_statements(args: argparse.Namespace) -> int:
             world = aggregating.aggregated_world()
         if args.family == "joined":
             world = joining.joined_world()
+        if args.family == "windowed":
+            world = windowing.windowed_world()
         cells.extend((f"{args.set}.w{at}", statement) for at, statement in enumerate(world))
         every.extend(world)
     if args.corpus is not None:
@@ -200,7 +206,7 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
     sub.add_argument("--corpus", type=Path, default=None, help="one escaped statement a line")
     sub.add_argument(
         "--family",
-        choices=("relations", "sorted", "aggregated", "joined"),
+        choices=("relations", "sorted", "aggregated", "joined", "windowed"),
         default="relations",
         help="the shapes drawn",
     )

@@ -144,6 +144,9 @@ impl Binder<'_> {
         if let ExprKind::Call { .. } = &expr.kind {
             return self.written_call(expr, stack);
         }
+        if let ExprKind::Window { function, spec } = &expr.kind {
+            return self.window(&expr.origin, function, spec, stack);
+        }
         if let ExprKind::Cast { value, to, mode } = &expr.kind {
             return self.cast(&expr.origin, value, to, mode, stack);
         }
@@ -558,6 +561,13 @@ impl Binder<'_> {
             && let Some(first) = parts.first()
             && self.aliases.iter().any(|alias| lookup.same(first, alias))
         {
+            if self.window_place == Some(crate::rules::WindowPlace::Window) {
+                let rules = self.inputs.dialect.windows();
+                return self.place(
+                    rules.refuse(&crate::rules::WindowRefusal::LateralAlias),
+                    origin,
+                );
+            }
             return self.refuse(&Unsupported::LateralAlias, origin);
         }
         let identifiers = self.inputs.dialect.identifiers();

@@ -222,5 +222,5 @@ c.s9.more2	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTI
 c.s9.more3	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
 c.s9.more4	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
 c.s9.more5	more	error text	condition	not yet: the error INVALID_NON_DETERMINISTIC_EXPRESSIONS	INVALID_NON_DETERMINISTIC_EXPRESSIONS
-c.s9.more6	more	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
-c.s9.more7	more	error text	condition	not yet: a window	UNSUPPORTED_EXPR_FOR_OPERATOR
+c.s9.more6	more	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
+c.s9.more7	more	error text	condition	not yet: the error UNSUPPORTED_EXPR_FOR_OPERATOR	UNSUPPORTED_EXPR_FOR_OPERATOR
