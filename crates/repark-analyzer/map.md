@@ -41,7 +41,7 @@ which reads the settings snapshot once per statement and gives the `Mode`, the `
 quotes); `Operators` (7: `unary`, `binary`, `in_list`, `like`, `between`, `replaced`, a call the dialect
 types as another expression, and `case_nullable`); `TypeRules` (15: `written`, `cast`, `case`, `element`,
 `may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`, `inline_column`, `set_column`, `set_output`,
-`set_merged`, `set_resolved`); `RelationRules` (9: `order`, `renamed`, `inline_name`, `inline_arity`,
+`set_merged`, `set_resolved(operation, types)`: whether the sides already fit, by the dialect's per-operator match (Spark: `UNION` by position, ignoring names and nullability; `INTERSECT`/`EXCEPT` by name)); `RelationRules` (9: `order`, `renamed`, `inline_name`, `inline_arity`,
 `inline_value`, `evaluated_late`, `limit`, `limit_and_offset`, `set_arity`); `SortRules` (9: `sources`, `on_failure`, `ascending`, `nulls_first`, `ordinal`, `out_of_range`, `all`, `orderable`, `distinct`); `AggregateRules` (10: `sources`, `aliases`, `ordinal`, `out_of_range`, `all`, `missing`, `misplaced` (`(place, &Offending)`), `groupable`, `having`, `spelled`); `JoinRules` (8: `not_boolean`, `not_deterministic`, `using_missing`, `using_key`, `merge`, `natural`, `natural_kinds`, `qualified_star_hidden`; `JoinSide`, `UsingKey` and `CommonNames` are its types); `WindowRules` (9: `default_frame`, `fixed`, `takes_order`, `padded`, `refuse`, `range_cast`, `range_pair`, `accepts`, `name`); `SortSource` (`Output`, `Input`); `RelationKind` gains `Derived`,
 `CommonTable` and `Inline`; new types `RelationSource`, `LimitClause`, `LimitValue`, `SetOperator` and
 `SetOperation`; the coercion is function-api's

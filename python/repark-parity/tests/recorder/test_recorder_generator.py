@@ -346,3 +346,34 @@ def test_the_generated_family_draws_every_shape_each_function_and_each_form(tmp_
     text = " ".join(s["question"] for s in fixed)
     for written in ("LATERAL VIEW OUTER", "FROM range(", "AS (x, y)", "LATERAL (", "->"):
         assert written in text
+
+
+def test_the_structs_family_writes_each_struct_set_in_four_settings(tmp_path: Path) -> None:
+    path = tmp_path / "structs.txt"
+    assert main(["statements", "t", "1", "0", str(path), "--family", "structs"]) == 0
+    requests = parse_requests(path.read_text(encoding="utf-8"))
+    assert len(requests) == 4 * len(statements.STRUCT_SETS) == 164
+    assert requests[0]["id"] == "t.s1.structs0"
+    settings = {tuple(map(tuple, request["settings"])) for request in requests}
+    assert len(settings) == 4
+    text = " ".join(request["question"] for request in requests)
+    for operator in ("UNION ALL", "UNION DISTINCT", "INTERSECT ALL", "EXCEPT ALL", " IN (SELECT"):
+        assert operator in text
+
+
+def test_the_widened_and_orderall_families_write_each_statement_in_four_settings(
+    tmp_path: Path,
+) -> None:
+    families = (
+        ("widened", statements.WIDENED_STRUCT_SETS, " UNION ALL "),
+        ("orderall", statements.GROUPED_ORDERS_ALL, " ORDER BY ALL"),
+    )
+    for family, questions, written in families:
+        path = tmp_path / f"{family}.txt"
+        assert main(["statements", "t", "1", "0", str(path), "--family", family]) == 0
+        requests = parse_requests(path.read_text(encoding="utf-8"))
+        assert len(requests) == 4 * len(questions)
+        assert requests[0]["id"] == f"t.s1.{family}0"
+        settings = {tuple(map(tuple, request["settings"])) for request in requests}
+        assert len(settings) == 4
+        assert all(written in request["question"] for request in requests)

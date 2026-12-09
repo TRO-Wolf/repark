@@ -588,6 +588,7 @@ pub fn relation_cells() -> Vec<&'static str> {
         SPARK_RELATIONS.set_common.cells,
         SPARK_RELATIONS.set_distinct.cells,
         SPARK_RELATIONS.set_merge.cells,
+        SPARK_RELATIONS.set_match.cells,
     ] {
         cells.extend(cited.iter().copied());
     }

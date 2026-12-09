@@ -192,6 +192,12 @@ def command_statements(args: argparse.Namespace) -> int:
     if args.family == "generated":
         drawn = generating.draw_generated(args.seed, args.count) + generating.every_function()
         drawn += generating.every_form()
+    if args.family == "structs":
+        drawn = statements.every_struct_set()
+    if args.family == "widened":
+        drawn = statements.every_widened_struct_set()
+    if args.family == "orderall":
+        drawn = statements.every_grouped_order_all()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -243,6 +249,9 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
             "subqueried",
             "correlated",
             "generated",
+            "structs",
+            "widened",
+            "orderall",
         ),
         default="relations",
         help="the shapes drawn",

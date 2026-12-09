@@ -476,12 +476,19 @@ impl TypeRules for SparkTypes {
         crate::relations::merged(operation, left, right)
     }
 
-    fn set_resolved(&self, types: &[DataType]) -> bool {
+    fn set_resolved(&self, operation: SetOperation, types: &[DataType]) -> bool {
         let Some((first, rest)) = types.split_first() else {
             return true;
         };
-        rest.iter()
-            .all(|other| first.same_type(other, self.case_sensitive))
+        let positional =
+            crate::relations::matched(operation) == crate::relations::SetMatch::Position;
+        rest.iter().all(|other| {
+            if positional {
+                first.equals_structurally(other, true)
+            } else {
+                first.same_type(other, self.case_sensitive)
+            }
+        })
     }
 
     fn set_output(

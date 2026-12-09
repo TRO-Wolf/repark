@@ -315,6 +315,76 @@ def _set(draws: Draws) -> Statement:
     return _plain(_pair_view(left, right), text, draws.pick(("true", "false")))
 
 
+AB = "named_struct('a', 1, 'b', 2)"
+BA = "named_struct('b', 3, 'a', 4)"
+CD = "named_struct('c', 3, 'd', 4)"
+STRUCT_SETS = (
+    f"SELECT {AB} AS s UNION ALL SELECT {CD} AS t",
+    f"SELECT {AB} AS s UNION ALL SELECT {BA} AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT named_struct('A', 3, 'B', 4) AS s",
+    f"SELECT {AB} AS s UNION DISTINCT SELECT {CD} AS s",
+    f"SELECT {AB} AS s UNION SELECT {BA} AS s",
+    f"SELECT array({AB}) AS s UNION ALL SELECT array({BA}) AS s",
+    f"SELECT array({AB}) AS s UNION SELECT array({CD}) AS s",
+    f"SELECT map('k', {AB}) AS s UNION ALL SELECT map('k', {CD}) AS s",
+    f"SELECT map('k', {AB}) AS s UNION SELECT map('k', {CD}) AS s",
+    f"SELECT named_struct('x', {AB}) AS s UNION ALL SELECT named_struct('y', {CD}) AS s",
+    f"SELECT named_struct('x', {AB}) AS s UNION ALL SELECT named_struct('x', {CD}) AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT named_struct('c', CAST(NULL AS INT), 'd', 4) AS s",
+    f"SELECT named_struct('a', CAST(NULL AS INT), 'b', 2) AS s UNION ALL SELECT {CD} AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT CAST(NULL AS STRUCT<b: INT, a: INT>) AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT named_struct('c', 3L, 'd', 4) AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT named_struct('a', 3L, 'b', 4) AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT named_struct('A', 3L, 'B', 4) AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT named_struct('c', 3) AS s",
+    f"SELECT {AB} AS s UNION ALL SELECT {BA} UNION ALL SELECT named_struct('c', 5, 'd', 6)",
+    f"SELECT {AB} AS s UNION ALL SELECT {BA} UNION ALL SELECT named_struct('a', 5L, 'b', 6)",
+    f"SELECT {AB} AS s UNION SELECT {CD} UNION ALL SELECT named_struct('e', 5, 'f', 6)",
+    f"SELECT {AB} AS s, 1 AS x UNION ALL SELECT {CD}, 2L",
+    f"SELECT {AB} AS s, 1 AS x UNION ALL SELECT {CD}, '2'",
+    f"SELECT s.a, s.b FROM (SELECT {AB} AS s UNION ALL SELECT {BA} AS s) u",
+    f"SELECT s.c FROM (SELECT {AB} AS s UNION ALL SELECT {CD} AS s) u",
+    "SELECT named_struct('a', 'x', 'b', 1) AS s "
+    "UNION ALL SELECT named_struct('c', 'y', 'd', 2) AS s",
+    f"SELECT array({AB}) AS s UNION ALL SELECT array({CD}, NULL) AS s",
+    f"SELECT named_struct('x', {AB}) AS s "
+    "UNION ALL SELECT named_struct('x', named_struct('c', 3L, 'd', 4)) AS s",
+    f"WITH c AS (SELECT {AB} AS s) SELECT * FROM c UNION ALL SELECT {BA}",
+    f"SELECT {AB} AS s INTERSECT SELECT {BA} AS s",
+    f"SELECT {AB} AS s INTERSECT ALL SELECT {CD} AS s",
+    f"SELECT {AB} AS s INTERSECT SELECT named_struct('A', 1, 'B', 2) AS s",
+    f"SELECT {AB} AS s EXCEPT SELECT {BA} AS s",
+    f"SELECT {AB} AS s EXCEPT ALL SELECT {CD} AS s",
+    f"SELECT {AB} AS s EXCEPT SELECT named_struct('A', 1, 'B', 2) AS s",
+    f"SELECT array({AB}) AS s EXCEPT SELECT array({CD}) AS s",
+    f"SELECT {AB} IN (SELECT {BA}) AS r",
+    f"SELECT {AB} NOT IN (SELECT {CD}) AS r",
+    f"SELECT {AB} IN (SELECT named_struct('A', 1, 'B', 2)) AS r",
+    f"SELECT {AB} IN (SELECT named_struct('c', 1L, 'd', 2)) AS r",
+    f"SELECT {AB} IN ({BA}) AS r",
+)
+NESTED_A = "named_struct('p', named_struct('a', 1))"
+NESTED_B = "named_struct('q', named_struct('b', CAST(NULL AS INT)))"
+WIDENED_STRUCT_SETS = (
+    f"SELECT {NESTED_A} AS s, 1 AS x UNION ALL SELECT {NESTED_B}, 2L",
+    f"SELECT 1 AS x, {NESTED_A} AS s UNION ALL SELECT 2L, {NESTED_B}",
+    f"SELECT {NESTED_A} AS s, named_struct('x', 1) AS t "
+    f"UNION ALL SELECT {NESTED_B}, named_struct('x', 2L)",
+    f"SELECT {NESTED_A} AS s, 1 AS x UNION ALL SELECT {NESTED_B}, 2L "
+    "UNION ALL SELECT named_struct('r', named_struct('c', 3)), 3",
+)
+GROUPED = "VALUES (1, 2), (1, 3), (2, NULL)"
+GROUPED_ORDERS_ALL = (
+    f"SELECT `all`, sum(b) FROM {GROUPED} t(all, b) GROUP BY `all` ORDER BY ALL",
+    f"SELECT a AS all, sum(b) FROM {GROUPED} t(a, b) GROUP BY a ORDER BY ALL",
+    f"SELECT a, b AS all FROM {GROUPED} t(a, b) GROUP BY a, b ORDER BY ALL",
+    f"SELECT a, count(*) FROM {GROUPED} t(a, all) GROUP BY a ORDER BY ALL",
+    f"SELECT a, sum(b) FROM {GROUPED} t(a, b) GROUP BY a ORDER BY ALL",
+    f"SELECT `ALL`, sum(b) FROM {GROUPED} t(ALL, b) GROUP BY `ALL` ORDER BY ALL",
+    f"SELECT a AS `ALL`, sum(b) FROM {GROUPED} t(a, b) GROUP BY a ORDER BY ALL",
+)
+
+
 DRAWERS = {"derived": _derived, "cte": _cte, "inline": _inline, "limit": _limit, "set": _set}
 WEIGHTS = {"derived": 3, "cte": 3, "inline": 3, "limit": 2, "set": 6}
 
@@ -377,3 +447,30 @@ def statements_text(cells: list[tuple[str, Statement]]) -> str:
 def tally(statements: list[Statement]) -> dict[str, int]:
     """Count statements per shape."""
     return dict(Counter(statement["shape"] for statement in statements))
+
+
+def _ask_in_four_settings(questions: tuple[str, ...], shape: str) -> list[Statement]:
+    out: list[Statement] = []
+    for question in questions:
+        for case in ("false", "true"):
+            for ansi in ("true", "false"):
+                statement = _plain([], question, ansi)
+                statement["settings"].append((CASE_KEY, case))
+                statement["shape"] = shape
+                out.append(statement)
+    return out
+
+
+def every_struct_set() -> list[Statement]:
+    """Return each set operation over structs named apart in both case and both ANSI settings."""
+    return _ask_in_four_settings(STRUCT_SETS, "structs")
+
+
+def every_widened_struct_set() -> list[Statement]:
+    """Return each struct UNION beside a column that widens, in both case and both ANSI settings."""
+    return _ask_in_four_settings(WIDENED_STRUCT_SETS, "widened")
+
+
+def every_grouped_order_all() -> list[Statement]:
+    """Return each ORDER BY ALL over GROUP BY, with or without a column named all."""
+    return _ask_in_four_settings(GROUPED_ORDERS_ALL, "orderall")

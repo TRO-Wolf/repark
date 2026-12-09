@@ -115,6 +115,8 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | A3f-C2 | refuses where Spark fails | A generator whose argument holds a window function is refused by name; Spark fails on it too, most often with its own internal error. A statement that stacks more than 4,089 generators or `LATERAL VIEW`s is refused by name at the logical plan's depth limit; Spark was not measured at that size. |
 | A3f-C3 | error text | A generator in `GROUP BY`, `HAVING`, `ORDER BY` or inside an expression of a grouped select list keeps a refusal by name where Spark names its own condition. `range(0, (SELECT 1))` gives another condition than Spark's. |
 | A3f-C4 | latent | Spark's parser lowercases a `LATERAL VIEW` alias, so `T.X` under `spark.sql.caseSensitive` can differ from Spark. |
+| SET2-C1 | error text | `ORDER BY ALL` over `GROUP BY` where the input holds a column named `all` that is not grouped, with `spark.sql.caseSensitive` off: the engine reports `MISSING_AGGREGATION`, Spark `UNRESOLVED_COLUMN.WITH_SUGGESTION`. Two stored cells (`set2f1.s1.orderall12`, `13`). |
+| SET2-C2 | refuses by name | A `UNION` of inline tables whose values are `named_struct` calls is refused as not supported yet (the call in an inline table), where Spark answers; it falls back. |
 
 ## Ideas this follows
 

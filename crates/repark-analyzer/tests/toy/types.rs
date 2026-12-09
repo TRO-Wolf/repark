@@ -145,7 +145,7 @@ impl TypeRules for ToyTypes {
         left.clone()
     }
 
-    fn set_resolved(&self, types: &[DataType]) -> bool {
+    fn set_resolved(&self, _operation: SetOperation, types: &[DataType]) -> bool {
         types.windows(2).all(|pair| pair[0] == pair[1])
     }
 }

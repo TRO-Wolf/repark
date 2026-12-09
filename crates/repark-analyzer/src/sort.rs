@@ -9,10 +9,11 @@ use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
+use crate::group::Above;
 use crate::lookup::Found;
 use crate::output::Shape;
 use crate::relation::{Output, OutputItem, stack_of};
-use crate::rules::{SortRules, SortSource};
+use crate::rules::{HavingSource, Misplaced, SortRules, SortSource};
 use crate::scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 use crate::unsupported::Unsupported;
 
@@ -61,7 +62,14 @@ pub(crate) fn shown(columns: &[OutputItem], qualifiers: &[Vec<Vec<String>>]) -> 
     stack
 }
 
-fn is_word(item: &SortItem, word: &str) -> bool {
+pub(crate) fn unresolved(error: &Error) -> bool {
+    matches!(
+        error.condition(),
+        Condition::UnresolvedColumnWithSuggestion | Condition::UnresolvedColumnWithoutSuggestion
+    )
+}
+
+pub(crate) fn is_word(item: &SortItem, word: &str) -> bool {
     matches!(&item.value.kind, ExprKind::Column { name, plan_id: None, metadata: false }
         if name.parts().is_some_and(|parts| matches!(parts, [single] if single.eq_ignore_ascii_case(word))))
 }
@@ -173,34 +181,7 @@ impl Binder<'_> {
             && is_word(single, word)
         {
             match self.key(single, columns, stack) {
-                Err(error)
-                    if matches!(
-                        error.condition(),
-                        Condition::UnresolvedColumnWithSuggestion
-                            | Condition::UnresolvedColumnWithoutSuggestion
-                    ) =>
-                {
-                    let (ascending, nulls_first) = self.direction(single);
-                    let mut keys = Vec::with_capacity(columns.len());
-                    for column in columns {
-                        let sql = self
-                            .sql_of(&Shape::Column(column.name.clone()))
-                            .unwrap_or_default();
-                        rules
-                            .orderable(&column.data_type, &sql, ascending, nulls_first)
-                            .map_err(|error| self.place(error, &single.value.origin))?;
-                        keys.push(SortKey {
-                            value: Bound::Column(Reference {
-                                id: column.id,
-                                data_type: column.data_type.clone(),
-                                nullable: column.nullable,
-                            }),
-                            ascending,
-                            nulls_first,
-                        });
-                    }
-                    return Ok(keys);
-                }
+                Err(error) if unresolved(&error) => return self.every_column(single, columns),
                 found => return found.map(|key| vec![key]),
             }
         }
@@ -208,6 +189,34 @@ impl Binder<'_> {
             .iter()
             .map(|item| self.key(item, columns, stack))
             .collect()
+    }
+
+    pub(crate) fn every_column(
+        &self,
+        single: &SortItem,
+        columns: &[OutputItem],
+    ) -> Result<Vec<SortKey>, Error> {
+        let rules = self.inputs.dialect.sorts();
+        let (ascending, nulls_first) = self.direction(single);
+        let mut keys = Vec::with_capacity(columns.len());
+        for column in columns {
+            let sql = self
+                .sql_of(&Shape::Column(column.name.clone()))
+                .unwrap_or_default();
+            rules
+                .orderable(&column.data_type, &sql, ascending, nulls_first)
+                .map_err(|error| self.place(error, &single.value.origin))?;
+            keys.push(SortKey {
+                value: Bound::Column(Reference {
+                    id: column.id,
+                    data_type: column.data_type.clone(),
+                    nullable: column.nullable,
+                }),
+                ascending,
+                nulls_first,
+            });
+        }
+        Ok(keys)
     }
 
     pub(crate) fn direction(&self, item: &SortItem) -> (bool, bool) {
@@ -367,5 +376,105 @@ impl Binder<'_> {
         }
         self.fallbacks = Some(fallbacks);
         result
+    }
+}
+
+impl Binder<'_> {
+    pub(crate) fn grouped_order(
+        &mut self,
+        order: &[SortItem],
+        columns: &[OutputItem],
+        above: &Above<'_>,
+        project: &mut Vec<ProjectItem>,
+    ) -> Result<Vec<SortKey>, Error> {
+        let sorts = self.inputs.dialect.sorts();
+        if sorts.sources().first() != Some(&SortSource::Output) {
+            return Err(Error::internal(
+                "the sort lookup order does not start with the output",
+            ));
+        }
+        if let [single] = order
+            && let Some(word) = sorts.all()
+            && crate::sort::is_word(single, word)
+        {
+            return match self.grouped_key(single, columns, above, project) {
+                Err(error) if crate::sort::unresolved(&error) => self.every_column(single, columns),
+                found => found.map(|key| vec![key]),
+            };
+        }
+        order
+            .iter()
+            .map(|item| self.grouped_key(item, columns, above, project))
+            .collect()
+    }
+
+    fn grouped_key(
+        &mut self,
+        item: &SortItem,
+        columns: &[OutputItem],
+        above: &Above<'_>,
+        project: &mut Vec<ProjectItem>,
+    ) -> Result<SortKey, Error> {
+        let sorts = self.inputs.dialect.sorts();
+        let (ascending, nulls_first) = self.direction(item);
+        let ordinal = if let ExprKind::Literal { value } = &item.value.kind {
+            sorts.ordinal(value, self.inputs.settings)
+        } else {
+            None
+        };
+        let (value, shape) = if let Some(position) = ordinal {
+            let found = usize::try_from(position)
+                .ok()
+                .and_then(|position| position.checked_sub(1))
+                .and_then(|at| columns.get(at));
+            let Some(column) = found else {
+                return Err(self.place(
+                    sorts.out_of_range(position, columns.len()),
+                    &item.value.origin,
+                ));
+            };
+            (
+                Bound::Column(Reference {
+                    id: column.id,
+                    data_type: column.data_type.clone(),
+                    nullable: column.nullable,
+                }),
+                Shape::Column(column.name.clone()),
+            )
+        } else {
+            let held = if above.having || above.windowed {
+                self.collected.take()
+            } else {
+                None
+            };
+            let outer = self.misplaced.replace(Misplaced::SortOverHaving);
+            let value = self.above(
+                &item.value,
+                columns,
+                above,
+                project,
+                if above.windowed {
+                    &[HavingSource::Output]
+                } else {
+                    &[HavingSource::Output, HavingSource::Input]
+                },
+            );
+            self.misplaced = outer;
+            if held.is_some() {
+                self.collected = held;
+            }
+            let value = value?;
+            let shape = Shape::Column(String::new());
+            (value, shape)
+        };
+        let sql = self.sql_of(&shape).unwrap_or_default();
+        sorts
+            .orderable(&value.data_type(), &sql, ascending, nulls_first)
+            .map_err(|error| self.place(error, &item.value.origin))?;
+        Ok(SortKey {
+            value,
+            ascending,
+            nulls_first,
+        })
     }
 }

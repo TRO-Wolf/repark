@@ -9,46 +9,56 @@ use crate::analyze::Binder;
 use crate::relation::{Output, OutputItem};
 use crate::rules::{SetOperation, SetOperator};
 
+#[derive(Clone, Copy)]
+enum Fit {
+    Compatible,
+    Loose,
+    Positional,
+}
+
 impl Binder<'_> {
     fn widened(
         &mut self,
         side: Output,
-        types: &[DataType],
+        targets: &[Option<DataType>],
         widening: bool,
-        loose: bool,
+        fit: Fit,
     ) -> (Plan, Vec<bool>) {
-        let kept = |found: &DataType, wanted: &DataType| {
-            let fits = if loose {
-                found.equals_ignore_nullability(wanted)
-            } else {
-                found.equals_ignore_compatible_nullability(wanted)
+        let kept = |found: &DataType, wanted: &Option<DataType>| {
+            let Some(wanted) = wanted else {
+                return true;
+            };
+            let fits = match fit {
+                Fit::Compatible => found.equals_ignore_compatible_nullability(wanted),
+                Fit::Loose => found.equals_ignore_nullability(wanted),
+                Fit::Positional => found.equals_structurally(wanted, true),
             };
             fits && (!widening || found == wanted)
         };
         let fits = side
             .columns
             .iter()
-            .zip(types)
+            .zip(targets)
             .all(|(column, wanted)| kept(&column.data_type, wanted));
         if fits {
             let nullable = side.columns.iter().map(|column| column.nullable).collect();
             return (side.plan, nullable);
         }
         let mode = self.mode.clone();
-        let mut items = Vec::with_capacity(types.len());
-        let mut nullable = Vec::with_capacity(types.len());
-        for (column, wanted) in side.columns.iter().zip(types) {
+        let mut items = Vec::with_capacity(targets.len());
+        let mut nullable = Vec::with_capacity(targets.len());
+        for (column, wanted) in side.columns.iter().zip(targets) {
             let reference = Reference {
                 id: column.id,
                 data_type: column.data_type.clone(),
                 nullable: column.nullable,
             };
-            if kept(&column.data_type, wanted) {
+            let Some(wanted) = wanted.as_ref().filter(|_| !kept(&column.data_type, wanted)) else {
                 nullable.push(column.nullable);
                 items.push(ProjectItem::Keep(reference));
                 continue;
-            }
-            let target = if loose && !widening {
+            };
+            let target = if matches!(fit, Fit::Loose) && !widening {
                 let union = SetOperation {
                     operator: SetOperator::Union,
                     distinct: false,
@@ -99,33 +109,39 @@ impl Binder<'_> {
             return Err(self.place(error, origin));
         }
         let mode = self.mode.clone();
-        let mut types = Vec::with_capacity(first.columns.len());
+        let mut targets = Vec::with_capacity(first.columns.len());
         for (position, (one, two)) in first.columns.iter().zip(&second.columns).enumerate() {
             let pair = [one.data_type.clone(), two.data_type.clone()];
-            let wider = self
+            match self.types().set_column(operation, position, &pair, &mode) {
+                Ok(wider) => targets.push(Some(wider)),
+                Err(_) if self.types().set_resolved(operation, &pair) => targets.push(None),
+                Err(error) => return Err(self.place(error, origin)),
+            }
+        }
+        let widening = !first.columns.iter().zip(&second.columns).all(|(one, two)| {
+            self.types()
+                .set_resolved(operation, &[one.data_type.clone(), two.data_type.clone()])
+        });
+        let mut types = Vec::with_capacity(targets.len());
+        for ((one, two), target) in first.columns.iter().zip(&second.columns).zip(&mut targets) {
+            let merged = self
                 .types()
-                .set_column(operation, position, &pair, &mode)
-                .map_err(|error| self.place(error, origin))?;
-            types.push(wider);
+                .set_merged(operation, &one.data_type, &two.data_type);
+            if !widening {
+                *target = Some(merged.clone());
+            }
+            types.push(target.clone().unwrap_or(merged));
         }
         let names: Vec<String> = first.columns.iter().map(|c| c.name.clone()).collect();
         self.types()
             .set_output(operation, &names, &types)
             .map_err(|error| self.place(error, origin))?;
-        let widening = !first.columns.iter().zip(&second.columns).all(|(one, two)| {
-            self.types()
-                .set_resolved(&[one.data_type.clone(), two.data_type.clone()])
-        });
-        if !widening {
-            for ((one, two), wider) in first.columns.iter().zip(&second.columns).zip(&mut types) {
-                *wider = self
-                    .types()
-                    .set_merged(operation, &one.data_type, &two.data_type);
-            }
-        }
-        let loose = matches!(kind, SetKind::Intersect | SetKind::Except);
-        let (one, one_nullable) = self.widened(first, &types, widening, false);
-        let (two, two_nullable) = self.widened(second, &types, widening, loose);
+        let later = match kind {
+            SetKind::Union => Fit::Positional,
+            SetKind::Intersect | SetKind::Except => Fit::Loose,
+        };
+        let (one, one_nullable) = self.widened(first, &targets, widening, Fit::Compatible);
+        let (two, two_nullable) = self.widened(second, &targets, widening, later);
         let mut columns = Vec::with_capacity(types.len());
         let mut items = Vec::with_capacity(types.len());
         for (position, (name, data_type)) in names.iter().zip(&types).enumerate() {

@@ -272,13 +272,15 @@ impl<'a> Check<'a> {
         for (position, column) in node.columns.iter().enumerate() {
             self.produce(column)?;
             let at: Vec<&Shown<'a>> = shown.iter().filter_map(|s| s.get(position)).collect();
-            let later_loose = matches!(node.kind, SetKind::Intersect | SetKind::Except);
             if let Some((_, found)) = at.iter().enumerate().find(|(index, s)| {
-                if later_loose && *index > 0 {
-                    !s.data_type.equals_ignore_nullability(&column.data_type)
-                } else {
-                    !same_type(s.data_type, &column.data_type)
-                }
+                let fits = match (node.kind, *index > 0) {
+                    (_, false) => same_type(s.data_type, &column.data_type),
+                    (SetKind::Union, true) => by_position(s.data_type, &column.data_type),
+                    (SetKind::Intersect | SetKind::Except, true) => {
+                        s.data_type.equals_ignore_nullability(&column.data_type)
+                    }
+                };
+                !fits
             }) {
                 return Err(self.fail(
                     Invariant::Types,
@@ -309,4 +311,55 @@ impl<'a> Check<'a> {
         }
         Ok(())
     }
+}
+
+fn by_position(found: &DataType, wanted: &DataType) -> bool {
+    let widens = |from: bool, to: bool| to || !from;
+    let mut pending = vec![(found, wanted)];
+    while let Some((found, wanted)) = pending.pop() {
+        let fits = match (found, wanted) {
+            (
+                DataType::Array {
+                    element,
+                    contains_null,
+                },
+                DataType::Array {
+                    element: other,
+                    contains_null: other_null,
+                },
+            ) => {
+                pending.push((element.as_ref(), other.as_ref()));
+                widens(*contains_null, *other_null)
+            }
+            (
+                DataType::Map {
+                    key,
+                    value,
+                    value_contains_null,
+                },
+                DataType::Map {
+                    key: other_key,
+                    value: other_value,
+                    value_contains_null: other_null,
+                },
+            ) => {
+                pending.push((key.as_ref(), other_key.as_ref()));
+                pending.push((value.as_ref(), other_value.as_ref()));
+                widens(*value_contains_null, *other_null)
+            }
+            (DataType::Struct(fields), DataType::Struct(others)) => {
+                let mut fits = fields.len() == others.len();
+                for (field, other) in fields.iter().zip(others.iter()) {
+                    fits = fits && widens(field.nullable(), other.nullable());
+                    pending.push((field.data_type(), other.data_type()));
+                }
+                fits
+            }
+            _ => same_type(found, wanted),
+        };
+        if !fits {
+            return false;
+        }
+    }
+    true
 }

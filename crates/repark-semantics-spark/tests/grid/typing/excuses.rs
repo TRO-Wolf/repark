@@ -98,11 +98,6 @@ pub const EXCUSES: &[(&str, &str, usize)] = &[
     ),
     (
         "common.",
-        "known: plan-logical's validator compares a set operation's struct field names with case, so the analyzer casts a side whose names differ only in case; Spark keeps the side as it is",
-        12,
-    ),
-    (
-        "common.",
         "not yet: array, whose rule here is a test's own",
         4418,
     ),
