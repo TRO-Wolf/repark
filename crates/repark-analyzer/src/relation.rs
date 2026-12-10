@@ -289,10 +289,14 @@ impl Binder<'_> {
             right,
             kind,
             condition,
-            lateral: false,
+            lateral,
         } = &relation.kind
         {
-            return self.join(&relation.origin, [left, right], kind, condition, ctes);
+            let sides = [left.as_ref(), right.as_ref()];
+            if *lateral {
+                return self.lateral_join(&relation.origin, sides, kind, condition, ctes);
+            }
+            return self.join(&relation.origin, sides, kind, condition, ctes);
         }
         if let RelationKind::Filter {
             input,

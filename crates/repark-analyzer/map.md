@@ -1,6 +1,6 @@
 # repark-analyzer: the machinery that binds every name once
 
-**Ring 3 (analysis) of RePark's own engine.** Status: binds relations, derived tables, sorts, set operations, aggregates, joins, `USING`, windows, subqueries with no outer reference, generators in a plain select list, `LATERAL VIEW` and table functions in `FROM`; outer references, `LATERAL` joins, lateral column aliases, a generator in an aggregate query and the DataFrame Range generator are not bound yet (the A3 and A4 rows below).
+**Ring 3 (analysis) of RePark's own engine.** Status: binds relations, derived tables, sorts, set operations, aggregates, joins, `USING`, windows, subqueries with no outer reference, generators in a plain select list, `LATERAL VIEW`, a `LATERAL` table function (unit LAT1) and table functions in `FROM`; outer references, a `LATERAL` subquery, lateral column aliases, a generator in an aggregate query and the DataFrame Range generator are not bound yet (the A3 and A4 rows below).
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -32,6 +32,7 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 | A4 | Done (unit A4a): a subquery with no outer reference binds (`subquery.rs`), and an outer reference is refused by name. Left (unit A4b): binding an outer reference, at the depth `lookup.rs` already reports |
 | A5 | `Dialect::precedence` and the suggestion list (today the scope's columns in order) |
 | A6 | row changes: the target entry with its `Unreachable` row identifier, per-clause `sees` for `MERGE`, metadata columns read when named |
+| LAT1 | Done (unit LAT1): a `LATERAL` table function (`lateral.rs`). The `LATERAL` subquery follows in later units. |
 
 **Rule interfaces.** `Dialect` (10 methods: `names`, `identifiers`, `output`, `operators`, `relations`, `sorts`, `aggregates`, `joins`, `windows`, and `rules`,
 which reads the settings snapshot once per statement and gives the `Mode`, the `Coercion` and the

@@ -353,7 +353,7 @@ impl Binder<'_> {
     }
 }
 
-fn joined(left: From, right: From, kind: JoinKind, condition: Option<Bound>) -> From {
+pub(crate) fn joined(left: From, right: From, kind: JoinKind, condition: Option<Bound>) -> From {
     let mut entries = left.entries;
     if matches!(kind, JoinKind::Right | JoinKind::Full) {
         nulled(&mut entries);
