@@ -1,7 +1,7 @@
 use repark_error::Error;
 use repark_function_api::{MAX_ARGUMENTS, Written as Argument};
 use repark_plan_logical::{
-    DependentJoin, DependentKind, ElementAccess, Expr as Bound, Filter, JoinKind, Plan,
+    DependentJoin, DependentKind, ElementAccess, Expr as Bound, Filter, JoinKind, Plan, Subquery,
 };
 use repark_plan_spec::{
     Cte, Expr, ExprKind, FilterClause, JoinCondition, JoinKind as Written, Name, Origin, Relation,
@@ -10,7 +10,7 @@ use repark_plan_spec::{
 use repark_types::{DataType, Field, Scalar};
 
 use crate::analyze::Binder;
-use crate::generate::{reads_a_column, scope_columns};
+use crate::generate::{in_or_exists, reads_a_column, scope_columns};
 use crate::join::{joined, nulled};
 use crate::relation::{From, entries_of, stack_of};
 use crate::rules::{GeneratorPlace, GeneratorRefusal, TableFunction, WindowPlace};
@@ -502,10 +502,14 @@ fn generates_from_outer(plan: &Plan) -> bool {
     false
 }
 
-fn correlated_subquery(mut open: Vec<&Bound>) -> bool {
+pub(crate) fn correlated(found: &Subquery) -> bool {
+    !found.correlation.is_empty()
+}
+
+pub(crate) fn holds_subquery(mut open: Vec<&Bound>, wanted: fn(&Subquery) -> bool) -> bool {
     while let Some(next) = open.pop() {
         if let Bound::Subquery(found) = next
-            && !found.correlation.is_empty()
+            && wanted(found)
         {
             return true;
         }
@@ -577,7 +581,7 @@ impl Binder<'_> {
         let stack = stack_of(from.entries);
         let generated =
             self.generated_call(call.origin, single, call.args, &stack, &[], left_outer)?;
-        self.lateral_arguments(call.origin, generated.call.arguments.iter().collect())?;
+        self.lateral_arguments(call.origin, generated.call.arguments.iter().collect(), true)?;
         if !call.renames.is_empty() && call.renames.len() != generated.columns.len() {
             let refusal = GeneratorRefusal::TableAliases {
                 name: single,
@@ -719,7 +723,7 @@ impl Binder<'_> {
     ) -> Result<From, Error> {
         let left = self.source(sides[0], ctes)?;
         let right = self.source(sides[1], ctes)?;
-        self.lateral_arguments(&sides[1].origin, planned(&right.plan))?;
+        self.lateral_arguments(&sides[1].origin, planned(&right.plan), false)?;
         let kind = if left_outer {
             JoinKind::Left
         } else {
@@ -734,8 +738,14 @@ impl Binder<'_> {
         Ok(joined(left, right, kind, Some(condition)))
     }
 
-    fn lateral_arguments(&self, origin: &Origin, arguments: Vec<&Bound>) -> Result<(), Error> {
-        let correlated = correlated_subquery(arguments.clone());
+    fn lateral_arguments(
+        &self,
+        origin: &Origin,
+        arguments: Vec<&Bound>,
+        generator: bool,
+    ) -> Result<(), Error> {
+        let correlated = holds_subquery(arguments.clone(), correlated);
+        let predicate = generator && holds_subquery(arguments.clone(), in_or_exists);
         if reachable(arguments)
             .into_iter()
             .any(|found| self.per_row(found))
@@ -745,6 +755,10 @@ impl Binder<'_> {
         }
         if correlated {
             let what = Unsupported::Lateral("function over a correlated subquery");
+            return Err(self.refuse(&what, origin));
+        }
+        if predicate {
+            let what = Unsupported::Lateral("function over an IN or EXISTS subquery");
             return Err(self.refuse(&what, origin));
         }
         Ok(())

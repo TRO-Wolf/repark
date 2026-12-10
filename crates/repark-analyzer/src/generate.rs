@@ -2,13 +2,16 @@ use repark_error::Error;
 use repark_function_api::{
     Column as Made, FunctionId, Kind, MAX_ARGUMENTS, Output, ResolvedSignature, Written,
 };
-use repark_plan_logical::{Call, Column, Expr as Bound, Generate, Plan, ProjectItem, Reference};
+use repark_plan_logical::{
+    Call, Column, Expr as Bound, Generate, Plan, ProjectItem, Reference, Subquery, SubqueryKind,
+};
 use repark_plan_spec::{
     CallScope, Cte, Expr, ExprKind, Name, NullTreatment, Origin, Relation, Visit, Walk,
 };
 use repark_types::{DataType, Scalar};
 
 use crate::analyze::Binder;
+use crate::lateral::{correlated, holds_subquery};
 use crate::output::Shape;
 use crate::relation::{From, OutputItem, entries_of, stack_of};
 use crate::rules::{
@@ -72,6 +75,21 @@ pub(crate) fn reads_a_column(args: &[Expr]) -> bool {
         });
     }
     found
+}
+
+pub(crate) fn in_or_exists(found: &Subquery) -> bool {
+    !matches!(found.kind, SubqueryKind::Scalar)
+}
+
+fn hosted_subquery(
+    arguments: &[Bound],
+    [predicate, scalar]: [Unsupported; 2],
+) -> Option<Unsupported> {
+    let open = || arguments.iter().collect();
+    if holds_subquery(open(), in_or_exists) {
+        return Some(predicate);
+    }
+    holds_subquery(open(), correlated).then_some(scalar)
 }
 
 pub(crate) fn scope_columns(columns: &[Column], names: &[String]) -> Vec<ScopeColumn> {
@@ -243,6 +261,13 @@ impl Binder<'_> {
             return Ok(None);
         }
         let generated = self.generated_call(&value.origin, name, args, stack, names, false)?;
+        let refused = [
+            Unsupported::Expression("an IN or EXISTS subquery in a generator argument"),
+            Unsupported::Expression("a correlated subquery in a generator argument"),
+        ];
+        if let Some(what) = hosted_subquery(&generated.call.arguments, refused) {
+            return Err(self.refuse(&what, &value.origin));
+        }
         let mut items = Vec::with_capacity(generated.columns.len());
         for column in &generated.columns {
             let shape = Shape::Alias(column.label.clone());
@@ -296,6 +321,13 @@ impl Binder<'_> {
         }
         let stack = stack_of(from.entries);
         let generated = self.generated_call(&generator.origin, name, args, &stack, names, outer)?;
+        let refused = [
+            Unsupported::Lateral("VIEW over an IN or EXISTS subquery"),
+            Unsupported::Lateral("VIEW over a correlated subquery"),
+        ];
+        if let Some(what) = hosted_subquery(&generated.call.arguments, refused) {
+            return Err(self.refuse(&what, &generator.origin));
+        }
         let entry = Entry {
             qualifiers: self.qualified(alias),
             columns: scope_columns(&generated.columns, &[]),
