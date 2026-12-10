@@ -117,18 +117,29 @@ impl Binder<'_> {
         ctes: &[&'q Cte],
     ) -> Result<From, Error> {
         let output = self.query(body, ctes)?;
+        let entry = self.derived_entry(&output.columns, alias, names, &body.origin)?;
+        Ok(From {
+            plan: output.plan,
+            entries: vec![entry],
+        })
+    }
+
+    pub(crate) fn derived_entry(
+        &self,
+        columns: &[OutputItem],
+        alias: Option<&String>,
+        names: &[String],
+        origin: &Origin,
+    ) -> Result<Entry, Error> {
         let qualifiers = self.inputs.dialect.names().qualifiers(Naming {
             kind: Named::Derived,
             name: &[],
             alias: alias.map(String::as_str),
         });
-        let mut entry = entry_of(&output.columns, qualifiers);
+        let mut entry = entry_of(columns, qualifiers);
         let written = alias.map_or("", String::as_str);
-        self.rename(&mut entry, Named::Derived, written, names, &body.origin)?;
-        Ok(From {
-            plan: output.plan,
-            entries: vec![entry],
-        })
+        self.rename(&mut entry, Named::Derived, written, names, origin)?;
+        Ok(entry)
     }
 
     pub(crate) fn common_table(

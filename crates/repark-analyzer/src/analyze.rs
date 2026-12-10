@@ -76,6 +76,7 @@ pub(crate) struct Binder<'a> {
     pub generator_place: Option<crate::rules::GeneratorPlace>,
     pub asks: Option<crate::group::grouping::Asks>,
     pub lambdas: Vec<repark_plan_logical::Column>,
+    pub lateral: Option<usize>,
 }
 
 impl<'a> Binder<'a> {
@@ -111,6 +112,7 @@ impl<'a> Binder<'a> {
             generator_place: None,
             asks: None,
             lambdas: Vec::new(),
+            lateral: None,
         })
     }
 
