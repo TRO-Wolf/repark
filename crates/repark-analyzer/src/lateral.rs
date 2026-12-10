@@ -1,6 +1,8 @@
 use repark_error::Error;
 use repark_function_api::{MAX_ARGUMENTS, Written as Argument};
-use repark_plan_logical::{DependentJoin, DependentKind, Expr as Bound, Filter, JoinKind, Plan};
+use repark_plan_logical::{
+    DependentJoin, DependentKind, ElementAccess, Expr as Bound, Filter, JoinKind, Plan,
+};
 use repark_plan_spec::{
     Cte, Expr, ExprKind, FilterClause, JoinCondition, JoinKind as Written, Name, Origin, Relation,
     RelationKind, Visit, Walk,
@@ -118,9 +120,24 @@ fn subquery_reach(query: &Relation) -> Option<Unsupported> {
     let open = matches!(from.kind, RelationKind::OneRow {});
     let named = relation_names(query);
     let outside = |part: &dyn Walk| reads_outside(part, &named, open);
-    if outside(items) {
+    if grouping.is_some() && outside(items) {
         return Some(Unsupported::Lateral(
-            "subquery with an outer reference in its select list",
+            "subquery with an outer reference in an aggregate query",
+        ));
+    }
+    let star = |expr: &Expr| {
+        matches!(&expr.kind, ExprKind::Star { qualifier, .. }
+            if qualifier.first().is_some_and(|first| !named.contains(&first.to_lowercase())))
+    };
+    if found_in(items, &star) {
+        return Some(Unsupported::Lateral(
+            "subquery with an outer star in its select list",
+        ));
+    }
+    let window = |expr: &Expr| matches!(expr.kind, ExprKind::Window { .. }) && outside(expr);
+    if found_in(items, &window) {
+        return Some(Unsupported::Lateral(
+            "subquery with an outer reference in a window function",
         ));
     }
     if grouping.is_some_and(|keys| outside(keys)) {
@@ -182,24 +199,27 @@ fn reads_outside(part: &dyn Walk, named: &[String], open: bool) -> bool {
     found
 }
 
-fn holds_a_window(args: &[Expr]) -> bool {
+fn found_in(part: &dyn Walk, test: &dyn Fn(&Expr) -> bool) -> bool {
     let mut found = false;
-    for arg in args {
-        arg.walk(&mut |visit| {
-            if let Visit::Expr(expr) = visit
-                && matches!(expr.kind, ExprKind::Window { .. })
-            {
-                found = true;
-            }
-        });
-    }
+    part.walk(&mut |visit| {
+        if let Visit::Expr(expr) = visit
+            && test(expr)
+        {
+            found = true;
+        }
+    });
     found
 }
 
-fn holds_a_map(data_type: &DataType) -> bool {
+fn holds_a_window(args: &[Expr]) -> bool {
+    let window = |expr: &Expr| matches!(expr.kind, ExprKind::Window { .. });
+    args.iter().any(|arg| found_in(arg, &window))
+}
+
+fn holds(data_type: &DataType, kind: fn(&DataType) -> bool) -> bool {
     let mut open = vec![data_type];
     while let Some(next) = open.pop() {
-        if let DataType::Map { .. } = next {
+        if kind(next) {
             return true;
         }
         if let DataType::Array { element, .. } = next {
@@ -210,6 +230,19 @@ fn holds_a_map(data_type: &DataType) -> bool {
         }
     }
     false
+}
+
+fn holds_a_map(data_type: &DataType) -> bool {
+    holds(data_type, |found| matches!(found, DataType::Map { .. }))
+}
+
+fn unordered(data_type: &DataType) -> bool {
+    holds(data_type, |found| {
+        matches!(
+            found,
+            DataType::Map { .. } | DataType::Variant | DataType::CalendarInterval
+        )
+    })
 }
 
 fn reads_a_map(arguments: &[Bound]) -> bool {
@@ -223,6 +256,102 @@ fn reads_a_map(arguments: &[Bound]) -> bool {
         open.extend(next.children());
     }
     false
+}
+
+fn one_row(plan: &Plan) -> bool {
+    let mut node = plan;
+    if let Plan::Project(project) = node {
+        node = &project.input;
+    }
+    if let Plan::Generate(generate) = node {
+        node = &generate.input;
+    }
+    matches!(node, Plan::Values(values) if values.columns.is_empty() && values.rows.len() == 1)
+}
+
+fn pulled_out(access: &ElementAccess, level: u32) -> bool {
+    matches!(access.input.as_ref(), Bound::Outer(found)
+        if found.depth == level && matches!(found.data_type, DataType::Map { .. }))
+        && reachable(vec![access.key.as_ref()])
+            .into_iter()
+            .all(|found| {
+                matches!(
+                    found,
+                    Bound::Literal(_) | Bound::Outer(_) | Bound::Cast(_) | Bound::Call(_)
+                )
+            })
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum Lift {
+    Never,
+    OuterOnly,
+    Always,
+}
+
+fn lift_below(node: &Plan, lift: Lift) -> Lift {
+    match node {
+        Plan::Project(_) | Plan::Filter(_) | Plan::Sort(_) | Plan::Generate(_) => lift,
+        Plan::Limit(_) | Plan::Window(_) => lift.min(Lift::OuterOnly),
+        Plan::Scan(_)
+        | Plan::Values(_)
+        | Plan::Join(_)
+        | Plan::DependentJoin(_)
+        | Plan::Aggregate(_)
+        | Plan::SetOperation(_) => Lift::Never,
+    }
+}
+
+fn lifted(node: &Plan, lift: Lift) -> bool {
+    let Plan::Filter(filter) = node else {
+        return false;
+    };
+    lift == Lift::Always
+        || (lift == Lift::OuterOnly
+            && !reachable(vec![&filter.condition])
+                .into_iter()
+                .any(|found| matches!(found, Bound::Column(_))))
+}
+
+fn unordered_outer(plan: &Plan) -> Option<&DataType> {
+    let mut nodes = vec![(plan, 1, Lift::Always)];
+    while let Some((node, level, lift)) = nodes.pop() {
+        let mut open = if lifted(node, lift) {
+            Vec::new()
+        } else {
+            node.expressions()
+        };
+        while let Some(next) = open.pop() {
+            if let Some(nested) = next.subquery_plan() {
+                nodes.push((nested, level + 1, Lift::Never));
+            }
+            let read = if let Bound::Outer(found) = next
+                && found.depth == level
+            {
+                &found.data_type
+            } else if let Bound::Element(access) = next
+                && pulled_out(access, level)
+            {
+                &access.data_type
+            } else {
+                open.extend(next.children());
+                continue;
+            };
+            if unordered(read) {
+                return Some(read);
+            }
+        }
+        let inner = if let Plan::DependentJoin(join) = node {
+            Some(join.inner.as_ref())
+        } else {
+            None
+        };
+        nodes.extend(node.inputs().into_iter().map(|input| {
+            let crossed = inner.is_some_and(|inner| std::ptr::eq(inner, input));
+            (input, level + u32::from(crossed), lift_below(node, lift))
+        }));
+    }
+    None
 }
 
 fn planned(plan: &Plan) -> Vec<&Bound> {
@@ -245,6 +374,21 @@ fn reachable(mut open: Vec<&Bound>) -> Vec<&Bound> {
         found.push(next);
     }
     found
+}
+
+fn generates_from_outer(plan: &Plan) -> bool {
+    let mut open = vec![plan];
+    while let Some(node) = open.pop() {
+        if let Plan::Generate(found) = node
+            && reachable(found.call.arguments.iter().collect())
+                .into_iter()
+                .any(|expr| matches!(expr, Bound::Outer(_)))
+        {
+            return true;
+        }
+        open.extend(node.inputs());
+    }
+    false
 }
 
 fn correlated_subquery(mut open: Vec<&Bound>) -> bool {
@@ -388,11 +532,27 @@ impl Binder<'_> {
         let left = self.source(sides[0], ctes)?;
         let stack = stack_of(left.entries);
         let (output, correlation) = self.lateral_inner(query, &stack)?;
+        if left_outer && generates_from_outer(&output.plan) {
+            let what = Unsupported::Lateral(
+                "subquery with a generator over an outer reference under a left join",
+            );
+            return Err(self.refuse(&what, &query.origin));
+        }
         if reachable(planned(&output.plan))
             .into_iter()
             .any(|found| self.per_row(found))
         {
             let what = Unsupported::Lateral("subquery that is not deterministic");
+            return Err(self.refuse(&what, &query.origin));
+        }
+        if (on.is_some() || !one_row(&output.plan))
+            && let Some(read) = unordered_outer(&output.plan)
+        {
+            let what = Unsupported::Lateral(if holds_a_map(read) {
+                "subquery with an outer reference of a map type"
+            } else {
+                "subquery with an outer reference of a variant or calendar interval type"
+            });
             return Err(self.refuse(&what, &query.origin));
         }
         let mut entry = self.derived_entry(&output.columns, alias, renames, &query.origin)?;

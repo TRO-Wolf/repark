@@ -40,6 +40,7 @@ pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
             Shape::Alias(_)
             | Shape::Column(_)
             | Shape::Path(_)
+            | Shape::Outer(_)
             | Shape::Expanded(_)
             | Shape::Literal(_)
             | Shape::Variable

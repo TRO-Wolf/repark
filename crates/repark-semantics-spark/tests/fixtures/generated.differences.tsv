@@ -594,10 +594,6 @@ gn.s1.table940	table	error text	condition	not yet: a column of an earlier relati
 gn.s1.table941	table	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.s1.table942	table	binding	generators	(generate Explode inner (col 0) (output col int false))	
 gn.s1.table943	table	binding	generators	(generate Explode inner (col 0) (output col int false))	
-gn.s1.table944	table	refuses where Spark answers	outcome	not yet: a LATERAL subquery with an outer reference in its select list	answered
-gn.s1.table945	table	refuses where Spark answers	outcome	not yet: a LATERAL subquery with an outer reference in its select list	answered
-gn.s1.table946	table	refuses where Spark answers	outcome	not yet: a LATERAL subquery with an outer reference in its select list	answered
-gn.s1.table947	table	refuses where Spark answers	outcome	not yet: a LATERAL subquery with an outer reference in its select list	answered
 gn.s1.tables10	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.tables103	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.tables107	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
