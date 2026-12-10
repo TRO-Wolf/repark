@@ -243,6 +243,17 @@ fn the_conditions_of_grouping_and_sorting_name_sparks_parameters() {
         ),
         (Condition::MissingGroupBy, "42803", vec![]),
         (
+            Condition::GroupingColumnMismatch,
+            "42803",
+            vec!["grouping", "groupingColumns"],
+        ),
+        (
+            Condition::GroupingIdColumnMismatch,
+            "42803",
+            vec!["groupingIdColumn", "groupByColumns"],
+        ),
+        (Condition::UnsupportedGroupingExpression, "42K0E", vec![]),
+        (
             Condition::GroupByPosAggregate,
             "42903",
             vec!["index", "aggExpr"],

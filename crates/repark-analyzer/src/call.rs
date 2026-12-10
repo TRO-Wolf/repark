@@ -210,6 +210,10 @@ impl<'a> Binder<'a> {
         let Some([single]) = name.parts() else {
             return Err(self.refuse(&Unsupported::CallForm("a qualified name"), &expr.origin));
         };
+        if let Some(which) = crate::group::grouping::which(single) {
+            let arguments: Vec<&Expr> = args.iter().collect();
+            return self.ask(&expr.origin, which, &arguments, stack);
+        }
         if matches!(scope, CallScope::Any) && self.inputs.dialect.operators().grammar_only(single) {
             let unknown = Unsupported::UnknownFunction(single.clone());
             return Err(self.refuse(&unknown, &expr.origin));

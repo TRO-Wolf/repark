@@ -19,6 +19,7 @@ use crate::scope::{Entry, ScopeStack};
 use crate::sort::{Fallback, shown};
 use crate::unsupported::Unsupported;
 
+pub(crate) mod grouping;
 mod sets;
 
 pub(crate) struct Grouped<'q> {
@@ -391,9 +392,13 @@ impl Binder<'_> {
         ctes: &[&'q Cte],
     ) -> Result<Output, Error> {
         let outer = std::mem::take(&mut self.aliases);
-        let saved = (self.collected.take(), self.misplaced.take());
+        let saved = (
+            self.collected.take(),
+            self.misplaced.take(),
+            self.asks.take(),
+        );
         let result = self.grouped_here(grouped, order, ctes);
-        (self.collected, self.misplaced) = saved;
+        (self.collected, self.misplaced, self.asks) = saved;
         self.aliases = outer;
         result
     }
@@ -406,13 +411,14 @@ impl Binder<'_> {
     ) -> Result<Output, Error> {
         let from = self.source(grouped.input, ctes)?;
         let stack = stack_of(from.entries.clone());
-        self.collected = Some(Vec::new());
+        (self.collected, self.asks) = (Some(Vec::new()), Some(grouping::Asks::default()));
         let outer_windows = self.windows.replace(Vec::new());
         let items = self.grouped_items(grouped.items, &stack);
         let mut windows = std::mem::replace(&mut self.windows, outer_windows).unwrap_or_default();
         let items = items?;
         let defs = self.collected.take().unwrap_or_default();
         let mut made: Vec<ColumnId> = defs.iter().map(|def| def.column.id).collect();
+        made.extend(self.asked());
         self.misplaced = Some(Misplaced::Grouping);
         let (keys, grouping) = match grouped.keys {
             Some(keys) => self.keys_and_sets(keys, grouped.items, &items, &made, &stack)?,
@@ -475,6 +481,7 @@ impl Binder<'_> {
             grouping,
             aggregates,
         });
+        let unasked = self.answer(&plan, &mut project, &columns, grouped.keys, &stack)?;
         plan = crate::window::windowed(plan, windows);
         let hidden = project.len() > columns.len();
         plan = Plan::Project(Project {
@@ -494,13 +501,10 @@ impl Binder<'_> {
             });
         }
         if let Some(nulled) = nulled {
-            self.sets_above(&mut plan, &mut columns, nulled, hidden, origin)?;
+            self.sets_above(&mut plan, &mut columns, nulled, unasked, origin)?;
         }
         if hidden {
-            plan = Plan::Project(Project {
-                input: Box::new(plan),
-                items: columns.iter().map(crate::sort::kept).collect(),
-            });
+            plan = grouping::keep_columns(plan, &columns);
         }
         Ok(Output { plan, columns })
     }
@@ -817,6 +821,7 @@ impl Binder<'_> {
     ) -> Result<(), Error> {
         let mut made: Vec<ColumnId> = columns.iter().map(|column| column.id).collect();
         made.extend(self.collected.iter().flatten().map(|def| def.column.id));
+        made.extend(self.asked());
         let input: Vec<ColumnId> = above
             .entries
             .iter()

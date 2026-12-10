@@ -35,6 +35,7 @@ struct Enclosing {
     reaching: bool,
     generated: Option<Vec<crate::generate::Generated>>,
     generator_place: Option<crate::rules::GeneratorPlace>,
+    asks: Option<crate::group::grouping::Asks>,
 }
 
 struct Inner {
@@ -485,6 +486,7 @@ impl Binder<'_> {
             reaching: std::mem::take(&mut self.reaching),
             generated: self.generated.take(),
             generator_place: self.generator_place.take(),
+            asks: self.asks.take(),
         }
     }
 
@@ -502,6 +504,7 @@ impl Binder<'_> {
         self.reaching = enclosing.reaching;
         self.generated = enclosing.generated;
         self.generator_place = enclosing.generator_place;
+        self.asks = enclosing.asks;
     }
 
     pub(crate) fn outer_holds(&self, parts: &[String]) -> bool {

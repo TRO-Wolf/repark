@@ -12,7 +12,7 @@ The condition table's notes. The crate's contract is in [../../CONTRACT.md](../.
 | `analysis.rs` | The 4 entries of unit A1. |
 | `typing.rs` | The 7 entries of unit A2. |
 | `relation.rs` | The 13 relation entries of unit ERR1 (alias arity, inline tables, `LIMIT`/`OFFSET`, set operations); its `UNSUPPORTED_FEATURE` message is `pub(super)`, shared with `window.rs`. |
-| `grouping.rs` | The 11 grouping and sorting entries of unit ERR2. |
+| `grouping.rs` | The 14 grouping and sorting entries: the 11 of unit ERR2 and, unit GRP1, `GROUPING_COLUMN_MISMATCH`, `GROUPING_ID_COLUMN_MISMATCH` (42803) and `UNSUPPORTED_GROUPING_EXPRESSION` (42K0E), Spark 4.1.2's text. |
 | `join.rs` | The 3 join entries of unit ERR3. |
 | `window.rs` | The 17 window entries of unit ERR3 (detailed below); `mismatch` and `plain`, two `const fn` builders, fill the shared fields. |
 | `subquery.rs` | The 5 subquery entries of unit ERR4; `mismatch` and `category`, two `const fn` builders, fill the shared fields of `DATATYPE_MISMATCH` and `UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY`. |

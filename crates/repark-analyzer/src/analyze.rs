@@ -74,6 +74,7 @@ pub(crate) struct Binder<'a> {
     pub reaching: bool,
     pub generated: Option<Vec<crate::generate::Generated>>,
     pub generator_place: Option<crate::rules::GeneratorPlace>,
+    pub asks: Option<crate::group::grouping::Asks>,
 }
 
 impl<'a> Binder<'a> {
@@ -107,6 +108,7 @@ impl<'a> Binder<'a> {
             reaching: false,
             generated: None,
             generator_place: None,
+            asks: None,
         })
     }
 
