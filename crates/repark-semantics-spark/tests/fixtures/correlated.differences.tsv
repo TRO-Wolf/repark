@@ -51,8 +51,8 @@ cr.s1.kept536	kept	error text	condition	not yet: an outer reference	UNRESOLVED_C
 cr.s1.kept537	kept	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.kept538	kept	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 cr.s1.kept539	kept	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.kept540	kept	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-cr.s1.kept541	kept	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
+cr.s1.kept540	kept	refuses where Spark answers	outcome	not yet: a LATERAL subquery	answered
+cr.s1.kept541	kept	refuses where Spark answers	outcome	not yet: a LATERAL subquery	answered
 cr.s1.kept542	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.kept543	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.kept544	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
@@ -90,7 +90,7 @@ cr.s1.later244	later	refuses where Spark answers	outcome	not yet: an outer refer
 cr.s1.later250	later	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 cr.s1.later256	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.later261	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later263	later	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
+cr.s1.later263	later	refuses where Spark answers	outcome	not yet: a LATERAL subquery	answered
 cr.s1.later269	later	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
 cr.s1.later28	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.later284	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
@@ -100,7 +100,7 @@ cr.s1.later381	later	refuses where Spark answers	outcome	not yet: an outer refer
 cr.s1.later383	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.later387	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.later389	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later48	later	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
+cr.s1.later48	later	refuses where Spark answers	outcome	not yet: a LATERAL subquery	answered
 cr.s1.named432	named	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.named433	named	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.names146	names	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION

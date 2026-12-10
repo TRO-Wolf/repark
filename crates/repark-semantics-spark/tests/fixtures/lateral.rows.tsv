@@ -1,0 +1,104 @@
+lat.L01	SELECT id, col FROM ice.ns.h, LATERAL explode(a)	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|col	int|int	-	rows
+lat.L02	SELECT id, t.col FROM ice.ns.h, LATERAL explode(a) t	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|col	int|int	-	rows
+lat.L03	SELECT id, v FROM ice.ns.h, LATERAL explode(a) AS t(v)	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|v	int|int	-	rows
+lat.L04	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v)	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|v	int|int	-	rows
+lat.L05	SELECT id, v FROM ice.ns.h CROSS JOIN LATERAL explode(a) t(v)	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|v	int|int	-	rows
+lat.L06	SELECT id, v FROM ice.ns.h INNER JOIN LATERAL explode(a) t(v) ON v > 1	[(1, 2), (1, 3), (2, 4)]	id|v	int|int	-	rows
+lat.L07	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(a) t(v)	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|v	int|int	-	a LATERAL left join without a condition
+lat.L08	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(a) t(v) ON true	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None), (3, None), (4, None)]	id|v	int|int	-	rows
+lat.L09	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(a) t(v) ON v > 1	[(1, 2), (1, 3), (2, 4), (3, None), (4, None)]	id|v	int|int	-	a LATERAL left join with a condition other than TRUE
+lat.L10	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode_outer(a) t(v) ON true	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None), (3, None), (4, None)]	id|v	int|int	-	rows
+lat.L11	SELECT id, v FROM ice.ns.h, LATERAL explode_outer(a) t(v)	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None), (3, None), (4, None)]	id|v	int|int	-	rows
+lat.L12	SELECT id, v FROM ice.ns.h LATERAL VIEW OUTER explode(a) t AS v	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None), (3, None), (4, None)]	id|v	int|int	-	rows
+lat.L13	SELECT id, v FROM ice.ns.h LATERAL VIEW explode(a) t AS v	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|v	int|int	-	rows
+lat.L14	SELECT id, pos, col FROM ice.ns.h, LATERAL posexplode(a)	[(1, 0, 1), (1, 1, 2), (1, 2, 3), (2, 0, 4), (2, 1, None)]	id|pos|col	int|int not null|int	-	rows
+lat.L15	SELECT id, q, v FROM ice.ns.h LEFT JOIN LATERAL posexplode(a) t(q, v)	[(1, 0, 1), (1, 1, 2), (1, 2, 3), (2, 0, 4), (2, 1, None)]	id|q|v	int|int|int	-	a LATERAL left join without a condition
+lat.L16	SELECT id, key, value FROM ice.ns.h, LATERAL explode(m)	[(1, 'a', 1), (1, 'b', 2), (2, 'c', None)]	id|key|value	int|string not null|int	-	rows
+lat.L17	SELECT id, k2, v2 FROM ice.ns.h LEFT JOIN LATERAL explode(m) t(k2, v2) ON true	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_REFERENCE_DATA_TYPE	-	-	-	a LATERAL join with a condition over a map argument
+lat.L18	SELECT id, pos, key, value FROM ice.ns.h, LATERAL posexplode_outer(m)	[(1, 0, 'a', 1), (1, 1, 'b', 2), (2, 0, 'c', None), (3, None, None, None), (4, None, None, None)]	id|pos|key|value	int|int|string|int	-	rows
+lat.L19	SELECT id, x, y FROM ice.ns.h, LATERAL inline(p)	[(1, 1, 'a'), (1, 2, 'b'), (2, 4, None), (2, None, None)]	id|x|y	int|int|string	-	the function inline, which the function lookup does not hold
+lat.L20	SELECT id, x, y FROM ice.ns.h LEFT JOIN LATERAL inline(p) ON true	[(1, 1, 'a'), (1, 2, 'b'), (2, 4, None), (2, None, None), (3, None, None), (4, None, None)]	id|x|y	int|int|string	-	the function inline, which the function lookup does not hold
+lat.L21	SELECT id, x, y FROM ice.ns.h, LATERAL inline_outer(p)	[(1, 1, 'a'), (1, 2, 'b'), (2, 4, None), (2, None, None), (3, None, None), (4, None, None)]	id|x|y	int|int|string	-	the function inline_outer, which the function lookup does not hold
+lat.L22	SELECT id, col0, col1 FROM ice.ns.h, LATERAL stack(2, id, k, k, id)	[(1, 1, 1), (1, 1, 1), (2, 2, 2), (2, 2, 2), (3, 3, None), (3, None, 3), (4, 0, 4), (4, 4, 0)]	id|col0|col1	int|int|int	-	the function stack, which the function lookup does not hold
+lat.L23	SELECT id, c0, c1 FROM ice.ns.h, LATERAL json_tuple(j, 'f1', 'f2')	[(1, 'a', '1'), (2, 'b', None), (3, None, None), (4, None, None)]	id|c0|c1	int|string|string	-	rows
+lat.L24	SELECT id, f1, f2 FROM ice.ns.h LEFT JOIN LATERAL json_tuple(j, 'f1', 'f2') t(f1, f2) ON true	[(1, 'a', '1'), (2, 'b', None), (3, None, None), (4, None, None)]	id|f1|f2	int|string|string	-	rows
+lat.L25	SELECT id, col FROM ice.ns.h, LATERAL explode(array(7, 8))	[(1, 7), (1, 8), (2, 7), (2, 8), (3, 7), (3, 8), (4, 7), (4, 8)]	id|col	int|int not null	-	rows
+lat.L26	SELECT x.id, y.id, v FROM ice.ns.h x JOIN ice.ns.h y ON x.id = y.k, LATERAL explode(array(x.id, y.k)) t(v)	[(1, 1, 1), (1, 1, 1), (2, 2, 2), (2, 2, 2)]	id|id|v	int|int|int	-	rows
+lat.L27	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v) ON v = id	[(1, 1)]	id|v	int|int	-	rows
+lat.L28	SELECT id, v, w FROM ice.ns.h, LATERAL explode(a) t(v), LATERAL explode(array(v, v * 10)) u(w)	[(1, 1, 1), (1, 1, 10), (1, 2, 2), (1, 2, 20), (1, 3, 3), (1, 3, 30), (2, 4, 4), (2, 4, 40), (2, None, None), (2, None, None)]	id|v|w	int|int|int	-	rows
+lat.L29	SELECT id, v, w FROM ice.ns.h LATERAL VIEW explode(a) t AS v LATERAL VIEW explode(array(v, v * 10)) u AS w	[(1, 1, 1), (1, 1, 10), (1, 2, 2), (1, 2, 20), (1, 3, 3), (1, 3, 30), (2, 4, 4), (2, 4, 40), (2, None, None), (2, None, None)]	id|v|w	int|int|int	-	rows
+lat.L30	SELECT * FROM (SELECT id, k FROM ice.ns.h) s, LATERAL range(2)	[(1, 1, 0), (1, 1, 1), (2, 2, 0), (2, 2, 1), (3, None, 0), (3, None, 1), (4, 0, 0), (4, 0, 1)]	id|k|id	int|int|bigint not null	-	rows
+lat.L31	SELECT s.id, r.id FROM ice.ns.h s, LATERAL range(s.k) r	ERROR NON_FOLDABLE_ARGUMENT	-	-	-	a LATERAL range that reads a column
+lat.L32	SELECT * FROM (SELECT id, a FROM ice.ns.h) s, LATERAL explode(a) t(id)	[(1, [1, 2, 3], 1), (1, [1, 2, 3], 2), (1, [1, 2, 3], 3), (2, [4, None], 4), (2, [4, None], None)]	id|a|id	int|array<int>|int	-	rows
+lat.L33	SELECT id FROM (SELECT id, a FROM ice.ns.h) s, LATERAL explode(a) t(id)	ERROR AMBIGUOUS_REFERENCE	-	-	name=`id` ;; referenceNames=[`s`.`id`, `t`.`id`]	spark
+lat.L34	SELECT * FROM ice.ns.h, LATERAL upper(s)	ERROR UNRESOLVABLE_TABLE_VALUED_FUNCTION	-	-	name=`upper`	the error UNRESOLVABLE_TABLE_VALUED_FUNCTION, which the condition table does not hold
+lat.L35	SELECT * FROM ice.ns.h, LATERAL explode(a, b)	ERROR WRONG_NUM_ARGS.WITHOUT_SUGGESTION	-	-	-	the function explode, which the function lookup does not hold
+lat.L36	SELECT * FROM ice.ns.h, LATERAL explode(collect_list(id))	ERROR UNSUPPORTED_EXPR_FOR_OPERATOR	-	-	-	the non-scalar function collect_list
+lat.L37	SELECT * FROM ice.ns.h, LATERAL explode(array(row_number() OVER (ORDER BY id)))	ERROR UNSUPPORTED_EXPR_FOR_OPERATOR	-	-	invalidExprSqls="row_number() OVER (ORDER BY outer(ice.ns.h.id) ASC NULLS FIRST ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)"	the expression a window function in a generator argument
+lat.L38	SELECT * FROM ice.ns.h x, LATERAL ice.ns.h	ERROR INVALID_SQL_SYNTAX.LATERAL_WITHOUT_SUBQUERY_OR_TABLE_VALUED_FUNC	-	-	-	spark
+lat.L39	SELECT * FROM ice.ns.h, LATERAL explode(a) t(v, w)	ERROR NUM_TABLE_VALUE_ALIASES_MISMATCH	-	-	funcName=`explode` ;; aliasesNum=2 ;; outColsNum=1	the error NUM_TABLE_VALUE_ALIASES_MISMATCH, which the condition table does not hold
+lat.L40	SELECT * FROM ice.ns.h, LATERAL nosuchfn(a)	ERROR UNRESOLVABLE_TABLE_VALUED_FUNCTION	-	-	name=`nosuchfn`	the function nosuchfn, which the function lookup does not hold
+lat.L41	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v) ON rand() > 2	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.LATERAL_JOIN_CONDITION_NON_DETERMINISTIC	-	-	-	a LATERAL join with a condition that is not deterministic
+lat.L42	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v) ON v	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL join with a condition that is no boolean
+lat.L43	SELECT explode.col FROM ice.ns.h, LATERAL explode(a)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	objectName=`explode`.`col`	spark
+lat.L44	SELECT t.* FROM ice.ns.h, LATERAL posexplode(a) t	[(0, 1), (0, 4), (1, 2), (1, None), (2, 3)]	pos|col	int not null|int	-	rows
+lat.L45	SELECT * FROM (SELECT id, a FROM ice.ns.h) s, LATERAL posexplode(a)	[(1, [1, 2, 3], 0, 1), (1, [1, 2, 3], 1, 2), (1, [1, 2, 3], 2, 3), (2, [4, None], 0, 4), (2, [4, None], 1, None)]	id|a|pos|col	int|array<int>|int not null|int	-	rows
+lat.L46	SELECT id, c0 FROM ice.ns.h, LATERAL json_tuple('{"f1":"z"}', 'f1')	[(1, 'z'), (2, 'z'), (3, 'z'), (4, 'z')]	id|c0	int|string	-	rows
+lat.L47	SELECT id, col1, col2 FROM ice.ns.h, LATERAL inline(array(struct(1, 'a'), struct(2, 'b')))	[(1, 1, 'a'), (1, 2, 'b'), (2, 1, 'a'), (2, 2, 'b'), (3, 1, 'a'), (3, 2, 'b'), (4, 1, 'a'), (4, 2, 'b')]	id|col1|col2	int|int not null|string not null	-	the function inline, which the function lookup does not hold
+lat.L48	SELECT id, r FROM ice.ns.h, LATERAL range(2) t(r)	[(1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1), (4, 0), (4, 1)]	id|r	int|bigint not null	-	rows
+lat.L49	SELECT h.id, r FROM ice.ns.h h LEFT JOIN LATERAL range(3) t(r) ON r > h.id	[(1, 2), (2, None), (3, None), (4, None)]	id|r	int|bigint	-	rows
+lat.L50	SELECT id, v FROM ice.ns.h, LATERAL explode(a) t(v) WHERE v IS NOT NULL	[(1, 1), (1, 2), (1, 3), (2, 4)]	id|v	int|int	-	rows
+lat.L51	SELECT * FROM explode(array(1, 2)) AS t, LATERAL explode(array(3 * t.col, 4 * t.col))	[(1, 3), (1, 4), (2, 6), (2, 8)]	col|col	int not null|int not null	-	rows
+lat.L52	SELECT id, v FROM ice.ns.h, LATERAL explode(array(id, id + k)) t(v)	[(1, 1), (1, 2), (2, 2), (2, 4), (3, 3), (3, None), (4, 4), (4, 4)]	id|v	int|int	-	rows
+lat.L53	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(a) t(v) ON id > 1	[(1, None), (2, 4), (2, None), (3, None), (4, None)]	id|v	int|int	-	a LATERAL left join with a condition other than TRUE
+lat.L54	SELECT id, pos, col FROM ice.ns.h, LATERAL posexplode(b) ORDER BY id, pos	[(1, 0, 10), (1, 1, 20), (2, 0, None), (4, 0, 5), (4, 1, 6), (4, 2, 7)]	id|pos|col	int|int not null|int	-	rows
+lat.L55	SELECT * FROM ice.ns.h, LATERAL stack(k, id)	ERROR DATATYPE_MISMATCH.NON_FOLDABLE_INPUT	-	-	-	the function stack, which the function lookup does not hold
+lat.L56	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(b) t(v) ON v IS NULL	[(1, None), (2, None), (3, None), (4, None)]	id|v	int|int	-	a LATERAL left join with a condition other than TRUE
+lat.L57	SELECT id, v FROM ice.ns.h LEFT OUTER JOIN LATERAL explode(b) t(v)	[(1, 10), (1, 20), (2, None), (4, 5), (4, 6), (4, 7)]	id|v	int|int	-	a LATERAL left join without a condition
+lat.L58	SELECT id, w FROM ice.ns.h, LATERAL explode(a) t(v) JOIN LATERAL explode(array(v + 1)) u(w)	[(1, 2), (1, 3), (1, 4), (2, 5), (2, None)]	id|w	int|int	-	rows
+lat.L59	SELECT id, v FROM ice.ns.h, LATERAL explode(a) t(v) ORDER BY id, v	[(1, 1), (1, 2), (1, 3), (2, None), (2, 4)]	id|v	int|int	-	rows
+lat.L60	SELECT count(*) AS c FROM ice.ns.h LEFT JOIN LATERAL explode(a) t(v) ON true	[(7,)]	c	bigint not null	-	binds
+lat.L61	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v) ON t.v > ice.ns.h.k	[(1, 2), (1, 3), (2, 4)]	id|v	int|int	-	rows
+lat.L62	SELECT id, n FROM ice.ns.h, LATERAL explode(array(id)) AS t(n)	ERROR AMBIGUOUS_REFERENCE	-	-	name=`n` ;; referenceNames=[`ice`.`ns`.`h`.`n`, `t`.`n`]	spark
+lat.D1	SELECT * FROM ice.ns.h, LATERAL (SELECT id + 1 AS x)	[(1, [1, 2, 3], [10, 20], {'a': 1, 'b': 2}, {'a': 10, 'c': 3}, 'x', 1, [Row(x=1, y='a'), Row(x=2, y='b')], '{"f1":"a","f2":"1"}', 2), (2, [4, None], [None], {'c': None}, {}, None, 2, [None, Row(x=4, y=None)], '{"f1":"b"}', 3), (3, None, [], None, None, 'y', None, None, None, 4), (4, [], [5, 6, 7], {}, {'z': 1}, 'z', 0, [], 'oops', 5)]	id|a|b|m|n|s|k|p|j|x	int|array<int>|array<int>|map<string not null,int>|map<string not null,int>|string|int|array<struct<x:int,y:string>>|string|int	-	a LATERAL subquery
+lat.D2	SELECT * FROM ice.ns.h x, LATERAL (SELECT y.k FROM ice.ns.h y WHERE y.id = x.id)	[(1, [1, 2, 3], [10, 20], {'a': 1, 'b': 2}, {'a': 10, 'c': 3}, 'x', 1, [Row(x=1, y='a'), Row(x=2, y='b')], '{"f1":"a","f2":"1"}', 1), (2, [4, None], [None], {'c': None}, {}, None, 2, [None, Row(x=4, y=None)], '{"f1":"b"}', 2), (3, None, [], None, None, 'y', None, None, None, None), (4, [], [5, 6, 7], {}, {'z': 1}, 'z', 0, [], 'oops', 0)]	id|a|b|m|n|s|k|p|j|k	int|array<int>|array<int>|map<string not null,int>|map<string not null,int>|string|int|array<struct<x:int,y:string>>|string|int	-	a LATERAL subquery
+lat.M01	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(CAST(array() AS ARRAY<INT>)) t(v)	[]	id|v	int|int	-	a LATERAL left join without a condition
+lat.M02	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(CAST(array() AS ARRAY<INT>)) t(v) ON true	[(1, None), (2, None), (3, None), (4, None)]	id|v	int|int	-	rows
+lat.M03	SELECT id, r FROM ice.ns.h LEFT JOIN LATERAL range(0) t(r)	[(1, None), (2, None), (3, None), (4, None)]	id|r	int|bigint	-	rows
+lat.M04	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(m) t(k2, v) ON true	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_REFERENCE_DATA_TYPE	-	-	-	a LATERAL join with a condition over a map argument
+lat.M05	SELECT id, q, v FROM ice.ns.h LEFT JOIN LATERAL posexplode(a) t(q, v) ON true	[(1, 0, 1), (1, 1, 2), (1, 2, 3), (2, 0, 4), (2, 1, None), (3, None, None), (4, None, None)]	id|q|v	int|int|int	-	rows
+lat.M07	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(array(7)) t(v) ON id > 2	[(1, None), (2, None), (3, 7), (4, 7)]	id|v	int|int	-	rows
+lat.M08	SELECT v FROM ice.ns.h JOIN LATERAL explode(a) t(v) ON v	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL join with a condition that is no boolean
+lat.M09	SELECT id, w FROM ice.ns.h, LATERAL explode(array(s)) t(w) WHERE w = 'x'	[(1, 'x')]	id|w	int|string	-	rows
+lat.M10	SELECT * FROM ice.ns.h x, LATERAL explode(x.a)	[(1, [1, 2, 3], [10, 20], {'a': 1, 'b': 2}, {'a': 10, 'c': 3}, 'x', 1, [Row(x=1, y='a'), Row(x=2, y='b')], '{"f1":"a","f2":"1"}', 1), (1, [1, 2, 3], [10, 20], {'a': 1, 'b': 2}, {'a': 10, 'c': 3}, 'x', 1, [Row(x=1, y='a'), Row(x=2, y='b')], '{"f1":"a","f2":"1"}', 2), (1, [1, 2, 3], [10, 20], {'a': 1, 'b': 2}, {'a': 10, 'c': 3}, 'x', 1, [Row(x=1, y='a'), Row(x=2, y='b')], '{"f1":"a","f2":"1"}', 3), (2, [4, None], [None], {'c': None}, {}, None, 2, [None, Row(x=4, y=None)], '{"f1":"b"}', 4), (2, [4, None], [None], {'c': None}, {}, None, 2, [None, Row(x=4, y=None)], '{"f1":"b"}', None)]	id|a|b|m|n|s|k|p|j|col	int|array<int>|array<int>|map<string not null,int>|map<string not null,int>|string|int|array<struct<x:int,y:string>>|string|int	-	rows
+lat.M12	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(a) t(v) ON 1 = 1	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None), (3, None), (4, None)]	id|v	int|int	-	a LATERAL left join with a condition other than TRUE
+lat.M15	SELECT id, x FROM ice.ns.h LEFT JOIN LATERAL inline(p) ON x IS NULL	[(1, None), (2, None), (3, None), (4, None)]	id|x	int|int	-	the function inline, which the function lookup does not hold
+lat.M16	SELECT id FROM ice.ns.h RIGHT JOIN LATERAL explode(a) t(v)	ERROR INVALID_LATERAL_JOIN_TYPE	-	-	joinType=RIGHT OUTER	spark
+lat.M17	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v) USING (v)	ERROR UNSUPPORTED_FEATURE.LATERAL_JOIN_USING	-	-	-	spark
+lat.M18	SELECT id, w FROM ice.ns.h JOIN LATERAL explode(array(id)) t(w) ON w = rand()	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.LATERAL_JOIN_CONDITION_NON_DETERMINISTIC	-	-	-	a LATERAL join with a condition that is not deterministic
+lat.M19	SELECT id, v FROM ice.ns.h CROSS JOIN LATERAL explode(a) t(v) ON v = 2	[(1, 2)]	id|v	int|int	-	rows
+lat.M20	SELECT id, key, value FROM ice.ns.h LEFT JOIN LATERAL explode(m)	[(1, 'a', 1), (1, 'b', 2), (2, 'c', None)]	id|key|value	int|string|int	-	a LATERAL left join without a condition
+lat.M21	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(a) t(v) ON v > 1 AND id = 1	[(1, 2), (1, 3)]	id|v	int|int	-	rows
+lat.R01	SELECT * FROM ice.ns.h z JOIN ice.ns.h w ON z.nosuch = 1 CROSS JOIN (SELECT * FROM ice.ns.h x, LATERAL (SELECT x.id)) q	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL subquery
+lat.R02	SELECT * FROM ice.ns.nosuch z CROSS JOIN (SELECT * FROM ice.ns.h x, LATERAL (SELECT x.id)) q	ERROR TABLE_OR_VIEW_NOT_FOUND	-	-	-	a LATERAL subquery
+lat.R03	SELECT * FROM ice.ns.h z JOIN ice.ns.h w ON rand() > 0 CROSS JOIN (SELECT * FROM ice.ns.h x, LATERAL (SELECT x.id)) q	ERROR INVALID_NON_DETERMINISTIC_EXPRESSIONS	-	-	-	a LATERAL subquery
+lat.R04	SELECT * FROM ice.ns.h z JOIN ice.ns.h w ON z.nosuch = 1 CROSS JOIN (SELECT * FROM ice.ns.h x JOIN LATERAL (SELECT x.id) s) q	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL subquery
+lat.R05	SELECT * FROM ice.ns.h z JOIN ice.ns.h w ON z.nosuch = 1 CROSS JOIN (SELECT * FROM ice.ns.h x LEFT JOIN LATERAL (SELECT x.id) s(c) ON TRUE) q	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL subquery
+lat.R06	SELECT * FROM ice.ns.h z JOIN ice.ns.h w ON z.nosuch = 1 CROSS JOIN (SELECT * FROM ice.ns.h x, LATERAL (SELECT x.id) TABLESAMPLE (100 PERCENT) s) q	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL subquery
+lat.N01	SELECT id, v FROM ice.ns.h, LATERAL explode(array(rand())) t(v)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N02	SELECT id, v FROM ice.ns.h, LATERAL explode(shuffle(a)) t(v)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N03	SELECT id, v FROM ice.ns.h JOIN LATERAL explode(shuffle(a)) t(v) ON TRUE	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N04	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(shuffle(a)) t(v) ON TRUE	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N05	SELECT id, v FROM ice.ns.h LATERAL VIEW explode(shuffle(a)) t AS v	[(1, 1), (1, 2), (1, 3), (2, 4), (2, None)]	id|v	int|int	-	binds
+lat.N06	SELECT id, v FROM ice.ns.h, LATERAL explode(array(id + rand())) t(v)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N07	SELECT id, x FROM ice.ns.h, LATERAL json_tuple(uuid(), 'f') t(x)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N12	SELECT id, v FROM ice.ns.h, LATERAL explode(array(rand(1))) t(v)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N14	SELECT id, v FROM ice.ns.h LEFT JOIN LATERAL explode(array(rand())) t(v) ON TRUE	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N15	SELECT id, v FROM ice.ns.h, LATERAL explode(a) t(v), LATERAL explode(array(v + rand())) u(w)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N17	SELECT id, v, w FROM ice.ns.h, LATERAL explode(a) t(v) JOIN LATERAL explode(array(rand())) u(w)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N20	WITH c AS (SELECT rand() AS r) SELECT id, v FROM ice.ns.h, LATERAL explode(array((SELECT max(r) FROM c))) t(v)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.N22	SELECT id, x FROM ice.ns.h, LATERAL json_tuple(j, CAST(rand() AS STRING)) t(x)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL function over a non-deterministic argument
+lat.C09	SELECT x.id, v FROM ice.ns.h x JOIN LATERAL explode(array((SELECT max(y.k) FROM ice.ns.h y WHERE y.k = x.k))) t(v) ON TRUE	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL function over a correlated subquery
+lat.C10	SELECT x.id, v FROM ice.ns.h x, LATERAL explode(array((SELECT max(k) FROM ice.ns.h))) t(v)	[(1, 2), (2, 2), (3, 2), (4, 2)]	id|v	int|int	-	binds
+lat.C11	SELECT id, v FROM ice.ns.h, LATERAL explode(array(EXISTS (SELECT 1 FROM ice.ns.h y WHERE y.id = h.id))) t(v)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL function over a correlated subquery
+lat.C26	SELECT x.id, v FROM ice.ns.h x, LATERAL explode(array((SELECT max(y.k) FROM ice.ns.h y WHERE y.id = x.id))) t(v)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	-	a LATERAL function over a correlated subquery

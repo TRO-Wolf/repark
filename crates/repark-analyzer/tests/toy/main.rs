@@ -434,7 +434,36 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
         ),
         (
             "SELECT a.k FROM ice.ns.t a JOIN LATERAL (SELECT a.k) b",
-            "a LATERAL join",
+            "a LATERAL subquery",
+            "A4",
+        ),
+        (
+            "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
+             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.k)) q",
+            "a LATERAL subquery",
+            "A4",
+        ),
+        (
+            "SELECT * FROM ice.ns.nosuch z CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.k)) q",
+            "a LATERAL subquery",
+            "A4",
+        ),
+        (
+            "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON rand() > 0 \
+             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.k)) q",
+            "a LATERAL subquery",
+            "A4",
+        ),
+        (
+            "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
+             CROSS JOIN (SELECT * FROM ice.ns.t x JOIN LATERAL (SELECT x.k) s) q",
+            "a LATERAL subquery",
+            "A4",
+        ),
+        (
+            "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
+             CROSS JOIN (SELECT * FROM ice.ns.t x LEFT JOIN LATERAL (SELECT x.k) s(c) ON TRUE) q",
+            "a LATERAL subquery",
             "A4",
         ),
         (

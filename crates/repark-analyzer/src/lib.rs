@@ -11,6 +11,7 @@ mod group;
 mod inline;
 mod join;
 mod lambda;
+mod lateral;
 mod lookup;
 mod output;
 mod prepass;

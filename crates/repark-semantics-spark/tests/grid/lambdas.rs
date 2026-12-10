@@ -8,6 +8,8 @@ use repark_types::{DataType, Field, Scalar, Schema};
 
 use crate::support::{World, bind, every_function, fixture, is_not_yet};
 
+mod lateral;
+
 #[derive(Clone, Debug, PartialEq, PartialOrd)]
 enum Value {
     Null,
@@ -16,6 +18,7 @@ enum Value {
     Text(String),
     List(Vec<Value>),
     Map(Vec<(Value, Value)>),
+    Struct(Vec<(String, Value)>),
 }
 
 type Row = Vec<(ColumnId, Value)>;
@@ -58,6 +61,11 @@ fn input() -> Vec<Named> {
             ("n", pairs(&[("a", Some(10)), ("c", Some(3))])),
             ("s", text("x")),
             ("k", Value::Int(1)),
+            (
+                "p",
+                lateral::structs(&[Some((1, Some("a"))), Some((2, Some("b")))]),
+            ),
+            ("j", text("{\"f1\":\"a\",\"f2\":\"1\"}")),
         ],
         vec![
             ("id", Value::Int(2)),
@@ -67,6 +75,8 @@ fn input() -> Vec<Named> {
             ("n", pairs(&[])),
             ("s", Value::Null),
             ("k", Value::Int(2)),
+            ("p", lateral::structs(&[None, Some((4, None))])),
+            ("j", text("{\"f1\":\"b\"}")),
         ],
         vec![
             ("id", Value::Int(3)),
@@ -76,6 +86,8 @@ fn input() -> Vec<Named> {
             ("n", Value::Null),
             ("s", text("y")),
             ("k", Value::Null),
+            ("p", Value::Null),
+            ("j", Value::Null),
         ],
         vec![
             ("id", Value::Int(4)),
@@ -85,6 +97,8 @@ fn input() -> Vec<Named> {
             ("n", pairs(&[("z", Some(1))])),
             ("s", text("z")),
             ("k", Value::Int(0)),
+            ("p", Value::List(Vec::new())),
+            ("j", text("oops")),
         ],
     ]
 }
@@ -96,6 +110,10 @@ fn table() -> World {
     let field = |name: &str, data_type: DataType| Field::new(name, data_type, true);
     let ints = DataType::array(DataType::Integer, true);
     let map = DataType::map(DataType::string(), DataType::Integer, true);
+    let pairs = DataType::Struct(vec![
+        field("x", DataType::Integer),
+        field("y", DataType::string()),
+    ]);
     let schema = Schema::new(vec![
         field("id", DataType::Integer),
         field("a", ints.clone()),
@@ -104,6 +122,8 @@ fn table() -> World {
         field("n", map),
         field("s", DataType::string()),
         field("k", DataType::Integer),
+        field("p", DataType::array(pairs, true)),
+        field("j", DataType::string()),
     ]);
     let mut table =
         TableDescription::new(RelationName::named("ice", &["ns"], "h"), "uuid-h", schema);
@@ -216,6 +236,9 @@ fn call(name: &str, values: Vec<Value>) -> Value {
         ("-", [Value::Int(left), Value::Int(right)]) => Value::Int(left - right),
         ("*", [Value::Int(left), Value::Int(right)]) => Value::Int(left * right),
         ("=" | "==", [left, right]) => Value::Bool(left == right),
+        ("and", [left, right]) => {
+            Value::Bool(*left == Value::Bool(true) && *right == Value::Bool(true))
+        }
         (">", [left, right]) => Value::Bool(left > right),
         ("<", [left, right]) => Value::Bool(left < right),
         ("upper", [Value::Text(text)]) => Value::Text(text.to_uppercase()),
@@ -375,6 +398,9 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
         Expr::Cast(found) => cast(eval(&found.input, row, scope), &found.data_type),
         Expr::Call(found) => {
             let name = found.signature.id().name();
+            if matches!(name, "struct" | "named_struct") {
+                return lateral::built(expr, eval_all(&found.arguments, row, scope));
+            }
             if found
                 .arguments
                 .iter()
@@ -407,6 +433,13 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
         | Expr::Lambda(_)
         | Expr::Subquery(_) => panic!("no evaluation for this expression kind"),
     }
+}
+
+fn eval_all(arguments: &[Expr], row: &Row, scope: &[(ColumnId, Value)]) -> Vec<Value> {
+    arguments
+        .iter()
+        .map(|argument| eval(argument, row, scope))
+        .collect()
 }
 
 fn ordered(keys: &[SortKey], left: &Row, right: &Row) -> Ordering {
@@ -480,12 +513,12 @@ fn run(plan: &Plan) -> Vec<Row> {
             rows.sort_by(|left, right| ordered(&node.keys, left, right));
             rows
         }
+        Plan::Generate(node) => lateral::generated(node, run(&node.input)),
+        Plan::Join(node) => lateral::joined(node, run(&node.left), &run(&node.right)),
         Plan::Limit(_)
         | Plan::Aggregate(_)
-        | Plan::Join(_)
         | Plan::DependentJoin(_)
         | Plan::Window(_)
-        | Plan::Generate(_)
         | Plan::SetOperation(_) => panic!("no evaluation for this plan node"),
     }
 }
@@ -506,6 +539,14 @@ fn shown(value: &Value) -> String {
             entries
                 .iter()
                 .map(|(key, value)| format!("{}: {}", shown(key), shown(value)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::Struct(fields) => format!(
+            "Row({})",
+            fields
+                .iter()
+                .map(|(name, value)| format!("{name}={}", shown(value)))
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
@@ -607,9 +648,13 @@ fn refusal_differs(
 }
 
 fn checked(prefixes: &[char], expected_rows: bool) -> Vec<String> {
+    checked_in("lambdas.rows.tsv", prefixes, expected_rows)
+}
+
+fn checked_in(file: &str, prefixes: &[char], expected_rows: bool) -> Vec<String> {
     let lookup = every_function();
     let world = table();
-    let cells = std::fs::read_to_string(fixture("lambdas.rows.tsv")).unwrap();
+    let cells = std::fs::read_to_string(fixture(file)).unwrap();
     let mut wrong = Vec::new();
     let mut seen = 0;
     for line in cells.lines() {

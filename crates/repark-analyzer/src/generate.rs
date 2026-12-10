@@ -60,7 +60,7 @@ fn plain_call(expr: &Expr) -> Option<(&str, &[Expr])> {
     }
 }
 
-fn reads_a_column(args: &[Expr]) -> bool {
+pub(crate) fn reads_a_column(args: &[Expr]) -> bool {
     let mut found = false;
     for arg in args {
         arg.walk(&mut |visit| {
@@ -74,7 +74,7 @@ fn reads_a_column(args: &[Expr]) -> bool {
     found
 }
 
-fn scope_columns(columns: &[Column], names: &[String]) -> Vec<ScopeColumn> {
+pub(crate) fn scope_columns(columns: &[Column], names: &[String]) -> Vec<ScopeColumn> {
     columns
         .iter()
         .enumerate()
@@ -135,7 +135,7 @@ fn whole(value: &Bound) -> Option<i64> {
 }
 
 impl Binder<'_> {
-    fn is_generator(&self, name: &str, count: usize) -> bool {
+    pub(crate) fn is_generator(&self, name: &str, count: usize) -> bool {
         count <= MAX_ARGUMENTS
             && self
                 .inputs
@@ -144,7 +144,7 @@ impl Binder<'_> {
                 .is_ok_and(|resolved| matches!(resolved.declaration.kind(), Kind::Generator(_)))
     }
 
-    fn qualified(&self, alias: Option<&String>) -> Vec<Vec<String>> {
+    pub(crate) fn qualified(&self, alias: Option<&String>) -> Vec<Vec<String>> {
         alias.map_or_else(Vec::new, |alias| {
             self.inputs.dialect.names().qualifiers(Naming {
                 kind: Named::Derived,
@@ -154,7 +154,7 @@ impl Binder<'_> {
         })
     }
 
-    fn generated_call(
+    pub(crate) fn generated_call(
         &mut self,
         origin: &Origin,
         name: &str,
