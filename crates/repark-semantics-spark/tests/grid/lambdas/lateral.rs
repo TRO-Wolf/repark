@@ -381,6 +381,18 @@ fn a_lateral_form_spark_refuses_or_the_engine_cannot_bind_gives_sparks_condition
 }
 
 #[test]
+fn a_generator_over_a_subquery_binds_where_spark_answers_and_falls_back_by_name_where_it_refuses() {
+    let wrong = super::checked_in(FIXTURE, &['v'], false);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_window_named_by_a_group_by_key_falls_back_and_its_neighbours_bind_to_sparks_names_and_types() {
+    let wrong = super::checked_in(FIXTURE, &['w'], false);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
 fn a_lateral_generator_without_a_condition_is_the_generate_a_lateral_view_binds() {
     let view = shape("SELECT id, v FROM ice.ns.h LATERAL VIEW explode(a) t AS v");
     let joined = shape("SELECT id, v FROM ice.ns.h, LATERAL explode(a) t(v)");

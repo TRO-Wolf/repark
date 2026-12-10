@@ -2,7 +2,7 @@ use repark_error::Error;
 use repark_function_api::Determinism;
 use repark_plan_logical::{
     Aggregate, AggregateCall, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan,
-    Project, ProjectItem, Reference, Sort, SubqueryKind, WindowCall, WindowFunction,
+    Project, ProjectItem, Reference, Sort, SubqueryKind, WindowCall, WindowDef, WindowFunction,
 };
 use repark_plan_spec::{
     CastMode, Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit,
@@ -444,11 +444,10 @@ impl Binder<'_> {
         self.misplaced = None;
         let rules = self.inputs.dialect.aggregates();
         if !windows.is_empty() && grouped.having.is_some() {
-            return Err(self.refuse(
-                &Unsupported::Expression("a window in a query with HAVING"),
-                &grouped.input.origin,
-            ));
+            let what = Unsupported::Expression("a window in a query with HAVING");
+            return Err(self.refuse(&what, origin));
         }
+        self.window_key(&keys, &windows, true, origin)?;
         for window in &mut windows {
             if let Err(missing) = regroup_window(&mut window.call, &keys, &made) {
                 let sql = self.column_sql(&from.entries, missing.id);
@@ -471,6 +470,7 @@ impl Binder<'_> {
             project.push(kept);
             columns.push(column);
         }
+        self.window_key(&keys, &windows, false, origin)?;
         self.collected = Some(defs);
         let mut above = Above {
             entries: from.entries,
@@ -741,6 +741,27 @@ impl Binder<'_> {
             )),
             Ok(crate::lookup::Found::Bound(_) | crate::lookup::Found::Ambiguous(_))
         )
+    }
+
+    fn window_key(
+        &self,
+        keys: &[Keyed],
+        windows: &[WindowDef],
+        aggregates: bool,
+        origin: &Origin,
+    ) -> Result<(), Error> {
+        let made: Vec<ColumnId> = windows
+            .iter()
+            .filter(|window| {
+                !aggregates || matches!(window.call.function, WindowFunction::Aggregate(_))
+            })
+            .map(|window| window.column.id)
+            .collect();
+        if keys.iter().any(|key| uses(&key.value, &made)) {
+            let what = Unsupported::Expression("a window named by a GROUP BY key");
+            return Err(self.refuse(&what, origin));
+        }
+        Ok(())
     }
 
     fn keyed(&mut self, value: Bound, origin: &Origin) -> Result<Keyed, Error> {
