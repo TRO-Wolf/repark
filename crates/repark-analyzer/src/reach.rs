@@ -103,10 +103,10 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         | ExprKind::Window { .. }
         | ExprKind::InSubquery { .. }
         | ExprKind::Exists { .. }
-        | ExprKind::ScalarSubquery { .. } => None,
+        | ExprKind::ScalarSubquery { .. }
+        | ExprKind::GroupingSet { .. } => None,
         ExprKind::Lambda { .. } | ExprKind::LambdaVariable { .. } => Some(Unsupported::Lambda),
         ExprKind::NamedArgument { .. } => Some(Unsupported::CallForm("named arguments")),
-        ExprKind::GroupingSet { .. } => Some(Unsupported::GroupingSets),
         ExprKind::TableArgument { .. } => Some(Unsupported::Relation("TableArgument")),
         ExprKind::Regex { .. }
         | ExprKind::Parameter { .. }

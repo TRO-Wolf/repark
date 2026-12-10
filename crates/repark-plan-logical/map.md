@@ -30,7 +30,7 @@ types, the stored form; `PLAN_LOGICAL_BLESS=1` rewrites; `tests/fixtures/spark_o
 | `Filter`, `Sort`, `Limit` | none | the input |
 | `Join` (inner, left, right, full, semi, anti) | none | both sides, the nullable side nulled; semi and anti the left |
 | `DependentJoin` (inner, left, semi, anti, single, mark) | the mark column | outer, then inner (nulled for left and single) |
-| `Aggregate` | each `Define` key, each call, the grouping id of `Sets` | keys (nulled when a set leaves one out), calls, grouping id |
+| `Aggregate` | each `Define` key, each call, the grouping id of `Sets` | keys (nulled when a set leaves one out), calls, grouping id; a set naming a key the aggregate lacks is `Invariant::OneProducer`, a grouping id that is not a never-null bigint is `Invariant::Types`, and each side of both rules has a test in `validate/tests.rs` |
 | `Window` | each call | the input, then the calls |
 | `Generate` | each output column | the input, then the columns |
 | `SetOperation` (union n-ary, intersect, except) | one per position | its columns |
@@ -61,8 +61,7 @@ types, the stored form; `PLAN_LOGICAL_BLESS=1` rewrites; `tests/fixtures/spark_o
   away by the analyzer or refused) until a unit adds them.
 
 **Bridge (stage S2), from the probes of unit A0.** Scan by provider handle and an id projection; session relations
-by handle; `Values`, `Project`, `Filter`, `Sort`, `Limit`, `Join`, `Window`, `Aggregate` (grouping sets after B1
-measures them) and set operations (a projection to the new ids after `Union`) to their DataFusion operators; the
+by handle; `Values`, `Project`, `Filter`, `Sort`, `Limit`, `Join`, `Window`, `Aggregate` (the analyzer binds grouping sets since unit GS1; the bridge measures them after B1) and set operations (a projection to the new ids after `Union`) to their DataFusion operators; the
 output as a projection, or a batch rename when names repeat. Calls and aggregate and window calls by handle;
 `Cast`, `Case`, field access, subqueries (`Exists`, `InSubquery`, `ScalarSubquery` with outer columns) to their
 expressions. Delete and update by probe 3's plan entry. **Not bridged in S2, the statement stays on its old

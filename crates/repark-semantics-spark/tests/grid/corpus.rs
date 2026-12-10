@@ -93,11 +93,12 @@ fn class(item: &Expr) -> &'static str {
     "B or C: a function's printing rule"
 }
 
-fn analyzed(
+pub fn analyzed(
     statement: &Statement,
     catalog: &MemoryCatalog,
     context: &Context,
     lookup: &MemoryFunctions,
+    text: Option<&str>,
 ) -> Result<repark_plan_logical::Statement, Error> {
     let views = ViewBodies::new();
     let settings = snapshot(false);
@@ -109,7 +110,7 @@ fn analyzed(
         dialect: &Spark,
         settings: &settings,
         variables: &[],
-        text: None,
+        text,
     };
     analyze(statement, &inputs)
 }
@@ -121,7 +122,7 @@ fn outcome(
     lookup: &MemoryFunctions,
     plans: &mut Option<String>,
 ) -> String {
-    match analyzed(statement, catalog, context, lookup) {
+    match analyzed(statement, catalog, context, lookup, None) {
         Ok(plan) => {
             if let Some(plans) = plans {
                 write!(plans, "{plan:?}").unwrap();
@@ -165,9 +166,9 @@ struct Standin {
     third: bool,
 }
 
-struct World {
-    catalog: MemoryCatalog,
-    context: Context,
+pub struct World {
+    pub catalog: MemoryCatalog,
+    pub context: Context,
 }
 
 fn read_standins(path: &str) -> BTreeMap<usize, Vec<String>> {
@@ -287,7 +288,7 @@ fn schema_of(
         Source::Fields(fields) => return Ok(fields),
         Source::Query(statement, names) => (statement, names),
     };
-    let bound = analyzed(&statement, catalog, context, lookup)
+    let bound = analyzed(&statement, catalog, context, lookup, None)
         .map_err(|_| "a query that does not bind against the stand-ins before it")?;
     Ok(bound
         .output()
@@ -300,7 +301,7 @@ fn schema_of(
         .collect())
 }
 
-fn standin_world(
+pub fn standin_world(
     texts: &[String],
     lookup: &MemoryFunctions,
     tally: &mut BTreeMap<&'static str, usize>,

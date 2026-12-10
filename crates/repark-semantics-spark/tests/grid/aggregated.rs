@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
+use std::sync::LazyLock;
 
 use repark_plan_logical::{
     AggregateDef, ColumnId, Expr, Grouping, Plan, Project, ProjectItem, SetKind, Statement,
@@ -12,6 +13,8 @@ use crate::composed::{Engine, compare_with_file, judge_all, lines, shape_of, wor
 use crate::sorted::{normal, raw_end};
 use crate::support::fixture;
 use repark_semantics_spark::SPARK_AGGREGATES;
+
+mod sets;
 
 pub fn aggregated() -> AnswerSet {
     AnswerSet::load(
@@ -330,6 +333,50 @@ fn define(seen: &mut Seen, items: &[ProjectItem], columns: &[ColumnId]) {
     }
 }
 
+fn repeats(sets: &[Vec<u32>]) -> bool {
+    let mut seen: Vec<Vec<u32>> = Vec::with_capacity(sets.len());
+    for set in sets {
+        let mut set = set.clone();
+        set.sort_unstable();
+        set.dedup();
+        if seen.contains(&set) {
+            return true;
+        }
+        seen.push(set);
+    }
+    false
+}
+
+fn above_sets(nodes: &[&Plan], columns: &[ColumnId]) -> (usize, Vec<ColumnId>) {
+    for (at, node) in nodes.iter().enumerate() {
+        if let Plan::Aggregate(aggregate) = node
+            && matches!(aggregate.grouping, Grouping::Sets { .. })
+        {
+            let keys: Vec<ColumnId> = aggregate
+                .keys
+                .iter()
+                .map(|key| match key {
+                    ProjectItem::Keep(kept) => kept.id,
+                    ProjectItem::Define(definition) => definition.column.id,
+                })
+                .collect();
+            let shown = columns
+                .iter()
+                .map(|id| {
+                    if keys.contains(id) {
+                        ColumnId::new(u64::MAX)
+                    } else {
+                        *id
+                    }
+                })
+                .chain(keys.iter().copied())
+                .collect();
+            return (at, shown);
+        }
+    }
+    (0, columns.to_vec())
+}
+
 pub fn engine_lines(statement: &Statement) -> [Vec<String>; 3] {
     lines_seen(statement, Seen::new())
 }
@@ -340,9 +387,11 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
     };
     let (nodes, relation) = chain(&query.input);
     let columns: Vec<ColumnId> = relation.shows().iter().map(|shown| shown.id).collect();
-    for node in nodes.iter().rev() {
+    let (sets_at, above) = above_sets(&nodes, &columns);
+    for (at, node) in nodes.iter().enumerate().rev() {
+        let shown = if at < sets_at { &above } else { &columns };
         match node {
-            Plan::Project(project) => define(&mut seen, &project.items, &columns),
+            Plan::Project(project) => define(&mut seen, &project.items, shown),
             Plan::Aggregate(aggregate) => {
                 define(&mut seen, &aggregate.keys, &columns);
                 for definition in &aggregate.aggregates {
@@ -362,6 +411,7 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
             .checked_sub(1)
             .and_then(|above| nodes.get(above))
             .copied();
+        let shown = if at < sets_at { &above } else { &columns };
         match node {
             Plan::Sort(sort) => {
                 for key in &sort.keys {
@@ -373,7 +423,7 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
                         } else {
                             "nulls_last"
                         },
-                        render(&key.value, &columns, &seen)
+                        render(&key.value, shown, &seen)
                     ));
                 }
             }
@@ -390,6 +440,13 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
                     };
                     aggregates.push(headed(&format!("aggregate {name} {mode}"), parts));
                 }
+                if let Grouping::Sets { sets, .. } = &aggregate.grouping {
+                    let width = aggregate.keys.len() + 1 + usize::from(repeats(sets));
+                    for at in columns.len()..columns.len() + width {
+                        keys.push(format!("(group (col {at}))"));
+                    }
+                    continue;
+                }
                 for key in &aggregate.keys {
                     let value = match key {
                         ProjectItem::Keep(reference) => Expr::Column(reference.clone()),
@@ -398,7 +455,7 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
                     keys.push(format!("(group {})", render(&value, &columns, &seen)));
                 }
             }
-            Plan::Filter(filter) => filters.push(render(&filter.condition, &columns, &seen)),
+            Plan::Filter(filter) => filters.push(render(&filter.condition, shown, &seen)),
             _ => {}
         }
     }
@@ -497,16 +554,19 @@ pub fn judge_aggregated<'a>(
         if !one.crashes.is_empty() {
             continue;
         }
-        let counts = judged.tally.entry(shape.clone()).or_default();
         let mut rows = one.rows;
         let walked = answer
             .binding()
             .is_ok_and(|binding| !binding.bound().is_empty() || !binding.filters().is_empty());
         if rows.is_empty()
             && !answer.is_refused()
-            && walked
             && let Ok(Ok(statement)) = engine.bind(answer)
         {
+            rows.extend(set_row(answer.id(), &statement, &shape));
+            if !walked {
+                continue_counts(&mut judged, shape, rows, &one.tally);
+                continue;
+            }
             let seen = if typed_casts(answer) {
                 Seen::with_targets()
             } else {
@@ -529,16 +589,78 @@ pub fn judge_aggregated<'a>(
                 }
             }
         }
-        let [equal, refused, _] = one.tally.values().next().copied().unwrap_or_default();
-        if rows.is_empty() {
-            counts[0] += equal;
-            counts[1] += refused;
-        } else {
-            counts[2] += 1;
-        }
-        judged.rows.extend(rows);
+        continue_counts(&mut judged, shape, rows, &one.tally);
     }
     judged
+}
+
+fn continue_counts(
+    judged: &mut Aggregated,
+    shape: String,
+    rows: BTreeSet<String>,
+    tally: &BTreeMap<String, [usize; 3]>,
+) {
+    let counts = judged.tally.entry(shape).or_default();
+    let [equal, refused, _] = tally.values().next().copied().unwrap_or_default();
+    if rows.is_empty() {
+        counts[0] += equal;
+        counts[1] += refused;
+    } else {
+        counts[2] += 1;
+    }
+    judged.rows.extend(rows);
+}
+
+static SPARK_SETS: LazyLock<BTreeMap<String, String>> = LazyLock::new(|| {
+    std::fs::read_to_string(fixture("expands.tsv"))
+        .unwrap()
+        .lines()
+        .filter_map(|line| line.split_once('\t'))
+        .map(|(cell, sets)| (cell.to_string(), sets.to_string()))
+        .collect()
+});
+
+pub fn engine_sets(statement: &Statement) -> String {
+    let Statement::Query(query) = statement else {
+        return String::new();
+    };
+    let mut found = Vec::new();
+    let mut pending: Vec<&Plan> = vec![&query.input];
+    while let Some(plan) = pending.pop() {
+        if let Plan::Aggregate(node) = plan
+            && let Grouping::Sets { sets, .. } = &node.grouping
+        {
+            let width = node.keys.len();
+            let ids: Vec<String> = sets
+                .iter()
+                .map(|set| left_out(set, width).to_string())
+                .collect();
+            found.push(format!("{width}:{}", ids.join(",")));
+        }
+        pending.extend(plan.inputs());
+    }
+    found.join(";")
+}
+
+pub fn set_row(cell: &str, statement: &Statement, shape: &str) -> Option<String> {
+    let mine = engine_sets(statement);
+    let spark = SPARK_SETS.get(cell).map_or("", String::as_str);
+    (mine != spark).then(|| format!("{cell}\t{shape}\tbinding\tsets\t{mine}\t{spark}"))
+}
+
+#[test]
+fn every_stored_expand_names_a_cell_spark_answered_with_grouping_sets() {
+    let sets = [aggregated(), crate::sorted::sorted()];
+    let stored: BTreeMap<&str, &Answer> = sets
+        .iter()
+        .flat_map(AnswerSet::answers)
+        .map(|answer| (answer.id(), answer))
+        .collect();
+    assert_eq!(SPARK_SETS.len(), 188);
+    for cell in SPARK_SETS.keys() {
+        let answer = stored.get(cell.as_str()).unwrap();
+        assert!(!answer.is_refused(), "{cell}");
+    }
 }
 
 #[test]
@@ -638,6 +760,16 @@ fn every_aggregate_rule_cites_an_aggregated_cell_that_agrees() {
         .filter(|row| !unprinted_where(row))
         .collect();
     assert!(disagreeing.is_empty(), "{disagreeing:#?}");
+}
+
+pub fn left_out(set: &[u32], width: usize) -> u64 {
+    (0..width)
+        .filter(|at| {
+            !set.iter()
+                .any(|key| usize::try_from(*key).ok() == Some(*at))
+        })
+        .map(|at| 1_u64 << (width - 1 - at))
+        .sum()
 }
 
 #[test]

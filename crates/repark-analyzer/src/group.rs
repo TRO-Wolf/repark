@@ -19,6 +19,8 @@ use crate::scope::{Entry, ScopeStack};
 use crate::sort::{Fallback, shown};
 use crate::unsupported::Unsupported;
 
+mod sets;
+
 pub(crate) struct Grouped<'q> {
     pub input: &'q Relation,
     pub keys: Option<&'q [Expr]>,
@@ -412,10 +414,12 @@ impl Binder<'_> {
         let defs = self.collected.take().unwrap_or_default();
         let mut made: Vec<ColumnId> = defs.iter().map(|def| def.column.id).collect();
         self.misplaced = Some(Misplaced::Grouping);
-        let keys = match grouped.keys {
-            Some(keys) => self.grouping_keys(keys, grouped.items, &items, &made, &stack)?,
-            None => Vec::new(),
+        let (keys, grouping) = match grouped.keys {
+            Some(keys) => self.keys_and_sets(keys, grouped.items, &items, &made, &stack)?,
+            None => (Vec::new(), Grouping::Plain),
         };
+        let origin = &grouped.input.origin;
+        let nulled = self.sets_nulled(&keys, &grouping, !windows.is_empty(), origin)?;
         self.misplaced = None;
         let rules = self.inputs.dialect.aggregates();
         if !windows.is_empty() && grouped.having.is_some() {
@@ -455,17 +459,20 @@ impl Binder<'_> {
             lifted: Lift::Nothing,
             windowed: !windows.is_empty(),
         };
-        let condition = self.having_lifted(grouped.having, &columns, &mut above, &mut project)?;
+        let condition = self.having_lifted(grouped.having, &columns, &mut above, &mut project);
+        let condition = self.named_under_sets(condition, nulled.is_some(), origin)?;
         let sorted = if order.is_empty() {
             Vec::new()
         } else {
-            self.grouped_order(order, &columns, &above, &mut project)?
+            let sorted = self.grouped_order(order, &columns, &above, &mut project);
+            let sorted = self.named_under_sets(sorted, nulled.is_some(), origin)?;
+            self.sets_order(order, sorted, &project, &keys, nulled.is_some(), origin)?
         };
         let aggregates = self.collected.take().unwrap_or_default();
         let mut plan = Plan::Aggregate(Aggregate {
             input: Box::new(from.plan),
             keys: keys.into_iter().map(|key| key.item).collect(),
-            grouping: Grouping::Plain,
+            grouping,
             aggregates,
         });
         plan = crate::window::windowed(plan, windows);
@@ -485,6 +492,9 @@ impl Binder<'_> {
                 input: Box::new(plan),
                 keys: sorted,
             });
+        }
+        if let Some(nulled) = nulled {
+            self.sets_above(&mut plan, &mut columns, nulled, hidden, origin)?;
         }
         if hidden {
             plan = Plan::Project(Project {

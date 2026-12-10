@@ -3,10 +3,11 @@ use repark_function_api::{FunctionId, Mode, Output, ResolvedSignature};
 use repark_types::{DataType, Field, Scalar, Schema};
 
 use super::validate;
+use crate::expr::Reference;
 use crate::expr::{CastKind, Expr, Subquery, SubqueryKind};
 use crate::id::Ids;
 use crate::invariant::Invariant;
-use crate::plan::{DependentKind, JoinKind, Plan, SetKind};
+use crate::plan::{DependentKind, Grouping, JoinKind, Plan, ProjectItem, SetKind};
 use crate::statement::{Delete, OutputColumn, Statement};
 use crate::table::{CatalogRef, Scan, ScanSource, TableRef};
 
@@ -464,4 +465,75 @@ fn every_invariant_has_a_number_and_a_title() {
     let numbers: Vec<u32> = Invariant::ALL.iter().map(|i| i.number()).collect();
     assert_eq!(numbers, (1..=10).collect::<Vec<u32>>());
     assert_eq!(Invariant::Types.label(), "3 (types are written and agree)");
+}
+
+fn grouped_by_sets(sets: Vec<Vec<u32>>, id_nullable: bool, above_nullable: bool) -> Statement {
+    grouped_by(sets, DataType::Long, id_nullable, above_nullable)
+}
+
+fn grouped_by(
+    sets: Vec<Vec<u32>>,
+    id_type: DataType,
+    id_nullable: bool,
+    above_nullable: bool,
+) -> Statement {
+    let mut ids = Ids::new();
+    let column = ids.column("k", DataType::Integer, false);
+    let id = column.id;
+    let values = Plan::values(vec![column], vec![vec![Expr::literal(Scalar::Integer(1))]]);
+    let key = values.shows()[0].keep();
+    let grouping = Grouping::Sets {
+        sets,
+        id: ids.column("spark_grouping_id", id_type, id_nullable),
+    };
+    let above = ProjectItem::Keep(Reference {
+        id,
+        data_type: DataType::Integer,
+        nullable: above_nullable,
+    });
+    let plan = values
+        .aggregate(vec![key], grouping, Vec::new())
+        .project(vec![above]);
+    Statement::query(plan, &[(id, "k")])
+}
+
+#[test]
+fn invariant_2_a_grouping_set_that_names_a_key_the_aggregate_lacks_is_rejected() {
+    validate(&grouped_by_sets(vec![vec![0], Vec::new()], false, true)).unwrap();
+    assert_eq!(
+        rejected(&grouped_by_sets(vec![vec![1], Vec::new()], false, true)),
+        Invariant::OneProducer
+    );
+}
+
+#[test]
+fn invariant_3_a_grouping_id_that_may_be_null_is_rejected() {
+    validate(&grouped_by_sets(vec![vec![0]], false, false)).unwrap();
+    assert_eq!(
+        rejected(&grouped_by_sets(vec![vec![0]], true, false)),
+        Invariant::Types
+    );
+}
+
+#[test]
+fn invariant_3_a_grouping_id_that_is_not_bigint_is_rejected() {
+    validate(&grouped_by(vec![vec![0]], DataType::Long, false, false)).unwrap();
+    assert_eq!(
+        rejected(&grouped_by(vec![vec![0]], DataType::Integer, false, false)),
+        Invariant::Types
+    );
+}
+
+#[test]
+fn invariant_3_a_key_a_set_leaves_out_is_nullable_above_and_a_key_in_every_set_is_not() {
+    validate(&grouped_by_sets(vec![vec![0], Vec::new()], false, true)).unwrap();
+    assert_eq!(
+        rejected(&grouped_by_sets(vec![vec![0], Vec::new()], false, false)),
+        Invariant::Types
+    );
+    validate(&grouped_by_sets(vec![vec![0], vec![0]], false, false)).unwrap();
+    assert_eq!(
+        rejected(&grouped_by_sets(vec![vec![0], vec![0]], false, true)),
+        Invariant::Types
+    );
 }

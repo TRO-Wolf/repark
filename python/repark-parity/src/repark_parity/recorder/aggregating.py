@@ -276,6 +276,52 @@ TYPE_FORMS = (
     "SELECT collect_set(a) FROM {v}",
     "SELECT first(a), count(a) FROM {v} GROUP BY b",
 )
+GROUPING_SETS = (
+    "SELECT a, b, count(*) FROM {v} GROUP BY ROLLUP(a, b)",
+    "SELECT a, b, count(*) FROM {v} GROUP BY CUBE(a, b)",
+    "SELECT a, count(*) FROM {v} GROUP BY GROUPING SETS ((a), (a))",
+    "SELECT a, b FROM {v} GROUP BY GROUPING SETS ((a, b), (a))",
+    "SELECT a FROM {v} GROUP BY GROUPING SETS ((a))",
+    "SELECT count(*) FROM {v} GROUP BY GROUPING SETS (())",
+    "SELECT a, b, count(*) FROM {v} GROUP BY a, ROLLUP(b)",
+    "SELECT a, b FROM {v} GROUP BY a, b GROUPING SETS ((a), (b), ())",
+    "SELECT a + 1, count(*) FROM {v} GROUP BY ROLLUP(a)",
+    "SELECT a + b AS s, count(*) FROM {v} GROUP BY ROLLUP(a + b)",
+    "SELECT a, count(*) FROM {v} GROUP BY ROLLUP(1)",
+    "SELECT a AS x, count(*) FROM {v} GROUP BY ROLLUP(x)",
+    "SELECT a, b, count(*) FROM {v} GROUP BY a, b WITH CUBE",
+    "SELECT a, b, count(*) FROM {v} GROUP BY GROUPING SETS ((a, b), ROLLUP(a, b))",
+    "SELECT a, sum(a) FROM {v} GROUP BY ROLLUP(a)",
+    "SELECT a, count(*) FROM {v} GROUP BY ROLLUP(a) HAVING count(*) > 0",
+    "SELECT a, count(*) FROM {v} GROUP BY ROLLUP(a, b) ORDER BY a",
+    "SELECT count(*) FROM {v} GROUP BY ROLLUP(a, b) ORDER BY b",
+    "SELECT a, count(DISTINCT b) FROM {v} GROUP BY CUBE(a)",
+    "SELECT a, sum(b) OVER () FROM {v} GROUP BY ROLLUP(a, b)",
+    "SELECT a, grouping(a) FROM {v} GROUP BY ROLLUP(a)",
+    "SELECT count(*) FROM {v} GROUP BY ROLLUP(count(*))",
+    "SELECT a FROM {v} GROUP BY ROLLUP(a, b) HAVING b > 0",
+    "SELECT b FROM {v} GROUP BY ROLLUP(a)",
+    "SELECT coalesce(a, 0) FROM {v} GROUP BY ROLLUP(a)",
+    "SELECT a FROM {v} GROUP BY ROLLUP(3)",
+    "SELECT a, b FROM {v} GROUP BY GROUPING SETS (a, b)",
+    "SELECT a, b FROM {v} GROUP BY CUBE(a), ROLLUP(b)",
+    "SELECT DISTINCT a FROM {v} GROUP BY ROLLUP(a, b)",
+    "SELECT a, b, count(*) FROM {v} GROUP BY CUBE((a, b))",
+    "SELECT a, b, c, count(*) FROM (SELECT a, b, a + b AS c FROM {v}) t GROUP BY CUBE(a, b, c)",
+    "SELECT a, b, c, d, count(*) FROM (SELECT a, b, a + b AS c, a - b AS d FROM {v}) t "
+    "GROUP BY ROLLUP(a, b, c, d)",
+    "SELECT a + b, a AS x, b, count(*) FROM {v} GROUP BY CUBE(a + b, x, 3)",
+    "SELECT a, b, a + b, count(*) FROM {v} GROUP BY a, ROLLUP(b), CUBE(a + b)",
+    "SELECT a, b, count(*) FROM {v} GROUP BY GROUPING SETS (ROLLUP(a), CUBE(b), (a, b))",
+    "SELECT 1 AS one FROM {v} GROUP BY GROUPING SETS (())",
+    "SELECT a, b, count(*) FROM {v} GROUP BY GROUPING SETS ((a, a, b), (b, b))",
+    "SELECT b, count(DISTINCT a), sum(DISTINCT b) FROM {v} GROUP BY GROUPING SETS ((a), (b), ())",
+    "SELECT a, b, sum(b) FROM {v} GROUP BY CUBE(a, b) HAVING a IS NULL OR sum(b) > 0",
+    "SELECT a, b, count(*) FROM {v} GROUP BY ROLLUP(a, b) ORDER BY b, count(*) DESC",
+    "SELECT s.x, s.n + 1 FROM (SELECT a AS x, count(*) AS n FROM {v} GROUP BY CUBE(a)) s",
+    "SELECT a, count(*) FROM {v} GROUP BY ROLLUP(a) "
+    "UNION ALL SELECT a, count(*) FROM {v} GROUP BY a",
+)
 HAVING_ORDERS = (
     "SELECT sum(a) FROM p GROUP BY a HAVING sum(a) > 0 ORDER BY sum(a)",
     "SELECT avg(b) FROM p GROUP BY a HAVING avg(b) > 0 ORDER BY avg(b)",
@@ -534,4 +580,17 @@ def every_having_order() -> list[Statement]:
             statement = _cell(pair_view("0", "1"), question, [(ANSI_KEY, ansi)])
             statement["shape"] = "havingorder"
             out.append(statement)
+    return out
+
+
+def every_grouping_set() -> list[Statement]:
+    """Return each grouping-set form over both pair views in both ANSI settings."""
+    out: list[Statement] = []
+    for form in GROUPING_SETS:
+        for view in ("p", "q"):
+            for ansi in ("true", "false"):
+                question = form.format(v=view)
+                statement = _cell(pair_view("0", "1"), question, [(ANSI_KEY, ansi)])
+                statement["shape"] = "groupingsets"
+                out.append(statement)
     return out

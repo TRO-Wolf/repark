@@ -2,23 +2,22 @@ cell	shape	kind	field	engine	spark
 a3c.k100	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k103	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k104	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-a3c.k110	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k110	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
 a3c.k113	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k115	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k117	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
-a3c.k119	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k119	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
 a3c.k126	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k127	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k129	corpus	binding	filters		
 a3c.k132	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
-a3c.k133	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k134	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k136	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3c.k137	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k137	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3c.k140	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k142	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k143	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.k145	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k145	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
 a3c.k148	corpus	error text	condition	not yet: a call with DISTINCT	INVALID_WITHIN_GROUP_EXPRESSION.MISMATCH_WITH_DISTINCT_INPUT
 a3c.k15	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k150	corpus	binding	filters		
@@ -33,7 +32,7 @@ a3c.k173	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate ave
 a3c.k176	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3c.k179	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k18	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k181	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k181	corpus	error text	condition	not yet: the function grouping_id	UNRESOLVED_ROUTINE
 a3c.k182	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 a3c.k185	corpus	binding	filters		
 a3c.k186	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
@@ -50,11 +49,11 @@ a3c.k212	corpus	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_
 a3c.k213	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k214	corpus	binding	filters		
 a3c.k216	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
-a3c.k22	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k22	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k225	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k226	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k227	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.k23	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k23	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k230	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k231	corpus	binding	filters		
 a3c.k233	corpus	binding	filters		
@@ -64,9 +63,9 @@ a3c.k241	corpus	binding	filters
 a3c.k242	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
 a3c.k245	corpus	binding	filters		
 a3c.k248	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
-a3c.k249	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k249	corpus	refuses where Spark answers	outcome	not yet: the function grouping_id	answered
 a3c.k25	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k250	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k250	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3c.k252	corpus	binding	filters		
 a3c.k257	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k258	corpus	error text	condition	not yet: a call with DISTINCT	UNRESOLVED_ROUTINE
@@ -88,19 +87,19 @@ a3c.k294	corpus	refuses where Spark answers	outcome	not yet: a lateral column al
 a3c.k296	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k299	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k302	corpus	binding	filters		
-a3c.k303	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.k306	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.k307	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.k308	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k303	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+a3c.k306	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
+a3c.k307	corpus	refuses where Spark answers	outcome	not yet: the function grouping_id	answered
+a3c.k308	corpus	refuses where Spark answers	outcome	not yet: the function grouping__id	answered
 a3c.k31	corpus	binding	filters		
 a3c.k311	corpus	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 a3c.k312	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
-a3c.k315	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k315	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k322	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k326	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k327	corpus	binding	filters		
 a3c.k331	corpus	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
-a3c.k336	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k336	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k340	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k341	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k342	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
@@ -109,34 +108,33 @@ a3c.k344	corpus	refuses where Spark answers	outcome	not yet: the expression Pipe
 a3c.k349	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k353	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k354	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3c.k355	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k356	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-a3c.k357	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k357	corpus	error text	condition	not yet: the function grouping	UNRESOLVED_ROUTINE
 a3c.k359	corpus	error text	condition	not yet: the function nosuchfn	UNRESOLVED_ROUTINE
 a3c.k360	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k361	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k365	corpus	binding	filters		
 a3c.k368	corpus	binding	keys	(group (col 0)); (group (col 1))	(group (attribute x)); (group (attribute y))
-a3c.k369	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k369	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
 a3c.k370	corpus	error text	condition	not yet: the function grouping_id	UNSUPPORTED_GROUPING_EXPRESSION
 a3c.k371	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k372	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k373	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
-a3c.k374	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k374	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
 a3c.k375	corpus	refuses where Spark answers	outcome	not yet: the expression Alias	answered
 a3c.k376	corpus	error text	condition	not yet: the expression an extraction from a value that is no column	INVALID_EXTRACT_BASE_FIELD_TYPE
 a3c.k377	corpus	error text	condition	not yet: the expression a window in a query with HAVING	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3c.k381	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k381	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
 a3c.k382	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k390	corpus	binding	filters		
 a3c.k393	corpus	binding	filters		
-a3c.k394	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k394	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
 a3c.k396	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
-a3c.k398	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k398	corpus	refuses where Spark answers	outcome	not yet: the function grouping__id	answered
 a3c.k399	corpus	error text	condition	not yet: the expression an extraction from a value that is no column	INVALID_EXTRACT_BASE_FIELD_TYPE
 a3c.k4	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-a3c.k40	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.k400	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k40	corpus	refuses where Spark answers	outcome	not yet: the function grouping_id	answered
+a3c.k400	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k402	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k404	corpus	error text	condition	not yet: the expression an extraction from a value that is no column	INVALID_EXTRACT_BASE_FIELD_TYPE
 a3c.k405	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -144,23 +142,22 @@ a3c.k407	corpus	refuses where Spark answers	outcome	not yet: the call named_stru
 a3c.k41	corpus	error text	condition	not yet: the function nosuchfn	UNRESOLVED_ROUTINE
 a3c.k410	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k412	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
-a3c.k413	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k413	corpus	error text	condition	not yet: the function grouping__id	UNRESOLVED_ROUTINE
 a3c.k415	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k42	corpus	binding	filters	(col 0) (col 0)	(col 0)
 a3c.k420	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k422	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k427	corpus	error text	condition	not yet: the non-scalar function count	UNRESOLVED_ROUTINE
-a3c.k428	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k428	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
 a3c.k429	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k43	corpus	binding	filters		
-a3c.k433	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k433	corpus	refuses where Spark answers	outcome	not yet: the function GROUPING	answered
 a3c.k434	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k435	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	MISSING_AGGREGATION
 a3c.k437	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k438	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
-a3c.k442	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k442	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3c.k443	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k444	corpus	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE	UNRESOLVED_ROUTINE
+a3c.k444	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k446	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k449	corpus	refuses where Spark answers	outcome	not yet: the call double in an inline table, whose foldability is not declared	answered
 a3c.k45	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -178,10 +175,10 @@ a3c.k471	corpus	refuses where Spark answers	outcome	not yet: the call map in an 
 a3c.k474	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k475	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3c.k477	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.k481	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k481	corpus	refuses where Spark answers	outcome	not yet: the function GROUPING	answered
 a3c.k482	corpus	error text	condition	not yet: the call named_struct in an inline table, whose foldability is not declared	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k484	corpus	binding	filters		
-a3c.k487	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k487	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
 a3c.k49	corpus	binding	filters		
 a3c.k490	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3c.k493	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
@@ -191,7 +188,7 @@ a3c.k55	corpus	refuses where Spark answers	outcome	not yet: an outer reference	a
 a3c.k56	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k57	corpus	binding	filters		
 a3c.k6	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k61	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
+a3c.k61	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
 a3c.k62	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k66	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k67	corpus	binding	filters		
@@ -200,7 +197,6 @@ a3c.k7	corpus	error text	condition	not yet: the function __repark_values_cell	UN
 a3c.k70	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k71	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k74	corpus	binding	filters		
-a3c.k76	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k78	corpus	error text	condition	not yet: the non-scalar function count	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE
 a3c.k82	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k83	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -210,25 +206,15 @@ a3c.k88	corpus	binding	filters
 a3c.k89	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k9	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k90	corpus	binding	filters		
-a3c.k94	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.k95	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
 a3c.k97	corpus	refuses where Spark answers	outcome	not yet: the expression Alias	answered
 a3c.k99	corpus	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 a3c.s1.above1072	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
-a3c.s1.above1096	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above1106	above	error text	condition	not yet: the function grouping	UNSUPPORTED_GROUPING_EXPRESSION
-a3c.s1.above1185	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.s1.above121	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above1272	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above146	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
 a3c.s1.above148	above	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
-a3c.s1.above260	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.s1.above469	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.s1.above585	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.s1.above589	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
-a3c.s1.above595	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.above632	above	error text	condition	not yet: the function grouping	UNSUPPORTED_GROUPING_EXPRESSION
-a3c.s1.above993	above	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE	answered
 a3c.s1.calls1056	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls1147	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
 a3c.s1.calls143	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
@@ -355,6 +341,44 @@ agg2.s1.havingorder91	havingorder	binding	aggregates	(aggregate average all (col
 agg2.s1.havingorder91	havingorder	binding	keys	(order asc nulls_first (aggregateexpression (tryavg (col 1)))); (group (col 0))	(order asc nulls_first (aggregateexpression (average (col 1)))); (group (col 0))
 agg2.s1.havingorder98	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 agg2.s1.havingorder99	havingorder	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
+gs1.s1.groupingsets128	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets129	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets130	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets131	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets132	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets133	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets134	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets135	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets152	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+gs1.s1.groupingsets153	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+gs1.s1.groupingsets32	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+gs1.s1.groupingsets33	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+gs1.s1.groupingsets36	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets37	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets38	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets39	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
+gs1.s1.groupingsets68	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	UNRESOLVED_COLUMN.WITH_SUGGESTION
+gs1.s1.groupingsets69	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	UNRESOLVED_COLUMN.WITH_SUGGESTION
+gs1.s1.groupingsets70	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	UNRESOLVED_COLUMN.WITH_SUGGESTION
+gs1.s1.groupingsets71	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	UNRESOLVED_COLUMN.WITH_SUGGESTION
+gs1.s1.groupingsets76	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a window	MISSING_AGGREGATION
+gs1.s1.groupingsets77	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a window	MISSING_AGGREGATION
+gs1.s1.groupingsets78	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a window	MISSING_AGGREGATION
+gs1.s1.groupingsets79	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with a window	MISSING_AGGREGATION
+gs1.s1.groupingsets80	groupingsets	refuses where Spark answers	outcome	not yet: the function grouping	answered
+gs1.s1.groupingsets81	groupingsets	refuses where Spark answers	outcome	not yet: the function grouping	answered
+gs1.s1.groupingsets82	groupingsets	refuses where Spark answers	outcome	not yet: the function grouping	answered
+gs1.s1.groupingsets83	groupingsets	refuses where Spark answers	outcome	not yet: the function grouping	answered
+gs1.s1.groupingsets84	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with an aggregate in a grouping set	MISSING_GROUP_BY
+gs1.s1.groupingsets85	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with an aggregate in a grouping set	MISSING_GROUP_BY
+gs1.s1.groupingsets86	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with an aggregate in a grouping set	MISSING_GROUP_BY
+gs1.s1.groupingsets87	groupingsets	error text	condition	not yet: GROUPING SETS, ROLLUP or CUBE with an aggregate in a grouping set	MISSING_GROUP_BY
+gs1.s1.groupingsets88	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
+gs1.s1.groupingsets89	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
+gs1.s1.groupingsets90	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
+gs1.s1.groupingsets91	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
+gs1.s1.groupingsets96	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+gs1.s1.groupingsets97	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
 va3.d.danger242	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger243	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger244	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
