@@ -12,7 +12,7 @@ use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
-use crate::output::{Shape, Subqueried};
+use crate::output::Shape;
 use crate::relation::{Output, OutputItem, stack_of};
 use crate::rules::{GroupSource, HavingSource, Misplaced, Offending};
 use crate::scope::{Entry, ScopeStack};
@@ -20,7 +20,10 @@ use crate::sort::{Fallback, shown};
 use crate::unsupported::Unsupported;
 
 pub(crate) mod grouping;
+mod qualify;
 mod sets;
+
+pub(crate) use qualify::qualified;
 
 pub(crate) struct Grouped<'q> {
     pub input: &'q Relation,
@@ -92,7 +95,8 @@ fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Re
                 .try_for_each(|value| regroup(value, keys, made)),
             SubqueryKind::Scalar | SubqueryKind::Exists | SubqueryKind::Quantified { .. } => Ok(()),
         },
-        Bound::Literal(_) | Bound::Outer(_) | Bound::Variable(_) | Bound::Lambda(_) => Ok(()),
+        Bound::Literal(_) | Bound::Outer(_) | Bound::Variable(_) => Ok(()),
+        Bound::Lambda(lambda) => regroup(&mut lambda.body, keys, made),
         Bound::Call(call) => call
             .arguments
             .iter_mut()
@@ -391,6 +395,17 @@ impl Binder<'_> {
         order: &[SortItem],
         ctes: &[&'q Cte],
     ) -> Result<Output, Error> {
+        let lambda = grouped
+            .keys
+            .into_iter()
+            .flatten()
+            .chain(grouped.items.iter())
+            .chain(grouped.having)
+            .chain(order.iter().map(|item| &item.value))
+            .find_map(|expr| self.lambda_outside_aggregate(expr));
+        if let Some(origin) = lambda {
+            return Err(self.refuse(&crate::lambda::GROUPED, &origin));
+        }
         let outer = std::mem::take(&mut self.aliases);
         let saved = (
             self.collected.take(),
@@ -940,61 +955,4 @@ fn keys_of(above: &Above<'_>) -> ScopeStack {
             })
             .collect(),
     )
-}
-
-pub(crate) fn qualified(shape: &Shape, stack: &ScopeStack) -> Shape {
-    let mut out = shape.clone();
-    let mut pending = vec![&mut out];
-    while let Some(current) = pending.pop() {
-        if let Shape::Column(name) = &*current {
-            if let Some(path) = qualifier_of(name, stack) {
-                *current = Shape::Path(path);
-            }
-            continue;
-        }
-        match current {
-            Shape::Field { input, .. }
-            | Shape::Cast { input, .. }
-            | Shape::Collate { input, .. } => {
-                pending.push(input);
-            }
-            Shape::Element { input, key } => {
-                pending.push(input);
-                pending.push(key);
-            }
-            Shape::Call { arguments, .. } | Shape::Subquery(Subqueried::In(arguments, _)) => {
-                pending.extend(arguments.iter_mut());
-            }
-            Shape::Case {
-                branches,
-                otherwise,
-            } => {
-                for (condition, value) in branches {
-                    pending.push(condition);
-                    pending.push(value);
-                }
-                if let Some(value) = otherwise {
-                    pending.push(value);
-                }
-            }
-            Shape::Alias(_)
-            | Shape::Column(_)
-            | Shape::Path(_)
-            | Shape::Expanded(_)
-            | Shape::Literal(_)
-            | Shape::Subquery(Subqueried::Scalar(_) | Subqueried::Exists(_)) => {}
-        }
-    }
-    out
-}
-
-fn qualifier_of(name: &str, stack: &ScopeStack) -> Option<Vec<String>> {
-    let (entry, _) = stack
-        .innermost()?
-        .columns()
-        .find(|(_, column)| column.name.eq_ignore_ascii_case(name))?;
-    let qualifier = entry.qualifiers.iter().max_by_key(|parts| parts.len())?;
-    let mut path = qualifier.clone();
-    path.push(name.to_string());
-    Some(path)
 }

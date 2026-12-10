@@ -38,6 +38,11 @@ pub enum Shape {
         collation: String,
     },
     Subquery(Subqueried),
+    Lambda {
+        body: Box<Shape>,
+        arity: usize,
+    },
+    Variable,
 }
 
 #[derive(Clone)]
@@ -61,6 +66,8 @@ pub enum ShapeKind {
     Case,
     Collate,
     Subquery,
+    Lambda,
+    Variable,
 }
 
 fn holds_string(data_type: &DataType) -> bool {
@@ -155,7 +162,12 @@ impl Shape {
                 | Shape::Path(_)
                 | Shape::Expanded(_)
                 | Shape::Field { .. }
-                | Shape::Element { .. } => Strength::Implicit,
+                | Shape::Element { .. }
+                | Shape::Variable => Strength::Implicit,
+                Shape::Lambda { body, .. } => {
+                    pending.push(body);
+                    Strength::Default
+                }
                 Shape::Call { arguments, .. } => {
                     pending.extend(arguments.iter());
                     Strength::Default
@@ -189,6 +201,8 @@ impl Shape {
             Shape::Case { .. } => ShapeKind::Case,
             Shape::Collate { .. } => ShapeKind::Collate,
             Shape::Subquery(_) => ShapeKind::Subquery,
+            Shape::Lambda { .. } => ShapeKind::Lambda,
+            Shape::Variable => ShapeKind::Variable,
         }
     }
 }
@@ -209,6 +223,8 @@ impl ShapeKind {
             ShapeKind::Case => "a CASE",
             ShapeKind::Collate => "a COLLATE",
             ShapeKind::Subquery => "a subquery",
+            ShapeKind::Lambda => "a lambda",
+            ShapeKind::Variable => "a lambda variable",
         }
     }
 }

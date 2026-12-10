@@ -205,7 +205,13 @@ pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
         }
         Expr::Literal(value) => format!("(lit {})", value.sql()),
         Expr::Call(call) => {
-            let name = call.signature.id().name();
+            let name = match call.signature.id().name() {
+                "transform" => "arraytransform",
+                "filter" => "arrayfilter",
+                "exists" => "arrayexists",
+                "forall" => "arrayforall",
+                other => other,
+            };
             let mut parts: Vec<String> = call.arguments.iter().map(inner).collect();
             if name == "split" && parts.len() == 2 {
                 parts.push("(lit -1)".to_string());
@@ -250,7 +256,17 @@ pub fn render(expr: &Expr, columns: &[ColumnId], seen: &Seen) -> String {
                 .get(&reference.id)
                 .map_or("(attribute ?)", String::as_str)
         ),
-        Expr::Variable(_) | Expr::Lambda(_) => "(fn)".to_string(),
+        Expr::Variable(_) => "(namedlambdavariable)".to_string(),
+        Expr::Lambda(lambda) => {
+            let mut parts = vec![inner(&lambda.body)];
+            parts.extend(
+                lambda
+                    .parameters
+                    .iter()
+                    .map(|_| "(namedlambdavariable)".to_string()),
+            );
+            headed("lambdafunction", parts)
+        }
     }
 }
 

@@ -10,6 +10,7 @@ mod generate;
 mod group;
 mod inline;
 mod join;
+mod lambda;
 mod lookup;
 mod output;
 mod prepass;

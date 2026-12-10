@@ -484,33 +484,65 @@ pub(crate) fn map_contains_key_rule(input: &RuleInput<'_>) -> Result<Bound, Refu
     })
 }
 
-pub(crate) fn element_variables(
-    input: &RuleInput<'_>,
-    index: usize,
-) -> Result<Vec<Variable>, Refusal> {
+fn element_variable(input: &RuleInput<'_>, index: usize) -> Result<(usize, Variable), Refusal> {
     let arity = input
         .arguments
         .get(index)
         .and_then(|argument| argument.lambda)
         .ok_or_else(|| internal("not a lambda"))?;
-    let element = match input.arguments.first().map(|argument| &argument.data_type) {
-        Some(DataType::Array {
-            element,
-            contains_null,
-        }) => Variable {
+    require_array(input)?;
+    let Some(DataType::Array {
+        element,
+        contains_null,
+    }) = input.arguments.first().map(|argument| &argument.data_type)
+    else {
+        return Err(internal("an array"));
+    };
+    Ok((
+        arity,
+        Variable {
             data_type: element.as_ref().clone(),
             nullable: *contains_null,
         },
-        Some(_) | None => Variable {
-            data_type: DataType::Null,
-            nullable: true,
-        },
-    };
-    let index_variable = Variable {
-        data_type: DataType::Integer,
-        nullable: false,
-    };
-    Ok([element, index_variable].into_iter().take(arity).collect())
+    ))
+}
+
+pub(crate) fn element_variables(
+    input: &RuleInput<'_>,
+    index: usize,
+) -> Result<Vec<Variable>, Refusal> {
+    let (arity, element) = element_variable(input, index)?;
+    if arity == 2 {
+        let index_variable = Variable {
+            data_type: DataType::Integer,
+            nullable: false,
+        };
+        return Ok(vec![element, index_variable]);
+    }
+    Ok(vec![element])
+}
+
+pub(crate) fn element_only_variables(
+    input: &RuleInput<'_>,
+    index: usize,
+) -> Result<Vec<Variable>, Refusal> {
+    element_variable(input, index).map(|(_, element)| vec![element])
+}
+
+fn require_predicate(input: &RuleInput<'_>) -> Result<(), Refusal> {
+    let body = input
+        .arguments
+        .get(1)
+        .ok_or_else(|| internal("no lambda"))?;
+    if matches!(body.data_type, DataType::Boolean | DataType::Null) {
+        return Ok(());
+    }
+    Err(unexpected_input(
+        1,
+        &Expect::Exact(DataType::Boolean),
+        &body.data_type,
+        keep(input),
+    ))
 }
 
 fn require_array(input: &RuleInput<'_>) -> Result<(), Refusal> {
@@ -540,6 +572,7 @@ pub(crate) fn transform_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 
 pub(crate) fn filter_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     require_array(input)?;
+    require_predicate(input)?;
     let found = first_type(input)?;
     let nullable = input.arguments.first().is_some_and(|a| a.nullable);
     Ok(Bound {
@@ -720,6 +753,7 @@ pub(crate) fn map_values_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
 
 pub(crate) fn predicate_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     require_array(input)?;
+    require_predicate(input)?;
     let nullable = input.arguments.iter().any(|a| a.nullable);
     Ok(Bound {
         conversions: keep(input),

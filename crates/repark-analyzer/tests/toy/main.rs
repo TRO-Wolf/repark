@@ -101,7 +101,9 @@ impl OutputNames for ToyOutput {
             | Shape::Cast { .. }
             | Shape::Case { .. }
             | Shape::Collate { .. }
-            | Shape::Subquery(_) => None,
+            | Shape::Subquery(_)
+            | Shape::Lambda { .. }
+            | Shape::Variable => None,
         }
     }
 

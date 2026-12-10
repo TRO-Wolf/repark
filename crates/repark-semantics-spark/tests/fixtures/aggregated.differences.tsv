@@ -28,7 +28,6 @@ a3c.k162	corpus	binding	keys	(order asc nulls_first (aggregateexpression (max (c
 a3c.k168	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k170	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k173	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
-a3c.k176	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3c.k179	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k18	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k181	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE

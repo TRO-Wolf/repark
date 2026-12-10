@@ -154,6 +154,8 @@ pub const CAST_FUNCTIONS: &[&str] = &[
     "timestamp",
 ];
 
+const VARIABLE: &str = "namedlambdavariable()";
+
 fn written_cast(function: &FunctionId) -> bool {
     matches!(function.origin(), Origin::Builtin) && CAST_FUNCTIONS.contains(&function.name())
 }
@@ -242,6 +244,12 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
             "collate({}, {collation})",
             printed(input, sql, depth)?
         )),
+        Shape::Variable => Some(VARIABLE.to_string()),
+        Shape::Lambda { body, arity } => {
+            let mut parts = vec![printed(body, sql, depth)?];
+            parts.extend(std::iter::repeat_n(VARIABLE.to_string(), *arity));
+            Some(format!("lambdafunction({})", parts.join(", ")))
+        }
         Shape::Subquery(Subqueried::Scalar(outer)) => {
             Some(format!("scalarsubquery({})", outer.join(", ")))
         }
@@ -285,7 +293,9 @@ impl OutputNames for SparkOutputNames {
             | Shape::Cast { .. }
             | Shape::Case { .. }
             | Shape::Collate { .. }
-            | Shape::Subquery(_) => printed(shape, false, Depth::START),
+            | Shape::Subquery(_)
+            | Shape::Lambda { .. }
+            | Shape::Variable => printed(shape, false, Depth::START),
         }
     }
 

@@ -78,7 +78,6 @@ gn.k254	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED
 gn.k255	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k260	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k261	corpus	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
-gn.k262	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 gn.k263	corpus	binding	items	(unixtimestamp)	(unixtimestamp (currenttimestamp) (lit 'yyyy-MM-dd HH:mm:ss'))
 gn.k266	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k270	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
@@ -480,8 +479,6 @@ gn.s1.lateral818	lateral	error text	condition	not yet: the error UNSUPPORTED_GEN
 gn.s1.lateral819	lateral	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NOT_GENERATOR	UNSUPPORTED_GENERATOR.NOT_GENERATOR
 gn.s1.lateral820	lateral	error text	condition	not yet: the function nope	ROUTINE_NOT_FOUND
 gn.s1.lateral821	lateral	error text	condition	not yet: the function nope	ROUTINE_NOT_FOUND
-gn.s1.lateral834	lateral	refuses where Spark answers	outcome	not yet: a lambda	answered
-gn.s1.lateral835	lateral	refuses where Spark answers	outcome	not yet: a lambda	answered
 gn.s1.lists0	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists1	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists100	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -560,7 +557,6 @@ gn.s1.select719	select	error text	condition	not yet: the function stack	DATATYPE
 gn.s1.select735	select	binding	generators	(generate Explode inner (attribute ?) (output x int false))	(generate Explode inner (attribute a) (output x int false))
 gn.s1.select736	select	binding	generators	(generate Explode inner (attribute ?) (output col int false))	(generate Explode inner (attribute a) (output col int false))
 gn.s1.select739	select	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-gn.s1.select740	select	refuses where Spark answers	outcome	not yet: a lambda	answered
 gn.s1.select741	select	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 gn.s1.select742	select	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 gn.s1.select743	select	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
@@ -602,8 +598,6 @@ gn.s1.table944	table	refuses where Spark answers	outcome	not yet: a LATERAL join
 gn.s1.table945	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 gn.s1.table946	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
 gn.s1.table947	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-gn.s1.table948	table	refuses where Spark answers	outcome	not yet: a lambda	answered
-gn.s1.table949	table	refuses where Spark answers	outcome	not yet: a lambda	answered
 gn.s1.tables10	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.tables103	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.tables107	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
