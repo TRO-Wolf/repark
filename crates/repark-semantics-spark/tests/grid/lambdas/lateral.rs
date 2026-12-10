@@ -1,11 +1,13 @@
 use repark_plan_logical::{
     Aggregate, AggregateCall, ColumnId, DependentJoin, DependentKind, Expr, Generate, Join,
-    JoinKind, Plan, ProjectItem, Statement,
+    JoinKind, Plan, ProjectItem, SetKind, SetOperation, Statement,
 };
 use repark_types::DataType;
 
 use super::{Row, Value, eval, get, table, within};
 use crate::support::{bind, every_function, is_not_yet};
+
+mod sets;
 
 const FIXTURE: &str = "lateral.rows.tsv";
 
@@ -282,6 +284,51 @@ pub(super) fn aggregated(node: &Aggregate, input: Vec<Row>, outer: &Row) -> Vec<
         .collect()
 }
 
+pub(super) fn combined(node: &SetOperation, inputs: Vec<(Vec<ColumnId>, Vec<Row>)>) -> Vec<Row> {
+    let mut sides = inputs.into_iter().map(|(ids, rows)| {
+        rows.iter()
+            .map(|row| ids.iter().map(|id| get(row, *id)).collect::<Vec<Value>>())
+            .collect::<Vec<_>>()
+    });
+    let mut kept = sides.next().unwrap_or_default();
+    for other in sides {
+        let mut pool = other.clone();
+        let mut taken = |row: &Vec<Value>| {
+            if node.distinct {
+                return other.contains(row);
+            }
+            pool.iter()
+                .position(|seen| seen == row)
+                .map(|at| pool.remove(at))
+                .is_some()
+        };
+        kept = match node.kind {
+            SetKind::Union => kept.into_iter().chain(other.clone()).collect(),
+            SetKind::Intersect => kept.into_iter().filter(|row| taken(row)).collect(),
+            SetKind::Except => kept.into_iter().filter(|row| !taken(row)).collect(),
+        };
+        if node.distinct {
+            let mut seen: Vec<Vec<Value>> = Vec::new();
+            kept.retain(|row| {
+                let fresh = !seen.contains(row);
+                if fresh {
+                    seen.push(row.clone());
+                }
+                fresh
+            });
+        }
+    }
+    kept.into_iter()
+        .map(|values| {
+            node.columns
+                .iter()
+                .map(|column| column.id)
+                .zip(values)
+                .collect()
+        })
+        .collect()
+}
+
 fn top(statement: &Statement) -> &Plan {
     let Statement::Query(query) = statement else {
         panic!("not a query");
@@ -369,7 +416,7 @@ fn a_lateral_subquery_and_a_join_without_lateral_keep_their_answers() {
     let lookup = every_function();
     let subquery = bind(
         &world,
-        "SELECT * FROM ice.ns.h x, LATERAL (SELECT x.*)",
+        "SELECT * FROM ice.ns.h x, LATERAL (SELECT coalesce(x.*))",
         false,
         &lookup,
     )
@@ -466,7 +513,12 @@ fn dependent_shape(text: &str) -> String {
                 ids.contains(&ColumnId::new(0))
             )
         });
-    format!("{:?} [{}] {sides}", node.kind, correlation.join(" && "))
+    let set = sets::set_shape(&node.inner, &named);
+    format!(
+        "{:?} [{}] {sides}{set}",
+        node.kind,
+        correlation.join(" && ")
+    )
 }
 
 #[test]
@@ -559,7 +611,7 @@ fn a_lateral_subquery_is_a_dependent_join_with_sparks_kind_condition_and_correla
         ),
     ];
     let mut wrong = Vec::new();
-    for (text, wanted) in cases {
+    for (text, wanted) in cases.into_iter().chain(sets::set_cases(h)) {
         let found = dependent_shape(&text);
         if found != wanted {
             wrong.push(format!("{text}: {found} where {wanted}"));
@@ -671,6 +723,13 @@ fn position_cases_first_half(h: &str, first: &str) -> Vec<(String, &'static str)
 }
 
 fn position_cases_second_half(h: &str, first: &str) -> Vec<(String, &'static str)> {
+    let mut cases = position_cases_clauses(h, first);
+    cases.extend(position_cases_set_operations(h, first));
+    cases.extend(position_cases_stars_and_others(h, first));
+    cases
+}
+
+fn position_cases_clauses(h: &str, first: &str) -> Vec<(String, &'static str)> {
     vec![
         (
             format!("SELECT * FROM {h} x, LATERAL (SELECT (SELECT x.k) AS c) s"),
@@ -700,12 +759,108 @@ fn position_cases_second_half(h: &str, first: &str) -> Vec<(String, &'static str
             format!("{first} LATERAL (SELECT y.id FROM {h} y JOIN {h} v ON v.id = x.k) s) q"),
             "a LATERAL subquery with an outer reference in its FROM",
         ),
+    ]
+}
+
+fn position_cases_set_operations(h: &str, first: &str) -> Vec<(String, &'static str)> {
+    vec![
         (
             format!(
                 "{first} LATERAL (SELECT y.id FROM {h} y WHERE y.id = x.k UNION ALL SELECT 9) s) q"
             ),
-            "a LATERAL subquery over a set operation",
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
         ),
+        (
+            format!(
+                "{first} LATERAL (SELECT y.k FROM {h} y GROUP BY y.k, x.k UNION ALL SELECT 9) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its GROUP BY",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT y.id FROM {h} y UNION ALL SELECT y.k FROM {h} y GROUP BY y.k, x.k) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its GROUP BY",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT 9 AS v UNION ALL SELECT y.k FROM {h} y GROUP BY y.k HAVING max(y.id) > x.k) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its HAVING or ORDER BY",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT y.id AS v FROM {h} y UNION ALL SELECT 9 ORDER BY v + x.k) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its HAVING or ORDER BY",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT 9 AS v UNION ALL SELECT y.id FROM {h} y JOIN {h} v ON v.id = x.k) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its FROM",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT 9 AS v UNION (SELECT 8 INTERSECT SELECT count(*) + x.k FROM {h} y)) s) q"
+            ),
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x, LATERAL (SELECT 9 AS v UNION (SELECT 8 INTERSECT SELECT count(*) + x.k FROM {h} y)) s"
+            ),
+            "a LATERAL subquery with an outer reference in an aggregate query",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT 9 AS v UNION ALL SELECT sum(y.id) OVER (ORDER BY x.k) FROM {h} y) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in a window function",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT 9 AS v EXCEPT SELECT y.id FROM {h} y, LATERAL (SELECT x.k AS u) t) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its FROM",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT 9 AS v UNION ALL SELECT size(x.m)) s"),
+            "a LATERAL subquery with an outer reference of a map type",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x, LATERAL (SELECT y.id AS v FROM {h} y WHERE size(x.m) > 1 INTERSECT SELECT 9) s"
+            ),
+            "a LATERAL subquery with an outer reference of a map type",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT 9 AS v UNION SELECT x.k + rand()) s"),
+            "a LATERAL subquery that is not deterministic",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y WHERE y.id = 1 UNION ALL SELECT x.k)"
+            ),
+            "an outer reference",
+        ),
+        (
+            format!(
+                "SELECT x.id, (SELECT max(v) FROM (SELECT y.id AS v FROM {h} y WHERE y.k = x.k UNION ALL SELECT 9) d) AS m FROM {h} x"
+            ),
+            "an outer reference",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x WHERE x.k IN (SELECT y.id FROM {h} y WHERE y.k = x.k UNION ALL SELECT 9)"
+            ),
+            "an outer reference",
+        ),
+    ]
+}
+
+fn position_cases_stars_and_others(h: &str, first: &str) -> Vec<(String, &'static str)> {
+    vec![
         (
             format!(
                 "{first} LATERAL (WITH c AS (SELECT id FROM {h}) SELECT c.id FROM c WHERE c.id = x.k) s) q"
@@ -713,12 +868,44 @@ fn position_cases_second_half(h: &str, first: &str) -> Vec<(String, &'static str
             "a LATERAL subquery that starts with WITH",
         ),
         (
-            format!("SELECT * FROM {h} x, LATERAL (SELECT x.*)"),
+            format!("{first} LATERAL (SELECT x.*) s) q"),
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
+        ),
+        (
+            format!("{first} LATERAL (SELECT coalesce(x.*))) q"),
             "a LATERAL subquery with an outer star in its select list",
         ),
         (
-            format!("SELECT * FROM {h} x, LATERAL (SELECT x.* FROM {h} y WHERE y.id = x.k)"),
+            format!("{first} LATERAL (SELECT x.* EXCEPT (k) FROM {h} y WHERE y.id = x.k)) q"),
             "a LATERAL subquery with an outer star in its select list",
+        ),
+        (
+            format!("{first} LATERAL (SELECT 9 AS v UNION ALL SELECT abs(x.*))) q"),
+            "a LATERAL subquery with an outer star in its select list",
+        ),
+        (
+            format!(
+                "SELECT * FROM (SELECT named_struct('f', id) AS st FROM {h}) x, LATERAL (SELECT x.st.*) s"
+            ),
+            "a LATERAL subquery with an outer star in its select list",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x, LATERAL (SELECT q.* FROM {h} q, LATERAL (SELECT x.*) t) s"
+            ),
+            "a LATERAL subquery with an outer reference in its FROM",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT nosuch.* FROM {h} y) s"),
+            "CANNOT_RESOLVE_STAR_EXPAND",
+        ),
+        (
+            format!("SELECT * FROM {h} x WHERE EXISTS (SELECT x.* FROM {h} y)"),
+            "CANNOT_RESOLVE_STAR_EXPAND",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT x.*, count(*) AS c FROM {h} y) s"),
+            "a LATERAL subquery with an outer reference in an aggregate query",
         ),
         (
             format!("SELECT * FROM {h} x, LATERAL (VALUES (1)) s(c)"),

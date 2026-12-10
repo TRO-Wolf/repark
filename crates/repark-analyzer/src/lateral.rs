@@ -58,13 +58,49 @@ pub(crate) fn lateral_reach(right: &Relation) -> Option<Unsupported> {
     if called(right).is_some() {
         return None;
     }
-    if let RelationKind::Alias { input, .. } = &right.kind {
-        return subquery_reach(input);
+    if let RelationKind::Alias { input, columns, .. } = &right.kind {
+        return subquery_reach(input, !columns.is_empty());
     }
-    subquery_reach(right)
+    subquery_reach(right, false)
 }
 
-fn subquery_reach(query: &Relation) -> Option<Unsupported> {
+fn subquery_reach(query: &Relation, listed: bool) -> Option<Unsupported> {
+    let mut open = vec![query];
+    while let Some(next) = open.pop() {
+        if let Some(found) = side_reach(next, &mut open, listed) {
+            return Some(found);
+        }
+    }
+    None
+}
+
+fn side_reach<'q>(
+    query: &'q Relation,
+    open: &mut Vec<&'q Relation>,
+    listed: bool,
+) -> Option<Unsupported> {
+    let (current, around) = under_clauses(query);
+    if let RelationKind::SetOperation { left, right, .. } = &current.kind {
+        let named = relation_names(query);
+        if around
+            .into_iter()
+            .any(|part| reads_outside(part, &named, false))
+        {
+            return Some(Unsupported::Lateral(
+                "subquery with an outer reference in its HAVING or ORDER BY",
+            ));
+        }
+        open.push(right);
+        open.push(left);
+        return None;
+    }
+    if let RelationKind::With { .. } = &current.kind {
+        return Some(Unsupported::Lateral("subquery that starts with WITH"));
+    }
+    select_reach(query, current, around, listed)
+}
+
+fn under_clauses(query: &Relation) -> (&Relation, Vec<&dyn Walk>) {
     let mut current = query;
     let mut around: Vec<&dyn Walk> = Vec::new();
     loop {
@@ -89,12 +125,15 @@ fn subquery_reach(query: &Relation) -> Option<Unsupported> {
             break;
         }
     }
-    if let RelationKind::SetOperation { .. } = &current.kind {
-        return Some(Unsupported::Lateral("subquery over a set operation"));
-    }
-    if let RelationKind::With { .. } = &current.kind {
-        return Some(Unsupported::Lateral("subquery that starts with WITH"));
-    }
+    (current, around)
+}
+
+fn select_reach(
+    query: &Relation,
+    current: &Relation,
+    around: Vec<&dyn Walk>,
+    listed: bool,
+) -> Option<Unsupported> {
     let (input, items, grouping) = if let RelationKind::Project { input, items } = &current.kind {
         (input, items, None)
     } else if let RelationKind::Aggregate {
@@ -129,7 +168,14 @@ fn subquery_reach(query: &Relation) -> Option<Unsupported> {
         matches!(&expr.kind, ExprKind::Star { qualifier, .. }
             if qualifier.first().is_some_and(|first| !named.contains(&first.to_lowercase())))
     };
-    if found_in(items, &star) {
+    let bare = |expr: &Expr| {
+        matches!(&expr.kind, ExprKind::Star { except, replace, plan_id, .. }
+            if except.is_empty() && replace.is_empty() && plan_id.is_none())
+    };
+    if items
+        .iter()
+        .any(|item| (listed || !bare(item)) && found_in(item, &star))
+    {
         return Some(Unsupported::Lateral(
             "subquery with an outer star in its select list",
         ));

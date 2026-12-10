@@ -189,7 +189,8 @@ impl Binder<'_> {
             .replace(crate::rules::GeneratorPlace::Nested);
         let own = self
             .own_items
-            .is_some_and(|own| std::ptr::eq(own, std::ptr::from_ref(items)));
+            .iter()
+            .any(|own| std::ptr::eq(*own, std::ptr::from_ref(items)));
         let reaching = std::mem::replace(&mut self.reaching, own);
         let bound = self.listed_items(items, &stack);
         self.reaching = reaching;
@@ -345,7 +346,8 @@ impl Binder<'_> {
         let stack = stack_of(from.entries);
         let own = self
             .own_where
-            .is_some_and(|own| std::ptr::eq(own, std::ptr::from_ref(condition)));
+            .iter()
+            .any(|own| std::ptr::eq(*own, std::ptr::from_ref(condition)));
         let held = std::mem::replace(&mut self.reaching, own);
         let condition = self.condition(condition, &stack);
         self.reaching = held;

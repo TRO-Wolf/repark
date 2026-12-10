@@ -234,6 +234,7 @@ fn call(name: &str, values: Vec<Value>) -> Value {
             .cloned()
             .unwrap_or(Value::Null),
         (_, [Value::Null] | [Value::Null, _] | [_, Value::Null]) => Value::Null,
+        ("not", [Value::Bool(value)]) => Value::Bool(!value),
         ("+", [Value::Int(left), Value::Int(right)]) => Value::Int(left + right),
         ("-", [Value::Int(left), Value::Int(right)]) => Value::Int(left - right),
         ("*", [Value::Int(left), Value::Int(right)]) => Value::Int(left * right),
@@ -545,7 +546,17 @@ fn within(plan: &Plan, outer: &Row) -> Vec<Row> {
                     .map_or(usize::MAX, |fetch| usize::try_from(fetch).unwrap()),
             )
             .collect(),
-        Plan::Window(_) | Plan::SetOperation(_) => panic!("no evaluation for this plan node"),
+        Plan::SetOperation(node) => lateral::combined(
+            node,
+            node.inputs
+                .iter()
+                .map(|input| {
+                    let ids = input.shows().iter().map(|shown| shown.id).collect();
+                    (ids, within(input, outer))
+                })
+                .collect(),
+        ),
+        Plan::Window(_) => panic!("no evaluation for this plan node"),
     }
 }
 
