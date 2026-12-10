@@ -1,0 +1,183 @@
+{
+ "CAT-EXPLAIN": {
+  "record": null,
+  "ruling": null,
+  "verdict": "EQUAL",
+  "why": "EXPLAIN text is engine-specific; both answer a plan"
+ },
+ "L-INSERT-OVERWRITE": {
+  "normalise": {
+   "lineage": [
+    "row_id_unordered"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "C-5 (owner, 2026-09-27)",
+  "why": "OWNER RULING C-5 2026-09-27 (ledger r-fileorder-2 C-002/C-003): Spark's own id -> _row_id assignment after INSERT OVERWRITE differs between fresh-JVM runs (six runs: 1,4 = {2:5,3:6,4:4}; 2,3,5,6 = {2:4,3:5,4:6}; each scan plans its file order independently), RePark commits to one Spark-valid outcome; the id -> _row_id assignment compares order-insensitively, the row set, every other column and the set of assigned _row_ids exact"
+ },
+ "P-ANCESTORS-OF": {
+  "normalise": {
+   "out.rows": [
+    "epoch_ms_rank:1"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; commit wall-clock millis -> rank T<n>; snapshot labels and row order still compared"
+ },
+ "P-ANCESTORS-OF-ID": {
+  "normalise": {
+   "out.rows": [
+    "epoch_ms_rank:1"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; commit wall-clock millis -> rank T<n>; snapshot labels and row order still compared"
+ },
+ "P-CHERRYPICK-WAP": {
+  "normalise": {
+   "out.rows": [
+    "snapshot_ref"
+   ],
+   "staged": [
+    "snapshot_ref"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; raw snapshot id / S<n> label -> first-appearance X<n>, shared across keys so staged==source==current stays checked"
+ },
+ "P-PART-STATS-DEFAULT": {
+  "normalise": {
+   "out.rows": [
+    "stats_file"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; statistics file name <snapshot>-<uuid> shape only; the table root and metadata/ directory are NOT normalised (U1 fixes the root in code)"
+ },
+ "P-PART-STATS-SNAPSHOT": {
+  "normalise": {
+   "out.rows": [
+    "stats_file"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; statistics file name <snapshot>-<uuid> shape only; the table root and metadata/ directory are NOT normalised (U1 fixes the root in code)"
+ },
+ "P-POS-ANCESTORS": {
+  "normalise": {
+   "out.rows": [
+    "epoch_ms_rank:1"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; commit wall-clock millis -> rank T<n>; snapshot labels and row order still compared"
+ },
+ "P-PUBLISH-CHANGES": {
+  "normalise": {
+   "out.rows": [
+    "snapshot_ref"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; raw snapshot id / S<n> label -> first-appearance X<n>; source==current stays checked"
+ },
+ "P-RDF-PARTIAL-PROGRESS": {
+  "normalise": {
+   "layout.snapshots": [
+    "commit_order"
+   ],
+   "md.snapshots": [
+    "commit_order"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "C-3 (owner, 2026-09-26)",
+  "why": "OWNER RULING C-3 2026-09-26: Spark's partial-progress commit sequence is JVM-identity-hash dependent (BinPackRewriteFilePlanner iterates a Guava HashSet keyed by structHash XOR the value's identity hash; measured x-first and y-first across runs), RePark commits file groups in ascending partition order; the commit sequence compares order-insensitively, every other observation exact"
+ },
+ "P-RTP-DEFAULT": {
+  "normalise": {
+   "out.rows": [
+    "staging_id"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23); the source also names R6 2026-09-23, which no record holds",
+  "why": "U2 per-key normalise, one of the six stats/RTP cells: copy-table-staging dir id -> <id> on both legs, only for the two measured random shapes (Java uuid, RePark <16hex>-<6hex>); table root, metadata/ dir, file-list name, latest_version and counts still compared"
+ },
+ "P-TABLE-STATS-COLUMNS": {
+  "normalise": {
+   "out.rows": [
+    "stats_file"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; statistics file name <snapshot>-<uuid> shape only; the table root and metadata/ directory are NOT normalised (U1 fixes the root in code)"
+ },
+ "P-TABLE-STATS-DEFAULT": {
+  "normalise": {
+   "out.rows": [
+    "stats_file"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; statistics file name <snapshot>-<uuid> shape only; the table root and metadata/ directory are NOT normalised (U1 fixes the root in code)"
+ },
+ "P-TABLE-STATS-SNAPSHOT": {
+  "normalise": {
+   "out.rows": [
+    "stats_file"
+   ]
+  },
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "ruling": "U2 (owner, 2026-09-23)",
+  "why": "OWNER RULING U2 2026-09-23 (spec decision 2): per-key normalise applied to both legs; statistics file name <snapshot>-<uuid> shape only; the table root and metadata/ directory are NOT normalised (U1 fixes the root in code)"
+ },
+ "PD-IDENT": {
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "registry": [
+   "ICE-NAN-DECIMAL-LITERAL-1"
+  ],
+  "ruling": "none named; the spec's U3 states the rule (Spark's INTERNAL_ERROR sub-predicate is SPARK-CANNOT, the rest must be EQUAL)",
+  "verdict": "EQUAL",
+  "why": "40 of 41 predicates return the same ids on both engines; p01 cat IN ('a','z') is SPARK-CANNOT (Spark 4.1.2 raises INTERNAL_ERROR on IN over the identity-partitioned MoR table; RePark answers [1,2,7,11,100]). startswith() and ICE-NAN-DECIMAL-LITERAL-1 no longer refuse (fixed by main 88b6f59)."
+ },
+ "PD-MULTI": {
+  "record": "task/roadmap/mid-term/v1-5-0-remainder-spec-2026-09-23.md",
+  "registry": [
+   "ICE-NAN-DECIMAL-LITERAL-1"
+  ],
+  "ruling": "none named; the spec's U3 states the rule (Spark's INTERNAL_ERROR sub-predicate is SPARK-CANNOT, the rest must be EQUAL)",
+  "verdict": "EQUAL",
+  "why": "40 of 41 predicates return the same ids on both engines; p01 cat IN ('a','z') is SPARK-CANNOT (Spark 4.1.2 raises INTERNAL_ERROR on IN over the identity-partitioned MoR table; RePark answers [1,2,7,11,100]). startswith() and ICE-NAN-DECIMAL-LITERAL-1 no longer refuse (fixed by main 88b6f59)."
+ },
+ "R-METRICS-ALL-TYPES": {
+  "record": null,
+  "ruling": null,
+  "verdict": "EQUAL",
+  "why": "bounds, null / NaN / value counts equal for every type; only column_size (writer bytes) differs — layout"
+ },
+ "SC-SET-SQL-SNAPSHOT-PROP": {
+  "record": null,
+  "ruling": null,
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark refuses `SET k = v` with spaces around '=' for this key shape (INVALID_SET_SYNTAX); RePark accepts — lenient, cosmetic"
+ },
+ "TY-TIMESTAMP-NS-SPARK": {
+  "record": "docs/spark-sql-iceberg-parity.md",
+  "registry": [
+   "ICE-TSNS-SQL-1"
+  ],
+  "ruling": null,
+  "verdict": "SPARK-CANNOT",
+  "why": "Spark 4.1 cannot declare TIMESTAMP_NS; RePark accepts it by design (ICE-TSNS-SQL-1 FIXED)"
+ }
+}
