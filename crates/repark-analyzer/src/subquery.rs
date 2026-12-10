@@ -78,12 +78,15 @@ fn own_where(query: &Relation) -> Option<*const Expr> {
 fn correlated(plan: &Plan, stack: &ScopeStack) -> (Vec<ColumnId>, Vec<String>) {
     let mut ids = Vec::new();
     let mut names = Vec::new();
-    let mut nodes = vec![plan];
-    while let Some(node) = nodes.pop() {
+    let mut nodes = vec![(plan, 1)];
+    while let Some((node, level)) = nodes.pop() {
         let mut pending: Vec<&Bound> = node.expressions().into_iter().rev().collect();
         while let Some(expr) = pending.pop() {
+            if let Some(nested) = expr.subquery_plan() {
+                nodes.push((nested, level + 1));
+            }
             if let Bound::Outer(reference) = expr
-                && reference.depth == 1
+                && reference.depth == level
             {
                 ids.push(reference.id);
                 let name = stack.innermost().and_then(|scope| {
@@ -96,7 +99,15 @@ fn correlated(plan: &Plan, stack: &ScopeStack) -> (Vec<ColumnId>, Vec<String>) {
             }
             pending.extend(expr.children().into_iter().rev());
         }
-        nodes.extend(node.inputs().into_iter().rev());
+        let inner = if let Plan::DependentJoin(join) = node {
+            Some(join.inner.as_ref())
+        } else {
+            None
+        };
+        nodes.extend(node.inputs().into_iter().rev().map(|input| {
+            let crossed = inner.is_some_and(|inner| std::ptr::eq(inner, input));
+            (input, level + u32::from(crossed))
+        }));
     }
     ids.sort_unstable();
     ids.dedup();
@@ -505,6 +516,49 @@ impl Binder<'_> {
         self.generated = enclosing.generated;
         self.generator_place = enclosing.generator_place;
         self.asks = enclosing.asks;
+    }
+
+    pub(crate) fn lateral_inner(
+        &mut self,
+        query: &Relation,
+        stack: &ScopeStack,
+    ) -> Result<(Output, Vec<ColumnId>), Error> {
+        let held = self.lateral.replace(self.outer.len() + 1);
+        let output = self.entered(stack, own_where(query), |binder, ctes| {
+            binder.query(query, ctes)
+        });
+        self.lateral = held;
+        let output = output?;
+        let (correlation, _) = correlated(&output.plan, stack);
+        Ok((output, correlation))
+    }
+
+    pub(crate) fn outer_refusal(&self, parts: &[String], stack: &ScopeStack) -> Unsupported {
+        let lookup = Lookup {
+            soft: false,
+            ..self.lookup()
+        };
+        let one_level = self.outer.last().is_some_and(|outer| {
+            matches!(
+                lookup.find(outer, parts, |_| Ok(())),
+                Ok(Found::Bound(()) | Found::Ambiguous(_))
+            )
+        });
+        if self.lateral != Some(self.outer.len()) || !one_level {
+            return Unsupported::OuterReference;
+        }
+        Unsupported::Lateral(match self.subquery_place(stack) {
+            SubqueryPlace::Select | SubqueryPlace::Values | SubqueryPlace::Aggregate => {
+                "subquery with an outer reference in its select list"
+            }
+            SubqueryPlace::Grouping => "subquery with an outer reference in its GROUP BY",
+            SubqueryPlace::Having | SubqueryPlace::Order | SubqueryPlace::Window => {
+                "subquery with an outer reference in its HAVING or ORDER BY"
+            }
+            SubqueryPlace::Where | SubqueryPlace::Join => {
+                "subquery with an outer reference in its FROM"
+            }
+        })
     }
 
     pub(crate) fn outer_holds(&self, parts: &[String]) -> bool {

@@ -1,7 +1,10 @@
-use repark_plan_logical::{ColumnId, Expr, Generate, Join, JoinKind, Plan, Statement};
+use repark_plan_logical::{
+    Aggregate, AggregateCall, ColumnId, DependentJoin, DependentKind, Expr, Generate, Join,
+    JoinKind, Plan, ProjectItem, Statement,
+};
 use repark_types::DataType;
 
-use super::{Row, Value, eval, table};
+use super::{Row, Value, eval, get, table, within};
 use crate::support::{bind, every_function, is_not_yet};
 
 const FIXTURE: &str = "lateral.rows.tsv";
@@ -176,6 +179,109 @@ pub(super) fn joined(node: &Join, left: Vec<Row>, right: &[Row]) -> Vec<Row> {
     out
 }
 
+pub(super) fn dependent(node: &DependentJoin, left: Vec<Row>, outer: &Row) -> Vec<Row> {
+    let blank: Row = node
+        .inner
+        .shows()
+        .iter()
+        .map(|shown| (shown.id, Value::Null))
+        .collect();
+    let mut out = Vec::new();
+    for one in left {
+        let mut scope = outer.clone();
+        scope.extend(one.iter().cloned());
+        let mut matched = false;
+        for other in within(&node.inner, &scope) {
+            let mut row = one.clone();
+            row.extend(other);
+            let kept = node
+                .condition
+                .as_ref()
+                .is_none_or(|condition| eval(condition, &row, outer) == Value::Bool(true));
+            if kept {
+                matched = true;
+                out.push(row);
+            }
+        }
+        if !matched && matches!(node.kind, DependentKind::Left) {
+            let mut row = one;
+            row.extend(blank.iter().cloned());
+            out.push(row);
+        }
+    }
+    out
+}
+
+fn keyed(item: &ProjectItem, row: &Row, outer: &Row) -> (ColumnId, Value) {
+    match item {
+        ProjectItem::Keep(kept) => (kept.id, get(row, kept.id)),
+        ProjectItem::Define(definition) => {
+            (definition.column.id, eval(&definition.value, row, outer))
+        }
+    }
+}
+
+fn folded(call: &AggregateCall, rows: &[Row], outer: &Row) -> Value {
+    let present: Vec<Value> = rows
+        .iter()
+        .map(|row| super::eval_all(&call.arguments, row, outer))
+        .filter(|values| !values.contains(&Value::Null))
+        .map(|values| values.first().cloned().unwrap_or(Value::Int(1)))
+        .collect();
+    let best = |wins: fn(&Value, &Value) -> bool| {
+        present.iter().fold(Value::Null, |kept, next| {
+            if kept == Value::Null || wins(next, &kept) {
+                next.clone()
+            } else {
+                kept
+            }
+        })
+    };
+    match call.signature.id().name() {
+        "count" => counted(present.len()),
+        "sum" if present.is_empty() => Value::Null,
+        "sum" => Value::Int(
+            present
+                .iter()
+                .map(|value| match value {
+                    Value::Int(number) => *number,
+                    other => panic!("no sum over {other:?}"),
+                })
+                .sum(),
+        ),
+        "max" => best(|next, kept| next > kept),
+        "min" => best(|next, kept| next < kept),
+        other => panic!("no evaluation for the aggregate {other}"),
+    }
+}
+
+pub(super) fn aggregated(node: &Aggregate, input: Vec<Row>, outer: &Row) -> Vec<Row> {
+    let mut groups: Vec<(Row, Vec<Row>)> = Vec::new();
+    for row in input {
+        let key: Row = node
+            .keys
+            .iter()
+            .map(|item| keyed(item, &row, outer))
+            .collect();
+        match groups.iter_mut().find(|(seen, _)| *seen == key) {
+            Some((_, rows)) => rows.push(row),
+            None => groups.push((key, vec![row])),
+        }
+    }
+    if groups.is_empty() && node.keys.is_empty() {
+        groups.push((Vec::new(), Vec::new()));
+    }
+    groups
+        .into_iter()
+        .map(|(mut key, rows)| {
+            for definition in &node.aggregates {
+                key.push((definition.column.id, folded(&definition.call, &rows, outer)));
+            }
+            key
+        })
+        .collect()
+}
+
 fn top(statement: &Statement) -> &Plan {
     let Statement::Query(query) = statement else {
         panic!("not a query");
@@ -269,7 +375,10 @@ fn a_lateral_subquery_and_a_join_without_lateral_keep_their_answers() {
     )
     .unwrap_err();
     assert!(is_not_yet(&subquery));
-    assert_eq!(subquery.parameter("construct"), Some("a LATERAL subquery"));
+    assert_eq!(
+        subquery.parameter("construct"),
+        Some("a LATERAL subquery with an outer reference in its select list")
+    );
     assert_eq!(subquery.parameter("unit"), Some("A4"));
     let plain = bind(
         &world,
@@ -283,4 +392,252 @@ fn a_lateral_subquery_and_a_join_without_lateral_keep_their_answers() {
         plain.parameter("construct"),
         Some("a column of an earlier relation in a table function's argument")
     );
+}
+
+#[test]
+fn a_lateral_subquery_binds_to_sparks_names_types_and_rows() {
+    let wrong = super::checked_in(FIXTURE, &['s'], true);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_lateral_subquery_spark_refuses_or_the_engine_cannot_bind_gives_sparks_condition_or_its_own_name()
+ {
+    let wrong = super::checked_in(FIXTURE, &['s'], false);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+fn labels(plan: &Plan, out: &mut Vec<(ColumnId, String)>) {
+    if let Plan::Scan(scan) = plan {
+        out.extend(
+            scan.columns
+                .iter()
+                .map(|column| (column.column.id, column.column.label.clone())),
+        );
+    }
+    for input in plan.inputs() {
+        labels(input, out);
+    }
+}
+
+fn read(expr: &Expr, out: &mut Vec<ColumnId>) {
+    if let Expr::Column(found) = expr {
+        out.push(found.id);
+    }
+    if let Expr::Outer(_) = expr {
+        out.push(ColumnId::new(0));
+    }
+    for child in expr.children() {
+        read(child, out);
+    }
+}
+
+fn dependent_shape(text: &str) -> String {
+    let bound = bind(&table(), text, false, &every_function()).unwrap();
+    let Plan::DependentJoin(node) = top(&bound) else {
+        return "another plan".to_string();
+    };
+    let mut named = Vec::new();
+    labels(&node.outer, &mut named);
+    let correlation: Vec<String> = node
+        .correlation
+        .iter()
+        .map(|id| {
+            named
+                .iter()
+                .find(|(at, _)| at == id)
+                .map_or_else(|| "?".to_string(), |(_, label)| label.clone())
+        })
+        .collect();
+    let sides = node
+        .condition
+        .as_ref()
+        .map_or("none".to_string(), |condition| {
+            let mut ids = Vec::new();
+            read(condition, &mut ids);
+            let left = node.outer.shows();
+            let right = node.inner.shows();
+            format!(
+                "left {} right {} outer {}",
+                ids.iter()
+                    .any(|id| left.iter().any(|shown| shown.id == *id)),
+                ids.iter()
+                    .any(|id| right.iter().any(|shown| shown.id == *id)),
+                ids.contains(&ColumnId::new(0))
+            )
+        });
+    format!("{:?} [{}] {sides}", node.kind, correlation.join(" && "))
+}
+
+#[test]
+fn a_lateral_subquery_is_a_dependent_join_with_sparks_kind_condition_and_correlation() {
+    let h = "ice.ns.h";
+    let cases = [
+        (
+            format!(
+                "SELECT x.id, s.v FROM {h} x, LATERAL (SELECT y.id AS v FROM {h} y WHERE y.id = x.k) s"
+            ),
+            "Inner [k] none",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.v FROM {h} x, LATERAL (SELECT y.id AS v FROM {h} y WHERE y.k = x.k AND y.id < x.id) s"
+            ),
+            "Inner [id && k] none",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.v FROM {h} x LEFT JOIN LATERAL (SELECT y.id AS v FROM {h} y WHERE y.id <= x.k) s ON s.v >= x.id"
+            ),
+            "Left [k] left true right true outer false",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.v FROM {h} x LEFT JOIN LATERAL (SELECT y.id AS v FROM {h} y WHERE y.id = x.k) s"
+            ),
+            "Left [k] none",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.v FROM {h} x JOIN LATERAL (SELECT y.id AS v FROM {h} y) s ON s.v = x.k"
+            ),
+            "Inner [] left true right true outer false",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.c FROM {h} x CROSS JOIN LATERAL (SELECT count(*) AS c FROM {h} y WHERE y.id = x.k) s"
+            ),
+            "Inner [k] none",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.v FROM {h} x, LATERAL (SELECT h.id AS v FROM {h} WHERE h.id = x.k) s"
+            ),
+            "Inner [k] none",
+        ),
+        (
+            format!(
+                "SELECT l.id, s.* FROM {h} l, LATERAL (SELECT t.w2 FROM {h} r, LATERAL (SELECT r2.id AS w2 FROM {h} r2 WHERE r2.k = r.k) t WHERE r.id = l.k) s"
+            ),
+            "Inner [k] none",
+        ),
+        (
+            format!(
+                "SELECT l.id, s.* FROM {h} l LEFT JOIN LATERAL (SELECT r.id AS v, t.c FROM {h} r, LATERAL (SELECT count(*) AS c FROM {h} r2 WHERE r2.id <= r.id) t WHERE r.k = l.id) s"
+            ),
+            "Left [id] none",
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (text, wanted) in cases {
+        let found = dependent_shape(&text);
+        if found != wanted {
+            wrong.push(format!("{text}: {found} where {wanted}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_lateral_subquery_the_engine_cannot_bind_falls_back_by_the_name_of_its_position() {
+    let h = "ice.ns.h";
+    let first =
+        format!("SELECT * FROM {h} z JOIN {h} w ON z.nosuch = 1 CROSS JOIN (SELECT * FROM {h} x,");
+    let cases = [
+        (
+            format!("{first} LATERAL (SELECT k AS c)) q"),
+            "a LATERAL subquery with an outer reference in its select list",
+        ),
+        (
+            format!("{first} LATERAL (SELECT count(*) AS c FROM {h} y GROUP BY y.k + x.k) s) q"),
+            "a LATERAL subquery with an outer reference in its GROUP BY",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT y.k FROM {h} y GROUP BY y.k HAVING max(x.id) > 0) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in its HAVING or ORDER BY",
+        ),
+        (
+            format!("{first} LATERAL (SELECT y.id FROM {h} y ORDER BY x.id) s) q"),
+            "a LATERAL subquery with an outer reference in its HAVING or ORDER BY",
+        ),
+        (
+            format!("{first} LATERAL (SELECT y.id FROM {h} y JOIN {h} v ON v.id = x.k) s) q"),
+            "a LATERAL subquery with an outer reference in its FROM",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT y.id FROM {h} y WHERE y.id = x.k UNION ALL SELECT 9) s) q"
+            ),
+            "a LATERAL subquery over a set operation",
+        ),
+        (
+            format!(
+                "{first} LATERAL (WITH c AS (SELECT id FROM {h}) SELECT c.id FROM c WHERE c.id = x.k) s) q"
+            ),
+            "a LATERAL subquery that starts with WITH",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT x.*)"),
+            "a LATERAL subquery with an outer reference in its select list",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT x.* FROM {h} y WHERE y.id = x.k)"),
+            "a LATERAL subquery with an outer reference in its select list",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (VALUES (1)) s(c)"),
+            "a LATERAL subquery",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x, LATERAL (SELECT y.k, count(*) AS c FROM {h} y GROUP BY y.k HAVING max(x.id) > 0) s"
+            ),
+            "a LATERAL subquery with an outer reference in its HAVING or ORDER BY",
+        ),
+        (
+            format!(
+                "SELECT * FROM (SELECT id AS lid, k AS lk FROM {h}) x, LATERAL (SELECT y.k FROM {h} y GROUP BY y.k, lk) s"
+            ),
+            "a LATERAL subquery with an outer reference in its GROUP BY",
+        ),
+        (
+            format!(
+                "SELECT * FROM (SELECT id AS lid, k AS lk FROM {h}) x, LATERAL (SELECT y.k FROM {h} y JOIN {h} z ON z.id = lk) s"
+            ),
+            "a LATERAL subquery with an outer reference in its FROM",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y, LATERAL (SELECT y.id AS v FROM {h} z WHERE z.id = x.k) s)"
+            ),
+            "a LATERAL subquery with an outer reference in its select list",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y, LATERAL (SELECT z.id AS v FROM {h} z WHERE z.id = y.k AND z.k = x.k) s)"
+            ),
+            "an outer reference",
+        ),
+    ];
+    let world = table();
+    let lookup = every_function();
+    let mut wrong = Vec::new();
+    for (text, wanted) in cases {
+        match bind(&world, &text, false, &lookup) {
+            Err(error) if is_not_yet(&error) => {
+                let construct = error.parameter("construct").unwrap_or_default();
+                if construct != wanted {
+                    wrong.push(format!("{text}: {construct} where {wanted}"));
+                }
+            }
+            Err(error) => wrong.push(format!(
+                "{text}: {} where {wanted}",
+                error.condition().name()
+            )),
+            Ok(_) => wrong.push(format!("{text}: binds where {wanted}")),
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
 }

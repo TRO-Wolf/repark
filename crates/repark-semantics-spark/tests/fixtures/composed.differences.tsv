@@ -1,5 +1,5 @@
 cell	shape	kind	field	engine	spark
-a3.k0	corpus	refuses where Spark answers	outcome	not yet: a LATERAL subquery	answered
+a3.k0	corpus	refuses where Spark answers	outcome	not yet: a LATERAL subquery with an outer reference in its select list	answered
 a3.k1000	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1009	corpus	refuses where Spark answers	outcome	not yet: the function regr_sxy	answered
 a3.k1012	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered

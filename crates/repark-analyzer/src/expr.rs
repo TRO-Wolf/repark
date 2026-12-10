@@ -605,7 +605,7 @@ impl Binder<'_> {
 
     fn unresolved(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
         if self.outer_holds(parts) {
-            return self.refuse(&Unsupported::OuterReference, origin);
+            return self.refuse(&self.outer_refusal(parts, stack), origin);
         }
         let proposal: Vec<String> = stack
             .innermost()

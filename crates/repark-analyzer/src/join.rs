@@ -26,7 +26,7 @@ fn logical(kind: &Written) -> JoinKind {
     }
 }
 
-fn nulled(entries: &mut [Entry]) {
+pub(crate) fn nulled(entries: &mut [Entry]) {
     for column in entries
         .iter_mut()
         .flat_map(|entry| entry.columns.iter_mut())

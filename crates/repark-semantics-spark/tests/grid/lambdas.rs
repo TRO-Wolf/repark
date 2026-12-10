@@ -225,6 +225,8 @@ fn call(name: &str, values: Vec<Value>) -> Value {
                 .collect(),
         ),
         ("isnull", [value]) => Value::Bool(*value == Value::Null),
+        ("<=>", [left, right]) => Value::Bool(left == right),
+        ("or", _) => logic(&values, true),
         ("isnotnull", [value]) => Value::Bool(*value != Value::Null),
         ("coalesce", _) => values
             .iter()
@@ -241,6 +243,8 @@ fn call(name: &str, values: Vec<Value>) -> Value {
         }
         (">", [left, right]) => Value::Bool(left > right),
         ("<", [left, right]) => Value::Bool(left < right),
+        (">=", [left, right]) => Value::Bool(left >= right),
+        ("<=", [left, right]) => Value::Bool(left <= right),
         ("upper", [Value::Text(text)]) => Value::Text(text.to_uppercase()),
         ("size", [Value::List(items)]) => Value::Int(i64::try_from(items.len()).unwrap()),
         _ => panic!("no evaluation for {name} over {values:?}"),
@@ -427,11 +431,10 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
                 },
                 |branch| eval(&branch.value, row, scope),
             ),
-        Expr::Outer(_)
-        | Expr::Field(_)
-        | Expr::Element(_)
-        | Expr::Lambda(_)
-        | Expr::Subquery(_) => panic!("no evaluation for this expression kind"),
+        Expr::Outer(found) => get(scope, found.id),
+        Expr::Field(_) | Expr::Element(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
+            panic!("no evaluation for this expression kind")
+        }
     }
 }
 
@@ -462,6 +465,10 @@ fn ordered(keys: &[SortKey], left: &Row, right: &Row) -> Ordering {
 }
 
 fn run(plan: &Plan) -> Vec<Row> {
+    within(plan, &Vec::new())
+}
+
+fn within(plan: &Plan, outer: &Row) -> Vec<Row> {
     match plan {
         Plan::Scan(scan) => input()
             .iter()
@@ -490,7 +497,7 @@ fn run(plan: &Plan) -> Vec<Row> {
                     .collect()
             })
             .collect(),
-        Plan::Project(node) => run(&node.input)
+        Plan::Project(node) => within(&node.input, outer)
             .iter()
             .map(|row| {
                 node.items
@@ -498,28 +505,36 @@ fn run(plan: &Plan) -> Vec<Row> {
                     .map(|item| match item {
                         ProjectItem::Keep(kept) => (kept.id, get(row, kept.id)),
                         ProjectItem::Define(definition) => {
-                            (definition.column.id, eval(&definition.value, row, &[]))
+                            (definition.column.id, eval(&definition.value, row, outer))
                         }
                     })
                     .collect()
             })
             .collect(),
-        Plan::Filter(node) => run(&node.input)
+        Plan::Filter(node) => within(&node.input, outer)
             .into_iter()
-            .filter(|row| eval(&node.condition, row, &[]) == Value::Bool(true))
+            .filter(|row| eval(&node.condition, row, outer) == Value::Bool(true))
             .collect(),
         Plan::Sort(node) => {
-            let mut rows = run(&node.input);
+            let mut rows = within(&node.input, outer);
             rows.sort_by(|left, right| ordered(&node.keys, left, right));
             rows
         }
-        Plan::Generate(node) => lateral::generated(node, run(&node.input)),
-        Plan::Join(node) => lateral::joined(node, run(&node.left), &run(&node.right)),
-        Plan::Limit(_)
-        | Plan::Aggregate(_)
-        | Plan::DependentJoin(_)
-        | Plan::Window(_)
-        | Plan::SetOperation(_) => panic!("no evaluation for this plan node"),
+        Plan::Generate(node) => lateral::generated(node, within(&node.input, outer)),
+        Plan::Join(node) => {
+            lateral::joined(node, within(&node.left, outer), &within(&node.right, outer))
+        }
+        Plan::DependentJoin(node) => lateral::dependent(node, within(&node.outer, outer), outer),
+        Plan::Aggregate(node) => lateral::aggregated(node, within(&node.input, outer), outer),
+        Plan::Limit(node) => within(&node.input, outer)
+            .into_iter()
+            .skip(usize::try_from(node.offset).unwrap())
+            .take(
+                node.fetch
+                    .map_or(usize::MAX, |fetch| usize::try_from(fetch).unwrap()),
+            )
+            .collect(),
+        Plan::Window(_) | Plan::SetOperation(_) => panic!("no evaluation for this plan node"),
     }
 }
 
