@@ -4,6 +4,7 @@
 mod build;
 mod create;
 mod elements;
+mod higher;
 mod order;
 mod rules;
 mod sequence;

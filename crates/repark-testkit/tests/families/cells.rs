@@ -43,7 +43,7 @@ pub enum Written_ {
     Text(String),
     Int(i32),
     Value(Scalar, String),
-    Lambda(bool),
+    Lambda(bool, Vec<String>),
     Foldable(DataType, bool, String),
 }
 
@@ -84,11 +84,8 @@ pub fn written(part: &str) -> Option<Written_> {
             part.to_string(),
         ));
     }
-    if part == "x -> x" {
-        return Some(Written_::Lambda(false));
-    }
-    if part == "x -> x IS NOT NULL" {
-        return Some(Written_::Lambda(true));
+    if let Some(lambda) = crate::lambda_text::lambda(part) {
+        return Some(lambda);
     }
     if let Some(index) = part.strip_prefix('c').and_then(|n| n.parse().ok()) {
         return Some(Written_::Column(index));
@@ -144,9 +141,9 @@ pub fn call_for(typing: &Typing, parts: &[Written_], tuple: &[usize]) -> Call {
                 call.pretty.push(text.clone());
                 call.leaves.push(None);
             }
-            Written_::Lambda(boolean) => {
+            Written_::Lambda(boolean, names) => {
                 call.arguments.push(Argument::lambda(
-                    1,
+                    names.len(),
                     if *boolean {
                         DataType::Boolean
                     } else {
@@ -154,11 +151,7 @@ pub fn call_for(typing: &Typing, parts: &[Written_], tuple: &[usize]) -> Call {
                     },
                     !*boolean,
                 ));
-                call.texts.push(if *boolean {
-                    "lambdafunction((x IS NOT NULL), x)".to_string()
-                } else {
-                    "lambdafunction(x, x)".to_string()
-                });
+                call.texts.push(crate::lambda_text::text(*boolean, names));
                 call.pretty
                     .push(call.texts.last().cloned().unwrap_or_default());
                 call.leaves.push(None);
@@ -447,7 +440,7 @@ fn refused(declaration: &Declaration, name: &str, refusal: &Refusal, texts: Vec<
     Ours::Refused(refusal.to_error(&CallText {
         function: shown,
         style,
-        arguments: texts,
+        arguments: crate::lambda_text::finished(declaration.id().name(), texts),
     }))
 }
 

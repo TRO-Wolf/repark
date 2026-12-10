@@ -48,11 +48,11 @@ const NULL_TEXT: &str = "a NULL-typed argument: the test kit's text for it is no
 const OPEN: &[(&str, usize, &str)] = &[
     ("aes_decrypt", 286, UNDECLARED),
     ("aes_encrypt", 286, UNDECLARED),
+    ("aggregate", 6, LAMBDA),
     ("array_append", 8, COLLATED),
     ("array_contains", 8, COLLATED),
     ("array_join", 22, COLLATED),
     ("array_position", 8, COLLATED),
-    ("array_sort", 46, EXPRESSION),
     ("assert_true", 6, EXPRESSION),
     ("bit_and", 2, NULL_TEXT),
     ("bit_or", 2, NULL_TEXT),
@@ -85,6 +85,8 @@ const OPEN: &[(&str, usize, &str)] = &[
     ("make_dt_interval", 422, UNDECLARED),
     ("make_interval", 78, UNDECLARED),
     ("make_ym_interval", 42, UNDECLARED),
+    ("map_filter", 2, LAMBDA),
+    ("map_zip_with", 2, LAMBDA),
     ("mask", 32, COLLATED),
     ("months_between", 78, UNDECLARED),
     ("nth_value", 12, FLAG),
@@ -92,6 +94,7 @@ const OPEN: &[(&str, usize, &str)] = &[
     ("nvl", 296, ALIAS),
     ("power", 188, ALIAS),
     ("raise_error", 78, EXPRESSION),
+    ("reduce", 6, LAMBDA),
     ("regexp_like", 20, ALIAS),
     ("round", 76, UNDECLARED),
     ("rpad", 218, BY_TYPE),
@@ -105,6 +108,8 @@ const OPEN: &[(&str, usize, &str)] = &[
     ("to_number", 12, COLLATED),
     ("to_unix_timestamp", 46, UNDECLARED),
     ("transform", 48, LAMBDA),
+    ("transform_keys", 2, LAMBDA),
+    ("transform_values", 2, LAMBDA),
     ("trim", 284, TRIM),
     ("try_add", 6, NULL_TEXT),
     ("try_make_interval", 76, UNDECLARED),
@@ -116,6 +121,7 @@ const OPEN: &[(&str, usize, &str)] = &[
     ("try_to_time", 12, NULL_TEXT),
     ("unix_timestamp", 48, EXPRESSION),
     ("upper", 158, ALIAS),
+    ("zip_with", 6, LAMBDA),
 ];
 
 #[derive(Default)]

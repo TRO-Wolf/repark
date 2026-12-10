@@ -5,6 +5,7 @@ acosh	acosh	numeric	scalar	1	-
 add_months	add_months	datetime	scalar	2	-
 aes_decrypt	aes_decrypt	string	scalar	2,3,4,5	-
 aes_encrypt	aes_encrypt	string	scalar	2,3,4,5,6	-
+aggregate	aggregate	nested	scalar	3,4	1,2,3
 any	bool_or	aggregate	aggregate	1	-
 any_value	any_value	aggregate	aggregate	1,2	-
 approx_count_distinct	approx_count_distinct	aggregate	aggregate	1,2	-
@@ -26,7 +27,7 @@ array_prepend	array_prepend	nested	scalar	2	-
 array_remove	array_remove	nested	scalar	2	-
 array_repeat	array_repeat	nested	scalar	2	-
 array_size	array_size	nested	scalar	1	-
-array_sort	array_sort	nested	scalar	1,2	-
+array_sort	array_sort	nested	scalar	1,2	1
 array_union	array_union	nested	scalar	2	-
 arrays_overlap	arrays_overlap	nested	scalar	2	-
 ascii	ascii	string	scalar	1	-
@@ -181,9 +182,11 @@ make_ym_interval	make_ym_interval	datetime	scalar	0,1,2	-
 map	map	nested	scalar	0+	-
 map_contains_key	map_contains_key	nested	scalar	2	-
 map_entries	map_entries	nested	scalar	1	-
+map_filter	map_filter	nested	scalar	2	1
 map_from_arrays	map_from_arrays	nested	scalar	2	-
 map_keys	map_keys	nested	scalar	1	-
 map_values	map_values	nested	scalar	1	-
+map_zip_with	map_zip_with	nested	scalar	3	1,2
 mask	mask	string	scalar	1,2,3,4,5	-
 max	max	aggregate	aggregate	1	-
 max_by	max_by	aggregate	aggregate	2	-
@@ -225,6 +228,7 @@ randn	randn	numeric	scalar	0,1	-
 random	rand	numeric	scalar	0,1	-
 randstr	randstr	string	scalar	1,2	-
 rank	rank	aggregate	window	0	-
+reduce	reduce	nested	scalar	3,4	1,2,3
 regexp	regexp_like	string	scalar	2	-
 regexp_count	regexp_count	string	scalar	2	-
 regexp_extract	regexp_extract	string	scalar	2,3	-
@@ -302,6 +306,8 @@ to_unix_timestamp	to_unix_timestamp	datetime	scalar	1,2	-
 to_utc_timestamp	to_utc_timestamp	datetime	scalar	2	-
 to_xml	to_xml	semi	scalar	1,2	-
 transform	transform	nested	scalar	2	1
+transform_keys	transform_keys	nested	scalar	2	1
+transform_values	transform_values	nested	scalar	2	1
 translate	translate	string	scalar	3	-
 trim	trim	string	scalar	1,2	-
 trunc	trunc	datetime	scalar	2	-
@@ -348,3 +354,4 @@ weekofyear	weekofyear	datetime	scalar	1	-
 width_bucket	width_bucket	numeric	scalar	4	-
 year	year	datetime	scalar	1	-
 zeroifnull	zeroifnull	numeric	scalar	1	-
+zip_with	zip_with	nested	scalar	3	1,2

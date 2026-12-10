@@ -156,9 +156,7 @@ const SORTED: &str = "lambdafunction((IF(((left IS NULL) AND (right IS NULL)), 0
 
 pub(crate) fn array_sort_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     if input.arguments.len() > 1 {
-        return Err(crate::create::not_yet(
-            "array_sort with a comparator, which has no cells yet",
-        ));
+        return crate::higher::comparator_rule(input);
     }
     let Some(array) = input.arguments.first() else {
         return Err(internal("an array"));

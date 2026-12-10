@@ -3,6 +3,11 @@ use repark_function_api::{Expect, Facet, GeneratorShape, Kind, Nullable, Place, 
 use crate::build::{Entry, counts, data, each, entry, function, one, repeated};
 use crate::create::{array_rule, map_rule, named_struct_rule};
 use crate::elements::{array_append_rule, array_position_rule, slice_rule};
+use crate::higher::{
+    aggregate_rule, aggregate_variables, entry_variables, map_filter_rule, map_zip_with_rule,
+    map_zip_with_variables, transform_keys_rule, transform_values_rule, zip_with_rule,
+    zip_with_variables,
+};
 use crate::rules::{
     array_contains_rule, array_distinct_rule, array_extreme_rule, array_size_rule,
     element_variables, explode_outer_rule, explode_rule, filter_rule, map_keys_rule,
@@ -108,7 +113,11 @@ pub(crate) fn more_entries() -> Vec<Entry> {
         entry(
             "array_sort",
             counts(&["array", "func"], 1),
-            function("array_sort", crate::rules::array_sort_rule, None),
+            function(
+                "array_sort",
+                crate::rules::array_sort_rule,
+                Some(crate::higher::comparator_variables),
+            ),
         ),
         entry(
             "arrays_overlap",
@@ -269,5 +278,48 @@ pub(crate) fn generated() -> Vec<Entry> {
             one(&["expr", "func"]),
             function("filter", filter_rule, Some(element_variables)),
         ),
+        aggregate("aggregate"),
+        aggregate("reduce"),
+        entry(
+            "zip_with",
+            one(&["left", "right", "func"]),
+            function("zip_with", zip_with_rule, Some(zip_with_variables)),
+        ),
+        entry(
+            "map_filter",
+            one(&["expr", "func"]),
+            function("map_filter", map_filter_rule, Some(entry_variables)),
+        ),
+        entry(
+            "transform_values",
+            one(&["expr", "func"]),
+            function(
+                "transform_values",
+                transform_values_rule,
+                Some(entry_variables),
+            ),
+        ),
+        entry(
+            "transform_keys",
+            one(&["expr", "func"]),
+            function("transform_keys", transform_keys_rule, Some(entry_variables)),
+        ),
+        entry(
+            "map_zip_with",
+            one(&["map1", "map2", "function"]),
+            function(
+                "map_zip_with",
+                map_zip_with_rule,
+                Some(map_zip_with_variables),
+            ),
+        ),
     ]
+}
+
+fn aggregate(name: &'static str) -> Entry {
+    entry(
+        name,
+        counts(&["expr", "start", "merge", "finish"], 3),
+        function(name, aggregate_rule, Some(aggregate_variables)),
+    )
 }

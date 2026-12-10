@@ -27,7 +27,7 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 
 | Unit | Adds |
 |---|---|
-| A2 | Done: `Dialect::coercion` and `Dialect::types` in place of the probe; casts, `CASE`, `LIKE`, `BETWEEN`, `COLLATE`, element keys, the literal functions, float and timestamp literal names. Left: a lambda's scope |
+| A2 | Done: `Dialect::coercion` and `Dialect::types` in place of the probe; casts, `CASE`, `LIKE`, `BETWEEN`, `COLLATE`, element keys, the literal functions, float and timestamp literal names. Done (unit LAM1): a lambda's scope (`lambda.rs`) |
 | A3 | Done (unit A3a): CTEs and derived tables as entries named by their alias. Done (unit A3c): GROUP BY, aggregate calls, HAVING and ORDER BY over an aggregate (`group.rs`). Done (unit A3d): joins and `USING` (`join.rs`). Done (unit A3e): windows (`window.rs`). Done (unit A3f): generators in a plain select list, `LATERAL VIEW` and table functions in `FROM` (`generate.rs`). Left: lateral column aliases, a generator in an aggregate query, the DataFrame Range generator |
 | A4 | Done (unit A4a): a subquery with no outer reference binds (`subquery.rs`), and an outer reference is refused by name. Left (unit A4b): binding an outer reference, at the depth `lookup.rs` already reports |
 | A5 | `Dialect::precedence` and the suggestion list (today the scope's columns in order) |

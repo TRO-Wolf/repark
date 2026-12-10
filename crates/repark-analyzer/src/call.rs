@@ -249,7 +249,9 @@ impl<'a> Binder<'a> {
         args: &[&Expr],
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
-        if crate::lambda::holds_lambda(args) || self.takes_lambdas(name, args.len()) {
+        if crate::lambda::holds_lambda(args)
+            || (args.len() > 1 && self.takes_lambdas(name, args.len()))
+        {
             return self.lambda_call(origin, name, args, stack);
         }
         let declaration = self.declared(origin, name, args.len())?;

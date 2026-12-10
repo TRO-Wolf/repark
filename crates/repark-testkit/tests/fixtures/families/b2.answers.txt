@@ -54095,3 +54095,780 @@ tuple	45	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c45"	inp
 tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="forall(c46, lambdafunction((x IS NOT NULL), x))"
 digest	8aabf83f756d4a3ea9b1f24f7a4b0834785256cdb1333feef45ee7fdec521dd7
 end
+cell	fn.aggregate.x
+request	9944fc7e80082d8df9e8b75be71b27b227ecd48016e39eaf8242de0ddd0ea017
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T07:59:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT aggregate({0}, 0, (acc, x) -> acc) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c0, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c1, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c2, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c3, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c4, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c5, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c6, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c7, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c8, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c9, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c10, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c11, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c12, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c13, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c14, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c15, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c16, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c17, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c18, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c19, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c20, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c21, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c22, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c23, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c24, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c25, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c26, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c27, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c28, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c29, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c30, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c31, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c32, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c33, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c34, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c35, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c36, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c37, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	38	both	typed	(ArrayAggregate (col 38) (lit 0 int) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable)))	int	true	aggregate(c38, 0, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))
+tuple	39	both	typed	(ArrayAggregate (col 39) (lit 0 int) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable)))	int	true	aggregate(c39, 0, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))
+tuple	40	both	typed	(ArrayAggregate (col 40) (lit 0 int) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable)))	int	true	aggregate(c40, 0, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c41, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c42, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c43, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c44, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	45	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c45"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c45, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="aggregate(c46, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+digest	7c396df71666b535796cb9749bc54c01c42772fc2af1f11ef6fa66ce32de6432
+end
+cell	fn.reduce.x
+request	c6e044498d2c40bbbcfefd488eeb360e00384779ea6bc3868c9ba0bacbf00228
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T07:59:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT reduce({0}, 0, (acc, x) -> acc) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c0, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c1, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c2, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c3, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c4, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c5, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c6, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c7, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c8, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c9, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c10, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c11, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c12, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c13, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c14, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c15, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c16, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c17, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c18, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c19, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c20, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c21, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c22, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c23, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c24, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c25, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c26, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c27, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c28, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c29, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c30, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c31, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c32, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c33, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c34, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c35, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c36, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c37, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	38	both	typed	(ArrayAggregate (col 38) (lit 0 int) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable)))	int	true	reduce(c38, 0, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))
+tuple	39	both	typed	(ArrayAggregate (col 39) (lit 0 int) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable)))	int	true	reduce(c39, 0, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))
+tuple	40	both	typed	(ArrayAggregate (col 40) (lit 0 int) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable)))	int	true	reduce(c40, 0, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c41, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c42, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c43, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c44, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	45	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c45"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c45, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="reduce(c46, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"
+digest	3b3534219af5ffa0fd8df628b81bc7c0c8c063ab4947276509440636268a489c
+end
+cell	fn.zip_with.x
+request	37f6bec5a62c8e56c25c9ba892d40ff5a8175dd252e1490f15cc5d91e67a0ef0
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T07:59:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT zip_with({0}, {0}, (x, y) -> x) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c0, c0, lambdafunction(x, x, y))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c1, c1, lambdafunction(x, x, y))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c2, c2, lambdafunction(x, x, y))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c3, c3, lambdafunction(x, x, y))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c4, c4, lambdafunction(x, x, y))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c5, c5, lambdafunction(x, x, y))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c6, c6, lambdafunction(x, x, y))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c7, c7, lambdafunction(x, x, y))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c8, c8, lambdafunction(x, x, y))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c9, c9, lambdafunction(x, x, y))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c10, c10, lambdafunction(x, x, y))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c11, c11, lambdafunction(x, x, y))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c12, c12, lambdafunction(x, x, y))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c13, c13, lambdafunction(x, x, y))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c14, c14, lambdafunction(x, x, y))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c15, c15, lambdafunction(x, x, y))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c16, c16, lambdafunction(x, x, y))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c17, c17, lambdafunction(x, x, y))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c18, c18, lambdafunction(x, x, y))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c19, c19, lambdafunction(x, x, y))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c20, c20, lambdafunction(x, x, y))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c21, c21, lambdafunction(x, x, y))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c22, c22, lambdafunction(x, x, y))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c23, c23, lambdafunction(x, x, y))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c24, c24, lambdafunction(x, x, y))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c25, c25, lambdafunction(x, x, y))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c26, c26, lambdafunction(x, x, y))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c27, c27, lambdafunction(x, x, y))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c28, c28, lambdafunction(x, x, y))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c29, c29, lambdafunction(x, x, y))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c30, c30, lambdafunction(x, x, y))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c31, c31, lambdafunction(x, x, y))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c32, c32, lambdafunction(x, x, y))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c33, c33, lambdafunction(x, x, y))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c34, c34, lambdafunction(x, x, y))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c35, c35, lambdafunction(x, x, y))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c36, c36, lambdafunction(x, x, y))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c37, c37, lambdafunction(x, x, y))"
+tuple	38	both	typed	(ZipWith (col 38) (col 38) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)))	(array int true)	false	zip_with(c38, c38, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))
+tuple	39	both	typed	(ZipWith (col 39) (col 39) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)))	(array int true)	false	zip_with(c39, c39, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))
+tuple	40	both	typed	(ZipWith (col 40) (col 40) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)))	(array string true)	false	zip_with(c40, c40, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c41, c41, lambdafunction(x, x, y))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c42, c42, lambdafunction(x, x, y))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c43, c43, lambdafunction(x, x, y))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c44, c44, lambdafunction(x, x, y))"
+tuple	45	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c45"	inputType="MAP<STRING, INT>"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c45, c45, lambdafunction(x, x, y))"
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="ARRAY"	sqlExpr="zip_with(c46, c46, lambdafunction(x, x, y))"
+digest	9d1545aa08c7bd7d3b9e1d88bb6c82ccc417b6fe023566c5808bc806a09974a6
+end
+cell	fn.map_filter.x
+request	2ebc0f00d8a5f133d43f65947d27211b12e26693b39e3a6d9c6ff974fd81a648
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T08:00:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT map_filter({0}, (k, v) -> k IS NOT NULL) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c0, lambdafunction((k IS NOT NULL), k, v))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c1, lambdafunction((k IS NOT NULL), k, v))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c2, lambdafunction((k IS NOT NULL), k, v))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c3, lambdafunction((k IS NOT NULL), k, v))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c4, lambdafunction((k IS NOT NULL), k, v))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c5, lambdafunction((k IS NOT NULL), k, v))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c6, lambdafunction((k IS NOT NULL), k, v))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c7, lambdafunction((k IS NOT NULL), k, v))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c8, lambdafunction((k IS NOT NULL), k, v))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c9, lambdafunction((k IS NOT NULL), k, v))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c10, lambdafunction((k IS NOT NULL), k, v))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c11, lambdafunction((k IS NOT NULL), k, v))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c12, lambdafunction((k IS NOT NULL), k, v))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c13, lambdafunction((k IS NOT NULL), k, v))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c14, lambdafunction((k IS NOT NULL), k, v))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c15, lambdafunction((k IS NOT NULL), k, v))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c16, lambdafunction((k IS NOT NULL), k, v))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c17, lambdafunction((k IS NOT NULL), k, v))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c18, lambdafunction((k IS NOT NULL), k, v))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c19, lambdafunction((k IS NOT NULL), k, v))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c20, lambdafunction((k IS NOT NULL), k, v))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c21, lambdafunction((k IS NOT NULL), k, v))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c22, lambdafunction((k IS NOT NULL), k, v))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c23, lambdafunction((k IS NOT NULL), k, v))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c24, lambdafunction((k IS NOT NULL), k, v))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c25, lambdafunction((k IS NOT NULL), k, v))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c26, lambdafunction((k IS NOT NULL), k, v))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c27, lambdafunction((k IS NOT NULL), k, v))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c28, lambdafunction((k IS NOT NULL), k, v))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c29, lambdafunction((k IS NOT NULL), k, v))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c30, lambdafunction((k IS NOT NULL), k, v))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c31, lambdafunction((k IS NOT NULL), k, v))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c32, lambdafunction((k IS NOT NULL), k, v))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c33, lambdafunction((k IS NOT NULL), k, v))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c34, lambdafunction((k IS NOT NULL), k, v))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c35, lambdafunction((k IS NOT NULL), k, v))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c36, lambdafunction((k IS NOT NULL), k, v))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c37, lambdafunction((k IS NOT NULL), k, v))"
+tuple	38	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c38"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c38, lambdafunction((k IS NOT NULL), k, v))"
+tuple	39	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c39"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c39, lambdafunction((k IS NOT NULL), k, v))"
+tuple	40	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c40"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c40, lambdafunction((k IS NOT NULL), k, v))"
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c41, lambdafunction((k IS NOT NULL), k, v))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c42, lambdafunction((k IS NOT NULL), k, v))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c43, lambdafunction((k IS NOT NULL), k, v))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c44, lambdafunction((k IS NOT NULL), k, v))"
+tuple	45	both	typed	(MapFilter (col 45) (LambdaFunction (IsNotNull (NamedLambdaVariable)) (NamedLambdaVariable) (NamedLambdaVariable)))	(map string int false)	false	map_filter(c45, lambdafunction((namedlambdavariable() IS NOT NULL), namedlambdavariable(), namedlambdavariable()))
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_filter(c46, lambdafunction((k IS NOT NULL), k, v))"
+digest	0e2a5296bf1a5767b0dcc69bb185f515c48c6e3179d17ad751826a302be02980
+end
+cell	fn.transform_values.x
+request	359c428c745e07fad8eb0a262eb3e4fb5b0bfa940a9d4977b0198fbe5b859070
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T08:00:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT transform_values({0}, (k, v) -> k) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c0, lambdafunction(k, k, v))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c1, lambdafunction(k, k, v))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c2, lambdafunction(k, k, v))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c3, lambdafunction(k, k, v))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c4, lambdafunction(k, k, v))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c5, lambdafunction(k, k, v))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c6, lambdafunction(k, k, v))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c7, lambdafunction(k, k, v))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c8, lambdafunction(k, k, v))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c9, lambdafunction(k, k, v))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c10, lambdafunction(k, k, v))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c11, lambdafunction(k, k, v))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c12, lambdafunction(k, k, v))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c13, lambdafunction(k, k, v))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c14, lambdafunction(k, k, v))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c15, lambdafunction(k, k, v))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c16, lambdafunction(k, k, v))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c17, lambdafunction(k, k, v))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c18, lambdafunction(k, k, v))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c19, lambdafunction(k, k, v))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c20, lambdafunction(k, k, v))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c21, lambdafunction(k, k, v))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c22, lambdafunction(k, k, v))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c23, lambdafunction(k, k, v))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c24, lambdafunction(k, k, v))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c25, lambdafunction(k, k, v))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c26, lambdafunction(k, k, v))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c27, lambdafunction(k, k, v))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c28, lambdafunction(k, k, v))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c29, lambdafunction(k, k, v))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c30, lambdafunction(k, k, v))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c31, lambdafunction(k, k, v))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c32, lambdafunction(k, k, v))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c33, lambdafunction(k, k, v))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c34, lambdafunction(k, k, v))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c35, lambdafunction(k, k, v))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c36, lambdafunction(k, k, v))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c37, lambdafunction(k, k, v))"
+tuple	38	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c38"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c38, lambdafunction(k, k, v))"
+tuple	39	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c39"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c39, lambdafunction(k, k, v))"
+tuple	40	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c40"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c40, lambdafunction(k, k, v))"
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c41, lambdafunction(k, k, v))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c42, lambdafunction(k, k, v))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c43, lambdafunction(k, k, v))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c44, lambdafunction(k, k, v))"
+tuple	45	both	typed	(TransformValues (col 45) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)))	(map string string false)	false	transform_values(c45, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_values(c46, lambdafunction(k, k, v))"
+digest	d909bc907e658795bd196950cb3b588f69915cf0959eeb5c84bb34a1595df628
+end
+cell	fn.transform_keys.x
+request	38c7675f5d64d6ee0743478ee8dbda509bdf14ca964027cfcb923e3d7e21fd64
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T08:00:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT transform_keys({0}, (k, v) -> k) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c0, lambdafunction(k, k, v))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c1, lambdafunction(k, k, v))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c2, lambdafunction(k, k, v))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c3, lambdafunction(k, k, v))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c4, lambdafunction(k, k, v))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c5, lambdafunction(k, k, v))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c6, lambdafunction(k, k, v))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c7, lambdafunction(k, k, v))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c8, lambdafunction(k, k, v))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c9, lambdafunction(k, k, v))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c10, lambdafunction(k, k, v))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c11, lambdafunction(k, k, v))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c12, lambdafunction(k, k, v))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c13, lambdafunction(k, k, v))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c14, lambdafunction(k, k, v))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c15, lambdafunction(k, k, v))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c16, lambdafunction(k, k, v))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c17, lambdafunction(k, k, v))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c18, lambdafunction(k, k, v))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c19, lambdafunction(k, k, v))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c20, lambdafunction(k, k, v))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c21, lambdafunction(k, k, v))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c22, lambdafunction(k, k, v))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c23, lambdafunction(k, k, v))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c24, lambdafunction(k, k, v))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c25, lambdafunction(k, k, v))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c26, lambdafunction(k, k, v))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c27, lambdafunction(k, k, v))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c28, lambdafunction(k, k, v))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c29, lambdafunction(k, k, v))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c30, lambdafunction(k, k, v))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c31, lambdafunction(k, k, v))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c32, lambdafunction(k, k, v))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c33, lambdafunction(k, k, v))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c34, lambdafunction(k, k, v))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c35, lambdafunction(k, k, v))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c36, lambdafunction(k, k, v))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c37, lambdafunction(k, k, v))"
+tuple	38	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c38"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c38, lambdafunction(k, k, v))"
+tuple	39	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c39"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c39, lambdafunction(k, k, v))"
+tuple	40	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c40"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c40, lambdafunction(k, k, v))"
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c41, lambdafunction(k, k, v))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c42, lambdafunction(k, k, v))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c43, lambdafunction(k, k, v))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c44, lambdafunction(k, k, v))"
+tuple	45	both	typed	(TransformKeys (col 45) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)))	(map string int false)	false	transform_keys(c45, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="transform_keys(c46, lambdafunction(k, k, v))"
+digest	c45854b4dd9e0556d01fd1a80cb850f74f0d8b7a60c8687528ebd717b516af29
+end
+cell	fn.map_zip_with.x
+request	f77c33a7878bf775ab47d71ad0bc4c4c8fc674993b32bc21f530585c1587caf2
+spark	4.1.2
+recorder	1
+recorded	2026-12-10T08:00:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, CAST(0 AS SMALLINT) AS c3, 0 AS c4, 0L AS c5, CAST(0 AS FLOAT) AS c6, 0D AS c7, CAST(0BD AS DECIMAL(1,0)) AS c8, CAST(0BD AS DECIMAL(10,0)) AS c9, CAST(0.0BD AS DECIMAL(10,2)) AS c10, CAST(0BD AS DECIMAL(20,0)) AS c11, CAST(0BD AS DECIMAL(38,0)) AS c12, CAST(0.0BD AS DECIMAL(38,18)) AS c13, CAST(0.0BD AS DECIMAL(38,38)) AS c14, '' AS c15, '' COLLATE UTF8_LCASE AS c16, '' COLLATE UNICODE_CI AS c17, '' COLLATE UTF8_BINARY_RTRIM AS c18, X'' AS c19, DATE'2000-01-01' AS c20, TIMESTAMP'2000-01-01 00:00:00' AS c21, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c22, CAST('1 day' AS INTERVAL) AS c23, INTERVAL '1' YEAR AS c24, INTERVAL '1-1' YEAR TO MONTH AS c25, INTERVAL '1' MONTH AS c26, INTERVAL '1' DAY AS c27, INTERVAL '1 1' DAY TO HOUR AS c28, INTERVAL '1 1:1' DAY TO MINUTE AS c29, INTERVAL '1 1:1:1' DAY TO SECOND AS c30, INTERVAL '1' HOUR AS c31, INTERVAL '1:1' HOUR TO MINUTE AS c32, INTERVAL '1:1:1' HOUR TO SECOND AS c33, INTERVAL '1' MINUTE AS c34, INTERVAL '1:1' MINUTE TO SECOND AS c35, INTERVAL '1' SECOND AS c36, parse_json('1') AS c37, array(0) AS c38, array(CAST(NULL AS INT)) AS c39, array('') AS c40, named_struct('a', 0) AS c41, named_struct('a', CAST(NULL AS INT)) AS c42, named_struct('A', 0) AS c43, CAST(named_struct('a', CAST(NULL AS INT)) AS STRUCT<a: INT COMMENT 'x'>) AS c44, map('', 0) AS c45, CAST(NULL AS INT) AS c46
+question	SELECT map_zip_with({0}, {0}, (k, v1, v2) -> k) FROM p
+outcome	answered
+column	(field "c0" null true)
+column	(field "c1" boolean false)
+column	(field "c2" byte false)
+column	(field "c3" short false)
+column	(field "c4" int false)
+column	(field "c5" long false)
+column	(field "c6" float false)
+column	(field "c7" double false)
+column	(field "c8" (decimal 1 0) false)
+column	(field "c9" (decimal 10 0) false)
+column	(field "c10" (decimal 10 2) false)
+column	(field "c11" (decimal 20 0) false)
+column	(field "c12" (decimal 38 0) false)
+column	(field "c13" (decimal 38 18) false)
+column	(field "c14" (decimal 38 38) false)
+column	(field "c15" string false)
+column	(field "c16" (string "UTF8_LCASE") false)
+column	(field "c17" (string "UNICODE_CI") false)
+column	(field "c18" (string "UTF8_BINARY_RTRIM") false)
+column	(field "c19" binary false)
+column	(field "c20" date false)
+column	(field "c21" timestamp false)
+column	(field "c22" timestamp_ntz false)
+column	(field "c23" calendar_interval true)
+column	(field "c24" (year_month year year) false)
+column	(field "c25" (year_month year month) false)
+column	(field "c26" (year_month month month) false)
+column	(field "c27" (day_time day day) false)
+column	(field "c28" (day_time day hour) false)
+column	(field "c29" (day_time day minute) false)
+column	(field "c30" (day_time day second) false)
+column	(field "c31" (day_time hour hour) false)
+column	(field "c32" (day_time hour minute) false)
+column	(field "c33" (day_time hour second) false)
+column	(field "c34" (day_time minute minute) false)
+column	(field "c35" (day_time minute second) false)
+column	(field "c36" (day_time second second) false)
+column	(field "c37" variant false)
+column	(field "c38" (array int false) false)
+column	(field "c39" (array int true) false)
+column	(field "c40" (array string false) false)
+column	(field "c41" (struct (field "a" int false)) false)
+column	(field "c42" (struct (field "a" int true)) false)
+column	(field "c43" (struct (field "A" int false)) false)
+column	(field "c44" (struct (field "a" int true :metadata [(entry "comment" "x")])) false)
+column	(field "c45" (map string int false) false)
+column	(field "c46" int true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c0"	inputType="VOID"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c0, c0, lambdafunction(k, k, v1, v2))"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c1"	inputType="BOOLEAN"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c1, c1, lambdafunction(k, k, v1, v2))"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c2"	inputType="TINYINT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c2, c2, lambdafunction(k, k, v1, v2))"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c3"	inputType="SMALLINT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c3, c3, lambdafunction(k, k, v1, v2))"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c4"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c4, c4, lambdafunction(k, k, v1, v2))"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BIGINT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c5, c5, lambdafunction(k, k, v1, v2))"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c6"	inputType="FLOAT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c6, c6, lambdafunction(k, k, v1, v2))"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c7"	inputType="DOUBLE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c7, c7, lambdafunction(k, k, v1, v2))"
+tuple	8	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c8"	inputType="DECIMAL(1,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c8, c8, lambdafunction(k, k, v1, v2))"
+tuple	9	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c9"	inputType="DECIMAL(10,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c9, c9, lambdafunction(k, k, v1, v2))"
+tuple	10	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c10"	inputType="DECIMAL(10,2)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c10, c10, lambdafunction(k, k, v1, v2))"
+tuple	11	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c11"	inputType="DECIMAL(20,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c11, c11, lambdafunction(k, k, v1, v2))"
+tuple	12	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c12"	inputType="DECIMAL(38,0)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c12, c12, lambdafunction(k, k, v1, v2))"
+tuple	13	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c13"	inputType="DECIMAL(38,18)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c13, c13, lambdafunction(k, k, v1, v2))"
+tuple	14	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c14"	inputType="DECIMAL(38,38)"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c14, c14, lambdafunction(k, k, v1, v2))"
+tuple	15	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c15"	inputType="STRING"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c15, c15, lambdafunction(k, k, v1, v2))"
+tuple	16	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c16"	inputType="STRING COLLATE UTF8_LCASE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c16, c16, lambdafunction(k, k, v1, v2))"
+tuple	17	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c17"	inputType="STRING COLLATE UNICODE_CI"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c17, c17, lambdafunction(k, k, v1, v2))"
+tuple	18	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c18"	inputType="STRING COLLATE UTF8_BINARY_RTRIM"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c18, c18, lambdafunction(k, k, v1, v2))"
+tuple	19	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c19"	inputType="BINARY"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c19, c19, lambdafunction(k, k, v1, v2))"
+tuple	20	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c20"	inputType="DATE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c20, c20, lambdafunction(k, k, v1, v2))"
+tuple	21	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c21"	inputType="TIMESTAMP"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c21, c21, lambdafunction(k, k, v1, v2))"
+tuple	22	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c22"	inputType="TIMESTAMP_NTZ"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c22, c22, lambdafunction(k, k, v1, v2))"
+tuple	23	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c23"	inputType="INTERVAL"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c23, c23, lambdafunction(k, k, v1, v2))"
+tuple	24	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c24"	inputType="INTERVAL YEAR"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c24, c24, lambdafunction(k, k, v1, v2))"
+tuple	25	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c25"	inputType="INTERVAL YEAR TO MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c25, c25, lambdafunction(k, k, v1, v2))"
+tuple	26	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c26"	inputType="INTERVAL MONTH"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c26, c26, lambdafunction(k, k, v1, v2))"
+tuple	27	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c27"	inputType="INTERVAL DAY"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c27, c27, lambdafunction(k, k, v1, v2))"
+tuple	28	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c28"	inputType="INTERVAL DAY TO HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c28, c28, lambdafunction(k, k, v1, v2))"
+tuple	29	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c29"	inputType="INTERVAL DAY TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c29, c29, lambdafunction(k, k, v1, v2))"
+tuple	30	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c30"	inputType="INTERVAL DAY TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c30, c30, lambdafunction(k, k, v1, v2))"
+tuple	31	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c31"	inputType="INTERVAL HOUR"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c31, c31, lambdafunction(k, k, v1, v2))"
+tuple	32	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c32"	inputType="INTERVAL HOUR TO MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c32, c32, lambdafunction(k, k, v1, v2))"
+tuple	33	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c33"	inputType="INTERVAL HOUR TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c33, c33, lambdafunction(k, k, v1, v2))"
+tuple	34	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c34"	inputType="INTERVAL MINUTE"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c34, c34, lambdafunction(k, k, v1, v2))"
+tuple	35	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c35"	inputType="INTERVAL MINUTE TO SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c35, c35, lambdafunction(k, k, v1, v2))"
+tuple	36	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c36"	inputType="INTERVAL SECOND"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c36, c36, lambdafunction(k, k, v1, v2))"
+tuple	37	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c37"	inputType="VARIANT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c37, c37, lambdafunction(k, k, v1, v2))"
+tuple	38	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c38"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c38, c38, lambdafunction(k, k, v1, v2))"
+tuple	39	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c39"	inputType="ARRAY<INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c39, c39, lambdafunction(k, k, v1, v2))"
+tuple	40	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c40"	inputType="ARRAY<STRING>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c40, c40, lambdafunction(k, k, v1, v2))"
+tuple	41	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c41"	inputType="STRUCT<a: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c41, c41, lambdafunction(k, k, v1, v2))"
+tuple	42	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c42"	inputType="STRUCT<a: INT>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c42, c42, lambdafunction(k, k, v1, v2))"
+tuple	43	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c43"	inputType="STRUCT<A: INT NOT NULL>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c43, c43, lambdafunction(k, k, v1, v2))"
+tuple	44	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c44"	inputType="STRUCT<a: INT COMMENT 'x'>"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c44, c44, lambdafunction(k, k, v1, v2))"
+tuple	45	both	typed	(MapZipWith (col 45) (col 45) (LambdaFunction (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable) (NamedLambdaVariable)))	(map string string false)	false	map_zip_with(c45, c45, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))
+tuple	46	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c46"	inputType="INT"	paramIndex=first	requiredType="MAP"	sqlExpr="map_zip_with(c46, c46, lambdafunction(k, k, v1, v2))"
+digest	64bfb9a560596c67335df97f84dec3b3f935d49376ebe3cead1a237e74bdecf1
+end

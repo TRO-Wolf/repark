@@ -360,4 +360,22 @@ pub const SPELLINGS: &[Spelling] = &[
         template: "try_make_timestamp(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}, \u{1}3\u{1}, \u{1}4\u{1}, \u{1}5\u{1})",
         cells: &["fn.try_make_timestamp.7.0:0"],
     },
+    Spelling {
+        function: "array_sort",
+        arity: 1,
+        template: "array_sort(\u{1}0\u{1}, lambdafunction((IF(((namedlambdavariable() IS NULL) AND (namedlambdavariable() IS NULL)), 0, (IF((namedlambdavariable() IS NULL), 1, (IF((namedlambdavariable() IS NULL), -1, (IF((namedlambdavariable() < namedlambdavariable()), -1, (IF((namedlambdavariable() > namedlambdavariable()), 1, 0)))))))))), namedlambdavariable(), namedlambdavariable()))",
+        cells: &["fn.array_sort.1.0:38"],
+    },
+    Spelling {
+        function: "aggregate",
+        arity: 3,
+        template: "aggregate(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}, lambdafunction(namedlambdavariable(), namedlambdavariable()))",
+        cells: &["fn.aggregate.x:38"],
+    },
+    Spelling {
+        function: "reduce",
+        arity: 3,
+        template: "reduce(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}, lambdafunction(namedlambdavariable(), namedlambdavariable()))",
+        cells: &["fn.reduce.x:38"],
+    },
 ];
