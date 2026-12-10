@@ -433,36 +433,36 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A4",
         ),
         (
-            "SELECT a.k FROM ice.ns.t a JOIN LATERAL (SELECT a.*) b",
+            "SELECT a.k FROM ice.ns.t a JOIN LATERAL (SELECT coalesce(a.*)) b",
             "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.*)) q",
+             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT coalesce(x.*))) q",
             "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
-            "SELECT * FROM ice.ns.nosuch z CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.*)) q",
+            "SELECT * FROM ice.ns.nosuch z CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT coalesce(x.*))) q",
             "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON rand() > 0 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.*)) q",
+             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT coalesce(x.*))) q",
             "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x JOIN LATERAL (SELECT x.*) s) q",
+             CROSS JOIN (SELECT * FROM ice.ns.t x JOIN LATERAL (SELECT coalesce(x.*)) s) q",
             "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x LEFT JOIN LATERAL (SELECT x.*) s(c) ON TRUE) q",
+             CROSS JOIN (SELECT * FROM ice.ns.t x LEFT JOIN LATERAL (SELECT coalesce(x.*)) s(c) ON TRUE) q",
             "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),

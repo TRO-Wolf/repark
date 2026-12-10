@@ -1,5 +1,5 @@
 use repark_error::{Condition, Error};
-use repark_plan_logical::{Expr as Bound, ProjectItem, Reference};
+use repark_plan_logical::{Expr as Bound, OuterReference, ProjectItem, Reference};
 use repark_plan_spec::{Expr, ExprKind, Origin};
 use repark_types::DataType;
 
@@ -9,7 +9,7 @@ use crate::lookup::Found;
 use crate::output::Shape;
 use crate::relation::OutputItem;
 use crate::rules::StarTarget;
-use crate::scope::{Access, ScopeColumn, ScopeStack};
+use crate::scope::{Access, Scope, ScopeColumn, ScopeStack};
 use crate::unsupported::Unsupported;
 
 type Item = (ProjectItem, OutputItem);
@@ -129,7 +129,12 @@ impl Binder<'_> {
         qualifier: &[String],
         stack: &ScopeStack,
     ) -> Result<Vec<Item>, Error> {
+        let own = self.lateral == Some(self.outer.len()) && self.collected.is_some();
+        let reach = (self.reaching || own) && !qualifier.is_empty();
         let Some(scope) = stack.innermost().filter(|scope| !scope.entries.is_empty()) else {
+            if reach && let Some(items) = self.outer_star(item, qualifier)? {
+                return Ok(items);
+            }
             return Err(self.refuse(
                 &Unsupported::Expression("a star with no relation"),
                 &item.origin,
@@ -147,27 +152,11 @@ impl Binder<'_> {
             return Ok(items);
         }
         let lookup = self.lookup();
-        let hidden = self.inputs.dialect.joins().qualified_star_hidden();
         for target in self.inputs.dialect.names().star() {
             match target {
                 StarTarget::Relation => {
                     let mut items = Vec::new();
-                    let matching: Vec<&ScopeColumn> = scope
-                        .entries
-                        .iter()
-                        .filter(|entry| {
-                            entry.sees.qualified
-                                && entry
-                                    .qualifiers
-                                    .iter()
-                                    .any(|written| lookup.matches(qualifier, written))
-                        })
-                        .flat_map(|entry| entry.columns.iter())
-                        .collect();
-                    let first = matching
-                        .iter()
-                        .filter(|column| hidden && column.access == Access::Qualified);
-                    for column in first.chain(matching.iter().filter(|column| column.expanded())) {
+                    for column in self.qualified_columns(scope, qualifier) {
                         let name =
                             self.output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
                         items.push(kept(column, name));
@@ -192,6 +181,9 @@ impl Binder<'_> {
                 }
             }
         }
+        if reach && let Some(items) = self.outer_star(item, qualifier)? {
+            return Ok(items);
+        }
         let columns: Vec<String> = scope
             .columns()
             .filter(|(_, column)| column.expanded())
@@ -207,6 +199,74 @@ impl Binder<'_> {
             ),
             &item.origin,
         ))
+    }
+
+    fn qualified_columns<'s>(
+        &self,
+        scope: &'s Scope,
+        qualifier: &[String],
+    ) -> Vec<&'s ScopeColumn> {
+        let lookup = self.lookup();
+        let hidden = self.inputs.dialect.joins().qualified_star_hidden();
+        let matching: Vec<&ScopeColumn> = scope
+            .entries
+            .iter()
+            .filter(|entry| {
+                entry.sees.qualified
+                    && entry
+                        .qualifiers
+                        .iter()
+                        .any(|written| lookup.matches(qualifier, written))
+            })
+            .flat_map(|entry| entry.columns.iter())
+            .collect();
+        let first = matching
+            .iter()
+            .filter(|column| hidden && column.access == Access::Qualified);
+        first
+            .chain(matching.iter().filter(|column| column.expanded()))
+            .copied()
+            .collect()
+    }
+
+    fn outer_star(
+        &mut self,
+        item: &Expr,
+        qualifier: &[String],
+    ) -> Result<Option<Vec<Item>>, Error> {
+        let columns: Vec<ScopeColumn> = self
+            .outer
+            .last()
+            .and_then(ScopeStack::innermost)
+            .map(|scope| self.qualified_columns(scope, qualifier))
+            .unwrap_or_default()
+            .into_iter()
+            .cloned()
+            .collect();
+        if columns.is_empty() {
+            if self.outer_holds(qualifier) {
+                let what = Unsupported::Lateral("subquery with an outer star in its select list");
+                return Err(self.refuse(&what, &item.origin));
+            }
+            return Ok(None);
+        }
+        if self.collected.is_some() {
+            let what =
+                Unsupported::Lateral("subquery with an outer reference in an aggregate query");
+            return Err(self.refuse(&what, &item.origin));
+        }
+        let mut items = Vec::with_capacity(columns.len());
+        for column in columns {
+            let name = self.output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
+            let outer = Bound::Outer(OuterReference {
+                id: column.id,
+                depth: 1,
+                data_type: column.data_type,
+                nullable: column.nullable,
+            });
+            items.push(self.defined(outer, name));
+        }
+        Ok(Some(items))
     }
 
     fn struct_star(

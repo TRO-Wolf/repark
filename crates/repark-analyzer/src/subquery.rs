@@ -31,8 +31,8 @@ struct Enclosing {
     windows: Option<Vec<WindowDef>>,
     window_place: Option<WindowPlace>,
     named_windows: Vec<(String, WindowSpec)>,
-    own_where: Option<*const Expr>,
-    own_items: Option<*const [Expr]>,
+    own_where: Vec<*const Expr>,
+    own_items: Vec<*const [Expr]>,
     reaching: bool,
     generated: Option<Vec<crate::generate::Generated>>,
     generator_place: Option<crate::rules::GeneratorPlace>,
@@ -45,7 +45,7 @@ struct Inner {
     names: Vec<String>,
 }
 
-fn own_query(query: &Relation) -> Option<&Relation> {
+fn peeled(query: &Relation) -> &Relation {
     let mut current = query;
     while let RelationKind::Sort { input, .. }
     | RelationKind::Limit { input, .. }
@@ -60,6 +60,11 @@ fn own_query(query: &Relation) -> Option<&Relation> {
     {
         current = input;
     }
+    current
+}
+
+fn own_query(query: &Relation) -> Option<&Relation> {
+    let current = peeled(query);
     matches!(
         current.kind,
         RelationKind::Project { .. } | RelationKind::Aggregate { .. }
@@ -67,16 +72,33 @@ fn own_query(query: &Relation) -> Option<&Relation> {
     .then_some(current)
 }
 
-fn own_items(query: &Relation) -> Option<*const [Expr]> {
-    let RelationKind::Project { items, .. } = &own_query(query)?.kind else {
+fn own_queries(query: &Relation) -> Vec<&Relation> {
+    let mut open = vec![query];
+    let mut found = Vec::new();
+    while let Some(next) = open.pop() {
+        if let RelationKind::SetOperation { left, right, .. } = &peeled(next).kind {
+            open.push(right);
+            open.push(left);
+        } else {
+            found.extend(own_query(next));
+        }
+    }
+    found
+}
+
+fn items_of(query: &Relation) -> Option<*const [Expr]> {
+    let RelationKind::Project { items, .. } = &query.kind else {
         return None;
     };
     Some(std::ptr::from_ref(items.as_slice()))
 }
 
 fn own_where(query: &Relation) -> Option<*const Expr> {
-    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) =
-        &own_query(query)?.kind
+    where_of(own_query(query)?)
+}
+
+fn where_of(query: &Relation) -> Option<*const Expr> {
+    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) = &query.kind
     else {
         return None;
     };
@@ -484,7 +506,7 @@ impl Binder<'_> {
         let visible = self.visible.clone();
         let ctes: Vec<&Cte> = visible.iter().map(Rc::as_ref).collect();
         let enclosing = self.enclosing();
-        self.own_where = own;
+        self.own_where = own.into_iter().collect();
         let held = self.having_aliases.len();
         if enclosing.window_place == Some(WindowPlace::Having) {
             self.having_aliases
@@ -509,8 +531,8 @@ impl Binder<'_> {
             windows: self.windows.take(),
             window_place: self.window_place.take(),
             named_windows: std::mem::take(&mut self.named_windows),
-            own_where: self.own_where.take(),
-            own_items: self.own_items.take(),
+            own_where: std::mem::take(&mut self.own_where),
+            own_items: std::mem::take(&mut self.own_items),
             reaching: std::mem::take(&mut self.reaching),
             generated: self.generated.take(),
             generator_place: self.generator_place.take(),
@@ -542,8 +564,10 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<(Output, Vec<ColumnId>), Error> {
         let held = self.lateral.replace(self.outer.len() + 1);
-        let output = self.entered(stack, own_where(query), |binder, ctes| {
-            binder.own_items = own_items(query);
+        let own = own_queries(query);
+        let output = self.entered(stack, None, |binder, ctes| {
+            binder.own_where = own.iter().filter_map(|side| where_of(side)).collect();
+            binder.own_items = own.iter().filter_map(|side| items_of(side)).collect();
             binder.query(query, ctes)
         });
         self.lateral = held;
