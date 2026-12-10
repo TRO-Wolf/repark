@@ -29,6 +29,7 @@ struct Snapshot {
     id: i64,
     committed: i64,
     table: TableDescription,
+    main: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -95,10 +96,13 @@ fn catalog_name(name: &RelationName) -> Result<&str, Error> {
 }
 
 impl TableEntry {
+    fn head(&self) -> Option<&Snapshot> {
+        self.snapshots.iter().rev().find(|snapshot| snapshot.main)
+    }
+
     fn current(&self) -> TableDescription {
-        self.snapshots
-            .last()
-            .map_or_else(|| self.base.clone(), |last| last.table.clone())
+        self.head()
+            .map_or_else(|| self.base.clone(), |head| head.table.clone())
     }
 
     fn at(&self, snapshot: i64, selector: Selector) -> Option<TableDescription> {
@@ -112,21 +116,21 @@ impl TableEntry {
     }
 
     fn by_ref(&self, name: &str, tag: bool) -> Option<TableDescription> {
-        if !tag && name == "main" {
-            let last = self.snapshots.last()?;
-            return self.at(last.id, Selector::Branch(name.to_string()));
-        }
-        let snapshot = self.refs.iter().find_map(|(found, snapshot)| match found {
-            Ref::Branch(branch) if !tag && branch == name => Some(*snapshot),
-            Ref::Tag(label) if tag && label == name => Some(*snapshot),
-            Ref::Branch(_) | Ref::Tag(_) => None,
-        })?;
-        let selector = if tag {
-            Selector::Tag(name.to_string())
+        let snapshot = if !tag && name == "main" {
+            self.head()?.id
         } else {
-            Selector::Branch(name.to_string())
+            self.refs.iter().find_map(|(found, snapshot)| match found {
+                Ref::Branch(branch) if !tag && branch == name => Some(*snapshot),
+                Ref::Tag(label) if tag && label == name => Some(*snapshot),
+                Ref::Branch(_) | Ref::Tag(_) => None,
+            })?
         };
-        self.at(snapshot, selector)
+        if tag {
+            return self.at(snapshot, Selector::Tag(name.to_string()));
+        }
+        let mut table = self.at(snapshot, Selector::Branch(name.to_string()))?;
+        table.schema = self.current().schema;
+        Some(table)
     }
 
     fn travel(&self, travel: &TimeTravel) -> Result<TableDescription, Error> {
@@ -135,16 +139,16 @@ impl TableEntry {
             return Ok(current);
         }
         let found = match travel {
-            TimeTravel::Version(version) => version
-                .parse::<i64>()
-                .ok()
-                .and_then(|id| self.at(id, Selector::Snapshot(id)))
-                .or_else(|| self.by_ref(version, false))
-                .or_else(|| self.by_ref(version, true)),
+            TimeTravel::Version(version) => match version.parse::<i64>() {
+                Ok(id) if !version.starts_with('+') => self.at(id, Selector::Snapshot(id)),
+                _ => self
+                    .by_ref(version, false)
+                    .or_else(|| self.by_ref(version, true)),
+            },
             TimeTravel::Timestamp(micros) => self
                 .snapshots
                 .iter()
-                .filter(|snapshot| snapshot.committed <= *micros)
+                .filter(|snapshot| snapshot.main && snapshot.committed <= *micros)
                 .max_by_key(|snapshot| snapshot.committed)
                 .and_then(|snapshot| self.at(snapshot.id, Selector::Timestamp(*micros))),
         };
@@ -302,6 +306,7 @@ impl MemoryCatalog {
                 id,
                 committed,
                 table: table.clone(),
+                main: true,
             }],
             None => Vec::new(),
         };
@@ -334,7 +339,30 @@ impl MemoryCatalog {
             id: snapshot,
             committed,
             table,
+            main: true,
         });
+        Ok(())
+    }
+
+    pub fn commit_on_branch(
+        &mut self,
+        name: &RelationName,
+        branch: &str,
+        snapshot: i64,
+        committed: i64,
+    ) -> Result<(), Error> {
+        let entry = self.table_entry(name)?;
+        let mut table = entry.current();
+        table.version = Version::current(Some(snapshot));
+        entry.snapshots.push(Snapshot {
+            id: snapshot,
+            committed,
+            table,
+            main: false,
+        });
+        let reference = Ref::Branch(branch.to_string());
+        entry.refs.retain(|(found, _)| *found != reference);
+        entry.refs.push((reference, snapshot));
         Ok(())
     }
 

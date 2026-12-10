@@ -251,6 +251,8 @@ pub trait RelationRules {
 
     fn limit_and_offset(&self, limit: u64, offset: u64) -> Result<(), Error>;
 
+    fn travel_time(&self, at: &repark_plan_spec::Expr, zone: &str) -> Result<i64, Error>;
+
     fn set_arity(&self, operation: SetOperation, first: usize, found: usize) -> Error;
 }
 

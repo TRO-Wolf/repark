@@ -21,7 +21,7 @@ pub enum Unsupported {
     PartitionOrder,
     Limit,
     Generator,
-    TimeTravel,
+    TimeTravel(&'static str),
     RelationOptions,
     Subquery,
     OuterReference,
@@ -70,7 +70,7 @@ impl Unsupported {
             Unsupported::PartitionOrder => "SORT BY, DISTRIBUTE BY or CLUSTER BY".to_string(),
             Unsupported::Limit => "LIMIT or OFFSET".to_string(),
             Unsupported::Generator => "a generator".to_string(),
-            Unsupported::TimeTravel => "time travel".to_string(),
+            Unsupported::TimeTravel(form) => format!("time travel {form}"),
             Unsupported::RelationOptions => "relation options".to_string(),
             Unsupported::Subquery => "a subquery".to_string(),
             Unsupported::OuterReference => "an outer reference".to_string(),
@@ -127,7 +127,7 @@ impl Unsupported {
             | Unsupported::Limit
             | Unsupported::Generator
             | Unsupported::Relation(_)
-            | Unsupported::TimeTravel
+            | Unsupported::TimeTravel(_)
             | Unsupported::RelationOptions
             | Unsupported::FunctionKind(_)
             | Unsupported::CallForm(_)

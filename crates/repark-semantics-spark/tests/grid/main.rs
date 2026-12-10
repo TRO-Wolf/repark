@@ -11,6 +11,7 @@ mod rules;
 mod sorted;
 mod subqueried;
 mod support;
+mod travelled;
 mod typing;
 mod units;
 mod windowed;

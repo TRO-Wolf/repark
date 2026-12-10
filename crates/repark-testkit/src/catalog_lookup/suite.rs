@@ -136,6 +136,14 @@ fn ice_t(selector: Selector, snapshot: i64) -> Expected {
     }
 }
 
+fn ice_branch(name: &str, snapshot: i64) -> Expected {
+    let mut expected = ice_t(Selector::Branch(name.to_string()), snapshot);
+    if let Expected::Table { field_ids, .. } = &mut expected {
+        *field_ids = vec![Some(1), Some(2), Some(3), Some(6)];
+    }
+    expected
+}
+
 fn iceberg_capabilities(
     name: &'static str,
     delete: RowMode,
@@ -559,7 +567,7 @@ pub fn cases() -> Vec<Case> {
             SESSION,
             &["ice", "ns", "t"],
             version("b"),
-            ice_t(Selector::Branch("b".to_string()), S1),
+            ice_branch("b", S1),
         ),
         travel(
             "time travel by tag",
@@ -590,7 +598,7 @@ pub fn cases() -> Vec<Case> {
             "r1/branch_name_part",
             SESSION,
             &["ice", "ns", "t", "branch_b"],
-            ice_t(Selector::Branch("b".to_string()), S1),
+            ice_branch("b", S1),
         ),
         case(
             "a tag by name part",

@@ -187,6 +187,7 @@ conditions! {
     ReparkPlanInvalid => REPARK_PLAN_INVALID,
     RequiresSinglePartNamespace => catalog::REQUIRES_SINGLE_PART_NAMESPACE,
     UnsupportedFeatureTimeTravel => catalog::UNSUPPORTED_FEATURE_TIME_TRAVEL,
+    InvalidTimeTravelTimestampExprInput => catalog::INVALID_TIME_TRAVEL_TIMESTAMP_EXPR_INPUT,
     ReparkTableVersionNotFound => catalog::REPARK_TABLE_VERSION_NOT_FOUND,
     InvalidStatementOrClause => parsing::INVALID_STATEMENT_OR_CLAUSE,
     ColumnAliasesNotAllowed => parsing::COLUMN_ALIASES_NOT_ALLOWED,
