@@ -1,0 +1,157 @@
+cell	zone	ansi	engine	spark
+B01	UTC	false	error|PARSE_SYNTAX_ERROR|error='TIMESTAMP';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+B01	UTC	true	error|PARSE_SYNTAX_ERROR|error='TIMESTAMP';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+M01	UTC	false	notyet|the metadata column _file	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
+M01	UTC	true	notyet|the metadata column _file	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
+M02	UTC	false	notyet|time travel to a timestamp written as a string	ok|timestamp @S4|id:int,_spec_id:int
+M02	UTC	true	notyet|time travel to a timestamp written as a string	ok|timestamp @S4|id:int,_spec_id:int
+R04	UTC	false	error|PARSE_SYNTAX_ERROR|error='VERSION';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+R04	UTC	true	error|PARSE_SYNTAX_ERROR|error='VERSION';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+R07	UTC	false	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+R07	UTC	true	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+S01	UTC	false	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`data`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`data`, `id`
+S01	UTC	true	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`data`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`data`, `id`
+S02	UTC	false	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`label`, `ice`.`ns`.`t`.`extra`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`id`, `extra`, `label`
+S02	UTC	true	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`ice`.`ns`.`t`.`id`, `ice`.`ns`.`t`.`label`, `ice`.`ns`.`t`.`extra`	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`id`, `extra`, `label`
+S04	UTC	false	ok|timestamp 1796896132952000@S3|id:int,data:string,extra:int	ok|timestamp @S3|id:int,data:string,extra:int
+S04	UTC	true	ok|timestamp 1796896132952000@S3|id:int,data:string,extra:int	ok|timestamp @S3|id:int,data:string,extra:int
+T01	+08:00	false	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T01	+08:00	true	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T01	America/Los_Angeles	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T01	America/Los_Angeles	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T01	UTC	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T01	UTC	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	+08:00	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	+08:00	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	America/Los_Angeles	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	America/Los_Angeles	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	UTC	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	UTC	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130273000@S2|id:int,data:string
+T03	+08:00	false	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T03	+08:00	true	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T03	America/Los_Angeles	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796924930272000@S4|id:int,label:string,extra:int
+T03	America/Los_Angeles	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796924930272000@S4|id:int,label:string,extra:int
+T03	UTC	false	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130272000@S1|id:int,data:string
+T03	UTC	true	notyet|time travel to a timestamp written as a string	ok|timestamp 1796896130272000@S1|id:int,data:string
+T04	America/Los_Angeles	false	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T04	America/Los_Angeles	true	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T05	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867330273000	error|IllegalArgumentException|
+T05	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867330273000	error|IllegalArgumentException|
+T05	America/Los_Angeles	false	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T05	America/Los_Angeles	true	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T06	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T06	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T06	America/Los_Angeles	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T06	America/Los_Angeles	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T06	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896130273000@S2|id:int,data:string
+T06	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896130273000@S2|id:int,data:string
+T11	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896144778942@S4|id:int,label:string,extra:int
+T11	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896144678829@S4|id:int,label:string,extra:int
+T11	America/Los_Angeles	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896144578622@S4|id:int,label:string,extra:int
+T11	America/Los_Angeles	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896144475697@S4|id:int,label:string,extra:int
+T11	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896144363241@S4|id:int,label:string,extra:int
+T11	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896144257892@S4|id:int,label:string,extra:int
+T12	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T12	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T12	America/Los_Angeles	false	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924931273000@S4|id:int,label:string,extra:int
+T12	America/Los_Angeles	true	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924931273000@S4|id:int,label:string,extra:int
+T12	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131273000@S2|id:int,data:string
+T12	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131273000@S2|id:int,data:string
+T13	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T13	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T13	America/Los_Angeles	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T13	America/Los_Angeles	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T13	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896130273000@S2|id:int,data:string
+T13	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896130273000@S2|id:int,data:string
+T15	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp @S2|id:int,data:string
+T15	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp @S2|id:int,data:string
+T16	UTC	false	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.NON_DETERMINISTIC|expr="TIMESTAMP '2026-12-10 09:48:50.273' + make_interval(0, 0, 0, 0, 0, 0, rand())"
+T16	UTC	true	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.NON_DETERMINISTIC|expr="TIMESTAMP '2026-12-10 09:48:50.273' + make_interval(0, 0, 0, 0, 0, 0, rand())"
+T17	+08:00	false	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T17	+08:00	true	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T17	America/Los_Angeles	false	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T17	America/Los_Angeles	true	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T17	UTC	false	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T17	UTC	true	notyet|time travel to a timestamp written as a string	error|IllegalArgumentException|
+T18	+08:00	false	notyet|time travel to a timestamp written as a string	ok|timestamp 32472115200000000@S4|id:int,label:string,extra:int
+T18	+08:00	true	notyet|time travel to a timestamp written as a string	ok|timestamp 32472115200000000@S4|id:int,label:string,extra:int
+T18	America/Los_Angeles	false	notyet|time travel to a timestamp written as a string	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T18	America/Los_Angeles	true	notyet|time travel to a timestamp written as a string	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T18	UTC	false	notyet|time travel to a timestamp written as a string	ok|timestamp 32472144000000000@S4|id:int,label:string,extra:int
+T18	UTC	true	notyet|time travel to a timestamp written as a string	ok|timestamp 32472144000000000@S4|id:int,label:string,extra:int
+T19	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1000000	error|IllegalArgumentException|
+T19	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1000000	error|IllegalArgumentException|
+T19	America/Los_Angeles	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1000000	error|IllegalArgumentException|
+T19	America/Los_Angeles	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1000000	error|IllegalArgumentException|
+T19	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1000000	error|IllegalArgumentException|
+T19	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1000000	error|IllegalArgumentException|
+T20	+08:00	false	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	+08:00	true	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	America/Los_Angeles	false	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	America/Los_Angeles	true	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	UTC	false	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	UTC	true	notyet|time travel to a timestamp written as a string	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T21	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867330273000	error|IllegalArgumentException|
+T21	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867330273000	error|IllegalArgumentException|
+T21	America/Los_Angeles	false	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T21	America/Los_Angeles	true	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T22	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867330273000	error|IllegalArgumentException|
+T22	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867330273000	error|IllegalArgumentException|
+T22	America/Los_Angeles	false	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T22	America/Los_Angeles	true	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T25	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	America/Los_Angeles	false	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	America/Los_Angeles	true	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	UTC	false	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	UTC	true	notyet|time travel to a timestamp expression that is not a literal	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T26	+08:00	false	notyet|time travel to a timestamp literal of another type	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	+08:00	true	notyet|time travel to a timestamp literal of another type	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	America/Los_Angeles	false	notyet|time travel to a timestamp literal of another type	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	America/Los_Angeles	true	notyet|time travel to a timestamp literal of another type	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	UTC	false	notyet|time travel to a timestamp literal of another type	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	UTC	true	notyet|time travel to a timestamp literal of another type	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	America/Los_Angeles	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	America/Los_Angeles	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896131000000@S2|id:int,data:string
+T28	+08:00	false	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T28	+08:00	true	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T28	America/Los_Angeles	false	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T28	America/Los_Angeles	true	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T28	UTC	false	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896130273000@S2|id:int,data:string
+T28	UTC	true	notyet|time travel to a timestamp expression that is not a literal	ok|timestamp 1796896130273000@S2|id:int,data:string
+T29	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=946656000000000	error|IllegalArgumentException|
+T29	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=946656000000000	error|IllegalArgumentException|
+T29	America/Los_Angeles	false	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	error|IllegalArgumentException|
+T29	America/Los_Angeles	true	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	error|IllegalArgumentException|
+T29	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=946684800000000	error|IllegalArgumentException|
+T29	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=946684800000000	error|IllegalArgumentException|
+T30	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867334961000	error|IllegalArgumentException|
+T30	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796867334961000	error|IllegalArgumentException|
+T30	America/Los_Angeles	false	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:54.961000'	ok|timestamp 1796924934961000@S4|id:int,label:string,extra:int
+T30	America/Los_Angeles	true	error|REPARK_DATETIME_INPUT_MISSING|input=the zone rules of America/Los_Angeles;literal=TIMESTAMP '2026-12-10 09:48:54.961000'	ok|timestamp 1796924934961000@S4|id:int,label:string,extra:int
+T31	UTC	false	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T31	UTC	true	notyet|time travel to a timestamp expression that is not a literal	error|IllegalArgumentException|
+T32	UTC	false	ok|timestamp 9223372036854775807@S4|id:int,label:string,extra:int	ok|timestamp @S4|id:int,label:string,extra:int
+T32	UTC	true	ok|timestamp 9223372036854775807@S4|id:int,label:string,extra:int	ok|timestamp @S4|id:int,label:string,extra:int
+T33	UTC	false	notyet|time travel to a timestamp literal of another type	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="X'01'"
+T33	UTC	true	notyet|time travel to a timestamp literal of another type	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="X'01'"
+T34	+08:00	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796832000000000	error|IllegalArgumentException|
+T34	+08:00	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796832000000000	error|IllegalArgumentException|
+T34	America/Los_Angeles	false	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	error|IllegalArgumentException|
+T34	America/Los_Angeles	true	notyet|time travel to a date or a local timestamp in a session time zone that is not a fixed offset	error|IllegalArgumentException|
+T34	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796860800000000	error|IllegalArgumentException|
+T34	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=1796860800000000	error|IllegalArgumentException|
+V05	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=nope	error|IllegalArgumentException|
+V05	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=nope	error|IllegalArgumentException|
+V06	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=123	error|IllegalArgumentException|
+V06	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=123	error|IllegalArgumentException|
+V12	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version= 3048123877767017386	error|IllegalArgumentException|
+V12	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version= 3048123877767017386	error|IllegalArgumentException|
+V13	UTC	false	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=Version("6424468383596471388") in Branch("b3")	error|IllegalArgumentException|
+V13	UTC	true	error|REPARK_TABLE_VERSION_NOT_FOUND|relationName=`ice`.`ns`.`t`;version=Version("6424468383596471388") in Branch("b3")	error|IllegalArgumentException|
+V14	UTC	false	error|TABLE_OR_VIEW_NOT_FOUND|relationName=`ice`.`ns`.`t`.`snapshots`	ok|snapshot@rows=[[6424468383596471388], [3048123877767017386], [8911890228124997741], [6974558040692629405]]|snapshot_id:bigint not null
+V14	UTC	true	error|TABLE_OR_VIEW_NOT_FOUND|relationName=`ice`.`ns`.`t`.`snapshots`	ok|snapshot@rows=[[6424468383596471388], [3048123877767017386], [8911890228124997741], [6974558040692629405]]|snapshot_id:bigint not null

@@ -31,6 +31,9 @@ come with planning and execution in stages S3 to S5 and are not part of this con
    analyzer's lookup cannot do input or output.
 2. **A description is a snapshot.** It is immutable for the query and carries the version it was read at. The
    version that was analyzed is the version that is planned and executed.
+   A description that answers a time-travel request carries the schema that read uses (for Iceberg, as
+   measured on Spark: the table's current schema for a branch, the snapshot's own schema for a snapshot id, a
+   tag or a timestamp).
 3. **Field ids travel.** A schema handed to the engine keeps the ids the table assigned.
 4. **Capabilities are declared.** The engine asks what a table supports and is told; it does not find out by
    trying an operation and catching the failure.

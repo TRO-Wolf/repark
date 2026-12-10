@@ -47,6 +47,10 @@ tables and uses the same machinery.
 9. **No speed and no meaning rewrites.** The analyzer resolves and types. Rewrites that give a construct its
    meaning are the lowering stage's; rewrites for speed are the optimizer's.
 10. **State is passed** (rule 7): no global, no thread-local.
+11. **A time-travelled scan reads what the description says.** The clause becomes the connector's time-travel
+    request; the scan uses the schema of the description that answered it, never the current schema by
+    assumption. The dialect's rule folds a timestamp only where it folds exactly as the dialect's engine
+    does; anything else is not supported yet, by name.
 
 ## What it may depend on
 
@@ -155,6 +159,9 @@ stored row of `crates/repark-semantics-spark/tests/fixtures/composed.differences
 | LAM2-C2 | refuses where Spark refuses | These fall back by name where Spark names its own condition: a parameter count the function does not take (`INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH`, 14 corpus statements); a first argument that is no array or map (`UNEXPECTED_INPUT_TYPE`, with the lambda printed by its written names); an `array_sort` comparator that does not return INT (`DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE`, a condition `repark-error` lacks). |
 | LAM2-C3 | for execution | `aggregate` and `reduce` without a finish bind with three arguments; Spark's plan holds the identity finish as a fourth, so a missing finish is the identity. Bound forms Spark fails at run time: integer overflow in the fold with ANSI on, a duplicate or a NULL map key from `transform_keys`, a comparator that returns NULL. A comparator that is not a total order gives rows that depend on the sort algorithm: Spark sorts with Java's TimSort, and one stored cell is compared by name and type only for that reason. Spark reads the NULL of a not-null array element as its type's zero. |
 | LAM2-C4 | test gap | The test kit's own text for a bound lambda writes the parameter names where Spark prints `namedlambdavariable()`; those name cells are a stored class of the kit, and the analyzer's output name is pinned by the grid's lambda cells. The kit lists a function's lambda positions as every position after the first, so its generator would draw a lambda for `aggregate`'s start value; the typing cells of these functions are written by hand. |
+| TT1-C1 | refuses where Spark answers | `TIMESTAMP AS OF` falls back by name where Spark answers: a string or a `CAST` of a string (38 corpus statements; Spark's string-to-timestamp parse lives only in the parser crate), a call or arithmetic Spark folds (`current_timestamp()`, `to_timestamp`, interval arithmetic, a scalar subquery; 16 statements), and a DATE or TIMESTAMP_NTZ literal under a region session time zone. A DATE or TIMESTAMP_NTZ past the 64-bit microsecond range falls back where Spark raises an arithmetic exception with no condition. Spark refuses `rand()` with `INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.NON_DETERMINISTIC`; the engine falls back. |
+| TT1-C2 | for a connector | A table description that does not declare the time-travel capability gets Spark's `UNSUPPORTED_FEATURE.TIME_TRAVEL`, which reaches the user as an error and not as a fall-back. A connector for a format that can time-travel must declare it (connector contract rule 4). The corpus stand-in tables declare no capability, so 96 stand-in statements stop there in the corpus count; the kit's Iceberg tables declare it. |
+| TT1-C3 | test gap | The test kit stands in for Spark's uncoded failures: an unknown version, a timestamp before the first snapshot, and an identifier that names a branch or tag together with a clause are `IllegalArgumentException` in Spark and `REPARK_TABLE_VERSION_NOT_FOUND` in the kit (stored as differences). The kit does not describe metadata tables, so `t.snapshots VERSION AS OF` binds in Spark and is not found here. Two stored cells carry no Spark-measured microseconds and are compared by snapshot only. |
 
 ## Ideas this follows
 

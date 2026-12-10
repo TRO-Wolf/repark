@@ -28,6 +28,7 @@ mod window;
 pub use analyze::{Inputs, ViewBodies, analyze};
 pub use output::{Shape, ShapeKind, Subqueried};
 pub use prepass::{Refers, Written, refers, refers_in};
+pub use relation::travel_of;
 pub use repark_plan_logical::{FrameUnit, JoinKind};
 pub use rules::{
     AggregateRules, Between, BoundText, Branches, CastForm, Collating, CommonNames, Container,

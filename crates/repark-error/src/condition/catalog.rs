@@ -18,6 +18,15 @@ pub(super) const UNSUPPORTED_FEATURE_TIME_TRAVEL: Entry = Entry {
     family: Family::Analysis,
 };
 
+pub(super) const INVALID_TIME_TRAVEL_TIMESTAMP_EXPR_INPUT: Entry = Entry {
+    name: "INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT",
+    sql_state: Some("42K0E"),
+    message: &["The time travel timestamp expression <expr> is invalid."],
+    sub_message: Some(&["Cannot be casted to the \"TIMESTAMP\" type."]),
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
 pub(super) const REPARK_TABLE_VERSION_NOT_FOUND: Entry = Entry {
     name: "REPARK_TABLE_VERSION_NOT_FOUND",
     sql_state: None,

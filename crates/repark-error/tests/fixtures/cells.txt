@@ -2502,6 +2502,22 @@ message	[UNSUPPORTED_FEATURE.TIME_TRAVEL] The feature is not supported: Time tra
 printed	[UNSUPPORTED_FEATURE.TIME_TRAVEL] The feature is not supported: Time travel on the relation: `tv`. SQLSTATE: 0A000
 plan	no
 end
+cell	time_travel_timestamp_null
+spark	4.1.2
+recorded	2026-12-10T09:48:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+statement	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT
+sqlstate	42K0E
+template	The time travel timestamp expression <expr> is invalid. Cannot be casted to the "TIMESTAMP" type.
+parameter	expr	"NULL"
+message	[INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT] The time travel timestamp expression "NULL" is invalid. Cannot be casted to the "TIMESTAMP" type. SQLSTATE: 42K0E
+printed	[INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT] The time travel timestamp expression "NULL" is invalid. Cannot be casted to the "TIMESTAMP" type. SQLSTATE: 42K0E
+plan	no
+end
 cell	insert_into_if_not_exists
 spark	4.1.2
 recorded	2026-12-07T20:03:50Z

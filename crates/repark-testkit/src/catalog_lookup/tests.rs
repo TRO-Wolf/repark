@@ -10,7 +10,7 @@ use repark_error::text::unescape;
 use repark_plan_logical::Selector;
 use repark_types::{DataType, Field, FieldId, Schema};
 
-use super::{Expected, Lookup, MemoryCatalog, S2, cases, run_suite, suite_catalog};
+use super::{Expected, Lookup, MemoryCatalog, Ref, S1, S2, cases, run_suite, suite_catalog};
 
 const CELLS: &str = include_str!("../../tests/fixtures/catalog_lookup.tsv");
 
@@ -182,6 +182,82 @@ fn a_missing_version_is_refused_by_the_catalog() {
         snapshot.table().unwrap().version.selector,
         Selector::Snapshot(S2)
     );
+}
+
+#[test]
+fn an_all_digit_version_is_a_snapshot_id_even_where_a_tag_has_that_name() {
+    let mut catalog = suite_catalog().unwrap();
+    let name = RelationName::named("ice", &["ns"], "t");
+    catalog
+        .reference(&name, Ref::Tag("4242".to_string()), S2)
+        .unwrap();
+    let context = cases()[0].at.context();
+    let by = Some(TimeTravel::Version("4242".to_string()));
+    let error = catalog
+        .resolve(&context, &Reference::new(&["ice", "ns", "t"], by))
+        .unwrap_err();
+    assert_eq!(error.condition(), Condition::ReparkTableVersionNotFound);
+    assert_eq!(error.parameter("version"), Some("4242"));
+}
+
+#[test]
+fn a_timestamp_and_the_current_table_follow_the_main_history() {
+    let mut catalog = suite_catalog().unwrap();
+    let name = RelationName::named("ice", &["ns"], "t");
+    catalog
+        .commit_on_branch(&name, "ahead", 9, 1_765_134_120_000_000)
+        .unwrap();
+    let context = cases()[0].at.context();
+    let read = |by: Option<TimeTravel>| {
+        let found = catalog
+            .resolve(&context, &Reference::new(&["ice", "ns", "t"], by))
+            .unwrap();
+        found.table().unwrap().version.clone()
+    };
+    assert_eq!(read(None).snapshot, Some(S2));
+    let after = Some(TimeTravel::Timestamp(1_765_134_120_000_001));
+    assert_eq!(read(after).snapshot, Some(S2));
+    let branch = read(Some(TimeTravel::Version("ahead".to_string())));
+    assert_eq!(branch.snapshot, Some(9));
+    assert_eq!(branch.selector, Selector::Branch("ahead".to_string()));
+    let id = Some(TimeTravel::Version("9".to_string()));
+    assert_eq!(read(id).snapshot, Some(9));
+}
+
+#[test]
+fn an_all_digit_version_is_a_snapshot_id_even_where_a_branch_has_that_name() {
+    let mut catalog = suite_catalog().unwrap();
+    let name = RelationName::named("ice", &["ns"], "t");
+    catalog
+        .reference(&name, Ref::Branch("5151".to_string()), S2)
+        .unwrap();
+    let context = cases()[0].at.context();
+    let by = Some(TimeTravel::Version("5151".to_string()));
+    let error = catalog
+        .resolve(&context, &Reference::new(&["ice", "ns", "t"], by))
+        .unwrap_err();
+    assert_eq!(error.condition(), Condition::ReparkTableVersionNotFound);
+    assert_eq!(error.parameter("version"), Some("5151"));
+}
+
+#[test]
+fn a_version_with_a_plus_sign_is_a_name_and_never_a_snapshot_id() {
+    let mut catalog = suite_catalog().unwrap();
+    let name = RelationName::named("ice", &["ns"], "t");
+    catalog
+        .reference(&name, Ref::Tag("+77".to_string()), S1)
+        .unwrap();
+    let context = cases()[0].at.context();
+    let read = |version: String| {
+        let by = Some(TimeTravel::Version(version));
+        catalog.resolve(&context, &Reference::new(&["ice", "ns", "t"], by))
+    };
+    let tag = read("+77".to_string()).unwrap();
+    let tag = tag.table().unwrap();
+    assert_eq!(tag.version.snapshot, Some(S1));
+    assert_eq!(tag.version.selector, Selector::Tag("+77".to_string()));
+    let error = read(format!("+{S2}")).unwrap_err();
+    assert_eq!(error.condition(), Condition::ReparkTableVersionNotFound);
 }
 
 #[test]

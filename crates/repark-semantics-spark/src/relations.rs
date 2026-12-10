@@ -5,7 +5,8 @@ use repark_analyzer::{
 use repark_error::stack::{Depth, descend};
 use repark_error::{Condition, Error};
 use repark_function_api::quoted_type;
-use repark_types::{DataType, Field, Scalar};
+use repark_plan_spec::{Expr, ExprKind};
+use repark_types::{DataType, DecimalValue, Field, Scalar, ZoneName};
 
 use crate::common::Width;
 use crate::names::Cited;
@@ -33,6 +34,7 @@ pub struct RelationTable {
     pub set_distinct: Cited<&'static [(SetBan, &'static str)]>,
     pub set_merge: Cited<&'static [(SetOperator, SetMerge)]>,
     pub set_match: Cited<&'static [(SetOperator, SetMatch)]>,
+    pub travel: Cited<&'static str>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -138,6 +140,10 @@ pub static SPARK_RELATIONS: RelationTable = RelationTable {
             "x4.s9.limitai69",
             "x4.s9.limitni69",
         ],
+    },
+    travel: Cited {
+        rule: "INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT",
+        cells: &["tt1.T10", "tt1.T24", "tt1.R08", "tt1.R09"],
     },
     set_arity: Cited {
         rule: "NUM_COLUMNS_MISMATCH",
@@ -303,6 +309,40 @@ pub fn merged(operation: SetOperation, left: &DataType, right: &DataType) -> Dat
     }
 }
 
+const MICROS_PER_SECOND: i64 = 1_000_000;
+const SECONDS_PER_DAY: i64 = 86_400;
+
+fn out_of_range() -> Error {
+    not_yet(&Unsupported::TimeTravel("to a timestamp out of range"))
+}
+
+fn decimal_micros(value: DecimalValue) -> Option<i64> {
+    let scale = u32::from(value.data_type().scale());
+    let micros = if scale <= 6 {
+        value
+            .unscaled()
+            .checked_mul(10_i128.checked_pow(6 - scale)?)?
+    } else {
+        value.unscaled() / 10_i128.checked_pow(scale - 6)?
+    };
+    i64::try_from(micros).ok()
+}
+
+fn local_instant(zone: &str, local: i64) -> Result<i64, Error> {
+    let fixed = ZoneName::read(zone)
+        .and_then(|name| name.fixed())
+        .ok_or_else(|| {
+            not_yet(&Unsupported::TimeTravel(
+                "to a date or a local timestamp in a session time zone that is not a fixed offset",
+            ))
+        })?;
+    let second = local.div_euclid(MICROS_PER_SECOND);
+    let micro = u32::try_from(local.rem_euclid(MICROS_PER_SECOND)).ok();
+    micro
+        .and_then(|micro| fixed.instant(second, micro, None))
+        .ok_or_else(out_of_range)
+}
+
 pub(crate) fn not_yet(what: &Unsupported) -> Error {
     Error::new(
         Condition::ReparkNotSupportedYet,
@@ -403,6 +443,49 @@ impl RelationRules for RelationTable {
             Some(Scalar::Integer(found)) => u64::try_from(*found).ok(),
             Some(_) | None => None,
         })
+    }
+
+    fn travel_time(&self, at: &Expr, zone: &str) -> Result<i64, Error> {
+        let ExprKind::Literal { value } = &at.kind else {
+            return Err(not_yet(&Unsupported::TimeTravel(
+                "to a timestamp expression that is not a literal",
+            )));
+        };
+        let refused = |sql: &str| spark_error(self.travel.rule, &[("expr", format!("\"{sql}\""))]);
+        let seconds = |seconds: i64| Ok(seconds.saturating_mul(MICROS_PER_SECOND));
+        match value {
+            Scalar::Null(DataType::Null) => Err(refused("NULL")),
+            Scalar::Boolean(true) => Err(refused("true")),
+            Scalar::Boolean(false) => Err(refused("false")),
+            Scalar::Timestamp(micros) => Ok(*micros),
+            Scalar::Byte(found) => seconds(i64::from(*found)),
+            Scalar::Short(found) => seconds(i64::from(*found)),
+            Scalar::Integer(found) => seconds(i64::from(*found)),
+            Scalar::Long(found) => seconds(*found),
+            Scalar::Decimal(found) => decimal_micros(*found).ok_or_else(out_of_range),
+            Scalar::Date(days) => i64::from(*days)
+                .checked_mul(SECONDS_PER_DAY * MICROS_PER_SECOND)
+                .ok_or_else(out_of_range)
+                .and_then(|local| local_instant(zone, local)),
+            Scalar::TimestampNtz(local) => local_instant(zone, *local),
+            Scalar::String(..) => Err(not_yet(&Unsupported::TimeTravel(
+                "to a timestamp written as a string",
+            ))),
+            Scalar::Null(_)
+            | Scalar::Float(_)
+            | Scalar::Double(_)
+            | Scalar::Char(_)
+            | Scalar::Binary(_)
+            | Scalar::Time(_)
+            | Scalar::CalendarInterval(_)
+            | Scalar::YearMonthInterval(_)
+            | Scalar::DayTimeInterval(_)
+            | Scalar::Array(_)
+            | Scalar::Map(_)
+            | Scalar::Struct(_) => Err(not_yet(&Unsupported::TimeTravel(
+                "to a timestamp literal of another type",
+            ))),
+        }
     }
 
     fn limit_and_offset(&self, limit: u64, offset: u64) -> Result<(), Error> {

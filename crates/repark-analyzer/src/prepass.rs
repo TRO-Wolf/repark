@@ -1,13 +1,16 @@
-use repark_plan_spec::{ExprKind, Origin, Relation, RelationKind, Statement, Visit, Walk};
+use repark_plan_spec::{
+    ExprKind, Origin, Relation, RelationKind, Statement, TimeTravel, Visit, Walk,
+};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Written {
     pub parts: Vec<String>,
     pub origin: Origin,
     pub travel: bool,
+    pub time_travel: Option<TimeTravel>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Refers {
     pub relations: Vec<Written>,
     pub functions: Vec<Written>,
@@ -25,6 +28,7 @@ fn note(refers: &mut Refers, visit: Visit<'_>) {
                     parts: parts.to_vec(),
                     origin: relation.origin.clone(),
                     travel: time_travel.is_some(),
+                    time_travel: time_travel.clone(),
                 });
             }
         }
@@ -36,6 +40,7 @@ fn note(refers: &mut Refers, visit: Visit<'_>) {
                     parts: parts.to_vec(),
                     origin: expr.origin.clone(),
                     travel: false,
+                    time_travel: None,
                 });
             }
         }
