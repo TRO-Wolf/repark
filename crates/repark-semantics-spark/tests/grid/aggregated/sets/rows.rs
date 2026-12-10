@@ -79,6 +79,8 @@ fn call(name: &str, values: &[Value]) -> Value {
         ("<", [left, right]) => Value::Bool(left < right),
         ("<=", [left, right]) => Value::Bool(left <= right),
         ("upper", [Value::Text(text)]) => Value::Text(text.to_uppercase()),
+        ("shiftright", [Value::Int(number), Value::Int(by)]) => Value::Int(number >> by),
+        ("&", [Value::Int(left), Value::Int(right)]) => Value::Int(left & right),
         _ => panic!("no evaluation for {name} over {values:?}"),
     }
 }
@@ -190,7 +192,7 @@ fn grouped(node: &Aggregate) -> Vec<Row> {
         for (values, rows) in groups {
             let mut row: Row = node.keys.iter().map(key_id).zip(values).collect();
             if let Some(id) = id {
-                let mask = i64::try_from(left_out(set, width)).unwrap_or(i64::MAX);
+                let mask = i64::from_ne_bytes(left_out(set, width).to_ne_bytes());
                 row.push((id, Value::Int(mask)));
             }
             row.extend(
@@ -300,6 +302,10 @@ fn rows_of(statement: &Statement, sorted: bool) -> String {
         .iter()
         .map(|column| column.column.id)
         .collect();
+    let width = query.input.shows().len();
+    if width != ids.len() {
+        return format!("{width} columns shown where the output holds {}", ids.len());
+    }
     let mut rows: Vec<String> = run(&query.input)
         .iter()
         .map(|row| {
@@ -323,7 +329,17 @@ fn a_grouping_set_query_that_binds_returns_sparks_rows_and_else_falls_back_by_na
         let [cell, text, spark, wanted] = line.split('\t').collect::<Vec<_>>()[..] else {
             panic!("{line}");
         };
-        let mine = match bind(&world, text, false, &lookup) {
+        let bound = bind(&world, text, false, &lookup);
+        if let (Some(condition), Err(error)) = (spark.strip_prefix("ERROR "), &bound)
+            && !is_not_yet(error)
+            && error.condition().name() != condition
+        {
+            wrong.push(format!(
+                "{cell} {text}: {} where {condition}",
+                error.condition().name()
+            ));
+        }
+        let mine = match bound {
             Ok(statement) => catch_unwind(AssertUnwindSafe(|| {
                 rows_of(&statement, text.contains("ORDER BY"))
             }))

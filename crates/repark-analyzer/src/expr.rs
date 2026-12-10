@@ -484,7 +484,7 @@ impl Binder<'_> {
                     return Ok(found);
                 }
                 if let Some(function) = self.literal_function(parts) {
-                    return self.call(origin, function, &[], stack);
+                    return self.literal_call(origin, function, stack);
                 }
                 if let Some(carried) = self.carried(origin, parts)? {
                     return Ok(carried);

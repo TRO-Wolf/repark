@@ -350,7 +350,7 @@ fn repeats(sets: &[Vec<u32>]) -> bool {
 fn above_sets(nodes: &[&Plan], columns: &[ColumnId]) -> (usize, Vec<ColumnId>) {
     for (at, node) in nodes.iter().enumerate() {
         if let Plan::Aggregate(aggregate) = node
-            && matches!(aggregate.grouping, Grouping::Sets { .. })
+            && let Grouping::Sets { id, .. } = &aggregate.grouping
         {
             let keys: Vec<ColumnId> = aggregate
                 .keys
@@ -370,6 +370,7 @@ fn above_sets(nodes: &[&Plan], columns: &[ColumnId]) -> (usize, Vec<ColumnId>) {
                     }
                 })
                 .chain(keys.iter().copied())
+                .chain(std::iter::once(id.id))
                 .collect();
             return (at, shown);
         }

@@ -9,6 +9,7 @@ use crate::composed::{Engine, world_cells};
 use crate::corpus::{World, analyzed, standin_world};
 use crate::support::{GRID_TABLE, bind, every_function, parse, world};
 
+mod grouping;
 mod rows;
 
 const SPARK_EXPANDS: &[(&str, &[u64])] = &[

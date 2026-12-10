@@ -118,3 +118,34 @@ pub(super) const ORDER_BY_POS_OUT_OF_RANGE: Entry = Entry {
     unprinted: &[],
     family: Family::Analysis,
 };
+
+pub(super) const GROUPING_COLUMN_MISMATCH: Entry = Entry {
+    name: "GROUPING_COLUMN_MISMATCH",
+    sql_state: Some("42803"),
+    message: &[
+        "Column of grouping (<grouping>) can't be found in grouping columns <groupingColumns>.",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const GROUPING_ID_COLUMN_MISMATCH: Entry = Entry {
+    name: "GROUPING_ID_COLUMN_MISMATCH",
+    sql_state: Some("42803"),
+    message: &[
+        "Columns of grouping_id (<groupingIdColumn>) does not match grouping columns (<groupByColumns>).",
+    ],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};
+
+pub(super) const UNSUPPORTED_GROUPING_EXPRESSION: Entry = Entry {
+    name: "UNSUPPORTED_GROUPING_EXPRESSION",
+    sql_state: Some("42K0E"),
+    message: &["grouping()/grouping_id() can only be used with GroupingSets/Cube/Rollup."],
+    sub_message: None,
+    unprinted: &[],
+    family: Family::Analysis,
+};

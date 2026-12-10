@@ -5062,3 +5062,59 @@ message	[INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX] Invalid SQL syntax
 printed	[INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX] Invalid SQL syntax: The function `rank` does not support DISTINCT. SQLSTATE: 42000; line 1 pos 7
 plan	no
 end
+cell	grouping_column_mismatch
+spark	4.1.2
+recorded	2026-12-10T03:29:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE OR REPLACE TEMPORARY VIEW d AS SELECT * FROM VALUES (10, 1, 2), (20, 2, 1), (30, 3, CAST(NULL AS INT)), (40, 1, 3), (9, 2, 5) AS t(id, k, v)
+statement	SELECT k, grouping(v) AS g FROM d GROUP BY ROLLUP(k)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	GROUPING_COLUMN_MISMATCH
+sqlstate	42803
+template	Column of grouping (<grouping>) can't be found in grouping columns <groupingColumns>.
+parameter	grouping	v#9
+parameter	groupingColumns	k#8
+message	[GROUPING_COLUMN_MISMATCH] Column of grouping (v#9) can't be found in grouping columns k#8. SQLSTATE: 42803
+printed	[GROUPING_COLUMN_MISMATCH] Column of grouping (v#9) can't be found in grouping columns k#8. SQLSTATE: 42803
+plan	no
+end
+cell	grouping_id_column_mismatch
+spark	4.1.2
+recorded	2026-12-10T03:29:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE OR REPLACE TEMPORARY VIEW d AS SELECT * FROM VALUES (10, 1, 2), (20, 2, 1), (30, 3, CAST(NULL AS INT)), (40, 1, 3), (9, 2, 5) AS t(id, k, v)
+statement	SELECT k, v, grouping_id(v, k) AS g FROM d GROUP BY CUBE(k, v)
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	GROUPING_ID_COLUMN_MISMATCH
+sqlstate	42803
+template	Columns of grouping_id (<groupingIdColumn>) does not match grouping columns (<groupByColumns>).
+parameter	groupByColumns	k#18,v#19
+parameter	groupingIdColumn	v#19,k#18
+message	[GROUPING_ID_COLUMN_MISMATCH] Columns of grouping_id (v#19,k#18) does not match grouping columns (k#18,v#19). SQLSTATE: 42803
+printed	[GROUPING_ID_COLUMN_MISMATCH] Columns of grouping_id (v#19,k#18) does not match grouping columns (k#18,v#19). SQLSTATE: 42803
+plan	no
+end
+cell	unsupported_grouping_expression
+spark	4.1.2
+recorded	2026-12-10T03:29:50Z
+settings	spark.sql.ansi.enabled=true	spark.sql.pyspark.jvmStacktrace.enabled=false	spark.sql.session.timeZone=UTC
+door	sql
+setup	CREATE OR REPLACE TEMPORARY VIEW d AS SELECT * FROM VALUES (10, 1, 2), (20, 2, 1), (30, 3, CAST(NULL AS INT)), (40, 1, 3), (9, 2, 5) AS t(id, k, v)
+statement	SELECT k, grouping(k) FROM d GROUP BY k
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_GROUPING_EXPRESSION
+sqlstate	42K0E
+template	grouping()/grouping_id() can only be used with GroupingSets/Cube/Rollup.
+context	fragment	10	20	1	10
+text	SELECT k, grouping(k) FROM d GROUP BY k
+fragment	grouping(k)
+summary	== SQL (line 1, position 11) ==\nSELECT k, grouping(k) FROM d GROUP BY k\n          ^^^^^^^^^^^\n
+message	[UNSUPPORTED_GROUPING_EXPRESSION] grouping()/grouping_id() can only be used with GroupingSets/Cube/Rollup. SQLSTATE: 42K0E
+printed	[UNSUPPORTED_GROUPING_EXPRESSION] grouping()/grouping_id() can only be used with GroupingSets/Cube/Rollup. SQLSTATE: 42K0E; line 1 pos 10
+plan	yes
+end

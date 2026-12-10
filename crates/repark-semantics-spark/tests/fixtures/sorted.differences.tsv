@@ -14,7 +14,7 @@ a3b.k144	corpus	refuses where Spark answers	outcome	not yet: the call named_stru
 a3b.k145	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k146	corpus	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
 a3b.k147	corpus	error text	condition	not yet: the expression a window in a query with HAVING	UNSUPPORTED_EXPR_FOR_OPERATOR
-a3b.k154	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
+a3b.k154	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3b.k156	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 a3b.k157	corpus	refuses where Spark answers	outcome	not yet: a lambda	answered
 a3b.k158	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -34,7 +34,6 @@ a3b.k187	corpus	error text	condition	not yet: the function __repark_values_cell	
 a3b.k188	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k19	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3b.k192	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3b.k194	corpus	refuses where Spark answers	outcome	not yet: the function GROUPING	answered
 a3b.k199	corpus	error text	condition	not yet: the function my_double	UNRESOLVED_ROUTINE
 a3b.k2	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_count	answered
 a3b.k29	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -44,7 +43,7 @@ a3b.k35	corpus	refuses where Spark answers	outcome	not yet: the call named_struc
 a3b.k42	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k45	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3b.k46	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3b.k47	corpus	refuses where Spark answers	outcome	not yet: the function grouping	answered
+a3b.k47	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3b.k50	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 a3b.k56	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3b.k64	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
@@ -60,7 +59,6 @@ a3b.k81	corpus	refuses where Spark answers	outcome	not yet: the call named_struc
 a3b.k88	corpus	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.k91	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3b.k93	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3b.k95	corpus	refuses where Spark answers	outcome	not yet: the function grouping_id	answered
 a3b.k98	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 a3b.s1.above1076	above	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3b.s1.above1104	above	error text	condition	not yet: the non-scalar function max	UNRESOLVED_COLUMN.WITH_SUGGESTION
