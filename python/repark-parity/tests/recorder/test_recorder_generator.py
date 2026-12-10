@@ -414,3 +414,15 @@ def test_the_havingorder_family_writes_each_form_in_both_ansi_settings(tmp_path:
         (("spark.sql.ansi.enabled", "false"),),
     }
     assert all(" HAVING " in request["question"] for request in requests)
+
+
+def test_the_groupingsets_family_writes_each_form_over_both_views_in_both_ansi_settings(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "groupingsets.txt"
+    assert main(["statements", "t", "1", "0", str(path), "--family", "groupingsets"]) == 0
+    requests = parse_requests(path.read_text(encoding="utf-8"))
+    assert len(requests) == 4 * len(aggregating.GROUPING_SETS) == 168
+    assert requests[0]["id"] == "t.s1.groupingsets0"
+    assert requests[0]["question"] == "SELECT a, b, count(*) FROM p GROUP BY ROLLUP(a, b)"
+    assert requests[2]["question"] == "SELECT a, b, count(*) FROM q GROUP BY ROLLUP(a, b)"

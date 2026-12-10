@@ -7,7 +7,7 @@ use repark_plan_logical::{
 use repark_testkit::stored::{Answer, AnswerSet};
 use repark_types::DataType;
 
-use crate::aggregated::{engine_lines, is_distinct};
+use crate::aggregated::{engine_lines, is_distinct, set_row};
 use crate::composed::{Engine, compare_with_file, judge_all, lines, shape_of, world_cells};
 use crate::support::fixture;
 use repark_semantics_spark::SPARK_SORTS;
@@ -302,14 +302,15 @@ pub fn judge_sorted<'a>(engine: &Engine, answers: impl IntoIterator<Item = &'a A
         let mut rows = one.rows;
         if rows.is_empty()
             && !answer.is_refused()
-            && answer
-                .binding()
-                .is_ok_and(|binding| !binding.bound().is_empty())
             && let Ok(Ok(statement)) = engine.bind(answer)
         {
+            rows.extend(set_row(answer.id(), &statement, &shape));
             let mine = engine_keys(&statement);
             let spark = spark_keys(answer);
-            if mine != spark {
+            let walked = answer
+                .binding()
+                .is_ok_and(|binding| !binding.bound().is_empty());
+            if walked && mine != spark {
                 rows.insert(format!(
                     "{}\t{shape}\tsort keys\tkeys\t{}\t{}",
                     answer.id(),

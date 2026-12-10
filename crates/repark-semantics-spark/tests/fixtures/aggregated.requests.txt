@@ -12285,3 +12285,1179 @@ setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
 setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
 question	SELECT a AS b, sum(b) AS s FROM p GROUP BY a HAVING s > 0 ORDER BY sum(b) DESC
 end
+cell	gs1.s1.groupingsets0
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets1
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets2
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets3
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets4
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY CUBE(a, b)
+end
+cell	gs1.s1.groupingsets5
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY CUBE(a, b)
+end
+cell	gs1.s1.groupingsets6
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY CUBE(a, b)
+end
+cell	gs1.s1.groupingsets7
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY CUBE(a, b)
+end
+cell	gs1.s1.groupingsets8
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY GROUPING SETS ((a), (a))
+end
+cell	gs1.s1.groupingsets9
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY GROUPING SETS ((a), (a))
+end
+cell	gs1.s1.groupingsets10
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY GROUPING SETS ((a), (a))
+end
+cell	gs1.s1.groupingsets11
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY GROUPING SETS ((a), (a))
+end
+cell	gs1.s1.groupingsets12
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY GROUPING SETS ((a, b), (a))
+end
+cell	gs1.s1.groupingsets13
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY GROUPING SETS ((a, b), (a))
+end
+cell	gs1.s1.groupingsets14
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY GROUPING SETS ((a, b), (a))
+end
+cell	gs1.s1.groupingsets15
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY GROUPING SETS ((a, b), (a))
+end
+cell	gs1.s1.groupingsets16
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY GROUPING SETS ((a))
+end
+cell	gs1.s1.groupingsets17
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY GROUPING SETS ((a))
+end
+cell	gs1.s1.groupingsets18
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM q GROUP BY GROUPING SETS ((a))
+end
+cell	gs1.s1.groupingsets19
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM q GROUP BY GROUPING SETS ((a))
+end
+cell	gs1.s1.groupingsets20
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets21
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets22
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM q GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets23
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM q GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets24
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY a, ROLLUP(b)
+end
+cell	gs1.s1.groupingsets25
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY a, ROLLUP(b)
+end
+cell	gs1.s1.groupingsets26
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY a, ROLLUP(b)
+end
+cell	gs1.s1.groupingsets27
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY a, ROLLUP(b)
+end
+cell	gs1.s1.groupingsets28
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY a, b GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets29
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY a, b GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets30
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY a, b GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets31
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY a, b GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets32
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + 1, count(*) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets33
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + 1, count(*) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets34
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + 1, count(*) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets35
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + 1, count(*) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets36
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b AS s, count(*) FROM p GROUP BY ROLLUP(a + b)
+end
+cell	gs1.s1.groupingsets37
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b AS s, count(*) FROM p GROUP BY ROLLUP(a + b)
+end
+cell	gs1.s1.groupingsets38
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b AS s, count(*) FROM q GROUP BY ROLLUP(a + b)
+end
+cell	gs1.s1.groupingsets39
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b AS s, count(*) FROM q GROUP BY ROLLUP(a + b)
+end
+cell	gs1.s1.groupingsets40
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(1)
+end
+cell	gs1.s1.groupingsets41
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(1)
+end
+cell	gs1.s1.groupingsets42
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(1)
+end
+cell	gs1.s1.groupingsets43
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(1)
+end
+cell	gs1.s1.groupingsets44
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS x, count(*) FROM p GROUP BY ROLLUP(x)
+end
+cell	gs1.s1.groupingsets45
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS x, count(*) FROM p GROUP BY ROLLUP(x)
+end
+cell	gs1.s1.groupingsets46
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS x, count(*) FROM q GROUP BY ROLLUP(x)
+end
+cell	gs1.s1.groupingsets47
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a AS x, count(*) FROM q GROUP BY ROLLUP(x)
+end
+cell	gs1.s1.groupingsets48
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY a, b WITH CUBE
+end
+cell	gs1.s1.groupingsets49
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY a, b WITH CUBE
+end
+cell	gs1.s1.groupingsets50
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY a, b WITH CUBE
+end
+cell	gs1.s1.groupingsets51
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY a, b WITH CUBE
+end
+cell	gs1.s1.groupingsets52
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY GROUPING SETS ((a, b), ROLLUP(a, b))
+end
+cell	gs1.s1.groupingsets53
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY GROUPING SETS ((a, b), ROLLUP(a, b))
+end
+cell	gs1.s1.groupingsets54
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY GROUPING SETS ((a, b), ROLLUP(a, b))
+end
+cell	gs1.s1.groupingsets55
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY GROUPING SETS ((a, b), ROLLUP(a, b))
+end
+cell	gs1.s1.groupingsets56
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(a) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets57
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(a) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets58
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(a) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets59
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(a) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets60
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(a) HAVING count(*) > 0
+end
+cell	gs1.s1.groupingsets61
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(a) HAVING count(*) > 0
+end
+cell	gs1.s1.groupingsets62
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(a) HAVING count(*) > 0
+end
+cell	gs1.s1.groupingsets63
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(a) HAVING count(*) > 0
+end
+cell	gs1.s1.groupingsets64
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(a, b) ORDER BY a
+end
+cell	gs1.s1.groupingsets65
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(a, b) ORDER BY a
+end
+cell	gs1.s1.groupingsets66
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(a, b) ORDER BY a
+end
+cell	gs1.s1.groupingsets67
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(a, b) ORDER BY a
+end
+cell	gs1.s1.groupingsets68
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY ROLLUP(a, b) ORDER BY b
+end
+cell	gs1.s1.groupingsets69
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY ROLLUP(a, b) ORDER BY b
+end
+cell	gs1.s1.groupingsets70
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM q GROUP BY ROLLUP(a, b) ORDER BY b
+end
+cell	gs1.s1.groupingsets71
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM q GROUP BY ROLLUP(a, b) ORDER BY b
+end
+cell	gs1.s1.groupingsets72
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(DISTINCT b) FROM p GROUP BY CUBE(a)
+end
+cell	gs1.s1.groupingsets73
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(DISTINCT b) FROM p GROUP BY CUBE(a)
+end
+cell	gs1.s1.groupingsets74
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(DISTINCT b) FROM q GROUP BY CUBE(a)
+end
+cell	gs1.s1.groupingsets75
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(DISTINCT b) FROM q GROUP BY CUBE(a)
+end
+cell	gs1.s1.groupingsets76
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) OVER () FROM p GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets77
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) OVER () FROM p GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets78
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) OVER () FROM q GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets79
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, sum(b) OVER () FROM q GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets80
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, grouping(a) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets81
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, grouping(a) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets82
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, grouping(a) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets83
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, grouping(a) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets84
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY ROLLUP(count(*))
+end
+cell	gs1.s1.groupingsets85
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM p GROUP BY ROLLUP(count(*))
+end
+cell	gs1.s1.groupingsets86
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM q GROUP BY ROLLUP(count(*))
+end
+cell	gs1.s1.groupingsets87
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT count(*) FROM q GROUP BY ROLLUP(count(*))
+end
+cell	gs1.s1.groupingsets88
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY ROLLUP(a, b) HAVING b > 0
+end
+cell	gs1.s1.groupingsets89
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY ROLLUP(a, b) HAVING b > 0
+end
+cell	gs1.s1.groupingsets90
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM q GROUP BY ROLLUP(a, b) HAVING b > 0
+end
+cell	gs1.s1.groupingsets91
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM q GROUP BY ROLLUP(a, b) HAVING b > 0
+end
+cell	gs1.s1.groupingsets92
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets93
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets94
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets95
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets96
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT coalesce(a, 0) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets97
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT coalesce(a, 0) FROM p GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets98
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT coalesce(a, 0) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets99
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT coalesce(a, 0) FROM q GROUP BY ROLLUP(a)
+end
+cell	gs1.s1.groupingsets100
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY ROLLUP(3)
+end
+cell	gs1.s1.groupingsets101
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM p GROUP BY ROLLUP(3)
+end
+cell	gs1.s1.groupingsets102
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM q GROUP BY ROLLUP(3)
+end
+cell	gs1.s1.groupingsets103
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a FROM q GROUP BY ROLLUP(3)
+end
+cell	gs1.s1.groupingsets104
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY GROUPING SETS (a, b)
+end
+cell	gs1.s1.groupingsets105
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY GROUPING SETS (a, b)
+end
+cell	gs1.s1.groupingsets106
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY GROUPING SETS (a, b)
+end
+cell	gs1.s1.groupingsets107
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY GROUPING SETS (a, b)
+end
+cell	gs1.s1.groupingsets108
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY CUBE(a), ROLLUP(b)
+end
+cell	gs1.s1.groupingsets109
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM p GROUP BY CUBE(a), ROLLUP(b)
+end
+cell	gs1.s1.groupingsets110
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY CUBE(a), ROLLUP(b)
+end
+cell	gs1.s1.groupingsets111
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b FROM q GROUP BY CUBE(a), ROLLUP(b)
+end
+cell	gs1.s1.groupingsets112
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT a FROM p GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets113
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT a FROM p GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets114
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT a FROM q GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets115
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT DISTINCT a FROM q GROUP BY ROLLUP(a, b)
+end
+cell	gs1.s1.groupingsets116
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY CUBE((a, b))
+end
+cell	gs1.s1.groupingsets117
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY CUBE((a, b))
+end
+cell	gs1.s1.groupingsets118
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY CUBE((a, b))
+end
+cell	gs1.s1.groupingsets119
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY CUBE((a, b))
+end
+cell	gs1.s1.groupingsets120
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, count(*) FROM (SELECT a, b, a + b AS c FROM p) t GROUP BY CUBE(a, b, c)
+end
+cell	gs1.s1.groupingsets121
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, count(*) FROM (SELECT a, b, a + b AS c FROM p) t GROUP BY CUBE(a, b, c)
+end
+cell	gs1.s1.groupingsets122
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, count(*) FROM (SELECT a, b, a + b AS c FROM q) t GROUP BY CUBE(a, b, c)
+end
+cell	gs1.s1.groupingsets123
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, count(*) FROM (SELECT a, b, a + b AS c FROM q) t GROUP BY CUBE(a, b, c)
+end
+cell	gs1.s1.groupingsets124
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, d, count(*) FROM (SELECT a, b, a + b AS c, a - b AS d FROM p) t GROUP BY ROLLUP(a, b, c, d)
+end
+cell	gs1.s1.groupingsets125
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, d, count(*) FROM (SELECT a, b, a + b AS c, a - b AS d FROM p) t GROUP BY ROLLUP(a, b, c, d)
+end
+cell	gs1.s1.groupingsets126
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, d, count(*) FROM (SELECT a, b, a + b AS c, a - b AS d FROM q) t GROUP BY ROLLUP(a, b, c, d)
+end
+cell	gs1.s1.groupingsets127
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, c, d, count(*) FROM (SELECT a, b, a + b AS c, a - b AS d FROM q) t GROUP BY ROLLUP(a, b, c, d)
+end
+cell	gs1.s1.groupingsets128
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b, a AS x, b, count(*) FROM p GROUP BY CUBE(a + b, x, 3)
+end
+cell	gs1.s1.groupingsets129
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b, a AS x, b, count(*) FROM p GROUP BY CUBE(a + b, x, 3)
+end
+cell	gs1.s1.groupingsets130
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b, a AS x, b, count(*) FROM q GROUP BY CUBE(a + b, x, 3)
+end
+cell	gs1.s1.groupingsets131
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a + b, a AS x, b, count(*) FROM q GROUP BY CUBE(a + b, x, 3)
+end
+cell	gs1.s1.groupingsets132
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, a + b, count(*) FROM p GROUP BY a, ROLLUP(b), CUBE(a + b)
+end
+cell	gs1.s1.groupingsets133
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, a + b, count(*) FROM p GROUP BY a, ROLLUP(b), CUBE(a + b)
+end
+cell	gs1.s1.groupingsets134
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, a + b, count(*) FROM q GROUP BY a, ROLLUP(b), CUBE(a + b)
+end
+cell	gs1.s1.groupingsets135
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, a + b, count(*) FROM q GROUP BY a, ROLLUP(b), CUBE(a + b)
+end
+cell	gs1.s1.groupingsets136
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY GROUPING SETS (ROLLUP(a), CUBE(b), (a, b))
+end
+cell	gs1.s1.groupingsets137
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY GROUPING SETS (ROLLUP(a), CUBE(b), (a, b))
+end
+cell	gs1.s1.groupingsets138
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY GROUPING SETS (ROLLUP(a), CUBE(b), (a, b))
+end
+cell	gs1.s1.groupingsets139
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY GROUPING SETS (ROLLUP(a), CUBE(b), (a, b))
+end
+cell	gs1.s1.groupingsets140
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT 1 AS one FROM p GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets141
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT 1 AS one FROM p GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets142
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT 1 AS one FROM q GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets143
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT 1 AS one FROM q GROUP BY GROUPING SETS (())
+end
+cell	gs1.s1.groupingsets144
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY GROUPING SETS ((a, a, b), (b, b))
+end
+cell	gs1.s1.groupingsets145
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY GROUPING SETS ((a, a, b), (b, b))
+end
+cell	gs1.s1.groupingsets146
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY GROUPING SETS ((a, a, b), (b, b))
+end
+cell	gs1.s1.groupingsets147
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY GROUPING SETS ((a, a, b), (b, b))
+end
+cell	gs1.s1.groupingsets148
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b, count(DISTINCT a), sum(DISTINCT b) FROM p GROUP BY GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets149
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b, count(DISTINCT a), sum(DISTINCT b) FROM p GROUP BY GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets150
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b, count(DISTINCT a), sum(DISTINCT b) FROM q GROUP BY GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets151
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT b, count(DISTINCT a), sum(DISTINCT b) FROM q GROUP BY GROUPING SETS ((a), (b), ())
+end
+cell	gs1.s1.groupingsets152
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, sum(b) FROM p GROUP BY CUBE(a, b) HAVING a IS NULL OR sum(b) > 0
+end
+cell	gs1.s1.groupingsets153
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, sum(b) FROM p GROUP BY CUBE(a, b) HAVING a IS NULL OR sum(b) > 0
+end
+cell	gs1.s1.groupingsets154
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, sum(b) FROM q GROUP BY CUBE(a, b) HAVING a IS NULL OR sum(b) > 0
+end
+cell	gs1.s1.groupingsets155
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, sum(b) FROM q GROUP BY CUBE(a, b) HAVING a IS NULL OR sum(b) > 0
+end
+cell	gs1.s1.groupingsets156
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY ROLLUP(a, b) ORDER BY b, count(*) DESC
+end
+cell	gs1.s1.groupingsets157
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM p GROUP BY ROLLUP(a, b) ORDER BY b, count(*) DESC
+end
+cell	gs1.s1.groupingsets158
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY ROLLUP(a, b) ORDER BY b, count(*) DESC
+end
+cell	gs1.s1.groupingsets159
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, b, count(*) FROM q GROUP BY ROLLUP(a, b) ORDER BY b, count(*) DESC
+end
+cell	gs1.s1.groupingsets160
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT s.x, s.n + 1 FROM (SELECT a AS x, count(*) AS n FROM p GROUP BY CUBE(a)) s
+end
+cell	gs1.s1.groupingsets161
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT s.x, s.n + 1 FROM (SELECT a AS x, count(*) AS n FROM p GROUP BY CUBE(a)) s
+end
+cell	gs1.s1.groupingsets162
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT s.x, s.n + 1 FROM (SELECT a AS x, count(*) AS n FROM q GROUP BY CUBE(a)) s
+end
+cell	gs1.s1.groupingsets163
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT s.x, s.n + 1 FROM (SELECT a AS x, count(*) AS n FROM q GROUP BY CUBE(a)) s
+end
+cell	gs1.s1.groupingsets164
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(a) UNION ALL SELECT a, count(*) FROM p GROUP BY a
+end
+cell	gs1.s1.groupingsets165
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM p GROUP BY ROLLUP(a) UNION ALL SELECT a, count(*) FROM p GROUP BY a
+end
+cell	gs1.s1.groupingsets166
+kind	binding
+setting	spark.sql.ansi.enabled	true
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(a) UNION ALL SELECT a, count(*) FROM q GROUP BY a
+end
+cell	gs1.s1.groupingsets167
+kind	binding
+setting	spark.sql.ansi.enabled	false
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS a, 1 AS b
+setup	CREATE TEMPORARY VIEW q AS SELECT p.* FROM (SELECT 1 AS one) LEFT JOIN p ON true
+question	SELECT a, count(*) FROM q GROUP BY ROLLUP(a) UNION ALL SELECT a, count(*) FROM q GROUP BY a
+end

@@ -202,6 +202,8 @@ def command_statements(args: argparse.Namespace) -> int:
         drawn = statements.every_unit_form()
     if args.family == "havingorder":
         drawn = aggregating.every_having_order()
+    if args.family == "groupingsets":
+        drawn = aggregating.every_grouping_set()
     cells = [(f"{args.set}.s{args.seed}.{s['shape']}{at}", s) for at, s in enumerate(drawn)]
     every = list(drawn)
     if args.world:
@@ -258,6 +260,7 @@ def add_statements(commands: argparse._SubParsersAction) -> None:
             "orderall",
             "unitforms",
             "havingorder",
+            "groupingsets",
         ),
         default="relations",
         help="the shapes drawn",

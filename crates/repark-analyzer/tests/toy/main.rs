@@ -421,8 +421,8 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A3",
         ),
         (
-            "SELECT count(*) FROM ice.ns.t GROUP BY ROLLUP(k)",
-            "GROUPING SETS, ROLLUP or CUBE",
+            "SELECT k FROM ice.ns.t GROUP BY ROLLUP(k) ORDER BY zz",
+            "GROUPING SETS, ROLLUP or CUBE with a name in HAVING or ORDER BY that no select item holds",
             "A3",
         ),
         (
