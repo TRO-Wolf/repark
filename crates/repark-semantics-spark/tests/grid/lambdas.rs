@@ -432,7 +432,18 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
                 |branch| eval(&branch.value, row, scope),
             ),
         Expr::Outer(found) => get(scope, found.id),
-        Expr::Field(_) | Expr::Element(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
+        Expr::Element(found) => match eval(&found.input, row, scope) {
+            Value::Map(pairs) => {
+                let key = eval(&found.key, row, scope);
+                pairs
+                    .into_iter()
+                    .find(|(at, _)| *at == key)
+                    .map_or(Value::Null, |(_, value)| value)
+            }
+            Value::Null => Value::Null,
+            _ => panic!("no evaluation for this element access"),
+        },
+        Expr::Field(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
             panic!("no evaluation for this expression kind")
         }
     }
@@ -520,7 +531,7 @@ fn within(plan: &Plan, outer: &Row) -> Vec<Row> {
             rows.sort_by(|left, right| ordered(&node.keys, left, right));
             rows
         }
-        Plan::Generate(node) => lateral::generated(node, within(&node.input, outer)),
+        Plan::Generate(node) => lateral::generated(node, within(&node.input, outer), outer),
         Plan::Join(node) => {
             lateral::joined(node, within(&node.left, outer), &within(&node.right, outer))
         }

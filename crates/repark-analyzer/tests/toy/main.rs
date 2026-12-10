@@ -93,7 +93,7 @@ impl OutputNames for ToyOutput {
     fn name(&self, shape: &Shape) -> Option<String> {
         match shape {
             Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),
-            Shape::Path(parts) => parts.last().cloned(),
+            Shape::Path(parts) | Shape::Outer(parts) => parts.last().cloned(),
             Shape::Field { .. }
             | Shape::Element { .. }
             | Shape::Literal(_)
@@ -433,37 +433,37 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A4",
         ),
         (
-            "SELECT a.k FROM ice.ns.t a JOIN LATERAL (SELECT a.k) b",
-            "a LATERAL subquery with an outer reference in its select list",
+            "SELECT a.k FROM ice.ns.t a JOIN LATERAL (SELECT a.*) b",
+            "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.k)) q",
-            "a LATERAL subquery with an outer reference in its select list",
+             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.*)) q",
+            "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
-            "SELECT * FROM ice.ns.nosuch z CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.k)) q",
-            "a LATERAL subquery with an outer reference in its select list",
+            "SELECT * FROM ice.ns.nosuch z CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.*)) q",
+            "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON rand() > 0 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.k)) q",
-            "a LATERAL subquery with an outer reference in its select list",
+             CROSS JOIN (SELECT * FROM ice.ns.t x, LATERAL (SELECT x.*)) q",
+            "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x JOIN LATERAL (SELECT x.k) s) q",
-            "a LATERAL subquery with an outer reference in its select list",
+             CROSS JOIN (SELECT * FROM ice.ns.t x JOIN LATERAL (SELECT x.*) s) q",
+            "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (
             "SELECT * FROM ice.ns.t z JOIN ice.ns.t w ON z.nosuch = 1 \
-             CROSS JOIN (SELECT * FROM ice.ns.t x LEFT JOIN LATERAL (SELECT x.k) s(c) ON TRUE) q",
-            "a LATERAL subquery with an outer reference in its select list",
+             CROSS JOIN (SELECT * FROM ice.ns.t x LEFT JOIN LATERAL (SELECT x.*) s(c) ON TRUE) q",
+            "a LATERAL subquery with an outer star in its select list",
             "A4",
         ),
         (

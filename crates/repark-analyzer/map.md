@@ -1,6 +1,6 @@
 # repark-analyzer: the machinery that binds every name once
 
-**Ring 3 (analysis) of RePark's own engine.** Status: binds relations, derived tables, sorts, set operations, aggregates, joins, `USING`, windows, subqueries with no outer reference, generators in a plain select list, `LATERAL VIEW`, a `LATERAL` table function (unit LAT1), a `LATERAL` subquery with outer references in its own `WHERE` (unit LAT2) and table functions in `FROM`; outer references in other positions, lateral column aliases, a generator in an aggregate query and the DataFrame Range generator are not bound yet (the A3 and A4 rows below).
+**Ring 3 (analysis) of RePark's own engine.** Status: binds relations, derived tables, sorts, set operations, aggregates, joins, `USING`, windows, subqueries with no outer reference and scalar, `IN` and `EXISTS` subqueries whose outer reference sits one level out in their own `WHERE` (card A4a-C1), generators in a plain select list, `LATERAL VIEW`, a `LATERAL` table function (unit LAT1), a `LATERAL` subquery with outer references in its own `WHERE` and its own select list (units LAT2, LAT3) and table functions in `FROM`; outer references in other positions, lateral column aliases, a generator in an aggregate query and the DataFrame Range generator are not bound yet (the A3 and A4 rows below).
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -34,6 +34,7 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 | A6 | row changes: the target entry with its `Unreachable` row identifier, per-clause `sees` for `MERGE`, metadata columns read when named |
 | LAT1 | Done (unit LAT1): a `LATERAL` table function (`lateral.rs`). |
 | LAT2 | Done (unit LAT2): a `LATERAL` subquery as the dependent join, with outer references in its own `WHERE` (`lateral.rs`, `subquery.rs`). |
+| LAT3 | Done (unit LAT3): an outer reference in a `LATERAL` subquery's own select list (`subquery.rs` `own_items`, `expr.rs`, `lateral.rs`). Not yet: an outer star; an outer reference in an aggregate query, a window, a `GROUP BY`, `HAVING`, `ORDER BY` or `FROM`; a generator over an outer reference under a left join; a lateral column alias; an outer map, variant or calendar interval outside the one-row form, unless `m[key]` or in a `WHERE` Spark pulls up. |
 
 **Rule interfaces.** `Dialect` (10 methods: `names`, `identifiers`, `output`, `operators`, `relations`, `sorts`, `aggregates`, `joins`, `windows`, and `rules`,
 which reads the settings snapshot once per statement and gives the `Mode`, the `Coercion` and the

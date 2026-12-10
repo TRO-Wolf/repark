@@ -187,7 +187,12 @@ impl Binder<'_> {
         let place = self
             .generator_place
             .replace(crate::rules::GeneratorPlace::Nested);
+        let own = self
+            .own_items
+            .is_some_and(|own| std::ptr::eq(own, std::ptr::from_ref(items)));
+        let reaching = std::mem::replace(&mut self.reaching, own);
         let bound = self.listed_items(items, &stack);
+        self.reaching = reaching;
         self.generator_place = place;
         let found = std::mem::replace(&mut self.generated, generated).unwrap_or_default();
         let defs = std::mem::replace(&mut self.windows, outer).unwrap_or_default();

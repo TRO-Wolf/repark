@@ -32,6 +32,7 @@ struct Enclosing {
     window_place: Option<WindowPlace>,
     named_windows: Vec<(String, WindowSpec)>,
     own_where: Option<*const Expr>,
+    own_items: Option<*const [Expr]>,
     reaching: bool,
     generated: Option<Vec<crate::generate::Generated>>,
     generator_place: Option<crate::rules::GeneratorPlace>,
@@ -44,7 +45,7 @@ struct Inner {
     names: Vec<String>,
 }
 
-fn own_where(query: &Relation) -> Option<*const Expr> {
+fn own_query(query: &Relation) -> Option<&Relation> {
     let mut current = query;
     while let RelationKind::Sort { input, .. }
     | RelationKind::Limit { input, .. }
@@ -59,8 +60,23 @@ fn own_where(query: &Relation) -> Option<*const Expr> {
     {
         current = input;
     }
+    matches!(
+        current.kind,
+        RelationKind::Project { .. } | RelationKind::Aggregate { .. }
+    )
+    .then_some(current)
+}
+
+fn own_items(query: &Relation) -> Option<*const [Expr]> {
+    let RelationKind::Project { items, .. } = &own_query(query)?.kind else {
+        return None;
+    };
+    Some(std::ptr::from_ref(items.as_slice()))
+}
+
+fn own_where(query: &Relation) -> Option<*const Expr> {
     let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) =
-        &current.kind
+        &own_query(query)?.kind
     else {
         return None;
     };
@@ -494,6 +510,7 @@ impl Binder<'_> {
             window_place: self.window_place.take(),
             named_windows: std::mem::take(&mut self.named_windows),
             own_where: self.own_where.take(),
+            own_items: self.own_items.take(),
             reaching: std::mem::take(&mut self.reaching),
             generated: self.generated.take(),
             generator_place: self.generator_place.take(),
@@ -512,6 +529,7 @@ impl Binder<'_> {
         self.window_place = enclosing.window_place;
         self.named_windows = enclosing.named_windows;
         self.own_where = enclosing.own_where;
+        self.own_items = enclosing.own_items;
         self.reaching = enclosing.reaching;
         self.generated = enclosing.generated;
         self.generator_place = enclosing.generator_place;
@@ -525,6 +543,7 @@ impl Binder<'_> {
     ) -> Result<(Output, Vec<ColumnId>), Error> {
         let held = self.lateral.replace(self.outer.len() + 1);
         let output = self.entered(stack, own_where(query), |binder, ctes| {
+            binder.own_items = own_items(query);
             binder.query(query, ctes)
         });
         self.lateral = held;
@@ -538,25 +557,34 @@ impl Binder<'_> {
             soft: false,
             ..self.lookup()
         };
-        let one_level = self.outer.last().is_some_and(|outer| {
-            matches!(
-                lookup.find(outer, parts, |_| Ok(())),
-                Ok(Found::Bound(()) | Found::Ambiguous(_))
-            )
-        });
+        let found = self
+            .outer
+            .last()
+            .map(|outer| lookup.find(outer, parts, |_| Ok(())));
+        let ambiguous = matches!(found, Some(Ok(Found::Ambiguous(_))));
+        let one_level = ambiguous || matches!(found, Some(Ok(Found::Bound(()))));
         if self.lateral != Some(self.outer.len()) || !one_level {
             return Unsupported::OuterReference;
         }
-        Unsupported::Lateral(match self.subquery_place(stack) {
-            SubqueryPlace::Select | SubqueryPlace::Values | SubqueryPlace::Aggregate => {
-                "subquery with an outer reference in its select list"
+        let place = self.subquery_place(stack);
+        let listed = matches!(
+            place,
+            SubqueryPlace::Select | SubqueryPlace::Values | SubqueryPlace::Aggregate
+        );
+        Unsupported::Lateral(match place {
+            _ if listed && (self.collected.is_some() || place == SubqueryPlace::Aggregate) => {
+                "subquery with an outer reference in an aggregate query"
             }
+            _ if ambiguous && self.reaching => "subquery with an ambiguous outer reference",
+            _ if listed && self.reaching => "subquery with an outer reference in its select list",
+            SubqueryPlace::Select
+            | SubqueryPlace::Values
+            | SubqueryPlace::Aggregate
+            | SubqueryPlace::Where
+            | SubqueryPlace::Join => "subquery with an outer reference in its FROM",
             SubqueryPlace::Grouping => "subquery with an outer reference in its GROUP BY",
             SubqueryPlace::Having | SubqueryPlace::Order | SubqueryPlace::Window => {
                 "subquery with an outer reference in its HAVING or ORDER BY"
-            }
-            SubqueryPlace::Where | SubqueryPlace::Join => {
-                "subquery with an outer reference in its FROM"
             }
         })
     }

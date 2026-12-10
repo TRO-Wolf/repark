@@ -124,7 +124,7 @@ fn produced(name: &str, values: &[Value], width: usize) -> Vec<Vec<Value>> {
     }
 }
 
-pub(super) fn generated(node: &Generate, input: Vec<Row>) -> Vec<Row> {
+pub(super) fn generated(node: &Generate, input: Vec<Row>, outer: &Row) -> Vec<Row> {
     let name = node.call.signature.id().name().trim_end_matches("_outer");
     let ids: Vec<ColumnId> = node.columns.iter().map(|column| column.id).collect();
     let mut out = Vec::new();
@@ -133,7 +133,7 @@ pub(super) fn generated(node: &Generate, input: Vec<Row>) -> Vec<Row> {
             .call
             .arguments
             .iter()
-            .map(|argument| eval(argument, &row, &[]))
+            .map(|argument| eval(argument, &row, outer))
             .collect();
         let mut made = produced(name, &values, ids.len());
         if made.is_empty() && node.outer {
@@ -369,7 +369,7 @@ fn a_lateral_subquery_and_a_join_without_lateral_keep_their_answers() {
     let lookup = every_function();
     let subquery = bind(
         &world,
-        "SELECT * FROM ice.ns.h x, LATERAL (SELECT x.id)",
+        "SELECT * FROM ice.ns.h x, LATERAL (SELECT x.*)",
         false,
         &lookup,
     )
@@ -377,7 +377,7 @@ fn a_lateral_subquery_and_a_join_without_lateral_keep_their_answers() {
     assert!(is_not_yet(&subquery));
     assert_eq!(
         subquery.parameter("construct"),
-        Some("a LATERAL subquery with an outer reference in its select list")
+        Some("a LATERAL subquery with an outer star in its select list")
     );
     assert_eq!(subquery.parameter("unit"), Some("A4"));
     let plain = bind(
@@ -527,6 +527,36 @@ fn a_lateral_subquery_is_a_dependent_join_with_sparks_kind_condition_and_correla
             ),
             "Left [id] none",
         ),
+        (
+            format!("SELECT x.id, s.c FROM {h} x, LATERAL (SELECT x.k + 1 AS c) s"),
+            "Inner [k] none",
+        ),
+        (
+            format!("SELECT x.id, s.c FROM {h} x, LATERAL (SELECT k + 1 AS c) s"),
+            "Inner [k] none",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.* FROM {h} x LEFT JOIN LATERAL (SELECT x.k AS c, y.s AS d FROM {h} y WHERE y.id = x.id) s ON s.c > 1"
+            ),
+            "Left [id && k] left false right true outer false",
+        ),
+        (
+            format!(
+                "SELECT x.id, s.c FROM {h} x JOIN LATERAL (SELECT x.s AS c WHERE x.k > 1) s ON x.id > 1"
+            ),
+            "Inner [s && k] left true right false outer false",
+        ),
+        (
+            format!("SELECT x.id, s.c FROM {h} x, LATERAL (SELECT k AS c FROM {h} y) s"),
+            "Inner [] none",
+        ),
+        (
+            format!(
+                "SELECT x.id, s2.c FROM {h} x, LATERAL (SELECT s1.c + x.id AS c FROM {h} y, LATERAL (SELECT y.id + 1 AS c) s1 WHERE y.id = x.k) s2"
+            ),
+            "Inner [id && k] none",
+        ),
     ];
     let mut wrong = Vec::new();
     for (text, wanted) in cases {
@@ -543,10 +573,114 @@ fn a_lateral_subquery_the_engine_cannot_bind_falls_back_by_the_name_of_its_posit
     let h = "ice.ns.h";
     let first =
         format!("SELECT * FROM {h} z JOIN {h} w ON z.nosuch = 1 CROSS JOIN (SELECT * FROM {h} x,");
-    let cases = [
+    let mut cases = position_cases_first_half(h, &first);
+    cases.extend(position_cases_second_half(h, &first));
+    let world = table();
+    let lookup = every_function();
+    let mut wrong = Vec::new();
+    for (text, wanted) in cases {
+        match bind(&world, &text, false, &lookup) {
+            Err(error) if is_not_yet(&error) => {
+                let construct = error.parameter("construct").unwrap_or_default();
+                if construct != wanted {
+                    wrong.push(format!("{text}: {construct} where {wanted}"));
+                }
+            }
+            Err(error) if error.condition().name() == wanted => {}
+            Err(error) => wrong.push(format!(
+                "{text}: {} where {wanted}",
+                error.condition().name()
+            )),
+            Ok(_) => wrong.push(format!("{text}: binds where {wanted}")),
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+fn position_cases_first_half(h: &str, first: &str) -> Vec<(String, &'static str)> {
+    vec![
         (
-            format!("{first} LATERAL (SELECT k AS c)) q"),
-            "a LATERAL subquery with an outer reference in its select list",
+            format!("{first} LATERAL (SELECT sum(k) OVER () AS c)) q"),
+            "a LATERAL subquery with an outer reference in a window function",
+        ),
+        (
+            format!(
+                "{first} LATERAL (SELECT y.k, x.id + count(*) AS c FROM {h} y GROUP BY y.k) s) q"
+            ),
+            "a LATERAL subquery with an outer reference in an aggregate query",
+        ),
+        (
+            format!("{first} LATERAL (SELECT x.k + 1 AS c) s) q"),
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
+        ),
+        (
+            format!("{first} LATERAL (SELECT sum(x.k) AS c) s) q"),
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT sum(x.k) AS c) s"),
+            "a LATERAL subquery with an outer reference in an aggregate query",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT x.k AS c, count(*) AS n FROM {h} y) s"),
+            "a LATERAL subquery with an outer reference in an aggregate query",
+        ),
+        (
+            format!(
+                "SELECT * FROM (SELECT id AS lid, k AS lk FROM {h}) x, LATERAL (SELECT lk, count(*) AS n FROM {h} y) s"
+            ),
+            "a LATERAL subquery with an outer reference in an aggregate query",
+        ),
+        (
+            format!(
+                "SELECT * FROM (SELECT id AS lid, k AS lk FROM {h}) x, LATERAL (SELECT sum(lk) OVER () AS c FROM {h} y) s"
+            ),
+            "a LATERAL subquery with an outer reference in a window function",
+        ),
+        (
+            format!("SELECT * FROM {h} x, {h} z, LATERAL (SELECT k AS c) s"),
+            "a LATERAL subquery with an ambiguous outer reference",
+        ),
+        (
+            format!(
+                "SELECT * FROM (SELECT id AS v FROM {h}) x, (SELECT k AS v FROM {h}) z, LATERAL (SELECT y.id FROM {h} y WHERE y.k = v) s"
+            ),
+            "a LATERAL subquery with an ambiguous outer reference",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT x.k + 10 AS k, k AS c) s"),
+            "a lateral column alias",
+        ),
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT * FROM (SELECT k AS c)) s"),
+            "a LATERAL subquery with an outer reference in its FROM",
+        ),
+        (
+            format!("SELECT x.id, (SELECT x.k + 1) AS c FROM {h} x"),
+            "an outer reference",
+        ),
+        (
+            format!("SELECT x.id FROM {h} x WHERE EXISTS (SELECT x.k)"),
+            "an outer reference",
+        ),
+        (
+            format!("SELECT x.id FROM {h} x WHERE x.id IN (SELECT x.k FROM {h} y)"),
+            "an outer reference",
+        ),
+    ]
+}
+
+fn position_cases_second_half(h: &str, first: &str) -> Vec<(String, &'static str)> {
+    vec![
+        (
+            format!("SELECT * FROM {h} x, LATERAL (SELECT (SELECT x.k) AS c) s"),
+            "an outer reference",
+        ),
+        (
+            format!(
+                "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y, LATERAL (SELECT s1.c FROM {h} z, LATERAL (SELECT z.id + x.k AS c) s1) s2)"
+            ),
+            "a LATERAL subquery with an outer reference in its FROM",
         ),
         (
             format!("{first} LATERAL (SELECT count(*) AS c FROM {h} y GROUP BY y.k + x.k) s) q"),
@@ -580,11 +714,11 @@ fn a_lateral_subquery_the_engine_cannot_bind_falls_back_by_the_name_of_its_posit
         ),
         (
             format!("SELECT * FROM {h} x, LATERAL (SELECT x.*)"),
-            "a LATERAL subquery with an outer reference in its select list",
+            "a LATERAL subquery with an outer star in its select list",
         ),
         (
             format!("SELECT * FROM {h} x, LATERAL (SELECT x.* FROM {h} y WHERE y.id = x.k)"),
-            "a LATERAL subquery with an outer reference in its select list",
+            "a LATERAL subquery with an outer star in its select list",
         ),
         (
             format!("SELECT * FROM {h} x, LATERAL (VALUES (1)) s(c)"),
@@ -612,7 +746,7 @@ fn a_lateral_subquery_the_engine_cannot_bind_falls_back_by_the_name_of_its_posit
             format!(
                 "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y, LATERAL (SELECT y.id AS v FROM {h} z WHERE z.id = x.k) s)"
             ),
-            "a LATERAL subquery with an outer reference in its select list",
+            "an outer reference",
         ),
         (
             format!(
@@ -620,24 +754,5 @@ fn a_lateral_subquery_the_engine_cannot_bind_falls_back_by_the_name_of_its_posit
             ),
             "an outer reference",
         ),
-    ];
-    let world = table();
-    let lookup = every_function();
-    let mut wrong = Vec::new();
-    for (text, wanted) in cases {
-        match bind(&world, &text, false, &lookup) {
-            Err(error) if is_not_yet(&error) => {
-                let construct = error.parameter("construct").unwrap_or_default();
-                if construct != wanted {
-                    wrong.push(format!("{text}: {construct} where {wanted}"));
-                }
-            }
-            Err(error) => wrong.push(format!(
-                "{text}: {} where {wanted}",
-                error.condition().name()
-            )),
-            Ok(_) => wrong.push(format!("{text}: binds where {wanted}")),
-        }
-    }
-    assert!(wrong.is_empty(), "{wrong:#?}");
+    ]
 }
