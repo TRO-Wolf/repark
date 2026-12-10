@@ -4,7 +4,7 @@ use repark_types::{DataType, Field, Scalar, Schema};
 
 use super::validate;
 use crate::expr::Reference;
-use crate::expr::{CastKind, Expr, Subquery, SubqueryKind};
+use crate::expr::{CastKind, Expr, Lambda, Subquery, SubqueryKind};
 use crate::id::Ids;
 use crate::invariant::Invariant;
 use crate::plan::{DependentKind, Grouping, JoinKind, Plan, ProjectItem, SetKind};
@@ -536,4 +536,50 @@ fn invariant_3_a_key_a_set_leaves_out_is_nullable_above_and_a_key_in_every_set_i
         rejected(&grouped_by_sets(vec![vec![0], vec![0]], false, true)),
         Invariant::Types
     );
+}
+
+fn lambda_filter(inside: bool) -> Statement {
+    let mut ids = Ids::new();
+    let scan = Plan::Scan(Scan::of(&mut ids, table("t"), &[0, 1], None));
+    let k = scan.shows()[1].reference();
+    let x = ids.column("x", DataType::Integer, false);
+    let variable = Expr::Variable(Reference {
+        id: x.id,
+        data_type: DataType::Integer,
+        nullable: false,
+    });
+    let body = Expr::call(equals(), vec![variable, k.clone()]);
+    let condition = if inside {
+        let exists = ResolvedSignature::new(
+            FunctionId::builtin("exists").unwrap(),
+            vec![DataType::Integer, DataType::Boolean],
+            Output::Value {
+                data_type: DataType::Boolean,
+                nullable: false,
+            },
+            Mode::default(),
+            false,
+        )
+        .unwrap();
+        let lambda = Expr::Lambda(Lambda {
+            parameters: vec![x],
+            body: Box::new(body),
+        });
+        Expr::call(exists, vec![k, lambda])
+    } else {
+        body
+    };
+    let filtered = scan.filter(condition);
+    let id = filtered.shows()[0].id;
+    Statement::query(filtered, &[(id, "id")])
+}
+
+#[test]
+fn a_lambda_variable_read_inside_its_lambda_is_valid() {
+    validate(&lambda_filter(true)).unwrap();
+}
+
+#[test]
+fn invariant_2_a_lambda_variable_read_outside_its_lambda_is_rejected() {
+    assert_eq!(rejected(&lambda_filter(false)), Invariant::OneProducer);
 }

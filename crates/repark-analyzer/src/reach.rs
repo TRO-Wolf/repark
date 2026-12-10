@@ -104,8 +104,9 @@ fn expr_reach(kind: &ExprKind) -> Option<Unsupported> {
         | ExprKind::InSubquery { .. }
         | ExprKind::Exists { .. }
         | ExprKind::ScalarSubquery { .. }
-        | ExprKind::GroupingSet { .. } => None,
-        ExprKind::Lambda { .. } | ExprKind::LambdaVariable { .. } => Some(Unsupported::Lambda),
+        | ExprKind::GroupingSet { .. }
+        | ExprKind::Lambda { .. }
+        | ExprKind::LambdaVariable { .. } => None,
         ExprKind::NamedArgument { .. } => Some(Unsupported::CallForm("named arguments")),
         ExprKind::TableArgument { .. } => Some(Unsupported::Relation("TableArgument")),
         ExprKind::Regex { .. }

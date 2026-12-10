@@ -19,6 +19,10 @@ that run each function join their declaration here in stage S4, and until then t
    `crates/repark-testkit/tests/fixtures/families/cannot-fail.md` and `properties.tsv`; they are not in force.
 5. No evaluation, no batches, no session state, no setting read, and never a DataFusion or Arrow type.
 6. No input can crash a rule: a deep type or a long argument list is refused with a `repark_error::Error`.
+7. A higher-order function declares its lambda parameters through `variables`: given the other arguments
+   and the lambda's written parameter count, the type and nullability of each parameter; its rule sees the
+   lambda as an argument with the body's type and nullability. A parameter count it does not give is the
+   analyzer's to refuse.
 
 ## What it may depend on
 

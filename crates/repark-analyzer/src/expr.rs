@@ -112,6 +112,9 @@ impl Binder<'_> {
             }
             return self.column(&expr.origin, name, stack);
         }
+        if let ExprKind::LambdaVariable { name } = &expr.kind {
+            return self.lambda_variable(&expr.origin, name, stack);
+        }
         if let ExprKind::Literal { value } = &expr.kind {
             return Ok(Typed {
                 expr: Bound::Literal(value.clone()),
@@ -468,7 +471,12 @@ impl Binder<'_> {
         Ok(nullable)
     }
 
-    fn column(&mut self, origin: &Origin, name: &Name, stack: &ScopeStack) -> Result<Typed, Error> {
+    pub(crate) fn column(
+        &mut self,
+        origin: &Origin,
+        name: &Name,
+        stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
         let Some(parts) = name.parts() else {
             return Err(self.refuse(&Unsupported::Expression("IDENTIFIER"), origin));
         };

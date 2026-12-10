@@ -6,6 +6,7 @@ mod depth;
 mod dml;
 mod generated;
 mod joined;
+mod lambdas;
 mod rules;
 mod sorted;
 mod subqueried;

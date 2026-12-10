@@ -252,7 +252,7 @@ pub(crate) fn generated() -> Vec<Entry> {
             function(
                 "exists",
                 crate::rules::predicate_rule,
-                Some(element_variables),
+                Some(crate::rules::element_only_variables),
             ),
         ),
         entry(
@@ -261,7 +261,7 @@ pub(crate) fn generated() -> Vec<Entry> {
             function(
                 "forall",
                 crate::rules::predicate_rule,
-                Some(element_variables),
+                Some(crate::rules::element_only_variables),
             ),
         ),
         entry(

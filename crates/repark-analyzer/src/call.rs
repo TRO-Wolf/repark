@@ -96,7 +96,7 @@ fn conversions_of(before: &[bool], after: &[Bound]) -> Vec<Conversion> {
         .collect()
 }
 
-fn plain(data_type: &DataType) -> DataType {
+pub(crate) fn plain(data_type: &DataType) -> DataType {
     plain_at(data_type, Depth::START)
 }
 
@@ -165,9 +165,16 @@ fn defaulted(declaration: &Declaration, count: usize) -> Vec<Typed> {
         .collect()
 }
 
-fn argument(expr: &Bound) -> Argument {
+pub(crate) fn argument(expr: &Bound) -> Argument {
     if let Bound::Literal(value) = expr {
         return Argument::constant(value.clone());
+    }
+    if let Bound::Lambda(lambda) = expr {
+        return Argument::lambda(
+            lambda.parameters.len(),
+            lambda.body.data_type(),
+            lambda.body.nullable(),
+        );
     }
     Argument::column(expr.data_type(), expr.nullable())
 }
@@ -242,6 +249,9 @@ impl<'a> Binder<'a> {
         args: &[&Expr],
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
+        if crate::lambda::holds_lambda(args) || self.takes_lambdas(name, args.len()) {
+            return self.lambda_call(origin, name, args, stack);
+        }
         let declaration = self.declared(origin, name, args.len())?;
         let mut given = Vec::with_capacity(args.len());
         for arg in args {
@@ -545,7 +555,7 @@ impl<'a> Binder<'a> {
                 .any(|expr| !matches!(expr, Bound::Literal(_)) && self.may_fold(expr))
     }
 
-    fn refused(
+    pub(crate) fn refused(
         &self,
         declaration: &Declaration,
         shape: &Shape,

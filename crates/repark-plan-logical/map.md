@@ -90,7 +90,7 @@ types; a cast of any kind (explicit, try, store, implicit) stored not null over 
 row identifier, an output or insertion naming one, overlapping assignments, a merge action that does not fit its
 clause, an inserted row that misses a field; 6 a scan or assignment of a field the table lacks or types
 differently; 8 an output naming an id its input does not show; 10 the bound. Invariants 1, 7 and 9 hold by
-construction: no reference holds a label, the lint and `check-engine-match-arms`, review.
+construction: no reference holds a label, the lint and `check-engine-match-arms`, review. The two lambda-scope tests are in `validate/tests.rs`.
 
 **Labels.** Taking or returning one: `Ids::column` (mints), `Column::label`, `Scan::of` (field names as labels),
 `Statement::query` and `OutputColumn::name` (names attached to given ids), `Statement::output`, `explain`. None finds

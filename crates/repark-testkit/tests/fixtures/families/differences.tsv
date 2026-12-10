@@ -201,23 +201,23 @@ c1	c1.f737	both	decode	not-yet	construct=decode with a search and result list, w
 c1	c1.f738	both	decode	not-yet	construct=decode with a search and result list, which has no cells yet; unit=FN2	string
 c1	c1.f740	both	element_at	not-yet	construct=element_at over a map; unit=FN2	int
 c1	c1.f741	both	element_at	not-yet	construct=element_at over a map; unit=FN2	null
-c1	c1.f749	both	exists	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-c1	c1.f750	both	exists	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-c1	c1.f751	both	exists	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+c1	c1.f749	both	exists	parameters	inputSql="c1"; inputType="ARRAY<BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, c1)"	inputSql="lambdafunction(c1, namedlambdavariable())"; inputType="ARRAY<BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, lambdafunction(c1, namedlambdavariable()))"
+c1	c1.f750	both	exists	parameters	inputSql="1"; inputType="INT"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, 1)"	inputSql="lambdafunction(1, namedlambdavariable())"; inputType="INT"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, lambdafunction(1, namedlambdavariable()))"
+c1	c1.f751	both	exists	parameters	inputSql="c1"; inputType="MAP<STRING, BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, c1)"	inputSql="lambdafunction(c1, namedlambdavariable())"; inputType="MAP<STRING, BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, lambdafunction(c1, namedlambdavariable()))"
 c1	c1.f755	both	extract	not-yet	construct=an extract field the interval does not hold; unit=FN2	INVALID_EXTRACT_FIELD
 c1	c1.f756	both	extract	not-yet	construct=an extract field the interval does not hold; unit=FN2	INVALID_EXTRACT_FIELD
 c1	c1.f757	both	extract	not-yet	construct=an extract field the interval does not hold; unit=FN2	INVALID_EXTRACT_FIELD
 c1	c1.f758	both	extract	not-yet	construct=an extract field the interval does not hold; unit=FN2	INVALID_EXTRACT_FIELD
 c1	c1.f762	both	extract	not-yet	construct=an extract field the interval does not hold; unit=FN2	INVALID_EXTRACT_FIELD
-c1	c1.f765	both	filter	accepts	(array int false)	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-c1	c1.f766	both	filter	accepts	(array int false)	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-c1	c1.f767	both	filter	accepts	(array int false)	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+c1	c1.f765	both	filter	parameters	inputSql="c1"; inputType="ARRAY<BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="filter(c0, c1)"	inputSql="lambdafunction(c1, namedlambdavariable())"; inputType="ARRAY<BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="filter(c0, lambdafunction(c1, namedlambdavariable()))"
+c1	c1.f766	both	filter	parameters	inputSql="1"; inputType="INT"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="filter(c0, 1)"	inputSql="lambdafunction(1, namedlambdavariable())"; inputType="INT"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="filter(c0, lambdafunction(1, namedlambdavariable()))"
+c1	c1.f767	both	filter	parameters	inputSql="c1"; inputType="MAP<STRING, STRING>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="filter(c0, c1)"	inputSql="lambdafunction(c1, namedlambdavariable())"; inputType="MAP<STRING, STRING>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="filter(c0, lambdafunction(c1, namedlambdavariable()))"
 c1	c1.f769	both	float	name	float	1
 c1	c1.f771	both	floor	parameters	funcName=`FLOOR`; paramName=`scale`; paramType="INT"	funcName=`floor`; paramName=`scale`; paramType="INT"
 c1	c1.f772	both	floor	parameters	funcName=`FLOOR`; paramName=`scale`; paramType="INT"	funcName=`floor`; paramName=`scale`; paramType="INT"
-c1	c1.f773	both	forall	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-c1	c1.f774	both	forall	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-c1	c1.f775	both	forall	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+c1	c1.f773	both	forall	parameters	inputSql="c1"; inputType="ARRAY<BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="forall(c0, c1)"	inputSql="lambdafunction(c1, namedlambdavariable())"; inputType="ARRAY<BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="forall(c0, lambdafunction(c1, namedlambdavariable()))"
+c1	c1.f774	both	forall	parameters	inputSql="1"; inputType="INT"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="forall(c0, 1)"	inputSql="lambdafunction(1, namedlambdavariable())"; inputType="INT"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="forall(c0, lambdafunction(1, namedlambdavariable()))"
+c1	c1.f775	both	forall	parameters	inputSql="c1"; inputType="MAP<STRING, BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="forall(c0, c1)"	inputSql="lambdafunction(c1, namedlambdavariable())"; inputType="MAP<STRING, BOOLEAN>"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="forall(c0, lambdafunction(c1, namedlambdavariable()))"
 c1	c1.f777	both	from_csv	not-yet	construct=a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks; unit=FN2	INVALID_SCHEMA.NON_STRING_LITERAL
 c1	c1.f778	both	from_csv	not-yet	construct=a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks; unit=FN2	INVALID_SCHEMA.NON_STRING_LITERAL
 c1	c1.f779	both	from_csv	not-yet	construct=a parser with options, which has no cells yet; unit=FN2	PARSE_SYNTAX_ERROR
@@ -375,7 +375,7 @@ g1	g1.s1.d1511	both	map	not-yet	construct=a map call with an odd number of argum
 g1	g1.s1.d1516	both	make_timestamp_ltz	not-yet	construct=a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d1522	both	mask	parameters	inputSql="CAST(NULL AS ARRAY<DOUBLE>)"; inputType="ARRAY<DOUBLE>"; paramIndex=second; requiredType="STRING"; sqlExpr="mask(NULL, CAST(NULL AS ARRAY<DOUBLE>), coalesce(1), c0, coalesce(1))"	inputSql="NULL"; inputType="ARRAY<DOUBLE>"; paramIndex=second; requiredType="STRING"; sqlExpr="mask(NULL, NULL, coalesce(1), c0, coalesce(1))"
 g1	g1.s1.d1525	both	schema_of_csv	not-yet	construct=a schema inference over a literal that is not a string, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_NULL
-g1	g1.s1.d1538	both	exists	accepts	boolean	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+g1	g1.s1.d1538	both	exists	parameters	inputSql="lambdafunction(x, x)"; inputType="DOUBLE"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, lambdafunction(x, x))"	inputSql="lambdafunction(namedlambdavariable(), namedlambdavariable())"; inputType="DOUBLE"; paramIndex=second; requiredType="BOOLEAN"; sqlExpr="exists(c0, lambdafunction(namedlambdavariable(), namedlambdavariable()))"
 g1	g1.s1.d154	both	decode	not-yet	construct=decode with a search and result list, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES
 g1	g1.s1.d1540	both	try_subtract	not-yet	construct=try arithmetic over dates, times or intervals, which the dialect's operators type; unit=FN2	(day_time hour hour)
 g1	g1.s1.d155	both	elt	parameters	inputSql="CAST(NULL AS ARRAY<STRUCT<a: INT>>)"; inputType="ARRAY<STRUCT<a: INT>>"; paramIndex=first; requiredType="INT"; sqlExpr="elt(CAST(NULL AS ARRAY<STRUCT<a: INT>>), 12345678901234567890123456789012345678)"	inputSql="NULL"; inputType="ARRAY<STRUCT<a: INT>>"; paramIndex=first; requiredType="INT"; sqlExpr="elt(NULL, 12345678901234567890123456789012345678)"
