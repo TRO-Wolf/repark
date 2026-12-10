@@ -142,7 +142,7 @@ g1	aes_decrypt	20
 g1	aes_encrypt	20
 g1	array_except	14
 g1	array_intersect	18
-g1	array_sort	18
+g1	array_sort	6
 g1	array_union	12
 g1	arrays_overlap	22
 g1	current_time	10

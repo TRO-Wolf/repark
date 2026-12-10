@@ -6,6 +6,7 @@ mod failure;
 mod forms;
 mod generated;
 mod known;
+mod lambda_text;
 mod literals;
 mod lookup;
 mod names;

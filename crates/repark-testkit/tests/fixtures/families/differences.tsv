@@ -187,9 +187,9 @@ c1	c1.f583	both	aes_encrypt	not-yet	construct=aes_encrypt with an iv or aad, whi
 c1	c1.f59	both	extract	not-yet	construct=an extract field of a TIME without cells; unit=FN2	INVALID_EXTRACT_FIELD
 c1	c1.f62	both	to_number	not-yet	construct=a number format Spark refuses with INVALID_FORMAT, a condition repark-error lacks; unit=FN2	INVALID_FORMAT.WRONG_NUM_DIGIT
 c1	c1.f64	both	from_csv	not-yet	construct=a schema the family's type reader does not read, which Spark parses or refuses with a parser error; unit=FN2	PARSE_SYNTAX_ERROR
-c1	c1.f646	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
-c1	c1.f647	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	(array int false)
-c1	c1.f648	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+c1	c1.f646	both	array_sort	not-yet	construct=a higher-order function over an argument that is not a lambda; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+c1	c1.f647	both	array_sort	not-yet	construct=a higher-order function over an argument that is not a lambda; unit=FN2	(array int false)
+c1	c1.f648	both	array_sort	not-yet	construct=a higher-order function over an argument that is not a lambda; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
 c1	c1.f664	both	ceil	parameters	funcName=`CEIL`; paramName=`scale`; paramType="INT"	funcName=`ceil`; paramName=`scale`; paramType="INT"
 c1	c1.f665	both	ceil	parameters	funcName=`CEIL`; paramName=`scale`; paramType="INT"	funcName=`ceil`; paramName=`scale`; paramType="INT"
 c1	c1.f67	both	int	name	int	1
@@ -344,7 +344,7 @@ g1	g1.s1.d1411	both	from_csv	not-yet	construct=a schema that is not a string lit
 g1	g1.s1.d1413	both	parse_url	parameters	inputSql="INTERVAL '1' MONTH"; inputType="INTERVAL MONTH"; paramIndex=first; requiredType="STRING"; sqlExpr="parse_url(INTERVAL '1' MONTH, CAST(NULL AS ARRAY<STRING>), -1)"	inputSql="INTERVAL '1' MONTH"; inputType="INTERVAL MONTH"; paramIndex=first; requiredType="STRING"; sqlExpr="parse_url(INTERVAL '1' MONTH, NULL, -1)"
 g1	g1.s1.d1420	both	to_time	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	UNSUPPORTED_TIME_TYPE
 g1	g1.s1.d1422	both	width_bucket	parameters	inputSql="CAST(NULL AS STRUCT<a: INT>)"; inputType="STRUCT<a: INT>"; paramIndex=first; requiredType=("DOUBLE" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND"); sqlExpr="width_bucket(CAST(NULL AS STRUCT<a: INT>), 1, c0, c1)"	inputSql="NULL"; inputType="STRUCT<a: INT>"; paramIndex=first; requiredType=("DOUBLE" or "INTERVAL YEAR TO MONTH" or "INTERVAL DAY TO SECOND"); sqlExpr="width_bucket(NULL, 1, c0, c1)"
-g1	g1.s1.d1424	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+g1	g1.s1.d1424	both	array_sort	not-yet	construct=a higher-order function over an argument that is not a lambda; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
 g1	g1.s1.d1426	both	try_make_interval	accepts	calendar_interval	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 g1	g1.s1.d1427	both	json_tuple	not-yet	construct=json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks; unit=FN2	DATATYPE_MISMATCH.NON_STRING_TYPE
 g1	g1.s1.d1429	both	levenshtein	not-yet	construct=levenshtein with a threshold, which has no cells yet; unit=FN2	int
@@ -399,7 +399,7 @@ g1	g1.s1.d1617	both	aes_decrypt	not-yet	construct=aes_decrypt with an aad, which
 g1	g1.s1.d1620	both	arrays_overlap	not-yet	construct=arrays_overlap over types Spark refuses with BINARY_ARRAY_DIFF_TYPES, a condition repark-error lacks; unit=FN2	DATATYPE_MISMATCH.BINARY_ARRAY_DIFF_TYPES
 g1	g1.s1.d1623	both	schema_of_csv	not-yet	construct=a schema inference with options, which has no cells yet; unit=FN2	INVALID_OPTIONS.NON_MAP_FUNCTION
 g1	g1.s1.d1625	both	date_part	not-yet	construct=a field that is foldable but not a literal; unit=FN2	NON_FOLDABLE_ARGUMENT
-g1	g1.s1.d1635	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+g1	g1.s1.d1635	both	array_sort	not-yet	construct=a higher-order function over an argument that is not a lambda; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
 g1	g1.s1.d1639	both	time_diff	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	UNSUPPORTED_TIME_TYPE
 g1	g1.s1.d1640	both	try_mod	not-yet	construct=try arithmetic over dates, times or intervals, which the dialect's operators type; unit=FN2	DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES
 g1	g1.s1.d1641	both	try_make_interval	parameters	inputSql="coalesce(array(map(1, 1)))"; inputType="ARRAY<MAP<STRING, INT>>"; paramIndex=second; requiredType="INT"; sqlExpr="make_interval(NULL, coalesce(array(map(1, 1))), c0, CAST(NULL AS ARRAY<DOUBLE>), CAST(NULL AS ARRAY<DOUBLE>), 0, 0.000000)"	inputSql="coalesce(array(map(1, 1)))"; inputType="ARRAY<MAP<STRING, INT>>"; paramIndex=second; requiredType="INT"; sqlExpr="make_interval(NULL, coalesce(array(map(1, 1))), c0, NULL, NULL, 0, 0.000000)"
@@ -544,7 +544,6 @@ g1	g1.s1.d2230	both	to_timestamp_ltz	parameters	inputSql="CAST(NULL AS STRUCT<a:
 g1	g1.s1.d2232	both	make_interval	parameters	inputSql="coalesce(array(CAST(NULL AS ARRAY<INT>)))"; inputType="ARRAY<ARRAY<INT>>"; paramIndex=first; requiredType="INT"; sqlExpr="make_interval(coalesce(array(CAST(NULL AS ARRAY<INT>))), -1, c0, 0, 0, 0, 0.000000)"	inputSql="coalesce(array(NULL))"; inputType="ARRAY<ARRAY<INT>>"; paramIndex=first; requiredType="INT"; sqlExpr="make_interval(coalesce(array(NULL)), -1, c0, 0, 0, 0, 0.000000)"
 g1	g1.s1.d2233	both	time_diff	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	UNSUPPORTED_TIME_TYPE
 g1	g1.s1.d2234	both	unix_seconds	parameters	inputSql="CAST(NULL AS STRUCT<a: VARIANT>)"; inputType="STRUCT<a: VARIANT>"; paramIndex=first; requiredType="TIMESTAMP"; sqlExpr="unix_seconds(CAST(NULL AS STRUCT<a: VARIANT>))"	inputSql="NULL"; inputType="STRUCT<a: VARIANT>"; paramIndex=first; requiredType="TIMESTAMP"; sqlExpr="unix_seconds(NULL)"
-g1	g1.s1.d2238	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d2240	both	rpad	parameters	inputSql="c0"; inputType="ARRAY<INT>"; paramIndex=first; requiredType="STRING"; sqlExpr="rpad(c0, c1,  )"	inputSql="c0"; inputType="ARRAY<INT>"; paramIndex=first; requiredType="STRING"; sqlExpr="rpad(c0, c1, ' ' collate UTF8_LCASE)"
 g1	g1.s1.d2241	both	try_make_timestamp	not-yet	construct=a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d225	both	split	parameters	inputSql="c1"; inputType="STRING COLLATE UTF8_BINARY_RTRIM"; paramIndex=second; requiredType="STRING"; sqlExpr="split(c0, c1, TIMESTAMP_NTZ '2024-01-31 10:00:00')"	inputSql="c0"; inputType="ARRAY<STRUCT<a: INT NOT NULL>>"; paramIndex=first; requiredType="STRING"; sqlExpr="split(c0, c1, TIMESTAMP_NTZ '2024-01-31 10:00:00')"
@@ -577,7 +576,6 @@ g1	g1.s1.d2365	both	datepart	not-yet	construct=a field that is foldable but not 
 g1	g1.s1.d2366	both	aes_decrypt	parameters	inputSql="c0"; inputType="INTERVAL DAY TO SECOND"; paramIndex=second; requiredType="BINARY"; sqlExpr="aes_decrypt(NULL, c0, NULL, CAST(NULL AS ARRAY<STRING>), )"	inputSql="c0"; inputType="INTERVAL DAY TO SECOND"; paramIndex=second; requiredType="BINARY"; sqlExpr="aes_decrypt(NULL, c0, NULL, NULL, )"
 g1	g1.s1.d2372	both	parse_url	parameters	inputSql="CAST(NULL AS ARRAY<INT>)"; inputType="ARRAY<INT>"; paramIndex=first; requiredType="STRING"; sqlExpr="parse_url(CAST(NULL AS ARRAY<INT>), CAST(NULL AS ARRAY<INT>), c0)"	inputSql="NULL"; inputType="ARRAY<INT>"; paramIndex=first; requiredType="STRING"; sqlExpr="parse_url(NULL, NULL, c0)"
 g1	g1.s1.d2373	both	power	parameters	inputSql="coalesce(array(CAST(NULL AS ARRAY<INT>)))"; inputType="ARRAY<ARRAY<INT>>"; paramIndex=second; requiredType="DOUBLE"; sqlExpr="POWER(NULL, coalesce(array(CAST(NULL AS ARRAY<INT>))))"	inputSql="coalesce(array(NULL))"; inputType="ARRAY<ARRAY<INT>>"; paramIndex=second; requiredType="DOUBLE"; sqlExpr="POWER(NULL, coalesce(array(NULL)))"
-g1	g1.s1.d2375	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d2376	both	try_make_interval	accepts	calendar_interval	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 g1	g1.s1.d2385	both	ceil	parameters	funcName=`CEIL`; paramName=`scale`; paramType="INT"	funcName=`ceil`; paramName=`scale`; paramType="INT"
 g1	g1.s1.d2386	both	from_xml	not-yet	construct=a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks; unit=FN2	INVALID_SCHEMA.NON_STRING_LITERAL
@@ -783,7 +781,7 @@ g1	g1.s1.d3203	both	json_array_length	parameters	inputSql="CAST(NULL AS ARRAY<DA
 g1	g1.s1.d3211	both	to_time	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	UNSUPPORTED_TIME_TYPE
 g1	g1.s1.d3214	both	regexp_substr	parameters	inputSql="c0"; inputType="STRUCT<A: INT NOT NULL>"; paramIndex=first; requiredType="STRING"; sqlExpr="regexp_substr(c0, coalesce(array(CAST(NULL AS ARRAY<INT>))))"	inputSql="c0"; inputType="STRUCT<A: INT NOT NULL>"; paramIndex=first; requiredType="STRING"; sqlExpr="regexp_substr(c0, coalesce(array(NULL)))"
 g1	g1.s1.d3226	both	from_xml	not-yet	construct=a parser with options, which has no cells yet; unit=FN2	INVALID_SCHEMA.NON_STRING_LITERAL
-g1	g1.s1.d3232	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+g1	g1.s1.d3232	both	array_sort	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
 g1	g1.s1.d3240	both	named_struct	not-yet	construct=a named_struct call with an odd number of arguments; unit=FN2	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 g1	g1.s1.d3245	both	try_make_interval	parameters	inputSql="INTERVAL '1' MONTH"; inputType="INTERVAL MONTH"; paramIndex=first; requiredType="INT"; sqlExpr="make_interval(INTERVAL '1' MONTH, NULL, CAST(NULL AS ARRAY<DECIMAL(10,2)>), c0, 0, 0, 0.000000)"	inputSql="INTERVAL '1' MONTH"; inputType="INTERVAL MONTH"; paramIndex=first; requiredType="INT"; sqlExpr="make_interval(INTERVAL '1' MONTH, NULL, NULL, c0, 0, 0, 0.000000)"
 g1	g1.s1.d3246	both	schema_of_csv	not-yet	construct=a schema inference over a literal that is not a string, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -837,7 +835,7 @@ g1	g1.s1.d3469	both	sequence	not-yet	construct=a sequence that Spark refuses wit
 g1	g1.s1.d3480	both	regexp_replace	parameters	inputSql="CAST(NULL AS ARRAY<BIGINT>)"; inputType="ARRAY<BIGINT>"; paramIndex=second; requiredType="STRING"; sqlExpr="regexp_replace(coalesce(1), CAST(NULL AS ARRAY<BIGINT>), NULL, 1)"	inputSql="NULL"; inputType="ARRAY<BIGINT>"; paramIndex=second; requiredType="STRING"; sqlExpr="regexp_replace(coalesce(1), NULL, NULL, 1)"
 g1	g1.s1.d3482	both	trim	name	trim	TRIM(BOTH c0 FROM coalesce(INTERVAL '1' MONTH))
 g1	g1.s1.d3483	both	schema_of_xml	not-yet	construct=a schema inference with options, which has no cells yet; unit=FN2	INVALID_OPTIONS.NON_MAP_FUNCTION
-g1	g1.s1.d3487	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+g1	g1.s1.d3487	both	array_sort	not-yet	construct=a higher-order function over an argument that is not a lambda; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
 g1	g1.s1.d3490	both	contains	parameters	inputSql="CAST(NULL AS MAP<STRING, DECIMAL(20,4)>)"; inputType="MAP<STRING, DECIMAL(20,4)>"; paramIndex=second; requiredType="STRING"; sqlExpr="contains(NULL, CAST(NULL AS MAP<STRING, DECIMAL(20,4)>))"	inputSql="NULL"; inputType="MAP<STRING, DECIMAL(20,4)>"; paramIndex=second; requiredType="STRING"; sqlExpr="contains(NULL, NULL)"
 g1	g1.s1.d3492	both	from_csv	not-yet	construct=a parser with options, which has no cells yet; unit=FN2	INVALID_SCHEMA.NON_STRING_LITERAL
 g1	g1.s1.d3493	both	nvl	parameters	dataType=("MAP<STRING, ARRAY<INT>>" or "BINARY"); functionName=`coalesce`; sqlExpr="coalesce(CAST(NULL AS MAP<STRING, ARRAY<INT>>), c0)"	dataType=("MAP<STRING, ARRAY<INT>>" or "BINARY"); functionName=`coalesce`; sqlExpr="coalesce(NULL, c0)"
@@ -875,7 +873,6 @@ g1	g1.s1.d3590	both	locate	conversion	argument 1: Spark ["cast string", "cast (d
 g1	g1.s1.d3593	both	time_diff	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	UNSUPPORTED_TIME_TYPE
 g1	g1.s1.d3598	both	try_multiply	not-yet	construct=try arithmetic over dates, times or intervals, which the dialect's operators type; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d36	both	make_timestamp_ntz	not-yet	construct=a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-g1	g1.s1.d3603	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d3605	both	schema_of_xml	not-yet	construct=a schema inference over a literal that is not a string, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_NULL
 g1	g1.s1.d3614	both	try_make_timestamp_ntz	not-yet	construct=a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d362	both	timestamp	name	timestamp	CAST(NULL AS BIGINT)
@@ -917,7 +914,7 @@ g1	g1.s1.d377	both	bround	parameters	inputSql="CAST(NULL AS ARRAY<STRING>)"; inp
 g1	g1.s1.d3770	both	ltrim	name	ltrim	TRIM(LEADING 0.12345678901234567890123456789012345678 FROM 0)
 g1	g1.s1.d3781	both	json_tuple	not-yet	construct=json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks; unit=FN2	DATATYPE_MISMATCH.NON_STRING_TYPE
 g1	g1.s1.d3787	both	least	parameters	dataType=["ARRAY<TIMESTAMP>", "ARRAY<TIMESTAMP>", "ARRAY<DOUBLE>", "DECIMAL(1,0)"]; functionName=`least`; sqlExpr="least(c0, CAST(NULL AS ARRAY<TIMESTAMP>), coalesce(array(1.5)), 0)"	dataType=["ARRAY<TIMESTAMP>", "ARRAY<TIMESTAMP>", "ARRAY<DOUBLE>", "DECIMAL(1,0)"]; functionName=`least`; sqlExpr="least(c0, NULL, coalesce(array(1.5)), 0)"
-g1	g1.s1.d379	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
+g1	g1.s1.d379	both	array_sort	condition	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE
 g1	g1.s1.d3792	both	make_dt_interval	parameters	inputSql="CAST(NULL AS STRUCT<a: ARRAY<INT>>)"; inputType="STRUCT<a: ARRAY<INT>>"; paramIndex=first; requiredType="INT"; sqlExpr="make_dt_interval(CAST(NULL AS STRUCT<a: ARRAY<INT>>), c0, 0, 0.000000)"	inputSql="NULL"; inputType="STRUCT<a: ARRAY<INT>>"; paramIndex=first; requiredType="INT"; sqlExpr="make_dt_interval(NULL, c0, 0, 0.000000)"
 g1	g1.s1.d3800	both	shuffle	not-yet	construct=shuffle with a seed, which has no cells yet; unit=FN2	INVALID_PARAMETER_VALUE.LONG
 g1	g1.s1.d3801	both	make_timestamp	not-yet	construct=a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -1059,7 +1056,6 @@ g1	g1.s1.d727	both	string	name	string	c0
 g1	g1.s1.d736	both	regexp_extract_all	parameters	inputSql="CAST(NULL AS ARRAY<STRING>)"; inputType="ARRAY<STRING>"; paramIndex=second; requiredType="STRING"; sqlExpr="regexp_extract_all(-1.0, CAST(NULL AS ARRAY<STRING>), 1)"	inputSql="NULL"; inputType="ARRAY<STRING>"; paramIndex=second; requiredType="STRING"; sqlExpr="regexp_extract_all(-1.0, NULL, 1)"
 g1	g1.s1.d739	both	decimal	name	decimal	c0
 g1	g1.s1.d742	both	shuffle	not-yet	construct=shuffle with a seed, which has no cells yet; unit=FN2	INVALID_PARAMETER_VALUE.LONG
-g1	g1.s1.d744	both	array_sort	not-yet	construct=array_sort with a comparator, which has no cells yet; unit=FN2	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 g1	g1.s1.d758	both	bigint	name	bigint	c0
 g1	g1.s1.d760	both	boolean	name	boolean	CAST(NULL AS INT)
 g1	g1.s1.d765	both	try_make_timestamp	parameters	inputSql="coalesce(TIMESTAMP '2024-01-31 10:00:00')"; inputType="TIMESTAMP"; paramIndex=second; requiredType="INT"; sqlExpr="make_timestamp(c0, coalesce(TIMESTAMP '2024-01-31 10:00:00'), c1, CAST(NULL AS ARRAY<STRING>), c2, INTERVAL '01' HOUR)"	inputSql="coalesce(TIMESTAMP '2024-01-31 10:00:00')"; inputType="TIMESTAMP"; paramIndex=second; requiredType="INT"; sqlExpr="make_timestamp(c0, coalesce(TIMESTAMP '2024-01-31 10:00:00'), c1, NULL, c2, INTERVAL '01' HOUR)"

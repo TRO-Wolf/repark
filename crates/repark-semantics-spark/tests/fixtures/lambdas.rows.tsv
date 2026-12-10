@@ -54,42 +54,6 @@ E07	SELECT forall(array(1, 2), x -> x > 1) AS r	[(False,)]	r	boolean not null	-	
 E08	SELECT id FROM ice.ns.h WHERE exists(a, x -> x = 4) ORDER BY id	[(2,)]	id	int	-	rows
 E09	SELECT forall(a, (x, i) -> x > 1) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=1 ;; expectedNumArgs=2	a call with a lambda with a parameter count its function does not take
 E10	SELECT exists(a, x -> NULL) AS r FROM ice.ns.h	[(False,), (None,), (None,), (None,)]	r	boolean	-	rows
-G01	SELECT id, aggregate(a, 0, (acc, x) -> acc + x) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|r	int|int	-	a lambda
-G02	SELECT id, aggregate(a, 0, (acc, x) -> acc + x, acc -> acc * 10) AS r FROM ice.ns.h ORDER BY id	[(1, 60), (2, None), (3, None), (4, 0)]	id|r	int|int	-	a lambda
-G03	SELECT id, aggregate(a, 0L, (acc, x) -> acc + x) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|r	int|bigint	-	a lambda
-G04	SELECT aggregate(a, 0, (acc, x) -> acc + CAST(x AS BIGINT)) AS r FROM ice.ns.h	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction((namedlambdavariable() + CAST(namedlambdavariable() AS BIGINT)), namedlambdavariable(), namedlambdavariable())" ;; inputType="BIGINT" ;; paramIndex=third ;; requiredType="INT" ;; sqlExpr="aggregate(a, 0, lambdafunction((namedlambdavariable() + CAST(namedlambdavariable() AS BIGINT)), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	a lambda
-G05	SELECT id, aggregate(a, 0, (acc, x) -> acc + x) FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|aggregate(a, 0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))	int|int	-	a lambda
-G06	SELECT id, reduce(a, 0, (acc, x) -> acc + x) FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|reduce(a, 0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))	int|int	-	a lambda
-G07	SELECT id, aggregate(a, 0, (acc, x) -> acc + x + k) AS r FROM ice.ns.h ORDER BY id	[(1, 9), (2, None), (3, None), (4, 0)]	id|r	int|int	-	a lambda
-G08	SELECT aggregate(a, 0, (p, q, r) -> p) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=3	a lambda
-G09	SELECT aggregate(a, NULL, (acc, x) -> acc) AS r FROM ice.ns.h	[(None,), (None,), (None,), (None,)]	r	void	-	a lambda
-G10	SELECT id, aggregate(a, 0, (k, x) -> k + x) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|r	int|int	-	a lambda
-G11	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x) AS r	[(3,)]	r	int	-	a lambda
-G12	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> CAST(NULL AS INT)) AS r	[(None,)]	r	int	-	a lambda
-G13	SELECT id, reduce(a, 0, (acc, x) -> acc + x, acc -> acc + 1) AS r FROM ice.ns.h ORDER BY id	[(1, 7), (2, None), (3, None), (4, 1)]	id|r	int|int	-	a lambda
-G14	SELECT aggregate(a, 0, acc -> acc) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=1	a lambda
-G15	SELECT id, aggregate(a, 0, (acc, x) -> coalesce(x, 100) + acc) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, 104), (3, None), (4, 0)]	id|r	int|int	-	a lambda
-G16	SELECT aggregate(a, 0, (acc, x) -> acc + x, (acc, y) -> acc) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=1 ;; expectedNumArgs=2	a lambda
-Z01	SELECT id, zip_with(a, b, (x, y) -> x + y) AS r FROM ice.ns.h ORDER BY id	[(1, [11, 22, None]), (2, [None, None]), (3, None), (4, [None, None, None])]	id|r	int|array<int>	-	a lambda
-Z02	SELECT id, zip_with(a, b, (x, y) -> coalesce(x, 0) + coalesce(y, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, [11, 22, 3]), (2, [4, 0]), (3, None), (4, [5, 6, 7])]	id|r	int|array<int not null>	-	a lambda
-Z03	SELECT zip_with(array(1, 2), array(3), (x, y) -> x) AS r	[([1, 2],)]	r	array<int> not null	-	a lambda
-Z04	SELECT zip_with(a, b, x -> x) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=1	a lambda
-Z05	SELECT id, zip_with(a, b, (x, y) -> x * y) FROM ice.ns.h ORDER BY id	[(1, [10, 40, None]), (2, [None, None]), (3, None), (4, [None, None, None])]	id|zip_with(a, b, lambdafunction((namedlambdavariable() * namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))	int|array<int>	-	a lambda
-Z06	SELECT zip_with(array(1, 2), array(3, 4), (x, y) -> x + y) AS r	[([4, 6],)]	r	array<int> not null	-	a lambda
-M01	SELECT id, map_filter(m, (k, v) -> v > 1) AS r FROM ice.ns.h ORDER BY id	[(1, {'b': 2}), (2, {}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	a lambda
-M02	SELECT id, transform_keys(m, (k, v) -> upper(k)) AS r FROM ice.ns.h ORDER BY id	[(1, {'A': 1, 'B': 2}), (2, {'C': None}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	a lambda
-M03	SELECT id, transform_values(m, (k, v) -> v + 1) AS r FROM ice.ns.h ORDER BY id	[(1, {'a': 2, 'b': 3}), (2, {'c': None}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	a lambda
-M04	SELECT id, map_zip_with(m, n, (k, v1, v2) -> coalesce(v1, 0) + coalesce(v2, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, {'a': 11, 'b': 2, 'c': 3}), (2, {'c': 0}), (3, None), (4, {'z': 1})]	id|r	int|map<string not null,int not null>	-	a lambda
-M05	SELECT transform_keys(m, (k, v) -> CAST(NULL AS STRING)) AS r FROM ice.ns.h	ERROR NULL_MAP_KEY	-	-	-	a lambda
-M06	SELECT map_filter(m, k -> true) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=1	a lambda
-M07	SELECT id, map_filter(m, (k, v) -> v > 1), transform_values(m, (k, v) -> v + 1) FROM ice.ns.h ORDER BY id	[(1, {'b': 2}, {'a': 2, 'b': 3}), (2, {}, {'c': None}), (3, None, None), (4, {}, {})]	id|map_filter(m, lambdafunction((namedlambdavariable() > 1), namedlambdavariable(), namedlambdavariable()))|transform_values(m, lambdafunction((namedlambdavariable() + 1), namedlambdavariable(), namedlambdavariable()))	int|map<string not null,int>|map<string not null,int>	-	a lambda
-M08	SELECT transform_values(map('a', 1), (k, v) -> CAST(NULL AS INT)) AS r	[({'a': None},)]	r	map<string not null,int> not null	-	a lambda
-M09	SELECT map_zip_with(m, map(1, 2), (k, v1, v2) -> v1) AS r FROM ice.ns.h	ERROR DATATYPE_MISMATCH.MAP_ZIP_WITH_DIFF_TYPES	-	-	functionName=`map_zip_with` ;; leftType="STRING" ;; rightType="INT" ;; sqlExpr="map_zip_with(m, map(1, 2), lambdafunction(v1, k, v1, v2))"	a lambda
-M10	SELECT transform_keys(map('a', 1), (k, v) -> k) AS r	[({'a': 1},)]	r	map<string not null,int not null> not null	-	a lambda
-M11	SELECT id, transform_keys(m, (k, v) -> k), map_zip_with(m, n, (k, v1, v2) -> v1) FROM ice.ns.h ORDER BY id	[(1, {'a': 1, 'b': 2}, {'a': 1, 'b': 2, 'c': None}), (2, {'c': None}, {'c': None}), (3, None, None), (4, {}, {'z': None})]	id|transform_keys(m, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))|map_zip_with(m, n, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))	int|map<string not null,int>|map<string not null,int>	-	a lambda
-M12	SELECT transform_values(map('a', 1), (k, v) -> v + 1) AS r	[({'a': 2},)]	r	map<string not null,int not null> not null	-	a lambda
-S01	SELECT array_sort(array(3, 1, 2), (l, r) -> CASE WHEN l < r THEN 1 WHEN l > r THEN -1 ELSE 0 END) AS r	[([3, 2, 1],)]	r	array<int not null> not null	-	a lambda
-S02	SELECT array_sort(array(3, 1, 2), (l, r) -> r - l)	[([3, 2, 1],)]	array_sort(array(3, 1, 2), lambdafunction((namedlambdavariable() - namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))	array<int not null> not null	-	a lambda
 Q01	SELECT transform((SELECT array(1, 2, 3) AS a), x -> x + 1) AS r	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.HIGHER_ORDER_FUNCTION	-	-	-	a call with a subquery inside a higher-order function call
 Q02	SELECT filter((SELECT array(1, 2) AS a), x -> x > 1) AS r	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.HIGHER_ORDER_FUNCTION	-	-	-	a call with a subquery inside a higher-order function call
 Q03	SELECT exists(array(1, 2), x -> x > (SELECT 1)) AS r	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.HIGHER_ORDER_FUNCTION	-	-	-	a call with a subquery inside a lambda
@@ -110,3 +74,129 @@ A03	SELECT k, count(*) AS c FROM ice.ns.h GROUP BY k HAVING exists(collect_list(
 A04	SELECT k, sum(id) AS s FROM ice.ns.h GROUP BY k ORDER BY size(filter(collect_list(id), x -> x > 1)), k	[(1, 1), (None, 3), (0, 4), (2, 2)]	k|s	int|bigint	-	a call with a lambda in a grouped query outside an aggregate's argument
 A05	SELECT sum(size(filter(a, x -> x > 1))) AS s FROM ice.ns.h	[(3,)]	s	bigint	-	binds
 A06	SELECT k, sum(size(filter(a, x -> x > 1))) AS s FROM ice.ns.h GROUP BY k ORDER BY k	[(None, None), (0, 0), (1, 2), (2, 1)]	k|s	int|bigint	-	binds
+G01	SELECT id, aggregate(a, 0, (acc, x) -> acc + x) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|r	int|int	-	rows
+G02	SELECT id, aggregate(a, 0, (acc, x) -> acc + x, acc -> acc * 10) AS r FROM ice.ns.h ORDER BY id	[(1, 60), (2, None), (3, None), (4, 0)]	id|r	int|int	-	rows
+G03	SELECT id, aggregate(a, 0L, (acc, x) -> acc + x) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|r	int|bigint	-	rows
+G04	SELECT aggregate(a, 0, (acc, x) -> acc + CAST(x AS BIGINT)) AS r FROM ice.ns.h	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction((namedlambdavariable() + CAST(namedlambdavariable() AS BIGINT)), namedlambdavariable(), namedlambdavariable())" ;; inputType="BIGINT" ;; paramIndex=third ;; requiredType="INT" ;; sqlExpr="aggregate(a, 0, lambdafunction((namedlambdavariable() + CAST(namedlambdavariable() AS BIGINT)), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	spark
+G05	SELECT id, aggregate(a, 0, (acc, x) -> acc + x) FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|aggregate(a, 0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))	int|int	-	rows
+G06	SELECT id, reduce(a, 0, (acc, x) -> acc + x) FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|reduce(a, 0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))	int|int	-	rows
+G07	SELECT id, aggregate(a, 0, (acc, x) -> acc + x + k) AS r FROM ice.ns.h ORDER BY id	[(1, 9), (2, None), (3, None), (4, 0)]	id|r	int|int	-	rows
+G08	SELECT aggregate(a, 0, (p, q, r) -> p) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=3	a call with a lambda with a parameter count its function does not take
+G09	SELECT aggregate(a, NULL, (acc, x) -> acc) AS r FROM ice.ns.h	[(None,), (None,), (None,), (None,)]	r	void	-	rows
+G10	SELECT id, aggregate(a, 0, (k, x) -> k + x) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, None), (3, None), (4, 0)]	id|r	int|int	-	rows
+G11	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x) AS r	[(3,)]	r	int	-	rows
+G12	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> CAST(NULL AS INT)) AS r	[(None,)]	r	int	-	rows
+G13	SELECT id, reduce(a, 0, (acc, x) -> acc + x, acc -> acc + 1) AS r FROM ice.ns.h ORDER BY id	[(1, 7), (2, None), (3, None), (4, 1)]	id|r	int|int	-	rows
+G14	SELECT aggregate(a, 0, acc -> acc) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=1	a call with a lambda with a parameter count its function does not take
+G15	SELECT id, aggregate(a, 0, (acc, x) -> coalesce(x, 100) + acc) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, 104), (3, None), (4, 0)]	id|r	int|int	-	rows
+G16	SELECT aggregate(a, 0, (acc, x) -> acc + x, (acc, y) -> acc) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=1 ;; expectedNumArgs=2	a call with a lambda with a parameter count its function does not take
+Z01	SELECT id, zip_with(a, b, (x, y) -> x + y) AS r FROM ice.ns.h ORDER BY id	[(1, [11, 22, None]), (2, [None, None]), (3, None), (4, [None, None, None])]	id|r	int|array<int>	-	rows
+Z02	SELECT id, zip_with(a, b, (x, y) -> coalesce(x, 0) + coalesce(y, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, [11, 22, 3]), (2, [4, 0]), (3, None), (4, [5, 6, 7])]	id|r	int|array<int not null>	-	rows
+Z03	SELECT zip_with(array(1, 2), array(3), (x, y) -> x) AS r	[([1, 2],)]	r	array<int> not null	-	rows
+Z04	SELECT zip_with(a, b, x -> x) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=1	a call with a lambda with a parameter count its function does not take
+Z05	SELECT id, zip_with(a, b, (x, y) -> x * y) FROM ice.ns.h ORDER BY id	[(1, [10, 40, None]), (2, [None, None]), (3, None), (4, [None, None, None])]	id|zip_with(a, b, lambdafunction((namedlambdavariable() * namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))	int|array<int>	-	rows
+Z06	SELECT zip_with(array(1, 2), array(3, 4), (x, y) -> x + y) AS r	[([4, 6],)]	r	array<int> not null	-	rows
+M01	SELECT id, map_filter(m, (k, v) -> v > 1) AS r FROM ice.ns.h ORDER BY id	[(1, {'b': 2}), (2, {}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	rows
+M02	SELECT id, transform_keys(m, (k, v) -> upper(k)) AS r FROM ice.ns.h ORDER BY id	[(1, {'A': 1, 'B': 2}), (2, {'C': None}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	rows
+M03	SELECT id, transform_values(m, (k, v) -> v + 1) AS r FROM ice.ns.h ORDER BY id	[(1, {'a': 2, 'b': 3}), (2, {'c': None}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	rows
+M04	SELECT id, map_zip_with(m, n, (k, v1, v2) -> coalesce(v1, 0) + coalesce(v2, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, {'a': 11, 'b': 2, 'c': 3}), (2, {'c': 0}), (3, None), (4, {'z': 1})]	id|r	int|map<string not null,int not null>	-	rows
+M05	SELECT transform_keys(m, (k, v) -> CAST(NULL AS STRING)) AS r FROM ice.ns.h	ERROR NULL_MAP_KEY	r	map<string not null,int>	-	binds
+M06	SELECT map_filter(m, k -> true) AS r FROM ice.ns.h	ERROR INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH	-	-	actualNumArgs=2 ;; expectedNumArgs=1	a call with a lambda with a parameter count its function does not take
+M07	SELECT id, map_filter(m, (k, v) -> v > 1), transform_values(m, (k, v) -> v + 1) FROM ice.ns.h ORDER BY id	[(1, {'b': 2}, {'a': 2, 'b': 3}), (2, {}, {'c': None}), (3, None, None), (4, {}, {})]	id|map_filter(m, lambdafunction((namedlambdavariable() > 1), namedlambdavariable(), namedlambdavariable()))|transform_values(m, lambdafunction((namedlambdavariable() + 1), namedlambdavariable(), namedlambdavariable()))	int|map<string not null,int>|map<string not null,int>	-	rows
+M08	SELECT transform_values(map('a', 1), (k, v) -> CAST(NULL AS INT)) AS r	[({'a': None},)]	r	map<string not null,int> not null	-	rows
+M09	SELECT map_zip_with(m, map(1, 2), (k, v1, v2) -> v1) AS r FROM ice.ns.h	ERROR DATATYPE_MISMATCH.MAP_ZIP_WITH_DIFF_TYPES	-	-	functionName=`map_zip_with` ;; leftType="STRING" ;; rightType="INT" ;; sqlExpr="map_zip_with(m, map(1, 2), lambdafunction(v1, k, v1, v2))"	map_zip_with over maps whose key types differ
+M10	SELECT transform_keys(map('a', 1), (k, v) -> k) AS r	[({'a': 1},)]	r	map<string not null,int not null> not null	-	rows
+M11	SELECT id, transform_keys(m, (k, v) -> k), map_zip_with(m, n, (k, v1, v2) -> v1) FROM ice.ns.h ORDER BY id	[(1, {'a': 1, 'b': 2}, {'a': 1, 'b': 2, 'c': None}), (2, {'c': None}, {'c': None}), (3, None, None), (4, {}, {'z': None})]	id|transform_keys(m, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))|map_zip_with(m, n, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))	int|map<string not null,int>|map<string not null,int>	-	rows
+M12	SELECT transform_values(map('a', 1), (k, v) -> v + 1) AS r	[({'a': 2},)]	r	map<string not null,int not null> not null	-	rows
+S01	SELECT array_sort(array(3, 1, 2), (l, r) -> CASE WHEN l < r THEN 1 WHEN l > r THEN -1 ELSE 0 END) AS r	[([3, 2, 1],)]	r	array<int not null> not null	-	rows
+S02	SELECT array_sort(array(3, 1, 2), (l, r) -> r - l)	[([3, 2, 1],)]	array_sort(array(3, 1, 2), lambdafunction((namedlambdavariable() - namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))	array<int not null> not null	-	rows
+G17	SELECT aggregate(array(1, 2, 3), 0, (acc, x) -> acc + x) AS r	[(6,)]	r	int	-	rows
+G18	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> coalesce(acc, 0)) AS r	[(3,)]	r	int not null	-	rows
+G19	SELECT id, aggregate(a, 0, (acc, x) -> acc + x, acc -> coalesce(acc, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, 6), (2, 0), (3, None), (4, 0)]	id|r	int|int	-	rows
+G20	SELECT aggregate(array(1, 2), 0L, (acc, x) -> acc + x) AS r	[(3,)]	r	bigint	-	rows
+G21	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + CAST(x AS BIGINT)) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction((namedlambdavariable() + CAST(namedlambdavariable() AS BIGINT)), namedlambdavariable(), namedlambdavariable())" ;; inputType="BIGINT" ;; paramIndex=third ;; requiredType="INT" ;; sqlExpr="aggregate(array(1, 2), 0, lambdafunction((namedlambdavariable() + CAST(namedlambdavariable() AS BIGINT)), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	spark
+G22	SELECT aggregate(array(1, 2), 0, (acc, x) -> 's') AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction(s, namedlambdavariable(), namedlambdavariable())" ;; inputType="STRING" ;; paramIndex=third ;; requiredType="INT" ;; sqlExpr="aggregate(array(1, 2), 0, lambdafunction(s, namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	spark
+G23	SELECT aggregate(array(1, 2), CAST(0 AS BIGINT), (acc, x) -> CAST(acc AS INT)) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction(CAST(namedlambdavariable() AS INT), namedlambdavariable(), namedlambdavariable())" ;; inputType="INT" ;; paramIndex=third ;; requiredType="BIGINT" ;; sqlExpr="aggregate(array(1, 2), CAST(0 AS BIGINT), lambdafunction(CAST(namedlambdavariable() AS INT), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	spark
+G24	SELECT aggregate(array(1, 2), 0.0, (acc, x) -> acc + x) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable())" ;; inputType="DECIMAL(12,1)" ;; paramIndex=third ;; requiredType="DECIMAL(1,1)" ;; sqlExpr="aggregate(array(1, 2), 0.0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	spark
+G25	SELECT aggregate(array(1.5D, 2.5D), 0D, (acc, x) -> acc + x) AS r	[(4.0,)]	r	double	-	binds
+G26	SELECT aggregate(array('a', 'b'), '', (acc, x) -> concat(acc, x)) AS r	[('ab',)]	r	string	-	rows
+G27	SELECT aggregate(array(1, 2), NULL, (acc, x) -> acc) AS r	[(None,)]	r	void	-	rows
+G28	SELECT aggregate(array(1, 2), NULL, (acc, x) -> x) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable())" ;; inputType="INT" ;; paramIndex=third ;; requiredType="VOID" ;; sqlExpr="aggregate(array(1, 2), NULL, lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))"	spark
+G29	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> CAST(acc AS STRING)) AS r	[('3',)]	r	string	-	rows
+G30	SELECT aggregate(array(1, CAST(NULL AS INT)), 0, (acc, x) -> acc + x) AS r	[(None,)]	r	int	-	rows
+G31	SELECT aggregate(CAST(NULL AS ARRAY<INT>), 0, (acc, x) -> acc + x, acc -> 1) AS r	[(None,)]	r	int	-	rows
+G32	SELECT aggregate(array(2000000000, 2000000000), 0, (acc, x) -> acc + x) AS r	ERROR ARITHMETIC_OVERFLOW	r	int	alternative= Use 'try_add' to tolerate overflow and return NULL instead. ;; config="spark.sql.ansi.enabled" ;; message=integer overflow	binds
+G34	SELECT aggregate(array(array(1, 2), array(3)), 0, (acc, x) -> acc + aggregate(x, 0, (acc2, y) -> acc2 + y)) AS r	[(6,)]	r	int	-	rows
+G35	SELECT transform(array(1, 2), x -> aggregate(array(10, 20), x, (acc, y) -> acc + y)) AS r	[([31, 32],)]	r	array<int> not null	-	rows
+G36	SELECT id, aggregate(a, k, (acc, x) -> acc + x) AS r FROM ice.ns.h ORDER BY id	[(1, 7), (2, None), (3, None), (4, 0)]	id|r	int|int	-	rows
+G37	SELECT aggregate(array(1, 2), named_struct('s', 0, 'c', 0), (acc, x) -> named_struct('s', acc.s + x, 'c', acc.c + 1), acc -> acc.s) AS r	[(3,)]	r	int	-	a call with a field of a lambda variable
+G38	SELECT aggregate(array(1, 2), named_struct('a', 0), (acc, x) -> named_struct('b', x)) AS r	[(Row(a=2),)]	r	struct<a:int not null>	-	binds
+G39	SELECT reduce(array(1, 2, 3), 0, (acc, x) -> acc + x, acc -> acc * 10) AS r	[(60,)]	r	int	-	rows
+G40	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> acc)	[(3,)]	aggregate(array(1, 2), 0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))	int	-	rows
+G41	SELECT reduce(array(1, 2), 0, (acc, x) -> acc + x)	[(3,)]	reduce(array(1, 2), 0, lambdafunction((namedlambdavariable() + namedlambdavariable()), namedlambdavariable(), namedlambdavariable()), lambdafunction(namedlambdavariable(), namedlambdavariable()))	int	-	rows
+G42	SELECT aggregate(1, 0, (acc, x) -> acc) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="1" ;; inputType="INT" ;; paramIndex=first ;; requiredType="ARRAY" ;; sqlExpr="aggregate(1, 0, lambdafunction(acc, acc, x), lambdafunction(id, id))"	a call with a higher-order function over an argument it does not take
+G43	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> acc > 1) AS r	[(True,)]	r	boolean	-	rows
+G44	SELECT aggregate(array(1, 2), 0, (acc, x) -> NULL) AS r	[(None,)]	r	int	-	aggregate whose merge lambda gives NULL for a typed start
+G45	SELECT aggregate(array(CAST(1 AS SMALLINT)), 0, (acc, x) -> acc + x) AS r	[(1,)]	r	int	-	rows
+G46	SELECT id, aggregate(array(1, 2), k, (acc, x) -> coalesce(acc, 0) + x, acc -> acc) AS r FROM ice.ns.h ORDER BY id	[(1, 4), (2, 5), (3, 3), (4, 3)]	id|r	int|int	-	rows
+G47	SELECT aggregate(array(1, 2), 0, (acc, x) -> acc + x, acc -> 1) AS r	[(1,)]	r	int not null	-	rows
+G48	SELECT aggregate(array(1, 2), CAST(NULL AS INT), (acc, x) -> coalesce(acc, 0) + x) AS r	[(3,)]	r	int	-	rows
+Z07	SELECT zip_with(array(1, 2), array('a'), (x, y) -> concat(CAST(x AS STRING), y)) AS r	[(['1a', None],)]	r	array<string> not null	-	rows
+Z08	SELECT zip_with(array(1, 2), array(3, 4), (x, y) -> coalesce(x, 0) + coalesce(y, 0)) AS r	[([4, 6],)]	r	array<int not null> not null	-	rows
+Z09	SELECT zip_with(CAST(NULL AS ARRAY<INT>), array(1), (x, y) -> y) AS r	[(None,)]	r	array<int>	-	rows
+Z10	SELECT zip_with(array(1), CAST(NULL AS ARRAY<INT>), (x, y) -> x) AS r	[(None,)]	r	array<int>	-	rows
+Z11	SELECT id, zip_with(a, array(1, 2), (x, y) -> x * k + y) AS r FROM ice.ns.h ORDER BY id	[(1, [2, 4, None]), (2, [9, None]), (3, None), (4, [None, None])]	id|r	int|array<int>	-	rows
+Z12	SELECT zip_with(array(1, 2), array(3, 4), (x, y) -> aggregate(array(x, y), 0, (acc, z) -> acc + z)) AS r	[([4, 6],)]	r	array<int> not null	-	rows
+Z13	SELECT zip_with(array(1), array(2), (x, y) -> x > y) AS r	[([False],)]	r	array<boolean> not null	-	rows
+Z14	SELECT zip_with(1, array(2), (x, y) -> x) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="1" ;; inputType="INT" ;; paramIndex=first ;; requiredType="ARRAY" ;; sqlExpr="zip_with(1, array(2), lambdafunction(x, x, y))"	a call with a higher-order function over an argument it does not take
+Z15	SELECT id, zip_with(array(1, 2), b, (x, y) -> coalesce(y, x)) AS r FROM ice.ns.h ORDER BY id	[(1, [10, 20]), (2, [1, 2]), (3, [1, 2]), (4, [5, 6, 7])]	id|r	int|array<int>	-	rows
+Z16	SELECT zip_with(array(1, 2), array(3, 4), (x, y) -> 7) AS r	[([7, 7],)]	r	array<int not null> not null	-	rows
+M13	SELECT map_filter(map('a', 1, 'b', 2), (k, v) -> v > 1) AS r	[({'b': 2},)]	r	map<string not null,int not null> not null	-	rows
+M14	SELECT map_filter(map('a', 1), (k, v) -> NULL) AS r	[({},)]	r	map<string not null,int not null> not null	-	rows
+M15	SELECT map_filter(map('a', 1), (k, v) -> v) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	-	-	inputSql="lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable())" ;; inputType="INT" ;; paramIndex=second ;; requiredType="BOOLEAN" ;; sqlExpr="map_filter(map(a, 1), lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))"	spark
+M16	SELECT map_filter(map(1, 'x', 2, 'y'), (k, v) -> k > 1) AS r	[({2: 'y'},)]	r	map<int not null,string not null> not null	-	rows
+M17	SELECT map_filter(CAST(NULL AS MAP<STRING,INT>), (k, v) -> v > 0) AS r	[(None,)]	r	map<string not null,int>	-	rows
+M18	SELECT map_filter(map('a', CAST(NULL AS INT), 'b', 1), (k, v) -> v IS NULL) AS r	[({'a': None},)]	r	map<string not null,int> not null	-	rows
+M19	SELECT transform_values(map('a', 1, 'b', 2), (k, v) -> k)	[({'a': 'a', 'b': 'b'},)]	transform_values(map(a, 1, b, 2), lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))	map<string not null,string not null> not null	-	rows
+M20	SELECT transform_values(map('a', CAST(NULL AS INT)), (k, v) -> coalesce(v, 0)) AS r	[({'a': 0},)]	r	map<string not null,int not null> not null	-	rows
+M21	SELECT transform_values(CAST(NULL AS MAP<STRING,INT>), (k, v) -> v) AS r	[(None,)]	r	map<string not null,int>	-	rows
+M22	SELECT id, transform_values(m, (k, v) -> v + id) AS r FROM ice.ns.h ORDER BY id	[(1, {'a': 2, 'b': 3}), (2, {'c': None}), (3, None), (4, {})]	id|r	int|map<string not null,int>	-	rows
+M23	SELECT transform_keys(map('a', 1, 'b', 2), (k, v) -> v)	[({1: 1, 2: 2},)]	transform_keys(map(a, 1, b, 2), lambdafunction(namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))	map<int not null,int not null> not null	-	rows
+M24	SELECT transform_keys(map('a', 1, 'b', 2), (k, v) -> 'k') AS r	ERROR DUPLICATED_MAP_KEY	r	map<string not null,int not null> not null	key=k ;; mapKeyDedupPolicy="spark.sql.mapKeyDedupPolicy"	binds
+M25	SELECT transform_keys(map('a', 1), (k, v) -> map(k, v)) AS r	ERROR DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE	-	-	keyType="MAP<STRING, INT>" ;; sqlExpr="transform_keys(map(a, 1), lambdafunction(map(namedlambdavariable(), namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))"	spark
+M26	SELECT transform_keys(map('a', 1), (k, v) -> NULL) AS r	ERROR NULL_MAP_KEY	r	map<void not null,int not null> not null	-	binds
+M27	SELECT transform_keys(map('a', CAST(NULL AS INT)), (k, v) -> concat(k, '1')) AS r	[({'a1': None},)]	r	map<string not null,int> not null	-	rows
+M28	SELECT transform_keys(map(), (k, v) -> k) AS r	[({},)]	r	map<void not null,void not null> not null	-	rows
+M29	SELECT map_zip_with(map('a', 1), map('a', 2, 'b', 3), (k, v1, v2) -> v2) AS r	[({'a': 2, 'b': 3},)]	r	map<string not null,int> not null	-	rows
+M30	SELECT map_zip_with(map('a', 1), map('b', 'x'), (k, v1, v2) -> concat(k, CAST(v1 AS STRING), v2)) AS r	[({'a': None, 'b': None},)]	r	map<string not null,string> not null	-	rows
+M31	SELECT map_zip_with(map(1, 'a'), map(1L, 'b'), (k, v1, v2) -> v1) AS r	[({1: 'a'},)]	r	map<bigint not null,string> not null	-	map_zip_with over maps whose key types differ
+M32	SELECT map_zip_with(map('a', 1), map(1, 2), (k, v1, v2) -> v1) AS r	ERROR DATATYPE_MISMATCH.MAP_ZIP_WITH_DIFF_TYPES	-	-	functionName=`map_zip_with` ;; leftType="STRING" ;; rightType="INT" ;; sqlExpr="map_zip_with(map(a, 1), map(1, 2), lambdafunction(v1, k, v1, v2))"	map_zip_with over maps whose key types differ
+M33	SELECT map_zip_with(CAST(NULL AS MAP<STRING,INT>), map('a', 1), (k, v1, v2) -> v2) AS r	[(None,)]	r	map<string not null,int>	-	rows
+M34	SELECT map_zip_with(map('a', 1), map('a', 2), (k, v1, v2) -> coalesce(v1, 0) + coalesce(v2, 0))	[({'a': 3},)]	map_zip_with(map(a, 1), map(a, 2), lambdafunction((coalesce(namedlambdavariable(), 0) + coalesce(namedlambdavariable(), 0)), namedlambdavariable(), namedlambdavariable(), namedlambdavariable()))	map<string not null,int not null> not null	-	rows
+M35	SELECT transform_values(map('a', array(1, 2)), (k, v) -> aggregate(v, 0, (acc, x) -> acc + x)) AS r	[({'a': 3},)]	r	map<string not null,int> not null	-	rows
+M36	SELECT id, map_zip_with(map('a', 1), n, (k, v1, v2) -> coalesce(v1, v2, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, {'a': 1, 'c': 3}), (2, {'a': 1}), (3, None), (4, {'a': 1, 'z': 1})]	id|r	int|map<string not null,int not null>	-	rows
+M37	SELECT transform_keys(map('a', 1), (k, v) -> k > 'b') AS r	[({False: 1},)]	r	map<boolean not null,int not null> not null	-	rows
+S03	SELECT array_sort(array(3, 1, 2), (l, r) -> l - r) AS r	[([1, 2, 3],)]	r	array<int not null> not null	-	rows
+S04	SELECT array_sort(array(3, 1, CAST(NULL AS INT)), (l, r) -> CASE WHEN l IS NULL THEN 1 WHEN r IS NULL THEN -1 ELSE l - r END) AS r	[([1, 3, None],)]	r	array<int> not null	-	rows
+S05	SELECT array_sort(array(3, 1), (l, r) -> CAST(l - r AS BIGINT)) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE	-	-	actualType="BIGINT" ;; expectedType="INT" ;; functionName=`lambdafunction` ;; sqlExpr="array_sort(array(3, 1), lambdafunction(CAST((namedlambdavariable() - namedlambdavariable()) AS BIGINT), namedlambdavariable(), namedlambdavariable()))"	array_sort with a comparator that does not return INT
+S06	SELECT array_sort(array(3, 1), (l, r) -> l > r) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE	-	-	actualType="BOOLEAN" ;; expectedType="INT" ;; functionName=`lambdafunction` ;; sqlExpr="array_sort(array(3, 1), lambdafunction((namedlambdavariable() > namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))"	array_sort with a comparator that does not return INT
+S07	SELECT id, array_sort(a, (l, r) -> coalesce(r, 0) - coalesce(l, 0)) AS r FROM ice.ns.h ORDER BY id	[(1, [3, 2, 1]), (2, [4, None]), (3, None), (4, [])]	id|r	int|array<int>	-	rows
+S08	SELECT array_sort(array('b', 'a'), (l, r) -> CASE WHEN l < r THEN -1 WHEN l > r THEN 1 ELSE 0 END) AS r	[(['a', 'b'],)]	r	array<string not null> not null	-	rows
+S09	SELECT array_sort(array(3, 1, 2))	[([1, 2, 3],)]	array_sort(array(3, 1, 2), lambdafunction((IF(((namedlambdavariable() IS NULL) AND (namedlambdavariable() IS NULL)), 0, (IF((namedlambdavariable() IS NULL), 1, (IF((namedlambdavariable() IS NULL), -1, (IF((namedlambdavariable() < namedlambdavariable()), -1, (IF((namedlambdavariable() > namedlambdavariable()), 1, 0)))))))))), namedlambdavariable(), namedlambdavariable()))	array<int not null> not null	-	binds
+S10	SELECT array_sort(CAST(NULL AS ARRAY<INT>), (l, r) -> l - r) AS r	[(None,)]	r	array<int>	-	rows
+S11	SELECT array_sort(array(3, 1), (l, r) -> NULL) AS r	ERROR DATATYPE_MISMATCH.UNEXPECTED_RETURN_TYPE	-	-	actualType="VOID" ;; expectedType="INT" ;; functionName=`lambdafunction` ;; sqlExpr="array_sort(array(3, 1), lambdafunction(NULL, namedlambdavariable(), namedlambdavariable()))"	array_sort with a comparator that does not return INT
+S12	SELECT id, array_sort(a, (l, r) -> r - l) AS r FROM ice.ns.h ORDER BY id	ERROR None	id|r	int|array<int>	-	binds
+G49	SELECT aggregate(array(1, 2), array(0), (acc, x) -> array(x)) AS r	[([2],)]	r	array<int not null>	-	rows
+G50	SELECT aggregate(array('a', 'b'), array(array('')), (acc, x) -> array(array(x))) AS r	[([['b']],)]	r	array<array<string not null> not null>	-	rows
+Z17	SELECT zip_with(array('a'), array('d', NULL, 'f'), (x, y) -> coalesce(x, y)) AS r	[(['a', None, 'f'],)]	r	array<string> not null	-	rows
+M38	SELECT map_zip_with(map('a', 1, 'b', CAST(NULL AS INT)), map('b', 2, 'c', 3), (k, v1, v2) -> coalesce(v1, v2)) AS r	[({'a': 1, 'b': 2, 'c': 3},)]	r	map<string not null,int> not null	-	rows
+S13	SELECT array_sort(array(-1, CAST(NULL AS INT), 2, -1), (a, b) -> CASE WHEN a IS NULL OR b IS NULL THEN 0 ELSE b - a END) AS r	[([-1, None, 2, -1],)]	r	array<int> not null	-	binds
+M39	SELECT transform_values(map('a', 1), (k, v) -> NULL) AS r	[({'a': None},)]	r	map<string not null,void> not null	-	rows
+M40	SELECT map_zip_with(map(named_struct('a', 1), 1), map(named_struct('a', CAST(NULL AS INT)), 2), (k, v1, v2) -> v1) AS r	[({Row(a=None): None, Row(a=1): 1},)]	r	map<struct<a:int> not null,int> not null	-	binds
+M41	SELECT map_zip_with(map(named_struct('a', CAST(NULL AS INT)), 1), map(named_struct('a', 1), 2), (k, v1, v2) -> v1) AS r	[({Row(a=None): 1, Row(a=1): None},)]	r	map<struct<a:int> not null,int> not null	-	binds
+M42	SELECT map_zip_with(map(named_struct('a', CAST(NULL AS INT)), 1), map(named_struct('a', CAST(NULL AS INT)), 2), (k, v1, v2) -> v1) AS r	[({Row(a=None): 1},)]	r	map<struct<a:int> not null,int> not null	-	binds
+M43	SELECT map_keys(map_zip_with(map(array(1), 1), map(array(CAST(NULL AS INT)), 2), (k, v1, v2) -> v1)) AS r	[([[1], [None]],)]	r	array<array<int>> not null	-	rows
+M44	SELECT map_keys(map_zip_with(map(array(CAST(NULL AS INT)), 1), map(array(1), 2), (k, v1, v2) -> v1)) AS r	[([[None], [1]],)]	r	array<array<int>> not null	-	rows
+M45	SELECT map_keys(map_zip_with(map(array(CAST(NULL AS INT)), 1), map(array(CAST(NULL AS INT)), 2), (k, v1, v2) -> v1)) AS r	[([[None]],)]	r	array<array<int>> not null	-	rows
+M46	SELECT map_values(map_zip_with(map(array(1), 1), map(array(CAST(NULL AS INT)), 2), (k, v1, v2) -> k)) AS r	[([[1], [None]],)]	r	array<array<int>> not null	-	rows
+M47	SELECT map_zip_with(map(named_struct('a', 1), 1), map(named_struct('a', CAST(NULL AS INT)), 2), (k, v1, v2) -> k) AS r	[({Row(a=None): Row(a=None), Row(a=1): Row(a=1)},)]	r	map<struct<a:int> not null,struct<a:int> not null> not null	-	binds

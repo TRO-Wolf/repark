@@ -23,6 +23,9 @@ that run each function join their declaration here in stage S4, and until then t
    and the lambda's written parameter count, the type and nullability of each parameter; its rule sees the
    lambda as an argument with the body's type and nullability. A parameter count it does not give is the
    analyzer's to refuse.
+   `transform`, `filter`, `exists`, `forall`, `aggregate`, `reduce`, `zip_with`, `map_filter`,
+   `transform_values`, `transform_keys`, `map_zip_with` and `array_sort` with a comparator declare their
+   parameters this way; a form a rule cannot bind as Spark binds it falls back by name.
 
 ## What it may depend on
 

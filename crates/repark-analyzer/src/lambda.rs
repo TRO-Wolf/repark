@@ -309,10 +309,16 @@ impl Binder<'_> {
             coercion: self.coercion(),
         };
         let texts: Vec<Option<String>> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
+        let types: Vec<DataType> = arguments
+            .iter()
+            .map(|argument| plain(&argument.data_type()))
+            .collect();
         let shape = Shape::Call {
             function: declaration.id().clone(),
             arguments: shapes,
-            spelled: None,
+            spelled: self
+                .types()
+                .spelled(declaration.id(), &types, &self.cast_mode()),
         };
         let bound = match declaration.rule().resolve(&input) {
             Ok(bound) => bound,
@@ -326,10 +332,6 @@ impl Binder<'_> {
         {
             return Err(self.refuse(&CONVERTED, origin));
         }
-        let types: Vec<DataType> = arguments
-            .iter()
-            .map(|argument| plain(&argument.data_type()))
-            .collect();
         let can_fail = self
             .types()
             .fails(declaration.id(), &types, &self.cast_mode())

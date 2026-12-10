@@ -127,6 +127,8 @@ fn scalar(value: &Scalar) -> Value {
         Scalar::Boolean(flag) => Value::Bool(*flag),
         Scalar::Integer(number) => Value::Int(i64::from(*number)),
         Scalar::Long(number) => Value::Int(*number),
+        Scalar::Short(number) => Value::Int(i64::from(*number)),
+        Scalar::Byte(number) => Value::Int(i64::from(*number)),
         Scalar::String(text, _) => Value::Text(text.clone()),
         other => panic!("no literal {other:?} in a lambda cell"),
     }
@@ -142,9 +144,66 @@ fn logic(values: &[Value], wins: bool) -> Value {
     }
 }
 
+fn joined(values: &[Value]) -> Value {
+    let mut out = String::new();
+    for value in values {
+        match value {
+            Value::Text(text) => out.push_str(text),
+            Value::Null => return Value::Null,
+            other => panic!("no concat over {other:?}"),
+        }
+    }
+    Value::Text(out)
+}
+
+fn cast(value: Value, target: &DataType) -> Value {
+    let integral = matches!(
+        target,
+        DataType::Integer | DataType::Long | DataType::Short | DataType::Byte
+    );
+    match (value, target) {
+        (Value::List(items), DataType::Array { element, .. }) => {
+            Value::List(items.into_iter().map(|item| cast(item, element)).collect())
+        }
+        (Value::Map(entries), DataType::Map { key, value, .. }) => Value::Map(
+            entries
+                .into_iter()
+                .map(|(at, found)| (cast(at, key), cast(found, value)))
+                .collect(),
+        ),
+        (Value::Int(number), DataType::String(_)) => Value::Text(number.to_string()),
+        (Value::Bool(flag), DataType::String(_)) => Value::Text(flag.to_string()),
+        (Value::Text(text), _) if integral => text.trim().parse().map_or(Value::Null, Value::Int),
+        (Value::Text(text), DataType::Boolean) => match text.trim().to_lowercase().as_str() {
+            "true" => Value::Bool(true),
+            "false" => Value::Bool(false),
+            _ => Value::Null,
+        },
+        (Value::Int(number), DataType::Boolean) => Value::Bool(number != 0),
+        (Value::Bool(flag), _) if integral => Value::Int(i64::from(flag)),
+        (Value::Int(number), DataType::Integer) => {
+            Value::Int(i64::from(i32::try_from(number).expect("an INT overflow")))
+        }
+        (same, _) => same,
+    }
+}
+
 fn call(name: &str, values: Vec<Value>) -> Value {
     match (name, values.as_slice()) {
         ("array", _) => Value::List(values),
+        ("map", _) => Value::Map(
+            values
+                .chunks(2)
+                .map(|pair| (pair[0].clone(), pair[1].clone()))
+                .collect(),
+        ),
+        ("concat", _) => joined(&values),
+        ("map_keys" | "map_values", [Value::Map(entries)]) => Value::List(
+            entries
+                .iter()
+                .map(|(key, found)| if name == "map_keys" { key } else { found }.clone())
+                .collect(),
+        ),
         ("isnull", [value]) => Value::Bool(*value == Value::Null),
         ("isnotnull", [value]) => Value::Bool(*value != Value::Null),
         ("coalesce", _) => values
@@ -165,30 +224,37 @@ fn call(name: &str, values: Vec<Value>) -> Value {
     }
 }
 
-fn higher(name: &str, arguments: &[Expr], row: &Row, scope: &[(ColumnId, Value)]) -> Value {
-    let [array, Expr::Lambda(Lambda { parameters, body })] = arguments else {
-        panic!("{name} without a lambda");
-    };
-    let Value::List(items) = eval(array, row, scope) else {
-        return Value::Null;
-    };
+type Run<'a> = &'a dyn Fn(&Lambda, Vec<Value>) -> Value;
+
+fn apply(lambda: &Lambda, values: Vec<Value>, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
+    let mut inner = scope.to_vec();
+    inner.extend(
+        lambda
+            .parameters
+            .iter()
+            .map(|parameter| parameter.id)
+            .zip(values),
+    );
+    eval(&lambda.body, row, &inner)
+}
+
+fn elements(name: &str, items: &[Value], lambda: &Lambda, run: Run<'_>) -> Value {
     let mut answers = Vec::with_capacity(items.len());
     for (at, item) in items.iter().enumerate() {
-        let mut inner = scope.to_vec();
-        inner.push((parameters[0].id, item.clone()));
-        if let Some(index) = parameters.get(1) {
-            inner.push((index.id, Value::Int(i64::try_from(at).unwrap())));
+        let mut given = vec![item.clone()];
+        if lambda.parameters.len() == 2 {
+            given.push(Value::Int(i64::try_from(at).unwrap()));
         }
-        answers.push(eval(body, row, &inner));
+        answers.push(run(lambda, given));
     }
     match name {
         "transform" => Value::List(answers),
         "filter" => Value::List(
             items
-                .into_iter()
+                .iter()
                 .zip(answers)
                 .filter(|(_, kept)| *kept == Value::Bool(true))
-                .map(|(item, _)| item)
+                .map(|(item, _)| item.clone())
                 .collect(),
         ),
         "exists" => logic(&answers, true),
@@ -197,15 +263,123 @@ fn higher(name: &str, arguments: &[Expr], row: &Row, scope: &[(ColumnId, Value)]
     }
 }
 
+fn fold(items: &[Value], zero: &Value, lambdas: &[&Lambda], run: Run<'_>) -> Value {
+    let mut accumulator = zero.clone();
+    for item in items {
+        accumulator = run(lambdas[0], vec![accumulator, item.clone()]);
+    }
+    match lambdas.get(1) {
+        Some(finish) => run(finish, vec![accumulator]),
+        None => accumulator,
+    }
+}
+
+fn zipped(left: &[Value], right: &[Value], lambda: &Lambda, run: Run<'_>) -> Value {
+    let at = |items: &[Value], index: usize| items.get(index).cloned().unwrap_or(Value::Null);
+    Value::List(
+        (0..left.len().max(right.len()))
+            .map(|index| run(lambda, vec![at(left, index), at(right, index)]))
+            .collect(),
+    )
+}
+
+fn entries(name: &str, found: &[(Value, Value)], lambda: &Lambda, run: Run<'_>) -> Value {
+    let mut out: Vec<(Value, Value)> = Vec::with_capacity(found.len());
+    for (key, value) in found {
+        let answer = run(lambda, vec![key.clone(), value.clone()]);
+        match name {
+            "map_filter" if answer == Value::Bool(true) => out.push((key.clone(), value.clone())),
+            "map_filter" => {}
+            "transform_values" => out.push((key.clone(), answer)),
+            _ if answer == Value::Null || out.iter().any(|(seen, _)| *seen == answer) => {
+                panic!("a NULL or duplicate map key")
+            }
+            _ => out.push((answer, value.clone())),
+        }
+    }
+    Value::Map(out)
+}
+
+fn merged(
+    left: &[(Value, Value)],
+    right: &[(Value, Value)],
+    lambda: &Lambda,
+    run: Run<'_>,
+) -> Value {
+    let find = |entries: &[(Value, Value)], key: &Value| {
+        entries
+            .iter()
+            .find(|(at, _)| at == key)
+            .map_or(Value::Null, |(_, value)| value.clone())
+    };
+    let mut keys: Vec<Value> = left.iter().map(|(key, _)| key.clone()).collect();
+    for (key, _) in right {
+        if !keys.contains(key) {
+            keys.push(key.clone());
+        }
+    }
+    Value::Map(
+        keys.into_iter()
+            .map(|key| {
+                let given = vec![key.clone(), find(left, &key), find(right, &key)];
+                (key, run(lambda, given))
+            })
+            .collect(),
+    )
+}
+
+fn sorted(items: &[Value], lambda: &Lambda, run: Run<'_>) -> Value {
+    let mut out = items.to_vec();
+    out.sort_by(
+        |left, right| match run(lambda, vec![left.clone(), right.clone()]) {
+            Value::Int(order) => order.cmp(&0),
+            other => panic!("a comparator gave {other:?}"),
+        },
+    );
+    Value::List(out)
+}
+
+fn higher(name: &str, arguments: &[Expr], row: &Row, scope: &[(ColumnId, Value)]) -> Value {
+    let mut values = Vec::new();
+    let mut lambdas = Vec::new();
+    for argument in arguments {
+        match argument {
+            Expr::Lambda(lambda) => lambdas.push(lambda),
+            other => values.push(eval(other, row, scope)),
+        }
+    }
+    let run = |lambda: &Lambda, given: Vec<Value>| apply(lambda, given, row, scope);
+    match (name, values.as_slice(), lambdas.as_slice()) {
+        ("aggregate" | "reduce", [Value::List(items), zero], _) => {
+            fold(items, zero, &lambdas, &run)
+        }
+        ("zip_with", [Value::List(left), Value::List(right)], [lambda]) => {
+            zipped(left, right, lambda, &run)
+        }
+        ("map_zip_with", [Value::Map(left), Value::Map(right)], [lambda]) => {
+            merged(left, right, lambda, &run)
+        }
+        ("array_sort", [Value::List(items)], [lambda]) => sorted(items, lambda, &run),
+        (_, [Value::Map(found)], [lambda]) => entries(name, found, lambda, &run),
+        (_, [Value::List(items)], [lambda]) => elements(name, items, lambda, &run),
+        (_, found, _) if found.contains(&Value::Null) => Value::Null,
+        _ => panic!("no evaluation for {name} over {values:?}"),
+    }
+}
+
 fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
     match expr {
         Expr::Column(found) => get(row, found.id),
         Expr::Variable(found) => get(scope, found.id),
         Expr::Literal(value) => scalar(value),
-        Expr::Cast(cast) => eval(&cast.input, row, scope),
+        Expr::Cast(found) => cast(eval(&found.input, row, scope), &found.data_type),
         Expr::Call(found) => {
             let name = found.signature.id().name();
-            if matches!(name, "transform" | "filter" | "exists" | "forall") {
+            if found
+                .arguments
+                .iter()
+                .any(|argument| matches!(argument, Expr::Lambda(_)))
+            {
                 return higher(name, &found.arguments, row, scope);
             }
             let values = found
@@ -359,6 +533,18 @@ fn typed(data_type: &DataType, nullable: bool) -> String {
             typed(key, false),
             typed(value, *value_contains_null)
         ),
+        DataType::Struct(fields) => format!(
+            "struct<{}>",
+            fields
+                .iter()
+                .map(|field| format!(
+                    "{}:{}",
+                    field.name(),
+                    typed(field.data_type(), field.nullable())
+                ))
+                .collect::<Vec<_>>()
+                .join(",")
+        ),
         other => format!("{other:?}"),
     };
     if nullable {
@@ -486,7 +672,124 @@ fn a_lambda_spark_refuses_gives_sparks_condition_or_falls_back_by_name() {
 }
 
 #[test]
-fn a_lambda_for_a_function_not_reached_falls_back_by_name() {
+fn an_aggregate_or_reduce_lambda_binds_to_sparks_names_types_and_rows() {
+    let wrong = checked(&['G'], true);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_zip_with_lambda_binds_to_sparks_names_types_and_rows() {
+    let wrong = checked(&['Z'], true);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_map_function_lambda_binds_to_sparks_names_types_and_rows() {
+    let wrong = checked(&['M'], true);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn an_array_sort_comparator_binds_to_sparks_names_types_and_rows() {
+    let wrong = checked(&['S'], true);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
+fn a_higher_order_call_spark_refuses_or_fails_late_gives_sparks_answer_or_falls_back_by_name() {
     let wrong = checked(&['G', 'Z', 'M', 'S'], false);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+fn parameters(expr: &Expr, out: &mut Vec<String>) {
+    match expr {
+        Expr::Lambda(lambda) => {
+            let shown: Vec<String> = lambda
+                .parameters
+                .iter()
+                .map(|parameter| typed(&parameter.data_type, parameter.nullable))
+                .collect();
+            out.push(shown.join("|"));
+            parameters(&lambda.body, out);
+        }
+        Expr::Call(found) => {
+            for argument in &found.arguments {
+                parameters(argument, out);
+            }
+        }
+        Expr::Cast(found) => parameters(&found.input, out),
+        Expr::Column(_)
+        | Expr::Variable(_)
+        | Expr::Literal(_)
+        | Expr::Case(_)
+        | Expr::Outer(_)
+        | Expr::Field(_)
+        | Expr::Element(_)
+        | Expr::Subquery(_) => {}
+    }
+}
+
+#[test]
+fn a_lambdas_parameters_take_sparks_types_and_nullability() {
+    let lookup = every_function();
+    let world = table();
+    let cases = [
+        (
+            "SELECT aggregate(array(1, CAST(NULL AS INT)), 0L, (acc, x) -> acc, acc -> acc) AS r",
+            "bigint|int ; bigint",
+        ),
+        (
+            "SELECT aggregate(array(1, 2), 0, (acc, x) -> acc) AS r",
+            "int|int not null",
+        ),
+        (
+            "SELECT zip_with(array(1), array('a'), (x, y) -> x) AS r",
+            "int|string",
+        ),
+        (
+            "SELECT map_filter(map('a', CAST(NULL AS INT)), (k, v) -> true) AS r",
+            "string not null|int",
+        ),
+        (
+            "SELECT transform_keys(map(1, 'a'), (k, v) -> k) AS r",
+            "int not null|string not null",
+        ),
+        (
+            "SELECT transform_values(map('a', 1), (k, v) -> v) AS r",
+            "string not null|int not null",
+        ),
+        (
+            "SELECT map_zip_with(map('a', 1), map('a', 'x'), (k, v1, v2) -> v1) AS r",
+            "string not null|int|string",
+        ),
+        (
+            "SELECT array_sort(array(3, CAST(NULL AS INT)), (l, r) -> 0) AS r",
+            "int|int",
+        ),
+        (
+            "SELECT array_sort(array(3, 1), (l, r) -> 0) AS r",
+            "int not null|int not null",
+        ),
+    ];
+    let mut wrong = Vec::new();
+    for (text, wanted) in cases {
+        let Ok(Statement::Query(query)) = bind(&world, text, false, &lookup) else {
+            wrong.push(format!("{text}: does not bind"));
+            continue;
+        };
+        let Plan::Project(node) = &query.input else {
+            panic!("{text}: not a projection");
+        };
+        let mut found = Vec::new();
+        for item in &node.items {
+            if let ProjectItem::Define(definition) = item {
+                parameters(&definition.value, &mut found);
+            }
+        }
+        let found = found.join(" ; ");
+        if found != wanted {
+            wrong.push(format!("{text}: {found} where {wanted}"));
+        }
+    }
     assert!(wrong.is_empty(), "{wrong:#?}");
 }
