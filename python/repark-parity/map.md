@@ -17,7 +17,7 @@ core is pure pyarrow — no Spark, no JVM — so it runs in routine CI.
   TORTURE-1 both-door suite lives in [tests/torture/](tests/torture/map.md).
   The scoreboard harness tests live in
   [tests/spark_door_scoreboard/](tests/spark_door_scoreboard/map.md) (linked here: the tests map is
-  at its line ceiling).
+  at its line ceiling). The Iceberg matrix tests live in `tests/ice_parity_matrix/`.
 - `fixtures/` — generated-test fixture sources; the TORTURE-1 generator package
   (`repark_parity.torture`, data never committed except the ruled `data/v3_dv/`
   Spark-written fixture) lives in
@@ -77,6 +77,7 @@ core is pure pyarrow — no Spark, no JVM — so it runs in routine CI.
 | Generate / run the TORTURE-1 both-door torture suite | [fixtures/torture/map.md](fixtures/torture/map.md) / `make py-test-torture` |
 | Record a Spark answer for an engine crate's test | [src/repark_parity/recorder/map.md](src/repark_parity/recorder/map.md); tests in [tests/recorder/](tests/recorder/map.md) |
 | Score the whole Spark door against Spark 4.1.2, or compare two scoreboards | [src/repark_parity/scoreboard/map.md](src/repark_parity/scoreboard/map.md) / [../../.agents/skills/spark-door-scoreboard/SKILL.md](../../.agents/skills/spark-door-scoreboard/SKILL.md) |
+| Measure Iceberg parity on the 842-cell matrix, or compare two matrices | [src/repark_parity/icematrix/map.md](src/repark_parity/icematrix/map.md) / [../../.agents/skills/ice-parity-matrix/SKILL.md](../../.agents/skills/ice-parity-matrix/SKILL.md) |
 
 ## Pointers
 
