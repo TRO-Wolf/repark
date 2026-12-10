@@ -65,8 +65,8 @@ pub(crate) fn lateral_reach(right: &Relation) -> Option<Unsupported> {
 }
 
 fn subquery_reach(query: &Relation, listed: bool) -> Option<Unsupported> {
-    let mut open = vec![query];
-    while let Some(next) = open.pop() {
+    let mut open = vec![(query, listed)];
+    while let Some((next, listed)) = open.pop() {
         if let Some(found) = side_reach(next, &mut open, listed) {
             return Some(found);
         }
@@ -76,7 +76,7 @@ fn subquery_reach(query: &Relation, listed: bool) -> Option<Unsupported> {
 
 fn side_reach<'q>(
     query: &'q Relation,
-    open: &mut Vec<&'q Relation>,
+    open: &mut Vec<(&'q Relation, bool)>,
     listed: bool,
 ) -> Option<Unsupported> {
     let (current, around) = under_clauses(query);
@@ -90,14 +90,14 @@ fn side_reach<'q>(
                 "subquery with an outer reference in its HAVING or ORDER BY",
             ));
         }
-        open.push(right);
-        open.push(left);
+        open.push((right, listed));
+        open.push((left, listed));
         return None;
     }
     if let RelationKind::With { .. } = &current.kind {
         return Some(Unsupported::Lateral("subquery that starts with WITH"));
     }
-    select_reach(query, current, around, listed)
+    select_reach((query, current), around, open, listed)
 }
 
 fn under_clauses(query: &Relation) -> (&Relation, Vec<&dyn Walk>) {
@@ -128,10 +128,10 @@ fn under_clauses(query: &Relation) -> (&Relation, Vec<&dyn Walk>) {
     (current, around)
 }
 
-fn select_reach(
-    query: &Relation,
-    current: &Relation,
+fn select_reach<'q>(
+    (query, current): (&'q Relation, &'q Relation),
     around: Vec<&dyn Walk>,
+    open: &mut Vec<(&'q Relation, bool)>,
     listed: bool,
 ) -> Option<Unsupported> {
     let (input, items, grouping) = if let RelationKind::Project { input, items } = &current.kind {
@@ -156,9 +156,9 @@ fn select_reach(
     } else {
         input
     };
-    let open = matches!(from.kind, RelationKind::OneRow {});
+    let single = matches!(from.kind, RelationKind::OneRow {});
     let named = relation_names(query);
-    let outside = |part: &dyn Walk| reads_outside(part, &named, open);
+    let outside = |part: &dyn Walk| reads_outside(part, &named, single);
     if grouping.is_some() && outside(items) {
         return Some(Unsupported::Lateral(
             "subquery with an outer reference in an aggregate query",
@@ -196,9 +196,74 @@ fn select_reach(
             "subquery with an outer reference in its HAVING or ORDER BY",
         ));
     }
-    outside(from.as_ref()).then_some(Unsupported::Lateral(
-        "subquery with an outer reference in its FROM",
-    ))
+    from_reach(from, &named, open)
+}
+
+fn derived(part: &Relation) -> bool {
+    matches!(
+        part.kind,
+        RelationKind::Project { .. }
+            | RelationKind::Aggregate { .. }
+            | RelationKind::SetOperation { .. }
+            | RelationKind::Sort { .. }
+            | RelationKind::Limit { .. }
+            | RelationKind::Offset { .. }
+            | RelationKind::Distinct { .. }
+            | RelationKind::With { .. }
+            | RelationKind::WindowDefinitions { .. }
+            | RelationKind::Filter { .. }
+    )
+}
+
+fn from_reach<'q>(
+    from: &'q Relation,
+    named: &[String],
+    open: &mut Vec<(&'q Relation, bool)>,
+) -> Option<Unsupported> {
+    let outside = |part: &dyn Walk| reads_outside(part, named, false);
+    let mut parts = vec![from];
+    while let Some(part) = parts.pop() {
+        if !outside(part) {
+            continue;
+        }
+        if let RelationKind::Join {
+            left,
+            right,
+            kind,
+            condition,
+            lateral,
+        } = &part.kind
+        {
+            let what = if *lateral {
+                (outside(right.as_ref()) || outside(condition))
+                    .then_some("subquery with an outer reference in a nested LATERAL join")
+            } else if matches!(kind, Written::RightOuter | Written::FullOuter) {
+                Some("subquery with an outer reference in a right or full join")
+            } else if !matches!(kind, Written::Inner | Written::Cross) && outside(right.as_ref()) {
+                Some(
+                    "subquery with an outer reference on the inner side of an outer, semi or anti join",
+                )
+            } else {
+                None
+            };
+            if let Some(what) = what {
+                return Some(Unsupported::Lateral(what));
+            }
+            parts.push(left);
+            parts.push(right);
+        } else if let RelationKind::Alias { input, columns, .. } = &part.kind
+            && derived(input)
+        {
+            open.push((input, !columns.is_empty()));
+        } else if derived(part) {
+            open.push((part, false));
+        } else {
+            return Some(Unsupported::Lateral(
+                "subquery with an outer reference in a table function or VALUES in its FROM",
+            ));
+        }
+    }
+    None
 }
 
 fn relation_names(query: &Relation) -> Vec<String> {

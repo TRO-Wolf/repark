@@ -7,6 +7,7 @@ use repark_types::DataType;
 use super::{Row, Value, eval, get, table, within};
 use crate::support::{bind, every_function, is_not_yet};
 
+mod from;
 mod sets;
 
 const FIXTURE: &str = "lateral.rows.tsv";
@@ -150,13 +151,14 @@ pub(super) fn generated(node: &Generate, input: Vec<Row>, outer: &Row) -> Vec<Ro
     out
 }
 
-pub(super) fn joined(node: &Join, left: Vec<Row>, right: &[Row]) -> Vec<Row> {
+pub(super) fn joined(node: &Join, left: Vec<Row>, right: &[Row], outer: &Row) -> Vec<Row> {
     let blank: Row = node
         .right
         .shows()
         .iter()
         .map(|shown| (shown.id, Value::Null))
         .collect();
+    let existence = matches!(node.kind, JoinKind::Semi | JoinKind::Anti);
     let mut out = Vec::new();
     for one in left {
         let mut matched = false;
@@ -166,13 +168,17 @@ pub(super) fn joined(node: &Join, left: Vec<Row>, right: &[Row]) -> Vec<Row> {
             let kept = node
                 .condition
                 .as_ref()
-                .is_none_or(|condition| eval(condition, &row, &[]) == Value::Bool(true));
+                .is_none_or(|condition| eval(condition, &row, outer) == Value::Bool(true));
             if kept {
                 matched = true;
-                out.push(row);
+                if !existence {
+                    out.push(row);
+                }
             }
         }
-        if !matched && node.kind == JoinKind::Left {
+        if matched == (node.kind == JoinKind::Semi) && existence {
+            out.push(one);
+        } else if !matched && node.kind == JoinKind::Left {
             let mut row = one;
             row.extend(blank.iter().cloned());
             out.push(row);
@@ -704,10 +710,6 @@ fn position_cases_first_half(h: &str, first: &str) -> Vec<(String, &'static str)
             "a lateral column alias",
         ),
         (
-            format!("SELECT * FROM {h} x, LATERAL (SELECT * FROM (SELECT k AS c)) s"),
-            "a LATERAL subquery with an outer reference in its FROM",
-        ),
-        (
             format!("SELECT x.id, (SELECT x.k + 1) AS c FROM {h} x"),
             "an outer reference",
         ),
@@ -739,7 +741,7 @@ fn position_cases_clauses(h: &str, first: &str) -> Vec<(String, &'static str)> {
             format!(
                 "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y, LATERAL (SELECT s1.c FROM {h} z, LATERAL (SELECT z.id + x.k AS c) s1) s2)"
             ),
-            "a LATERAL subquery with an outer reference in its FROM",
+            "a LATERAL subquery with an outer reference in a nested LATERAL join",
         ),
         (
             format!("{first} LATERAL (SELECT count(*) AS c FROM {h} y GROUP BY y.k + x.k) s) q"),
@@ -757,7 +759,7 @@ fn position_cases_clauses(h: &str, first: &str) -> Vec<(String, &'static str)> {
         ),
         (
             format!("{first} LATERAL (SELECT y.id FROM {h} y JOIN {h} v ON v.id = x.k) s) q"),
-            "a LATERAL subquery with an outer reference in its FROM",
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
         ),
     ]
 }
@@ -798,7 +800,7 @@ fn position_cases_set_operations(h: &str, first: &str) -> Vec<(String, &'static 
             format!(
                 "{first} LATERAL (SELECT 9 AS v UNION ALL SELECT y.id FROM {h} y JOIN {h} v ON v.id = x.k) s) q"
             ),
-            "a LATERAL subquery with an outer reference in its FROM",
+            "UNRESOLVED_COLUMN.WITH_SUGGESTION",
         ),
         (
             format!(
@@ -822,7 +824,7 @@ fn position_cases_set_operations(h: &str, first: &str) -> Vec<(String, &'static 
             format!(
                 "{first} LATERAL (SELECT 9 AS v EXCEPT SELECT y.id FROM {h} y, LATERAL (SELECT x.k AS u) t) s) q"
             ),
-            "a LATERAL subquery with an outer reference in its FROM",
+            "a LATERAL subquery with an outer reference in a nested LATERAL join",
         ),
         (
             format!("SELECT * FROM {h} x, LATERAL (SELECT 9 AS v UNION ALL SELECT size(x.m)) s"),
@@ -893,7 +895,7 @@ fn position_cases_stars_and_others(h: &str, first: &str) -> Vec<(String, &'stati
             format!(
                 "SELECT * FROM {h} x, LATERAL (SELECT q.* FROM {h} q, LATERAL (SELECT x.*) t) s"
             ),
-            "a LATERAL subquery with an outer reference in its FROM",
+            "a LATERAL subquery with an outer reference in a nested LATERAL join",
         ),
         (
             format!("SELECT * FROM {h} x, LATERAL (SELECT nosuch.* FROM {h} y) s"),
@@ -922,12 +924,6 @@ fn position_cases_stars_and_others(h: &str, first: &str) -> Vec<(String, &'stati
                 "SELECT * FROM (SELECT id AS lid, k AS lk FROM {h}) x, LATERAL (SELECT y.k FROM {h} y GROUP BY y.k, lk) s"
             ),
             "a LATERAL subquery with an outer reference in its GROUP BY",
-        ),
-        (
-            format!(
-                "SELECT * FROM (SELECT id AS lid, k AS lk FROM {h}) x, LATERAL (SELECT y.k FROM {h} y JOIN {h} z ON z.id = lk) s"
-            ),
-            "a LATERAL subquery with an outer reference in its FROM",
         ),
         (
             format!(

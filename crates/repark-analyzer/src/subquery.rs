@@ -6,7 +6,8 @@ use repark_plan_logical::{
     SubqueryKind, WindowDef,
 };
 use repark_plan_spec::{
-    Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, WindowSpec,
+    Cte, Expr, ExprKind, FilterClause, JoinCondition, JoinKind as Written, Origin, Relation,
+    RelationKind, WindowSpec,
 };
 use repark_types::DataType;
 
@@ -84,6 +85,62 @@ fn own_queries(query: &Relation) -> Vec<&Relation> {
         }
     }
     found
+}
+
+fn from_of(side: &Relation) -> Option<&Relation> {
+    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) = &side.kind
+    else {
+        return None;
+    };
+    if let RelationKind::Filter {
+        input,
+        clause: FilterClause::Where,
+        ..
+    } = &input.kind
+    {
+        return Some(input);
+    }
+    Some(input)
+}
+
+fn reaching(query: &Relation) -> (Vec<&Relation>, Vec<*const Expr>) {
+    let mut sides = Vec::new();
+    let mut conditions = Vec::new();
+    let mut queries = vec![query];
+    while let Some(next) = queries.pop() {
+        for side in own_queries(next) {
+            sides.push(side);
+            let mut parts: Vec<&Relation> = from_of(side).into_iter().collect();
+            while let Some(part) = parts.pop() {
+                if let RelationKind::Join {
+                    left,
+                    right,
+                    kind,
+                    condition,
+                    lateral,
+                } = &part.kind
+                {
+                    if matches!(kind, Written::RightOuter | Written::FullOuter) {
+                        continue;
+                    }
+                    if let JoinCondition::On { condition } = condition
+                        && !lateral
+                    {
+                        conditions.push(std::ptr::from_ref(condition));
+                    }
+                    parts.push(left);
+                    if !lateral && matches!(kind, Written::Inner | Written::Cross) {
+                        parts.push(right);
+                    }
+                } else if let RelationKind::Alias { input, .. } = &part.kind {
+                    parts.push(input);
+                } else {
+                    queries.push(part);
+                }
+            }
+        }
+    }
+    (sides, conditions)
 }
 
 fn items_of(query: &Relation) -> Option<*const [Expr]> {
@@ -564,9 +621,13 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<(Output, Vec<ColumnId>), Error> {
         let held = self.lateral.replace(self.outer.len() + 1);
-        let own = own_queries(query);
+        let (own, conditions) = reaching(query);
         let output = self.entered(stack, None, |binder, ctes| {
-            binder.own_where = own.iter().filter_map(|side| where_of(side)).collect();
+            binder.own_where = own
+                .iter()
+                .filter_map(|side| where_of(side))
+                .chain(conditions)
+                .collect();
             binder.own_items = own.iter().filter_map(|side| items_of(side)).collect();
             binder.query(query, ctes)
         });

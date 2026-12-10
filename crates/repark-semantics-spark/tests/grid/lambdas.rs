@@ -533,9 +533,12 @@ fn within(plan: &Plan, outer: &Row) -> Vec<Row> {
             rows
         }
         Plan::Generate(node) => lateral::generated(node, within(&node.input, outer), outer),
-        Plan::Join(node) => {
-            lateral::joined(node, within(&node.left, outer), &within(&node.right, outer))
-        }
+        Plan::Join(node) => lateral::joined(
+            node,
+            within(&node.left, outer),
+            &within(&node.right, outer),
+            outer,
+        ),
         Plan::DependentJoin(node) => lateral::dependent(node, within(&node.outer, outer), outer),
         Plan::Aggregate(node) => lateral::aggregated(node, within(&node.input, outer), outer),
         Plan::Limit(node) => within(&node.input, outer)
