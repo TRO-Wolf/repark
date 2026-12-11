@@ -136,7 +136,7 @@ impl Binder<'_> {
                 self.reaching = held;
                 let bound = bound?;
                 if own && self.outer_only(&bound) {
-                    let what = Unsupported::Lateral(
+                    let what = self.correlated_what(
                         "subquery with a join condition that reads only the outer row",
                     );
                     return Err(self.refuse(&what, &condition.origin));

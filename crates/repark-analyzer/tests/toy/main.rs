@@ -428,8 +428,8 @@ fn a_statement_outside_the_reach_names_its_first_construct() {
             "A3",
         ),
         (
-            "SELECT k FROM ice.ns.t WHERE EXISTS (SELECT k)",
-            "an outer reference",
+            "SELECT a.k FROM ice.ns.t a WHERE EXISTS (SELECT y.k FROM ice.ns.t y GROUP BY y.k, a.k)",
+            "a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY",
             "A4",
         ),
         (

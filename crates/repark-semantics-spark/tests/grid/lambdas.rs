@@ -2,13 +2,16 @@ use std::cmp::Ordering;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use repark_connector_api::{Context, RelationName, TableDescription};
-use repark_plan_logical::{ColumnId, Expr, Lambda, Plan, ProjectItem, SortKey, Statement};
+use repark_plan_logical::{
+    ColumnId, Expr, Lambda, Plan, ProjectItem, SortKey, Statement, Subquery, SubqueryKind,
+};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style, iceberg_metadata};
 use repark_types::{DataType, Field, Scalar, Schema};
 
 use crate::support::{World, bind, every_function, fixture, is_not_yet};
 
 mod lateral;
+mod subqueries;
 
 #[derive(Clone, Debug, PartialEq, PartialOrd)]
 enum Value {
@@ -103,6 +106,13 @@ fn input() -> Vec<Named> {
     ]
 }
 
+fn scanned(name: &[String]) -> Vec<Named> {
+    if name.last().is_some_and(|last| last == "t") {
+        return vec![vec![("k", Value::Int(1))], vec![("k", Value::Int(2))]];
+    }
+    input()
+}
+
 fn table() -> World {
     let mut catalog = MemoryCatalog::new();
     catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
@@ -129,6 +139,10 @@ fn table() -> World {
         TableDescription::new(RelationName::named("ice", &["ns"], "h"), "uuid-h", schema);
     table.metadata = Schema::new(iceberg_metadata());
     catalog.table(table, 0).unwrap();
+    let keys = Schema::new(vec![field("k", DataType::Integer)]);
+    let mut keyed = TableDescription::new(RelationName::named("ice", &["ns"], "t"), "uuid-t", keys);
+    keyed.metadata = Schema::new(iceberg_metadata());
+    catalog.table(keyed, 0).unwrap();
     World {
         catalog,
         context: Context::spark(&["ice"]),
@@ -444,9 +458,53 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
             Value::Null => Value::Null,
             _ => panic!("no evaluation for this element access"),
         },
-        Expr::Field(_) | Expr::Lambda(_) | Expr::Subquery(_) => {
-            panic!("no evaluation for this expression kind")
+        Expr::Subquery(found) => subquery(found, row, scope),
+        Expr::Field(_) | Expr::Lambda(_) => panic!("no evaluation for this expression kind"),
+    }
+}
+
+fn subquery(found: &Subquery, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
+    let mut outer = row.clone();
+    outer.extend(scope.iter().cloned());
+    let ids: Vec<ColumnId> = found.plan.shows().iter().map(|shown| shown.id).collect();
+    let rows = within(&found.plan, &outer);
+    match &found.kind {
+        SubqueryKind::Exists => Value::Bool(!rows.is_empty()),
+        SubqueryKind::Scalar => match rows.as_slice() {
+            [] => Value::Null,
+            [one] => get(one, ids[0]),
+            _ => panic!("a scalar subquery gave more than one row"),
+        },
+        SubqueryKind::In { values } => {
+            let wanted = eval_all(values, row, scope);
+            let mut unknown = false;
+            for inner in &rows {
+                let pairs: Vec<(Value, Value)> = wanted
+                    .iter()
+                    .zip(&ids)
+                    .map(|(value, id)| (value.clone(), get(inner, *id)))
+                    .collect();
+                let unequal = pairs.iter().any(|(value, other)| {
+                    *value != Value::Null && *other != Value::Null && value != other
+                });
+                if unequal {
+                    continue;
+                }
+                if pairs
+                    .iter()
+                    .all(|(value, other)| *value != Value::Null && *other != Value::Null)
+                {
+                    return Value::Bool(true);
+                }
+                unknown = true;
+            }
+            if unknown {
+                Value::Null
+            } else {
+                Value::Bool(false)
+            }
         }
+        SubqueryKind::Quantified { .. } => panic!("no evaluation for a quantified subquery"),
     }
 }
 
@@ -482,7 +540,7 @@ fn run(plan: &Plan) -> Vec<Row> {
 
 fn within(plan: &Plan, outer: &Row) -> Vec<Row> {
     match plan {
-        Plan::Scan(scan) => input()
+        Plan::Scan(scan) => scanned(&scan.table.name)
             .iter()
             .map(|values| {
                 scan.columns

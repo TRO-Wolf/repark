@@ -721,18 +721,6 @@ fn position_cases_first_half(h: &str, first: &str) -> Vec<(String, &'static str)
             format!("SELECT * FROM {h} x, LATERAL (SELECT x.k + 10 AS k, k AS c) s"),
             "a lateral column alias",
         ),
-        (
-            format!("SELECT x.id, (SELECT x.k + 1) AS c FROM {h} x"),
-            "an outer reference",
-        ),
-        (
-            format!("SELECT x.id FROM {h} x WHERE EXISTS (SELECT x.k)"),
-            "an outer reference",
-        ),
-        (
-            format!("SELECT x.id FROM {h} x WHERE x.id IN (SELECT x.k FROM {h} y)"),
-            "an outer reference",
-        ),
     ]
 }
 
@@ -851,24 +839,6 @@ fn position_cases_set_operations(h: &str, first: &str) -> Vec<(String, &'static 
         (
             format!("SELECT * FROM {h} x, LATERAL (SELECT 9 AS v UNION SELECT x.k + rand()) s"),
             "a LATERAL subquery that is not deterministic",
-        ),
-        (
-            format!(
-                "SELECT * FROM {h} x WHERE EXISTS (SELECT 1 FROM {h} y WHERE y.id = 1 UNION ALL SELECT x.k)"
-            ),
-            "an outer reference",
-        ),
-        (
-            format!(
-                "SELECT x.id, (SELECT max(v) FROM (SELECT y.id AS v FROM {h} y WHERE y.k = x.k UNION ALL SELECT 9) d) AS m FROM {h} x"
-            ),
-            "an outer reference",
-        ),
-        (
-            format!(
-                "SELECT * FROM {h} x WHERE x.k IN (SELECT y.id FROM {h} y WHERE y.k = x.k UNION ALL SELECT 9)"
-            ),
-            "an outer reference",
         ),
     ]
 }

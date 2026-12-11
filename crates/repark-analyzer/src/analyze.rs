@@ -78,6 +78,7 @@ pub(crate) struct Binder<'a> {
     pub asks: Option<crate::group::grouping::Asks>,
     pub lambdas: Vec<repark_plan_logical::Column>,
     pub lateral: Option<usize>,
+    pub expression: Option<(usize, Option<crate::rules::SubqueryPlace>)>,
 }
 
 impl<'a> Binder<'a> {
@@ -115,6 +116,7 @@ impl<'a> Binder<'a> {
             asks: None,
             lambdas: Vec::new(),
             lateral: None,
+            expression: None,
         })
     }
 

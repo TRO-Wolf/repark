@@ -31,7 +31,7 @@ fn every_correlated_cell_is_equal_to_spark_or_a_stored_difference() {
     let cells: usize = judged.tally.values().map(|c| c[0] + c[1] + c[2]).sum();
     assert_eq!(cells, set.answers().len());
     compare_with_file(&fixture("correlated.differences.tsv"), &judged.rows);
-    assert_eq!(judged.outer, [745, 102, 636]);
+    assert_eq!(judged.outer, [745, 34, 704]);
 }
 
 #[test]
