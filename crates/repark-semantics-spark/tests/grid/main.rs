@@ -11,6 +11,7 @@ mod lambdas;
 mod measured;
 mod metadata;
 mod rules;
+mod sk1;
 mod sorted;
 mod structs;
 mod subqueried;

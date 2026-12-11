@@ -1,5 +1,8 @@
-use repark_function_api::{Arguments, Expect, Nullable, ResultType, Site};
-use repark_types::DataType;
+use repark_function_api::{
+    Arguments, Bound, DataRule, Expect, Nullable, Parameter, Refusal, ResultType, RuleInput,
+    Signature, Site,
+};
+use repark_types::{DataType, Scalar};
 
 use crate::build::{Entry, at, counts, data, each, entry, function, one, repeated};
 use crate::common::{coalesce_rule, greatest_rule, if_rule, least_rule, nvl_rule};
@@ -172,6 +175,81 @@ pub(crate) fn more_entries() -> Vec<Entry> {
     ]
 }
 
+const EXPECTS: Site = Site::Rule("spark.expects_input_types");
+
+fn optional_third(first: &str, second: &str, third: &str, default: Scalar) -> Vec<Signature> {
+    vec![Signature {
+        parameters: vec![
+            Parameter::required(first),
+            Parameter::required(second),
+            Parameter::optional(third, default),
+        ],
+        repeated: None,
+    }]
+}
+
+fn expects_binary(input: &RuleInput<'_>, mut expected: Vec<Expect>) -> Result<Bound, Refusal> {
+    expected.truncate(input.arguments.len());
+    DataRule {
+        arguments: at(EXPECTS, expected),
+        result: ResultType::Fixed(DataType::Binary),
+        nullable: Nullable::Arguments,
+    }
+    .resolve(input)
+}
+
+fn theta_union_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    expects_binary(
+        input,
+        vec![
+            Expect::Exact(DataType::Binary),
+            Expect::Exact(DataType::Binary),
+            Expect::Exact(DataType::Integer),
+        ],
+    )
+}
+
+fn hll_union_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    expects_binary(
+        input,
+        vec![
+            Expect::Exact(DataType::Binary),
+            Expect::Exact(DataType::Binary),
+            Expect::Exact(DataType::Boolean),
+        ],
+    )
+}
+
+fn sketch_estimate(name: &'static str) -> Entry {
+    entry(
+        name,
+        one(&["expr"]),
+        data(
+            at(EXPECTS, vec![Expect::Exact(DataType::Binary)]),
+            ResultType::Fixed(DataType::Long),
+            Nullable::Arguments,
+        ),
+    )
+}
+
+fn binary_sketch_pair(name: &'static str) -> Entry {
+    entry(
+        name,
+        one(&["first", "second"]),
+        data(
+            at(
+                EXPECTS,
+                vec![
+                    Expect::Exact(DataType::Binary),
+                    Expect::Exact(DataType::Binary),
+                ],
+            ),
+            ResultType::Fixed(DataType::Binary),
+            Nullable::Arguments,
+        ),
+    )
+}
+
 pub(crate) fn family_entries() -> Vec<Entry> {
     vec![
         bitmap_position("bitmap_bucket_number"),
@@ -198,6 +276,25 @@ pub(crate) fn family_entries() -> Vec<Entry> {
             "nanvl",
             one(&["left", "right"]),
             function("nanvl", crate::compare::nanvl_rule, None),
+        ),
+        sketch_estimate("theta_sketch_estimate"),
+        entry(
+            "theta_union",
+            optional_third("first", "second", "lgNomEntries", Scalar::Integer(12)),
+            function("theta_union", theta_union_rule, None),
+        ),
+        binary_sketch_pair("theta_intersection"),
+        binary_sketch_pair("theta_difference"),
+        sketch_estimate("hll_sketch_estimate"),
+        entry(
+            "hll_union",
+            optional_third(
+                "first",
+                "second",
+                "allowDifferentLgConfigK",
+                Scalar::Boolean(false),
+            ),
+            function("hll_union", hll_union_rule, None),
         ),
     ]
 }

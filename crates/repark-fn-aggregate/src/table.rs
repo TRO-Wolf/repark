@@ -1,10 +1,10 @@
 use repark_function_api::{
-    AggregateShape, Arguments, Expect, Frame, Kind, Nullable, Parameter, ResultType, Signature,
-    WindowShape, WithinGroup,
+    AggregateShape, Arguments, Bound, DataRule, Expect, Frame, Kind, Nullable, Parameter, Refusal,
+    ResultType, RuleInput, Signature, Site, WindowShape, WithinGroup,
 };
 use repark_types::{DataType, Scalar};
 
-use crate::build::{Entry, counts, data, each, entry, function, one};
+use crate::build::{Entry, at, counts, data, each, entry, function, one};
 use crate::rules::{
     any_value_rule, approx_count_distinct_rule, avg_rule, count_rule, extremum_rule, first_rule,
     lag_rule, last_rule, sum_rule,
@@ -335,6 +335,82 @@ fn bitmap_merged(name: &'static str) -> Entry {
     .kind(aggregate())
 }
 
+const EXPECTS: Site = Site::Rule("spark.expects_input_types");
+
+fn optional_second(first: &str, second: &str, default: Scalar) -> Vec<Signature> {
+    vec![Signature {
+        parameters: vec![
+            Parameter::required(first),
+            Parameter::optional(second, default),
+        ],
+        repeated: None,
+    }]
+}
+
+fn expects_binary(input: &RuleInput<'_>, mut expected: Vec<Expect>) -> Result<Bound, Refusal> {
+    expected.truncate(input.arguments.len());
+    DataRule {
+        arguments: at(EXPECTS, expected),
+        result: ResultType::Fixed(DataType::Binary),
+        nullable: Nullable::Never,
+    }
+    .resolve(input)
+}
+
+fn theta_sketch_agg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    expects_binary(
+        input,
+        vec![
+            Expect::OneOf(vec![
+                Expect::Exact(DataType::array(DataType::Integer, true)),
+                Expect::Exact(DataType::array(DataType::Long, true)),
+                Expect::Exact(DataType::Binary),
+                Expect::Exact(DataType::Double),
+                Expect::Exact(DataType::Float),
+                Expect::Exact(DataType::Integer),
+                Expect::Exact(DataType::Long),
+                Expect::String,
+            ]),
+            Expect::Exact(DataType::Integer),
+        ],
+    )
+}
+
+fn theta_union_agg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    expects_binary(
+        input,
+        vec![
+            Expect::Exact(DataType::Binary),
+            Expect::Exact(DataType::Integer),
+        ],
+    )
+}
+
+fn hll_sketch_agg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    expects_binary(
+        input,
+        vec![
+            Expect::OneOf(vec![
+                Expect::Exact(DataType::Integer),
+                Expect::Exact(DataType::Long),
+                Expect::String,
+                Expect::Exact(DataType::Binary),
+            ]),
+            Expect::Exact(DataType::Integer),
+        ],
+    )
+}
+
+fn hll_union_agg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    expects_binary(
+        input,
+        vec![
+            Expect::Exact(DataType::Binary),
+            Expect::Exact(DataType::Boolean),
+        ],
+    )
+}
+
 pub(crate) fn family_entries() -> Vec<Entry> {
     vec![
         typed(
@@ -359,5 +435,39 @@ pub(crate) fn family_entries() -> Vec<Entry> {
         ),
         bitmap_merged("bitmap_or_agg"),
         bitmap_merged("bitmap_and_agg"),
+        entry(
+            "theta_sketch_agg",
+            optional_second("expr", "lgNomEntries", Scalar::Integer(12)),
+            function("theta_sketch_agg", theta_sketch_agg_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "theta_union_agg",
+            optional_second("expr", "lgNomEntries", Scalar::Integer(12)),
+            function("theta_union_agg", theta_union_agg_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "theta_intersection_agg",
+            one(&["expr"]),
+            data(
+                at(EXPECTS, vec![Expect::Exact(DataType::Binary)]),
+                ResultType::Fixed(DataType::Binary),
+                Nullable::Never,
+            ),
+        )
+        .kind(aggregate()),
+        entry(
+            "hll_sketch_agg",
+            optional_second("expr", "lgConfigK", Scalar::Integer(12)),
+            function("hll_sketch_agg", hll_sketch_agg_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "hll_union_agg",
+            optional_second("expr", "allowDifferentLgConfigK", Scalar::Boolean(false)),
+            function("hll_union_agg", hll_union_agg_rule, None),
+        )
+        .kind(aggregate()),
     ]
 }
