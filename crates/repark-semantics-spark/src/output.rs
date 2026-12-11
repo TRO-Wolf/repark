@@ -306,7 +306,115 @@ impl OutputNames for SparkOutputNames {
     fn sql(&self, shape: &Shape) -> Option<String> {
         printed(shape, false, Depth::START)
     }
+
+    fn spoken(&self, written: &str, count: usize) -> Option<String> {
+        SYNONYMS
+            .iter()
+            .find(|row| row.written.eq_ignore_ascii_case(written))
+            .and_then(|row| row.template(count))
+    }
 }
+
+pub enum SynonymForm {
+    Listed,
+    From,
+    Euler,
+    Scaled,
+}
+
+pub struct Synonym {
+    pub written: &'static str,
+    pub word: &'static str,
+    pub form: SynonymForm,
+    pub cells: &'static [&'static str],
+}
+
+impl Synonym {
+    #[must_use]
+    pub fn template(&self, count: usize) -> Option<String> {
+        let slots: Vec<String> = (0..count).map(|at| format!("\u{1}{at}\u{1}")).collect();
+        match (&self.form, slots.as_slice()) {
+            (SynonymForm::Listed, _) => Some(format!("{}({})", self.word, slots.join(", "))),
+            (SynonymForm::From, [unit, input]) => {
+                Some(format!("{}({unit} FROM {input})", self.word))
+            }
+            (SynonymForm::Euler, [input]) => Some(format!("{}(E(), {input})", self.word)),
+            (SynonymForm::Scaled, [input, scale]) => {
+                Some(format!("{}({input}, {scale})", self.word))
+            }
+            (SynonymForm::From | SynonymForm::Euler | SynonymForm::Scaled, _) => None,
+        }
+    }
+}
+
+const fn listed(written: &'static str, cells: &'static [&'static str]) -> Synonym {
+    Synonym {
+        written,
+        word: written,
+        form: SynonymForm::Listed,
+        cells,
+    }
+}
+
+pub const SYNONYMS: &[Synonym] = &[
+    listed("bit_get", &["nm.N042", "nm.N043", "nm.N044", "nm.N045"]),
+    listed("cardinality", &["nm.N046", "nm.N047", "nm.N048"]),
+    Synonym {
+        written: "ceil",
+        word: "ceil",
+        form: SynonymForm::Scaled,
+        cells: &[
+            "nm.N547", "nm.N548", "nm.N549", "nm.N550", "nm.N551", "nm.N552", "nm.N553", "nm.N554",
+            "nm.N563", "nm.N565", "nm.N567", "nm.N571",
+        ],
+    },
+    listed("ceiling", &["nm.N057", "nm.N058", "nm.N059", "nm.N060"]),
+    listed("char", &["nm.N061", "nm.N062", "nm.N063", "nm.N064"]),
+    listed("character_length", &["nm.N065", "nm.N066", "nm.N067"]),
+    listed("char_length", &["nm.N068", "nm.N069", "nm.N070"]),
+    listed("date_diff", &["nm.N094", "nm.N095", "nm.N096", "nm.N097"]),
+    Synonym {
+        written: "datepart",
+        word: "datepart",
+        form: SynonymForm::From,
+        cells: &["nm.N098", "nm.N099", "nm.N100", "nm.N101"],
+    },
+    listed("day", &["nm.N102", "nm.N103", "nm.N104"]),
+    Synonym {
+        written: "floor",
+        word: "floor",
+        form: SynonymForm::Scaled,
+        cells: &[
+            "nm.N555", "nm.N556", "nm.N557", "nm.N558", "nm.N559", "nm.N560", "nm.N561", "nm.N562",
+            "nm.N564", "nm.N566", "nm.N568", "nm.N570",
+        ],
+    },
+    listed("ifnull", &["nm.N145", "nm.N146", "nm.N147", "nm.N148"]),
+    listed("lcase", &["nm.N153", "nm.N154", "nm.N155"]),
+    listed("len", &["nm.N156", "nm.N157", "nm.N158"]),
+    Synonym {
+        written: "log",
+        word: "LOG",
+        form: SynonymForm::Euler,
+        cells: &[
+            "nm.N162", "nm.N163", "nm.N164", "nm.N530", "nm.N531", "nm.N532", "nm.N533",
+        ],
+    },
+    listed("negative", &["nm.N182", "nm.N183", "nm.N184", "nm.N185"]),
+    listed("position", &["nm.N204"]),
+    listed("pow", &["nm.N209", "nm.N210", "nm.N211", "nm.N212"]),
+    listed("printf", &["nm.N217", "nm.N218", "nm.N219", "nm.N220"]),
+    Synonym {
+        written: "regexp",
+        word: "REGEXP",
+        form: SynonymForm::Listed,
+        cells: &["nm.N231", "nm.N232", "nm.N233"],
+    },
+    listed("sha", &["nm.N244", "nm.N245", "nm.N246"]),
+    listed("sign", &["nm.N247", "nm.N248", "nm.N249", "nm.N250"]),
+    listed("substr", &["nm.N278", "nm.N279", "nm.N280"]),
+    listed("ucase", &["nm.N290", "nm.N291", "nm.N292"]),
+];
 
 pub struct Spelling {
     pub function: &'static str,

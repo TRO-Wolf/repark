@@ -302,7 +302,7 @@ impl Binder<'_> {
         if let Some(error) = failed {
             return Err(error);
         }
-        let typed = self.call_typed(origin, declaration, given)?;
+        let typed = self.call_typed(origin, declaration, given, None)?;
         let (data_type, nullable) = (typed.expr.data_type(), typed.expr.nullable());
         let Bound::Call(call) = typed.expr else {
             return Err(self.refuse(&Unsupported::Aggregate, origin));

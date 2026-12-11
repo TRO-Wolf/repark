@@ -12,6 +12,7 @@ mod rules;
 mod sorted;
 mod subqueried;
 mod support;
+mod synonyms;
 mod travelled;
 mod typing;
 mod units;

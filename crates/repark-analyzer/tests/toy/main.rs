@@ -90,6 +90,10 @@ impl Identifiers for ToyIdentifiers {
 }
 
 impl OutputNames for ToyOutput {
+    fn spoken(&self, _: &str, _: usize) -> Option<String> {
+        None
+    }
+
     fn name(&self, shape: &Shape) -> Option<String> {
         match shape {
             Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),

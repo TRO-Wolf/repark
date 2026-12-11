@@ -40,7 +40,9 @@ pub use operators::{
     LiteralRow, OPERATORS, OperatorRow, RewriteRow, Round, SparkOperators, Style, UNIT_FORMS,
     declarations, failing_row, style_of,
 };
-pub use output::{OUTPUT_CELLS, SPELLINGS, SparkOutputNames, Spelling};
+pub use output::{
+    OUTPUT_CELLS, SPELLINGS, SYNONYMS, SparkOutputNames, Spelling, Synonym, SynonymForm,
+};
 pub use relations::{RelationTable, SPARK_RELATIONS, spark_error};
 pub use settings::{Modelled, SETTINGS, SettingRow};
 pub use sorts::{ORDER_BY_ORDINAL, SPARK_SORTS, SortTable, Unsortable};

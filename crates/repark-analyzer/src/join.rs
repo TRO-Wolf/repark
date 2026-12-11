@@ -261,7 +261,7 @@ impl Binder<'_> {
 
     fn both(&mut self, origin: &Origin, name: &str, given: Vec<Typed>) -> Result<Typed, Error> {
         let declaration = self.declared(origin, name, given.len())?;
-        self.call_typed(origin, declaration, given)
+        self.call_typed(origin, declaration, given, None)
     }
 
     fn equalities(
