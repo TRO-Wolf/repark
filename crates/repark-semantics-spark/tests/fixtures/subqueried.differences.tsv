@@ -412,5 +412,5 @@ vq.s93.grouped10	grouped	error text	condition	not yet: the error UNSUPPORTED_SUB
 vq.s93.grouped11	grouped	error text	condition	not yet: the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 vq.s93.grouped6	grouped	binding	subqueries	1 in BOOLEAN true outer 0 columns [STRING true] items [(col 1)] keys [] filters [] aggregates []	
 vq.s93.grouped7	grouped	binding	subqueries	1 in BOOLEAN true outer 0 columns [STRING true] items [(col 1)] keys [] filters [] aggregates []	
-vq.s93.grouped8	grouped	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-vq.s93.grouped9	grouped	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+vq.s93.grouped8	grouped	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+vq.s93.grouped9	grouped	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION

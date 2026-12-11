@@ -72,7 +72,7 @@ c.s9.mine36	mine	refuses where Spark answers	outcome	not yet: the relation Join	
 c.s9.mine37	mine	refuses where Spark answers	outcome	not yet: the relation Join	answered
 c.s9.mine38	mine	refuses where Spark answers	outcome	not yet: the relation Join	answered
 c.s9.mine39	mine	refuses where Spark answers	outcome	not yet: the relation Join	answered
-c.s9.mine80	mine	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-c.s9.mine81	mine	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+c.s9.mine80	mine	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+c.s9.mine81	mine	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 c.s9.more0	more	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR
 c.s9.more1	more	error text	condition	not yet: the non-scalar function max	UNSUPPORTED_EXPR_FOR_OPERATOR

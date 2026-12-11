@@ -1,5 +1,5 @@
 use repark_analyzer::{
-    AggregateRules, GroupSource, HavingSource, Misplaced, Offending, Unsupported,
+    AggregateRules, Canonical, Domain, GroupSource, HavingSource, Misplaced, Offending, Unsupported,
 };
 use repark_conf::{Flag, Snapshot};
 use repark_error::Error;
@@ -32,7 +32,29 @@ pub struct AggregateTable {
     pub ungroupable: Cited<(&'static [Unsortable], &'static str)>,
     pub having: Cited<&'static [HavingSource]>,
     pub spelled: Cited<(&'static [&'static str], &'static [&'static str])>,
+    pub canonical: Cited<&'static Canonical>,
 }
+
+pub static SPARK_CANONICAL: Canonical = Canonical {
+    chained: &["+", "*", "&", "|", "^", "and", "or", "greatest", "least"],
+    domains: &[
+        ("+", Domain::Numeric),
+        ("*", Domain::Numeric),
+        ("&", Domain::Integral),
+        ("|", Domain::Integral),
+        ("^", Domain::Integral),
+        ("and", Domain::Boolean),
+        ("or", Domain::Boolean),
+    ],
+    unordered: &["=", "<=>"],
+    mirrored: &[(">", "<"), (">=", "<=")],
+    complements: &[("<", ">="), ("<=", ">"), (">", "<="), (">=", "<")],
+    negation: "not",
+    listed: "in",
+    unsure: &["element_at", "get", "left"],
+    unsure_prefixes: &["try_"],
+    summed: "+",
+};
 
 pub static SPARK_AGGREGATES: AggregateTable = AggregateTable {
     sources: Cited {
@@ -57,7 +79,7 @@ pub static SPARK_AGGREGATES: AggregateTable = AggregateTable {
     },
     missing: Cited {
         rule: ("MISSING_AGGREGATION", "MISSING_GROUP_BY"),
-        cells: &["a3c.s1.ordinals79", "a3c.s1.having86"],
+        cells: &["a3c.s1.keys155", "a3c.s1.having86"],
     },
     misplaced: Cited {
         rule: &[
@@ -115,6 +137,14 @@ pub static SPARK_AGGREGATES: AggregateTable = AggregateTable {
             "a3c.s1.each14",
             "a3c.s1.calls81",
             "va3.e.each164",
+        ],
+    },
+    canonical: Cited {
+        rule: &SPARK_CANONICAL,
+        cells: &[
+            "cn.N001", "cn.N015", "cn.N022", "cn.N025", "cn.N031", "cn.N040", "cn.N044", "cn.N049",
+            "cn.N051", "cn.N053", "cn.N057", "cn.N058", "cn.N070", "cn.N073", "cn.N094", "cn.N108",
+            "cn.N126", "cn.N214", "cn.N216",
         ],
     },
 };
@@ -233,6 +263,10 @@ impl AggregateRules for AggregateTable {
 
     fn having(&self) -> &[HavingSource] {
         self.having.rule
+    }
+
+    fn canonical(&self) -> &'static Canonical {
+        self.canonical.rule
     }
 
     fn spelled(&self, written: &str, count: usize) -> Option<(String, usize)> {

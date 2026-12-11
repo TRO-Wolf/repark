@@ -10,7 +10,7 @@ use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
-use crate::group::{Above, Lift};
+use crate::group::{Above, Lift, hides_key};
 use crate::lookup::Found;
 use crate::output::Shape;
 use crate::relation::{Output, OutputItem, stack_of};
@@ -525,6 +525,14 @@ impl Binder<'_> {
                 }
                 other => other?,
             };
+            if hides_key(&value, above, &project[..columns.len()]) {
+                return Err(self.refuse(
+                    &Unsupported::GroupKey(
+                        "a GROUP BY key expression in ORDER BY over a HAVING that the select list does not show",
+                    ),
+                    &item.value.origin,
+                ));
+            }
             let shape = Shape::Column(String::new());
             (value, shape)
         };

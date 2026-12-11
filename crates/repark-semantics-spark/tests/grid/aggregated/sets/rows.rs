@@ -20,7 +20,7 @@ const INPUT: [[Option<i64>; 3]; 5] = [
 const SETS_WITH: &str = "GROUPING SETS, ROLLUP or CUBE with ";
 
 #[derive(Clone, Debug, PartialEq, PartialOrd)]
-enum Value {
+pub(crate) enum Value {
     Null,
     Bool(bool),
     Int(i64),
@@ -28,6 +28,28 @@ enum Value {
 }
 
 type Row = Vec<(ColumnId, Value)>;
+
+pub(crate) struct Table {
+    pub names: Vec<&'static str>,
+    pub rows: Vec<Vec<Value>>,
+    pub strict: bool,
+}
+
+fn standard() -> Table {
+    Table {
+        names: NAMES.to_vec(),
+        rows: INPUT
+            .iter()
+            .map(|values| {
+                values
+                    .iter()
+                    .map(|value| value.map_or(Value::Null, Value::Int))
+                    .collect()
+            })
+            .collect(),
+        strict: false,
+    }
+}
 
 fn get(row: &Row, id: ColumnId) -> Value {
     row.iter()
@@ -172,8 +194,8 @@ fn group_values(node: &Aggregate, set: &[u32], row: &Row) -> Vec<Value> {
         .collect()
 }
 
-fn grouped(node: &Aggregate) -> Vec<Row> {
-    let input = run(&node.input);
+fn grouped(node: &Aggregate, table: &Table) -> Vec<Row> {
+    let input = run(&node.input, table);
     let width = node.keys.len();
     let (sets, id) = match &node.grouping {
         Grouping::Sets { sets, id } => (sets.clone(), Some(id.id)),
@@ -224,26 +246,34 @@ fn ordered(keys: &[SortKey], left: &Row, right: &Row) -> Ordering {
     Ordering::Equal
 }
 
-fn scanned(columns: &[repark_plan_logical::ScanColumn]) -> Vec<Row> {
-    INPUT
+fn scanned(columns: &[repark_plan_logical::ScanColumn], table: &Table) -> Vec<Row> {
+    table
+        .rows
         .iter()
         .map(|values| {
             columns
                 .iter()
-                .map(|scan| {
-                    let at = NAMES.iter().position(|name| *name == scan.column.label);
-                    let value = at.and_then(|at| values[at]).map_or(Value::Null, Value::Int);
-                    (scan.column.id, value)
+                .filter_map(|scan| {
+                    let at = table
+                        .names
+                        .iter()
+                        .position(|name| *name == scan.column.label);
+                    let value = match at {
+                        Some(at) => values[at].clone(),
+                        None if table.strict => return None,
+                        None => Value::Null,
+                    };
+                    Some((scan.column.id, value))
                 })
                 .collect()
         })
         .collect()
 }
 
-fn run(plan: &Plan) -> Vec<Row> {
+fn run(plan: &Plan, table: &Table) -> Vec<Row> {
     match plan {
-        Plan::Scan(scan) => scanned(&scan.columns),
-        Plan::Project(node) => run(&node.input)
+        Plan::Scan(scan) => scanned(&scan.columns, table),
+        Plan::Project(node) => run(&node.input, table)
             .iter()
             .map(|row| {
                 node.items
@@ -257,17 +287,17 @@ fn run(plan: &Plan) -> Vec<Row> {
                     .collect()
             })
             .collect(),
-        Plan::Filter(node) => run(&node.input)
+        Plan::Filter(node) => run(&node.input, table)
             .into_iter()
             .filter(|row| eval(&node.condition, row) == Value::Bool(true))
             .collect(),
         Plan::Sort(node) => {
-            let mut rows = run(&node.input);
+            let mut rows = run(&node.input, table);
             rows.sort_by(|left, right| ordered(&node.keys, left, right));
             rows
         }
-        Plan::Aggregate(node) => grouped(node),
-        Plan::Limit(node) => run(&node.input)
+        Plan::Aggregate(node) => grouped(node, table),
+        Plan::Limit(node) => run(&node.input, table)
             .into_iter()
             .skip(usize::try_from(node.offset).unwrap_or(usize::MAX))
             .take(node.fetch.map_or(usize::MAX, |fetch| {
@@ -294,6 +324,10 @@ fn shown(value: &Value) -> String {
 }
 
 pub(crate) fn rows_of(statement: &Statement, sorted: bool) -> String {
+    rows_in(statement, sorted, &standard())
+}
+
+pub(crate) fn rows_in(statement: &Statement, sorted: bool, table: &Table) -> String {
     let Statement::Query(query) = statement else {
         panic!("not a query");
     };
@@ -306,7 +340,7 @@ pub(crate) fn rows_of(statement: &Statement, sorted: bool) -> String {
     if width != ids.len() {
         return format!("{width} columns shown where the output holds {}", ids.len());
     }
-    let mut rows: Vec<String> = run(&query.input)
+    let mut rows: Vec<String> = run(&query.input, table)
         .iter()
         .map(|row| {
             let values: Vec<String> = ids.iter().map(|id| shown(&get(row, *id))).collect();
