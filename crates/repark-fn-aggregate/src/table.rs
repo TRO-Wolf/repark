@@ -1,6 +1,6 @@
 use repark_function_api::{
-    AggregateShape, Expect, Frame, Kind, Nullable, Parameter, ResultType, Signature, WindowShape,
-    WithinGroup,
+    AggregateShape, Arguments, Expect, Frame, Kind, Nullable, Parameter, ResultType, Signature,
+    WindowShape, WithinGroup,
 };
 use repark_types::{DataType, Scalar};
 
@@ -311,5 +311,53 @@ pub(crate) fn entries() -> Vec<Entry> {
             ),
         )
         .kind(window()),
+    ]
+}
+
+fn averaged(name: &'static str, rule: repark_function_api::ResolveFn) -> Entry {
+    entry(name, one(&["y", "x"]), function(name, rule, None)).kind(aggregate())
+}
+
+fn bitmap_merged(name: &'static str) -> Entry {
+    entry(
+        name,
+        one(&["child"]),
+        data(
+            Arguments::Each {
+                expected: vec![Expect::Exact(DataType::Binary)],
+                repeated: None,
+                site: None,
+            },
+            ResultType::Fixed(DataType::Binary),
+            Nullable::Never,
+        ),
+    )
+    .kind(aggregate())
+}
+
+pub(crate) fn family_entries() -> Vec<Entry> {
+    vec![
+        typed(
+            "regr_count",
+            vec![Expect::Numeric, Expect::Numeric],
+            ResultType::Fixed(DataType::Long),
+            Nullable::Never,
+        ),
+        averaged("regr_avgx", crate::regression::regr_avgx_rule),
+        averaged("regr_avgy", crate::regression::regr_avgy_rule),
+        paired("regr_sxx"),
+        paired("regr_syy"),
+        paired("regr_sxy"),
+        paired("regr_slope"),
+        paired("regr_intercept"),
+        paired("regr_r2"),
+        typed(
+            "bitmap_construct_agg",
+            vec![Expect::Exact(DataType::Long)],
+            ResultType::Fixed(DataType::Binary),
+            Nullable::Never,
+        ),
+        bitmap_merged("bitmap_or_agg"),
+        bitmap_merged("bitmap_and_agg"),
     ]
 }

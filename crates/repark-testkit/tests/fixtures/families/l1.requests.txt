@@ -1,0 +1,882 @@
+cell	fl1.regr_count.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_count({0}, c3) FROM p
+end
+cell	fl1.regr_count.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_count(c3, {0}) FROM p
+end
+cell	fl1.regr_count.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(NULL, c0) FROM p
+end
+cell	fl1.regr_count.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(c0, NULL) FROM p
+end
+cell	fl1.regr_count.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(NULL, NULL) FROM p
+end
+cell	fl1.regr_count.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_count.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_count.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_count.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_count.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_count.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_count('1', 1L) FROM p
+end
+cell	fl1.regr_avgx.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_avgx({0}, c3) FROM p
+end
+cell	fl1.regr_avgx.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_avgx(c3, {0}) FROM p
+end
+cell	fl1.regr_avgx.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(NULL, c0) FROM p
+end
+cell	fl1.regr_avgx.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(c0, NULL) FROM p
+end
+cell	fl1.regr_avgx.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(NULL, NULL) FROM p
+end
+cell	fl1.regr_avgx.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_avgx.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_avgx.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_avgx.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_avgx.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_avgx.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgx('1', 1L) FROM p
+end
+cell	fl1.regr_avgy.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_avgy({0}, c3) FROM p
+end
+cell	fl1.regr_avgy.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_avgy(c3, {0}) FROM p
+end
+cell	fl1.regr_avgy.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(NULL, c0) FROM p
+end
+cell	fl1.regr_avgy.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(c0, NULL) FROM p
+end
+cell	fl1.regr_avgy.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(NULL, NULL) FROM p
+end
+cell	fl1.regr_avgy.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_avgy.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_avgy.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_avgy.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_avgy.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_avgy.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_avgy('1', 1L) FROM p
+end
+cell	fl1.regr_sxx.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_sxx({0}, c3) FROM p
+end
+cell	fl1.regr_sxx.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_sxx(c3, {0}) FROM p
+end
+cell	fl1.regr_sxx.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(NULL, c0) FROM p
+end
+cell	fl1.regr_sxx.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(c0, NULL) FROM p
+end
+cell	fl1.regr_sxx.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(NULL, NULL) FROM p
+end
+cell	fl1.regr_sxx.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_sxx.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_sxx.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_sxx.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_sxx.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_sxx.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxx('1', 1L) FROM p
+end
+cell	fl1.regr_syy.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_syy({0}, c3) FROM p
+end
+cell	fl1.regr_syy.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_syy(c3, {0}) FROM p
+end
+cell	fl1.regr_syy.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(NULL, c0) FROM p
+end
+cell	fl1.regr_syy.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(c0, NULL) FROM p
+end
+cell	fl1.regr_syy.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(NULL, NULL) FROM p
+end
+cell	fl1.regr_syy.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_syy.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_syy.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_syy.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_syy.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_syy.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_syy('1', 1L) FROM p
+end
+cell	fl1.regr_sxy.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_sxy({0}, c3) FROM p
+end
+cell	fl1.regr_sxy.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_sxy(c3, {0}) FROM p
+end
+cell	fl1.regr_sxy.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(NULL, c0) FROM p
+end
+cell	fl1.regr_sxy.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(c0, NULL) FROM p
+end
+cell	fl1.regr_sxy.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(NULL, NULL) FROM p
+end
+cell	fl1.regr_sxy.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_sxy.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_sxy.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_sxy.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_sxy.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_sxy.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_sxy('1', 1L) FROM p
+end
+cell	fl1.regr_slope.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_slope({0}, c3) FROM p
+end
+cell	fl1.regr_slope.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_slope(c3, {0}) FROM p
+end
+cell	fl1.regr_slope.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(NULL, c0) FROM p
+end
+cell	fl1.regr_slope.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(c0, NULL) FROM p
+end
+cell	fl1.regr_slope.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(NULL, NULL) FROM p
+end
+cell	fl1.regr_slope.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_slope.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_slope.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_slope.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_slope.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_slope.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_slope('1', 1L) FROM p
+end
+cell	fl1.regr_intercept.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_intercept({0}, c3) FROM p
+end
+cell	fl1.regr_intercept.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_intercept(c3, {0}) FROM p
+end
+cell	fl1.regr_intercept.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(NULL, c0) FROM p
+end
+cell	fl1.regr_intercept.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(c0, NULL) FROM p
+end
+cell	fl1.regr_intercept.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(NULL, NULL) FROM p
+end
+cell	fl1.regr_intercept.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_intercept.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_intercept.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_intercept.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_intercept.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_intercept.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_intercept('1', 1L) FROM p
+end
+cell	fl1.regr_r2.y
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_r2({0}, c3) FROM p
+end
+cell	fl1.regr_r2.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT regr_r2(c3, {0}) FROM p
+end
+cell	fl1.regr_r2.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(NULL, c0) FROM p
+end
+cell	fl1.regr_r2.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(c0, NULL) FROM p
+end
+cell	fl1.regr_r2.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(NULL, NULL) FROM p
+end
+cell	fl1.regr_r2.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(CAST(NULL AS DECIMAL(10,2)), c0) FROM p
+end
+cell	fl1.regr_r2.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(c0, CAST(NULL AS DECIMAL(10,2))) FROM p
+end
+cell	fl1.regr_r2.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(c0, CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.regr_r2.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(CAST(NULL AS DATE), c0) FROM p
+end
+cell	fl1.regr_r2.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2(c0, CAST(NULL AS BOOLEAN)) FROM p
+end
+cell	fl1.regr_r2.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT regr_r2('1', 1L) FROM p
+end
+cell	fl1.bitmap_construct_agg.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT bitmap_construct_agg({0}) FROM p
+end
+cell	fl1.bitmap_construct_agg.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg(NULL) FROM p
+end
+cell	fl1.bitmap_construct_agg.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg(CAST(NULL AS INT)) FROM p
+end
+cell	fl1.bitmap_construct_agg.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg(CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.bitmap_construct_agg.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg(CAST(NULL AS DATE)) FROM p
+end
+cell	fl1.bitmap_construct_agg.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg(1) FROM p
+end
+cell	fl1.bitmap_construct_agg.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg('1') FROM p
+end
+cell	fl1.bitmap_construct_agg.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_construct_agg(1.5D) FROM p
+end
+cell	fl1.bitmap_or_agg.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT bitmap_or_agg({0}) FROM p
+end
+cell	fl1.bitmap_or_agg.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_or_agg(NULL) FROM p
+end
+cell	fl1.bitmap_or_agg.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_or_agg(CAST(NULL AS BINARY)) FROM p
+end
+cell	fl1.bitmap_or_agg.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_or_agg(CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.bitmap_or_agg.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_or_agg('1') FROM p
+end
+cell	fl1.bitmap_or_agg.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_or_agg(1L) FROM p
+end
+cell	fl1.bitmap_and_agg.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT bitmap_and_agg({0}) FROM p
+end
+cell	fl1.bitmap_and_agg.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_and_agg(NULL) FROM p
+end
+cell	fl1.bitmap_and_agg.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_and_agg(CAST(NULL AS BINARY)) FROM p
+end
+cell	fl1.bitmap_and_agg.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_and_agg(CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.bitmap_and_agg.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_and_agg('1') FROM p
+end
+cell	fl1.bitmap_and_agg.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_and_agg(1L) FROM p
+end
+cell	fl1.bitmap_bucket_number.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT bitmap_bucket_number({0}) FROM p
+end
+cell	fl1.bitmap_bucket_number.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(NULL) FROM p
+end
+cell	fl1.bitmap_bucket_number.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(CAST(NULL AS INT)) FROM p
+end
+cell	fl1.bitmap_bucket_number.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(CAST(NULL AS BIGINT)) FROM p
+end
+cell	fl1.bitmap_bucket_number.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(CAST(NULL AS DATE)) FROM p
+end
+cell	fl1.bitmap_bucket_number.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(1) FROM p
+end
+cell	fl1.bitmap_bucket_number.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(1L) FROM p
+end
+cell	fl1.bitmap_bucket_number.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number('1') FROM p
+end
+cell	fl1.bitmap_bucket_number.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(1.5D) FROM p
+end
+cell	fl1.bitmap_bucket_number.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(-1) FROM p
+end
+cell	fl1.bitmap_bucket_number.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bucket_number(32769L) FROM p
+end
+cell	fl1.bitmap_bit_position.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT bitmap_bit_position({0}) FROM p
+end
+cell	fl1.bitmap_bit_position.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(NULL) FROM p
+end
+cell	fl1.bitmap_bit_position.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(CAST(NULL AS INT)) FROM p
+end
+cell	fl1.bitmap_bit_position.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(CAST(NULL AS BIGINT)) FROM p
+end
+cell	fl1.bitmap_bit_position.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(CAST(NULL AS DATE)) FROM p
+end
+cell	fl1.bitmap_bit_position.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(1) FROM p
+end
+cell	fl1.bitmap_bit_position.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(1L) FROM p
+end
+cell	fl1.bitmap_bit_position.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position('1') FROM p
+end
+cell	fl1.bitmap_bit_position.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(1.5D) FROM p
+end
+cell	fl1.bitmap_bit_position.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(-1) FROM p
+end
+cell	fl1.bitmap_bit_position.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_bit_position(32769L) FROM p
+end
+cell	fl1.bitmap_count.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0BD AS DECIMAL(1,0)) AS c7, CAST(0.0BD AS DECIMAL(10,2)) AS c8, CAST(0.0BD AS DECIMAL(38,18)) AS c9, CAST(0.0BD AS DECIMAL(38,38)) AS c10, '' AS c11, '' COLLATE UTF8_LCASE AS c12, X'' AS c13, DATE'2000-01-01' AS c14, TIMESTAMP'2000-01-01 00:00:00' AS c15, INTERVAL '1' DAY AS c16, array(0) AS c17, CAST(NULL AS INT) AS c18, CAST(NULL AS BINARY) AS c19
+question	SELECT bitmap_count({0}) FROM p
+end
+cell	fl1.bitmap_count.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_count(NULL) FROM p
+end
+cell	fl1.bitmap_count.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_count(CAST(NULL AS BINARY)) FROM p
+end
+cell	fl1.bitmap_count.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_count(CAST(NULL AS STRING)) FROM p
+end
+cell	fl1.bitmap_count.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_count('1') FROM p
+end
+cell	fl1.bitmap_count.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT bitmap_count(1) FROM p
+end

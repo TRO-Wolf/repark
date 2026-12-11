@@ -4,6 +4,7 @@
 mod build;
 mod foldable;
 mod offset;
+mod regression;
 mod rules;
 mod table;
 
@@ -12,7 +13,11 @@ use repark_function_api::Declaration;
 
 pub fn declarations() -> Result<Vec<Declaration>, Error> {
     let mut all = Vec::new();
-    for entry in table::entries().into_iter().chain(table::more_entries()) {
+    for entry in table::entries()
+        .into_iter()
+        .chain(table::more_entries())
+        .chain(table::family_entries())
+    {
         all.push(entry.declare()?);
     }
     Ok(all)

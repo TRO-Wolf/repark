@@ -298,6 +298,35 @@ pub fn chained(name: &str, all: &mut [Side], ctx: &Ctx<'_>) -> Vec<Option<DataTy
         .collect()
 }
 
+fn first_steps(all: &[Side]) -> Vec<Option<DataType>> {
+    all.iter()
+        .map(|side| match side.steps.first() {
+            Some(first) if !side.null_literal => Some(first.clone()),
+            Some(_) | None => None,
+        })
+        .collect()
+}
+
+fn nanvl_steps(all: &[Side]) -> Vec<Option<DataType>> {
+    match all {
+        [left, right] if right.data_type == DataType::Null => {
+            vec![None, Some(left.data_type.clone())]
+        }
+        _ => vec![None; all.len()],
+    }
+}
+
+pub fn replaced(name: &str, all: &mut [Side], ctx: &Ctx<'_>) -> Option<Vec<Option<DataType>>> {
+    match name {
+        "equal_null" if all.len() == 2 => {
+            coerce(row("<=>")?, all, ctx);
+            Some(first_steps(all))
+        }
+        "nanvl" => Some(nanvl_steps(all)),
+        _ => None,
+    }
+}
+
 pub fn binary(name: &str, input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     let Some(row) = row(name) else {
         return Err(Refusal::new(

@@ -272,6 +272,9 @@ pub fn chained(
         coercion,
         mode,
     };
+    if let Some(found) = rules::replaced(name, &mut all, &ctx) {
+        return found;
+    }
     rules::chained(name, &mut all, &ctx)
 }
 
