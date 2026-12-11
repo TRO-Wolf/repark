@@ -1,4 +1,4 @@
-use repark_function_api::{Expect, Nullable, ResultType, Site};
+use repark_function_api::{Arguments, Expect, Nullable, ResultType, Site};
 use repark_types::DataType;
 
 use crate::build::{Entry, at, counts, data, each, entry, function, one, repeated};
@@ -170,4 +170,46 @@ pub(crate) fn more_entries() -> Vec<Entry> {
             function("if", if_rule, None),
         ),
     ]
+}
+
+pub(crate) fn family_entries() -> Vec<Entry> {
+    vec![
+        bitmap_position("bitmap_bucket_number"),
+        bitmap_position("bitmap_bit_position"),
+        entry(
+            "bitmap_count",
+            one(&["child"]),
+            data(
+                Arguments::Each {
+                    expected: vec![Expect::Exact(DataType::Binary)],
+                    repeated: None,
+                    site: None,
+                },
+                ResultType::Fixed(DataType::Long),
+                Nullable::Arguments,
+            ),
+        ),
+        entry(
+            "equal_null",
+            one(&["left", "right"]),
+            function("equal_null", crate::compare::equal_null_rule, None),
+        ),
+        entry(
+            "nanvl",
+            one(&["left", "right"]),
+            function("nanvl", crate::compare::nanvl_rule, None),
+        ),
+    ]
+}
+
+fn bitmap_position(name: &'static str) -> Entry {
+    entry(
+        name,
+        one(&["child"]),
+        data(
+            each(vec![Expect::Exact(DataType::Long)]),
+            ResultType::Fixed(DataType::Long),
+            Nullable::Arguments,
+        ),
+    )
 }

@@ -4,6 +4,7 @@
 mod arith;
 mod build;
 mod common;
+mod compare;
 mod math;
 mod random;
 mod rules;
@@ -21,6 +22,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(math::rounding_entries())
         .chain(values::entries())
         .chain(values::more_entries())
+        .chain(values::family_entries())
     {
         all.push(entry.declare()?);
     }

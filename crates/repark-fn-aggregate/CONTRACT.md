@@ -33,3 +33,12 @@ that run each function join their declaration here in stage S4, and until then t
 
 The function families' cards are listed once, in
 [the test kit's contract](../repark-testkit/CONTRACT.md#open-cards-of-the-function-families).
+
+## Per-file rules
+
+What each source file declares, case by case, measured on Spark 4.1.2 (unit FL1, 2026-12-11). A unit that changes what a file declares changes its row here; the map row says only what the file is.
+
+| File | Rules |
+|---|---|
+| `src/table.rs` | `family_entries` declares the nine `regr_*` and the three `bitmap_*_agg` as Spark's analyzed plan holds them (`regr_count` stays `regr_count`, not `count`; `regr_sxx` and `regr_syy` stay themselves). `regr_count` takes a NUMERIC pair (a STRING cast to DOUBLE) and is BIGINT, never null. `regr_sxx`, `regr_syy`, `regr_sxy`, `regr_slope`, `regr_intercept` and `regr_r2` cast both arguments to DOUBLE and are DOUBLE, nullable. A DATE, BOOLEAN or BINARY argument is refused `DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE` (requiredType "NUMERIC" or "DOUBLE"). `bitmap_construct_agg` takes BIGINT with an implicit cast and is BINARY, never null; a position outside 0 to 32767 is Spark's run-time `INVALID_BITMAP_POSITION`, so the statement binds. `bitmap_or_agg` and `bitmap_and_agg` take BINARY exactly (`Arguments::Each { site: None }`: no implicit cast, a NULL literal refused with inputType "VOID") and are BINARY, never null. Binding does not depend on the ANSI mode; `DISTINCT`, `OVER`, `GROUP BY`, `HAVING` and `ORDER BY` bind as for any aggregate, and `FILTER` falls back (card FL1-C2). |
+| `src/regression.rs` | `regr_avgx` and `regr_avgy` take a NUMERIC pair and then `avg`'s result rule (`rules.rs::avg_rule`) over the converted x (`regr_avgx`) or y (`regr_avgy`): a DECIMAL gives avg's widened decimal (DECIMAL(10,2) gives DECIMAL(14,6)), every other type DOUBLE; nullable. |

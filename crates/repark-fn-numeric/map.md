@@ -21,3 +21,4 @@ The crate's contract is [CONTRACT.md](CONTRACT.md).
 | `src/values.rs` | The rest of the numeric table: `bit_count`, `factorial`, shifts, `try_*`, `mod`, `pmod`, `rand`, `randn`, `uniform`. |
 | `src/arith.rs` | `try_add`, `try_subtract`, `try_multiply`, `try_divide`, `try_mod`, `mod`, `pmod` over numbers and strings, with Spark's decimal precision rules; an `INT`, `BIGINT` or `SMALLINT` literal beside a decimal is sized by its digits; two `STRING` operands under ANSI are refused with `BINARY_OP_WRONG_TYPE` only when their types are equal (the same collation), and two of different collations answer `BINARY_OP_DIFF_TYPES`. |
 | `src/random.rs` | `uniform`, the `rand` and `randn` seeds and foldability checks, `assert_true`. |
+| `src/compare.rs` | The `equal_null` and `nanvl` rules. |

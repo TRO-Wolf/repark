@@ -48,6 +48,12 @@ bit_get	getbit	numeric	scalar	2	-
 bit_length	bit_length	string	scalar	1	-
 bit_or	bit_or	aggregate	aggregate	1	-
 bit_xor	bit_xor	aggregate	aggregate	1	-
+bitmap_and_agg	bitmap_and_agg	aggregate	aggregate	1	-
+bitmap_bit_position	bitmap_bit_position	numeric	scalar	1	-
+bitmap_bucket_number	bitmap_bucket_number	numeric	scalar	1	-
+bitmap_construct_agg	bitmap_construct_agg	aggregate	aggregate	1	-
+bitmap_count	bitmap_count	numeric	scalar	1	-
+bitmap_or_agg	bitmap_or_agg	aggregate	aggregate	1	-
 bool_and	bool_and	aggregate	aggregate	1	-
 bool_or	bool_or	aggregate	aggregate	1	-
 boolean	boolean	cast	scalar	1	-
@@ -108,6 +114,7 @@ element_at	element_at	nested	scalar	2	-
 elt	elt	string	scalar	2+	-
 encode	encode	string	scalar	2	-
 endswith	endswith	string	scalar	2	-
+equal_null	equal_null	numeric	scalar	2	-
 every	bool_and	aggregate	aggregate	1	-
 exists	exists	nested	scalar	2	1
 exp	exp	numeric	scalar	1	-
@@ -201,6 +208,7 @@ month	month	datetime	scalar	1	-
 monthname	monthname	datetime	scalar	1	-
 months_between	months_between	datetime	scalar	2,3	-
 named_struct	named_struct	nested	scalar	0+	-
+nanvl	nanvl	numeric	scalar	2	-
 next_day	next_day	datetime	scalar	2	-
 nth_value	nth_value	aggregate	window	2,3	-
 ntile	ntile	aggregate	window	0,1	-
@@ -237,6 +245,15 @@ regexp_instr	regexp_instr	string	scalar	2,3	-
 regexp_like	regexp_like	string	scalar	2	-
 regexp_replace	regexp_replace	string	scalar	3,4	-
 regexp_substr	regexp_substr	string	scalar	2	-
+regr_avgx	regr_avgx	aggregate	aggregate	2	-
+regr_avgy	regr_avgy	aggregate	aggregate	2	-
+regr_count	regr_count	aggregate	aggregate	2	-
+regr_intercept	regr_intercept	aggregate	aggregate	2	-
+regr_r2	regr_r2	aggregate	aggregate	2	-
+regr_slope	regr_slope	aggregate	aggregate	2	-
+regr_sxx	regr_sxx	aggregate	aggregate	2	-
+regr_sxy	regr_sxy	aggregate	aggregate	2	-
+regr_syy	regr_syy	aggregate	aggregate	2	-
 repeat	repeat	string	scalar	2	-
 replace	replace	string	scalar	2,3	-
 reverse	reverse	nested	scalar	1	-

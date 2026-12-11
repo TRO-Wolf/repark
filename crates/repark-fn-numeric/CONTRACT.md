@@ -33,3 +33,12 @@ that run each function join their declaration here in stage S4, and until then t
 
 The function families' cards are listed once, in
 [the test kit's contract](../repark-testkit/CONTRACT.md#open-cards-of-the-function-families).
+
+## Per-file rules
+
+What each source file declares, case by case, measured on Spark 4.1.2 (unit FL1, 2026-12-11). A unit that changes what a file declares changes its row here; the map row says only what the file is.
+
+| File | Rules |
+|---|---|
+| `src/values.rs` | `family_entries` declares FL1's numeric functions. `bitmap_bucket_number` and `bitmap_bit_position` take BIGINT with an implicit cast from INT, DECIMAL, DOUBLE, STRING and NULL, refuse a DATE with `DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE` (requiredType "BIGINT") and return BIGINT, nullable as the argument; no position is refused. `bitmap_count` takes BINARY exactly (`Arguments::Each { site: None }`: no implicit cast, and a NULL literal is refused with inputType "VOID", requiredType "BINARY") and returns BIGINT, nullable as the argument. `equal_null` and `nanvl` have their rules in `compare.rs`. `nullif` and `nullifzero` are not declared (card FL1-C10 of the dialect's contract). |
+| `src/compare.rs` | `equal_null(a, b)` is BOOLEAN, never null. Each argument carries the casts of the null-safe comparison Spark evaluates for it, `a <=> b`, in each ANSI mode: the dialect's chained casts give each argument its first cast, and the rule converts an argument still unlike the comparison type to it, a NULL by retyping it. Over an ARRAY, a MAP or a STRUCT on either side, the other not NULL-typed, it binds only two types equal apart from nullability and keeps both as written; any other such pair falls back as `equal_null over two types the lookup cannot compare` (Spark casts some of these pairs and refuses others: card FL1-C11). A pair with no comparison type falls back by that name too, a map or a variant inside as `an equality over a map or a variant inside equal_null`, and a number against a DATE is refused `DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES` with Spark's `sqlExpr` (`(i <=> dt)`). `nanvl(a, b)` is FLOAT when both arguments are FLOAT (or one is FLOAT and the other NULL), else both are cast to DOUBLE; a NULL-typed argument is cast first to the other argument's type and then to DOUBLE or FLOAT, as Spark casts it; it is nullable when an argument is. |

@@ -22,7 +22,7 @@ b1a	try_subtract	136
 b1a	try_to_binary	94
 b1b	btrim	24
 b1b	endswith	6
-b1b	equal_null	378
+b1b	equal_null	118
 b1b	extract	36
 b1b	find_in_set	24
 b1b	flatten	98
@@ -32,7 +32,6 @@ b1b	locate	60
 b1b	ltrim	24
 b1b	map_contains_key	368
 b1b	mod	136
-b1b	nanvl	378
 b1b	nullif	378
 b1b	nullifzero	98
 b1b	rand	6
@@ -48,7 +47,7 @@ b2	array_union	368
 b2	arrays_overlap	368
 b2	arrays_zip	472
 b2	assert_true	2
-b2	equal_null	378
+b2	equal_null	118
 b2	find_in_set	24
 b2	flatten	98
 b2	inline	98
@@ -60,7 +59,6 @@ b2	locate	60
 b2	map_concat	376
 b2	map_from_entries	98
 b2	mode	98
-b2	nanvl	378
 b2	nullifzero	98
 b2	raise_error	3
 b2	randn	6
