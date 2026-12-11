@@ -11,6 +11,7 @@ pub enum Unsupported {
     Join,
     LateralSubquery,
     Lateral(&'static str),
+    Correlated(&'static str),
     Aggregate,
     GroupingSets(&'static str),
     Window,
@@ -59,6 +60,7 @@ impl Unsupported {
             Unsupported::Join => "a join".to_string(),
             Unsupported::LateralSubquery => "a LATERAL subquery".to_string(),
             Unsupported::Lateral(what) => format!("a LATERAL {what}"),
+            Unsupported::Correlated(what) => format!("a scalar, EXISTS or IN {what}"),
             Unsupported::Aggregate => "GROUP BY or an aggregate".to_string(),
             Unsupported::GroupingSets(what) => format!("GROUPING SETS, ROLLUP or CUBE with {what}"),
             Unsupported::Window => "a window".to_string(),
@@ -141,7 +143,8 @@ impl Unsupported {
             | Unsupported::OuterReference
             | Unsupported::LateralReference
             | Unsupported::LateralSubquery
-            | Unsupported::Lateral(_) => "A4",
+            | Unsupported::Lateral(_)
+            | Unsupported::Correlated(_) => "A4",
             Unsupported::Condition(_) => "A5",
             Unsupported::Lambda
             | Unsupported::Expression(_)

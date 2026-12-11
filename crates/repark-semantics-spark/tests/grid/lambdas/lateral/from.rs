@@ -352,18 +352,6 @@ fn refused_clauses(h: &str) -> Vec<(String, &'static str)> {
             ),
             "an outer reference",
         ),
-        (
-            format!(
-                "SELECT x.id, (SELECT max(d.v) FROM (SELECT y.id AS v FROM {h} y WHERE y.id = x.k) d) AS m FROM {h} x"
-            ),
-            "an outer reference",
-        ),
-        (
-            format!(
-                "SELECT x.id FROM {h} x WHERE x.id IN (SELECT y.id FROM {h} y JOIN {h} z ON z.id = x.k)"
-            ),
-            "an outer reference",
-        ),
     ]
 }
 

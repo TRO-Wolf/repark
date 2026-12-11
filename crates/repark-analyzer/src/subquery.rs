@@ -2,8 +2,8 @@ use std::rc::Rc;
 
 use repark_error::Error;
 use repark_plan_logical::{
-    AggregateDef, ColumnId, Expr as Bound, Plan, Project, ProjectItem, Reference, Subquery,
-    SubqueryKind, WindowDef,
+    AggregateDef, ColumnId, Expr as Bound, Limit, Plan, Project, ProjectItem, Reference, Sort,
+    Subquery, SubqueryKind, WindowDef,
 };
 use repark_plan_spec::{
     Cte, Expr, ExprKind, FilterClause, JoinCondition, JoinKind as Written, Origin, Relation,
@@ -14,6 +14,7 @@ use repark_types::DataType;
 use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::group::qualified;
+use crate::lateral::{generates_from_outer, holds_a_map, unordered_outer};
 use crate::lookup::{Found, Lookup};
 use crate::output::{Shape, Subqueried};
 use crate::relation::{Output, OutputItem};
@@ -535,9 +536,38 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Inner, Error> {
         let open = self.opens(stack);
-        let own = open.and_then(|_| own_where(query));
-        let output = self.entered(stack, own, |binder, ctes| binder.query(query, ctes))?;
+        let wide = matches!(open, Some(SubqueryPlace::Where | SubqueryPlace::Select));
+        let held = self.expression.replace((self.outer.len() + 1, open));
+        let (sides, conditions) = reaching(query);
+        let further = sides.len() > 1 || !conditions.is_empty();
+        let output = self.entered(stack, None, |binder, ctes| {
+            if wide {
+                binder.own_where = sides
+                    .iter()
+                    .filter_map(|side| where_of(side))
+                    .chain(conditions)
+                    .collect();
+                binder.own_items = sides.iter().filter_map(|side| items_of(side)).collect();
+            } else {
+                binder.own_where = open.and_then(|_| own_where(query)).into_iter().collect();
+            }
+            binder.query(query, ctes)
+        });
+        self.expression = held;
+        let output = output?;
         let (correlation, names) = correlated(&output.plan, stack);
+        if wide
+            && !correlation.is_empty()
+            && (further || projects_outer(&output.plan))
+            && let Some(read) = unordered_outer(&output.plan, true)
+        {
+            let what = Unsupported::Correlated(if holds_a_map(read) {
+                "subquery with an outer reference of a map type"
+            } else {
+                "subquery with an outer reference of a variant or calendar interval type"
+            });
+            return Err(self.refuse(&what, origin));
+        }
         if let Some(place) = open
             && !correlation.is_empty()
         {
@@ -546,6 +576,10 @@ impl Binder<'_> {
                 let refusal = SubqueryRefusal::Correlated { form, place };
                 return Err(self.place(rules.refuse(&refusal), origin));
             }
+        }
+        if generates_from_outer(&output.plan, true) {
+            let what = Unsupported::Correlated("subquery with a generator over an outer reference");
+            return Err(self.refuse(&what, origin));
         }
         Ok(Inner {
             output,
@@ -637,6 +671,20 @@ impl Binder<'_> {
         Ok((output, correlation))
     }
 
+    pub(crate) fn in_expression(&self) -> bool {
+        self.lateral != Some(self.outer.len())
+            && self
+                .expression
+                .is_some_and(|(level, _)| level == self.outer.len())
+    }
+
+    pub(crate) fn correlated_what(&self, what: &'static str) -> Unsupported {
+        if self.in_expression() {
+            return Unsupported::Correlated(what);
+        }
+        Unsupported::Lateral(what)
+    }
+
     pub(crate) fn outer_refusal(&self, parts: &[String], stack: &ScopeStack) -> Unsupported {
         let lookup = Lookup {
             soft: false,
@@ -648,15 +696,26 @@ impl Binder<'_> {
             .map(|outer| lookup.find(outer, parts, |_| Ok(())));
         let ambiguous = matches!(found, Some(Ok(Found::Ambiguous(_))));
         let one_level = ambiguous || matches!(found, Some(Ok(Found::Bound(()))));
-        if self.lateral != Some(self.outer.len()) || !one_level {
+        let expression = self.in_expression();
+        if (self.lateral != Some(self.outer.len()) && !expression) || !one_level {
             return Unsupported::OuterReference;
+        }
+        if expression
+            && let Some((_, open)) = self.expression
+            && !matches!(open, Some(SubqueryPlace::Where | SubqueryPlace::Select))
+        {
+            return Unsupported::Correlated(if open.is_some() {
+                "subquery in a join condition with an outer reference outside its WHERE"
+            } else {
+                "subquery with an outer reference outside a WHERE or an ungrouped select list"
+            });
         }
         let place = self.subquery_place(stack);
         let listed = matches!(
             place,
             SubqueryPlace::Select | SubqueryPlace::Values | SubqueryPlace::Aggregate
         );
-        Unsupported::Lateral(match place {
+        self.correlated_what(match place {
             _ if listed && (self.collected.is_some() || place == SubqueryPlace::Aggregate) => {
                 "subquery with an outer reference in an aggregate query"
             }
@@ -692,6 +751,31 @@ impl Binder<'_> {
                 )
             })
     }
+}
+
+fn projects_outer(plan: &Plan) -> bool {
+    let mut node = plan;
+    while let Plan::Sort(Sort { input, .. }) | Plan::Limit(Limit { input, .. }) = node {
+        node = input;
+    }
+    let Plan::Project(project) = node else {
+        return false;
+    };
+    let mut open: Vec<&Bound> = project
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            ProjectItem::Define(definition) => Some(&definition.value),
+            ProjectItem::Keep(_) => None,
+        })
+        .collect();
+    while let Some(next) = open.pop() {
+        if matches!(next, Bound::Outer(found) if found.depth == 1) {
+            return true;
+        }
+        open.extend(next.children());
+    }
+    false
 }
 
 fn topped(plan: Plan, items: Vec<ProjectItem>, converted: &[Bound]) -> (Plan, bool) {

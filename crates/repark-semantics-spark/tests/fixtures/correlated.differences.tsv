@@ -1,60 +1,45 @@
 cell	shape	kind	field	engine	spark
-cr.k0	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.k1	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.k14	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.k0	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.k1	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.k14	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.k16	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 cr.k17	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 cr.k18	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-cr.k19	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.k5	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.k19	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
+cr.k5	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 cr.k6	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 cr.k7	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 cr.k8	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 cr.k9	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-cr.s1.fields548	fields	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.fields548	fields	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.fields549	fields	error text	condition	not yet: the expression an extraction with this key	INVALID_EXTRACT_FIELD_TYPE
 cr.s1.fields552	fields	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.fields553	fields	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.fields554	fields	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.fields556	fields	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.fields557	fields	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-cr.s1.held0	held	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.held214	held	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.held226	held	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.holds490	holds	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.holds491	holds	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept512	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept513	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept514	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept515	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept516	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept517	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept518	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept519	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept520	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept521	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept522	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept523	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept524	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept525	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept526	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
-cr.s1.kept527	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
+cr.s1.kept512	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept513	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept518	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept519	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept520	kept	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.kept521	kept	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.kept522	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept523	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept526	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
+cr.s1.kept527	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
 cr.s1.kept528	kept	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 cr.s1.kept529	kept	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-cr.s1.kept530	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.kept531	kept	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept530	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in a window function	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.kept531	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in a window function	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
 cr.s1.kept532	kept	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.kept533	kept	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.kept534	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept535	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
 cr.s1.kept536	kept	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.kept537	kept	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.kept538	kept	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.kept539	kept	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.kept542	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept543	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept544	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.kept545	kept	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.kept538	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+cr.s1.kept539	kept	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+cr.s1.kept544	kept	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
+cr.s1.kept545	kept	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 cr.s1.kinds569	kinds	binding	filters	(exists (col 0) (col 0))	(exists (col 0))
 cr.s1.kinds569	kinds	binding	subqueries	1 exists BOOLEAN false outer 2 columns [INT false] outers [(col 0); (col 0)] items [(lit 1)] keys [] filters [(and (greaterthanorequal (outer (col 0)) (col 1)) (lessthanorequal (outer (col 0)) (lit 1)))] aggregates []	1 exists BOOLEAN false outer 1 columns [INT false] outers [(col 0)] items [(lit 1)] keys [] filters [(and (greaterthanorequal (outer (col 0)) (col 1)) (lessthanorequal (outer (col 0)) (lit 1)))] aggregates []
 cr.s1.kinds588	kinds	binding	filters	(not (exists (col 0) (col 0)))	(not (exists (col 0)))
@@ -72,36 +57,23 @@ cr.s1.kinds721	kinds	column	names	scalarsubquery(a, a)	scalarsubquery(a)
 cr.s1.kinds740	kinds	column	names	exists(a, a)	exists(a)
 cr.s1.kinds759	kinds	column	names	(a IN (listquery(a, a)))	(a IN (listquery(a)))
 cr.s1.kinds778	kinds	column	names	(NOT (b IN (listquery(a, a))))	(NOT (b IN (listquery(a))))
-cr.s1.later136	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later143	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later144	later	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.later148	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.later144	later	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
 cr.s1.later16	later	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.later173	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later188	later	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.later188	later	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
 cr.s1.later194	later	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-cr.s1.later211	later	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.later225	later	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.later227	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.later211	later	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.later225	later	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
 cr.s1.later237	later	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.later244	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.later244	later	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 cr.s1.later250	later	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-cr.s1.later256	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later261	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later269	later	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.later28	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later284	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.later269	later	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
 cr.s1.later299	later	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.later319	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later381	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later383	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later387	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.later389	later	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.named432	named	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.named433	named	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.names146	names	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.names31	names	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.names91	names	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.later383	later	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.named432	named	error text	condition	not yet: a scalar, EXISTS or IN subquery with an ambiguous outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.named433	named	error text	condition	not yet: a scalar, EXISTS or IN subquery with an ambiguous outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.names146	names	error text	condition	not yet: a scalar, EXISTS or IN subquery with an ambiguous outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.names31	names	error text	condition	not yet: a scalar, EXISTS or IN subquery with an ambiguous outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.names91	names	error text	condition	not yet: a scalar, EXISTS or IN subquery with an ambiguous outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.nested201	nested	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.nested216	nested	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.nested34	nested	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -112,125 +84,85 @@ cr.s1.nested44	nested	error text	condition	not yet: the output name of an expres
 cr.s1.nested5	nested	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.nested55	nested	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 cr.s1.nested72	nested	error text	condition	not yet: the output name of an expression in an error	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-cr.s1.nested74	nested	error text	condition	not yet: an outer reference	UNRESOLVED_COLUMN.WITH_SUGGESTION
-cr.s1.outside864	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside865	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside866	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside867	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside868	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside869	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside870	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside871	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside872	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside873	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside874	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside875	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside876	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside877	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside878	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside879	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside880	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
-cr.s1.outside881	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
-cr.s1.outside882	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
-cr.s1.outside883	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
-cr.s1.outside884	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside885	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside886	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside887	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside888	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside889	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside890	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside891	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside892	outside	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.outside893	outside	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.outside894	outside	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.outside895	outside	error text	condition	not yet: an outer reference	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
-cr.s1.outside896	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside897	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside898	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside899	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
-cr.s1.outside900	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside901	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside902	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside903	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside904	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside905	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside906	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside907	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside908	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside909	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside910	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside911	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside912	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside913	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside914	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside915	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside916	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside917	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside918	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside919	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside920	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside921	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside922	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside923	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside924	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside925	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside926	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside927	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside928	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside929	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside930	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside931	outside	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.outside932	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
-cr.s1.outside933	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
-cr.s1.outside934	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
-cr.s1.outside935	outside	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
-cr.s1.placed442	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.placed443	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.placed444	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.placed445	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.nested74	nested	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNRESOLVED_COLUMN.WITH_SUGGESTION
+cr.s1.outside868	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside869	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside870	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside871	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its GROUP BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside872	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside873	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside874	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside875	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside876	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in a window function	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside877	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in a window function	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside878	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in a window function	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside879	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in a window function	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside880	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
+cr.s1.outside881	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
+cr.s1.outside882	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
+cr.s1.outside883	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.AGGREGATE_FUNCTION_MIXED_OUTER_LOCAL_REFERENCES
+cr.s1.outside884	outside	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.outside885	outside	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.outside886	outside	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.outside887	outside	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its HAVING or ORDER BY	answered
+cr.s1.outside892	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+cr.s1.outside893	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+cr.s1.outside894	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+cr.s1.outside895	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	INVALID_LIMIT_LIKE_EXPRESSION.IS_UNFOLDABLE
+cr.s1.outside896	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside897	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside898	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside899	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in an aggregate query	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE
+cr.s1.outside932	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
+cr.s1.outside933	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
+cr.s1.outside934	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
+cr.s1.outside935	outside	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.ACCESSING_OUTER_QUERY_COLUMN_IS_NOT_ALLOWED
+cr.s1.placed442	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.placed443	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.placed444	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.placed445	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.s1.placed446	placed	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT
 cr.s1.placed447	placed	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT
 cr.s1.placed450	placed	error text	condition	not yet: the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
 cr.s1.placed451	placed	error text	condition	not yet: the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
-cr.s1.placed454	placed	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.placed455	placed	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.placed456	placed	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.placed457	placed	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.placed458	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.placed459	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.placed470	placed	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
-cr.s1.placed471	placed	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
-cr.s1.placed472	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.placed473	placed	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places109	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.placed454	placed	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.placed455	placed	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.placed456	placed	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.placed457	placed	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.placed458	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.placed459	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.placed470	placed	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
+cr.s1.placed471	placed	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
+cr.s1.placed472	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.placed473	placed	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places109	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.s1.places112	places	error text	condition	not yet: the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
-cr.s1.places147	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.places147	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.s1.places152	places	error text	condition	not yet: the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
 cr.s1.places157	places	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT
-cr.s1.places164	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places165	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places167	places	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.places170	places	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.places184	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places193	places	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.places199	places	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.places209	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places220	places	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.places234	places	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
-cr.s1.places236	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.places164	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places165	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places167	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.places170	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.places184	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places193	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.places199	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.places209	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places220	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.places234	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
+cr.s1.places236	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.s1.places241	places	error text	condition	not yet: the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
 cr.s1.places294	places	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT
-cr.s1.places3	places	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
-cr.s1.places318	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places334	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places349	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
+cr.s1.places3	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
+cr.s1.places318	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places334	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places349	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.s1.places352	places	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT
-cr.s1.places361	places	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
-cr.s1.places379	places	error text	condition	not yet: an outer reference	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
-cr.s1.places380	places	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
-cr.s1.places41	places	refuses where Spark answers	outcome	not yet: an outer reference	answered
-cr.s1.places42	places	error text	condition	not yet: an outer reference	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
+cr.s1.places361	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
+cr.s1.places379	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION
+cr.s1.places380	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY
+cr.s1.places41	places	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.s1.places42	places	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.MUST_AGGREGATE_CORRELATED_SCALAR_SUBQUERY
 cr.s1.predicates215	predicates	binding	filters	(insubquery (col 0) (listquery (col 0) (col 0)))	(insubquery (col 0) (listquery (col 0)))
 cr.s1.predicates215	predicates	binding	subqueries	1 in BOOLEAN true outer 2 columns [INT true] outers [(col 0); (col 0)] items [(col 1)] keys [] filters [(and (greaterthanorequal (outer (col 0)) (col 1)) (lessthanorequal (outer (col 0)) (lit 1)))] aggregates []	1 in BOOLEAN true outer 1 columns [INT true] outers [(col 0)] items [(col 1)] keys [] filters [(and (greaterthanorequal (outer (col 0)) (col 1)) (lessthanorequal (outer (col 0)) (lit 1)))] aggregates []
 cr.s1.predicates253	predicates	column	names	scalarsubquery(a, a)	scalarsubquery(a)

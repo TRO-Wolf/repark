@@ -130,7 +130,7 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Vec<Item>, Error> {
         let own = self.lateral == Some(self.outer.len()) && self.collected.is_some();
-        let reach = (self.reaching || own) && !qualifier.is_empty();
+        let reach = (self.reaching || own) && !qualifier.is_empty() && !self.in_expression();
         let Some(scope) = stack.innermost().filter(|scope| !scope.entries.is_empty()) else {
             if reach && let Some(items) = self.outer_star(item, qualifier)? {
                 return Ok(items);

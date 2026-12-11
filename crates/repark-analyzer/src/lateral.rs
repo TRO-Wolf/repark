@@ -343,7 +343,7 @@ fn holds(data_type: &DataType, kind: fn(&DataType) -> bool) -> bool {
     false
 }
 
-fn holds_a_map(data_type: &DataType) -> bool {
+pub(crate) fn holds_a_map(data_type: &DataType) -> bool {
     holds(data_type, |found| matches!(found, DataType::Map { .. }))
 }
 
@@ -377,7 +377,11 @@ fn one_row(plan: &Plan) -> bool {
     if let Plan::Generate(generate) = node {
         node = &generate.input;
     }
-    matches!(node, Plan::Values(values) if values.columns.is_empty() && values.rows.len() == 1)
+    no_from(node)
+}
+
+fn no_from(plan: &Plan) -> bool {
+    matches!(plan, Plan::Values(values) if values.columns.is_empty() && values.rows.len() == 1)
 }
 
 fn pulled_out(access: &ElementAccess, level: u32) -> bool {
@@ -400,10 +404,11 @@ enum Lift {
     Always,
 }
 
-fn lift_below(node: &Plan, lift: Lift) -> Lift {
+fn lift_below(node: &Plan, lift: Lift, expression: bool) -> Lift {
     match node {
         Plan::Project(_) | Plan::Filter(_) | Plan::Sort(_) | Plan::Generate(_) => lift,
         Plan::Limit(_) | Plan::Window(_) => lift.min(Lift::OuterOnly),
+        Plan::Aggregate(_) if expression => lift.min(Lift::OuterOnly),
         Plan::Scan(_)
         | Plan::Values(_)
         | Plan::Join(_)
@@ -424,7 +429,7 @@ fn lifted(node: &Plan, lift: Lift) -> bool {
                 .any(|found| matches!(found, Bound::Column(_))))
 }
 
-fn unordered_outer(plan: &Plan) -> Option<&DataType> {
+pub(crate) fn unordered_outer(plan: &Plan, expression: bool) -> Option<&DataType> {
     let mut nodes = vec![(plan, 1, Lift::Always)];
     while let Some((node, level, lift)) = nodes.pop() {
         let mut open = if lifted(node, lift) {
@@ -459,7 +464,11 @@ fn unordered_outer(plan: &Plan) -> Option<&DataType> {
         };
         nodes.extend(node.inputs().into_iter().map(|input| {
             let crossed = inner.is_some_and(|inner| std::ptr::eq(inner, input));
-            (input, level + u32::from(crossed), lift_below(node, lift))
+            (
+                input,
+                level + u32::from(crossed),
+                lift_below(node, lift, expression),
+            )
         }));
     }
     None
@@ -487,10 +496,11 @@ fn reachable(mut open: Vec<&Bound>) -> Vec<&Bound> {
     found
 }
 
-fn generates_from_outer(plan: &Plan) -> bool {
+pub(crate) fn generates_from_outer(plan: &Plan, over_a_relation: bool) -> bool {
     let mut open = vec![plan];
     while let Some(node) = open.pop() {
         if let Plan::Generate(found) = node
+            && !(over_a_relation && no_from(&found.input))
             && reachable(found.call.arguments.iter().collect())
                 .into_iter()
                 .any(|expr| matches!(expr, Bound::Outer(_)))
@@ -647,10 +657,14 @@ impl Binder<'_> {
         let left = self.source(sides[0], ctes)?;
         let stack = stack_of(left.entries);
         let (output, correlation) = self.lateral_inner(query, &stack)?;
-        if left_outer && generates_from_outer(&output.plan) {
+        if left_outer && generates_from_outer(&output.plan, false) {
             let what = Unsupported::Lateral(
                 "subquery with a generator over an outer reference under a left join",
             );
+            return Err(self.refuse(&what, &query.origin));
+        }
+        if generates_from_outer(&output.plan, true) {
+            let what = Unsupported::Lateral("subquery with a generator over an outer reference");
             return Err(self.refuse(&what, &query.origin));
         }
         if reachable(planned(&output.plan))
@@ -661,7 +675,7 @@ impl Binder<'_> {
             return Err(self.refuse(&what, &query.origin));
         }
         if (on.is_some() || !one_row(&output.plan))
-            && let Some(read) = unordered_outer(&output.plan)
+            && let Some(read) = unordered_outer(&output.plan, false)
         {
             let what = Unsupported::Lateral(if holds_a_map(read) {
                 "subquery with an outer reference of a map type"

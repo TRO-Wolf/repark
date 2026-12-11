@@ -707,7 +707,7 @@ impl Binder<'_> {
         match found {
             Found::Bound(_) if self.window_place == Some(crate::rules::WindowPlace::Window) => {
                 let what =
-                    Unsupported::Lateral("subquery with an outer reference in a window function");
+                    self.correlated_what("subquery with an outer reference in a window function");
                 Err(self.refuse(&what, origin))
             }
             Found::Bound(typed) => Ok(Some(typed)),

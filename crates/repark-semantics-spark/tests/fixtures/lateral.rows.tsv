@@ -238,10 +238,10 @@ sel.S51	SELECT x.id, s2.c FROM ice.ns.h x, LATERAL (SELECT s1.c FROM ice.ns.h y,
 sel.S52	SELECT x.id FROM ice.ns.h x WHERE EXISTS (SELECT 1 FROM ice.ns.h y, LATERAL (SELECT y.k + 1 AS c) s WHERE s.c = x.id)	[(1,), (2,), (3,)]	id	int	-	binds
 sel.S53	SELECT x.id, s.c FROM ice.ns.h x, LATERAL (SELECT x.k + rand(0) AS c) s	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL subquery that is not deterministic
 sel.S54	SELECT x.id, s2.c FROM ice.ns.h x, LATERAL (SELECT s1.c FROM ice.ns.h y, LATERAL (SELECT x.id AS c) s1) s2	ERROR UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	-	-	-	a LATERAL subquery with an outer reference in a nested LATERAL join
-sel.S55	SELECT x.id, (SELECT x.k + 1) AS c FROM ice.ns.h x	[(1, 2), (2, 3), (3, None), (4, 1)]	id|c	int|int	-	an outer reference
-sel.S56	SELECT x.id, (SELECT x.k + y.id FROM ice.ns.h y WHERE y.id = 1) AS c FROM ice.ns.h x	[(1, 2), (2, 3), (3, None), (4, 1)]	id|c	int|int	-	an outer reference
-sel.S57	SELECT x.id FROM ice.ns.h x WHERE EXISTS (SELECT x.k)	[(1,), (2,), (3,), (4,)]	id	int	-	an outer reference
-sel.S58	SELECT x.id FROM ice.ns.h x WHERE x.id IN (SELECT x.k FROM ice.ns.h y)	[(1,), (2,)]	id	int	-	an outer reference
+sel.S55	SELECT x.id, (SELECT x.k + 1) AS c FROM ice.ns.h x	[(1, 2), (2, 3), (3, None), (4, 1)]	id|c	int|int	-	rows
+sel.S56	SELECT x.id, (SELECT x.k + y.id FROM ice.ns.h y WHERE y.id = 1) AS c FROM ice.ns.h x	[(1, 2), (2, 3), (3, None), (4, 1)]	id|c	int|int	-	rows
+sel.S57	SELECT x.id FROM ice.ns.h x WHERE EXISTS (SELECT x.k)	[(1,), (2,), (3,), (4,)]	id	int	-	rows
+sel.S58	SELECT x.id FROM ice.ns.h x WHERE x.id IN (SELECT x.k FROM ice.ns.h y)	[(1,), (2,)]	id	int	-	rows
 sel.S59	SELECT s.* FROM ice.ns.h x, LATERAL (SELECT x.*) s	[(1, [1, 2, 3], [10, 20], {'a': 1, 'b': 2}, {'a': 10, 'c': 3}, 'x', 1, [Row(x=1, y='a'), Row(x=2, y='b')], '{"f1":"a","f2":"1"}'), (2, [4, None], [None], {'c': None}, {}, None, 2, [None, Row(x=4, y=None)], '{"f1":"b"}'), (3, None, [], None, None, 'y', None, None, None), (4, [], [5, 6, 7], {}, {'z': 1}, 'z', 0, [], 'oops')]	id|a|b|m|n|s|k|p|j	int|array<int>|array<int>|map<string not null,int>|map<string not null,int>|string|int|array<struct<x:int,y:string>>|string	-	rows
 sel.S60	SELECT x.id, c FROM ice.ns.h x, LATERAL (SELECT x.k AS c)	[(1, 1), (2, 2), (3, None), (4, 0)]	id|c	int|int	-	rows
 sel.S61	SELECT x.id, s.c FROM ice.ns.h x, ice.ns.h z, LATERAL (SELECT k AS c) s	ERROR UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	-	-	-	a LATERAL subquery with an ambiguous outer reference
@@ -485,9 +485,9 @@ sfr.F55	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT d.c FROM (SELECT x.k A
 sfr.F56	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT d.c FROM (SELECT sum(y.id) OVER (ORDER BY x.k) AS c FROM ice.ns.h y) d) s	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.CORRELATED_REFERENCE	-	-	-	a LATERAL subquery with an outer reference in a window function
 sfr.F57	SELECT w.id FROM ice.ns.h w WHERE EXISTS (SELECT 1 FROM ice.ns.h x, LATERAL (SELECT d.v FROM (SELECT y.id AS v FROM ice.ns.h y WHERE y.id = x.k) d) s WHERE x.id = w.id)	[(1,), (2,)]	id	int	-	binds
 sfr.F58	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT t.w FROM ice.ns.h y, LATERAL (SELECT d.w FROM (SELECT z.id AS w FROM ice.ns.h z WHERE z.id = y.k) d) t WHERE y.id = x.id) s	[(1, 1), (2, 2)]	id|w	int|int	-	rows
-sfr.F59	SELECT x.id, (SELECT max(d.v) FROM (SELECT y.id AS v FROM ice.ns.h y WHERE y.id = x.k) d) AS m FROM ice.ns.h x	[(1, 1), (2, 2), (3, None), (4, None)]	id|m	int|int	-	an outer reference
-sfr.F60	SELECT x.id FROM ice.ns.h x WHERE EXISTS (SELECT 1 FROM (SELECT y.id FROM ice.ns.h y WHERE y.id = x.k) d)	[(1,), (2,)]	id	int	-	an outer reference
-sfr.F61	SELECT x.id FROM ice.ns.h x WHERE x.id IN (SELECT y.id FROM ice.ns.h y JOIN ice.ns.h z ON z.id = x.k)	[(1,), (2,)]	id	int	-	an outer reference
+sfr.F59	SELECT x.id, (SELECT max(d.v) FROM (SELECT y.id AS v FROM ice.ns.h y WHERE y.id = x.k) d) AS m FROM ice.ns.h x	[(1, 1), (2, 2), (3, None), (4, None)]	id|m	int|int	-	rows
+sfr.F60	SELECT x.id FROM ice.ns.h x WHERE EXISTS (SELECT 1 FROM (SELECT y.id FROM ice.ns.h y WHERE y.id = x.k) d)	[(1,), (2,)]	id	int	-	rows
+sfr.F61	SELECT x.id FROM ice.ns.h x WHERE x.id IN (SELECT y.id FROM ice.ns.h y JOIN ice.ns.h z ON z.id = x.k)	[(1,), (2,)]	id	int	-	rows
 sfr.F62	SELECT x.id, s.* FROM (SELECT id, k FROM ice.ns.h) x, LATERAL (SELECT d.* FROM (SELECT x.*) d) s	[(1, 1, 1), (2, 2, 2), (3, 3, None), (4, 4, 0)]	id|id|k	int|int|int	-	rows
 sfr.F63	SELECT x.id, s.* FROM ice.ns.h x JOIN LATERAL (SELECT d.v FROM (SELECT y.id AS v FROM ice.ns.h y WHERE y.id <= x.id) d) s ON s.v > 1	[(2, 2), (3, 2), (3, 3), (4, 2), (4, 3), (4, 4)]	id|v	int|int	-	rows
 sfr.F64	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT d.v FROM (SELECT y.id AS v FROM ice.ns.h y WHERE y.id = x.k AND rand() < 2) d) s	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.NON_DETERMINISTIC_LATERAL_SUBQUERIES	-	-	-	a LATERAL subquery that is not deterministic
@@ -508,7 +508,7 @@ sfr.F78	SELECT x.id, s.* FROM (SELECT id, k FROM ice.ns.h) x, LATERAL (SELECT d.
 sfr.F79	SELECT * FROM (SELECT id AS lid, k AS lk FROM ice.ns.h) x, LATERAL (SELECT y.k FROM ice.ns.h y JOIN ice.ns.h z ON z.id = lk) s	[(1, 1, 0), (1, 1, 1), (1, 1, 2), (1, 1, None), (2, 2, 0), (2, 2, 1), (2, 2, 2), (2, 2, None)]	lid|lk|k	int|int|int	-	rows
 view.V01	SELECT id, v FROM ice.ns.h x LATERAL VIEW explode(array((SELECT max(y.id) FROM ice.ns.h y WHERE y.k = x.k))) t AS v	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	-	-	a LATERAL VIEW over a correlated subquery
 view.V02	SELECT id, v FROM ice.ns.h x LATERAL VIEW OUTER explode(array((SELECT max(y.id) FROM ice.ns.h y WHERE y.k = x.k))) t AS v	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	-	-	a LATERAL VIEW over a correlated subquery
-view.V03	SELECT id, v FROM ice.ns.h x LATERAL VIEW explode(array((SELECT x.k + t.k FROM ice.ns.h t WHERE t.k = 1))) u AS v	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	-	-	an outer reference
+view.V03	SELECT id, v FROM ice.ns.h x LATERAL VIEW explode(array((SELECT x.k + t.k FROM ice.ns.h t WHERE t.k = 1))) u AS v	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	-	-	a LATERAL VIEW over a correlated subquery
 view.V04	SELECT id, v FROM ice.ns.h x LATERAL VIEW explode(array(id, (SELECT max(k) FROM ice.ns.h))) u AS v	[(1, 1), (1, 2), (2, 2), (2, 2), (3, 2), (3, 3), (4, 2), (4, 4)]	id|v	int|int	-	binds
 view.V05	SELECT id, q, v FROM ice.ns.h x LATERAL VIEW posexplode(array((SELECT count(*) FROM ice.ns.h t WHERE t.k = x.k))) u AS q, v	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	-	-	a LATERAL VIEW over a correlated subquery
 view.V06	SELECT id, u.x, u.y FROM ice.ns.h h LATERAL VIEW inline(array(named_struct('x', (SELECT max(t.k) FROM ice.ns.h t WHERE t.k = h.k), 'y', s))) u	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	-	-	the function inline, which the function lookup does not hold
