@@ -4,6 +4,7 @@
 mod build;
 mod create;
 mod elements;
+mod generate;
 mod higher;
 mod order;
 mod rules;
@@ -20,6 +21,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::more_entries())
         .chain(table::array_entries())
         .chain(table::generated())
+        .chain(table::higher_order())
     {
         all.push(entry.declare()?);
     }

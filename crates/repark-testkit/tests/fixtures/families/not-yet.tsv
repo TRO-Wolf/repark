@@ -50,8 +50,6 @@ b2	assert_true	2
 b2	equal_null	118
 b2	find_in_set	24
 b2	flatten	98
-b2	inline	98
-b2	inline_outer	98
 b2	instr	24
 b2	json_tuple	360
 b2	levenshtein	24
@@ -66,7 +64,6 @@ b2	schema_of_csv	2
 b2	schema_of_json	2
 b2	schema_of_xml	2
 b2	sentences	98
-b2	stack	376
 b2	str_to_map	1038
 b2	substring_index	36
 b2	to_csv	84
@@ -189,6 +186,7 @@ g1	try_subtract	8
 g1	try_to_binary	6
 g1	try_to_number	8
 g1	uuid	10
+g2	stack	8
 n1	percentile_approx	25
 n2	histogram_numeric	20
 n2	nth_value	22

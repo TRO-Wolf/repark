@@ -3,6 +3,7 @@ use repark_function_api::{Expect, Facet, GeneratorShape, Kind, Nullable, Place, 
 use crate::build::{Entry, counts, data, each, entry, function, one, repeated};
 use crate::create::{array_rule, map_rule, named_struct_rule};
 use crate::elements::{array_append_rule, array_position_rule, slice_rule};
+use crate::generate::{inline_outer_rule, inline_rule, stack_rule};
 use crate::higher::{
     aggregate_rule, aggregate_variables, entry_variables, map_filter_rule, map_zip_with_rule,
     map_zip_with_variables, transform_keys_rule, transform_values_rule, zip_with_rule,
@@ -250,6 +251,27 @@ pub(crate) fn generated() -> Vec<Entry> {
         .kind(generator(true))
         .shown("posexplode")
         .named(),
+        entry(
+            "inline",
+            one(&["input"]),
+            function("inline", inline_rule, None),
+        )
+        .kind(generator(false))
+        .named(),
+        entry(
+            "inline_outer",
+            one(&["input"]),
+            function("inline_outer", inline_outer_rule, None),
+        )
+        .kind(generator(true))
+        .shown("inline")
+        .named(),
+        entry("stack", repeated(0), function("stack", stack_rule, None)).kind(generator(false)),
+    ]
+}
+
+pub(crate) fn higher_order() -> Vec<Entry> {
+    vec![
         entry(
             "transform",
             one(&["expr", "func"]),

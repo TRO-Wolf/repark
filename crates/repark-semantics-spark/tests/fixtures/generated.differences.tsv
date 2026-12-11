@@ -3,30 +3,28 @@ gn.k0	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_F
 gn.k1	corpus	error text	condition	not yet: a call with named arguments	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k10	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k100	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
-gn.k103	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.k108	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
+gn.k103	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
+gn.k108	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k112	corpus	error text	condition	not yet: a call with named arguments	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k113	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k115	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k118	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k119	corpus	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.k120	corpus	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.k121	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.k122	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
 gn.k125	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k13	corpus	binding	filters	(greaterthan (attribute ?) (lit 3))	(greaterthan (col 1) (lit 3))
 gn.k13	corpus	binding	items	(col 0); (col 0); (uniform (lit 1) (lit 8) (lit 23))	(col 0)
 gn.k132	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.k136	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
+gn.k136	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k138	corpus	refuses where Spark answers	outcome	not yet: a call with a qualified name	answered
 gn.k140	corpus	refuses where Spark answers	outcome	not yet: the function SQL_KEYWORDS	answered
 gn.k142	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k144	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-gn.k145	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.k146	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k147	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k152	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.k155	corpus	error text	condition	not yet: the function stack	NUM_TABLE_VALUE_ALIASES_MISMATCH
+gn.k152	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
+gn.k155	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k156	corpus	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k157	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k158	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
@@ -66,14 +64,12 @@ gn.k235	corpus	binding	filters	(greaterthan (attribute ?) (cast (lit 0.5BD) DOUB
 gn.k235	corpus	binding	items	(col 0); (col 0); (rand (lit 23))	(col 0)
 gn.k237	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
 gn.k24	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k243	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.k245	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.k246	corpus	error text	condition	not yet: the function stack	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES
-gn.k247	corpus	refuses where Spark answers	outcome	not yet: a generator	answered
+gn.k245	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
+gn.k246	corpus	error text	condition	not yet: stack over columns whose types differ, refused with STACK_COLUMN_DIFF_TYPES, a condition repark-error lacks	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES
 gn.k248	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k25	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k250	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k252	corpus	error text	condition	not yet: the function stack	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
+gn.k252	corpus	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k254	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k255	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k260	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
@@ -91,7 +87,6 @@ gn.k288	corpus	refuses where Spark answers	outcome	not yet: shuffle with a seed	
 gn.k29	corpus	error text	condition	not yet: the function nosuchfn	UNRESOLVED_ROUTINE
 gn.k291	corpus	error text	condition	not yet: the expression a range argument that is no whole number	CAST_INVALID_INPUT
 gn.k292	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k295	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.k296	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
 gn.k298	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k299	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -101,7 +96,6 @@ gn.k300	corpus	error text	condition	not yet: the expression a range argument tha
 gn.k301	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k303	corpus	binding	generators	(range 1 36 2 none)	
 gn.k303	corpus	binding	items	(col 0); (window (aggregate sum all (col 0)) (partition) (order asc nulls_first (col 0)) (frame rows (unaryminus (lit 1)) (lit 1))); (col 0)	(col 0); (window (aggregate sum all (col 0)) (partition) (order asc nulls_first (col 0)) (frame rows (unaryminus (lit 1)) (lit 1)))
-gn.k305	corpus	error text	condition	not yet: the function stack	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 gn.k308	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k31	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k310	corpus	error text	condition	not yet: the relation TableArgument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
@@ -117,7 +111,7 @@ gn.k334	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED
 gn.k335	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 gn.k338	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k339	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k340	corpus	error text	condition	not yet: the function inline	NUM_TABLE_VALUE_ALIASES_MISMATCH
+gn.k340	corpus	error text	condition	not yet: the function struct	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k341	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k342	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k344	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
@@ -127,7 +121,6 @@ gn.k350	corpus	refuses where Spark answers	outcome	not yet: the non-scalar funct
 gn.k351	corpus	error text	condition	not yet: a call with named arguments	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k355	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k356	corpus	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.k358	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.k36	corpus	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.k360	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k361	corpus	refuses where Spark answers	outcome	not yet: shuffle with a seed	answered
@@ -139,11 +132,11 @@ gn.k370	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED
 gn.k371	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
 gn.k372	corpus	binding	generators	(range 0 10 1 none)	
 gn.k372	corpus	binding	items	(col 0); (col 0)	(col 0)
-gn.k373	corpus	error text	condition	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES	NON_FOLDABLE_ARGUMENT
+gn.k373	corpus	error text	condition	not yet: a scalar subquery in a table function's argument	NON_FOLDABLE_ARGUMENT
 gn.k374	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k377	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k381	corpus	refuses where Spark answers	outcome	not yet: the function variant_explode	answered
-gn.k382	corpus	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
+gn.k382	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k383	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k384	corpus	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
 gn.k385	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -171,13 +164,12 @@ gn.k416	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED
 gn.k42	corpus	binding	filters	(isnotnull (attribute ?))	(isnotnull (col 1))
 gn.k42	corpus	binding	items	(col 0); (attribute ?); (col 0); (scalarsubquery (col 0))	(col 0); (col 1)
 gn.k420	corpus	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
-gn.k421	corpus	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k422	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k424	corpus	error text	condition	not yet: a call with named arguments	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k426	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k43	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k431	corpus	error text	condition	not yet: the expression a range argument that is no whole number	FAILED_FUNCTION_CALL
-gn.k433	corpus	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
+gn.k433	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k436	corpus	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
 gn.k437	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k439	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -212,7 +204,6 @@ gn.k50	corpus	error text	condition	not yet: the function posexplode	WRONG_NUM_AR
 gn.k51	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k54	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.k56	corpus	error text	condition	not yet: a call with named arguments	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k57	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.k58	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k59	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k61	corpus	error text	condition	not yet: the function redact_surrogate_boom	UNRESOLVED_ROUTINE
@@ -221,7 +212,6 @@ gn.k64	corpus	error text	condition	not yet: the function boom	UNRESOLVED_ROUTINE
 gn.k67	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k68	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k69	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k75	corpus	refuses where Spark answers	outcome	not yet: a generator	answered
 gn.k77	corpus	error text	condition	not yet: the relation TableArgument	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k78	corpus	binding	filters	(greaterthan (attribute ?) (cast (lit 0.5BD) DOUBLE))	(greaterthan (col 1) (cast (lit 0.5BD) DOUBLE))
 gn.k78	corpus	binding	items	(col 0); (col 0); (rand (lit 23))	(col 0)
@@ -235,138 +225,10 @@ gn.k93	corpus	binding	items	(col 0); (col 0); (randstr (lit 5) (lit 23))	(col 0)
 gn.k95	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k97	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k98	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-gn.s1.calls104	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls110	calls	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls111	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.calls132	calls	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.calls133	calls	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls147	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls148	calls	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls150	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls178	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls202	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls212	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.calls222	calls	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.calls243	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls247	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls255	calls	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.calls264	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls265	calls	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls268	calls	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.calls269	calls	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls286	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls292	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls293	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls3	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.calls39	calls	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.calls49	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls5	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls56	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls57	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.calls68	calls	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.calls75	calls	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.calls96	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.calls98	calls	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions500	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions501	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions502	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions503	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions504	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions505	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions506	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions507	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions508	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions509	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions510	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions511	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions512	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions513	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions514	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions515	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions516	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions517	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions518	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions519	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions520	functions	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.functions521	functions	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.functions522	functions	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.functions523	functions	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.functions524	functions	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.functions525	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions526	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions527	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions528	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions529	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions530	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions531	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions532	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions533	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions534	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions535	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions536	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions537	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions538	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions539	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions540	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions541	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions542	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions543	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions544	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions545	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions546	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions547	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions548	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions549	functions	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions550	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions551	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions552	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions553	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions554	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions555	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions556	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions557	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions558	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions559	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions560	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions561	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions562	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions563	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions564	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions565	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions566	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions567	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions568	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions569	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions570	functions	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.functions571	functions	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.functions572	functions	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.functions573	functions	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.functions574	functions	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.functions575	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions576	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions577	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions578	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions579	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions580	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions581	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions582	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions583	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions584	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions585	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions586	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions587	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions588	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions589	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions590	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions591	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions592	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions593	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions594	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions595	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions596	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions597	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions598	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.functions599	functions	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.functions600	functions	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.functions601	functions	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.functions602	functions	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
@@ -417,121 +279,42 @@ gn.s1.functions646	functions	error text	condition	not yet: json_tuple over a val
 gn.s1.functions647	functions	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.functions648	functions	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.functions649	functions	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.functions650	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions651	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions652	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions653	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions654	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions655	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions656	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions657	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions658	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions659	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions660	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions661	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions662	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions663	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions664	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions665	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions666	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions667	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions668	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions669	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions670	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions671	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions672	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions673	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions674	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions675	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions676	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions677	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions678	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions679	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions680	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions681	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions682	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions683	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions684	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions685	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions686	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions687	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions688	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions689	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions690	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions691	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions692	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions693	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions694	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions695	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions696	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions697	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions698	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.functions699	functions	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.lateral784	lateral	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lateral785	lateral	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lateral786	lateral	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lateral787	lateral	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lateral792	lateral	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.lateral793	lateral	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.lateral796	lateral	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lateral797	lateral	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.lateral818	lateral	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NOT_GENERATOR	UNSUPPORTED_GENERATOR.NOT_GENERATOR
 gn.s1.lateral819	lateral	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NOT_GENERATOR	UNSUPPORTED_GENERATOR.NOT_GENERATOR
 gn.s1.lateral820	lateral	error text	condition	not yet: the function nope	ROUTINE_NOT_FOUND
 gn.s1.lateral821	lateral	error text	condition	not yet: the function nope	ROUTINE_NOT_FOUND
 gn.s1.lists0	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists1	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.lists100	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists108	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists115	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lists123	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists127	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists129	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists130	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists131	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists139	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists142	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists151	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.lists152	lists	error text	condition	not yet: a generator	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists165	lists	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists167	lists	error text	condition	not yet: a generator	UDTF_ALIAS_NUMBER_MISMATCH
+gn.s1.lists152	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
+gn.s1.lists167	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists172	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists174	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists177	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists180	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists185	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists20	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists206	lists	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists209	lists	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists213	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists215	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lists217	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lists218	lists	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.s1.lists22	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists220	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists230	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.lists24	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.lists245	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists248	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists25	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists259	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists26	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists27	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lists294	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lists295	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists34	lists	error text	condition	not yet: a generator	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.lists37	lists	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists43	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.lists48	lists	error text	condition	not yet: a generator	UDTF_ALIAS_NUMBER_MISMATCH
+gn.s1.lists48	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists53	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.lists54	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.lists59	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.lists62	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists63	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.lists79	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.lists89	lists	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.lists91	lists	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.lists95	lists	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.lists99	lists	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.placed748	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.s1.placed749	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
@@ -550,10 +333,7 @@ gn.s1.select706	select	error text	condition	not yet: the error UDTF_ALIAS_NUMBER
 gn.s1.select708	select	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.select709	select	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.select711	select	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.select713	select	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.select714	select	refuses where Spark answers	outcome	not yet: a generator	answered
-gn.s1.select718	select	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.select719	select	error text	condition	not yet: the function stack	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES
+gn.s1.select719	select	error text	condition	not yet: stack over columns whose types differ, refused with STACK_COLUMN_DIFF_TYPES, a condition repark-error lacks	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES
 gn.s1.select735	select	binding	generators	(generate Explode inner (attribute ?) (output x int false))	(generate Explode inner (attribute a) (output x int false))
 gn.s1.select736	select	binding	generators	(generate Explode inner (attribute ?) (output col int false))	(generate Explode inner (attribute a) (output col int false))
 gn.s1.select739	select	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
@@ -574,10 +354,6 @@ gn.s1.table876	table	error text	condition	not yet: the error NUM_TABLE_VALUE_ALI
 gn.s1.table877	table	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.s1.table890	table	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.s1.table891	table	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
-gn.s1.table896	table	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.table897	table	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.table898	table	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.table899	table	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.table920	table	binding	generators	(range 0 2 1 none)	
 gn.s1.table921	table	binding	generators	(range 0 2 1 none)	
 gn.s1.table930	table	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -594,75 +370,35 @@ gn.s1.table940	table	error text	condition	not yet: a column of an earlier relati
 gn.s1.table941	table	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.s1.table942	table	binding	generators	(generate Explode inner (col 0) (output col int false))	
 gn.s1.table943	table	binding	generators	(generate Explode inner (col 0) (output col int false))	
-gn.s1.tables10	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.tables103	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.tables107	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.tables114	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.tables138	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables153	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.tables176	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.tables19	tables	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.s1.tables190	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables193	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables223	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables225	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables229	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.tables239	tables	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.tables242	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.tables256	tables	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.tables257	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.tables263	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.tables274	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.tables279	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables287	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.tables4	tables	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.s1.tables52	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.tables64	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.tables87	tables	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.s1.tables97	tables	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.s1.views106	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views112	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views117	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.views149	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.views15	views	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.views157	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.views161	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views164	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views166	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views168	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.views173	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.views175	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.views182	views	error text	condition	not yet: the function stack	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views183	views	error text	condition	not yet: the function stack	UDTF_ALIAS_NUMBER_MISMATCH
+gn.s1.views182	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
+gn.s1.views183	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views186	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.views201	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views210	views	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.views228	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views233	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views258	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.views267	views	error text	condition	not yet: the function stack	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views272	views	refuses where Spark answers	outcome	not yet: the function stack	answered
+gn.s1.views267	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views273	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.views275	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views280	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views283	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views285	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views289	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views291	views	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.s1.views297	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views298	views	error text	condition	not yet: the function inline	UDTF_ALIAS_NUMBER_MISMATCH
+gn.s1.views298	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views299	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views38	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.views50	views	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
-gn.s1.views69	views	error text	condition	not yet: the function inline_outer	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views7	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views72	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views74	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+gn.s1.views69	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views77	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views8	views	error text	condition	not yet: the function stack	UDTF_ALIAS_NUMBER_MISMATCH
-gn.s1.views80	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views81	views	error text	condition	not yet: the function inline	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
-gn.s1.views82	views	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
+gn.s1.views8	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.s1.views94	views	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.x0.call0	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x0.call1	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
@@ -700,42 +436,30 @@ gn.x0.placed5	placed	error text	condition	not yet: the error UNSUPPORTED_GENERAT
 gn.x0.placed6	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x0.placed8	placed	error text	condition	not yet: the function struct	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x0.placed9	placed	error text	condition	not yet: the non-scalar function explode	UNSUPPORTED_GENERATOR.OUTSIDE_SELECT
-gn.x0.shape10	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.x0.shape100	shape	error text	condition	not yet: the expression a range step of 0	FAILED_FUNCTION_CALL
 gn.x0.shape101	shape	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
 gn.x0.shape105	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x0.shape107	shape	error text	condition	not yet: the expression a range argument that is no whole number	CAST_OVERFLOW
 gn.x0.shape108	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x0.shape109	shape	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
-gn.x0.shape11	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.x0.shape110	shape	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.x0.shape114	shape	error text	condition	not yet: the expression a range slice count beyond an INT	CAST_OVERFLOW
-gn.x0.shape12	shape	refuses where Spark answers	outcome	not yet: a generator	answered
 gn.x0.shape121	shape	error text	condition	not yet: the expression a range argument that is no whole number	CAST_OVERFLOW
 gn.x0.shape122	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x0.shape124	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
-gn.x0.shape21	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.x0.shape22	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.x0.shape23	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.x0.shape25	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.x0.shape27	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.x0.shape28	shape	error text	condition	not yet: the function inline	UDTF_ALIAS_NUMBER_MISMATCH
-gn.x0.shape29	shape	error text	condition	not yet: a generator	UDTF_ALIAS_NUMBER_MISMATCH
-gn.x0.shape30	shape	refuses where Spark answers	outcome	not yet: a generator	answered
+gn.x0.shape28	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
+gn.x0.shape29	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.x0.shape40	shape	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 gn.x0.shape41	shape	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 gn.x0.shape45	shape	error text	condition	not yet: the non-scalar function explode	MISSING_AGGREGATION
 gn.x0.shape46	shape	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 gn.x0.shape47	shape	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 gn.x0.shape53	shape	error text	condition	not yet: the expression a window function in a generator argument	INTERNAL_ERROR
-gn.x0.shape72	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.x0.shape73	shape	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NOT_GENERATOR	UNSUPPORTED_GENERATOR.NOT_GENERATOR
-gn.x0.shape8	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.x0.shape81	shape	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.x0.shape84	shape	binding	generators	(range 1 4 1 none)	
-gn.x0.shape87	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.x0.shape89	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.x0.shape9	shape	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
 gn.x1.call0	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x1.call1	call	refuses where Spark answers	outcome	not yet: the expression a foldable argument that is not a literal	answered
 gn.x1.call11	call	refuses where Spark answers	outcome	not yet: an offset that is no literal, whose foldability the call does not carry	answered
@@ -772,43 +496,31 @@ gn.x1.placed5	placed	error text	condition	not yet: the error UNSUPPORTED_GENERAT
 gn.x1.placed6	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x1.placed8	placed	error text	condition	not yet: the function struct	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x1.placed9	placed	error text	condition	not yet: the non-scalar function explode	UNSUPPORTED_GENERATOR.OUTSIDE_SELECT
-gn.x1.shape10	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.x1.shape100	shape	error text	condition	not yet: the expression a range step of 0	FAILED_FUNCTION_CALL
 gn.x1.shape101	shape	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
 gn.x1.shape105	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x1.shape107	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x1.shape108	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x1.shape109	shape	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
-gn.x1.shape11	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.x1.shape110	shape	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.x1.shape114	shape	refuses where Spark answers	outcome	not yet: the expression a range slice count beyond an INT	answered
-gn.x1.shape12	shape	refuses where Spark answers	outcome	not yet: a generator	answered
 gn.x1.shape121	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x1.shape122	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.x1.shape124	shape	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
-gn.x1.shape21	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.x1.shape22	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.x1.shape23	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.x1.shape25	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.x1.shape27	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.x1.shape28	shape	error text	condition	not yet: the function inline	UDTF_ALIAS_NUMBER_MISMATCH
-gn.x1.shape29	shape	error text	condition	not yet: a generator	UDTF_ALIAS_NUMBER_MISMATCH
-gn.x1.shape30	shape	refuses where Spark answers	outcome	not yet: a generator	answered
+gn.x1.shape28	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
+gn.x1.shape29	shape	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.x1.shape40	shape	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 gn.x1.shape41	shape	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 gn.x1.shape45	shape	error text	condition	not yet: the non-scalar function explode	MISSING_AGGREGATION
 gn.x1.shape46	shape	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 gn.x1.shape47	shape	refuses where Spark answers	outcome	not yet: the non-scalar function explode	answered
 gn.x1.shape53	shape	error text	condition	not yet: the expression a window function in a generator argument	INTERNAL_ERROR
-gn.x1.shape72	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
 gn.x1.shape73	shape	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NOT_GENERATOR	UNSUPPORTED_GENERATOR.NOT_GENERATOR
-gn.x1.shape8	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
 gn.x1.shape81	shape	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.x1.shape84	shape	binding	generators	(range 1 4 1 none)	
-gn.x1.shape87	shape	refuses where Spark answers	outcome	not yet: the function inline	answered
-gn.x1.shape89	shape	refuses where Spark answers	outcome	not yet: the function stack	answered
-gn.x1.shape9	shape	refuses where Spark answers	outcome	not yet: the function inline_outer	answered
-gn.y0.corp15	corp	error text	condition	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.SCALAR_SUBQUERY_IN_VALUES	NON_FOLDABLE_ARGUMENT
+gn.y0.corp15	corp	error text	condition	not yet: a scalar subquery in a table function's argument	NON_FOLDABLE_ARGUMENT
 gn.y0.win0	win	error text	condition	not yet: the expression a window function in a generator argument	INTERNAL_ERROR
 gn.y0.win1	win	error text	condition	not yet: the expression a window function in a generator argument	INTERNAL_ERROR
 gn.y0.win2	win	error text	condition	not yet: the expression a window function in a generator argument	INTERNAL_ERROR

@@ -271,6 +271,9 @@ impl Binder<'_> {
         query: &Relation,
         stack: &ScopeStack,
     ) -> Result<Typed, Error> {
+        if self.table_arguments {
+            return Err(self.refuse(&Unsupported::TableArgumentSubquery, origin));
+        }
         self.placed(SubqueryForm::Scalar, origin, stack)?;
         let inner = self.inner(SubqueryForm::Scalar, origin, query, stack)?;
         let output = inner.output;
