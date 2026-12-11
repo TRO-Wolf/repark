@@ -14,6 +14,7 @@ use crate::sorted::{normal, raw_end};
 use crate::support::fixture;
 use repark_semantics_spark::SPARK_AGGREGATES;
 
+mod lateral;
 mod sets;
 
 pub fn aggregated() -> AnswerSet {
@@ -312,17 +313,49 @@ fn hides(project: &Project) -> bool {
     }
 }
 
-fn chain(plan: &Plan) -> (Vec<&Plan>, &Plan) {
+fn alias_level(project: &Project) -> bool {
+    let mut current = project;
+    loop {
+        let below: Vec<ColumnId> = current.input.shows().iter().map(|shown| shown.id).collect();
+        let Some((kept, defined)) = current.items.split_at_checked(below.len()) else {
+            return false;
+        };
+        let keeps = kept
+            .iter()
+            .zip(&below)
+            .all(|(item, id)| matches!(item, ProjectItem::Keep(found) if found.id == *id));
+        if !keeps
+            || defined.is_empty()
+            || !defined
+                .iter()
+                .all(|item| matches!(item, ProjectItem::Define(_)))
+        {
+            return false;
+        }
+        match current.input.as_ref() {
+            Plan::Aggregate(_) => return true,
+            Plan::Project(next) => current = next,
+            _ => return false,
+        }
+    }
+}
+
+fn chain(plan: &Plan) -> (Vec<&Plan>, &Plan, bool) {
     let mut nodes: Vec<&Plan> = Vec::new();
     let mut current = plan;
     let mut selected = false;
     let mut grouped = false;
+    let mut lateral = false;
     loop {
         let parent = nodes.last().copied();
         let next = match current {
             Plan::Filter(node) => &node.input,
             Plan::Project(node) if !selected => {
                 selected = !hides(node);
+                &node.input
+            }
+            Plan::Project(node) if !grouped && alias_level(node) => {
+                lateral = true;
                 &node.input
             }
             Plan::Sort(node) if !selected => &node.input,
@@ -333,11 +366,109 @@ fn chain(plan: &Plan) -> (Vec<&Plan>, &Plan) {
                 grouped = !is_distinct(current, parent);
                 &node.input
             }
-            _ => return (nodes, current),
+            _ => return (nodes, current, lateral),
         };
         nodes.push(current);
         current = next;
     }
+}
+
+fn pretty(expr: &Expr, names: &BTreeMap<ColumnId, String>) -> String {
+    match expr {
+        Expr::Column(reference) => names.get(&reference.id).cloned().unwrap_or_default(),
+        Expr::Literal(value) => {
+            let sql = value.sql();
+            sql.strip_prefix('\'')
+                .and_then(|inner| inner.strip_suffix('\''))
+                .map_or_else(|| sql.clone(), str::to_string)
+        }
+        Expr::Cast(cast) => pretty(&cast.input, names),
+        Expr::Call(call) => {
+            let name = call.signature.id().name();
+            let parts: Vec<String> = call
+                .arguments
+                .iter()
+                .map(|argument| pretty(argument, names))
+                .collect();
+            match parts.as_slice() {
+                [left, right] if !name.chars().any(char::is_alphanumeric) => {
+                    format!("({left} {name} {right})")
+                }
+                _ => format!("{name}({})", parts.join(", ")),
+            }
+        }
+        _ => "?".to_string(),
+    }
+}
+
+fn lateral_seen(
+    nodes: &[&Plan],
+    relation: &Plan,
+    columns: &[ColumnId],
+    targets: bool,
+) -> (Seen, Vec<(String, String)>) {
+    let mut names: BTreeMap<ColumnId, String> = relation
+        .produced()
+        .iter()
+        .map(|column| (column.id, column.label.clone()))
+        .collect();
+    let mut late = Seen {
+        names: BTreeMap::new(),
+        targets,
+    };
+    let mut swaps = Vec::new();
+    for node in nodes.iter().rev() {
+        match node {
+            Plan::Aggregate(aggregate) => {
+                for key in &aggregate.keys {
+                    if let ProjectItem::Define(definition) = key {
+                        let name = pretty(&definition.value, &names);
+                        late.insert(definition.column.id, format!("(attribute {name})"));
+                        names.insert(definition.column.id, name);
+                    }
+                }
+                for definition in &aggregate.aggregates {
+                    let name = definition.column.label.clone();
+                    late.insert(definition.column.id, format!("(attribute {name})"));
+                    names.insert(definition.column.id, name);
+                }
+            }
+            Plan::Project(project) => {
+                for item in &project.items {
+                    let ProjectItem::Define(definition) = item else {
+                        continue;
+                    };
+                    let label = definition.column.label.clone();
+                    let attribute = format!("(attribute {label})");
+                    let text = match &definition.value {
+                        Expr::Column(read) => match columns.iter().position(|id| *id == read.id) {
+                            Some(at) => format!("(col {at})"),
+                            None => format!(
+                                "(attribute {})",
+                                names.get(&read.id).map_or("?", String::as_str)
+                            ),
+                        },
+                        Expr::Literal(_) => attribute,
+                        value => {
+                            swaps.push((render(value, columns, &late), attribute.clone()));
+                            attribute
+                        }
+                    };
+                    late.insert(definition.column.id, text);
+                    names.insert(definition.column.id, label);
+                }
+            }
+            _ => {}
+        }
+    }
+    swaps.sort_by_key(|(text, _)| std::cmp::Reverse(text.len()));
+    (late, swaps)
+}
+
+fn swapped(text: String, swaps: &[(String, String)]) -> String {
+    swaps
+        .iter()
+        .fold(text, |text, (value, named)| text.replace(value, named))
 }
 
 fn define(seen: &mut Seen, items: &[ProjectItem], columns: &[ColumnId]) {
@@ -402,7 +533,7 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
     let Statement::Query(query) = statement else {
         return [Vec::new(), Vec::new(), Vec::new()];
     };
-    let (nodes, relation) = chain(&query.input);
+    let (nodes, relation, lateral) = chain(&query.input);
     let columns: Vec<ColumnId> = relation.shows().iter().map(|shown| shown.id).collect();
     let (sets_at, above) = above_sets(&nodes, &columns);
     for (at, node) in nodes.iter().enumerate().rev() {
@@ -420,6 +551,11 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
             _ => {}
         }
     }
+    let (late, swaps) = if lateral {
+        lateral_seen(&nodes, relation, &columns, seen.targets)
+    } else {
+        (seen.clone(), Vec::new())
+    };
     let mut keys = Vec::new();
     let mut filters = Vec::new();
     let mut aggregates = Vec::new();
@@ -440,7 +576,7 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
                         } else {
                             "nulls_last"
                         },
-                        render(&key.value, shown, &seen)
+                        swapped(render(&key.value, shown, &late), &swaps)
                     ));
                 }
             }
@@ -472,7 +608,9 @@ pub fn lines_seen(statement: &Statement, mut seen: Seen) -> [Vec<String>; 3] {
                     keys.push(format!("(group {})", render(&value, &columns, &seen)));
                 }
             }
-            Plan::Filter(filter) => filters.push(render(&filter.condition, shown, &seen)),
+            Plan::Filter(filter) => {
+                filters.push(swapped(render(&filter.condition, shown, &late), &swaps));
+            }
             _ => {}
         }
     }
