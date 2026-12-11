@@ -424,6 +424,7 @@ impl Binder<'_> {
                     shape: Shape::Literal(Scalar::Integer(shift)),
                 },
             ],
+            None,
         )?;
         let masking = self.declared(&ask.origin, "&", 2)?;
         let masked = self.call_typed(
@@ -436,6 +437,7 @@ impl Binder<'_> {
                     shape: Shape::Literal(Scalar::Long(1)),
                 },
             ],
+            None,
         )?;
         Ok(Bound::Cast(Cast {
             input: Box::new(masked.expr),

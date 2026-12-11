@@ -47,6 +47,7 @@ impl Binder<'_> {
                 },
                 low,
             ],
+            None,
         )?;
         let at_most = self.declared(origin, form.upper, 2)?;
         let from_above = self.call_typed(
@@ -59,9 +60,10 @@ impl Binder<'_> {
                 },
                 high,
             ],
+            None,
         )?;
         let both = self.declared(origin, form.both, 2)?;
-        let joined = self.call_typed(origin, both, vec![from_below, from_above])?;
+        let joined = self.call_typed(origin, both, vec![from_below, from_above], None)?;
         Ok(Typed {
             expr: joined.expr,
             shape: Shape::Call {

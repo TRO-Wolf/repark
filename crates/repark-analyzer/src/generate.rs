@@ -206,7 +206,7 @@ impl Binder<'_> {
             let what = Unsupported::Expression("a window function in a generator argument");
             return Err(self.refuse(&what, origin));
         }
-        let typed = self.call_typed(origin, declaration, given)?;
+        let typed = self.call_typed(origin, declaration, given, None)?;
         let Bound::Call(call) = typed.expr else {
             return Err(self.refuse(&Unsupported::FunctionKind(name.to_string()), origin));
         };

@@ -239,7 +239,8 @@ impl<'a> Binder<'a> {
         {
             return self.between(&expr.origin, form, &arguments, stack);
         }
-        self.call(&expr.origin, single, &arguments, stack)
+        let written = matches!(scope, CallScope::Any).then_some(single.as_str());
+        self.call_as(&expr.origin, single, &arguments, stack, written)
     }
 
     pub(crate) fn call(
@@ -248,6 +249,17 @@ impl<'a> Binder<'a> {
         name: &str,
         args: &[&Expr],
         stack: &ScopeStack,
+    ) -> Result<Typed, Error> {
+        self.call_as(origin, name, args, stack, None)
+    }
+
+    fn call_as(
+        &mut self,
+        origin: &Origin,
+        name: &str,
+        args: &[&Expr],
+        stack: &ScopeStack,
+        written: Option<&str>,
     ) -> Result<Typed, Error> {
         if crate::lambda::holds_lambda(args)
             || (args.len() > 1 && self.takes_lambdas(name, args.len()))
@@ -259,7 +271,7 @@ impl<'a> Binder<'a> {
         for arg in args {
             given.push(self.expr(arg, stack)?);
         }
-        self.call_typed(origin, declaration, given)
+        self.call_typed(origin, declaration, given, written)
     }
 
     pub(crate) fn is_aggregate(&self, name: &str, count: usize) -> bool {
@@ -379,7 +391,10 @@ impl<'a> Binder<'a> {
         origin: &Origin,
         declaration: &Declaration,
         mut given: Vec<Typed>,
+        written: Option<&str>,
     ) -> Result<Typed, Error> {
+        let output = self.inputs.dialect.output();
+        let spoken = written.and_then(|name| output.spoken(name, given.len()));
         let defaults = defaulted(declaration, given.len());
         let text_default = defaults
             .iter()
@@ -411,8 +426,8 @@ impl<'a> Binder<'a> {
             coercion: self.coercion(),
         };
         let texts: Vec<Option<String>> = shapes.iter().map(|shape| self.sql_of(shape)).collect();
-        let spelled = rules
-            .spelled(declaration.id(), &types, &self.cast_mode())
+        let spelled = spoken
+            .or_else(|| rules.spelled(declaration.id(), &types, &self.cast_mode()))
             .or_else(|| displayed(declaration, types.len()));
         let shape = Shape::Call {
             function: declaration.id().clone(),
@@ -487,7 +502,7 @@ impl<'a> Binder<'a> {
                 for part in parts {
                     inner.push(self.rewritten(origin, part, given)?);
                 }
-                self.call_typed(origin, declaration, inner)
+                self.call_typed(origin, declaration, inner, None)
             }
         }
     }

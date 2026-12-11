@@ -14,10 +14,6 @@ const BOUND: [&str; 12] = [
     "cn.N187", "cn.N188", "cn.N189", "cn.N190",
 ];
 
-const NAMED: [&str; 8] = [
-    "cn.N084", "cn.N088", "cn.N091", "cn.N129", "cn.N225", "cn.N227", "cn.N229", "cn.N231",
-];
-
 type Row = (i64, Option<i64>, Option<i64>, Option<&'static str>);
 
 fn ints(names: &[&str]) -> Vec<Field> {
@@ -146,13 +142,13 @@ fn refused(error: &Error) -> String {
     format!("{} {{{}}}", error.condition().name(), parameters.join(", "))
 }
 
-fn judged() -> (Vec<String>, [usize; 5]) {
+fn judged() -> (Vec<String>, [usize; 4]) {
     let lookup = every_function();
     let world = tables();
     let table = t_rows();
     let cells = std::fs::read_to_string(fixture("canon.rows.tsv")).unwrap();
     let mut wrong = Vec::new();
-    let mut counts = [0; 5];
+    let mut counts = [0; 4];
     for line in cells.lines() {
         let [cell, text, spark, names, types, wanted, group, measured] =
             line.split('\t').collect::<Vec<_>>()[..]
@@ -161,28 +157,18 @@ fn judged() -> (Vec<String>, [usize; 5]) {
         };
         let text = text.replace("\\n", "\n");
         let sorted = text.contains("ORDER BY");
-        let flagged = NAMED.contains(&cell);
         let mine = match bind(&world, &text, false, &lookup) {
             Ok(statement) => {
                 let [shown_names, shown_types, nulls] = shown(&statement);
-                let held = if flagged {
-                    format!("names {shown_names}")
-                } else {
-                    "rows".to_string()
-                };
-                let kept = if flagged {
-                    shown_names != names && measured == format!("nullable {nulls}")
-                } else {
-                    shown_names == names
-                };
-                if !kept || shown_types != types {
+                let held = "rows".to_string();
+                if shown_names != names || shown_types != types {
                     format!("names {shown_names} types {shown_types} nullable {nulls}")
                 } else if group.starts_with("probe.") && !UNEVALUATED.contains(&cell) {
                     catch_unwind(AssertUnwindSafe(|| rows_in(&statement, sorted, &table)))
                         .map_or_else(
                             |_| held.clone(),
                             |rows| {
-                                counts[4] += 1;
+                                counts[3] += 1;
                                 if rows == spark_rows(spark, sorted) {
                                     held.clone()
                                 } else {
@@ -205,7 +191,6 @@ fn judged() -> (Vec<String>, [usize; 5]) {
         counts[match wanted {
             "rows" => 0,
             "spark" => 1,
-            _ if wanted.starts_with("names ") => 3,
             _ => 2,
         }] += 1;
         if mine != wanted {
@@ -217,7 +202,7 @@ fn judged() -> (Vec<String>, [usize; 5]) {
 
 #[test]
 fn every_canonical_form_cell_gives_sparks_names_types_rows_and_parameters_or_falls_back_by_name() {
-    assert_eq!(judged(), (Vec::new(), [151, 13, 105, 8, 88]));
+    assert_eq!(judged(), (Vec::new(), [159, 13, 105, 88]));
 }
 
 fn outcomes() -> Vec<(String, String, String)> {

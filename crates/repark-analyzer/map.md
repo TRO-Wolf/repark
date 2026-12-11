@@ -41,8 +41,8 @@ ids minted right after the schema's) only by the order's `Hidden*` steps and nev
 which reads the settings snapshot once per statement and gives the `Mode`, the `Coercion` and the
 `TypeRules` for it, or the `Unsupported::Setting` a value it does not model is refused with); `NameRules` (8:
 `order`, `qualifier_match`, `qualifiers`, `on_failure`, `step`, `star`, `literal_functions`,
-`lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (2: `name`, and `sql`, the text an error
-quotes); `Operators` (7: `unary`, `binary`, `in_list`, `like`, `between`, `replaced`, a call the dialect
+`lateral_aliases`); `Identifiers` (1: `same`); `OutputNames` (3: `name`, and `sql`, the text an error
+quotes, and `spoken`); `Operators` (7: `unary`, `binary`, `in_list`, `like`, `between`, `replaced`, a call the dialect
 types as another expression, and `case_nullable`); `TypeRules` (15: `written`, `cast`, `case`, `element`,
 `may_be_null`, `chained`, `spelled`, `fails`, `collate`, `collated`, `inline_column`, `set_column`, `set_output`,
 `set_merged`, `set_resolved(operation, types)`: whether the sides already fit, by the dialect's per-operator match (Spark: `UNION` by position, ignoring names and nullability; `INTERSECT`/`EXCEPT` by name)); `RelationRules` (9: `order`, `renamed`, `inline_name`, `inline_arity`,

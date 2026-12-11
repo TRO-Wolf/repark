@@ -498,7 +498,7 @@ impl Binder<'_> {
             return Err(self.refuse(&Unsupported::Expression("IN"), origin));
         };
         let declaration = self.declared(origin, name, 2)?;
-        let resolved = match self.call_typed(origin, declaration, vec![value, column]) {
+        let resolved = match self.call_typed(origin, declaration, vec![value, column], None) {
             Ok(found) => found,
             Err(error) if error.condition() == repark_error::Condition::ReparkNotSupportedYet => {
                 return Err(error);

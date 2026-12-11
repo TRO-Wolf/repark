@@ -102,6 +102,8 @@ pub trait OutputNames {
     fn name(&self, shape: &Shape) -> Option<String>;
 
     fn sql(&self, shape: &Shape) -> Option<String>;
+
+    fn spoken(&self, written: &str, count: usize) -> Option<String>;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
