@@ -14,4 +14,5 @@ mod placement;
 mod printing;
 mod properties;
 mod shapes;
+mod structs;
 mod totality;

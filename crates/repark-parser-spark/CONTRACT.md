@@ -85,3 +85,11 @@ hand-written approach goes back to the owner.
 
 ClickHouse's hand-written parser and its "expected one of" errors; Spark's grammar as the specification. Every
 Rust engine reviewed keeps its parser in a crate of its own.
+
+## Per-file rules
+
+What a source file does case by case, where a unit has set it down.
+
+| File | Rules |
+|---|---|
+| `src/parse/call.rs` | Since unit STR1, `paren_rest`: a parenthesised list of two or more items is the builtin `struct` call marked as the row constructor (`CallScope::Internal`); `STRUCT(...)` keeps `CallScope::Builtin`. The IN-subquery and `VALUES` unpacking sites accept both; PIVOT's `FOR (a, b)` keeps its builtin `struct`. The trees fixture prints both as `builtin`. |

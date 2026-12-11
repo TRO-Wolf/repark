@@ -3,9 +3,9 @@ mod relations;
 mod types;
 
 use repark_analyzer::{
-    Between, Container, Dialect, Identifiers, Inputs, Interpretation, KeyKind, NameRules, Naming,
-    OnFailure, Operators, OutputNames, QualifierMatch, RelationRules, Replaced, Rules, Shape,
-    SortRules, StarTarget, Step, Unsupported, ViewBodies, analyze, refers,
+    Between, Container, Dialect, FieldName, Identifiers, Inputs, Interpretation, KeyKind,
+    NameRules, Naming, OnFailure, Operators, OutputNames, QualifierMatch, RelationRules, Replaced,
+    Rules, Shape, SortRules, StarTarget, Step, Unsupported, ViewBodies, analyze, refers,
 };
 use repark_conf::{Settings, Snapshot};
 use repark_connector_api::{Context, RelationName, TableDescription};
@@ -92,6 +92,10 @@ impl Identifiers for ToyIdentifiers {
 impl OutputNames for ToyOutput {
     fn spoken(&self, _: &str, _: usize) -> Option<String> {
         None
+    }
+
+    fn field(&self, _: &repark_plan_spec::Expr, place: usize, _: bool) -> FieldName {
+        FieldName::Placed(place.to_string())
     }
 
     fn name(&self, shape: &Shape) -> Option<String> {

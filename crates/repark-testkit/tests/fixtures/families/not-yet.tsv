@@ -11,7 +11,6 @@ b1a	replace	60
 b1a	rpad	24
 b1a	sequence	780
 b1a	split_part	24
-b1a	struct	472
 b1a	to_binary	94
 b1a	to_json	74
 b1a	try_add	136
@@ -45,7 +44,7 @@ b2	array_except	368
 b2	array_intersect	368
 b2	array_union	368
 b2	arrays_overlap	368
-b2	arrays_zip	472
+b2	arrays_zip	470
 b2	assert_true	2
 b2	equal_null	118
 b2	find_in_set	24

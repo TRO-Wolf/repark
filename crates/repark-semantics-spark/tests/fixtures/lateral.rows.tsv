@@ -44,7 +44,7 @@ lat.L43	SELECT explode.col FROM ice.ns.h, LATERAL explode(a)	ERROR UNRESOLVED_CO
 lat.L44	SELECT t.* FROM ice.ns.h, LATERAL posexplode(a) t	[(0, 1), (0, 4), (1, 2), (1, None), (2, 3)]	pos|col	int not null|int	-	rows
 lat.L45	SELECT * FROM (SELECT id, a FROM ice.ns.h) s, LATERAL posexplode(a)	[(1, [1, 2, 3], 0, 1), (1, [1, 2, 3], 1, 2), (1, [1, 2, 3], 2, 3), (2, [4, None], 0, 4), (2, [4, None], 1, None)]	id|a|pos|col	int|array<int>|int not null|int	-	rows
 lat.L46	SELECT id, c0 FROM ice.ns.h, LATERAL json_tuple('{"f1":"z"}', 'f1')	[(1, 'z'), (2, 'z'), (3, 'z'), (4, 'z')]	id|c0	int|string	-	rows
-lat.L47	SELECT id, col1, col2 FROM ice.ns.h, LATERAL inline(array(struct(1, 'a'), struct(2, 'b')))	[(1, 1, 'a'), (1, 2, 'b'), (2, 1, 'a'), (2, 2, 'b'), (3, 1, 'a'), (3, 2, 'b'), (4, 1, 'a'), (4, 2, 'b')]	id|col1|col2	int|int not null|string not null	-	the function struct, which the function lookup does not hold
+lat.L47	SELECT id, col1, col2 FROM ice.ns.h, LATERAL inline(array(struct(1, 'a'), struct(2, 'b')))	[(1, 1, 'a'), (1, 2, 'b'), (2, 1, 'a'), (2, 2, 'b'), (3, 1, 'a'), (3, 2, 'b'), (4, 1, 'a'), (4, 2, 'b')]	id|col1|col2	int|int not null|string not null	-	rows
 lat.L48	SELECT id, r FROM ice.ns.h, LATERAL range(2) t(r)	[(1, 0), (1, 1), (2, 0), (2, 1), (3, 0), (3, 1), (4, 0), (4, 1)]	id|r	int|bigint not null	-	rows
 lat.L49	SELECT h.id, r FROM ice.ns.h h LEFT JOIN LATERAL range(3) t(r) ON r > h.id	[(1, 2), (2, None), (3, None), (4, None)]	id|r	int|bigint	-	rows
 lat.L50	SELECT id, v FROM ice.ns.h, LATERAL explode(a) t(v) WHERE v IS NOT NULL	[(1, 1), (1, 2), (1, 3), (2, 4)]	id|v	int|int	-	rows

@@ -3,8 +3,6 @@ gn.k0	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_F
 gn.k1	corpus	error text	condition	not yet: a call with named arguments	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k10	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k100	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
-gn.k103	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
-gn.k108	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k112	corpus	error text	condition	not yet: a call with named arguments	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k113	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k115	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
@@ -16,14 +14,12 @@ gn.k125	corpus	refuses where Spark answers	outcome	not yet: the expression a ran
 gn.k13	corpus	binding	filters	(greaterthan (attribute ?) (lit 3))	(greaterthan (col 1) (lit 3))
 gn.k13	corpus	binding	items	(col 0); (col 0); (uniform (lit 1) (lit 8) (lit 23))	(col 0)
 gn.k132	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
-gn.k136	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k138	corpus	refuses where Spark answers	outcome	not yet: a call with a qualified name	answered
 gn.k140	corpus	refuses where Spark answers	outcome	not yet: the function SQL_KEYWORDS	answered
 gn.k142	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k144	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k146	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k147	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k152	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k155	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k156	corpus	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k157	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
@@ -64,14 +60,12 @@ gn.k235	corpus	binding	filters	(greaterthan (attribute ?) (cast (lit 0.5BD) DOUB
 gn.k235	corpus	binding	items	(col 0); (col 0); (rand (lit 23))	(col 0)
 gn.k237	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
 gn.k24	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k245	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k246	corpus	error text	condition	not yet: stack over columns whose types differ, refused with STACK_COLUMN_DIFF_TYPES, a condition repark-error lacks	DATATYPE_MISMATCH.STACK_COLUMN_DIFF_TYPES
 gn.k248	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k25	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k250	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k252	corpus	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k254	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k255	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k260	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k261	corpus	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.k263	corpus	binding	items	(unixtimestamp)	(unixtimestamp (currenttimestamp) (lit 'yyyy-MM-dd HH:mm:ss'))
@@ -80,7 +74,6 @@ gn.k270	corpus	refuses where Spark answers	outcome	not yet: a call with named ar
 gn.k272	corpus	refuses where Spark answers	outcome	not yet: a call with named arguments	answered
 gn.k274	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k275	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k278	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k279	corpus	refuses where Spark answers	outcome	not yet: the function SQL_KEYWORDS	answered
 gn.k287	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k288	corpus	refuses where Spark answers	outcome	not yet: shuffle with a seed	answered
@@ -100,7 +93,6 @@ gn.k308	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED
 gn.k31	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k310	corpus	error text	condition	not yet: the relation TableArgument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.k312	corpus	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
-gn.k313	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k317	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.k321	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k326	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
@@ -111,10 +103,9 @@ gn.k334	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED
 gn.k335	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 gn.k338	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k339	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k340	corpus	error text	condition	not yet: the function struct	NUM_TABLE_VALUE_ALIASES_MISMATCH
+gn.k340	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 gn.k341	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k342	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k344	corpus	error text	condition	not yet: the function struct	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.k347	corpus	error text	condition	not yet: the error UDTF_ALIAS_NUMBER_MISMATCH	UDTF_ALIAS_NUMBER_MISMATCH
 gn.k348	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k350	corpus	refuses where Spark answers	outcome	not yet: the non-scalar function posexplode	answered
@@ -136,7 +127,6 @@ gn.k373	corpus	error text	condition	not yet: a scalar subquery in a table functi
 gn.k374	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k377	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k381	corpus	refuses where Spark answers	outcome	not yet: the function variant_explode	answered
-gn.k382	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k383	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k384	corpus	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
 gn.k385	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -169,7 +159,6 @@ gn.k424	corpus	error text	condition	not yet: a call with named arguments	UNRESOL
 gn.k426	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k43	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k431	corpus	error text	condition	not yet: the expression a range argument that is no whole number	FAILED_FUNCTION_CALL
-gn.k433	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 gn.k436	corpus	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
 gn.k437	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k439	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -434,7 +423,7 @@ gn.x0.placed2	placed	error text	condition	not yet: the non-scalar function explo
 gn.x0.placed3	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x0.placed5	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x0.placed6	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
-gn.x0.placed8	placed	error text	condition	not yet: the function struct	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
+gn.x0.placed8	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x0.placed9	placed	error text	condition	not yet: the non-scalar function explode	UNSUPPORTED_GENERATOR.OUTSIDE_SELECT
 gn.x0.shape100	shape	error text	condition	not yet: the expression a range step of 0	FAILED_FUNCTION_CALL
 gn.x0.shape101	shape	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE
@@ -494,7 +483,7 @@ gn.x1.placed2	placed	error text	condition	not yet: the non-scalar function explo
 gn.x1.placed3	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x1.placed5	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x1.placed6	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
-gn.x1.placed8	placed	error text	condition	not yet: the function struct	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
+gn.x1.placed8	placed	error text	condition	not yet: the error UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS	UNSUPPORTED_GENERATOR.NESTED_IN_EXPRESSIONS
 gn.x1.placed9	placed	error text	condition	not yet: the non-scalar function explode	UNSUPPORTED_GENERATOR.OUTSIDE_SELECT
 gn.x1.shape100	shape	error text	condition	not yet: the expression a range step of 0	FAILED_FUNCTION_CALL
 gn.x1.shape101	shape	error text	condition	not yet: the expression a range argument that is no whole number	UNEXPECTED_INPUT_TYPE

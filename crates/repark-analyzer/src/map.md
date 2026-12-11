@@ -28,6 +28,7 @@ Up: [../map.md](../map.md).
 | `metadata.rs` | Iceberg metadata columns: the ids of the hidden columns, the scan reads added after each query block for the ones it references, and their fall-backs (rules: CONTRACT.md) |
 | `between.rs` | `BETWEEN`, bound as `lower(v, a) AND upper(v, b)` |
 | `call.rs` | calls through the function lookup; `declared`; `call_typed`; `argument` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `structure.rs` | the `struct(...)` call and the row constructor, bound as `named_struct` (`constructor`, `structure`); `arrays_zip` (`zipped`) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `lambda.rs` | binds a call that holds a lambda (`Binder::lambdas`, `ExprKind::LambdaVariable`) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `star.rs` | items and stars; qualified_columns, outer_star, in_expression, qualified_star_hidden Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `lookup.rs` | the walk of the order over the scope stack; a soft lookup (sort keys under a dialect whose sort rule falls through) turns an ambiguous match or a failed field step into not found; a `Qualified` column answers only the qualified interpretations |

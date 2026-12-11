@@ -784,15 +784,17 @@ pub fn run(lookup: &Assembled, families: &BTreeMap<String, String>, answers: &[A
                 if !tuple.modes.covers(ansi) {
                     continue;
                 }
-                let call = call_for(typing, &parts, &tuple.tuple);
-                let Some(mut found) = ours(lookup, &name, &call, ansi, ntz) else {
+                let (called, call) = crate::structs::called(&name, typing, &parts, &tuple.tuple);
+                let found = (!crate::structs::names_a_field(&name, &parts))
+                    .then(|| ours(lookup, called, &call, ansi, ntz));
+                let Some(mut found) = found.flatten() else {
                     *tally.not_yet_by.entry(name.to_lowercase()).or_default() += 1;
                     continue;
                 };
                 if windowed && let Ours::Bound { conversions, .. } = &mut found {
                     conversions.clear();
                 }
-                let (display, key) = shown_and_key(lookup, &name);
+                let (display, key) = shown_and_key(lookup, called);
                 let family = families.get(&key).cloned().unwrap_or_default();
                 *tally.cells.entry(family.clone()).or_default() += 1;
                 tally

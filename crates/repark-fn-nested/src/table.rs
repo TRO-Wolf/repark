@@ -1,7 +1,7 @@
 use repark_function_api::{Expect, Facet, GeneratorShape, Kind, Nullable, Place, ResultType};
 
 use crate::build::{Entry, counts, data, each, entry, function, one, repeated};
-use crate::create::{array_rule, map_rule, named_struct_rule};
+use crate::create::{array_rule, arrays_zip_rule, map_rule, named_struct_rule};
 use crate::elements::{array_append_rule, array_position_rule, slice_rule};
 use crate::generate::{inline_outer_rule, inline_rule, stack_rule};
 use crate::higher::{
@@ -30,6 +30,11 @@ pub(crate) fn entries() -> Vec<Entry> {
             "named_struct",
             repeated(0),
             function("named_struct", named_struct_rule, None),
+        ),
+        entry(
+            "arrays_zip",
+            repeated(0),
+            function("arrays_zip", arrays_zip_rule, None),
         ),
         entry(
             "array_size",

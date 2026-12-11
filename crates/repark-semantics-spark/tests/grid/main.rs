@@ -12,6 +12,7 @@ mod measured;
 mod metadata;
 mod rules;
 mod sorted;
+mod structs;
 mod subqueried;
 mod support;
 mod synonyms;
