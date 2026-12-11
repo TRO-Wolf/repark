@@ -59,7 +59,6 @@ EXEMPT_PATTERNS: dict[str, str] = {
 
 EXCEPTIONS: dict[str, tuple[int, int]] = {
     ".github/workflows/map.md": (109, 37111),
-    "crates/repark-analyzer/src/map.md": (200, 24576),
     "crates/repark-common/src/map.md": (249, 20706),
     "crates/repark-connect/src/map.md": (426, 35731),
     "crates/repark-connect/tests/it/map.md": (468, 38148),
