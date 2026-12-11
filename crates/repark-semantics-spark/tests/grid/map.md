@@ -24,6 +24,7 @@ Up: [../../map.md](../../map.md).
 | `tests/grid/structs.rs` | the STR1 grid: binds, refuses or falls back each cell of `tests/fixtures/str.rows.tsv` as wanted, and the unit's named tests. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/sk1.rs` | the SK1 grid: checks each of the 150 cells of `tests/fixtures/sk1.rows.tsv` as wanted in both ANSI modes, and 12 tests of the sketch calls: casts, defaults, retyped `NULL`s, refusals and fall-backs by name. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/sk2.rs` | the SK2 grid: checks each of the 264 cells of `tests/fixtures/sk2.rows.tsv` as wanted in both ANSI modes, and 11 tests of the calls of the 25 SK2 functions. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
+| `tests/grid/tn1.rs` | the TN1 grid: checks each of the 223 cells of `tests/fixtures/tn1.rows.tsv` as wanted in both ANSI modes, and 11 tests of the `to_number` and `try_to_number` calls. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 
 **Binding grid, unit A1, 2026-12-07.** The grid is `tests/fixtures/binding.requests.txt` and
 `binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`

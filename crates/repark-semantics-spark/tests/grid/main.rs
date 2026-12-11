@@ -18,6 +18,7 @@ mod structs;
 mod subqueried;
 mod support;
 mod synonyms;
+mod tn1;
 mod travelled;
 mod typing;
 mod units;
