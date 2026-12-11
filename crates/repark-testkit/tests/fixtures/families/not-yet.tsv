@@ -84,8 +84,8 @@ b4	try_mod	256
 b4	try_multiply	256
 b4	try_subtract	256
 b5	sequence	1242
-b5	to_number	658
-b5	try_to_number	658
+b5	to_number	670
+b5	try_to_number	670
 b6	from_csv	1128
 b6	from_json	846
 b6	from_xml	1128
@@ -218,6 +218,7 @@ p2a	sequence	66
 p2a	split_part	6
 p2a	to_binary	78
 p2a	to_csv	76
+p2a	to_number	6
 p2a	try_add	94
 p2a	try_divide	20
 p2a	try_multiply	78
@@ -287,6 +288,8 @@ q5	split_part	4
 q5	to_json	6
 q5	translate	4
 q6	locate	8
+t1	to_number	78
+t1	try_to_number	6
 v2	mod	56
 v2	pmod	56
 v2	try_add	56
