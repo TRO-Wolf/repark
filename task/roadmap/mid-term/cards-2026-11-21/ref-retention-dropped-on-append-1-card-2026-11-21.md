@@ -28,4 +28,16 @@ The retention values of the main ref across an append's metadata write. The cons
 
 **Label path:** owner to decide (depends on the workload's reach).
 
+## Re-measured 2026-12-11
+
+It still reproduces on the package built from `main` at `a93d0bedc` (the v1.5.10 write path), and its reach is wider than this card said. The loss shows on SQL `INSERT`, `writeTo().append()` and `saveAsTable(append)`, on format v2 and v3, with live delete files in the table. Only `main` loses its values: a branch (`RETAIN 7 DAYS`, `3 SNAPSHOTS 2 DAYS`) and a tag (`RETAIN 30 DAYS`) keep theirs.
+
+**Source:** the 2026-12-11 MOR append measurement, file `ready.md`, finding 1, cells 6-*. Spark 4.1.2 with the Iceberg 1.11.0 runtime, a local hadoop catalog, ANSI on.
+
+**Statement (cell 6-v2-main-sql).** Spark creates `hc.ns.t` with `format-version` 2 and the three merge-on-read properties, then runs the history: an INSERT of six rows, a merge-on-read DELETE of ids 2 and 5, a merge-on-read UPDATE of id 3. It then runs `ALTER TABLE hc.ns.t CREATE OR REPLACE BRANCH main WITH SNAPSHOT RETENTION 5 SNAPSHOTS 18 DAYS`. RePark registers the newest metadata file with `register_table` and runs `INSERT INTO hc.ns.t VALUES (2,'n2','x'),(7,'n7','y'),(8,'n8','x')`.
+
+**Answers.** After the append, Spark's newest metadata file keeps `min-snapshots-to-keep` 5 and `max-snapshot-age-ms` 1555200000 on `main`. RePark's `v6.metadata.json` has `refs.main` with neither value. The rows are the same on both engines.
+
+**Not known.** The expiry consequence, as in Scope. The reach above was measured only on a local hadoop catalog: copy-on-write, MERGE, INSERT OVERWRITE, branch and WAP appends and AWS catalogs were not measured.
+
 Up: [map.md](map.md).
