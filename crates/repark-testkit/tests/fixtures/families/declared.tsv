@@ -143,6 +143,10 @@ getbit	getbit	numeric	scalar	2	-
 greatest	greatest	numeric	scalar	2+	-
 hex	hex	numeric	scalar	1	-
 histogram_numeric	histogram_numeric	aggregate	aggregate	2	-
+hll_sketch_agg	hll_sketch_agg	aggregate	aggregate	1,2	-
+hll_sketch_estimate	hll_sketch_estimate	numeric	scalar	1	-
+hll_union	hll_union	numeric	scalar	2,3	-
+hll_union_agg	hll_union_agg	aggregate	aggregate	1,2	-
 hour	hour	datetime	scalar	1	-
 hypot	hypot	numeric	scalar	2	-
 if	if	numeric	scalar	3	-
@@ -307,6 +311,13 @@ substring_index	substring_index	string	scalar	3	-
 sum	sum	aggregate	aggregate	1	-
 tan	tan	numeric	scalar	1	-
 tanh	tanh	numeric	scalar	1	-
+theta_difference	theta_difference	numeric	scalar	2	-
+theta_intersection	theta_intersection	numeric	scalar	2	-
+theta_intersection_agg	theta_intersection_agg	aggregate	aggregate	1	-
+theta_sketch_agg	theta_sketch_agg	aggregate	aggregate	1,2	-
+theta_sketch_estimate	theta_sketch_estimate	numeric	scalar	1	-
+theta_union	theta_union	numeric	scalar	2,3	-
+theta_union_agg	theta_union_agg	aggregate	aggregate	1,2	-
 time_diff	time_diff	datetime	scalar	3	-
 time_trunc	time_trunc	datetime	scalar	2	-
 timestamp	timestamp	cast	scalar	1	-
