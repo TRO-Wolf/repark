@@ -37,6 +37,13 @@ pub enum Unsupported {
     InlineCall(String),
     OutputName(&'static str),
     MetadataColumn(String),
+    MetadataTravel,
+    MetadataAggregate,
+    MetadataJoined,
+    MetadataGroupingSets,
+    MetadataUngrouped,
+    ReservedName(String),
+    UnresolvedMetadata(String),
     DataFrameReference,
     ArrayOfStructField,
     ViewSchema(String),
@@ -95,6 +102,27 @@ impl Unsupported {
             }
             Unsupported::OutputName(kind) => format!("the output name of {kind}"),
             Unsupported::MetadataColumn(name) => format!("the metadata column {name}"),
+            Unsupported::MetadataTravel => {
+                "a metadata column on a read by snapshot id or timestamp".to_string()
+            }
+            Unsupported::MetadataAggregate => {
+                "an ungrouped min, max or count over a metadata column".to_string()
+            }
+            Unsupported::MetadataJoined => {
+                "a metadata column after a USING or NATURAL join".to_string()
+            }
+            Unsupported::MetadataGroupingSets => {
+                "a metadata column in an aggregate under GROUPING SETS, ROLLUP or CUBE".to_string()
+            }
+            Unsupported::MetadataUngrouped => {
+                "an ungrouped metadata column in ORDER BY or HAVING over an aggregate".to_string()
+            }
+            Unsupported::ReservedName(name) => {
+                format!("the column {name}, whose name an Iceberg metadata column reserves")
+            }
+            Unsupported::UnresolvedMetadata(name) => {
+                format!("the unresolved metadata column {name}")
+            }
             Unsupported::DataFrameReference => "a DataFrame column reference".to_string(),
             Unsupported::ArrayOfStructField => "a field of an array of structs".to_string(),
             Unsupported::ViewSchema(name) => format!("the view {name}, whose columns need a cast"),
@@ -119,7 +147,15 @@ impl Unsupported {
     pub fn unit(&self) -> &'static str {
         match self {
             Unsupported::Statement(_) => "S5",
-            Unsupported::RowChange(_) | Unsupported::MetadataColumn(_) => "A6",
+            Unsupported::RowChange(_)
+            | Unsupported::MetadataColumn(_)
+            | Unsupported::MetadataTravel
+            | Unsupported::MetadataAggregate
+            | Unsupported::MetadataJoined
+            | Unsupported::MetadataGroupingSets
+            | Unsupported::MetadataUngrouped
+            | Unsupported::ReservedName(_)
+            | Unsupported::UnresolvedMetadata(_) => "A6",
             Unsupported::Join
             | Unsupported::Aggregate
             | Unsupported::GroupingSets(_)

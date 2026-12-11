@@ -1,8 +1,8 @@
 cell	zone	ansi	engine	spark
 B01	UTC	false	error|PARSE_SYNTAX_ERROR|error='TIMESTAMP';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
 B01	UTC	true	error|PARSE_SYNTAX_ERROR|error='TIMESTAMP';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=
-M01	UTC	false	notyet|the metadata column _file	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
-M01	UTC	true	notyet|the metadata column _file	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
+M01	UTC	false	notyet|a metadata column on a read by snapshot id or timestamp	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
+M01	UTC	true	notyet|a metadata column on a read by snapshot id or timestamp	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
 M02	UTC	false	notyet|time travel to a timestamp written as a string	ok|timestamp @S4|id:int,_spec_id:int
 M02	UTC	true	notyet|time travel to a timestamp written as a string	ok|timestamp @S4|id:int,_spec_id:int
 R04	UTC	false	error|PARSE_SYNTAX_ERROR|error='VERSION';hint=	error|PARSE_SYNTAX_ERROR|error='AS';hint=

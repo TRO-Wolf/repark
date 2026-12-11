@@ -127,6 +127,9 @@ impl Binder<'_> {
             ));
         }
         if let Err(missing) = regroup(bound, above.keys, &made) {
+            if self.hidden_in(&above.entries, missing.id) {
+                return Err(self.refuse(&Unsupported::MetadataUngrouped, origin));
+            }
             let rules = self.inputs.dialect.aggregates();
             let sql = self.column_sql(&above.entries, missing.id);
             return Err(self.place(rules.missing(&sql, above.grouped), origin));

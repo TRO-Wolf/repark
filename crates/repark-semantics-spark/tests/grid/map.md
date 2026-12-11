@@ -16,6 +16,8 @@ Up: [../../map.md](../../map.md).
 | `tests/grid/lambdas/lateral/from.rs` | the LAT5 cases of a `LATERAL` subquery's `FROM`: the dependent join's correlation when the outer row is read in a derived table, a join condition, a set operation in a derived table or a nested dependent join's outer side (`nested`); a join inside the subquery keeps its outer condition, for left, semi, anti and inner joins (`join`); the fallback names of the `FROM` forms that stay refused (some behind an earlier failure), in an `EXISTS` and in a nested `LATERAL` join |
 | `tests/grid/lambdas/subqueries.rs` | the scalar, `EXISTS` and `IN` subquery cells by rows (`qry.`, [`tests/fixtures/subqueries.rows.tsv`](../fixtures/map.md)) in five tests: Spark's names, types and rows for a subquery whose `FROM` reads the outer row; Spark's condition or the engine's own name for each refused form; a generator over the outer row, which binds only where its select has no `FROM`; the outer columns each `FROM` reads at depth one; the fall-back names by position |
 | `tests/grid/travelled.rs` | the time-travel set (unit TT1): time-travel cells over a 4-snapshot table with a tag, two branches and two schema changes, and the edge cells: the DATE and TIMESTAMP_NTZ range ends under three fixed zones, an all-digit version that is also a tag name, and a branch-only commit later than main's head; its fixtures: [tests/fixtures/map.md](../fixtures/map.md) |
+| `tests/grid/metadata.rs` | the 109 measured metadata-column cells (`tests/fixtures/mc.rows.tsv`): the time-travel cells M42..M45 bound as `travelled.rs` does, a refusal's condition and every measured parameter compared with Spark's; the world gains `t4` (version 3, `id int, w string`); six tests: the cells, each bound cell's metadata reads at the ordinal their name holds, reads per scan, join side, outer and derived reads, and the version 3 stand-in |
+| `tests/grid/support.rs` | `world`, `bind`, `rendered` and `is_not_yet`; a metadata read renders at its place in Spark's relation output: the data columns, then `_spec_id`, `_partition`, `_file`, `_pos`, `_deleted`, `_row_id`, `_last_updated_sequence_number` (Spark adds every metadata column of the table; the engine's scan reads only the referenced ones) |
 
 **Binding grid, unit A1, 2026-12-07.** The grid is `tests/fixtures/binding.requests.txt` and
 `binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`
@@ -27,9 +29,9 @@ temporary view `t` with and without an alias; an alias list; `USE ice.ns` then `
 105 written items. `g.*` (16): the SELECT forms of the 337-cell grid's eight top-level cells. `x.*` (24):
 lateral aliases, literal functions, metadata columns, extraction refusals, filters, a duplicate alias name.
 
-**Measured results.** Grid (`b`, `x`): 2,914 cells, 855 bound equal, 2,051 refused with Spark's condition, 8
-reported not supported yet (a lateral alias, a literal function, a metadata column, a non-boolean filter, each
-under both settings), 0 off. Output names (`n`): 79 equal (73 named, 6 refused with Spark's condition), 131
+**Measured results.** Grid (`b`, `x`): 2,914 cells, 857 bound equal, 2,051 refused with Spark's condition, 6
+reported not supported yet (a lateral alias, a type conversion for a filter condition, the function current_date, each
+under both settings), 0 off. Output names (`n`): 104 equal (98 named, 6 refused with Spark's condition), 106
 reported for a later unit. The 337 cells bind in the world Spark's grid made (the tables of `ice.ns2`, a temporary view for an unqualified name, and the struct, map and struct-named columns of the side tables), with the full function lookup: 177 answered as Spark answers (bound in full, or refused with Spark's condition), 160 stopped at an outer reference, refused as not supported yet, none bound differently.
 
 **The corpus** (`tests/grid/corpus.rs`, ignored; `REPARK_ANALYZER_CORPUS` names a file of the P0 corpus's

@@ -611,8 +611,14 @@ impl Binder<'_> {
     }
 
     fn unresolved(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
+        if self.joined_metadata(parts, stack) {
+            return self.refuse(&Unsupported::MetadataJoined, origin);
+        }
         if self.outer_holds(parts) {
             return self.refuse(&self.outer_refusal(parts, stack), origin);
+        }
+        if let Some(stop) = self.unresolved_metadata(parts) {
+            return self.refuse(&stop, origin);
         }
         let proposal: Vec<String> = stack
             .innermost()
@@ -653,9 +659,7 @@ impl Binder<'_> {
             return Err(self.refuse(&Unsupported::OuterReference, origin));
         }
         let column = candidate.column;
-        if !matches!(column.access, Access::Visible | Access::Qualified) {
-            return Err(self.refuse(&Unsupported::MetadataColumn(column.name.clone()), origin));
-        }
+        self.metadata_read(column, origin)?;
         let base = Bound::Column(Reference {
             id: column.id,
             data_type: column.data_type.clone(),
@@ -671,9 +675,13 @@ impl Binder<'_> {
         parts: &[String],
     ) -> Result<Typed, Error> {
         let column = candidate.column;
-        if candidate.depth > 0 || !matches!(column.access, Access::Visible | Access::Qualified) {
+        if self.joined(column) {
+            return Err(self.refuse(&Unsupported::MetadataJoined, origin));
+        }
+        if candidate.depth > 0 || column.access == Access::Unreachable {
             return Err(self.refuse(&Unsupported::OuterReference, origin));
         }
+        self.metadata_read(column, origin)?;
         let base = Bound::Outer(OuterReference {
             id: column.id,
             depth: 1,

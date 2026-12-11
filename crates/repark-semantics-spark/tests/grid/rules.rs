@@ -83,7 +83,7 @@ fn a_star_never_expands_hidden_columns() {
         format!("{GRID_TABLE}k INT) USING iceberg"),
     ];
     let world = world(&setup);
-    let found = bind(&world, "SELECT _file FROM ice.ns.t", false, &functions());
+    let found = bind(&world, "SELECT _deleted FROM ice.ns.t", false, &functions());
     assert!(
         found.as_ref().err().is_some_and(is_not_yet),
         "{:?}",
@@ -154,8 +154,7 @@ fn every_rule_row_cites_a_recorded_cell_that_agrees() {
         reported,
         [
             "a lateral column alias",
-            "the function current_date, which the function lookup does not hold",
-            "the metadata column _file"
+            "the function current_date, which the function lookup does not hold"
         ]
     );
     let mut lists = vec![
