@@ -381,6 +381,12 @@ fn a_lateral_form_spark_refuses_or_the_engine_cannot_bind_gives_sparks_condition
 }
 
 #[test]
+fn a_generator_over_a_subquery_binds_to_sparks_names_types_and_rows() {
+    let wrong = super::checked_in(FIXTURE, &['v'], true);
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+#[test]
 fn a_generator_over_a_subquery_binds_where_spark_answers_and_falls_back_by_name_where_it_refuses() {
     let wrong = super::checked_in(FIXTURE, &['v'], false);
     assert!(wrong.is_empty(), "{wrong:#?}");

@@ -28,6 +28,8 @@ pub enum Unsupported {
     Subquery,
     OuterReference,
     LateralReference,
+    StackOuterCount,
+    TableArgumentSubquery,
     Lambda,
     Expression(&'static str),
     GroupKey(&'static str),
@@ -89,6 +91,10 @@ impl Unsupported {
             Unsupported::OuterReference => "an outer reference".to_string(),
             Unsupported::LateralReference => {
                 "a column of an earlier relation in a table function's argument".to_string()
+            }
+            Unsupported::StackOuterCount => "a stack count that is an outer reference".to_string(),
+            Unsupported::TableArgumentSubquery => {
+                "a scalar subquery in a table function's argument".to_string()
             }
             Unsupported::Lambda => "a lambda".to_string(),
             Unsupported::Expression(kind) => format!("the expression {kind}"),
@@ -183,6 +189,8 @@ impl Unsupported {
             Unsupported::Subquery
             | Unsupported::OuterReference
             | Unsupported::LateralReference
+            | Unsupported::StackOuterCount
+            | Unsupported::TableArgumentSubquery
             | Unsupported::LateralSubquery
             | Unsupported::Lateral(_)
             | Unsupported::Correlated(_) => "A4",

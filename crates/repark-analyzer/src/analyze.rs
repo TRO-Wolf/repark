@@ -81,6 +81,7 @@ pub(crate) struct Binder<'a> {
     pub laterals: Option<(usize, Vec<crate::group::Slot>)>,
     pub lateral_reads: usize,
     pub expression: Option<(usize, Option<crate::rules::SubqueryPlace>)>,
+    pub table_arguments: bool,
     pub metadata: crate::metadata::Metadata,
 }
 
@@ -122,6 +123,7 @@ impl<'a> Binder<'a> {
             laterals: None,
             lateral_reads: 0,
             expression: None,
+            table_arguments: false,
             metadata: crate::metadata::Metadata::default(),
         })
     }

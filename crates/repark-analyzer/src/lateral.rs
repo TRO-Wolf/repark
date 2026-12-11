@@ -10,7 +10,7 @@ use repark_plan_spec::{
 use repark_types::{DataType, Field, Scalar};
 
 use crate::analyze::Binder;
-use crate::generate::{in_or_exists, reads_a_column, scope_columns};
+use crate::generate::{GeneratorMode, in_or_exists, reads_a_column, scope_columns};
 use crate::join::{joined, nulled};
 use crate::relation::{From, entries_of, stack_of};
 use crate::rules::{GeneratorPlace, GeneratorRefusal, TableFunction, WindowPlace};
@@ -474,7 +474,7 @@ pub(crate) fn unordered_outer(plan: &Plan, expression: bool) -> Option<&DataType
     None
 }
 
-fn planned(plan: &Plan) -> Vec<&Bound> {
+pub(crate) fn planned(plan: &Plan) -> Vec<&Bound> {
     let mut found = Vec::new();
     let mut open = vec![plan];
     while let Some(node) = open.pop() {
@@ -589,8 +589,8 @@ impl Binder<'_> {
         }
         let from = self.source(sides[0], ctes)?;
         let stack = stack_of(from.entries);
-        let generated =
-            self.generated_call(call.origin, single, call.args, &stack, &[], left_outer)?;
+        let mode = GeneratorMode::lateral(left_outer);
+        let generated = self.generated_call(call.origin, single, call.args, &stack, &[], mode)?;
         self.lateral_arguments(call.origin, generated.call.arguments.iter().collect(), true)?;
         if !call.renames.is_empty() && call.renames.len() != generated.columns.len() {
             let refusal = GeneratorRefusal::TableAliases {

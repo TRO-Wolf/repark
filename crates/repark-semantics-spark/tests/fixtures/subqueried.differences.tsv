@@ -81,12 +81,10 @@ sq.k197	corpus	binding	items	(col 0)
 sq.k198	corpus	binding	filters	(insubquery (cast (lit '1e30') DOUBLE) (listquery))	
 sq.k198	corpus	binding	items	(lit 1)	
 sq.k20	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (cast (cast (lit '-0.0') DOUBLE) FLOAT) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT)) (lessthanorequal (cast (cast (lit '-0.0') DOUBLE) FLOAT) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) FLOAT))) (commonexpressiondef (cast (cast (lit '-0.0') DOUBLE) FLOAT))))] keys [] filters [] aggregates []
-sq.k21	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 sq.k23	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 sq.k30	corpus	binding	subqueries	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(and (greaterthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (unaryminus (cast (lit 0) DOUBLE)) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)))] keys [] filters [] aggregates []	1 scalar BOOLEAN true outer 0 columns [BOOLEAN true] items [(between (with (and (greaterthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE)) (lessthanorequal (commonexpressionref) (cast (cast (lit 0) DECIMAL(10,2)) DOUBLE))) (commonexpressiondef (unaryminus (cast (lit 0) DOUBLE)))))] keys [] filters [] aggregates []
 sq.k33	corpus	binding	subqueries	1 scalar INTERVAL YEAR TO MONTH true outer 0 columns [INTERVAL YEAR TO MONTH true] items [] keys [] filters [] aggregates [(aggregate tryavg all (col 0))]	1 scalar INTERVAL YEAR TO MONTH true outer 0 columns [INTERVAL YEAR TO MONTH true] items [] keys [] filters [] aggregates [(aggregate average all (col 0))]
 sq.k42	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-sq.k48	corpus	refuses where Spark answers	outcome	not yet: the function stack	answered
 sq.k5	corpus	error text	condition	not yet: the expression IDENTIFIER	NOT_A_CONSTANT_STRING.NOT_CONSTANT
 sq.k51	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 sq.k54	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
@@ -100,7 +98,6 @@ sq.k67	corpus	binding	items	(lit 1)
 sq.k78	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 sq.k79	corpus	binding	subqueries	1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates [] || 1 scalar INT true outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates [] || 1 scalar INT true outer 0 columns [INT false] items [] keys [] filters [] aggregates []
 sq.k87	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
-sq.k89	corpus	refuses where Spark answers	outcome	not yet: the function inline	answered
 sq.k90	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 sq.k93	corpus	binding	items	(col 0)	
 sq.k93	corpus	binding	subqueries	1 exists BOOLEAN false outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates [] || 1 exists BOOLEAN false outer 0 columns [INT false] items [(col 0)] keys [] filters [] aggregates []	1 exists BOOLEAN false outer 0 columns [INT false] items [] keys [] filters [] aggregates [] || 1 exists BOOLEAN false outer 0 columns [INT false] items [] keys [] filters [] aggregates []

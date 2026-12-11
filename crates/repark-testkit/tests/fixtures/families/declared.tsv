@@ -147,6 +147,8 @@ hypot	hypot	numeric	scalar	2	-
 if	if	numeric	scalar	3	-
 ifnull	nvl	numeric	scalar	2	-
 initcap	initcap	string	scalar	1	-
+inline	inline	nested	generator	1	-
+inline_outer	inline_outer	nested	generator	1	-
 instr	instr	string	scalar	2	-
 int	int	cast	scalar	1	-
 is_valid_utf8	is_valid_utf8	string	scalar	1	-
@@ -291,6 +293,7 @@ space	space	string	scalar	1	-
 split	split	string	scalar	2,3	-
 split_part	split_part	string	scalar	3	-
 sqrt	sqrt	numeric	scalar	1	-
+stack	stack	nested	generator	0+	-
 startswith	startswith	string	scalar	2	-
 std	stddev	aggregate	aggregate	1	-
 stddev	stddev	aggregate	aggregate	1	-

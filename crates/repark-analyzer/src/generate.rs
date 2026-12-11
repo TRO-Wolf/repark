@@ -1,4 +1,4 @@
-use repark_error::Error;
+use repark_error::{Condition, Error};
 use repark_function_api::{
     Column as Made, FunctionId, Kind, MAX_ARGUMENTS, Output, ResolvedSignature, Written,
 };
@@ -11,7 +11,7 @@ use repark_plan_spec::{
 use repark_types::{DataType, Scalar};
 
 use crate::analyze::Binder;
-use crate::lateral::{correlated, holds_subquery};
+use crate::lateral::{correlated, holds_subquery, planned};
 use crate::output::Shape;
 use crate::relation::{From, OutputItem, entries_of, stack_of};
 use crate::rules::{
@@ -19,6 +19,28 @@ use crate::rules::{
 };
 use crate::scope::{Access, Entry, ScopeColumn, ScopeStack, Sees};
 use crate::unsupported::Unsupported;
+
+#[derive(Clone, Copy)]
+pub(crate) struct GeneratorMode {
+    pub outer: bool,
+    pub lateral_left: bool,
+}
+
+impl GeneratorMode {
+    pub(crate) const fn local(outer: bool) -> Self {
+        Self {
+            outer,
+            lateral_left: false,
+        }
+    }
+
+    pub(crate) const fn lateral(outer: bool) -> Self {
+        Self {
+            outer,
+            lateral_left: true,
+        }
+    }
+}
 
 pub(crate) struct Generated {
     pub call: Call,
@@ -152,6 +174,29 @@ fn whole(value: &Bound) -> Option<i64> {
     None
 }
 
+fn holds_outer(expr: &Bound, lateral_left: bool) -> bool {
+    let mut open = vec![(expr, 0_u32)];
+    while let Some((next, depth)) = open.pop() {
+        if let Bound::Outer(found) = next
+            && (found.depth > depth || (lateral_left && found.depth == depth))
+        {
+            return true;
+        }
+        if lateral_left && depth == 0 && matches!(next, Bound::Column(_)) {
+            return true;
+        }
+        if let Some(plan) = next.subquery_plan() {
+            for inner in planned(plan) {
+                open.push((inner, depth.saturating_add(1)));
+            }
+        }
+        for child in next.children() {
+            open.push((child, depth));
+        }
+    }
+    false
+}
+
 impl Binder<'_> {
     pub(crate) fn is_generator(&self, name: &str, count: usize) -> bool {
         count <= MAX_ARGUMENTS
@@ -179,7 +224,7 @@ impl Binder<'_> {
         args: &[Expr],
         stack: &ScopeStack,
         names: &[String],
-        outer: bool,
+        place: GeneratorMode,
     ) -> Result<Generated, Error> {
         let declaration = self.declared_any(origin, name, args.len())?;
         let Kind::Generator(shape) = declaration.kind() else {
@@ -206,7 +251,20 @@ impl Binder<'_> {
             let what = Unsupported::Expression("a window function in a generator argument");
             return Err(self.refuse(&what, origin));
         }
-        let typed = self.call_typed(origin, declaration, given, None)?;
+        let outer_stack_count = declaration.id().name() == "stack"
+            && given
+                .first()
+                .is_some_and(|first| holds_outer(&first.expr, place.lateral_left));
+        let typed = match self.call_typed(origin, declaration, given, None) {
+            Ok(typed) => typed,
+            Err(error)
+                if outer_stack_count
+                    && error.condition() == Condition::DatatypeMismatchNonFoldableInput =>
+            {
+                return Err(self.refuse(&Unsupported::StackOuterCount, origin));
+            }
+            Err(error) => return Err(error),
+        };
         let Bound::Call(call) = typed.expr else {
             return Err(self.refuse(&Unsupported::FunctionKind(name.to_string()), origin));
         };
@@ -221,7 +279,7 @@ impl Binder<'_> {
             let error = self.inputs.dialect.generators().refuse(&refusal);
             return Err(self.place(error, origin));
         }
-        let outer = outer || shape.outer;
+        let outer = place.outer || shape.outer;
         let mut columns = Vec::with_capacity(made.len());
         for (at, made) in made.iter().enumerate() {
             let label = names.get(at).map_or(made.name.as_str(), String::as_str);
@@ -260,7 +318,14 @@ impl Binder<'_> {
         if !self.is_generator(name, args.len()) {
             return Ok(None);
         }
-        let generated = self.generated_call(&value.origin, name, args, stack, names, false)?;
+        let generated = self.generated_call(
+            &value.origin,
+            name,
+            args,
+            stack,
+            names,
+            GeneratorMode::local(false),
+        )?;
         let refused = [
             Unsupported::Expression("an IN or EXISTS subquery in a generator argument"),
             Unsupported::Expression("a correlated subquery in a generator argument"),
@@ -320,7 +385,14 @@ impl Binder<'_> {
             return Err(self.place(error, &generator.origin));
         }
         let stack = stack_of(from.entries);
-        let generated = self.generated_call(&generator.origin, name, args, &stack, names, outer)?;
+        let generated = self.generated_call(
+            &generator.origin,
+            name,
+            args,
+            &stack,
+            names,
+            GeneratorMode::local(outer),
+        )?;
         let refused = [
             Unsupported::Lateral("VIEW over an IN or EXISTS subquery"),
             Unsupported::Lateral("VIEW over a correlated subquery"),
@@ -354,21 +426,11 @@ impl Binder<'_> {
         if reads_a_column(args) {
             return Err(self.refuse(&Unsupported::LateralReference, origin));
         }
+        let held = std::mem::replace(&mut self.table_arguments, true);
+        let generated = self.table_call(origin, single, args);
+        self.table_arguments = held;
+        let generated = generated?;
         let rules = self.inputs.dialect.generators();
-        let generated = match rules.table_function(single) {
-            None => {
-                let refusal = GeneratorRefusal::NotTableFunction { name: single };
-                return Err(self.place(rules.refuse(&refusal), origin));
-            }
-            Some(TableFunction::Range) => self.range(origin, args)?,
-            Some(TableFunction::Generator) => {
-                if !self.is_generator(single, args.len()) {
-                    let what = Unsupported::UnknownFunction(single.clone());
-                    return Err(self.refuse(&what, origin));
-                }
-                self.generated_call(origin, single, args, &ScopeStack::new(), &[], false)?
-            }
-        };
         if !renames.is_empty() && renames.len() != generated.columns.len() {
             let refusal = GeneratorRefusal::TableAliases {
                 name: single,
@@ -386,6 +448,36 @@ impl Binder<'_> {
             plan: generated.over(Plan::one_row()),
             entries: vec![entry],
         })
+    }
+
+    fn table_call(
+        &mut self,
+        origin: &Origin,
+        single: &str,
+        args: &[Expr],
+    ) -> Result<Generated, Error> {
+        let rules = self.inputs.dialect.generators();
+        match rules.table_function(single) {
+            None => {
+                let refusal = GeneratorRefusal::NotTableFunction { name: single };
+                Err(self.place(rules.refuse(&refusal), origin))
+            }
+            Some(TableFunction::Range) => self.range(origin, args),
+            Some(TableFunction::Generator) => {
+                if !self.is_generator(single, args.len()) {
+                    let what = Unsupported::UnknownFunction(single.to_string());
+                    return Err(self.refuse(&what, origin));
+                }
+                self.generated_call(
+                    origin,
+                    single,
+                    args,
+                    &ScopeStack::new(),
+                    &[],
+                    GeneratorMode::local(false),
+                )
+            }
+        }
     }
 
     fn range(&mut self, origin: &Origin, args: &[Expr]) -> Result<Generated, Error> {

@@ -22,7 +22,7 @@ Not contract text.
 | `src/source.rs` | F6a | `Source::new(text).at("x")`, `nth`, `after`, `all`: a plan-spec `Origin` from a fragment of the statement, in characters. |
 | `src/failure.rs` | F6a | `KitError`: every reader, runner and helper failure, a message that names the cell or the case. |
 | `tests/fixtures/*.requests.txt`, `*.answers.txt` | F6a | 204 cells of Spark 4.1.2, recorded 2026-12-07: `grid` (20 cells of the 2026-12-06 binding grid), `analysis` (40, facade and scoreboard corpus statements), `rows` (44), `verdicts` (30), `printed` (52), `tables` (10, MERGE among them), `facts` (8); unit A1 added `binding` (6 cells of its grid). |
-| `tests/families/`, `tests/fixtures/families/` | FN1, GEN1, DEF1, FN2, FL1 | The family test target, its harnesses and fixtures: [tests/families/map.md](tests/families/map.md). |
+| `tests/families/`, `tests/fixtures/families/` | FN1, GEN1, DEF1, FN2, FL1, GEN2 | The family test target, its harnesses and fixtures: [tests/families/map.md](tests/families/map.md). |
 
 **The stored form.** UTF-8, one fact per line: a key, a tab, fields escaped by `repark_error::text::escape`. A cell is
 `cell ID` .. `end`. A type, field or value is one field in `repark-types`' stored text form. A request: `kind K`,

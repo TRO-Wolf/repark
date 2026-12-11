@@ -40,3 +40,11 @@ that run each function join their declaration here in stage S4, and until then t
 
 The function families' cards are listed once, in
 [the test kit's contract](../repark-testkit/CONTRACT.md#open-cards-of-the-function-families).
+
+## Per-file rules
+
+What each source file declares, case by case, measured on Spark 4.1.2. A unit that changes what a file declares changes its row here; the map row says only what the file is.
+
+| File | Rules |
+|---|---|
+| `src/generate.rs` | The generators of unit GEN2, measured on Spark 4.1.2 (both ANSI modes alike). `stack(n, ...)`: fewer than two arguments is `WRONG_NUM_ARGS.WITHOUT_SUGGESTION` (expectedNum `> 1`); `n` must be exactly INT (`UNEXPECTED_INPUT_TYPE`, checked before foldability), foldable (`NON_FOLDABLE_INPUT`) and at least 1 (`VALUE_OUT_OF_RANGE`, range `(0, 2147483647]`, `CAST(NULL AS INT)` included); a foldable `n` that is not a literal falls back by name (card GEN2-C3). The output is `col0` .. `col<w-1>` with w = ceil((args - 1) / n), every column nullable; per column the first type that is not VOID retypes only an untyped NULL literal, and every other argument must have exactly that type (no widening across rows): otherwise it falls back, Spark's `STACK_COLUMN_DIFF_TYPES` being a condition the error crate lacks (card GEN2-C1). `inline(a)` and `inline_outer(a)`: `a` must be an ARRAY of STRUCT (`UNEXPECTED_INPUT_TYPE`, requiredType `"ARRAY<STRUCT>"`; `inline_outer` prints its `sqlExpr` as `inline(...)`); one column per field with the field's name as written; an array whose elements may be null makes every field nullable, recursively; `inline_outer` makes only the top-level columns nullable; an array of an empty struct falls back (card GEN2-C2). |
