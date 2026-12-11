@@ -19,7 +19,7 @@ use crate::literals::number;
 
 pub const SETS: &[&str] = &[
     "b1a", "b1b", "b2", "b3", "b4", "b5", "b6", "b7", "p2a", "p2b", "p3a", "p3b", "p4a", "p4b",
-    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "v2", "f2", "f3", "n1", "n2", "l1", "g2", "k1",
+    "q1", "q2", "q3", "q4", "q5", "q6", "q7", "v2", "f2", "f3", "n1", "n2", "l1", "g2", "k1", "k2",
 ];
 
 pub fn sets() -> Vec<AnswerSet> {

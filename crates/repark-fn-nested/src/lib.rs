@@ -9,6 +9,7 @@ mod higher;
 mod order;
 mod rules;
 mod sequence;
+mod sketch;
 mod table;
 
 use repark_error::Error;
@@ -21,6 +22,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .chain(table::more_entries())
         .chain(table::array_entries())
         .chain(table::generated())
+        .chain(table::family_entries())
         .chain(table::higher_order())
     {
         all.push(entry.declare()?);

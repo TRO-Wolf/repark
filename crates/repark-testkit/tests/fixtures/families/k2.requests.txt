@@ -1,0 +1,1164 @@
+cell	sk2.kll_sketch_agg_bigint.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_bigint({0}) FROM p
+end
+cell	sk2.kll_sketch_agg_bigint.xk
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_bigint({0}, 200) FROM p
+end
+cell	sk2.kll_sketch_agg_bigint.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_bigint(c3, {0}) FROM p
+end
+cell	sk2.kll_sketch_agg_float.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_float({0}) FROM p
+end
+cell	sk2.kll_sketch_agg_float.xk
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_float({0}, 200) FROM p
+end
+cell	sk2.kll_sketch_agg_float.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_float(c5, {0}) FROM p
+end
+cell	sk2.kll_sketch_agg_double.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_double({0}) FROM p
+end
+cell	sk2.kll_sketch_agg_double.xk
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_double({0}, 200) FROM p
+end
+cell	sk2.kll_sketch_agg_double.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_agg_double(c6, {0}) FROM p
+end
+cell	sk2.kll_agg.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(NULL) FROM p
+end
+cell	sk2.kll_agg.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 8) FROM p
+end
+cell	sk2.kll_agg.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 65535) FROM p
+end
+cell	sk2.kll_agg.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 7) FROM p
+end
+cell	sk2.kll_agg.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 65536) FROM p
+end
+cell	sk2.kll_agg.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 0) FROM p
+end
+cell	sk2.kll_agg.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, -1) FROM p
+end
+cell	sk2.kll_agg.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, NULL) FROM p
+end
+cell	sk2.kll_agg.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, CAST(NULL AS INT)) FROM p
+end
+cell	sk2.kll_agg.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 200L) FROM p
+end
+cell	sk2.kll_agg.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 200S) FROM p
+end
+cell	sk2.kll_agg.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, '200') FROM p
+end
+cell	sk2.kll_agg.l12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 200.0D) FROM p
+end
+cell	sk2.kll_agg.l13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_float(NULL) FROM p
+end
+cell	sk2.kll_agg.l14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_float(c1, 7) FROM p
+end
+cell	sk2.kll_agg.l15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_float(c1, NULL) FROM p
+end
+cell	sk2.kll_agg.l16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_double(NULL) FROM p
+end
+cell	sk2.kll_agg.l17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_double(c2, 65536) FROM p
+end
+cell	sk2.kll_agg.l18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_double(c2, NULL) FROM p
+end
+cell	sk2.kll_merge_agg_bigint.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_merge_agg_bigint({0}) FROM p
+end
+cell	sk2.kll_merge_agg_bigint.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_merge_agg_bigint(c10, {0}) FROM p
+end
+cell	sk2.kll_merge_agg_float.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_merge_agg_float({0}) FROM p
+end
+cell	sk2.kll_merge_agg_float.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_merge_agg_float(c10, {0}) FROM p
+end
+cell	sk2.kll_merge_agg_double.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_merge_agg_double({0}) FROM p
+end
+cell	sk2.kll_merge_agg_double.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_merge_agg_double(c10, {0}) FROM p
+end
+cell	sk2.kll_magg.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_bigint(NULL) FROM p
+end
+cell	sk2.kll_magg.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_bigint(c3, 400) FROM p
+end
+cell	sk2.kll_magg.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_bigint(c3, 7) FROM p
+end
+cell	sk2.kll_magg.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_bigint(c3, NULL) FROM p
+end
+cell	sk2.kll_magg.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_bigint(c3, CAST(NULL AS INT)) FROM p
+end
+cell	sk2.kll_magg.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_float(c3, 400) FROM p
+end
+cell	sk2.kll_magg.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_double(c3, 400) FROM p
+end
+cell	sk2.kll_sketch_get_n_bigint.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_n_bigint({0}) FROM p
+end
+cell	sk2.kll_sketch_get_n_float.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_n_float({0}) FROM p
+end
+cell	sk2.kll_sketch_get_n_double.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_n_double({0}) FROM p
+end
+cell	sk2.kll_sketch_to_string_bigint.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_to_string_bigint({0}) FROM p
+end
+cell	sk2.kll_sketch_to_string_float.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_to_string_float({0}) FROM p
+end
+cell	sk2.kll_sketch_to_string_double.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_to_string_double({0}) FROM p
+end
+cell	sk2.kll_unary.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_n_bigint(NULL) FROM p
+end
+cell	sk2.kll_unary.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_n_bigint(CAST(NULL AS BINARY)) FROM p
+end
+cell	sk2.kll_unary.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_n_bigint('abc') FROM p
+end
+cell	sk2.kll_unary.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_to_string_bigint(NULL) FROM p
+end
+cell	sk2.kll_unary.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_to_string_float(NULL) FROM p
+end
+cell	sk2.kll_unary.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_to_string_double(NULL) FROM p
+end
+cell	sk2.kll_sketch_merge_bigint.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_merge_bigint({0}, c10) FROM p
+end
+cell	sk2.kll_sketch_merge_bigint.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_merge_bigint(c10, {0}) FROM p
+end
+cell	sk2.kll_sketch_merge_float.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_merge_float({0}, c10) FROM p
+end
+cell	sk2.kll_sketch_merge_float.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_merge_float(c10, {0}) FROM p
+end
+cell	sk2.kll_sketch_merge_double.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_merge_double({0}, c10) FROM p
+end
+cell	sk2.kll_sketch_merge_double.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_merge_double(c10, {0}) FROM p
+end
+cell	sk2.kll_merge.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_merge_bigint(NULL, c3) FROM p
+end
+cell	sk2.kll_merge.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_merge_bigint(c3, NULL) FROM p
+end
+cell	sk2.kll_merge.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_merge_float(c4, c3) FROM p
+end
+cell	sk2.kll_merge.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_merge_double(c3, c4) FROM p
+end
+cell	sk2.kll_sketch_get_quantile_bigint.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_quantile_bigint({0}, 0.5D) FROM p
+end
+cell	sk2.kll_sketch_get_quantile_bigint.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_quantile_bigint(c10, {0}) FROM p
+end
+cell	sk2.kll_sketch_get_quantile_float.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_quantile_float({0}, 0.5D) FROM p
+end
+cell	sk2.kll_sketch_get_quantile_float.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_quantile_float(c10, {0}) FROM p
+end
+cell	sk2.kll_sketch_get_quantile_double.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_quantile_double({0}, 0.5D) FROM p
+end
+cell	sk2.kll_sketch_get_quantile_double.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_quantile_double(c10, {0}) FROM p
+end
+cell	sk2.kll_quantile.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, 0.5) FROM p
+end
+cell	sk2.kll_quantile.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, 0) FROM p
+end
+cell	sk2.kll_quantile.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, 1L) FROM p
+end
+cell	sk2.kll_quantile.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, '0.5') FROM p
+end
+cell	sk2.kll_quantile.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, NULL) FROM p
+end
+cell	sk2.kll_quantile.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, CAST(NULL AS DOUBLE)) FROM p
+end
+cell	sk2.kll_quantile.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, CAST(NULL AS ARRAY<DOUBLE>)) FROM p
+end
+cell	sk2.kll_quantile.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(0.25D, 0.75D)) FROM p
+end
+cell	sk2.kll_quantile.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(0.25, 0.75)) FROM p
+end
+cell	sk2.kll_quantile.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(0, 1)) FROM p
+end
+cell	sk2.kll_quantile.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(0.5F)) FROM p
+end
+cell	sk2.kll_quantile.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(0.5D, NULL)) FROM p
+end
+cell	sk2.kll_quantile.l12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array()) FROM p
+end
+cell	sk2.kll_quantile.l13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(0, NULL)) FROM p
+end
+cell	sk2.kll_quantile.l14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array('0.5')) FROM p
+end
+cell	sk2.kll_quantile.l15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, array(NULL)) FROM p
+end
+cell	sk2.kll_quantile.l16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, true) FROM p
+end
+cell	sk2.kll_quantile.l17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, DATE'2024-01-01') FROM p
+end
+cell	sk2.kll_quantile.l18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3, 1.5D) FROM p
+end
+cell	sk2.kll_quantile.l19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c4, 0.5D) FROM p
+end
+cell	sk2.kll_quantile.l20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_float(c3, array(0.25D, 0.75D)) FROM p
+end
+cell	sk2.kll_quantile.l21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_float(c3, 0.5) FROM p
+end
+cell	sk2.kll_quantile.l22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_double(c3, array(0.25D, 0.75D)) FROM p
+end
+cell	sk2.kll_quantile.l23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_double(c3, 0.5) FROM p
+end
+cell	sk2.kll_sketch_get_rank_bigint.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_rank_bigint({0}, 5L) FROM p
+end
+cell	sk2.kll_sketch_get_rank_bigint.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_rank_bigint(c10, {0}) FROM p
+end
+cell	sk2.kll_sketch_get_rank_float.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_rank_float({0}, 5.0F) FROM p
+end
+cell	sk2.kll_sketch_get_rank_float.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_rank_float(c10, {0}) FROM p
+end
+cell	sk2.kll_sketch_get_rank_double.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_rank_double({0}, 5.0D) FROM p
+end
+cell	sk2.kll_sketch_get_rank_double.b
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT kll_sketch_get_rank_double(c10, {0}) FROM p
+end
+cell	sk2.kll_rank.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, 5) FROM p
+end
+cell	sk2.kll_rank.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, 5Y) FROM p
+end
+cell	sk2.kll_rank.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, 5S) FROM p
+end
+cell	sk2.kll_rank.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, 5.0) FROM p
+end
+cell	sk2.kll_rank.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, 5.0D) FROM p
+end
+cell	sk2.kll_rank.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, '5') FROM p
+end
+cell	sk2.kll_rank.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, NULL) FROM p
+end
+cell	sk2.kll_rank.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, CAST(NULL AS ARRAY<BIGINT>)) FROM p
+end
+cell	sk2.kll_rank.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array(1L, 5L)) FROM p
+end
+cell	sk2.kll_rank.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array(1, 5)) FROM p
+end
+cell	sk2.kll_rank.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array(1.5D)) FROM p
+end
+cell	sk2.kll_rank.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array(1.5)) FROM p
+end
+cell	sk2.kll_rank.l12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array(1L, NULL)) FROM p
+end
+cell	sk2.kll_rank.l13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array()) FROM p
+end
+cell	sk2.kll_rank.l14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array('1')) FROM p
+end
+cell	sk2.kll_rank.l15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, array(NULL)) FROM p
+end
+cell	sk2.kll_rank.l16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, true) FROM p
+end
+cell	sk2.kll_rank.l17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, DATE'2024-01-01') FROM p
+end
+cell	sk2.kll_rank.l18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, 5) FROM p
+end
+cell	sk2.kll_rank.l19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, 5.0) FROM p
+end
+cell	sk2.kll_rank.l20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, 5.0D) FROM p
+end
+cell	sk2.kll_rank.l21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, '5.0') FROM p
+end
+cell	sk2.kll_rank.l22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, array(1.0F, 5.0F)) FROM p
+end
+cell	sk2.kll_rank.l23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, array(1.0, 5.0)) FROM p
+end
+cell	sk2.kll_rank.l24
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, array(1.5D)) FROM p
+end
+cell	sk2.kll_rank.l25
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_float(c3, array()) FROM p
+end
+cell	sk2.kll_rank.l26
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_double(c3, 5) FROM p
+end
+cell	sk2.kll_rank.l27
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_double(c3, 5.0F) FROM p
+end
+cell	sk2.kll_rank.l28
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_double(c3, 5.0) FROM p
+end
+cell	sk2.kll_rank.l29
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_double(c3, array(1.0D, 5.0D)) FROM p
+end
+cell	sk2.kll_rank.l30
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_double(c3, array(1.0F, 5.0F)) FROM p
+end
+cell	sk2.kll_rank.l31
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_double(c3, array()) FROM p
+end
+cell	sk2.approx_top_k.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k({0}) FROM p
+end
+cell	sk2.approx_top_k.xk
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k({0}, 3) FROM p
+end
+cell	sk2.approx_top_k.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k(c3, {0}) FROM p
+end
+cell	sk2.approx_top_k.m
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k(c3, 5, {0}) FROM p
+end
+cell	sk2.approx_top_k.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(NULL) FROM p
+end
+cell	sk2.approx_top_k.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(CAST(NULL AS INT)) FROM p
+end
+cell	sk2.approx_top_k.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 0) FROM p
+end
+cell	sk2.approx_top_k.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, NULL) FROM p
+end
+cell	sk2.approx_top_k.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 5L) FROM p
+end
+cell	sk2.approx_top_k.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, '5') FROM p
+end
+cell	sk2.approx_top_k.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, true) FROM p
+end
+cell	sk2.approx_top_k.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 5, 100) FROM p
+end
+cell	sk2.approx_top_k.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 5, 1000001) FROM p
+end
+cell	sk2.approx_top_k.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 5, NULL) FROM p
+end
+cell	sk2.approx_top_k.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 5, true) FROM p
+end
+cell	sk2.approx_top_k_accumulate.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_accumulate({0}) FROM p
+end
+cell	sk2.approx_top_k_accumulate.m
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_accumulate(c3, {0}) FROM p
+end
+cell	sk2.approx_top_k_accumulate.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(NULL) FROM p
+end
+cell	sk2.approx_top_k_accumulate.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(c0, 100) FROM p
+end
+cell	sk2.approx_top_k_accumulate.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(c0, 0) FROM p
+end
+cell	sk2.approx_top_k_accumulate.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(c0, NULL) FROM p
+end
+cell	sk2.approx_top_k_accumulate.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(c0, '100') FROM p
+end
+cell	sk2.approx_top_k_accumulate.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(c0, true) FROM p
+end
+cell	sk2.approx_top_k_combine.s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_combine({0}) FROM p
+end
+cell	sk2.approx_top_k_combine.sm
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_combine({0}, 100) FROM p
+end
+cell	sk2.approx_top_k_combine.m
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_combine(c18, {0}) FROM p
+end
+cell	sk2.approx_top_k_combine.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(NULL) FROM p
+end
+cell	sk2.approx_top_k_combine.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 1) FROM p
+end
+cell	sk2.approx_top_k_combine.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 1000000) FROM p
+end
+cell	sk2.approx_top_k_combine.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 0) FROM p
+end
+cell	sk2.approx_top_k_combine.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, -1) FROM p
+end
+cell	sk2.approx_top_k_combine.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 1000001) FROM p
+end
+cell	sk2.approx_top_k_combine.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, NULL) FROM p
+end
+cell	sk2.approx_top_k_combine.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, CAST(NULL AS INT)) FROM p
+end
+cell	sk2.approx_top_k_combine.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 100L) FROM p
+end
+cell	sk2.approx_top_k_combine.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 100Y) FROM p
+end
+cell	sk2.approx_top_k_combine.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 100S) FROM p
+end
+cell	sk2.approx_top_k_combine.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, '100') FROM p
+end
+cell	sk2.approx_top_k_combine.l12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 100.0) FROM p
+end
+cell	sk2.approx_top_k_combine.l13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, true) FROM p
+end
+cell	sk2.approx_top_k_estimate.s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_estimate({0}) FROM p
+end
+cell	sk2.approx_top_k_estimate.sk
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_estimate({0}, 3) FROM p
+end
+cell	sk2.approx_top_k_estimate.k
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(1 AS TINYINT) AS c2, 1 AS c3, 1L AS c4, CAST(1.5 AS FLOAT) AS c5, 1.5D AS c6, CAST(1.5BD AS DECIMAL(10,2)) AS c7, '1' AS c8, '1' COLLATE UTF8_LCASE AS c9, X'01' AS c10, DATE'2024-01-02' AS c11, TIMESTAMP'2024-01-02 00:00:00' AS c12, TIMESTAMP_NTZ'2024-01-02 00:00:00' AS c13, INTERVAL '1' DAY AS c14, array(0.5D) AS c15, map(1, 2) AS c16, CAST(NULL AS BINARY) AS c17, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c18, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS STRING) COLLATE UTF8_LCASE, 'itemDataTypeDDL', 'item string') AS c19, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT)) AS c20, named_struct('sketch', 'xx', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c21, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS BINARY), 'itemDataTypeDDL', 'item binary') AS c22, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int' COLLATE UTF8_LCASE) AS c23
+question	SELECT approx_top_k_estimate(c18, {0}) FROM p
+end
+cell	sk2.approx_top_k_estimate.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(NULL) FROM p
+end
+cell	sk2.approx_top_k_estimate.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, 0) FROM p
+end
+cell	sk2.approx_top_k_estimate.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, -1) FROM p
+end
+cell	sk2.approx_top_k_estimate.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, NULL) FROM p
+end
+cell	sk2.approx_top_k_estimate.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, 5L) FROM p
+end
+cell	sk2.approx_top_k_estimate.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, '5') FROM p
+end
+cell	sk2.approx_top_k_estimate.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, 5.0) FROM p
+end
+cell	sk2.approx_top_k_estimate.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, true) FROM p
+end
+cell	sk2.arity.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint() FROM p
+end
+cell	sk2.arity.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_agg_bigint(c0, 200, 1) FROM p
+end
+cell	sk2.arity.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_merge_agg_bigint() FROM p
+end
+cell	sk2.arity.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_n_bigint(c3, c3) FROM p
+end
+cell	sk2.arity.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_quantile_bigint(c3) FROM p
+end
+cell	sk2.arity.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_get_rank_bigint(c3, 1L, 2L) FROM p
+end
+cell	sk2.arity.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT kll_sketch_merge_bigint(c3) FROM p
+end
+cell	sk2.arity.l7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k() FROM p
+end
+cell	sk2.arity.l8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k(c0, 5, 100, 1) FROM p
+end
+cell	sk2.arity.l9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_accumulate(c0, 100, 1) FROM p
+end
+cell	sk2.arity.l10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_combine(c5, 100, 1) FROM p
+end
+cell	sk2.arity.l11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(1.5 AS FLOAT) AS c1, 1.5D AS c2, X'01' AS c3, CAST(NULL AS BINARY) AS c4, named_struct('sketch', X'01', 'maxItemsTracked', 100, 'itemDataType', CAST(NULL AS INT), 'itemDataTypeDDL', 'item int') AS c5
+question	SELECT approx_top_k_estimate(c5, 5, 1) FROM p
+end

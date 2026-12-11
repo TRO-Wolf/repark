@@ -375,7 +375,7 @@ fn every_spelling_row_agrees_with_its_cells() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../repark-testkit/tests/fixtures/families");
     let mut sets = typing_sets();
-    for set in ["b2", "b4"] {
+    for set in ["b2", "b4", "k2"] {
         let file = |kind: &str| root.join(format!("{set}.{kind}.txt"));
         sets.push(AnswerSet::load(&file("requests"), &file("answers")).expect("a family set"));
     }

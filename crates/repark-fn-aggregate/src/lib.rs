@@ -6,6 +6,7 @@ mod foldable;
 mod offset;
 mod regression;
 mod rules;
+mod sketch;
 mod table;
 
 use repark_error::Error;
@@ -17,6 +18,7 @@ pub fn declarations() -> Result<Vec<Declaration>, Error> {
         .into_iter()
         .chain(table::more_entries())
         .chain(table::family_entries())
+        .chain(table::sketch_entries())
     {
         all.push(entry.declare()?);
     }
