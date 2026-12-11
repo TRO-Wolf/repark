@@ -161,7 +161,10 @@ fn written_cast(function: &FunctionId) -> bool {
 }
 
 fn named(shape: &Shape) -> bool {
-    matches!(shape, Shape::Column(_) | Shape::Path(_) | Shape::Alias(_))
+    matches!(
+        shape,
+        Shape::Column(_) | Shape::Path(_) | Shape::Alias(_) | Shape::Outer(_)
+    )
 }
 
 fn printed(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
@@ -172,6 +175,7 @@ fn printed_at(shape: &Shape, sql: bool, depth: Depth) -> Option<String> {
     match shape {
         Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),
         Shape::Path(parts) => Some(parts.join(".")),
+        Shape::Outer(path) => Some(format!("outer({})", path.join("."))),
         Shape::Field { input, key } => Some(format!("{}.{key}", printed(input, sql, depth)?)),
         Shape::Element { input, key } => Some(format!(
             "{}[{}]",
@@ -284,7 +288,7 @@ impl OutputNames for SparkOutputNames {
     fn name(&self, shape: &Shape) -> Option<String> {
         match shape {
             Shape::Alias(name) | Shape::Column(name) | Shape::Expanded(name) => Some(name.clone()),
-            Shape::Path(parts) => parts.last().cloned(),
+            Shape::Path(parts) | Shape::Outer(parts) => parts.last().cloned(),
             Shape::Cast { input, .. } if named(input) => self.name(input),
             Shape::Field { .. }
             | Shape::Element { .. }

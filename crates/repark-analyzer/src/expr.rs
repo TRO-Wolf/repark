@@ -498,9 +498,13 @@ impl Binder<'_> {
                     return Ok(carried);
                 }
                 if self.reaching
+                    && !self.lateral_alias(parts)
                     && let Some(reached) = self.reached(origin, parts)?
                 {
                     return Ok(reached);
+                }
+                if let Some(read) = self.lateral_read(origin, parts)? {
+                    return Ok(read);
                 }
                 Err(self.missing(origin, parts, stack))
             }
@@ -575,13 +579,16 @@ impl Binder<'_> {
             .copied()
     }
 
-    fn missing(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
-        let rules = self.inputs.dialect.names();
+    pub(crate) fn lateral_alias(&self, parts: &[String]) -> bool {
         let lookup = self.lookup();
-        if rules.lateral_aliases()
-            && let Some(first) = parts.first()
-            && self.aliases.iter().any(|alias| lookup.same(first, alias))
-        {
+        self.inputs.dialect.names().lateral_aliases()
+            && parts
+                .first()
+                .is_some_and(|first| self.aliases.iter().any(|alias| lookup.same(first, alias)))
+    }
+
+    fn missing(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
+        if self.lateral_alias(parts) {
             if self.window_place == Some(crate::rules::WindowPlace::Window) {
                 let rules = self.inputs.dialect.windows();
                 return self.place(
@@ -605,7 +612,7 @@ impl Binder<'_> {
 
     fn unresolved(&self, origin: &Origin, parts: &[String], stack: &ScopeStack) -> Error {
         if self.outer_holds(parts) {
-            return self.refuse(&Unsupported::OuterReference, origin);
+            return self.refuse(&self.outer_refusal(parts, stack), origin);
         }
         let proposal: Vec<String> = stack
             .innermost()
@@ -673,7 +680,20 @@ impl Binder<'_> {
             data_type: column.data_type.clone(),
             nullable: column.nullable,
         });
-        self.stepped(origin, base, parts)
+        let mut typed = self.stepped(origin, base, parts)?;
+        if let [written] = parts
+            && self.misplaced != Some(crate::rules::Misplaced::Where)
+        {
+            let mut path = candidate
+                .entry
+                .qualifiers
+                .first()
+                .cloned()
+                .unwrap_or_default();
+            path.push(written.clone());
+            typed.shape = Shape::Outer(path);
+        }
+        Ok(typed)
     }
 
     fn reached(&self, origin: &Origin, parts: &[String]) -> Result<Option<Typed>, Error> {
@@ -688,6 +708,11 @@ impl Binder<'_> {
             self.outer_path(origin, candidate, &parts[candidate.at..])
         })?;
         match found {
+            Found::Bound(_) if self.window_place == Some(crate::rules::WindowPlace::Window) => {
+                let what =
+                    self.correlated_what("subquery with an outer reference in a window function");
+                Err(self.refuse(&what, origin))
+            }
             Found::Bound(typed) => Ok(Some(typed)),
             Found::Ambiguous(_) | Found::Missing => Ok(None),
         }

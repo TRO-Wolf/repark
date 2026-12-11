@@ -6,6 +6,7 @@ use repark_analyzer::{Inputs, ViewBodies, analyze};
 use repark_connector_api::{Context, RelationName, TableDescription};
 use repark_error::text::unescape;
 use repark_error::{Condition, Error};
+use repark_plan_logical::{ColumnId, OutputColumn, validate};
 use repark_plan_spec::{
     ColumnDef, Expr, ExprKind, Property, Relation, RelationKind, Statement, StatementKind,
     ViewBody, ViewKind, Visit, Walk, WrittenType,
@@ -115,20 +116,39 @@ pub fn analyzed(
     analyze(statement, &inputs)
 }
 
-fn outcome(
+type Bind = fn(
+    &Statement,
+    &MemoryCatalog,
+    &Context,
+    &MemoryFunctions,
+) -> Result<repark_plan_logical::Statement, Error>;
+
+fn bound(
     statement: &Statement,
     catalog: &MemoryCatalog,
     context: &Context,
     lookup: &MemoryFunctions,
+) -> Result<repark_plan_logical::Statement, Error> {
+    analyzed(statement, catalog, context, lookup, None)
+}
+
+fn outcome(
+    bound: Result<repark_plan_logical::Statement, Error>,
     plans: &mut Option<String>,
 ) -> String {
-    match analyzed(statement, catalog, context, lookup, None) {
-        Ok(plan) => {
-            if let Some(plans) = plans {
-                write!(plans, "{plan:?}").unwrap();
+    match bound {
+        Ok(plan) => match validate(&plan) {
+            Ok(()) => {
+                if let Some(plans) = plans {
+                    write!(plans, "{plan:?}").unwrap();
+                }
+                "bound in full".to_string()
             }
-            "bound in full".to_string()
-        }
+            Err(error) => format!(
+                "invalid plan: {}",
+                error.parameter("invariant").unwrap_or("?")
+            ),
+        },
         Err(error) if error.condition() == Condition::ReparkNotSupportedYet => {
             let construct = error.parameter("construct").unwrap_or("?");
             let construct = construct.split(", which").next().unwrap_or(construct);
@@ -151,6 +171,17 @@ fn outcome(
         }
         Err(error) => format!("refused: {}", error.condition().name()),
     }
+}
+
+fn key_of(
+    statement: &Statement,
+    catalog: &MemoryCatalog,
+    context: &Context,
+    lookup: &MemoryFunctions,
+    plans: &mut Option<String>,
+    bind: Bind,
+) -> String {
+    outcome(bind(statement, catalog, context, lookup), plans)
 }
 
 enum Source {
@@ -395,12 +426,16 @@ impl Standins {
         statement: &Statement,
         lookup: &MemoryFunctions,
         plan: &mut Option<String>,
+        bind: Bind,
     ) -> Option<String> {
         let texts = self.lines.get(&at)?;
         let tally = &mut self.tally;
         let key = catch_unwind(AssertUnwindSafe(|| {
             let world = standin_world(texts, lookup, tally);
-            outcome(statement, &world.catalog, &world.context, lookup, plan)
+            outcome(
+                bind(statement, &world.catalog, &world.context, lookup),
+                plan,
+            )
         }))
         .unwrap_or_else(|_| "panicked with stand-ins".to_string());
         *self.covered.entry(key.clone()).or_default() += 1;
@@ -473,8 +508,10 @@ fn the_corpus_queries_counted_by_what_stops_them() {
                 let mut plan = plans_out.as_ref().map(|_| String::new());
                 let found = standins
                     .as_mut()
-                    .and_then(|standins| standins.found(at, &statement, &lookup, &mut plan))
-                    .unwrap_or_else(|| outcome(&statement, &catalog, &context, &lookup, &mut plan));
+                    .and_then(|standins| standins.found(at, &statement, &lookup, &mut plan, bound))
+                    .unwrap_or_else(|| {
+                        key_of(&statement, &catalog, &context, &lookup, &mut plan, bound)
+                    });
                 if let Some(plan) = plan.filter(|plan| !plan.is_empty()) {
                     writeln!(plans, "{at}\t{plan}").unwrap();
                 }
@@ -530,4 +567,45 @@ fn the_corpus_queries_counted_by_what_stops_them() {
         }
         std::fs::write(out, text).unwrap();
     }
+}
+
+fn lost(
+    statement: &Statement,
+    catalog: &MemoryCatalog,
+    context: &Context,
+    lookup: &MemoryFunctions,
+) -> Result<repark_plan_logical::Statement, Error> {
+    let mut plan = bound(statement, catalog, context, lookup)?;
+    if let repark_plan_logical::Statement::Query(query) = &mut plan {
+        query.columns.push(OutputColumn {
+            id: ColumnId::new(u64::MAX),
+            name: "lost".to_string(),
+        });
+    }
+    Ok(plan)
+}
+
+#[test]
+fn a_bound_plan_the_validator_refuses_stops_as_an_invalid_plan_by_its_invariant() {
+    let mut catalog = MemoryCatalog::new();
+    catalog.catalog("spark_catalog", Style::Session, &[&["default"]]);
+    let lookup = every_function();
+    let context = Context::spark(&["ice"]);
+    let statement = parse("SELECT 1 AS one").unwrap();
+    let mut plans = Some(String::new());
+    let key = key_of(&statement, &catalog, &context, &lookup, &mut plans, bound);
+    assert_eq!(key, "bound in full");
+    assert!(plans.take().is_some_and(|plans| plans.contains("one")));
+    let invalid = "invalid plan: 8 (output names live in one place)";
+    let mut plans = Some(String::new());
+    let key = key_of(&statement, &catalog, &context, &lookup, &mut plans, lost);
+    assert_eq!(key, invalid);
+    let mut standins = Standins {
+        lines: BTreeMap::from([(0, Vec::new())]),
+        tally: BTreeMap::new(),
+        covered: BTreeMap::new(),
+    };
+    let key = standins.found(0, &statement, &lookup, &mut plans, lost);
+    assert_eq!(key.as_deref(), Some(invalid));
+    assert_eq!(plans.as_deref(), Some(""));
 }

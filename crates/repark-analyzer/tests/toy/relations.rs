@@ -142,6 +142,10 @@ impl RelationRules for ToyRelations {
         Ok(())
     }
 
+    fn travel_time(&self, _at: &repark_plan_spec::Expr, _zone: &str) -> Result<i64, Error> {
+        Err(Error::internal("toy: no time travel"))
+    }
+
     fn set_arity(&self, _operation: SetOperation, first: usize, found: usize) -> Error {
         Error::internal(format!("toy: {found} columns against {first}"))
     }

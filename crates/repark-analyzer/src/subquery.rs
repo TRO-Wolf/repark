@@ -2,17 +2,19 @@ use std::rc::Rc;
 
 use repark_error::Error;
 use repark_plan_logical::{
-    AggregateDef, ColumnId, Expr as Bound, Plan, Project, ProjectItem, Reference, Subquery,
-    SubqueryKind, WindowDef,
+    AggregateDef, ColumnId, Expr as Bound, Limit, Plan, Project, ProjectItem, Reference, Sort,
+    Subquery, SubqueryKind, WindowDef,
 };
 use repark_plan_spec::{
-    Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, WindowSpec,
+    Cte, Expr, ExprKind, FilterClause, JoinCondition, JoinKind as Written, Origin, Relation,
+    RelationKind, WindowSpec,
 };
 use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::group::qualified;
+use crate::lateral::{generates_from_outer, holds_a_map, unordered_outer};
 use crate::lookup::{Found, Lookup};
 use crate::output::{Shape, Subqueried};
 use crate::relation::{Output, OutputItem};
@@ -31,7 +33,8 @@ struct Enclosing {
     windows: Option<Vec<WindowDef>>,
     window_place: Option<WindowPlace>,
     named_windows: Vec<(String, WindowSpec)>,
-    own_where: Option<*const Expr>,
+    own_where: Vec<*const Expr>,
+    own_items: Vec<*const [Expr]>,
     reaching: bool,
     generated: Option<Vec<crate::generate::Generated>>,
     generator_place: Option<crate::rules::GeneratorPlace>,
@@ -44,7 +47,7 @@ struct Inner {
     names: Vec<String>,
 }
 
-fn own_where(query: &Relation) -> Option<*const Expr> {
+fn peeled(query: &Relation) -> &Relation {
     let mut current = query;
     while let RelationKind::Sort { input, .. }
     | RelationKind::Limit { input, .. }
@@ -59,8 +62,101 @@ fn own_where(query: &Relation) -> Option<*const Expr> {
     {
         current = input;
     }
-    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) =
-        &current.kind
+    current
+}
+
+fn own_query(query: &Relation) -> Option<&Relation> {
+    let current = peeled(query);
+    matches!(
+        current.kind,
+        RelationKind::Project { .. } | RelationKind::Aggregate { .. }
+    )
+    .then_some(current)
+}
+
+fn own_queries(query: &Relation) -> Vec<&Relation> {
+    let mut open = vec![query];
+    let mut found = Vec::new();
+    while let Some(next) = open.pop() {
+        if let RelationKind::SetOperation { left, right, .. } = &peeled(next).kind {
+            open.push(right);
+            open.push(left);
+        } else {
+            found.extend(own_query(next));
+        }
+    }
+    found
+}
+
+fn from_of(side: &Relation) -> Option<&Relation> {
+    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) = &side.kind
+    else {
+        return None;
+    };
+    if let RelationKind::Filter {
+        input,
+        clause: FilterClause::Where,
+        ..
+    } = &input.kind
+    {
+        return Some(input);
+    }
+    Some(input)
+}
+
+fn reaching(query: &Relation) -> (Vec<&Relation>, Vec<*const Expr>) {
+    let mut sides = Vec::new();
+    let mut conditions = Vec::new();
+    let mut queries = vec![query];
+    while let Some(next) = queries.pop() {
+        for side in own_queries(next) {
+            sides.push(side);
+            let mut parts: Vec<&Relation> = from_of(side).into_iter().collect();
+            while let Some(part) = parts.pop() {
+                if let RelationKind::Join {
+                    left,
+                    right,
+                    kind,
+                    condition,
+                    lateral,
+                } = &part.kind
+                {
+                    if matches!(kind, Written::RightOuter | Written::FullOuter) {
+                        continue;
+                    }
+                    if let JoinCondition::On { condition } = condition
+                        && !lateral
+                    {
+                        conditions.push(std::ptr::from_ref(condition));
+                    }
+                    parts.push(left);
+                    if !lateral && matches!(kind, Written::Inner | Written::Cross) {
+                        parts.push(right);
+                    }
+                } else if let RelationKind::Alias { input, .. } = &part.kind {
+                    parts.push(input);
+                } else {
+                    queries.push(part);
+                }
+            }
+        }
+    }
+    (sides, conditions)
+}
+
+fn items_of(query: &Relation) -> Option<*const [Expr]> {
+    let RelationKind::Project { items, .. } = &query.kind else {
+        return None;
+    };
+    Some(std::ptr::from_ref(items.as_slice()))
+}
+
+fn own_where(query: &Relation) -> Option<*const Expr> {
+    where_of(own_query(query)?)
+}
+
+fn where_of(query: &Relation) -> Option<*const Expr> {
+    let (RelationKind::Project { input, .. } | RelationKind::Aggregate { input, .. }) = &query.kind
     else {
         return None;
     };
@@ -78,12 +174,15 @@ fn own_where(query: &Relation) -> Option<*const Expr> {
 fn correlated(plan: &Plan, stack: &ScopeStack) -> (Vec<ColumnId>, Vec<String>) {
     let mut ids = Vec::new();
     let mut names = Vec::new();
-    let mut nodes = vec![plan];
-    while let Some(node) = nodes.pop() {
+    let mut nodes = vec![(plan, 1)];
+    while let Some((node, level)) = nodes.pop() {
         let mut pending: Vec<&Bound> = node.expressions().into_iter().rev().collect();
         while let Some(expr) = pending.pop() {
+            if let Some(nested) = expr.subquery_plan() {
+                nodes.push((nested, level + 1));
+            }
             if let Bound::Outer(reference) = expr
-                && reference.depth == 1
+                && reference.depth == level
             {
                 ids.push(reference.id);
                 let name = stack.innermost().and_then(|scope| {
@@ -96,7 +195,15 @@ fn correlated(plan: &Plan, stack: &ScopeStack) -> (Vec<ColumnId>, Vec<String>) {
             }
             pending.extend(expr.children().into_iter().rev());
         }
-        nodes.extend(node.inputs().into_iter().rev());
+        let inner = if let Plan::DependentJoin(join) = node {
+            Some(join.inner.as_ref())
+        } else {
+            None
+        };
+        nodes.extend(node.inputs().into_iter().rev().map(|input| {
+            let crossed = inner.is_some_and(|inner| std::ptr::eq(inner, input));
+            (input, level + u32::from(crossed))
+        }));
     }
     ids.sort_unstable();
     ids.dedup();
@@ -429,9 +536,38 @@ impl Binder<'_> {
         stack: &ScopeStack,
     ) -> Result<Inner, Error> {
         let open = self.opens(stack);
-        let own = open.and_then(|_| own_where(query));
-        let output = self.entered(stack, own, |binder, ctes| binder.query(query, ctes))?;
+        let wide = matches!(open, Some(SubqueryPlace::Where | SubqueryPlace::Select));
+        let held = self.expression.replace((self.outer.len() + 1, open));
+        let (sides, conditions) = reaching(query);
+        let further = sides.len() > 1 || !conditions.is_empty();
+        let output = self.entered(stack, None, |binder, ctes| {
+            if wide {
+                binder.own_where = sides
+                    .iter()
+                    .filter_map(|side| where_of(side))
+                    .chain(conditions)
+                    .collect();
+                binder.own_items = sides.iter().filter_map(|side| items_of(side)).collect();
+            } else {
+                binder.own_where = open.and_then(|_| own_where(query)).into_iter().collect();
+            }
+            binder.query(query, ctes)
+        });
+        self.expression = held;
+        let output = output?;
         let (correlation, names) = correlated(&output.plan, stack);
+        if wide
+            && !correlation.is_empty()
+            && (further || projects_outer(&output.plan))
+            && let Some(read) = unordered_outer(&output.plan, true)
+        {
+            let what = Unsupported::Correlated(if holds_a_map(read) {
+                "subquery with an outer reference of a map type"
+            } else {
+                "subquery with an outer reference of a variant or calendar interval type"
+            });
+            return Err(self.refuse(&what, origin));
+        }
         if let Some(place) = open
             && !correlation.is_empty()
         {
@@ -440,6 +576,10 @@ impl Binder<'_> {
                 let refusal = SubqueryRefusal::Correlated { form, place };
                 return Err(self.place(rules.refuse(&refusal), origin));
             }
+        }
+        if generates_from_outer(&output.plan, true) {
+            let what = Unsupported::Correlated("subquery with a generator over an outer reference");
+            return Err(self.refuse(&what, origin));
         }
         Ok(Inner {
             output,
@@ -457,7 +597,7 @@ impl Binder<'_> {
         let visible = self.visible.clone();
         let ctes: Vec<&Cte> = visible.iter().map(Rc::as_ref).collect();
         let enclosing = self.enclosing();
-        self.own_where = own;
+        self.own_where = own.into_iter().collect();
         let held = self.having_aliases.len();
         if enclosing.window_place == Some(WindowPlace::Having) {
             self.having_aliases
@@ -482,7 +622,8 @@ impl Binder<'_> {
             windows: self.windows.take(),
             window_place: self.window_place.take(),
             named_windows: std::mem::take(&mut self.named_windows),
-            own_where: self.own_where.take(),
+            own_where: std::mem::take(&mut self.own_where),
+            own_items: std::mem::take(&mut self.own_items),
             reaching: std::mem::take(&mut self.reaching),
             generated: self.generated.take(),
             generator_place: self.generator_place.take(),
@@ -501,10 +642,95 @@ impl Binder<'_> {
         self.window_place = enclosing.window_place;
         self.named_windows = enclosing.named_windows;
         self.own_where = enclosing.own_where;
+        self.own_items = enclosing.own_items;
         self.reaching = enclosing.reaching;
         self.generated = enclosing.generated;
         self.generator_place = enclosing.generator_place;
         self.asks = enclosing.asks;
+    }
+
+    pub(crate) fn lateral_inner(
+        &mut self,
+        query: &Relation,
+        stack: &ScopeStack,
+    ) -> Result<(Output, Vec<ColumnId>), Error> {
+        let held = self.lateral.replace(self.outer.len() + 1);
+        let (own, conditions) = reaching(query);
+        let output = self.entered(stack, None, |binder, ctes| {
+            binder.own_where = own
+                .iter()
+                .filter_map(|side| where_of(side))
+                .chain(conditions)
+                .collect();
+            binder.own_items = own.iter().filter_map(|side| items_of(side)).collect();
+            binder.query(query, ctes)
+        });
+        self.lateral = held;
+        let output = output?;
+        let (correlation, _) = correlated(&output.plan, stack);
+        Ok((output, correlation))
+    }
+
+    pub(crate) fn in_expression(&self) -> bool {
+        self.lateral != Some(self.outer.len())
+            && self
+                .expression
+                .is_some_and(|(level, _)| level == self.outer.len())
+    }
+
+    pub(crate) fn correlated_what(&self, what: &'static str) -> Unsupported {
+        if self.in_expression() {
+            return Unsupported::Correlated(what);
+        }
+        Unsupported::Lateral(what)
+    }
+
+    pub(crate) fn outer_refusal(&self, parts: &[String], stack: &ScopeStack) -> Unsupported {
+        let lookup = Lookup {
+            soft: false,
+            ..self.lookup()
+        };
+        let found = self
+            .outer
+            .last()
+            .map(|outer| lookup.find(outer, parts, |_| Ok(())));
+        let ambiguous = matches!(found, Some(Ok(Found::Ambiguous(_))));
+        let one_level = ambiguous || matches!(found, Some(Ok(Found::Bound(()))));
+        let expression = self.in_expression();
+        if (self.lateral != Some(self.outer.len()) && !expression) || !one_level {
+            return Unsupported::OuterReference;
+        }
+        if expression
+            && let Some((_, open)) = self.expression
+            && !matches!(open, Some(SubqueryPlace::Where | SubqueryPlace::Select))
+        {
+            return Unsupported::Correlated(if open.is_some() {
+                "subquery in a join condition with an outer reference outside its WHERE"
+            } else {
+                "subquery with an outer reference outside a WHERE or an ungrouped select list"
+            });
+        }
+        let place = self.subquery_place(stack);
+        let listed = matches!(
+            place,
+            SubqueryPlace::Select | SubqueryPlace::Values | SubqueryPlace::Aggregate
+        );
+        self.correlated_what(match place {
+            _ if listed && (self.collected.is_some() || place == SubqueryPlace::Aggregate) => {
+                "subquery with an outer reference in an aggregate query"
+            }
+            _ if ambiguous && self.reaching => "subquery with an ambiguous outer reference",
+            _ if listed && self.reaching => "subquery with an outer reference in its select list",
+            SubqueryPlace::Select
+            | SubqueryPlace::Values
+            | SubqueryPlace::Aggregate
+            | SubqueryPlace::Where
+            | SubqueryPlace::Join => "subquery with an outer reference in its FROM",
+            SubqueryPlace::Grouping => "subquery with an outer reference in its GROUP BY",
+            SubqueryPlace::Having | SubqueryPlace::Order | SubqueryPlace::Window => {
+                "subquery with an outer reference in its HAVING or ORDER BY"
+            }
+        })
     }
 
     pub(crate) fn outer_holds(&self, parts: &[String]) -> bool {
@@ -525,6 +751,31 @@ impl Binder<'_> {
                 )
             })
     }
+}
+
+fn projects_outer(plan: &Plan) -> bool {
+    let mut node = plan;
+    while let Plan::Sort(Sort { input, .. }) | Plan::Limit(Limit { input, .. }) = node {
+        node = input;
+    }
+    let Plan::Project(project) = node else {
+        return false;
+    };
+    let mut open: Vec<&Bound> = project
+        .items
+        .iter()
+        .filter_map(|item| match item {
+            ProjectItem::Define(definition) => Some(&definition.value),
+            ProjectItem::Keep(_) => None,
+        })
+        .collect();
+    while let Some(next) = open.pop() {
+        if matches!(next, Bound::Outer(found) if found.depth == 1) {
+            return true;
+        }
+        open.extend(next.children());
+    }
+    false
 }
 
 fn topped(plan: Plan, items: Vec<ProjectItem>, converted: &[Bound]) -> (Plan, bool) {

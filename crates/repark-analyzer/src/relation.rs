@@ -1,17 +1,37 @@
+use repark_conf::Snapshot;
+use repark_conf::keys::SESSION_TIME_ZONE;
 use repark_connector_api::{
-    Read, Reference, Relation as Described, RelationName, TableDescription, ViewDescription,
-    ViewKind,
+    Read, Reference, Relation as Described, RelationName, TableDescription, TimeTravel as Travel,
+    ViewDescription, ViewKind, quoted, time_travel_unsupported,
 };
 use repark_error::Error;
 use repark_plan_logical::{CatalogRef, ColumnId, Filter, Plan, Project, ProjectItem};
-use repark_plan_spec::{Cte, Expr, ExprKind, FilterClause, Name, Origin, Relation, RelationKind};
+use repark_plan_spec::{
+    Cte, Expr, ExprKind, FilterClause, Name, Origin, Relation, RelationKind, TimeTravel,
+};
 use repark_types::DataType;
 
 use crate::analyze::Binder;
 use crate::reach::reach;
-use crate::rules::{Interpretation, LimitClause, Naming, RelationKind as Named, RelationSource};
+use crate::rules::{
+    Dialect, Interpretation, LimitClause, Naming, RelationKind as Named, RelationSource,
+};
 use crate::scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 use crate::unsupported::Unsupported;
+
+pub fn travel_of(
+    clause: &TimeTravel,
+    dialect: &dyn Dialect,
+    settings: &Snapshot,
+) -> Result<Travel, Error> {
+    match clause {
+        TimeTravel::Version { version } => Ok(Travel::Version(version.clone())),
+        TimeTravel::Timestamp { at } => dialect
+            .relations()
+            .travel_time(at, &settings.get(&SESSION_TIME_ZONE))
+            .map(Travel::Timestamp),
+    }
+}
 
 type Listed = (Vec<ProjectItem>, Vec<OutputItem>, Vec<bool>);
 
@@ -167,7 +187,13 @@ impl Binder<'_> {
         let place = self
             .generator_place
             .replace(crate::rules::GeneratorPlace::Nested);
+        let own = self
+            .own_items
+            .iter()
+            .any(|own| std::ptr::eq(*own, std::ptr::from_ref(items)));
+        let reaching = std::mem::replace(&mut self.reaching, own);
         let bound = self.listed_items(items, &stack);
+        self.reaching = reaching;
         self.generator_place = place;
         let found = std::mem::replace(&mut self.generated, generated).unwrap_or_default();
         let defs = std::mem::replace(&mut self.windows, outer).unwrap_or_default();
@@ -218,8 +244,12 @@ impl Binder<'_> {
     }
 
     fn source_here<'q>(&mut self, relation: &'q Relation, ctes: &[&'q Cte]) -> Result<From, Error> {
-        if let RelationKind::Table { name, .. } = &relation.kind {
-            return self.named(&relation.origin, name, None, &[], ctes);
+        if let RelationKind::Table {
+            name, time_travel, ..
+        } = &relation.kind
+        {
+            let written = (name, time_travel.as_ref());
+            return self.named(&relation.origin, written, None, &[], ctes);
         }
         if let RelationKind::Generate {
             input,
@@ -242,8 +272,12 @@ impl Binder<'_> {
             ..
         } = &relation.kind
         {
-            if let RelationKind::Table { name, .. } = &input.kind {
-                return self.named(&input.origin, name, Some(alias), columns, ctes);
+            if let RelationKind::Table {
+                name, time_travel, ..
+            } = &input.kind
+            {
+                let written = (name, time_travel.as_ref());
+                return self.named(&input.origin, written, Some(alias), columns, ctes);
             }
             if let RelationKind::Function { name, args } = &input.kind {
                 return self.table_function(&input.origin, (name, args), Some(alias), columns);
@@ -261,10 +295,14 @@ impl Binder<'_> {
             right,
             kind,
             condition,
-            lateral: false,
+            lateral,
         } = &relation.kind
         {
-            return self.join(&relation.origin, [left, right], kind, condition, ctes);
+            let sides = [left.as_ref(), right.as_ref()];
+            if *lateral {
+                return self.lateral_join(&relation.origin, sides, kind, condition, ctes);
+            }
+            return self.join(&relation.origin, sides, kind, condition, ctes);
         }
         if let RelationKind::Filter {
             input,
@@ -272,22 +310,7 @@ impl Binder<'_> {
             clause: FilterClause::Where,
         } = &relation.kind
         {
-            let from = self.source(input, ctes)?;
-            let stack = stack_of(from.entries);
-            let own = self
-                .own_where
-                .is_some_and(|own| std::ptr::eq(own, std::ptr::from_ref(condition)));
-            let held = std::mem::replace(&mut self.reaching, own);
-            let condition = self.condition(condition, &stack);
-            self.reaching = held;
-            let condition = condition?;
-            return Ok(From {
-                plan: Plan::Filter(Filter {
-                    input: Box::new(from.plan),
-                    condition,
-                }),
-                entries: entries_of(stack),
-            });
+            return self.source_where(input, condition, ctes);
         }
         if let RelationKind::OneRow {} = &relation.kind {
             return Ok(From {
@@ -311,6 +334,31 @@ impl Binder<'_> {
             &Unsupported::Relation(relation.kind.tag()),
             &relation.origin,
         ))
+    }
+
+    fn source_where<'q>(
+        &mut self,
+        input: &'q Relation,
+        condition: &Expr,
+        ctes: &[&'q Cte],
+    ) -> Result<From, Error> {
+        let from = self.source(input, ctes)?;
+        let stack = stack_of(from.entries);
+        let own = self
+            .own_where
+            .iter()
+            .any(|own| std::ptr::eq(*own, std::ptr::from_ref(condition)));
+        let held = std::mem::replace(&mut self.reaching, own);
+        let condition = self.condition(condition, &stack);
+        self.reaching = held;
+        let condition = condition?;
+        Ok(From {
+            plan: Plan::Filter(Filter {
+                input: Box::new(from.plan),
+                condition,
+            }),
+            entries: entries_of(stack),
+        })
     }
 
     fn condition(
@@ -338,7 +386,7 @@ impl Binder<'_> {
     fn named(
         &mut self,
         origin: &Origin,
-        name: &Name,
+        (name, travel): (&Name, Option<&TimeTravel>),
         alias: Option<&String>,
         renames: &[String],
         ctes: &[&Cte],
@@ -354,11 +402,19 @@ impl Binder<'_> {
                             .iter()
                             .rposition(|cte| self.lookup().same(single, &cte.name))
                     {
+                        if travel.is_some() {
+                            let error = time_travel_unsupported(&quoted(parts));
+                            return Err(self.place(error, origin));
+                        }
                         return self.common_table(origin, single, at, alias, renames, ctes);
                     }
                 }
                 RelationSource::Catalog => {
-                    return self.catalog(origin, parts, alias, renames);
+                    let travel = travel
+                        .map(|clause| travel_of(clause, self.inputs.dialect, self.inputs.settings))
+                        .transpose()
+                        .map_err(|error| self.place(error, origin))?;
+                    return self.catalog(origin, parts, travel, alias, renames);
                 }
             }
         }
@@ -372,12 +428,13 @@ impl Binder<'_> {
         &mut self,
         origin: &Origin,
         parts: &[String],
+        travel: Option<Travel>,
         alias: Option<&String>,
         renames: &[String],
     ) -> Result<From, Error> {
         let reference = Reference {
             parts: parts.to_vec(),
-            travel: None,
+            travel,
         };
         let described = self
             .inputs

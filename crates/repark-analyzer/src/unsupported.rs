@@ -9,7 +9,9 @@ pub enum Unsupported {
     RowChange(&'static str),
     Relation(&'static str),
     Join,
-    LateralJoin,
+    LateralSubquery,
+    Lateral(&'static str),
+    Correlated(&'static str),
     Aggregate,
     GroupingSets(&'static str),
     Window,
@@ -21,7 +23,7 @@ pub enum Unsupported {
     PartitionOrder,
     Limit,
     Generator,
-    TimeTravel,
+    TimeTravel(&'static str),
     RelationOptions,
     Subquery,
     OuterReference,
@@ -41,6 +43,7 @@ pub enum Unsupported {
     ColumnAliases,
     LongQualifier,
     LateralAlias,
+    LateralAliasIn(&'static str),
     SessionVariable(String),
     Setting(String),
     CharColumn,
@@ -56,7 +59,9 @@ impl Unsupported {
             Unsupported::RowChange(kind) => format!("the row change {kind}"),
             Unsupported::Relation(kind) => format!("the relation {kind}"),
             Unsupported::Join => "a join".to_string(),
-            Unsupported::LateralJoin => "a LATERAL join".to_string(),
+            Unsupported::LateralSubquery => "a LATERAL subquery".to_string(),
+            Unsupported::Lateral(what) => format!("a LATERAL {what}"),
+            Unsupported::Correlated(what) => format!("a scalar, EXISTS or IN {what}"),
             Unsupported::Aggregate => "GROUP BY or an aggregate".to_string(),
             Unsupported::GroupingSets(what) => format!("GROUPING SETS, ROLLUP or CUBE with {what}"),
             Unsupported::Window => "a window".to_string(),
@@ -70,7 +75,7 @@ impl Unsupported {
             Unsupported::PartitionOrder => "SORT BY, DISTRIBUTE BY or CLUSTER BY".to_string(),
             Unsupported::Limit => "LIMIT or OFFSET".to_string(),
             Unsupported::Generator => "a generator".to_string(),
-            Unsupported::TimeTravel => "time travel".to_string(),
+            Unsupported::TimeTravel(form) => format!("time travel {form}"),
             Unsupported::RelationOptions => "relation options".to_string(),
             Unsupported::Subquery => "a subquery".to_string(),
             Unsupported::OuterReference => "an outer reference".to_string(),
@@ -96,6 +101,7 @@ impl Unsupported {
             Unsupported::ColumnAliases => "a column alias list of another length".to_string(),
             Unsupported::LongQualifier => "a qualifier longer than the lookup order".to_string(),
             Unsupported::LateralAlias => "a lateral column alias".to_string(),
+            Unsupported::LateralAliasIn(place) => format!("a lateral column alias {place}"),
             Unsupported::SessionVariable(name) => format!("the session variable {name}"),
             Unsupported::Setting(name) => format!("the setting {name}"),
             Unsupported::CharColumn => "a table with a CHAR or VARCHAR column".to_string(),
@@ -127,18 +133,21 @@ impl Unsupported {
             | Unsupported::Limit
             | Unsupported::Generator
             | Unsupported::Relation(_)
-            | Unsupported::TimeTravel
+            | Unsupported::TimeTravel(_)
             | Unsupported::RelationOptions
             | Unsupported::FunctionKind(_)
             | Unsupported::CallForm(_)
             | Unsupported::ArrayOfStructField
             | Unsupported::LongQualifier
             | Unsupported::LateralAlias
+            | Unsupported::LateralAliasIn(_)
             | Unsupported::Nesting => "A3",
             Unsupported::Subquery
             | Unsupported::OuterReference
             | Unsupported::LateralReference
-            | Unsupported::LateralJoin => "A4",
+            | Unsupported::LateralSubquery
+            | Unsupported::Lateral(_)
+            | Unsupported::Correlated(_) => "A4",
             Unsupported::Condition(_) => "A5",
             Unsupported::Lambda
             | Unsupported::Expression(_)

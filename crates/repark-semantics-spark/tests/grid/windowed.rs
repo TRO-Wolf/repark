@@ -29,7 +29,7 @@ const WRONG_COMPARISON: &str = "DATATYPE_MISMATCH.SPECIFIED_WINDOW_FRAME_WRONG_C
 
 pub type Lines = [Vec<String>; 4];
 
-fn hides(project: &Project) -> bool {
+pub fn hides(project: &Project) -> bool {
     let mut current = project.input.as_ref();
     loop {
         current = match current {

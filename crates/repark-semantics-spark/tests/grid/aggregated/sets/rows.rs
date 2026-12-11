@@ -293,7 +293,7 @@ fn shown(value: &Value) -> String {
     }
 }
 
-fn rows_of(statement: &Statement, sorted: bool) -> String {
+pub(crate) fn rows_of(statement: &Statement, sorted: bool) -> String {
     let Statement::Query(query) = statement else {
         panic!("not a query");
     };

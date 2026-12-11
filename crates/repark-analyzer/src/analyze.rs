@@ -70,12 +70,17 @@ pub(crate) struct Binder<'a> {
     pub visible: Vec<std::rc::Rc<repark_plan_spec::Cte>>,
     pub outer: Vec<crate::scope::ScopeStack>,
     pub having_aliases: Vec<String>,
-    pub own_where: Option<*const repark_plan_spec::Expr>,
+    pub own_where: Vec<*const repark_plan_spec::Expr>,
+    pub own_items: Vec<*const [repark_plan_spec::Expr]>,
     pub reaching: bool,
     pub generated: Option<Vec<crate::generate::Generated>>,
     pub generator_place: Option<crate::rules::GeneratorPlace>,
     pub asks: Option<crate::group::grouping::Asks>,
     pub lambdas: Vec<repark_plan_logical::Column>,
+    pub lateral: Option<usize>,
+    pub laterals: Option<(usize, Vec<crate::group::Slot>)>,
+    pub lateral_reads: usize,
+    pub expression: Option<(usize, Option<crate::rules::SubqueryPlace>)>,
 }
 
 impl<'a> Binder<'a> {
@@ -105,12 +110,17 @@ impl<'a> Binder<'a> {
             visible: Vec::new(),
             outer: Vec::new(),
             having_aliases: Vec::new(),
-            own_where: None,
+            own_where: Vec::new(),
+            own_items: Vec::new(),
             reaching: false,
             generated: None,
             generator_place: None,
             asks: None,
             lambdas: Vec::new(),
+            lateral: None,
+            laterals: None,
+            lateral_reads: 0,
+            expression: None,
         })
     }
 

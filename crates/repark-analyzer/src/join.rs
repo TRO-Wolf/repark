@@ -26,7 +26,7 @@ fn logical(kind: &Written) -> JoinKind {
     }
 }
 
-fn nulled(entries: &mut [Entry]) {
+pub(crate) fn nulled(entries: &mut [Entry]) {
     for column in entries
         .iter_mut()
         .flat_map(|entry| entry.columns.iter_mut())
@@ -127,7 +127,20 @@ impl Binder<'_> {
             JoinCondition::On { condition } => {
                 let mut both = left.entries.clone();
                 both.extend(right.entries.iter().cloned());
-                let bound = self.join_condition(condition, &stack_of(both))?;
+                let own = self
+                    .own_where
+                    .iter()
+                    .any(|own| std::ptr::eq(*own, std::ptr::from_ref(condition)));
+                let held = std::mem::replace(&mut self.reaching, own);
+                let bound = self.join_condition(condition, &stack_of(both));
+                self.reaching = held;
+                let bound = bound?;
+                if own && self.outer_only(&bound) {
+                    let what = self.correlated_what(
+                        "subquery with a join condition that reads only the outer row",
+                    );
+                    return Err(self.refuse(&what, &condition.origin));
+                }
                 Ok(joined(left, right, kind, Some(bound)))
             }
             JoinCondition::Using { columns } => self.using(origin, left, right, kind, columns),
@@ -169,6 +182,31 @@ impl Binder<'_> {
             return Err(self.place(error, &condition.origin));
         }
         Ok(bound.expr)
+    }
+
+    fn outer_only(&self, condition: &Bound) -> bool {
+        let and = self.inputs.dialect.operators().binary(&BinaryOp::And);
+        let mut parts = vec![condition];
+        let mut conjuncts = Vec::new();
+        while let Some(part) = parts.pop() {
+            if let Bound::Call(call) = part
+                && Some(call.signature.id().name()) == and
+            {
+                parts.extend(&call.arguments);
+            } else {
+                conjuncts.push(part);
+            }
+        }
+        conjuncts.into_iter().any(|conjunct| {
+            let mut open = vec![conjunct];
+            let (mut outer, mut inner) = (false, false);
+            while let Some(next) = open.pop() {
+                outer |= matches!(next, Bound::Outer(_));
+                inner |= matches!(next, Bound::Column(_));
+                open.extend(next.children());
+            }
+            outer && !inner
+        })
     }
 
     fn common_names(&self, left: &[Entry], right: &[Entry]) -> Vec<String> {
@@ -353,7 +391,7 @@ impl Binder<'_> {
     }
 }
 
-fn joined(left: From, right: From, kind: JoinKind, condition: Option<Bound>) -> From {
+pub(crate) fn joined(left: From, right: From, kind: JoinKind, condition: Option<Bound>) -> From {
     let mut entries = left.entries;
     if matches!(kind, JoinKind::Right | JoinKind::Full) {
         nulled(&mut entries);

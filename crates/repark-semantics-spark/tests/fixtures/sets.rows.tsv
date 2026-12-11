@@ -45,7 +45,7 @@ S_j	SELECT (k + v) * k AS x, count(*) AS c FROM ice.ns.d GROUP BY GROUPING SETS 
 S_k	SELECT k + v AS x, count(*) AS c FROM ice.ns.d GROUP BY k, v, GROUPING SETS ((k + v), ())	[(3, 1), (3, 1), (4, 1), (7, 1), (None, 1), (None, 1), (None, 1), (None, 1), (None, 1), (None, 1)]	an expression key
 S_l	SELECT v + k AS x, count(*) AS c FROM ice.ns.d GROUP BY k + v, ROLLUP(k, v)	[(3, 1), (3, 1), (3, 1), (3, 1), (3, 2), (4, 1), (4, 1), (4, 1), (7, 1), (7, 1), (7, 1), (None, 1), (None, 1), (None, 1)]	an expression key
 H_i	SELECT k + v AS x, count(*) AS c FROM ice.ns.d GROUP BY GROUPING SETS ((k, v), (k + v)) HAVING x IS NULL	[(None, 1), (None, 1), (None, 1), (None, 1), (None, 1), (None, 1)]	an expression key
-Q_1	SELECT k, v, (SELECT count(*) FROM ice.ns.d x WHERE x.k = d.k) AS q, count(*) AS c FROM ice.ns.d d GROUP BY GROUPING SETS ((k, v), (k + v))	ERROR SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION	an outer reference
+Q_1	SELECT k, v, (SELECT count(*) FROM ice.ns.d x WHERE x.k = d.k) AS q, count(*) AS c FROM ice.ns.d d GROUP BY GROUPING SETS ((k, v), (k + v))	ERROR SCALAR_SUBQUERY_IS_IN_GROUP_BY_OR_AGGREGATE_FUNCTION	a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list
 P01	SELECT k + v AS x, count(*) AS c FROM ice.ns.d GROUP BY GROUPING SETS ((k, v), (k))	[(3, 1), (3, 1), (4, 1), (7, 1), (None, 1), (None, 1), (None, 2), (None, 2)]	rows
 P02	SELECT k BETWEEN 1 AND v AS x, count(*) AS c FROM ice.ns.d GROUP BY GROUPING SETS ((k, v), (k), ())	[(False, 1), (None, 1), (None, 1), (None, 2), (None, 2), (None, 5), (True, 1), (True, 1), (True, 1)]	rows
 P03	SELECT CASE WHEN k > 1 THEN v ELSE k END AS x, count(*) AS c FROM ice.ns.d GROUP BY GROUPING SETS ((k, v), (v))	[(1, 1), (1, 1), (1, 1), (5, 1), (None, 1), (None, 1), (None, 1), (None, 1), (None, 1), (None, 1)]	rows
@@ -147,7 +147,7 @@ grp.G61	SELECT k, grouping(DISTINCT k) AS g FROM ice.ns.d GROUP BY ROLLUP(k)	ERR
 grp.G62	SELECT k, sum(v) AS s FROM ice.ns.d GROUP BY ROLLUP(k) HAVING grouping(k) = 0 ORDER BY grouping(k), k	[(1, 5), (2, 6), (3, None)]	the expression grouping functions in both HAVING and ORDER BY
 grp.G63	SELECT k, v, grouping(v) AS gv FROM ice.ns.d GROUP BY ROLLUP(k, v) ORDER BY k, grouping(v), v	[(None, None, 1), (1, 2, 0), (1, 3, 0), (1, None, 1), (2, 1, 0), (2, 5, 0), (2, None, 1), (3, None, 0), (3, None, 1)]	rows
 grp.G64	SELECT `grouping__id` AS g, k FROM ice.ns.d GROUP BY ROLLUP(k)	[(0, 1), (0, 2), (0, 3), (1, None)]	rows
-grp.G65	SELECT k, (SELECT grouping(k)) AS g FROM ice.ns.d GROUP BY ROLLUP(k)	ERROR UNSUPPORTED_GROUPING_EXPRESSION	an outer reference
+grp.G65	SELECT k, (SELECT grouping(k)) AS g FROM ice.ns.d GROUP BY ROLLUP(k)	ERROR UNSUPPORTED_GROUPING_EXPRESSION	a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list
 grp.H01	SELECT k, grouping(k) + 1, grouping_id() + 1, grouping__id + 1 FROM ice.ns.d GROUP BY ROLLUP(k)	[(1, 1, 1, 1), (2, 1, 1, 1), (3, 1, 1, 1), (None, 2, 2, 2)]	the expression grouping__id inside an unaliased expression
 grp.H02	SELECT k, grouping(k) AS gk FROM ice.ns.d GROUP BY ROLLUP(1)	[(1, 0), (2, 0), (3, 0), (None, 1)]	the expression a grouping function over a select alias, an ordinal or an outer column
 grp.H03	SELECT k AS x, grouping_id() AS g, grouping__id AS h FROM ice.ns.d GROUP BY ROLLUP(x)	[(1, 0, 0), (2, 0, 0), (3, 0, 0), (None, 1, 1)]	rows

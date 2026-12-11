@@ -283,5 +283,14 @@ fn the_337_cells_bind_in_full_or_stop_at_their_subquery() {
     assert!(off.is_empty(), "{}", off.join("\n"));
     assert_eq!((compared, refusals, stopped), (302, 31, 4));
     let refused: Vec<(&str, usize)> = refused.iter().map(|(k, v)| (k.as_str(), *v)).collect();
-    assert_eq!(refused, vec![("not yet: an outer reference", 4)]);
+    assert_eq!(
+        refused,
+        vec![
+            (
+                "not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM",
+                2
+            ),
+            ("not yet: an outer reference", 2)
+        ]
+    );
 }

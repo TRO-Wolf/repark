@@ -6,15 +6,10 @@ use crate::unsupported::{Unsupported, not_supported_yet};
 fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
     match kind {
         RelationKind::Table {
-            options,
-            time_travel,
-            streaming,
-            ..
+            options, streaming, ..
         } => {
             if !options.is_empty() {
                 Some(Unsupported::RelationOptions)
-            } else if time_travel.is_some() {
-                Some(Unsupported::TimeTravel)
             } else if *streaming {
                 Some(Unsupported::Relation("streaming Table"))
             } else {
@@ -32,7 +27,13 @@ fn relation_reach(kind: &RelationKind) -> Option<Unsupported> {
                 Some(Unsupported::Relation("Alias with a qualifier"))
             }
         }
-        RelationKind::Join { lateral, .. } => lateral.then_some(Unsupported::LateralJoin),
+        RelationKind::Join { lateral, right, .. } => {
+            if *lateral {
+                crate::lateral::lateral_reach(right)
+            } else {
+                None
+            }
+        }
         RelationKind::AsOfJoin { .. } => Some(Unsupported::Join),
         RelationKind::Pivot { .. } | RelationKind::Unpivot { .. } => {
             Some(Unsupported::Relation(kind.tag()))

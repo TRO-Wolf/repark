@@ -14,11 +14,12 @@ use crate::composed::{
 };
 use crate::sorted::raw_end;
 use crate::support::fixture;
-use crate::windowed::{Lines, item_value, plan_lines_within, relation_columns, split_lines};
+use crate::windowed::{Lines, hides, item_value, plan_lines_within, relation_columns, split_lines};
 use repark_semantics_spark::SPARK_SUBQUERIES;
 
 const FIELDS: [&str; 4] = ["items", "keys", "filters", "aggregates"];
-const OUTER: &str = "not yet: an outer reference";
+const OUTER: &str = "outer reference";
+const UNNAMED: &str = "(OuterReference)";
 const DEEPEST: usize = 64;
 const BETWEEN: &str = "(between (with ";
 const DEFINED: &str = " (commonexpressiondef ";
@@ -71,9 +72,13 @@ fn collect<'p>(plan: &'p Plan, depth: usize, out: &mut Vec<Found<'p>>) {
 fn grouped(plan: &Plan) -> bool {
     let mut current = plan;
     let mut parent = None;
+    let mut selected = false;
     loop {
         let next = match current {
-            Plan::Project(node) => &node.input,
+            Plan::Project(node) if !selected => {
+                selected = !hides(node);
+                &node.input
+            }
             Plan::Filter(node) => &node.input,
             Plan::Sort(node) => &node.input,
             Plan::Limit(node) => &node.input,
@@ -336,6 +341,26 @@ pub struct Subqueried {
     pub outer: [usize; 3],
 }
 
+fn unnamed_outer(record: &str) -> String {
+    let mut text = record.to_string();
+    if let Some(start) = text.find(" outers [")
+        && let Some(end) = text[start..].find(']')
+    {
+        text.replace_range(start..=start + end, "");
+    }
+    let mut out = String::new();
+    let mut rest = text.as_str();
+    while let Some(at) = rest.find("(outer (") {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + "(outer ".len()..];
+        let inner = after.find(')').map_or(after.len(), |end| end + 1);
+        out.push_str("(outerreference)");
+        rest = after.get(inner + 1..).unwrap_or("");
+    }
+    out.push_str(rest);
+    out
+}
+
 fn binding_rows(answer: &Answer, statement: &Statement, shape: &str) -> Vec<String> {
     let Ok(binding) = answer.binding() else {
         return Vec::new();
@@ -346,7 +371,11 @@ fn binding_rows(answer: &Answer, statement: &Statement, shape: &str) -> Vec<Stri
         Statement::Query(query) => level_lines(&query.input, Seen::with_targets()),
         _ => Lines::default(),
     };
-    let mine = engine_records(statement);
+    let mut mine = engine_records(statement);
+    if binding.bound().iter().any(|line| line.contains(UNNAMED)) {
+        mine = mine.iter().map(String::as_str).map(unnamed_outer).collect();
+        mine.sort();
+    }
     let mut rows = Vec::new();
     for (at, field) in FIELDS.iter().enumerate() {
         if mine_lines[at] != spark_lines[at] {
@@ -380,6 +409,14 @@ fn spark_outer(answer: &Answer) -> bool {
     })
 }
 
+fn falls_back_by_outer(row: &str) -> bool {
+    row.split('\t').any(|field| {
+        field
+            .strip_prefix("not yet: ")
+            .is_some_and(|name| name.contains(OUTER))
+    })
+}
+
 pub fn judge_subqueried<'a>(
     engine: &Engine,
     answers: impl IntoIterator<Item = &'a Answer>,
@@ -397,7 +434,7 @@ pub fn judge_subqueried<'a>(
         let bound = engine.bind(answer);
         if spark_outer(answer) {
             judged.outer[0] += 1;
-            if rows.iter().any(|row| row.contains(OUTER)) {
+            if rows.iter().any(|row| falls_back_by_outer(row)) {
                 judged.outer[1] += 1;
             }
             if matches!(bound, Ok(Ok(_))) {
@@ -437,7 +474,7 @@ fn every_subqueried_cell_is_equal_to_spark_or_a_stored_difference() {
     assert!(judged.crashes.is_empty(), "{:#?}", judged.crashes);
     let cells: usize = judged.tally.values().map(|c| c[0] + c[1] + c[2]).sum();
     assert_eq!(cells, set.answers().len());
-    assert_eq!(judged.outer, [63, 27, 28]);
+    assert_eq!(judged.outer, [63, 14, 41]);
     compare_with_file(&fixture("subqueried.differences.tsv"), &judged.rows);
 }
 

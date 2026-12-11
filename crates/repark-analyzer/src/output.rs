@@ -9,6 +9,7 @@ pub enum Shape {
     Alias(String),
     Column(String),
     Path(Vec<String>),
+    Outer(Vec<String>),
     Expanded(String),
     Field {
         input: Box<Shape>,
@@ -160,6 +161,7 @@ impl Shape {
                 Shape::Alias(_)
                 | Shape::Column(_)
                 | Shape::Path(_)
+                | Shape::Outer(_)
                 | Shape::Expanded(_)
                 | Shape::Field { .. }
                 | Shape::Element { .. }
@@ -190,7 +192,7 @@ impl Shape {
     pub fn kind(&self) -> ShapeKind {
         match self {
             Shape::Alias(_) => ShapeKind::Alias,
-            Shape::Column(_) => ShapeKind::Column,
+            Shape::Column(_) | Shape::Outer(_) => ShapeKind::Column,
             Shape::Path(_) => ShapeKind::Path,
             Shape::Expanded(_) => ShapeKind::Expanded,
             Shape::Field { .. } => ShapeKind::Field,

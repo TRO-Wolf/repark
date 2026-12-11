@@ -51,14 +51,14 @@ gn.k20	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_
 gn.k201	corpus	refuses where Spark answers	outcome	not yet: the expression a range argument that is no whole number	answered
 gn.k202	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k205	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k208	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
+gn.k208	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 gn.k210	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k211	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k213	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k215	corpus	error text	condition	not yet: a call with named arguments	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k218	corpus	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.k22	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
-gn.k220	corpus	refuses where Spark answers	outcome	not yet: an outer reference	answered
+gn.k220	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 gn.k223	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
 gn.k227	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 gn.k229	corpus	error text	condition	not yet: the error UNRESOLVABLE_TABLE_VALUED_FUNCTION	UNRESOLVABLE_TABLE_VALUED_FUNCTION
@@ -592,12 +592,8 @@ gn.s1.table938	table	error text	condition	not yet: a column of an earlier relati
 gn.s1.table939	table	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.s1.table940	table	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
 gn.s1.table941	table	error text	condition	not yet: a column of an earlier relation in a table function's argument	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION
-gn.s1.table942	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-gn.s1.table943	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-gn.s1.table944	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-gn.s1.table945	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-gn.s1.table946	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
-gn.s1.table947	table	refuses where Spark answers	outcome	not yet: a LATERAL join	answered
+gn.s1.table942	table	binding	generators	(generate Explode inner (col 0) (output col int false))	
+gn.s1.table943	table	binding	generators	(generate Explode inner (col 0) (output col int false))	
 gn.s1.tables10	tables	error text	condition	not yet: the function inline_outer	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE
 gn.s1.tables103	tables	error text	condition	not yet: json_tuple over a value that is not a string, refused with NON_STRING_TYPE, a condition repark-error lacks	DATATYPE_MISMATCH.NON_STRING_TYPE
 gn.s1.tables107	tables	refuses where Spark answers	outcome	not yet: the function stack	answered

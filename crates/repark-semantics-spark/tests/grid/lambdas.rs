@@ -2,11 +2,16 @@ use std::cmp::Ordering;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
 use repark_connector_api::{Context, RelationName, TableDescription};
-use repark_plan_logical::{ColumnId, Expr, Lambda, Plan, ProjectItem, SortKey, Statement};
+use repark_plan_logical::{
+    ColumnId, Expr, Lambda, Plan, ProjectItem, SortKey, Statement, Subquery, SubqueryKind,
+};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style, iceberg_metadata};
 use repark_types::{DataType, Field, Scalar, Schema};
 
 use crate::support::{World, bind, every_function, fixture, is_not_yet};
+
+mod lateral;
+mod subqueries;
 
 #[derive(Clone, Debug, PartialEq, PartialOrd)]
 enum Value {
@@ -16,6 +21,7 @@ enum Value {
     Text(String),
     List(Vec<Value>),
     Map(Vec<(Value, Value)>),
+    Struct(Vec<(String, Value)>),
 }
 
 type Row = Vec<(ColumnId, Value)>;
@@ -58,6 +64,11 @@ fn input() -> Vec<Named> {
             ("n", pairs(&[("a", Some(10)), ("c", Some(3))])),
             ("s", text("x")),
             ("k", Value::Int(1)),
+            (
+                "p",
+                lateral::structs(&[Some((1, Some("a"))), Some((2, Some("b")))]),
+            ),
+            ("j", text("{\"f1\":\"a\",\"f2\":\"1\"}")),
         ],
         vec![
             ("id", Value::Int(2)),
@@ -67,6 +78,8 @@ fn input() -> Vec<Named> {
             ("n", pairs(&[])),
             ("s", Value::Null),
             ("k", Value::Int(2)),
+            ("p", lateral::structs(&[None, Some((4, None))])),
+            ("j", text("{\"f1\":\"b\"}")),
         ],
         vec![
             ("id", Value::Int(3)),
@@ -76,6 +89,8 @@ fn input() -> Vec<Named> {
             ("n", Value::Null),
             ("s", text("y")),
             ("k", Value::Null),
+            ("p", Value::Null),
+            ("j", Value::Null),
         ],
         vec![
             ("id", Value::Int(4)),
@@ -85,8 +100,17 @@ fn input() -> Vec<Named> {
             ("n", pairs(&[("z", Some(1))])),
             ("s", text("z")),
             ("k", Value::Int(0)),
+            ("p", Value::List(Vec::new())),
+            ("j", text("oops")),
         ],
     ]
+}
+
+fn scanned(name: &[String]) -> Vec<Named> {
+    if name.last().is_some_and(|last| last == "t") {
+        return vec![vec![("k", Value::Int(1))], vec![("k", Value::Int(2))]];
+    }
+    input()
 }
 
 fn table() -> World {
@@ -96,6 +120,10 @@ fn table() -> World {
     let field = |name: &str, data_type: DataType| Field::new(name, data_type, true);
     let ints = DataType::array(DataType::Integer, true);
     let map = DataType::map(DataType::string(), DataType::Integer, true);
+    let pairs = DataType::Struct(vec![
+        field("x", DataType::Integer),
+        field("y", DataType::string()),
+    ]);
     let schema = Schema::new(vec![
         field("id", DataType::Integer),
         field("a", ints.clone()),
@@ -104,11 +132,17 @@ fn table() -> World {
         field("n", map),
         field("s", DataType::string()),
         field("k", DataType::Integer),
+        field("p", DataType::array(pairs, true)),
+        field("j", DataType::string()),
     ]);
     let mut table =
         TableDescription::new(RelationName::named("ice", &["ns"], "h"), "uuid-h", schema);
     table.metadata = Schema::new(iceberg_metadata());
     catalog.table(table, 0).unwrap();
+    let keys = Schema::new(vec![field("k", DataType::Integer)]);
+    let mut keyed = TableDescription::new(RelationName::named("ice", &["ns"], "t"), "uuid-t", keys);
+    keyed.metadata = Schema::new(iceberg_metadata());
+    catalog.table(keyed, 0).unwrap();
     World {
         catalog,
         context: Context::spark(&["ice"]),
@@ -205,6 +239,8 @@ fn call(name: &str, values: Vec<Value>) -> Value {
                 .collect(),
         ),
         ("isnull", [value]) => Value::Bool(*value == Value::Null),
+        ("<=>", [left, right]) => Value::Bool(left == right),
+        ("or", _) => logic(&values, true),
         ("isnotnull", [value]) => Value::Bool(*value != Value::Null),
         ("coalesce", _) => values
             .iter()
@@ -212,12 +248,18 @@ fn call(name: &str, values: Vec<Value>) -> Value {
             .cloned()
             .unwrap_or(Value::Null),
         (_, [Value::Null] | [Value::Null, _] | [_, Value::Null]) => Value::Null,
+        ("not", [Value::Bool(value)]) => Value::Bool(!value),
         ("+", [Value::Int(left), Value::Int(right)]) => Value::Int(left + right),
         ("-", [Value::Int(left), Value::Int(right)]) => Value::Int(left - right),
         ("*", [Value::Int(left), Value::Int(right)]) => Value::Int(left * right),
         ("=" | "==", [left, right]) => Value::Bool(left == right),
+        ("and", [left, right]) => {
+            Value::Bool(*left == Value::Bool(true) && *right == Value::Bool(true))
+        }
         (">", [left, right]) => Value::Bool(left > right),
         ("<", [left, right]) => Value::Bool(left < right),
+        (">=", [left, right]) => Value::Bool(left >= right),
+        ("<=", [left, right]) => Value::Bool(left <= right),
         ("upper", [Value::Text(text)]) => Value::Text(text.to_uppercase()),
         ("size", [Value::List(items)]) => Value::Int(i64::try_from(items.len()).unwrap()),
         _ => panic!("no evaluation for {name} over {values:?}"),
@@ -375,6 +417,9 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
         Expr::Cast(found) => cast(eval(&found.input, row, scope), &found.data_type),
         Expr::Call(found) => {
             let name = found.signature.id().name();
+            if matches!(name, "struct" | "named_struct") {
+                return lateral::built(expr, eval_all(&found.arguments, row, scope));
+            }
             if found
                 .arguments
                 .iter()
@@ -401,12 +446,73 @@ fn eval(expr: &Expr, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
                 },
                 |branch| eval(&branch.value, row, scope),
             ),
-        Expr::Outer(_)
-        | Expr::Field(_)
-        | Expr::Element(_)
-        | Expr::Lambda(_)
-        | Expr::Subquery(_) => panic!("no evaluation for this expression kind"),
+        Expr::Outer(found) => get(scope, found.id),
+        Expr::Element(found) => match eval(&found.input, row, scope) {
+            Value::Map(pairs) => {
+                let key = eval(&found.key, row, scope);
+                pairs
+                    .into_iter()
+                    .find(|(at, _)| *at == key)
+                    .map_or(Value::Null, |(_, value)| value)
+            }
+            Value::Null => Value::Null,
+            _ => panic!("no evaluation for this element access"),
+        },
+        Expr::Subquery(found) => subquery(found, row, scope),
+        Expr::Field(_) | Expr::Lambda(_) => panic!("no evaluation for this expression kind"),
     }
+}
+
+fn subquery(found: &Subquery, row: &Row, scope: &[(ColumnId, Value)]) -> Value {
+    let mut outer = row.clone();
+    outer.extend(scope.iter().cloned());
+    let ids: Vec<ColumnId> = found.plan.shows().iter().map(|shown| shown.id).collect();
+    let rows = within(&found.plan, &outer);
+    match &found.kind {
+        SubqueryKind::Exists => Value::Bool(!rows.is_empty()),
+        SubqueryKind::Scalar => match rows.as_slice() {
+            [] => Value::Null,
+            [one] => get(one, ids[0]),
+            _ => panic!("a scalar subquery gave more than one row"),
+        },
+        SubqueryKind::In { values } => {
+            let wanted = eval_all(values, row, scope);
+            let mut unknown = false;
+            for inner in &rows {
+                let pairs: Vec<(Value, Value)> = wanted
+                    .iter()
+                    .zip(&ids)
+                    .map(|(value, id)| (value.clone(), get(inner, *id)))
+                    .collect();
+                let unequal = pairs.iter().any(|(value, other)| {
+                    *value != Value::Null && *other != Value::Null && value != other
+                });
+                if unequal {
+                    continue;
+                }
+                if pairs
+                    .iter()
+                    .all(|(value, other)| *value != Value::Null && *other != Value::Null)
+                {
+                    return Value::Bool(true);
+                }
+                unknown = true;
+            }
+            if unknown {
+                Value::Null
+            } else {
+                Value::Bool(false)
+            }
+        }
+        SubqueryKind::Quantified { .. } => panic!("no evaluation for a quantified subquery"),
+    }
+}
+
+fn eval_all(arguments: &[Expr], row: &Row, scope: &[(ColumnId, Value)]) -> Vec<Value> {
+    arguments
+        .iter()
+        .map(|argument| eval(argument, row, scope))
+        .collect()
 }
 
 fn ordered(keys: &[SortKey], left: &Row, right: &Row) -> Ordering {
@@ -429,8 +535,12 @@ fn ordered(keys: &[SortKey], left: &Row, right: &Row) -> Ordering {
 }
 
 fn run(plan: &Plan) -> Vec<Row> {
+    within(plan, &Vec::new())
+}
+
+fn within(plan: &Plan, outer: &Row) -> Vec<Row> {
     match plan {
-        Plan::Scan(scan) => input()
+        Plan::Scan(scan) => scanned(&scan.table.name)
             .iter()
             .map(|values| {
                 scan.columns
@@ -457,7 +567,7 @@ fn run(plan: &Plan) -> Vec<Row> {
                     .collect()
             })
             .collect(),
-        Plan::Project(node) => run(&node.input)
+        Plan::Project(node) => within(&node.input, outer)
             .iter()
             .map(|row| {
                 node.items
@@ -465,28 +575,49 @@ fn run(plan: &Plan) -> Vec<Row> {
                     .map(|item| match item {
                         ProjectItem::Keep(kept) => (kept.id, get(row, kept.id)),
                         ProjectItem::Define(definition) => {
-                            (definition.column.id, eval(&definition.value, row, &[]))
+                            (definition.column.id, eval(&definition.value, row, outer))
                         }
                     })
                     .collect()
             })
             .collect(),
-        Plan::Filter(node) => run(&node.input)
+        Plan::Filter(node) => within(&node.input, outer)
             .into_iter()
-            .filter(|row| eval(&node.condition, row, &[]) == Value::Bool(true))
+            .filter(|row| eval(&node.condition, row, outer) == Value::Bool(true))
             .collect(),
         Plan::Sort(node) => {
-            let mut rows = run(&node.input);
+            let mut rows = within(&node.input, outer);
             rows.sort_by(|left, right| ordered(&node.keys, left, right));
             rows
         }
-        Plan::Limit(_)
-        | Plan::Aggregate(_)
-        | Plan::Join(_)
-        | Plan::DependentJoin(_)
-        | Plan::Window(_)
-        | Plan::Generate(_)
-        | Plan::SetOperation(_) => panic!("no evaluation for this plan node"),
+        Plan::Generate(node) => lateral::generated(node, within(&node.input, outer), outer),
+        Plan::Join(node) => lateral::joined(
+            node,
+            within(&node.left, outer),
+            &within(&node.right, outer),
+            outer,
+        ),
+        Plan::DependentJoin(node) => lateral::dependent(node, within(&node.outer, outer), outer),
+        Plan::Aggregate(node) => lateral::aggregated(node, within(&node.input, outer), outer),
+        Plan::Limit(node) => within(&node.input, outer)
+            .into_iter()
+            .skip(usize::try_from(node.offset).unwrap())
+            .take(
+                node.fetch
+                    .map_or(usize::MAX, |fetch| usize::try_from(fetch).unwrap()),
+            )
+            .collect(),
+        Plan::SetOperation(node) => lateral::combined(
+            node,
+            node.inputs
+                .iter()
+                .map(|input| {
+                    let ids = input.shows().iter().map(|shown| shown.id).collect();
+                    (ids, within(input, outer))
+                })
+                .collect(),
+        ),
+        Plan::Window(_) => panic!("no evaluation for this plan node"),
     }
 }
 
@@ -506,6 +637,14 @@ fn shown(value: &Value) -> String {
             entries
                 .iter()
                 .map(|(key, value)| format!("{}: {}", shown(key), shown(value)))
+                .collect::<Vec<_>>()
+                .join(", ")
+        ),
+        Value::Struct(fields) => format!(
+            "Row({})",
+            fields
+                .iter()
+                .map(|(name, value)| format!("{name}={}", shown(value)))
                 .collect::<Vec<_>>()
                 .join(", ")
         ),
@@ -607,9 +746,13 @@ fn refusal_differs(
 }
 
 fn checked(prefixes: &[char], expected_rows: bool) -> Vec<String> {
+    checked_in("lambdas.rows.tsv", prefixes, expected_rows)
+}
+
+fn checked_in(file: &str, prefixes: &[char], expected_rows: bool) -> Vec<String> {
     let lookup = every_function();
     let world = table();
-    let cells = std::fs::read_to_string(fixture("lambdas.rows.tsv")).unwrap();
+    let cells = std::fs::read_to_string(fixture(file)).unwrap();
     let mut wrong = Vec::new();
     let mut seen = 0;
     for line in cells.lines() {
