@@ -14,6 +14,7 @@ use crate::sorted::{normal, raw_end};
 use crate::support::fixture;
 use repark_semantics_spark::SPARK_AGGREGATES;
 
+mod canon;
 mod lateral;
 mod sets;
 

@@ -30,6 +30,7 @@ pub enum Unsupported {
     LateralReference,
     Lambda,
     Expression(&'static str),
+    GroupKey(&'static str),
     UnknownFunction(String),
     CallForm(&'static str),
     FunctionKind(String),
@@ -91,6 +92,7 @@ impl Unsupported {
             }
             Unsupported::Lambda => "a lambda".to_string(),
             Unsupported::Expression(kind) => format!("the expression {kind}"),
+            Unsupported::GroupKey(kind) => (*kind).to_string(),
             Unsupported::UnknownFunction(name) => {
                 format!("the function {name}, which the function lookup does not hold")
             }
@@ -187,6 +189,7 @@ impl Unsupported {
             Unsupported::Condition(_) => "A5",
             Unsupported::Lambda
             | Unsupported::Expression(_)
+            | Unsupported::GroupKey(_)
             | Unsupported::UnknownFunction(_)
             | Unsupported::Conversion(_)
             | Unsupported::InlineCall(_)

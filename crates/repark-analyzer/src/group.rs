@@ -18,12 +18,13 @@ use crate::scope::{Entry, ScopeStack};
 use crate::unsupported::Unsupported;
 
 mod above;
+mod canon;
 pub(crate) mod grouping;
 mod lateral;
 mod qualify;
 mod sets;
 
-pub(crate) use above::{Above, Lift};
+pub(crate) use above::{Above, Lift, hides_key};
 pub(crate) use lateral::Slot;
 pub(crate) use qualify::qualified;
 
@@ -47,6 +48,7 @@ pub(crate) struct Keyed {
     value: Bound,
     item: ProjectItem,
     varies: bool,
+    canon: &'static crate::rules::Canonical,
 }
 
 fn reference(column: &repark_plan_logical::Column) -> Reference {
@@ -71,7 +73,10 @@ fn uses(expr: &Bound, ids: &[ColumnId]) -> bool {
 }
 
 fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Reference> {
-    if let Some(key) = keys.iter().find(|key| !key.varies && key.value == *expr) {
+    if let Some(key) = keys
+        .iter()
+        .find(|key| !key.varies && canon::same(&key.value, expr, key.canon))
+    {
         *expr = match &key.item {
             ProjectItem::Keep(kept) => Bound::Column(kept.clone()),
             ProjectItem::Define(definition) => Bound::Column(reference(&definition.column)),
@@ -446,6 +451,7 @@ impl Binder<'_> {
             keys: &keys,
             grouped: grouped.keys.is_some(),
             having: grouped.having.is_some(),
+            read: Vec::new(),
             lifted: Lift::Nothing,
             windowed: !windows.is_empty(),
         };
@@ -512,7 +518,9 @@ impl Binder<'_> {
         let mut names = Vec::with_capacity(items.len());
         for item in items {
             let mut value = item.value;
+            let written = value.clone();
             if let Err(missing) = regroup(&mut value, keys, &made) {
+                self.uncertain(&written, keys, &item.origin)?;
                 let sql = self.column_sql(entries, missing.id);
                 return Err(self.place(rules.missing(&sql, grouped), &item.origin));
             }
@@ -823,7 +831,28 @@ impl Binder<'_> {
             value,
             item,
             varies,
+            canon: rules.canonical(),
         })
+    }
+
+    fn uncertain(&self, written: &Bound, keys: &[Keyed], origin: &Origin) -> Result<(), Error> {
+        let canon = self.inputs.dialect.aggregates().canonical();
+        let sides: Vec<canon::Side<'_>> = keys
+            .iter()
+            .map(|key| canon::Side {
+                value: &key.value,
+                varies: key.varies,
+            })
+            .collect();
+        let side = canon::Side {
+            value: written,
+            varies: self.per_row(written),
+        };
+        if canon::unsure(&side, &sides, canon) {
+            let what = Unsupported::GroupKey("an expression that may equal a GROUP BY key");
+            return Err(self.refuse(&what, origin));
+        }
+        Ok(())
     }
 
     pub(crate) fn per_row(&self, value: &Bound) -> bool {

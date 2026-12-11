@@ -4,8 +4,8 @@ lca.L03	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k ORDE
 lca.L04	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY max(id)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias with an ORDER BY aggregate over a HAVING	refusals
 lca.L05	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k + 1, id + 2 HAVING 1 + max(v) > 2 ORDER BY 1 + max(v), 2 + count(v)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias with an ORDER BY aggregate over a HAVING	refusals
 lca.L06	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING k > 1 ORDER BY k	[(6, 7, 8), (None, None, None)]	a|b|c	bigint|bigint|bigint	rows	rows
-lca.L07	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY v	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias in an aggregate query the engine refuses	refusals
-lca.L08	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING v > 1	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias in an aggregate query the engine refuses	refusals
+lca.L07	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY v	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	an ungrouped column in HAVING or ORDER BY	refusals
+lca.L08	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING v > 1	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	an ungrouped column in HAVING or ORDER BY	refusals
 lca.L09	SELECT k AS a, a AS b FROM ice.ns.d GROUP BY k, v HAVING v = v	[(1, 1), (1, 1), (2, 2), (2, 2)]	a|b	int|int	rows	rows
 lca.L10	SELECT k AS a, a AS b FROM ice.ns.d GROUP BY k, v ORDER BY v, v	[(3, 3), (2, 2), (1, 1), (1, 1), (2, 2)]	a|b	int|int	rows	rows
 lca.L11	SELECT k AS a, a AS b FROM ice.ns.d GROUP BY k, v HAVING v > 1 ORDER BY k	[(1, 1), (1, 1), (2, 2)]	a|b	int|int	rows	rows
@@ -46,7 +46,7 @@ lca.L45	SELECT sum(v) AS a, a * 2 AS b, k FROM ice.ns.d GROUP BY k ORDER BY a	[(
 lca.L46	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING sum(v) > 3 ORDER BY sum(v)	[(5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
 lca.L47	SELECT sum(v) AS a, (SELECT a) AS b FROM ice.ns.d GROUP BY k	ERROR UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	-	-	spark	refusals
 lca.L48	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY a + 1	[(None, None), (5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
-lca.L49	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k + 1, v + 2 HAVING 1 + k > 5	[]	a|b|c	bigint|bigint|bigint	a lateral column alias in an aggregate query the engine refuses	refusals
+lca.L49	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k + 1, v + 2 HAVING 1 + k > 5	[]	a|b|c	bigint|bigint|bigint	rows	refusals
 lca.L50	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY b	[(None, None), (5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
 lca.L51	SELECT k AS a, a + 1 AS b, count(*) AS n FROM ice.ns.d GROUP BY k HAVING b > 2 ORDER BY b DESC	[(3, 4, 1), (2, 3, 2)]	a|b|n	int|int|bigint not null	rows	rows
 lca.L52	SELECT max(id) AS a, a - k AS b FROM ice.ns.d GROUP BY k ORDER BY b	[(20, 18), (30, 27), (40, 39)]	a|b	int|int	rows	rows

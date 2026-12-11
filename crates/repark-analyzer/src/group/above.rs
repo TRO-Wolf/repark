@@ -3,7 +3,7 @@ use repark_plan_logical::{ColumnId, Expr as Bound, ProjectItem, Reference};
 use repark_plan_spec::{CastMode, Expr, ExprKind, Origin, WrittenType};
 use repark_types::DataType;
 
-use super::{Keyed, regroup};
+use super::{Keyed, regroup, uses};
 use crate::analyze::Binder;
 use crate::relation::{OutputItem, stack_of};
 use crate::rules::HavingSource;
@@ -22,6 +22,42 @@ fn reads_only(expr: &Bound, ids: &[ColumnId]) -> bool {
         pending.extend(current.children());
     }
     true
+}
+
+fn read_by(condition: &Bound, selected: &[ProjectItem]) -> Vec<ColumnId> {
+    let mut found = Vec::new();
+    let mut pending = vec![condition];
+    while let Some(current) = pending.pop() {
+        if let Bound::Column(column) = current
+            && !found.contains(&column.id)
+        {
+            found.push(column.id);
+            if let Some(ProjectItem::Define(definition)) =
+                selected.iter().find(|item| item.id() == column.id)
+            {
+                pending.push(&definition.value);
+            }
+        }
+        pending.extend(current.children());
+    }
+    found
+}
+
+pub(crate) fn hides_key(value: &Bound, above: &Above<'_>, selected: &[ProjectItem]) -> bool {
+    above.keys.iter().any(|key| {
+        let ProjectItem::Define(definition) = &key.item else {
+            return false;
+        };
+        let id = definition.column.id;
+        above.read.contains(&id)
+            && uses(value, &[id])
+            && !selected.iter().any(|item| match item {
+                ProjectItem::Keep(kept) => kept.id == id,
+                ProjectItem::Define(shown) => {
+                    matches!(&shown.value, Bound::Column(found) if found.id == id)
+                }
+            })
+    })
 }
 
 fn lift(
@@ -126,9 +162,15 @@ impl Binder<'_> {
                 origin,
             ));
         }
+        let written = bound.clone();
         if let Err(missing) = regroup(bound, above.keys, &made) {
             if self.hidden_in(&above.entries, missing.id) {
                 return Err(self.refuse(&Unsupported::MetadataUngrouped, origin));
+            }
+            self.uncertain(&written, above.keys, origin)?;
+            if above.grouped {
+                let what = Unsupported::GroupKey("an ungrouped column in HAVING or ORDER BY");
+                return Err(self.refuse(&what, origin));
             }
             let rules = self.inputs.dialect.aggregates();
             let sql = self.column_sql(&above.entries, missing.id);
@@ -163,6 +205,7 @@ impl Binder<'_> {
         let bound = self.having(condition, columns, above, project);
         self.window_place = outer;
         let bound = bound?;
+        above.read = read_by(&bound, &project[..columns.len()]);
         above.lifted = lift(Some(&bound), &project[..columns.len()], |value| {
             self.per_row(value)
         });
@@ -199,6 +242,7 @@ pub(crate) struct Above<'k> {
     pub keys: &'k [Keyed],
     pub grouped: bool,
     pub having: bool,
+    pub read: Vec<ColumnId>,
     pub lifted: Lift,
 }
 

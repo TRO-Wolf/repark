@@ -397,6 +397,68 @@ pub trait AggregateRules {
     fn having(&self) -> &[HavingSource];
 
     fn spelled(&self, written: &str, count: usize) -> Option<(String, usize)>;
+
+    fn canonical(&self) -> &'static Canonical {
+        &Canonical::LITERAL
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Domain {
+    Numeric,
+    Integral,
+    Boolean,
+}
+
+impl Domain {
+    #[must_use]
+    pub fn holds(self, data_type: &DataType) -> bool {
+        match self {
+            Domain::Numeric => matches!(
+                data_type,
+                DataType::Byte
+                    | DataType::Short
+                    | DataType::Integer
+                    | DataType::Long
+                    | DataType::Float
+                    | DataType::Double
+                    | DataType::Decimal(_)
+            ),
+            Domain::Integral => matches!(
+                data_type,
+                DataType::Byte | DataType::Short | DataType::Integer | DataType::Long
+            ),
+            Domain::Boolean => matches!(data_type, DataType::Boolean),
+        }
+    }
+}
+
+pub struct Canonical {
+    pub chained: &'static [&'static str],
+    pub domains: &'static [(&'static str, Domain)],
+    pub unordered: &'static [&'static str],
+    pub mirrored: &'static [(&'static str, &'static str)],
+    pub complements: &'static [(&'static str, &'static str)],
+    pub negation: &'static str,
+    pub listed: &'static str,
+    pub unsure: &'static [&'static str],
+    pub unsure_prefixes: &'static [&'static str],
+    pub summed: &'static str,
+}
+
+impl Canonical {
+    pub const LITERAL: Canonical = Canonical {
+        chained: &[],
+        domains: &[],
+        unordered: &[],
+        mirrored: &[],
+        complements: &[],
+        negation: "",
+        listed: "",
+        unsure: &[],
+        unsure_prefixes: &[],
+        summed: "",
+    };
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

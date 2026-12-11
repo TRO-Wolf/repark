@@ -38,7 +38,7 @@ a3c.k200	corpus	refuses where Spark answers	outcome	not yet: a call with FILTER	
 a3c.k204	corpus	binding	filters		
 a3c.k205	corpus	refuses where Spark answers	outcome	not yet: the function bitmap_construct_agg	answered
 a3c.k208	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k212	corpus	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.k212	corpus	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k213	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
 a3c.k214	corpus	binding	filters		
 a3c.k216	corpus	error text	condition	not yet: the function __repark_values_cell	UNRESOLVED_ROUTINE
@@ -201,23 +201,23 @@ a3c.s1.calls655	calls	refuses where Spark answers	outcome	not yet: a call with W
 a3c.s1.calls745	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
 a3c.s1.checks1063	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks1132	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
+a3c.s1.checks1210	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c.s1.checks1220	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks1241	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks154	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks182	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks263	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks319	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
+a3c.s1.checks390	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.checks499	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.checks565	checks	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c.s1.checks581	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-a3c.s1.checks656	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks773	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks775	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks839	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks963	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks982	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.having1122	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having425	having	error text	condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having476	having	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.having645	having	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.having476	having	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.having645	having	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having750	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having759	having	error text	condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having862	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
@@ -226,26 +226,36 @@ a3c.s1.keys232	keys	error text	condition	not yet: a lateral column alias	UNRESOL
 a3c.s1.keys598	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
 a3c.s1.keys740	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
 a3c.s1.keys807	keys	error text	parameters	expression="a"; expressionAnyValue="any_value(a)"	expression="A"; expressionAnyValue="any_value(A)"
-a3c.s1.ordered106	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered1171	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered124	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered106	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered1171	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered124	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered166	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered365	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered413	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered418	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered365	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered413	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered418	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered523	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered666	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered702	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered666	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered702	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered714	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered811	ordered	error text	condition	not yet: the non-scalar function min	UNSUPPORTED_EXPR_FOR_OPERATOR
 a3c.s1.ordered816	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered819	ordered	error text	condition	not yet: the output name of an expression in an error	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.ordered844	ordered	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered848	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
-a3c.s1.ordered979	ordered	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered848	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordered979	ordered	error text	condition	not yet: an ungrouped column in HAVING or ORDER BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3c.s1.ordinals1274	ordinals	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.ordinals341	ordinals	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.ordinals79	ordinals	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.ordinals83	ordinals	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.ordinals997	ordinals	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.paths350	paths	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c.s1.paths546	paths	error text	condition	UNRESOLVED_COLUMN.WITH_SUGGESTION	FIELD_NOT_FOUND
+a3c.s1.paths682	paths	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.paths732	paths	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.paths780	paths	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+a3c.s1.paths958	paths	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 a3c2.s2.types642	types	column	types	ARRAY<STRUCT<a: INT>> elements not null	ARRAY<STRUCT<a: INT COMMENT 'x'>> elements not null
-a3cf1.n.varying0	varying	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
+a3cf1.n.varying0	varying	refuses where Spark answers	outcome	not yet: an expression that may equal a GROUP BY key	answered
 a3cv.s11.calls671	calls	column	types	STRUCT<a: INT>,INTERVAL HOUR TO SECOND	STRUCT<a: INT COMMENT 'x'>,INTERVAL HOUR TO SECOND
 a3cv.s12.types421	types	column	types	TINYINT,STRUCT<a: INT>	TINYINT,STRUCT<a: INT COMMENT 'x'>
 agg2.s1.havingorder104	havingorder	refuses where Spark answers	outcome	not yet: SORT BY, DISTRIBUTE BY or CLUSTER BY	answered
@@ -342,11 +352,11 @@ gs1.s1.groupingsets90	groupingsets	refuses where Spark answers	outcome	not yet: 
 gs1.s1.groupingsets91	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
 gs1.s1.groupingsets96	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
 gs1.s1.groupingsets97	groupingsets	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression over a key that is never null	answered
+va3.d.danger156	danger	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
+va3.d.danger157	danger	error text	condition	not yet: an expression that may equal a GROUP BY key	MISSING_AGGREGATION
 va3.d.danger242	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger243	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger244	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
 va3.d.danger245	danger	refuses where Spark answers	outcome	not yet: the expression PipeExpression	answered
-va3.d.danger46	danger	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
-va3.d.danger47	danger	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 va3.d.danger74	danger	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 va3.d.danger75	danger	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
