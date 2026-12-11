@@ -1,4 +1,7 @@
-use repark_function_api::{Expect, Facet, GeneratorShape, Kind, Nullable, Place, ResultType};
+use repark_function_api::{
+    Expect, Facet, GeneratorShape, Kind, Nullable, Parameter, Place, ResultType, Signature,
+};
+use repark_types::Scalar;
 
 use crate::build::{Entry, counts, data, each, entry, function, one, repeated};
 use crate::create::{array_rule, arrays_zip_rule, map_rule, named_struct_rule};
@@ -349,4 +352,22 @@ fn aggregate(name: &'static str) -> Entry {
         counts(&["expr", "start", "merge", "finish"], 3),
         function(name, aggregate_rule, Some(aggregate_variables)),
     )
+}
+
+pub(crate) fn family_entries() -> Vec<Entry> {
+    vec![entry(
+        "approx_top_k_estimate",
+        vec![Signature {
+            parameters: vec![
+                Parameter::required("state"),
+                Parameter::optional("k", Scalar::Integer(5)),
+            ],
+            repeated: None,
+        }],
+        function(
+            "approx_top_k_estimate",
+            crate::sketch::approx_top_k_estimate_rule,
+            None,
+        ),
+    )]
 }

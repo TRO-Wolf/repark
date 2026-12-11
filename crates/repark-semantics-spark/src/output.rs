@@ -494,4 +494,10 @@ pub const SPELLINGS: &[Spelling] = &[
         template: "reduce(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1}, lambdafunction(namedlambdavariable(), namedlambdavariable()))",
         cells: &["fn.reduce.x:38"],
     },
+    Spelling {
+        function: "approx_top_k_combine",
+        arity: 1,
+        template: "approx_top_k_combine(\u{1}0\u{1}, -1)",
+        cells: &["sk2.approx_top_k_combine.s:18"],
+    },
 ];

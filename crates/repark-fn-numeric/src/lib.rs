@@ -9,6 +9,7 @@ mod math;
 mod random;
 mod rules;
 mod scale;
+mod sketch;
 mod values;
 
 use repark_error::Error;

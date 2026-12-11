@@ -411,6 +411,69 @@ fn hll_union_agg_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
     )
 }
 
+fn kll_agg(name: &'static str, rule: repark_function_api::ResolveFn) -> Entry {
+    entry(name, counts(&["child", "k"], 1), function(name, rule, None)).kind(aggregate())
+}
+
+pub(crate) fn sketch_entries() -> Vec<Entry> {
+    vec![
+        kll_agg(
+            "kll_sketch_agg_bigint",
+            crate::sketch::kll_sketch_agg_bigint_rule,
+        ),
+        kll_agg(
+            "kll_sketch_agg_float",
+            crate::sketch::kll_sketch_agg_float_rule,
+        ),
+        kll_agg(
+            "kll_sketch_agg_double",
+            crate::sketch::kll_sketch_agg_double_rule,
+        ),
+        kll_agg("kll_merge_agg_bigint", crate::sketch::kll_merge_agg_rule),
+        kll_agg("kll_merge_agg_float", crate::sketch::kll_merge_agg_rule),
+        kll_agg("kll_merge_agg_double", crate::sketch::kll_merge_agg_rule),
+        entry(
+            "approx_top_k",
+            vec![Signature {
+                parameters: vec![
+                    Parameter::required("expr"),
+                    Parameter::optional("k", Scalar::Integer(5)),
+                    Parameter::optional("maxItemsTracked", Scalar::Integer(10_000)),
+                ],
+                repeated: None,
+            }],
+            function("approx_top_k", crate::sketch::approx_top_k_rule, None),
+        )
+        .kind(aggregate()),
+        entry(
+            "approx_top_k_accumulate",
+            vec![Signature {
+                parameters: vec![
+                    Parameter::required("expr"),
+                    Parameter::optional("maxItemsTracked", Scalar::Integer(10_000)),
+                ],
+                repeated: None,
+            }],
+            function(
+                "approx_top_k_accumulate",
+                crate::sketch::approx_top_k_accumulate_rule,
+                None,
+            ),
+        )
+        .kind(aggregate()),
+        entry(
+            "approx_top_k_combine",
+            counts(&["state", "maxItemsTracked"], 1),
+            function(
+                "approx_top_k_combine",
+                crate::sketch::approx_top_k_combine_rule,
+                None,
+            ),
+        )
+        .kind(aggregate()),
+    ]
+}
+
 pub(crate) fn family_entries() -> Vec<Entry> {
     vec![
         typed(

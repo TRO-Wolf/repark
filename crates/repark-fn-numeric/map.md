@@ -1,6 +1,6 @@
 # repark-fn-numeric: the declarations of Spark's numeric, bitwise, random, conditional and null-handling functions
 
-**Ring 5 (execution) of RePark's own engine.** Status: declarations only, engine unit FN1.
+**Ring 5 (execution) of RePark's own engine.** Status: declarations only, engine units FN1 and SK2.
 The layout of record is [docs/engine/architecture.md](../../docs/engine/architecture.md); the units and their
 exit tests are in [docs/engine/build-plan.md](../../docs/engine/build-plan.md).
 
@@ -22,3 +22,4 @@ The crate's contract is [CONTRACT.md](CONTRACT.md).
 | `src/arith.rs` | `try_add`, `try_subtract`, `try_multiply`, `try_divide`, `try_mod`, `mod`, `pmod` over numbers and strings, with Spark's decimal precision rules; an `INT`, `BIGINT` or `SMALLINT` literal beside a decimal is sized by its digits; two `STRING` operands under ANSI are refused with `BINARY_OP_WRONG_TYPE` only when their types are equal (the same collation), and two of different collations answer `BINARY_OP_DIFF_TYPES`. |
 | `src/random.rs` | `uniform`, the `rand` and `randn` seeds and foldability checks, `assert_true`. |
 | `src/compare.rs` | The `equal_null` and `nanvl` rules. |
+| `src/sketch.rs` | The rules of `kll_sketch_get_quantile_<t>` and `kll_sketch_get_rank_<t>` (six, one per function and type); the other nine KLL scalars are declared in `src/values.rs`. |

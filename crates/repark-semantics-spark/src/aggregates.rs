@@ -122,7 +122,7 @@ pub static SPARK_AGGREGATES: AggregateTable = AggregateTable {
     },
     spelled: Cited {
         rule: (
-            &["array_agg"],
+            &["array_agg", "approx_top_k_combine"],
             &[
                 "first",
                 "first_value",

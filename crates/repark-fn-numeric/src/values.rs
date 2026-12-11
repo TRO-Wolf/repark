@@ -296,7 +296,71 @@ pub(crate) fn family_entries() -> Vec<Entry> {
             ),
             function("hll_union", hll_union_rule, None),
         ),
+        kll_unary("kll_sketch_get_n_bigint", DataType::Long),
+        kll_unary("kll_sketch_get_n_float", DataType::Long),
+        kll_unary("kll_sketch_get_n_double", DataType::Long),
+        kll_unary("kll_sketch_to_string_bigint", DataType::string()),
+        kll_unary("kll_sketch_to_string_float", DataType::string()),
+        kll_unary("kll_sketch_to_string_double", DataType::string()),
+        kll_merge("kll_sketch_merge_bigint"),
+        kll_merge("kll_sketch_merge_float"),
+        kll_merge("kll_sketch_merge_double"),
+        kll_lookup(
+            "kll_sketch_get_quantile_bigint",
+            crate::sketch::kll_get_quantile_bigint_rule,
+        ),
+        kll_lookup(
+            "kll_sketch_get_quantile_float",
+            crate::sketch::kll_get_quantile_float_rule,
+        ),
+        kll_lookup(
+            "kll_sketch_get_quantile_double",
+            crate::sketch::kll_get_quantile_double_rule,
+        ),
+        kll_lookup(
+            "kll_sketch_get_rank_bigint",
+            crate::sketch::kll_get_rank_bigint_rule,
+        ),
+        kll_lookup(
+            "kll_sketch_get_rank_float",
+            crate::sketch::kll_get_rank_float_rule,
+        ),
+        kll_lookup(
+            "kll_sketch_get_rank_double",
+            crate::sketch::kll_get_rank_double_rule,
+        ),
     ]
+}
+
+fn kll_unary(name: &'static str, result: DataType) -> Entry {
+    entry(
+        name,
+        one(&["expr"]),
+        data(
+            each(vec![Expect::Exact(DataType::Binary)]),
+            ResultType::Fixed(result),
+            Nullable::Arguments,
+        ),
+    )
+}
+
+fn kll_merge(name: &'static str) -> Entry {
+    entry(
+        name,
+        one(&["left", "right"]),
+        data(
+            each(vec![
+                Expect::Exact(DataType::Binary),
+                Expect::Exact(DataType::Binary),
+            ]),
+            ResultType::Fixed(DataType::Binary),
+            Nullable::Arguments,
+        ),
+    )
+}
+
+fn kll_lookup(name: &'static str, rule: repark_function_api::ResolveFn) -> Entry {
+    entry(name, one(&["left", "right"]), function(name, rule, None))
 }
 
 fn bitmap_position(name: &'static str) -> Entry {
