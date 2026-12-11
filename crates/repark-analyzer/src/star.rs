@@ -144,6 +144,7 @@ impl Binder<'_> {
             let mut items = Vec::new();
             for entry in scope.entries.iter().filter(|entry| entry.sees.unqualified) {
                 for column in entry.columns.iter().filter(|column| column.expanded()) {
+                    self.metadata_read(column, &item.origin)?;
                     let name =
                         self.output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
                     items.push(kept(column, name));
@@ -157,6 +158,7 @@ impl Binder<'_> {
                 StarTarget::Relation => {
                     let mut items = Vec::new();
                     for column in self.qualified_columns(scope, qualifier) {
+                        self.metadata_read(column, &item.origin)?;
                         let name =
                             self.output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
                         items.push(kept(column, name));
@@ -257,6 +259,7 @@ impl Binder<'_> {
         }
         let mut items = Vec::with_capacity(columns.len());
         for column in columns {
+            self.metadata_read(&column, &item.origin)?;
             let name = self.output_name(&Shape::Expanded(column.name.clone()), &item.origin)?;
             let outer = Bound::Outer(OuterReference {
                 id: column.id,

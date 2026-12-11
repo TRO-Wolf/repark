@@ -424,7 +424,7 @@ star.R17	SELECT s.* FROM ice.ns.h x, LATERAL (SELECT x.*, y.id AS yid FROM ice.n
 star.R18	SELECT s.* FROM (SELECT id, k FROM ice.ns.h) x, LATERAL (SELECT x.*, y.* FROM (SELECT id AS yid FROM ice.ns.h) y WHERE y.yid = x.k) s	[(1, 1, 1), (2, 2, 2)]	id|k|yid	int|int|int	-	rows
 star.R19	SELECT s.* FROM (SELECT id, k FROM ice.ns.h) x, LATERAL (SELECT DISTINCT x.* FROM ice.ns.h y) s	[(1, 1), (2, 2), (3, None), (4, 0)]	id|k	int|int	-	rows
 star.R20	SELECT s.* FROM (SELECT id, k FROM ice.ns.h) x, LATERAL (SELECT q.* FROM (SELECT 1 AS v) q, LATERAL (SELECT x.k AS w) t) s	ERROR UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	-	-	-	a LATERAL subquery with an outer reference in a nested LATERAL join
-star.R21	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT x._file IS NOT NULL AS f) s	[(1, True), (2, True), (3, True), (4, True)]	id|f	int|boolean not null	-	an outer reference
+star.R21	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT x._file IS NOT NULL AS f) s	[(1, True), (2, True), (3, True), (4, True)]	id|f	int|boolean not null	-	binds
 star.R22	SELECT s.* FROM (SELECT id, named_struct('f', id, 'g', k) AS st FROM ice.ns.h) x, LATERAL (SELECT x.st.*) s	[(1, 1), (2, 2), (3, None), (4, 0)]	f|g	int|int	-	a LATERAL subquery with an outer star in its select list
 star.R23	SELECT s.* FROM (SELECT id, k FROM ice.ns.h) x, LATERAL (SELECT x.* LIMIT 1) s	[(1, 1), (2, 2), (3, None), (4, 0)]	id|k	int|int	-	rows
 sfr.F01	SELECT x.id, s.* FROM ice.ns.h x, LATERAL (SELECT d.v FROM (SELECT y.id AS v FROM ice.ns.h y WHERE y.id = x.k) d) s	[(1, 1), (2, 2)]	id|v	int|int	-	rows

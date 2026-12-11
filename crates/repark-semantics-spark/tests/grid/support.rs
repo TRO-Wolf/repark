@@ -12,7 +12,7 @@ use repark_function_api::{
     Kind, ListStyle, Nullable, Properties, ResultType, Signature, TypeRule,
 };
 use repark_parser_spark::{ParseOptions, parse_statement};
-use repark_plan_logical::{ColumnId, Expr, Plan, Statement, validate};
+use repark_plan_logical::{ColumnId, Expr, Plan, ScanSource, Statement, validate};
 use repark_semantics_spark::{Spark, declarations};
 use repark_testkit::catalog_lookup::{MemoryCatalog, Style, iceberg_metadata};
 use repark_testkit::function_lookup::MemoryFunctions;
@@ -308,12 +308,43 @@ pub fn is_not_yet(error: &Error) -> bool {
     error.condition() == Condition::ReparkNotSupportedYet
 }
 
+const SPARK_METADATA: [&str; 7] = [
+    "_spec_id",
+    "_partition",
+    "_file",
+    "_pos",
+    "_deleted",
+    "_row_id",
+    "_last_updated_sequence_number",
+];
+
 fn relation_ids(plan: &Plan) -> Vec<ColumnId> {
     let mut current = plan;
     while let Plan::Filter(filter) = current {
         current = &filter.input;
     }
-    current.shows().iter().map(|shown| shown.id).collect()
+    let Plan::Scan(scan) = current else {
+        return current.shows().iter().map(|shown| shown.id).collect();
+    };
+    let (hidden, data): (Vec<_>, Vec<_>) = scan
+        .columns
+        .iter()
+        .partition(|read| matches!(read.source, ScanSource::Metadata(_)));
+    let mut ids: Vec<ColumnId> = data.iter().map(|read| read.column.id).collect();
+    let width = ids.len();
+    for read in hidden {
+        let place = SPARK_METADATA
+            .iter()
+            .position(|name| *name == read.column.label)
+            .map_or(ids.len(), |at| width + at);
+        if ids.len() <= place {
+            ids.resize(place + 1, ColumnId::new(u64::MAX));
+        }
+        if let Some(slot) = ids.get_mut(place) {
+            *slot = read.column.id;
+        }
+    }
+    ids
 }
 
 const SPARK_CLASSES: &[(&str, &str)] = &[

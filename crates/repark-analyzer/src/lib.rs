@@ -13,6 +13,7 @@ mod join;
 mod lambda;
 mod lateral;
 mod lookup;
+mod metadata;
 mod output;
 mod prepass;
 mod reach;

@@ -7,6 +7,7 @@ mod dml;
 mod generated;
 mod joined;
 mod lambdas;
+mod metadata;
 mod rules;
 mod sorted;
 mod subqueried;

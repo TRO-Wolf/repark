@@ -73,12 +73,14 @@ fn hidden(entries: &mut [Entry], keys: &[Spot]) {
         let mut first: Vec<(usize, ScopeColumn)> = Vec::new();
         let mut rest = Vec::with_capacity(entry.columns.len());
         for (place, mut column) in std::mem::take(&mut entry.columns).into_iter().enumerate() {
-            match keys.iter().position(|key| *key == (at, place)) {
-                Some(order) => {
-                    column.access = Access::Qualified;
-                    first.push((order, column));
+            if let Some(order) = keys.iter().position(|key| *key == (at, place)) {
+                column.access = Access::Qualified;
+                first.push((order, column));
+            } else {
+                if column.access == Access::Hidden {
+                    column.access = Access::Unreachable;
                 }
-                None => rest.push(column),
+                rest.push(column);
             }
         }
         first.sort_by_key(|(order, _)| *order);

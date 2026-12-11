@@ -534,10 +534,18 @@ a3.s1.cte858	cte	refuses where Spark answers	outcome	not yet: a recursive common
 a3.s1.cte875	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.cte898	cte	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.s1.derived1122	derived	refuses where Spark answers	outcome	not yet: the metadata column _partition	answered
+a3.s1.derived132	derived	error text	condition	not yet: the unresolved metadata column _pos	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived19	derived	error text	condition	not yet: the unresolved metadata column _partition	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3.s1.derived208	derived	refuses where Spark answers	outcome	not yet: the metadata column _partition	answered
-a3.s1.derived338	derived	refuses where Spark answers	outcome	not yet: the metadata column _file	answered
-a3.s1.derived610	derived	refuses where Spark answers	outcome	not yet: the metadata column _file	answered
-a3.s1.derived944	derived	refuses where Spark answers	outcome	not yet: the metadata column _pos	answered
+a3.s1.derived231	derived	error text	condition	not yet: the unresolved metadata column _spec_id	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived245	derived	error text	condition	not yet: the unresolved metadata column _file	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived311	derived	error text	condition	not yet: the unresolved metadata column _partition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived339	derived	error text	condition	not yet: the unresolved metadata column _pos	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived557	derived	error text	condition	not yet: the unresolved metadata column _pos	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived623	derived	error text	condition	not yet: the unresolved metadata column _pos	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived655	derived	error text	condition	not yet: the unresolved metadata column _spec_id	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived846	derived	error text	condition	not yet: the unresolved metadata column _file	UNRESOLVED_COLUMN.WITH_SUGGESTION
+a3.s1.derived93	derived	error text	condition	not yet: the unresolved metadata column _spec_id	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3.s1.inline1036	inline	error text	condition	not yet: the call array in an inline table, whose foldability is not declared	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1050	inline	error text	condition	not yet: the call map in an inline table, whose foldability is not declared	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE
 a3.s1.inline1104	inline	error text	condition	not yet: the call array in an inline table, whose foldability is not declared	INVALID_INLINE_TABLE.INCOMPATIBLE_TYPES_IN_INLINE_TABLE

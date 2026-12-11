@@ -117,7 +117,9 @@ impl Binder<'_> {
         self.enter(&query.origin)?;
         let result = self.query_here(query, ctes);
         self.leave();
-        result
+        let mut output = result?;
+        self.read_metadata(&mut output.plan, &query.origin)?;
+        Ok(output)
     }
 
     fn query_here<'q>(&mut self, query: &'q Relation, ctes: &[&'q Cte]) -> Result<Output, Error> {
@@ -533,15 +535,7 @@ impl Binder<'_> {
                 access: Access::Visible,
             })
             .collect();
-        for field in table.metadata.fields() {
-            columns.push(ScopeColumn {
-                name: field.name().to_string(),
-                id: self.ids.mint(),
-                data_type: field.data_type().clone(),
-                nullable: field.nullable(),
-                access: Access::Hidden,
-            });
-        }
+        self.hide(table, &scan, &mut columns);
         let entry = Entry {
             qualifiers: Vec::new(),
             columns,
