@@ -68,7 +68,6 @@ a3c.k281	corpus	binding	filters
 a3c.k285	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k286	corpus	binding	filters		
 a3c.k287	corpus	binding	keys	(group (col 0)); (group (col 1)); (group (col 0)); (group (col 0)); (group (field (col 2) 0)); (group (field (col 2) 0)); (group (add (lit 1) (col 0))); (group (add (lit 2) (col 0)))	(group (attribute x)); (group (attribute y)); (group (attribute x)); (group (attribute x)); (group (field (attribute st) 0)); (group (field (attribute st) 0)); (group (add (lit 1) (attribute x))); (group (add (lit 2) (attribute x)))
-a3c.k290	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3c.k291	corpus	binding	filters		
 a3c.k292	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k296	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
@@ -148,12 +147,10 @@ a3c.k467	corpus	binding	filters
 a3c.k469	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k471	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k474	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k475	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3c.k482	corpus	error text	condition	not yet: the call named_struct in an inline table, whose foldability is not declared	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k484	corpus	binding	filters		
 a3c.k487	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
 a3c.k49	corpus	binding	filters		
-a3c.k490	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3c.k493	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k495	corpus	binding	filters		
 a3c.k50	corpus	binding	filters		

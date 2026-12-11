@@ -2,7 +2,7 @@ use repark_conf::Snapshot;
 use repark_error::Error;
 use repark_function_api::{Argument, Coercion, FunctionId, Mode};
 use repark_plan_logical::FrameUnit;
-use repark_plan_spec::{BinaryOp, LikeKind, UnaryOp};
+use repark_plan_spec::{BinaryOp, Expr, LikeKind, UnaryOp};
 use repark_types::{DataType, Scalar};
 
 use crate::output::Shape;
@@ -98,8 +98,25 @@ pub trait Identifiers {
     fn same(&self, written: &str, declared: &str, case_sensitive: bool) -> bool;
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum FieldName {
+    Written(String),
+    Placed(String),
+}
+
+impl FieldName {
+    #[must_use]
+    pub fn text(&self) -> &str {
+        match self {
+            FieldName::Written(text) | FieldName::Placed(text) => text,
+        }
+    }
+}
+
 pub trait OutputNames {
     fn name(&self, shape: &Shape) -> Option<String>;
+
+    fn field(&self, argument: &Expr, place: usize, zipped: bool) -> FieldName;
 
     fn sql(&self, shape: &Shape) -> Option<String>;
 

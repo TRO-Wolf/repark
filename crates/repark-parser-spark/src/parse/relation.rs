@@ -790,7 +790,7 @@ impl Parser<'_> {
                         ExprKind::Call {
                             name: Name::Parts(parts),
                             args,
-                            scope: CallScope::Builtin,
+                            scope: CallScope::Builtin | CallScope::Internal,
                             ..
                         },
                     ..

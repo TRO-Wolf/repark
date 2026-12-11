@@ -141,7 +141,7 @@ impl Parser<'_> {
         self.close_list(items.len(), TokenKind::RightParen, &[])?;
         Ok(call(
             self.origin_from(start),
-            CallScope::Builtin,
+            CallScope::Internal,
             "struct",
             items,
         ))

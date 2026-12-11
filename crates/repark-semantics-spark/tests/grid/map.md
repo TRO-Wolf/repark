@@ -21,6 +21,7 @@ Up: [../../map.md](../../map.md).
 | `tests/grid/support.rs` | `world`, `bind`, `rendered` and `is_not_yet`; a metadata read renders at its place in Spark's relation output: the data columns, then `_spec_id`, `_partition`, `_file`, `_pos`, `_deleted`, `_row_id`, `_last_updated_sequence_number` (Spark adds every metadata column of the table; the engine's scan reads only the referenced ones) |
 | `tests/grid/measured.rs` | the FL1 grid: the 142 cells of `tests/fixtures/fl.rows.tsv`, each checked against its wanted outcome, and the argument casts of the bound family calls against Spark's analyzed text. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/gen2.rs` | the GEN2 grid: binds each cell of `tests/fixtures/gen2.rows.tsv` (the generators `stack`, `inline` and `inline_outer`) and the targeted tests of their rules. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
+| `tests/grid/structs.rs` | the STR1 grid: binds, refuses or falls back each cell of `tests/fixtures/str.rows.tsv` as wanted, and the unit's named tests. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 
 **Binding grid, unit A1, 2026-12-07.** The grid is `tests/fixtures/binding.requests.txt` and
 `binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`

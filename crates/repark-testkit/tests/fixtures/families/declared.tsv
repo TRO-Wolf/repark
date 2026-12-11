@@ -30,6 +30,7 @@ array_size	array_size	nested	scalar	1	-
 array_sort	array_sort	nested	scalar	1,2	1
 array_union	array_union	nested	scalar	2	-
 arrays_overlap	arrays_overlap	nested	scalar	2	-
+arrays_zip	arrays_zip	nested	scalar	0+	-
 ascii	ascii	string	scalar	1	-
 asin	asin	numeric	scalar	1	-
 asinh	asinh	numeric	scalar	1	-

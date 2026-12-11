@@ -8,6 +8,7 @@ mod coercion;
 mod collation;
 mod common;
 mod dialect;
+mod fields;
 mod generators;
 mod identifiers;
 mod joins;

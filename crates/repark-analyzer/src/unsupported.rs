@@ -35,6 +35,7 @@ pub enum Unsupported {
     GroupKey(&'static str),
     UnknownFunction(String),
     CallForm(&'static str),
+    Constructor(&'static str),
     FunctionKind(String),
     Conversion(String),
     InlineCall(String),
@@ -103,6 +104,7 @@ impl Unsupported {
                 format!("the function {name}, which the function lookup does not hold")
             }
             Unsupported::CallForm(form) => format!("a call with {form}"),
+            Unsupported::Constructor(what) => (*what).to_string(),
             Unsupported::FunctionKind(name) => format!("the non-scalar function {name}"),
             Unsupported::Conversion(what) => format!("a type conversion for {what}"),
             Unsupported::InlineCall(name) => {
@@ -181,6 +183,7 @@ impl Unsupported {
             | Unsupported::RelationOptions
             | Unsupported::FunctionKind(_)
             | Unsupported::CallForm(_)
+            | Unsupported::Constructor(_)
             | Unsupported::ArrayOfStructField
             | Unsupported::LongQualifier
             | Unsupported::LateralAlias

@@ -1,10 +1,11 @@
 use repark_error::Condition;
 use repark_function_api::{
-    Bound, CommonKind, Conversion, Converted, Fill, Refusal, RuleInput, quoted_type,
+    Bound, CommonKind, Conversion, Converted, Expect, Fill, Refusal, RuleInput, quoted_type,
+    unexpected_input,
 };
 use repark_types::{DataType, Field, Scalar};
 
-use crate::rules::{internal, value};
+use crate::rules::{internal, keep, value};
 
 pub(crate) fn not_yet(construct: &str) -> Refusal {
     Refusal::new(
@@ -145,6 +146,30 @@ pub(crate) fn named_struct_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal>
     Ok(Bound {
         conversions: vec![Conversion::Keep; input.arguments.len()],
         output: value(DataType::Struct(fields), false),
+    })
+}
+
+pub(crate) fn arrays_zip_rule(input: &RuleInput<'_>) -> Result<Bound, Refusal> {
+    let mut conversions = Vec::with_capacity(input.arguments.len());
+    let mut fields = Vec::with_capacity(input.arguments.len());
+    for (at, argument) in input.arguments.iter().enumerate() {
+        let name = at.to_string();
+        if let DataType::Array { element, .. } = &argument.data_type {
+            conversions.push(Conversion::Keep);
+            fields.push(Field::new(&name, element.as_ref().clone(), true));
+        } else if matches!(argument.data_type, DataType::Null) {
+            let null = DataType::array(DataType::Null, true);
+            conversions.push(Conversion::Cast(Converted::null_literal(null)));
+            fields.push(Field::new(&name, DataType::Null, true));
+        } else {
+            let found = &argument.data_type;
+            return Err(unexpected_input(at, &Expect::Array, found, keep(input)));
+        }
+    }
+    let nullable = input.arguments.iter().any(|argument| argument.nullable);
+    Ok(Bound {
+        conversions,
+        output: value(DataType::array(DataType::Struct(fields), false), nullable),
     })
 }
 

@@ -1,4 +1,4 @@
-use repark_analyzer::{CastForm, OutputNames, Shape, Subqueried};
+use repark_analyzer::{CastForm, FieldName, OutputNames, Shape, Subqueried};
 use repark_error::stack::{Depth, descend};
 use repark_function_api::{FunctionId, Origin};
 use repark_types::{DecimalValue, Scalar};
@@ -305,6 +305,10 @@ impl OutputNames for SparkOutputNames {
 
     fn sql(&self, shape: &Shape) -> Option<String> {
         printed(shape, false, Depth::START)
+    }
+
+    fn field(&self, argument: &repark_plan_spec::Expr, place: usize, zipped: bool) -> FieldName {
+        crate::fields::field(argument, place, zipped)
     }
 
     fn spoken(&self, written: &str, count: usize) -> Option<String> {

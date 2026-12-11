@@ -23,6 +23,7 @@ mod scope;
 mod setop;
 mod sort;
 mod star;
+mod structure;
 mod subquery;
 mod unsupported;
 mod window;
@@ -34,14 +35,14 @@ pub use relation::travel_of;
 pub use repark_plan_logical::{FrameUnit, JoinKind};
 pub use rules::{
     AggregateRules, Between, BoundText, Branches, Canonical, CastForm, Collating, CommonNames,
-    Container, Dialect, Domain, Edge, FixedFrame, FrameCheck, FrameFault, GeneratorPlace,
-    GeneratorRefusal, GeneratorRules, GroupSource, HavingSource, Identifiers, Interpretation,
-    JoinRules, JoinSide, KeyKind, LimitClause, LimitValue, Misplaced, NameRules, Naming, Offending,
-    OnFailure, Operand, Operators, OutputNames, QualifierMatch, RelationKind, RelationRules,
-    RelationSource, Replaced, Rewrite, Rules, SetOperation, SetOperator, SortRules, SortSource,
-    StarTarget, Step, Strength, SubqueryForm, SubqueryPlace, SubqueryRefusal, SubqueryRules,
-    TableFunction, TypeRules, UsingKey, WindowArgument, WindowName, WindowPlace, WindowRefusal,
-    WindowRules,
+    Container, Dialect, Domain, Edge, FieldName, FixedFrame, FrameCheck, FrameFault,
+    GeneratorPlace, GeneratorRefusal, GeneratorRules, GroupSource, HavingSource, Identifiers,
+    Interpretation, JoinRules, JoinSide, KeyKind, LimitClause, LimitValue, Misplaced, NameRules,
+    Naming, Offending, OnFailure, Operand, Operators, OutputNames, QualifierMatch, RelationKind,
+    RelationRules, RelationSource, Replaced, Rewrite, Rules, SetOperation, SetOperator, SortRules,
+    SortSource, StarTarget, Step, Strength, SubqueryForm, SubqueryPlace, SubqueryRefusal,
+    SubqueryRules, TableFunction, TypeRules, UsingKey, WindowArgument, WindowName, WindowPlace,
+    WindowRefusal, WindowRules,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

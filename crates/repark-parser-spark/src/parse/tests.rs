@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
 use repark_error::Condition;
-use repark_plan_spec::{BinaryOp, Expr, ExprKind, Name, UnaryOp};
+use repark_plan_spec::{BinaryOp, CallScope, Expr, ExprKind, Name, UnaryOp};
 use repark_types::{DayTimeField, MAX_NESTING, Scalar, YearMonthField};
 
 use crate::options::ParseOptions;
@@ -334,4 +334,48 @@ fn mutated_texts_end_in_a_tree_or_an_error() {
         }
     }
     assert_eq!(count, 8_000);
+}
+
+fn structure(expr: &Expr) -> Option<(&'static str, usize)> {
+    let ExprKind::Call {
+        name: Name::Parts(parts),
+        args,
+        scope,
+        ..
+    } = &expr.kind
+    else {
+        return None;
+    };
+    let scope = match scope {
+        CallScope::Builtin => "builtin",
+        CallScope::Internal => "internal",
+        CallScope::Any => "any",
+    };
+    (parts.as_slice() == ["struct"]).then_some((scope, args.len()))
+}
+
+#[test]
+fn the_row_constructor_is_an_internal_struct_and_struct_a_builtin_one() {
+    assert_eq!(structure(&parse("(a, b)")), Some(("internal", 2)));
+    assert_eq!(structure(&parse("(a, (b, c))")), Some(("internal", 2)));
+    assert_eq!(structure(&parse("STRUCT(a, b)")), Some(("builtin", 2)));
+    assert_eq!(structure(&parse("struct(a)")), Some(("builtin", 1)));
+    assert_eq!(structure(&parse("(a)")), None);
+}
+
+#[test]
+fn an_in_subquery_unpacks_a_row_and_a_struct_alike() {
+    for text in [
+        "(a, b) IN (SELECT x, y FROM u)",
+        "STRUCT(a, b) IN (SELECT x, y FROM u)",
+    ] {
+        let ExprKind::InSubquery { values, .. } = &parse(text).kind else {
+            panic!("{text}");
+        };
+        assert_eq!(values.len(), 2, "{text}");
+    }
+    let ExprKind::InSubquery { values, .. } = &parse("((a, b)) IN (SELECT x FROM u)").kind else {
+        panic!("a nested row");
+    };
+    assert_eq!(values.len(), 2);
 }

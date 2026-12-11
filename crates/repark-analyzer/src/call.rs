@@ -193,6 +193,9 @@ impl<'a> Binder<'a> {
         else {
             return Err(Error::internal("a call was expected"));
         };
+        if let Some(row) = crate::structure::constructor(name, scope) {
+            return self.structure(&expr.origin, args, row, stack);
+        }
         let single = match name.parts() {
             Some([single]) => Some(single.as_str()),
             Some(_) | None => None,
@@ -238,6 +241,9 @@ impl<'a> Binder<'a> {
                 .same(single, form.name, false)
         {
             return self.between(&expr.origin, form, &arguments, stack);
+        }
+        if self.is_zip(single) {
+            return self.zipped(&expr.origin, args, stack);
         }
         let written = matches!(scope, CallScope::Any).then_some(single.as_str());
         self.call_as(&expr.origin, single, &arguments, stack, written)
