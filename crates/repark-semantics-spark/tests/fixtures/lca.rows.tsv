@@ -1,0 +1,103 @@
+lca.L01	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k	[(5, 6, 7), (6, 7, 8), (None, None, None)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L02	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING max(id) > 15	[(5, 6, 7), (6, 7, 8), (None, None, None)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L03	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k ORDER BY max(id)	[(6, 7, 8), (None, None, None), (5, 6, 7)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L04	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY max(id)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias with an ORDER BY aggregate over a HAVING	refusals
+lca.L05	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k + 1, id + 2 HAVING 1 + max(v) > 2 ORDER BY 1 + max(v), 2 + count(v)	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias with an ORDER BY aggregate over a HAVING	refusals
+lca.L06	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING k > 1 ORDER BY k	[(6, 7, 8), (None, None, None)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L07	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY v	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias in an aggregate query the engine refuses	refusals
+lca.L08	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING v > 1	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	a lateral column alias in an aggregate query the engine refuses	refusals
+lca.L09	SELECT k AS a, a AS b FROM ice.ns.d GROUP BY k, v HAVING v = v	[(1, 1), (1, 1), (2, 2), (2, 2)]	a|b	int|int	rows	rows
+lca.L10	SELECT k AS a, a AS b FROM ice.ns.d GROUP BY k, v ORDER BY v, v	[(3, 3), (2, 2), (1, 1), (1, 1), (2, 2)]	a|b	int|int	rows	rows
+lca.L11	SELECT k AS a, a AS b FROM ice.ns.d GROUP BY k, v HAVING v > 1 ORDER BY k	[(1, 1), (1, 1), (2, 2)]	a|b	int|int	rows	rows
+lca.L12	SELECT k + 1 AS a, a AS b FROM ice.ns.d GROUP BY a ORDER BY k + 1	[(2, 2), (3, 3), (4, 4)]	a|b	int|int	rows	rows
+lca.L13	SELECT k + 1 AS a, a AS b FROM ice.ns.d GROUP BY a HAVING k + 1 > 0	[(2, 2), (3, 3), (4, 4)]	a|b	int|int	rows	rows
+lca.L14	SELECT 1 AS a, 2 * a AS b, sum(v) FROM ice.ns.d GROUP BY 1 ORDER BY sum(v)	[(1, 2, 11)]	a|b|sum(v)	int not null|int not null|bigint	rows	rows
+lca.L15	SELECT 1 AS a, 1 / a AS b, ZEROIFNULL(SUM(v)) FROM ice.ns.d GROUP BY 1 HAVING ZEROIFNULL(SUM(v)) > 0	[(1, 1.0, 11)]	a|b|zeroifnull(sum(v))	int not null|double|bigint not null	named	rows
+lca.L16	SELECT 1 AS b, b AS c, max(v) AS m FROM ice.ns.d GROUP BY k HAVING k > 1	[(1, 1, 5), (1, 1, None)]	b|c|m	int not null|int not null|int	rows	rows
+lca.L17	SELECT sum(v) AS k, k + 1 AS x FROM ice.ns.d GROUP BY k	[(5, 2), (6, 3), (None, 4)]	k|x	bigint|int	rows	names
+lca.L18	SELECT sum(v) AS id, id AS x FROM ice.ns.d GROUP BY k	ERROR MISSING_AGGREGATION	-	-	spark	names
+lca.L19	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING a > 3	[(5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
+lca.L20	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING b > 3	[(5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
+lca.L21	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY b	[(None, None), (5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
+lca.L22	SELECT sum(v) AS k, k + 1 AS b FROM ice.ns.d GROUP BY k HAVING k > 1	[(6, 3), (None, 4)]	k|b	bigint|int	rows	names
+lca.L23	SELECT sum(v) AS k, k + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY k	[(None, 4), (5, 2), (6, 3)]	k|b	bigint|int	rows	names
+lca.L24	SELECT max(v) AS v, v + 1 AS w FROM ice.ns.d GROUP BY k	ERROR MISSING_AGGREGATION	-	-	spark	names
+lca.L25	SELECT k AS a, sum(a) AS s FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L26	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY b	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_GROUP_BY	-	-	a lateral column alias	refusals
+lca.L27	SELECT sum(v) AS a, sum(a) OVER () AS w FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW	-	-	the error UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_WINDOW, which the condition table does not hold	refusals
+lca.L28	SELECT sum(v) AS a, a + 1 AS b, rank() OVER (ORDER BY k) AS r FROM ice.ns.d GROUP BY k	[(5, 6, 1), (6, 7, 2), (None, None, 3)]	a|b|r	bigint|bigint|int not null	a lateral column alias beside a window function in an aggregate query	refusals
+lca.L29	SELECT sum(v) AS a, a + 1 AS b, rank() OVER (ORDER BY k) AS r FROM ice.ns.d GROUP BY k HAVING k > 0	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_WITH_WINDOW_AND_HAVING	-	-	a lateral column alias beside a window function in an aggregate query	refusals
+lca.L30	SELECT b + 1 AS c, sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k	ERROR UNRESOLVED_COLUMN.WITH_SUGGESTION	-	-	spark	refusals
+lca.L31	SELECT sum(v) AS a, max(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k	ERROR AMBIGUOUS_LATERAL_COLUMN_ALIAS	-	-	a lateral column alias with an ambiguous name	refusals
+lca.L32	SELECT sum(v) AS a, a + sum(id) AS b FROM ice.ns.d GROUP BY k	[(5, 55), (6, 35), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L33	SELECT sum(v) AS a, a + sum(v) AS b FROM ice.ns.d GROUP BY k	[(5, 10), (6, 12), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L34	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING c > 5 ORDER BY c	[(5, 6, 7), (6, 7, 8)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L35	SELECT DISTINCT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k	[(5, 6), (6, 7), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L36	SELECT k, sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY ALL	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_GROUP_BY	-	-	a lateral column alias with GROUP BY ALL	refusals
+lca.L37	SELECT k, sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY ROLLUP(k)	[(1, 5, 6), (2, 6, 7), (3, None, None), (None, 11, 12)]	k|a|b	int|bigint|bigint	a lateral column alias	refusals
+lca.L38	SELECT count(v) AS alias, sum(v) + alias FROM ice.ns.d GROUP BY ALL	[(4, 15)]	alias|(sum(v) + lateralAliasReference(alias))	bigint not null|bigint	a lateral column alias with GROUP BY ALL	refusals
+lca.L39	SELECT sum(v) AS a, a + 1 FROM ice.ns.d GROUP BY k	[(5, 6), (6, 7), (None, None)]	a|(lateralAliasReference(a) + 1)	bigint|bigint	rows	rows
+lca.L40	SELECT k AS a, a + 1 FROM ice.ns.d GROUP BY k ORDER BY 1 IN (SELECT 1)	ERROR UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY	-	-	the error UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY, which the condition table does not hold	refusals
+lca.L41	SELECT 1 AS a, 2 AS a FROM ice.ns.d GROUP BY a HAVING a > 1 ORDER BY a	ERROR AMBIGUOUS_REFERENCE	-	-	a lateral column alias	refusals
+lca.L42	SELECT k AS b, k, b AS c FROM ice.ns.d GROUP BY 1, 2 HAVING k > 0 ORDER BY ALL	[(1, 1, 1), (2, 2, 2), (3, 3, 3)]	-	-	a lateral column alias with ORDER BY ALL	refusals
+lca.L43	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d	[(11, 12)]	a|b	bigint|bigint	rows	rows
+lca.L44	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d HAVING a > 1	[(11, 12)]	a|b	bigint|bigint	rows	rows
+lca.L45	SELECT sum(v) AS a, a * 2 AS b, k FROM ice.ns.d GROUP BY k ORDER BY a	[(None, None, 3), (5, 10, 1), (6, 12, 2)]	a|b|k	bigint|bigint|int	rows	rows
+lca.L46	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING sum(v) > 3 ORDER BY sum(v)	[(5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
+lca.L47	SELECT sum(v) AS a, (SELECT a) AS b FROM ice.ns.d GROUP BY k	ERROR UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	-	-	spark	refusals
+lca.L48	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY a + 1	[(None, None), (5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
+lca.L49	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k + 1, v + 2 HAVING 1 + k > 5	[]	a|b|c	bigint|bigint|bigint	a lateral column alias in an aggregate query the engine refuses	refusals
+lca.L50	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY b	[(None, None), (5, 6), (6, 7)]	a|b	bigint|bigint	rows	rows
+lca.L51	SELECT k AS a, a + 1 AS b, count(*) AS n FROM ice.ns.d GROUP BY k HAVING b > 2 ORDER BY b DESC	[(3, 4, 1), (2, 3, 2)]	a|b|n	int|int|bigint not null	rows	rows
+lca.L52	SELECT max(id) AS a, a - k AS b FROM ice.ns.d GROUP BY k ORDER BY b	[(20, 18), (30, 27), (40, 39)]	a|b	int|int	rows	rows
+lca.L53	SELECT k AS a, a * k AS b, sum(v) AS s, s + b AS t FROM ice.ns.d GROUP BY k ORDER BY t	[(3, 9, None, None), (1, 1, 5, 6), (2, 4, 6, 10)]	a|b|s|t	int|int|bigint|bigint	rows	rows
+lca.L54	SELECT k AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING sum(v) > 2 ORDER BY count(*)	ERROR UNSUPPORTED_EXPR_FOR_OPERATOR	-	-	a lateral column alias with an ORDER BY aggregate over a HAVING	refusals
+lca.L55	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d WHERE id > 9 GROUP BY k ORDER BY b	[(None, None), (1, 2), (5, 6)]	a|b	bigint|bigint	rows	rows
+lca.L56	SELECT sum(v) AS a, a FROM ice.ns.d GROUP BY k	[(5, 5), (6, 6), (None, None)]	a|a	bigint|bigint	rows	rows
+lca.L57	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING a > 3 ORDER BY max(id)	[(6, 7), (5, 6)]	a|b	bigint|bigint	rows	rows
+lca.L58	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY k	[(5, 6), (6, 7), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L59	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY k	[(5, 6), (6, 7), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L60	SELECT k AS a, a + 1 AS b, sum(v) FROM ice.ns.d GROUP BY 2	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_GROUP_BY	-	-	a lateral column alias named by a GROUP BY ordinal	refusals
+lca.L61	SELECT k AS x, x + 1 AS y, grouping(k) FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_GROUPING_EXPRESSION	-	-	a lateral column alias	refusals
+lca.L62	SELECT 1 + sum(v) AS a, a + 1 AS b, b + 1 AS c, c + 1 AS e FROM ice.ns.d GROUP BY k	[(6, 7, 8, 9), (7, 8, 9, 10), (None, None, None, None)]	a|b|c|e	bigint|bigint|bigint|bigint	rows	rows
+lca.L63	SELECT 1 + sum(v) AS a, a * 2 AS b, a + b AS c FROM ice.ns.d GROUP BY k HAVING c > 20 ORDER BY c DESC	[(7, 14, 21)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L64	SELECT sum(v) AS `a b`, `a b` + 1 AS c FROM ice.ns.d GROUP BY k	[(5, 6), (6, 7), (None, None)]	a b|c	bigint|bigint	rows	rows
+lca.L65	SELECT sum(v) AS a, a + 1 FROM ice.ns.d GROUP BY k HAVING count(*) > 1	[(5, 6), (6, 7)]	a|(lateralAliasReference(a) + 1)	bigint|bigint	rows	rows
+lca.L66	SELECT max(v) AS m, m + k AS s FROM ice.ns.d GROUP BY k HAVING k > 1 ORDER BY s	[(None, None), (5, 7)]	m|s	int|int	rows	rows
+lca.L67	SELECT k + 1 AS a, a * 2 AS b FROM ice.ns.d GROUP BY k + 1 ORDER BY b	[(2, 4), (3, 6), (4, 8)]	a|b	int|int	rows	rows
+lca.L68	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY k + 1	[(5, 6), (6, 7), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L69	SELECT count(*) AS n, n + 1 AS m FROM ice.ns.d	[(5, 6)]	n|m	bigint not null|bigint not null	rows	rows
+lca.L70	SELECT sum(v) AS a, a + 1 AS b, 1 AS c, c + b AS e FROM ice.ns.d GROUP BY k	[(5, 6, 1, 7), (6, 7, 1, 8), (None, None, 1, None)]	a|b|c|e	bigint|bigint|int not null|bigint	rows	rows
+lca.L71	SELECT sum(v) AS a, a + 1 AS b, b + 1 AS c FROM ice.ns.d GROUP BY k HAVING max(id) > 15 ORDER BY c	[(None, None, None), (5, 6, 7), (6, 7, 8)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L72	SELECT k + 1 AS a, a AS b FROM ice.ns.d GROUP BY a ORDER BY k + 1	[(2, 2), (3, 3), (4, 4)]	a|b	int|int	rows	rows
+lca.L73	SELECT k + 1 AS a, a AS b FROM ice.ns.d GROUP BY a HAVING k + 1 > 2	[(3, 3), (4, 4)]	a|b	int|int	rows	rows
+lca.L74	SELECT 1 AS a, 1 / a AS b, ZEROIFNULL(SUM(v)) FROM ice.ns.d GROUP BY 1 ORDER BY ZEROIFNULL(SUM(v))	[(1, 1.0, 11)]	a|b|zeroifnull(sum(v))	int not null|double|bigint not null	named	rows
+lca.L75	SELECT 1 AS a, 1 / a AS b, ZEROIFNULL(SUM(v)) FROM ice.ns.d GROUP BY 1 HAVING ZEROIFNULL(SUM(v)) > 0	[(1, 1.0, 11)]	a|b|zeroifnull(sum(v))	int not null|double|bigint not null	named	rows
+lca.L76	SELECT LEN(LOWER('X')) AS a, 1 AS b, b AS c FROM ice.ns.d GROUP BY LOWER('X') HAVING LOWER('X') = 'x'	[(1, 1, 1)]	a|b|c	int not null|int not null|int not null	named	rows
+lca.L77	SELECT LEN(LOWER('X')) AS a, 1 AS b, b AS c FROM ice.ns.d GROUP BY LOWER('X') ORDER BY LOWER('X')	[(1, 1, 1)]	a|b|c	int not null|int not null|int not null	named	rows
+lca.L78	SELECT make_date(2020, k, 1) AS a, a AS b FROM ice.ns.d GROUP BY make_date(2020, k, 1) ORDER BY make_date(2020, k, 1)	[(datetime.date(2020, 1, 1), datetime.date(2020, 1, 1)), (datetime.date(2020, 2, 1), datetime.date(2020, 2, 1)), (datetime.date(2020, 3, 1), datetime.date(2020, 3, 1))]	a|b	date|date	named	rows
+lca.L79	SELECT make_date(2020, k, 1) AS a, a AS b FROM ice.ns.d GROUP BY make_date(2020, k, 1) HAVING make_date(2020, k, 1) > '2020-01-15'	[(datetime.date(2020, 2, 1), datetime.date(2020, 2, 1)), (datetime.date(2020, 3, 1), datetime.date(2020, 3, 1))]	a|b	date|date	named	rows
+lca.L80	SELECT k AS b, k, b AS c FROM ice.ns.d GROUP BY 1,2 ORDER BY ALL	[(1, 1, 1), (2, 2, 2), (3, 3, 3)]	-	-	a lateral column alias with ORDER BY ALL	refusals
+lca.L82	SELECT k + 1 AS a, a AS b, v FROM ice.ns.d GROUP BY a, v ORDER BY k + 1 DESC, v	[(4, 4, None), (3, 3, 1), (3, 3, 5), (2, 2, 2), (2, 2, 3)]	a|b|v	int|int|int	rows	rows
+lca.L83	SELECT sum(v) + 1 AS a, max(v) + 1 AS x, a + x AS b FROM ice.ns.d GROUP BY k	[(6, 4, 10), (7, 6, 13), (None, None, None)]	a|x|b	bigint|int|bigint	rows	rows
+lca.L84	SELECT sum(v) + 1 AS a, a + 1 AS b, max(v) + 1 AS m, m + b AS c FROM ice.ns.d GROUP BY k	[(6, 7, 4, 11), (7, 8, 6, 14), (None, None, None, None)]	a|b|m|c	bigint|bigint|int|bigint	rows	rows
+lca.L85	SELECT count(*) AS a, a + 1 AS b, max(v) AS c, c - a AS e FROM ice.ns.d	[(5, 6, 5, 0)]	a|b|c|e	bigint not null|bigint not null|int|bigint	rows	rows
+lca.L86	SELECT sum(v) AS a, a + 1 AS b, b + a AS c, c + b + a AS e FROM ice.ns.d GROUP BY k HAVING e > 0 ORDER BY e	[(5, 6, 11, 22), (6, 7, 13, 26)]	a|b|c|e	bigint|bigint|bigint|bigint	rows	rows
+lca.L87	SELECT sum(v) AS a, max(v) AS b, a * b AS c, c - a AS e FROM ice.ns.d GROUP BY v ORDER BY e	[(None, None, None, None), (1, 1, 1, 0), (2, 2, 4, 2), (3, 3, 9, 6), (5, 5, 25, 20)]	a|b|c|e	bigint|int|bigint|bigint	rows	rows
+lca.L88	SELECT sum(v) AS a, 1 AS x, 2 AS y, 3 AS z, a + x AS b FROM ice.ns.d GROUP BY k	[(5, 1, 2, 3, 6), (6, 1, 2, 3, 7), (None, 1, 2, 3, None)]	a|x|y|z|b	bigint|int not null|int not null|int not null|bigint	rows	rows
+lca.L89	SELECT sum(v) AS a, 0 - a AS b, b + 1 AS c FROM ice.ns.d GROUP BY k ORDER BY b DESC LIMIT 1	[(5, -5, -4)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L90	SELECT sum(v) AS a, 0 - a AS b, b AS c FROM ice.ns.d GROUP BY k ORDER BY c DESC LIMIT 1	[(5, -5, -5)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L91	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k ORDER BY sum(id) LIMIT 2	[(6, 7), (None, None)]	a|b	bigint|bigint	rows	rows
+lca.L92	SELECT sum(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k HAVING sum(id) > 40	[(5, 6)]	a|b	bigint|bigint	rows	rows
+lca.L93	SELECT sum(v) AS a, a + 1 AS b, count(*) AS n FROM ice.ns.d GROUP BY k HAVING sum(v) > 5	[(6, 7, 2)]	a|b|n	bigint|bigint|bigint not null	rows	rows
+lca.L94	SELECT sum(v) AS a, a - 6 AS b, b * 2 AS c FROM ice.ns.d GROUP BY k HAVING b < 0	[(5, -1, -2)]	a|b|c	bigint|bigint|bigint	rows	rows
+lca.L95	SELECT sum(v) AS a, 1 + max(a + 1) AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L96	SELECT sum(v) AS a, sum(a + 1) * 2 AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L97	SELECT sum(v) AS a, CASE WHEN max(a) > 1 THEN 1 ELSE 0 END AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L98	SELECT sum(v) + 1 AS a, coalesce(max(a), 0) AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L99	SELECT sum(v) + 1 AS a, max(a) AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L100	SELECT k + 1 AS a, sum(a) AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L101	SELECT sum(v) AS a, a + 1 AS b, sum(b) AS c FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals
+lca.L102	SELECT sum(v) AS a, 1 AS x, max(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k	ERROR AMBIGUOUS_LATERAL_COLUMN_ALIAS	-	-	a lateral column alias with an ambiguous name	refusals
+lca.L103	SELECT sum(v) AS a, 1 AS x, 2 AS y, 3 AS z, max(v) AS a, a + 1 AS b FROM ice.ns.d GROUP BY k	ERROR AMBIGUOUS_LATERAL_COLUMN_ALIAS	-	-	a lateral column alias with an ambiguous name	refusals
+lca.L104	SELECT sum(v) AS a, coalesce(max(a + 1), 0) AS b FROM ice.ns.d GROUP BY k	ERROR UNSUPPORTED_FEATURE.LATERAL_COLUMN_ALIAS_IN_AGGREGATE_FUNC	-	-	a lateral column alias in an aggregate function	refusals

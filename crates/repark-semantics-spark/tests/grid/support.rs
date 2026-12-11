@@ -38,7 +38,7 @@ pub fn answers() -> AnswerSet {
     .unwrap()
 }
 
-fn field(name: &str, data_type: DataType) -> Field {
+pub fn field(name: &str, data_type: DataType) -> Field {
     Field::new(name, data_type, true)
 }
 

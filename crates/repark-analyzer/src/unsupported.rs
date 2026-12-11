@@ -43,6 +43,7 @@ pub enum Unsupported {
     ColumnAliases,
     LongQualifier,
     LateralAlias,
+    LateralAliasIn(&'static str),
     SessionVariable(String),
     Setting(String),
     CharColumn,
@@ -100,6 +101,7 @@ impl Unsupported {
             Unsupported::ColumnAliases => "a column alias list of another length".to_string(),
             Unsupported::LongQualifier => "a qualifier longer than the lookup order".to_string(),
             Unsupported::LateralAlias => "a lateral column alias".to_string(),
+            Unsupported::LateralAliasIn(place) => format!("a lateral column alias {place}"),
             Unsupported::SessionVariable(name) => format!("the session variable {name}"),
             Unsupported::Setting(name) => format!("the setting {name}"),
             Unsupported::CharColumn => "a table with a CHAR or VARCHAR column".to_string(),
@@ -138,6 +140,7 @@ impl Unsupported {
             | Unsupported::ArrayOfStructField
             | Unsupported::LongQualifier
             | Unsupported::LateralAlias
+            | Unsupported::LateralAliasIn(_)
             | Unsupported::Nesting => "A3",
             Unsupported::Subquery
             | Unsupported::OuterReference

@@ -10,7 +10,7 @@ use crate::corpus::{World, analyzed, standin_world};
 use crate::support::{GRID_TABLE, bind, every_function, parse, world};
 
 mod grouping;
-mod rows;
+pub(crate) mod rows;
 
 const SPARK_EXPANDS: &[(&str, &[u64])] = &[
     ("gs1.s1.groupingsets0", &[0, 1, 3]),

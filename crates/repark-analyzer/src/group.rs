@@ -1,12 +1,11 @@
-use repark_error::Error;
+use repark_error::{Condition, Error};
 use repark_function_api::Determinism;
 use repark_plan_logical::{
     Aggregate, AggregateCall, AggregateDef, ColumnId, Expr as Bound, Filter, Grouping, Plan,
     Project, ProjectItem, Reference, Sort, SubqueryKind, WindowCall, WindowDef, WindowFunction,
 };
 use repark_plan_spec::{
-    CastMode, Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit,
-    Walk, WrittenType,
+    Cte, Expr, ExprKind, FilterClause, Origin, Relation, RelationKind, SortItem, Visit, Walk,
 };
 use repark_types::DataType;
 
@@ -14,15 +13,18 @@ use crate::analyze::Binder;
 use crate::expr::Typed;
 use crate::output::Shape;
 use crate::relation::{Output, OutputItem, stack_of};
-use crate::rules::{GroupSource, HavingSource, Misplaced, Offending};
+use crate::rules::{GroupSource, Misplaced, Offending};
 use crate::scope::{Entry, ScopeStack};
-use crate::sort::{Fallback, shown};
 use crate::unsupported::Unsupported;
 
+mod above;
 pub(crate) mod grouping;
+mod lateral;
 mod qualify;
 mod sets;
 
+pub(crate) use above::{Above, Lift};
+pub(crate) use lateral::Slot;
 pub(crate) use qualify::qualified;
 
 pub(crate) struct Grouped<'q> {
@@ -36,7 +38,10 @@ struct Item {
     value: Bound,
     name: String,
     origin: Origin,
+    lateral: bool,
 }
+
+type Regrouped = (Vec<ProjectItem>, Vec<OutputItem>, Vec<Vec<ProjectItem>>);
 
 pub(crate) struct Keyed {
     value: Bound,
@@ -63,19 +68,6 @@ fn uses(expr: &Bound, ids: &[ColumnId]) -> bool {
         pending.extend(current.children());
     }
     false
-}
-
-fn reads_only(expr: &Bound, ids: &[ColumnId]) -> bool {
-    let mut pending = vec![expr];
-    while let Some(current) = pending.pop() {
-        if let Bound::Column(found) = current
-            && !ids.contains(&found.id)
-        {
-            return false;
-        }
-        pending.extend(current.children());
-    }
-    true
 }
 
 fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Reference> {
@@ -118,36 +110,6 @@ fn regroup(expr: &mut Bound, keys: &[Keyed], made: &[ColumnId]) -> Result<(), Re
             }
         }
     }
-}
-
-fn lift(
-    condition: Option<&Bound>,
-    selected: &[ProjectItem],
-    varies: impl Fn(&Bound) -> bool,
-) -> Lift {
-    let Some(condition) = condition else {
-        return Lift::Nothing;
-    };
-    let mut pending = vec![condition];
-    while let Some(current) = pending.pop() {
-        if !varies(current)
-            && selected.iter().any(
-                |item| matches!(item, ProjectItem::Define(definition) if definition.value == *current),
-            )
-        {
-            continue;
-        }
-        if let Bound::Column(found) = current
-            && !selected.iter().any(|item| item.id() == found.id)
-        {
-            let defined = selected
-                .iter()
-                .any(|item| matches!(item, ProjectItem::Define(_)));
-            return if defined { Lift::Unsure } else { Lift::Hidden };
-        }
-        pending.extend(current.children());
-    }
-    Lift::Nothing
 }
 
 fn regroup_window(
@@ -412,10 +374,22 @@ impl Binder<'_> {
             self.misplaced.take(),
             self.asks.take(),
         );
+        let laterals = (
+            self.laterals.take(),
+            std::mem::take(&mut self.lateral_reads),
+        );
         let result = self.grouped_here(grouped, order, ctes);
+        let read = std::mem::replace(&mut self.lateral_reads, laterals.1) > 0;
+        self.laterals = laterals.0;
         (self.collected, self.misplaced, self.asks) = saved;
         self.aliases = outer;
-        result
+        match result {
+            Err(error) if read && error.condition() != Condition::ReparkNotSupportedYet => {
+                let what = Unsupported::LateralAliasIn("in an aggregate query the engine refuses");
+                Err(self.refuse(&what, &grouped.input.origin))
+            }
+            other => other,
+        }
     }
 
     fn grouped_here<'q>(
@@ -430,7 +404,7 @@ impl Binder<'_> {
         let outer_windows = self.windows.replace(Vec::new());
         let items = self.grouped_items(grouped.items, &stack);
         let mut windows = std::mem::replace(&mut self.windows, outer_windows).unwrap_or_default();
-        let items = items?;
+        let (items, slots) = items?;
         let defs = self.collected.take().unwrap_or_default();
         let mut made: Vec<ColumnId> = defs.iter().map(|def| def.column.id).collect();
         made.extend(self.asked());
@@ -440,6 +414,12 @@ impl Binder<'_> {
             None => (Vec::new(), Grouping::Plain),
         };
         let origin = &grouped.input.origin;
+        self.lateral_beside(
+            made.len() > defs.len(),
+            &grouping,
+            !windows.is_empty(),
+            origin,
+        )?;
         let nulled = self.sets_nulled(&keys, &grouping, !windows.is_empty(), origin)?;
         self.misplaced = None;
         let rules = self.inputs.dialect.aggregates();
@@ -457,19 +437,8 @@ impl Binder<'_> {
                 ));
             }
         }
-        made.extend(windows.iter().map(|window| window.column.id));
-        let mut columns = Vec::with_capacity(items.len());
-        let mut project = Vec::with_capacity(items.len());
-        for item in items {
-            let mut value = item.value;
-            if let Err(missing) = regroup(&mut value, &keys, &made) {
-                let sql = self.column_sql(&from.entries, missing.id);
-                return Err(self.place(rules.missing(&sql, grouped.keys.is_some()), &item.origin));
-            }
-            let (kept, column) = self.output_item(value, item.name);
-            project.push(kept);
-            columns.push(column);
-        }
+        let listed = (items, &*slots, &*keys, &*windows, grouped.keys.is_some());
+        let (mut project, mut columns, inner) = self.regrouped(listed, made, &from.entries)?;
         self.window_key(&keys, &windows, false, origin)?;
         self.collected = Some(defs);
         let mut above = Above {
@@ -482,6 +451,7 @@ impl Binder<'_> {
         };
         let condition = self.having_lifted(grouped.having, &columns, &mut above, &mut project);
         let condition = self.named_under_sets(condition, nulled.is_some(), origin)?;
+        self.lateral_order(project.len() > columns.len(), order, origin)?;
         let sorted = if order.is_empty() {
             Vec::new()
         } else {
@@ -498,6 +468,7 @@ impl Binder<'_> {
         });
         let unasked = self.answer(&plan, &mut project, &columns, grouped.keys, &stack)?;
         plan = crate::window::windowed(plan, windows);
+        plan = inner.into_iter().fold(plan, lateral::above);
         let hidden = project.len() > columns.len();
         plan = Plan::Project(Project {
             input: Box::new(plan),
@@ -522,6 +493,41 @@ impl Binder<'_> {
             plan = grouping::keep_columns(plan, &columns);
         }
         Ok(Output { plan, columns })
+    }
+
+    fn regrouped(
+        &mut self,
+        (items, slots, keys, windows, grouped): (Vec<Item>, &[Slot], &[Keyed], &[WindowDef], bool),
+        mut made: Vec<ColumnId>,
+        entries: &[Entry],
+    ) -> Result<Regrouped, Error> {
+        made.extend(windows.iter().map(|window| window.column.id));
+        made.extend(
+            slots
+                .iter()
+                .filter_map(|slot| slot.column.as_ref().map(|c| c.id)),
+        );
+        let rules = self.inputs.dialect.aggregates();
+        let mut values = Vec::with_capacity(items.len());
+        let mut names = Vec::with_capacity(items.len());
+        for item in items {
+            let mut value = item.value;
+            if let Err(missing) = regroup(&mut value, keys, &made) {
+                let sql = self.column_sql(entries, missing.id);
+                return Err(self.place(rules.missing(&sql, grouped), &item.origin));
+            }
+            values.push(value);
+            names.push(item.name);
+        }
+        let inner = lateral::chain(&mut values, slots);
+        let mut project = Vec::with_capacity(values.len());
+        let mut columns = Vec::with_capacity(values.len());
+        for (value, name) in values.into_iter().zip(names) {
+            let (kept, column) = self.output_item(value, name);
+            project.push(kept);
+            columns.push(column);
+        }
+        Ok((project, columns, inner))
     }
 
     fn column_sql(&self, entries: &[Entry], id: ColumnId) -> String {
@@ -553,7 +559,18 @@ impl Binder<'_> {
         (column.define(value), output)
     }
 
-    fn grouped_items(&mut self, items: &[Expr], stack: &ScopeStack) -> Result<Vec<Item>, Error> {
+    fn grouped_items(
+        &mut self,
+        items: &[Expr],
+        stack: &ScopeStack,
+    ) -> Result<(Vec<Item>, Vec<Slot>), Error> {
+        let outer = self.laterals.replace((self.outer.len(), Vec::new()));
+        let bound = self.grouped_listed(items, stack);
+        let slots = std::mem::replace(&mut self.laterals, outer).map(|(_, slots)| slots);
+        Ok((bound?, slots.unwrap_or_default()))
+    }
+
+    fn grouped_listed(&mut self, items: &[Expr], stack: &ScopeStack) -> Result<Vec<Item>, Error> {
         let mut out = Vec::with_capacity(items.len());
         for item in items {
             if let ExprKind::Star { .. } = &item.kind {
@@ -562,19 +579,34 @@ impl Binder<'_> {
                         ProjectItem::Keep(kept) => Bound::Column(kept),
                         ProjectItem::Define(definition) => definition.value,
                     };
+                    if let Some((_, slots)) = self.laterals.as_mut() {
+                        slots.push(Slot::of(&column.name, &value));
+                    }
                     out.push(Item {
                         value,
                         name: column.name,
                         origin: item.origin.clone(),
+                        lateral: false,
                     });
                 }
                 continue;
             }
-            let (typed, name) = self.item_typed(item, stack)?;
+            let reads = self.lateral_reads;
+            let (typed, mut name) = self.item_typed(item, stack)?;
+            if self.lateral_reads > reads
+                && let ExprKind::Column { name: written, .. } = &item.kind
+                && let Some([single]) = written.parts()
+            {
+                name.clone_from(single);
+            }
+            if let Some((_, slots)) = self.laterals.as_mut() {
+                slots.push(Slot::of(&name, &typed.expr));
+            }
             out.push(Item {
                 value: typed.expr,
                 name,
                 origin: item.origin.clone(),
+                lateral: self.lateral_reads > reads,
             });
             self.aliases = out.iter().map(|item| item.name.clone()).collect();
         }
@@ -612,6 +644,10 @@ impl Binder<'_> {
             && let Some(word) = rules.all()
             && self.is_all(single, word, stack, aliases.then_some(&named))
         {
+            if items.iter().any(|item| item.lateral) {
+                let what = Unsupported::LateralAliasIn("with GROUP BY ALL");
+                return Err(self.refuse(&what, &single.origin));
+            }
             let mut out = Vec::new();
             for item in items.iter().filter(|item| !uses(&item.value, made)) {
                 out.push(self.keyed(item.value.clone(), &item.origin)?);
@@ -639,6 +675,10 @@ impl Binder<'_> {
                 let Some(item) = found else {
                     return Err(self.place(rules.out_of_range(position, items.len()), &key.origin));
                 };
+                if item.lateral {
+                    let what = Unsupported::LateralAliasIn("named by a GROUP BY ordinal");
+                    return Err(self.refuse(&what, &key.origin));
+                }
                 if uses(&item.value, made) {
                     let offending = self.ordinal_offending(position, item, written, made, stack);
                     return Err(
@@ -803,177 +843,4 @@ impl Binder<'_> {
         }
         false
     }
-
-    pub(crate) fn above(
-        &mut self,
-        value: &Expr,
-        columns: &[OutputItem],
-        above: &Above<'_>,
-        project: &mut Vec<ProjectItem>,
-        order: &[HavingSource],
-    ) -> Result<Bound, Error> {
-        let mut stacks: Vec<ScopeStack> = order
-            .iter()
-            .map(|source| match source {
-                HavingSource::Keys => keys_of(above),
-                HavingSource::Output => shown(columns, &[]),
-                HavingSource::Input => stack_of(above.entries.clone()),
-            })
-            .collect();
-        if stacks.is_empty() {
-            return Err(Error::internal("an empty lookup order above an aggregate"));
-        }
-        let first = stacks.remove(0);
-        let fallbacks = stacks
-            .into_iter()
-            .map(|stack| Fallback {
-                stack,
-                carried: Vec::new(),
-            })
-            .collect();
-        let outer = self.fallbacks.replace(fallbacks);
-        let input = self
-            .aggregate_input
-            .replace(if above.lifted == Lift::Hidden {
-                keys_of(above)
-            } else {
-                stack_of(above.entries.clone())
-            });
-        let bound = self.expr(value, &first);
-        self.aggregate_input = input;
-        self.fallbacks = outer;
-        let mut bound = bound?.expr;
-        self.lifted(&mut bound, columns, above, project, &value.origin)?;
-        Ok(bound)
-    }
-
-    fn lifted(
-        &mut self,
-        bound: &mut Bound,
-        columns: &[OutputItem],
-        above: &Above<'_>,
-        project: &mut Vec<ProjectItem>,
-        origin: &Origin,
-    ) -> Result<(), Error> {
-        let mut made: Vec<ColumnId> = columns.iter().map(|column| column.id).collect();
-        made.extend(self.collected.iter().flatten().map(|def| def.column.id));
-        made.extend(self.asked());
-        let input: Vec<ColumnId> = above
-            .entries
-            .iter()
-            .flat_map(|entry| entry.columns.iter().map(|column| column.id))
-            .collect();
-        let foreign = self.collected.iter().flatten().any(|def| {
-            def.call
-                .arguments
-                .iter()
-                .any(|argument| !reads_only(argument, &input))
-        });
-        if foreign {
-            return Err(self.refuse(
-                &Unsupported::Expression("an aggregate over a select-list column"),
-                origin,
-            ));
-        }
-        if let Err(missing) = regroup(bound, above.keys, &made) {
-            let rules = self.inputs.dialect.aggregates();
-            let sql = self.column_sql(&above.entries, missing.id);
-            return Err(self.place(rules.missing(&sql, above.grouped), origin));
-        }
-        let mut pending = vec![&*bound];
-        let mut wanted: Vec<Reference> = Vec::new();
-        while let Some(current) = pending.pop() {
-            if let Bound::Column(found) = current
-                && !project.iter().any(|item| item.id() == found.id)
-                && !wanted.iter().any(|seen| seen.id == found.id)
-            {
-                wanted.push(found.clone());
-            }
-            pending.extend(current.children());
-        }
-        project.extend(wanted.into_iter().map(ProjectItem::Keep));
-        Ok(())
-    }
-
-    fn having_lifted(
-        &mut self,
-        having: Option<&Expr>,
-        columns: &[OutputItem],
-        above: &mut Above<'_>,
-        project: &mut Vec<ProjectItem>,
-    ) -> Result<Option<Bound>, Error> {
-        let Some(condition) = having else {
-            return Ok(None);
-        };
-        let outer = self.window_place.replace(crate::rules::WindowPlace::Having);
-        let bound = self.having(condition, columns, above, project);
-        self.window_place = outer;
-        let bound = bound?;
-        above.lifted = lift(Some(&bound), &project[..columns.len()], |value| {
-            self.per_row(value)
-        });
-        Ok(Some(bound))
-    }
-
-    fn having(
-        &mut self,
-        condition: &Expr,
-        columns: &[OutputItem],
-        above: &Above<'_>,
-        project: &mut Vec<ProjectItem>,
-    ) -> Result<Bound, Error> {
-        let order = self.inputs.dialect.aggregates().having();
-        let bound = self.above(condition, columns, above, project, order)?;
-        if bound.data_type() == DataType::Boolean {
-            return Ok(bound);
-        }
-        let cast = Expr::new(
-            condition.origin.clone(),
-            ExprKind::Cast {
-                value: Box::new(condition.clone()),
-                to: WrittenType::Spark(DataType::Boolean),
-                mode: CastMode::Default,
-            },
-        );
-        self.above(&cast, columns, above, project, order)
-    }
-}
-
-pub(crate) struct Above<'k> {
-    pub windowed: bool,
-    pub entries: Vec<Entry>,
-    pub keys: &'k [Keyed],
-    pub grouped: bool,
-    pub having: bool,
-    pub lifted: Lift,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Lift {
-    Nothing,
-    Hidden,
-    Unsure,
-}
-
-fn keys_of(above: &Above<'_>) -> ScopeStack {
-    stack_of(
-        above
-            .entries
-            .iter()
-            .map(|entry| Entry {
-                qualifiers: entry.qualifiers.clone(),
-                columns: entry
-                    .columns
-                    .iter()
-                    .filter(|column| {
-                        above.keys.iter().any(
-                            |key| matches!(&key.item, ProjectItem::Keep(kept) if kept.id == column.id),
-                        )
-                    })
-                    .cloned()
-                    .collect(),
-                sees: entry.sees,
-            })
-            .collect(),
-    )
 }

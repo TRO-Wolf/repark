@@ -3,7 +3,7 @@ a3c.k100	corpus	refuses where Spark answers	outcome	not yet: the call array in a
 a3c.k103	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k104	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 a3c.k110	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
-a3c.k113	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
+a3c.k113	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias with ORDER BY ALL	answered
 a3c.k115	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k117	corpus	refuses where Spark answers	outcome	not yet: the function regr_count	answered
 a3c.k119	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
@@ -11,14 +11,11 @@ a3c.k126	corpus	refuses where Spark answers	outcome	not yet: the expression Pipe
 a3c.k127	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k129	corpus	binding	filters		
 a3c.k132	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
-a3c.k134	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k136	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k137	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3c.k140	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k142	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k143	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k148	corpus	error text	condition	not yet: a call with DISTINCT	INVALID_WITHIN_GROUP_EXPRESSION.MISMATCH_WITH_DISTINCT_INPUT
-a3c.k15	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k150	corpus	binding	filters		
 a3c.k151	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k157	corpus	refuses where Spark answers	outcome	not yet: a call with DISTINCT	answered
@@ -26,7 +23,6 @@ a3c.k158	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate ave
 a3c.k161	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k162	corpus	binding	keys	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (rand)); (group (col 0))	(order asc nulls_first (aggregateexpression (max (col 1)))); (order asc nulls_first (attribute _nondeterministic)); (group (col 0))
 a3c.k168	corpus	refuses where Spark answers	outcome	not yet: the expression PipeOrdinal	answered
-a3c.k170	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k173	corpus	binding	aggregates	(aggregate tryavg all (col 1))	(aggregate average all (col 1))
 a3c.k179	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3c.k18	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -37,7 +33,6 @@ a3c.k186	corpus	refuses where Spark answers	outcome	not yet: the expression Pipe
 a3c.k187	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k189	corpus	binding	filters		
 a3c.k194	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
-a3c.k197	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k2	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 a3c.k200	corpus	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.k204	corpus	binding	filters		
@@ -50,9 +45,8 @@ a3c.k216	corpus	error text	condition	not yet: the function __repark_values_cell	
 a3c.k22	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
 a3c.k225	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k226	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
-a3c.k227	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
+a3c.k227	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias with ORDER BY ALL	answered
 a3c.k23	corpus	error text	condition	not yet: the function udaf	UNRESOLVED_ROUTINE
-a3c.k230	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k231	corpus	binding	filters		
 a3c.k233	corpus	binding	filters		
 a3c.k234	corpus	binding	filters		
@@ -79,8 +73,6 @@ a3c.k287	corpus	binding	keys	(group (col 0)); (group (col 1)); (group (col 0)); 
 a3c.k290	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
 a3c.k291	corpus	binding	filters		
 a3c.k292	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3c.k293	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.k294	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k296	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k299	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k302	corpus	binding	filters		
@@ -141,7 +133,6 @@ a3c.k428	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLL
 a3c.k429	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k43	corpus	binding	filters		
 a3c.k434	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-a3c.k437	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k438	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
 a3c.k442	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with an expression key	answered
 a3c.k443	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
@@ -152,7 +143,6 @@ a3c.k45	corpus	refuses where Spark answers	outcome	not yet: the call named_struc
 a3c.k450	corpus	binding	filters		
 a3c.k451	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
 a3c.k456	corpus	binding	filters		
-a3c.k458	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k462	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k463	corpus	error text	parameters	invalidExprSqls="sum(col1)"	invalidExprSqls="sum(col1)", "avg(col2)"
 a3c.k465	corpus	error text	condition	UNSUPPORTED_EXPR_FOR_OPERATOR	UNRESOLVED_COLUMN.WITH_SUGGESTION
@@ -162,7 +152,6 @@ a3c.k469	corpus	refuses where Spark answers	outcome	not yet: the call named_stru
 a3c.k471	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
 a3c.k474	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3c.k475	corpus	refuses where Spark answers	outcome	not yet: the function struct	answered
-a3c.k477	corpus	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.k482	corpus	error text	condition	not yet: the call named_struct in an inline table, whose foldability is not declared	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.k484	corpus	binding	filters		
 a3c.k487	corpus	refuses where Spark answers	outcome	not yet: GROUPING SETS, ROLLUP or CUBE with a sort or filter over a column the select list does not hold	answered
@@ -210,28 +199,21 @@ a3c.s1.calls506	calls	error text	condition	not yet: a call with WITHIN GROUP	DAT
 a3c.s1.calls605	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
 a3c.s1.calls655	calls	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3c.s1.calls745	calls	error text	condition	not yet: a call with IGNORE or RESPECT NULLS	INVALID_SQL_SYNTAX.FUNCTION_WITH_UNSUPPORTED_SYNTAX
-a3c.s1.checks1061	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1063	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks1132	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks1220	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks1241	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
-a3c.s1.checks1259	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
-a3c.s1.checks1261	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks154	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks171	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks182	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
-a3c.s1.checks227	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks263	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks319	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks581	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
-a3c.s1.checks650	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.checks656	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks773	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
 a3c.s1.checks775	checks	refuses where Spark answers	outcome	MISSING_AGGREGATION	answered
 a3c.s1.checks839	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks963	checks	error text	condition	not yet: the output name of an expression in an error	INVALID_WHERE_CONDITION
 a3c.s1.checks982	checks	refuses where Spark answers	outcome	not yet: a call with FILTER	answered
-a3c.s1.checks99	checks	refuses where Spark answers	outcome	not yet: a lateral column alias	answered
 a3c.s1.having1122	having	error text	condition	MISSING_GROUP_BY	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having425	having	error text	condition	UNRESOLVED_COLUMN.WITHOUT_SUGGESTION	UNRESOLVED_COLUMN.WITH_SUGGESTION
 a3c.s1.having476	having	error text	condition	MISSING_AGGREGATION	UNRESOLVED_COLUMN.WITH_SUGGESTION

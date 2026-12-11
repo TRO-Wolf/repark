@@ -503,6 +503,9 @@ impl Binder<'_> {
                 {
                     return Ok(reached);
                 }
+                if let Some(read) = self.lateral_read(origin, parts)? {
+                    return Ok(read);
+                }
                 Err(self.missing(origin, parts, stack))
             }
         }
@@ -576,7 +579,7 @@ impl Binder<'_> {
             .copied()
     }
 
-    fn lateral_alias(&self, parts: &[String]) -> bool {
+    pub(crate) fn lateral_alias(&self, parts: &[String]) -> bool {
         let lookup = self.lookup();
         self.inputs.dialect.names().lateral_aliases()
             && parts
