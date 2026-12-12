@@ -3,6 +3,7 @@
 
 mod aggregates;
 mod casts;
+mod changes;
 mod class;
 mod coercion;
 mod collation;
@@ -27,6 +28,7 @@ pub use casts::{
     CAST_ROWS, CastRow, Context, FAIL_ROWS, FailRow, Fails, Forced, NULL_ROWS, NullRow, When,
     can_cast, can_fail, fail_row, force_nullable, up_cast,
 };
+pub use changes::{SPARK_CHANGES, SparkChanges, refusal_parameters};
 pub use class::{Class, class_of};
 pub use coercion::{EXPECTS, SparkCoercion, implicit_type};
 pub use collation::{COLLATING, CollatingRow};

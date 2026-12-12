@@ -531,6 +531,10 @@ fn assignments<S: Sink>(s: &mut S, values: &[Assignment]) {
         }
         s.close();
         expr(s, &assignment.value);
+        if assignment.null_check {
+            s.open("checked");
+            s.close();
+        }
         s.close();
     }
     s.close();
