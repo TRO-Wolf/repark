@@ -30,6 +30,8 @@ As of 2026-12-12. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 ## Release state
 
+**v1.5.11 (prepared 2026-12-12, not tagged):** a dependency patch for two `serde_json` advisories. [Notes](task/roadmap/mid-term/v1-5-11-release-notes-2026-12-12.md), [record](task/roadmap/mid-term/v1-5-11-qualification-record.md).
+
 **v1.5.10 (2026-12-07):** the refusal that stops a `DELETE` from emptying a table (#1498). [Notes](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md). Tagged `v1.5.10` at `a1252dd8`; on PyPI with five wheels since 2026-12-09. [Record](task/roadmap/mid-term/v1-5-10-qualification-record.md).
 
 **v1.5.9 (2026-12-06):** [notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged `v1.5.9` at `6379d8b9`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-9-qualification-record.md).
