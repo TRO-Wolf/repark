@@ -5115,7 +5115,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
 name = "repark-analyzer"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-conf",
  "repark-connector-api",
@@ -5130,7 +5130,7 @@ dependencies = [
 
 [[package]]
 name = "repark-bridge-datafusion"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-conf",
  "repark-connector-api",
@@ -5142,7 +5142,7 @@ dependencies = [
 
 [[package]]
 name = "repark-common"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "chrono",
  "thiserror 2.0.21",
@@ -5150,14 +5150,14 @@ dependencies = [
 
 [[package]]
 name = "repark-conf"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
 ]
 
 [[package]]
 name = "repark-connect"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -5175,7 +5175,7 @@ dependencies = [
 
 [[package]]
 name = "repark-connector-api"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-plan-logical",
@@ -5184,7 +5184,7 @@ dependencies = [
 
 [[package]]
 name = "repark-core"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -5219,7 +5219,7 @@ dependencies = [
 
 [[package]]
 name = "repark-distributed"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -5239,11 +5239,11 @@ dependencies = [
 
 [[package]]
 name = "repark-error"
-version = "1.5.10"
+version = "1.5.11"
 
 [[package]]
 name = "repark-fn-aggregate"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5252,7 +5252,7 @@ dependencies = [
 
 [[package]]
 name = "repark-fn-cast"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5261,7 +5261,7 @@ dependencies = [
 
 [[package]]
 name = "repark-fn-datetime"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5270,7 +5270,7 @@ dependencies = [
 
 [[package]]
 name = "repark-fn-nested"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5279,7 +5279,7 @@ dependencies = [
 
 [[package]]
 name = "repark-fn-numeric"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5288,7 +5288,7 @@ dependencies = [
 
 [[package]]
 name = "repark-fn-semi"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5297,7 +5297,7 @@ dependencies = [
 
 [[package]]
 name = "repark-fn-string"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5306,7 +5306,7 @@ dependencies = [
 
 [[package]]
 name = "repark-function-api"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-parser-spark",
@@ -5315,7 +5315,7 @@ dependencies = [
 
 [[package]]
 name = "repark-functions"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "chrono",
@@ -5330,7 +5330,7 @@ dependencies = [
 
 [[package]]
 name = "repark-iceberg"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5355,14 +5355,14 @@ dependencies = [
 
 [[package]]
 name = "repark-ml"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "repark-parser-spark"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-conf",
  "repark-error",
@@ -5372,7 +5372,7 @@ dependencies = [
 
 [[package]]
 name = "repark-plan-logical"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-function-api",
@@ -5381,7 +5381,7 @@ dependencies = [
 
 [[package]]
 name = "repark-plan-spec"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
  "repark-types",
@@ -5389,7 +5389,7 @@ dependencies = [
 
 [[package]]
 name = "repark-python"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "arrow",
  "datafusion",
@@ -5409,7 +5409,7 @@ dependencies = [
 
 [[package]]
 name = "repark-semantics-spark"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-analyzer",
  "repark-conf",
@@ -5432,7 +5432,7 @@ dependencies = [
 
 [[package]]
 name = "repark-spark"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "async-trait",
  "chrono",
@@ -5454,7 +5454,7 @@ dependencies = [
 
 [[package]]
 name = "repark-sql"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "async-trait",
  "datafusion",
@@ -5472,7 +5472,7 @@ dependencies = [
 
 [[package]]
 name = "repark-ta"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "criterion",
  "datafusion",
@@ -5484,7 +5484,7 @@ dependencies = [
 
 [[package]]
 name = "repark-testkit"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-analyzer",
  "repark-conf",
@@ -5506,7 +5506,7 @@ dependencies = [
 
 [[package]]
 name = "repark-types"
-version = "1.5.10"
+version = "1.5.11"
 dependencies = [
  "repark-error",
 ]
