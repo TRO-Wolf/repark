@@ -179,14 +179,13 @@ pub fn analyze(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Erro
 }
 
 fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Error> {
+    if let Some(changed) = changed(statement, inputs) {
+        return changed;
+    }
     let StatementKind::Query { query } = &statement.kind else {
         let changes = matches!(
             &statement.kind,
-            StatementKind::Delete { .. }
-                | StatementKind::Update { .. }
-                | StatementKind::Merge { .. }
-                | StatementKind::Insert { .. }
-                | StatementKind::MultiInsert { .. }
+            StatementKind::Insert { .. } | StatementKind::MultiInsert { .. }
         );
         let what = if changes {
             Unsupported::RowChange(statement.kind.tag())
@@ -211,6 +210,56 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     });
     if nesting(&bound).is_err() {
         return Err(binder.refuse(&Unsupported::Nesting, &statement.origin));
+    }
+    Ok(bound)
+}
+
+fn changed(statement: &Statement, inputs: &Inputs<'_>) -> Option<Result<Bound, Error>> {
+    let origin = &statement.origin;
+    if let StatementKind::Delete { target, condition } = &statement.kind {
+        return Some(bound_change(inputs, origin, |binder| {
+            binder.delete(target, condition.as_ref(), origin)
+        }));
+    }
+    if let StatementKind::Update {
+        target,
+        assignments,
+        condition,
+    } = &statement.kind
+    {
+        return Some(bound_change(inputs, origin, |binder| {
+            binder.update(target, assignments, condition.as_ref(), origin)
+        }));
+    }
+    if let StatementKind::Merge {
+        target,
+        source,
+        condition,
+        clauses,
+        schema_evolution,
+    } = &statement.kind
+    {
+        return Some(bound_change(inputs, origin, |binder| {
+            if *schema_evolution {
+                return Err(
+                    binder.refuse(&crate::change::form("MERGE WITH SCHEMA EVOLUTION"), origin)
+                );
+            }
+            binder.merge(target, source, condition, clauses, origin)
+        }));
+    }
+    None
+}
+
+fn bound_change(
+    inputs: &Inputs<'_>,
+    origin: &Origin,
+    run: impl FnOnce(&mut Binder<'_>) -> Result<Bound, Error>,
+) -> Result<Bound, Error> {
+    let mut binder = Binder::new(inputs, origin)?;
+    let bound = run(&mut binder)?;
+    if nesting(&bound).is_err() {
+        return Err(binder.refuse(&Unsupported::Nesting, origin));
     }
     Ok(bound)
 }

@@ -5,7 +5,7 @@ Up: [../map.md](../map.md).
 | File | Holds |
 |---|---|
 | `lib.rs` | the modules and the public names |
-| `analyze.rs` | `Inputs`, `ViewBodies`, `analyze` and the binder's state (`windows`, `lateral`, `expression`, `own_where`, `own_items`: the `WHERE` and select list of each side of a `LATERAL` subquery or subquery expression); nesting is refused by name (`Unsupported::Nesting`) from `Binder::enter`, `Binder::stacks` and `repark_plan_logical::nesting` |
+| `analyze.rs` | `Inputs`, `ViewBodies`, `analyze` and the binder's state (`windows`, `lateral`, `expression`, `own_where`, `own_items`: the `WHERE` and select list of each side of a `LATERAL` subquery or subquery expression); nesting is refused by name (`Unsupported::Nesting`) from `Binder::enter`, `Binder::stacks` and `repark_plan_logical::nesting`; `changed` routes `DELETE`, `UPDATE` and `MERGE` to `change.rs` (`INSERT` and multi-insert stay `Unsupported::RowChange`) |
 | `reach.rs` | the structural check: `reach`; `first_unsupported` gives the first construct in walk order that falls back Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `relation.rs` | the query, `FROM` and alias lists (`Selected`, reused by `sort.rs`); LATERAL VIEW and table functions go to `generate.rs`, a join marked LATERAL to `lateral_join` (`lateral.rs`); `listed` and `source_where` turn `reaching` on for `own_items` and `own_where` entries |
 | `derived.rs` | derived tables, common table expressions, column alias lists; `derived_entry` is also the scope entry of a `LATERAL` subquery's output |
@@ -26,6 +26,8 @@ Up: [../map.md](../map.md).
 | `subquery.rs` | binds scalar, IN and EXISTS subqueries; inner walks the FROM; lateral_inner; outer_refusal names the rest; entered saves the enclosing state Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `expr.rs` | the expression binder: `expr`; `column`, `path` and `step` bind names, paths and access steps; `lateral_alias` answers whether a name is a lateral alias Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `metadata.rs` | Iceberg metadata columns: the ids of the hidden columns, the scan reads added after each query block for the ones it references, and their fall-backs (rules: CONTRACT.md) |
+| `change.rs` | row changes (unit A6): `Binder::delete`, `update` and `merge`; the target is a catalog table with a row identifier and the capability for the change, and its scan gains one `RowId` read; each `MERGE` clause sees what its kind may see; the names it falls back by Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `change/align.rs` | row-change assignments (unit A6): pairs aligned in table order, each value stored through `ChangeRules::store` as a store cast, with `null_check` where a nullable value meets a NOT NULL field; the faults `Multiple`, `Conflicting`, `Missing` and `Nested`; `SET *` and `INSERT *` match by name Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `between.rs` | `BETWEEN`, bound as `lower(v, a) AND upper(v, b)` |
 | `call.rs` | calls through the function lookup; `declared`; `call_typed`; `argument` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `structure.rs` | the `struct(...)` call and the row constructor, bound as `named_struct` (`constructor`, `structure`); `arrays_zip` (`zipped`) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
@@ -33,7 +35,7 @@ Up: [../map.md](../map.md).
 | `star.rs` | items and stars; qualified_columns, outer_star, in_expression, qualified_star_hidden Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `lookup.rs` | the walk of the order over the scope stack; a soft lookup (sort keys under a dialect whose sort rule falls through) turns an ambiguous match or a failed field step into not found; a `Qualified` column answers only the qualified interpretations |
 | `scope.rs` | the scope stack; see the crate map's scope paragraph |
-| `rules.rs` | the rule interfaces: AggregateRules, GroupSource, Misplaced, JoinRules, WindowRules, SubqueryRules, GeneratorRules Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `rules.rs` | the rule interfaces: AggregateRules, GroupSource, Misplaced, JoinRules, WindowRules, SubqueryRules, GeneratorRules, ChangeRules (`ChangeRefusal` and `AssignmentFault` are its types) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `output.rs` | `Shape`: `Shape::Lambda { body, arity }`, `Shape::Variable` and `Shape::Outer` (an outer column: its path is its entry's first qualifier and the name as written) |
 | `prepass.rs` | the pre-pass; see below. `Written.time_travel` carries the clause so a loader asks for the version the binder will ask for. |
 | `unsupported.rs` | the one fallback: the variant set from PartitionOrder to Correlated Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |

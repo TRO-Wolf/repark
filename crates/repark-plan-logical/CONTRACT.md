@@ -38,7 +38,9 @@ The validator checks each of these, and each has a test in which a broken plan i
    its outer side its inner side uses.
 5. **A row change is bound.** A row-change operator holds its target's table reference, the hidden row
    identifier as a column no user name can reach, and its conditions and assignments as expressions over column
-   ids, with source and target columns already told apart.
+   ids, with source and target columns already told apart. Each assignment carries its store conversion and, where
+   a nullable value meets a NOT NULL field, its null check (`null_check`, Spark's `AssertNotNull`); the validator
+   accepts a nullable value into a NOT NULL field only with that check, and refuses the check where none is needed.
 6. **Functions by id, tables by reference** (rule 8). The plan serializes and loads back equal.
 7. **The plan is closed.** Its enums are not `non_exhaustive`, and no code matches them with a catch-all arm
    (rule 9).

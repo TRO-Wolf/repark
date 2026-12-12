@@ -487,6 +487,9 @@ impl<'a> Printer<'a> {
                     let _ = write!(place, ".${step}");
                 }
                 let value = self.expr(&assignment.value, found);
+                if assignment.null_check {
+                    return format!("{place} = not null {value}");
+                }
                 format!("{place} = {value}")
             })
             .collect();
