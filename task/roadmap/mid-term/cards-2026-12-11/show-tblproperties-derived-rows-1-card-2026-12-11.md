@@ -1,13 +1,13 @@
 # SHOW-TBLPROPERTIES-DERIVED-ROWS-1 — SHOW TBLPROPERTIES omits two rows that Spark shows after a sort order and identifier fields are set
 
-**Rating: proposed S3 (the measurement, 2026-12-11); the owner has not rated it.**
+**Rating: S3 (owner, 2026-12-12, "Go with recommendations", where the recommendation was S3).**
 
 **Date:** 2026-12-11. **Filed by:** the records clerk (`claude-haiku-5-5`).
 **Source:** the 2026-12-11 MOR append measurement, file `ready.md`, finding 3, cells 3-v2-sorted-* and 7-*. The package built from `main` at `a93d0bedc`; Spark 4.1.2 with the Iceberg 1.11.0 runtime; a local hadoop catalog.
 
 **Status:** filed 2026-12-11; not dispatched. The registry row D-SHOW-TBLPROPERTIES does not list these rows.
 
-**Severity: S3 (proposed).** A read-side gap. The metadata on disk is equal.
+**Severity: S3.** A read-side gap. The metadata on disk is equal.
 
 ## Finding
 
