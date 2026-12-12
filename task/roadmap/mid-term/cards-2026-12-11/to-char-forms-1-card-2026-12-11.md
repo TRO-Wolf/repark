@@ -5,7 +5,7 @@
 **Date:** 2026-12-11. **Filed by:** the records clerk (`claude-haiku-5-5`).
 **Source:** the parked unit's Spark 4.1.2 measuring session, run by Gemini 4 Neon at xhigh: 215 measured cells in both ANSI modes (25 of them corpus statements), the session's rule file `rule.md`, and its halt hand-back `halt-handback.json` (status HALT, four questions, Q1 to Q4). The session changed no product or test lines.
 
-**Status:** parked by the orchestrator on 2026-12-11; not dispatched. No rating.
+**Status:** parked by the orchestrator on 2026-12-11. Design decided on 2026-12-12: the owner accepted the four leans below as the design ("Go with recommendations"). Ready to dispatch; not dispatched. No rating.
 
 **Severity:** not rated.
 
@@ -21,7 +21,7 @@ Spark 4.1.2 takes exactly two positional arguments for both functions, refuses n
 
 The ANSI and legacy modes agree on all 215 measured cells. In the wider answer file, only a `CalendarInterval` second argument differs: it casts to `STRING` under ANSI and is refused under legacy.
 
-The session stopped on four design questions. Its leans are not rulings.
+The session stopped on four design questions. The owner accepted all four leans as the design on 2026-12-12.
 
 1. **Reusing `date_format`'s rule across crates.** The datetime form should reuse the `date_format` rule in the datetime crate. The cast crate that would hold `to_char` has no dependency on that crate, its contract forbids one, and the crate-graph check fails on the new edge. Lean: rewrite the datetime forms to `date_format` in the operator table, with no new edge, or authorize the edge.
 2. **The output names.** The three forms and `to_varchar` produce six output-name shapes. The analyzer sees only the declaration's name, and one declaration cannot emit both the one-argument and the two-argument `to_varchar` names. Lean: declare `to_varchar` separately, and fall back by name for `to_varchar` on BINARY with `'hex'` or `'base64'`, unless an analyzer extension is authorized.
@@ -41,7 +41,7 @@ On the own query engine each statement stops at the call, because `to_char` and 
 
 ## What is not known
 
-- The four questions are open. No design is chosen and no unit is dispatched.
+- The design is the four leans (owner, 2026-12-12). No unit is dispatched yet.
 - Sail's dispatch for these functions does not model Spark's `to_varchar` naming or Spark's error conditions, per the session's reference.
 - Observed out of scope: the existing `to_number` format grammar in `crates/repark-fn-cast/src/number.rs` differs from Spark's in four ways, per the session's notes.
 

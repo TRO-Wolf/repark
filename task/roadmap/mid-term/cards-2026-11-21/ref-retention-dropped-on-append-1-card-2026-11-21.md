@@ -1,13 +1,13 @@
 # REF-RETENTION-DROPPED-ON-APPEND-1 — an append drops the main branch's retention values from the newest metadata file
 
-**Rating: proposed S2 (the replay, 2026-11-21); the owner has not rated it.**
+**Rating: S2 (owner, 2026-12-12, "Go with recommendations", where the recommendation was S2).**
 
 **Date:** 2026-11-21. **Filed by:** the records clerk (`claude-haiku-5-5`).
 **Source:** an outside gap-map audit of 2026-11-21 (finding id `NEW-fork-3`), replayed on main `dac2af61` by an Opus 5.5 agent on 2026-11-21.
 
-**Status:** filed 2026-11-21; not dispatched.
+**Status:** filed 2026-11-21. Funded by the owner on 2026-12-12 as the first write-path fix of the three MOR append findings; a write-path unit with its verifier. Not yet dispatched.
 
-**Severity: S2 (proposed).** Silently loses the retention policy; no data loss.
+**Severity: S2.** Silently loses the retention policy; no data loss.
 
 ## Finding
 

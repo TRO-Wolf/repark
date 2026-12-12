@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RePark Recommendations, 2026-12-12</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground: #F2F5F7; --panel: #FFFFFF; --ink: #16222A; --muted: #556874; --rule: #D3DCE2;
+  --accent: #0E6C88; --accent-soft: #DCEBF0;
+  --good: #1F7A4D; --good-soft: #DDF0E5; --warn: #8A5A00; --warn-soft: #F6EBD0; --hold: #5B6B76; --hold-soft: #E4EAEE;
+  --risk: #A3362B; --risk-soft: #F7E1DE;
+  --seg-bound: #1F7A4D; --seg-refused: #0E6C88; --seg-notyet: #C08A1E; --seg-parser: #8A5A00; --seg-frames: #8FA1AD; --seg-other: #C9D4DB; --seg-text: #FFFFFF; --seg-text-dim: #16222A;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #0E1418; --panel: #162027; --ink: #E4ECF0; --muted: #94A6B1; --rule: #2A3841;
+  --accent: #4DB1CF; --accent-soft: #15323C;
+  --good: #6CC799; --good-soft: #163325; --warn: #E0B15A; --warn-soft: #3A2E12; --hold: #A3B2BC; --hold-soft: #232F37;
+  --risk: #EE8B7F; --risk-soft: #3D1C18;
+  --seg-bound: #3FA373; --seg-refused: #3B97B4; --seg-notyet: #D9A441; --seg-parser: #F0C46E; --seg-frames: #4F616C; --seg-other: #33434D; --seg-text: #0E1418; --seg-text-dim: #E4ECF0;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --ground: #0E1418; --panel: #162027; --ink: #E4ECF0; --muted: #94A6B1; --rule: #2A3841;
+  --accent: #4DB1CF; --accent-soft: #15323C;
+  --good: #6CC799; --good-soft: #163325; --warn: #E0B15A; --warn-soft: #3A2E12; --hold: #A3B2BC; --hold-soft: #232F37;
+  --risk: #EE8B7F; --risk-soft: #3D1C18;
+  --seg-bound: #3FA373; --seg-refused: #3B97B4; --seg-notyet: #D9A441; --seg-parser: #F0C46E; --seg-frames: #4F616C; --seg-other: #33434D; --seg-text: #0E1418; --seg-text-dim: #E4ECF0;
+  color-scheme: dark }
+body { background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 62rem; margin: 0 auto; padding-block: 2rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 2.2rem; }
+header { display: flex; flex-direction: column; gap: .4rem; border-bottom: 2px solid var(--accent); padding-bottom: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--display); font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.35rem; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1.1rem; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: .8rem; min-width: 0; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.fig { background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 1rem; display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.fig .name { font-family: var(--display); font-weight: 500; font-size: 1rem; color: var(--muted); }
+.fig .num { font-family: var(--display); font-weight: 600; font-size: 2.3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fig .of, .fig .when { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fig .second { border-top: 1px solid var(--rule); margin-top: .4rem; padding-top: .4rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--display); font-weight: 600; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.k { font-family: var(--mono); font-size: .85rem; color: var(--accent); white-space: nowrap; }
+code, .id { font-family: var(--mono); font-size: .86em; }
+.chip { display: inline-block; font-family: var(--mono); font-size: .72rem; padding: .1rem .45rem; border-radius: 2px; white-space: nowrap; letter-spacing: .02em; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.hold { background: var(--hold-soft); color: var(--hold); }
+.chip.risk { background: var(--risk-soft); color: var(--risk); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .35rem; max-width: 68ch; }
+ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; max-width: 68ch; }
+.note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: .75rem .95rem; max-width: 68ch; }
+.bars { background: var(--panel); border: 1px solid var(--rule); padding: 1rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.bar-row { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.bar-label { font-family: var(--display); font-weight: 500; font-size: .95rem; color: var(--muted); }
+.bar { display: flex; height: 1.9rem; width: 100%; overflow: hidden; border: 1px solid var(--rule); }
+.seg { height: 100%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: .74rem; color: var(--seg-text); white-space: nowrap; overflow: hidden; }
+.seg.dim { color: var(--seg-text-dim); }
+.s-bound { background: var(--seg-bound); } .s-refused { background: var(--seg-refused); } .s-notyet { background: var(--seg-notyet); }
+.s-parser { background: var(--seg-parser); } .s-frames { background: var(--seg-frames); } .s-other { background: var(--seg-other); }
+.legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; font-size: .85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: .4rem; }
+.sw { width: .8rem; height: .8rem; display: inline-block; border: 1px solid var(--rule); }
+.recs { display: flex; flex-direction: column; gap: 1rem; }
+.rec { background: var(--panel); border: 1px solid var(--rule); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+.rec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem .8rem; }
+.rec-head .rid { font-family: var(--mono); font-size: .85rem; color: var(--accent); }
+.facts { display: grid; grid-template-columns: 8.5rem 1fr; gap: .35rem 1rem; font-size: .92rem; }
+.facts dt { font-family: var(--display); font-weight: 600; color: var(--muted); }
+.facts dd { margin: 0; min-width: 0; }
+@media (max-width: 34rem) { .facts { grid-template-columns: 1fr; } .facts dd { margin-bottom: .4rem; } }
+.group-title { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; border-bottom: 1px solid var(--rule); padding-bottom: .35rem; }
+.group-title .sub { color: var(--muted); font-size: .9rem; }
+footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--rule); padding-top: 1rem; display: flex; flex-direction: column; gap: .4rem; }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="eyebrow">RePark · recommendations · 2026-12-12 00:31Z</span>
+  <h1>Where to go next: ship the security patch, turn the engine to the shadow bridge, keep breadth on a second lane</h1>
+  <p class="lede">Written for the owner after the 12-11 engine day. Main is at <code>d99bd5696</code>; nothing is running. Every number on this page was measured, and each says when. Nothing here is decided until you say so.</p>
+</header>
+
+<section>
+  <h2>The three percentages</h2>
+  <div class="strip">
+    <div class="fig">
+      <span class="name">Own query engine</span>
+      <span class="num">30.6%</span>
+      <span class="of">21,496 of 70,201 corpus statements bound in full, with stand-in tables</span>
+      <span class="second">14.9% (10,443) with an empty catalog</span>
+      <span class="when">Measured 12-11 21:02Z at <code>d99bd5696</code>. Binding only, on no route yet.</span>
+    </div>
+    <div class="fig">
+      <span class="name">Spark door</span>
+      <span class="num">55.5%</span>
+      <span class="of">9,238 of 16,645 comparable cells equal to Spark 4.1.2</span>
+      <span class="when">Measured 12-10 about 00:45Z at <code>a93d0bedc</code>. No Spark-door code has merged since. Recommendation 1 re-measures it.</span>
+    </div>
+    <div class="fig">
+      <span class="name">Iceberg</span>
+      <span class="num">99.2%</span>
+      <span class="of">704 of 710 matrix cells that Spark answers</span>
+      <span class="second">17.7% (26 of 147) of the audit's gap list closed</span>
+      <span class="when">Measured 12-10 about 01:05Z at <code>a93d0bedc</code>. The open risk is in the gap list.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>The decisions, in the order I would take them</h2>
+  <p class="lede">Each row is expanded below with its evidence. The last column says why it is yours to make.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Decision</th><th>My recommendation</th><th>Why it is yours</th></tr></thead>
+    <tbody>
+      <tr><td class="k">R1</td><td>A patch release, v1.5.11, for two serde_json security advisories that v1.5.10 still carries</td><td><span class="chip risk">yes, first</span> I prepare the release PR and its qualification; you merge and approve the publish</td><td>Releases</td></tr>
+      <tr><td class="k">R2</td><td>The engine lane turns from breadth to the critical path: B1, the shadow bridge for queries</td><td><span class="chip good">yes</span> start with B1's step 0, in scratch only</td><td>A new phase that touches the Spark door's session seam</td></tr>
+      <tr><td class="k">R3</td><td>A second Neon lane for 8 hours after your Gemini reset, on a ranked breadth queue</td><td><span class="chip good">yes</span> queue items 1 to 3 first</td><td>The lane cap and your Gemini usage</td></tr>
+      <tr><td class="k">R4</td><td>Measure your workload's statements with the new analyzer</td><td><span class="chip good">yes</span> measure only, nothing filed with job names</td><td>It reads your workload</td></tr>
+      <tr><td class="k">R5</td><td>Session functions (UDFs and SQL functions): a measure-and-design step 0</td><td><span class="chip acc">yes, design only</span></td><td>It changes the function interface and the catalog contract</td></tr>
+      <tr><td class="k">R6</td><td>Rate the three new cards and fund write-path fixes</td><td><span class="chip warn">S2, S2, S3</span> fix the retention loss first; measure Glue before the stale-append fix</td><td>Ratings, the write path and AWS runs</td></tr>
+      <tr><td class="k">R7</td><td>The label ICE-V2-FLAT-AWS-LABEL-1: close it or park it</td><td><span class="chip acc">close</span> share the AWS runs with R1's qualification</td><td>The label and AWS dispatches</td></tr>
+      <tr><td class="k">R8</td><td>The parked <code>to_char</code> unit's four design questions</td><td><span class="chip good">accept all four leans</span></td><td>Design questions outside any window you gave me</td></tr>
+      <tr><td class="k">R9</td><td>Bring STATUS.md up to date and file this page in the repository</td><td><span class="chip good">yes</span> one records PR</td><td>No window is open for records PRs</td></tr>
+      <tr><td class="k">R10</td><td>Triage the 18 open pull requests</td><td><span class="chip hold">a read-only list</span> you pick what to close</td><td>Closing pull requests</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>What the numbers say</h2>
+  <div class="bars" role="img" aria-label="Where the 70,201 corpus statements stop, with stand-in tables and with an empty catalog">
+    <div class="bar-row">
+      <span class="bar-label">With stand-in tables, 70,201 statements</span>
+      <div class="bar">
+        <div class="seg s-bound" style="width:30.62%">30.6%</div>
+        <div class="seg s-refused" style="width:2.09%"></div>
+        <div class="seg s-notyet dim" style="width:4.60%"></div>
+        <div class="seg s-parser" style="width:0.07%"></div>
+        <div class="seg s-frames" style="width:42.81%">42.8%</div>
+        <div class="seg s-other dim" style="width:19.81%">19.8%</div>
+      </div>
+    </div>
+    <div class="bar-row">
+      <span class="bar-label">With an empty catalog</span>
+      <div class="bar">
+        <div class="seg s-bound" style="width:14.88%">14.9%</div>
+        <div class="seg s-refused" style="width:0.92%"></div>
+        <div class="seg s-notyet dim" style="width:3.15%"></div>
+        <div class="seg s-parser" style="width:0.07%"></div>
+        <div class="seg s-frames" style="width:42.81%">42.8%</div>
+        <div class="seg s-other dim" style="width:38.17%">38.2%</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="sw s-bound"></i>Bound in full: 21,496 / 10,443</span>
+      <span><i class="sw s-refused"></i>Refused with a Spark condition: 1,468 / 649</span>
+      <span><i class="sw s-notyet"></i>Falls back, not yet built: 3,231 / 2,211</span>
+      <span><i class="sw s-parser"></i>Parser refuses: 51 / 51</span>
+      <span><i class="sw s-frames"></i>Out of reach, the facade's own DataFrame scans: 30,051</span>
+      <span><i class="sw s-other"></i>Out of reach, other tables not described: 13,904 / 26,796</span>
+    </div>
+  </div>
+  <ul>
+    <li><strong>Breadth units now move the number slowly.</strong> The five engine units that added statements on 12-11 raised the stand-in count from 21,188 to 21,496: 308 statements, 0.4 points.</li>
+    <li><strong>Most of the corpus cannot be measured offline.</strong> 43,955 statements (62.6%) name tables the corpus never describes. 30,051 of them are scans of DataFrames the facade names itself, whose schemas exist only inside a running session. Only the shadow bridge, which runs the new analyzer inside the live session, can see them.</li>
+    <li><strong>Of the 26,246 statements in reach, 81.9% bind.</strong> 12.5% (3,282) fall back. The build plan holds the first switch (X1) while more than one SELECT in ten falls back. That 12.5% counts every statement kind; SELECT alone was not measured. Getting under one in ten means about 660 more statements must stop falling back.</li>
+    <li><strong>The missing-function list has changed shape.</strong> Of the 1,024 statements that stop at a function the engine does not hold, 577 call a function the session defines (Python UDFs, UDAFs, test helpers). No built-in table can hold those. The built-ins left reach 447, led by <code>to_char</code> and <code>to_varchar</code> (63) and the geospatial functions (45).</li>
+  </ul>
+</section>
+
+<section>
+  <div class="group-title"><h2>Do first</h2><span class="sub">A security patch, then the engine's critical path</span></div>
+  <div class="recs">
+
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R1</span><h3>Cut v1.5.11 to ship the serde_json advisory fixes</h3><span class="chip risk">security</span></div>
+      <dl class="facts">
+        <dt>What I found</dt><dd>v1.5.10 was tagged at <code>a1252dd86</code> on 12-07 02:33Z and has been on PyPI since 12-09 10:55Z. Its lockfile pins <code>serde_json</code> 1.0.154. Two RustSec advisories against that version were fixed on main by #1515 at 12-07 22:16Z, after the tag:
+          <ul>
+            <li>RUSTSEC-2026-0650: crafted input gets past the nesting limit of 128 and can overflow the stack.</li>
+            <li>RUSTSEC-2026-0649: a <code>RawValue</code> can come out holding content that is not one valid JSON value.</li>
+          </ul>
+          The five patch bumps of #1579 (rustls among them) are also on main only.</dd>
+        <dt>Why now</dt><dd>Anyone who installs repark today gets the vulnerable version, and <code>cargo-deny</code> fails on the published lockfile. I have not measured whether RePark's own paths can reach either advisory; #1515 notes that no RePark source names <code>RawValue</code>.</dd>
+        <dt>What it takes</dt><dd>The four-file release PR (version, member lines of the lockfile, STATUS.md, root map). Nothing user-visible merged since v1.5.10 apart from the dependencies: the new engine is on no route, and the rest are CI and test changes. As the check, I re-measure the Spark-door scoreboard and the Iceberg matrix on the release candidate. Both are local runs with no AWS, and they refresh two of the three percentages.</dd>
+        <dt>Yours</dt><dd>The go, the merge of the release PR, and the approval of the <code>release</code> environment.</dd>
+      </dl>
+    </article>
+
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R2</span><h3>Turn the engine lane to B1, the shadow bridge for queries</h3><span class="chip good">critical path</span></div>
+      <dl class="facts">
+        <dt>Where the plan is</dt><dd>The build plan's chain is F0, F3, F4, A1, A3, A4, B1, A6, B2, X2. Everything through A4 has merged, so B1 is next. Since 12-09 the lane has run about 30 breadth units instead. Each was right to do, but none moves the chain.</dd>
+        <dt>What B1 is</dt><dd>A bound plan becomes a DataFusion plan with id-named columns and a final rename. Every statement stays on its old route; the new front runs beside it and is compared. No answer changes.</dd>
+        <dt>Why now</dt><dd>It turns the binding work into something the product uses. It also measures the 43,955 statements offline runs cannot reach, with the real schemas. The plan's cost check runs on the workload replay before any switch.</dd>
+        <dt>How I would split it</dt><dd>
+          <ol>
+            <li><strong>B1a, step 0 in scratch:</strong> the bridge probes; the depth measure owed before the thread hop; the comparison runner's design; the cost baseline.</li>
+            <li><strong>B1b:</strong> the bridge for plain SELECT, in shadow behind a setting that is off by default and on in a CI job of its own.</li>
+            <li><strong>B1c:</strong> the first whole-suite comparison report.</li>
+          </ol>
+          Then A5 (which error wins) and A6 (row-change binding), the last analyzer units before B2. Each unit has an Opus 5.5 critic and a Haiku clerk, as today.</dd>
+        <dt>Yours</dt><dd>The go for this phase. B2 (row changes reach the write path) and every switch stay yours as the plan says.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="group-title"><h2>Breadth, on a second lane</h2><span class="sub">What keeps the fall-back share falling while B1 is built</span></div>
+  <div class="recs">
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R3</span><h3>One more Neon window, 8 hours after your Gemini reset</h3><span class="chip good">second lane</span></div>
+      <dl class="facts">
+        <dt>Track record</dt><dd>On 12-11 the Neon lane built four units (GEN2, SK1, SK2, TN1), most in 35 to 45 minutes. Opus critics found one blocking fault in two of them: a wrong refusal in GEN2 and a wrong output name in TN1. Both were fixed before merge. A fifth Neon session, measuring <code>to_char</code>, correctly stopped on design questions.</dd>
+        <dt>Shape</dt><dd>Same as 12-11. One Claude agent plus the Neon lane; Opus 5.5 high critics; Haiku 5.5 clerks; one PR open at a time.</dd>
+      </dl>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>Item</th><th class="n">Statements it reaches</th><th>Size</th></tr></thead>
+        <tbody>
+          <tr><td class="k">1</td><td>Constructor calls in inline tables: <code>array</code> 61, <code>named_struct</code> 34, <code>map</code> 17</td><td class="n">112</td><td>small: one rule</td></tr>
+          <tr><td class="k">2</td><td>Output names not yet Spark's: of a call 136, of an expression in an error 70, of a cast 34, of a literal 18</td><td class="n">258</td><td>medium; follows NAMES1</td></tr>
+          <tr><td class="k">3</td><td><code>FILTER</code> 81 and <code>WITHIN GROUP</code> 49, with <code>percentile_cont</code>, <code>listagg</code>, <code>mode</code></td><td class="n">about 130</td><td>medium</td></tr>
+          <tr><td class="k">4</td><td>Recursive common table expressions</td><td class="n">120</td><td>medium to large</td></tr>
+          <tr><td class="k">5</td><td>SQL pipe syntax: expressions 73, operators 42</td><td class="n">115</td><td>medium to large</td></tr>
+          <tr><td class="k">6</td><td>Datetime: EXTRACT fields 80, try arithmetic over dates and intervals 63, a timestamp from a DATE and a TIME 35</td><td class="n">178</td><td>three small units</td></tr>
+          <tr><td class="k">7</td><td>Strings that meet in different collations</td><td class="n">85</td><td>medium; measure first</td></tr>
+          <tr><td class="k">8</td><td>PIVOT 63; <code>to_binary</code> with a literal format 59; TABLE arguments 49</td><td class="n">171</td><td>small to medium each</td></tr>
+          <tr><td class="k">9</td><td><code>to_char</code> and <code>to_varchar</code> (see R8)</td><td class="n">63</td><td>medium</td></tr>
+          <tr><td class="k">10</td><td><code>nullif</code> and <code>nullifzero</code></td><td class="n">16</td><td>small; needs one new interface method</td></tr>
+        </tbody>
+      </table></div>
+      <p>Items 1 to 4 reach up to 620 statements, close to the 660 the X1 rule needs. A unit rarely gets every statement it reaches, because some stop again further on. Last night I named <code>nullif</code> as the next unit; measured, it reaches 16 statements, so it moves to the bottom unless R4 shows your jobs use it.</p>
+    </article>
+
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R4</span><h3>Rank breadth by your workload, not by Spark's test suites</h3><span class="chip good">measure only</span></div>
+      <dl class="facts">
+        <dt>Why</dt><dd>The corpus is Spark's own tests. It is broad, but it does not weigh features by how often anyone uses them. The workload replay (2,510 cells) is your jobs. Ranking the queue by it stops us building what the workload never reaches, a cause of slowness I named on 12-05.</dd>
+        <dt>What it takes</dt><dd>One measuring session in scratch: the new analyzer over the workload's SQL statements, with bound share and first stops. No job, table or column name enters the repository. If the workload is mostly DataFrame chains, offline binding cannot reach it and the number waits for B1 and B3. The first half hour says which.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="group-title"><h2>Design decisions</h2><span class="sub">Larger blocks that need your call before anyone builds</span></div>
+  <div class="recs">
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R5</span><h3>Session functions: measure and design first</h3><span class="chip acc">step 0</span></div>
+      <dl class="facts">
+        <dt>The block</dt><dd>577 statements in reach stop at a function the session defines: <code>udf</code> 294, <code>udaf</code> 83, and the Spark suites' own helper functions. It is the largest single block left in reach and is out of reach for any built-in table.</dd>
+        <dt>The design question</dt><dd>Spark inlines a SQL function's body when it binds, and treats a Python UDF as opaque with a declared return type. The analyzer needs a session function catalog to do either. That touches the function interface and the catalog contract.</dd>
+        <dt>Step 0</dt><dd>Split the 577 by kind; measure Spark's rules for each; propose the catalog addition. No product code. You decide on the build after.</dd>
+      </dl>
+    </article>
+
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R8</span><h3>Answer the parked <code>to_char</code> unit's four questions</h3><span class="chip good">accept the leans</span></div>
+      <dl class="facts">
+        <dt>Q1 crate edge</dt><dd>Rewrite the datetime form to <code>date_format</code> in the operator table. No new dependency between crates.</dd>
+        <dt>Q2 output names</dt><dd>Declare <code>to_varchar</code> on its own. Its BINARY form with <code>'hex'</code> or <code>'base64'</code> falls back by name rather than extending the analyzer.</dd>
+        <dt>Q3 non-foldable format</dt><dd>Add the one-line condition so a column format is refused as Spark refuses it. Foldable non-literal formats fall back.</dd>
+        <dt>Q4 test kit names</dt><dd>Apply Spark's operator replacement in the test kit's name check. Test code only, with no rows added to the known-divergence list.</dd>
+        <dt>Reach</dt><dd>63 statements. Spark's answers were measured: 215 cells, both ANSI modes. Card TO-CHAR-FORMS-1 holds the detail.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="group-title"><h2>Write path and Iceberg</h2><span class="sub">Your line: ratings, write-path code, AWS runs</span></div>
+  <div class="recs">
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R6</span><h3>Rate the MOR append cards and fund the retention fix</h3><span class="chip warn">ratings</span></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Card</th><th>What happens</th><th>Proposed</th><th>My recommendation</th></tr></thead>
+        <tbody>
+          <tr><td class="id">REF-RETENTION-DROPPED-ON-APPEND-1</td><td>An append through SQL <code>INSERT</code>, <code>writeTo().append()</code> or <code>saveAsTable(append)</code> drops main's <code>min-snapshots-to-keep</code> and <code>max-snapshot-age-ms</code>, on format v2 and v3. Other branches and tags keep theirs. Nothing reports it.</td><td><span class="chip warn">S2</span></td><td>S2. Fund this fix first: it is the only silent one of the three.</td></tr>
+          <tr><td class="id">STALE-HADOOP-APPEND-NO-REBASE-1</td><td>A session that loaded the table before another engine committed a delete gets <code>CatalogCommitConflicts</code> on append and commits nothing. Spark refreshes and commits. Nothing wrong is written; orphan files are left.</td><td><span class="chip warn">S2</span></td><td>S2. Before a fix, measure Glue and S3 Tables. Only the local hadoop catalog was measured, and their commit path may differ.</td></tr>
+          <tr><td class="id">SHOW-TBLPROPERTIES-DERIVED-ROWS-1</td><td><code>SHOW TBLPROPERTIES</code> omits the <code>sort-order</code> and <code>identifier-fields</code> rows. The metadata on disk is right.</td><td><span class="chip hold">S3</span></td><td>S3. A small read-side fix, after the other two.</td></tr>
+        </tbody>
+      </table></div>
+      <p>The same measurement found appends onto MOR tables with live deletes equal to Spark: 33 of 44 cells, no wrong rows.</p>
+    </article>
+
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R7</span><h3>Close or park the label</h3><span class="chip acc">close</span></div>
+      <dl class="facts">
+        <dt>State</dt><dd>STATUS.md (last updated 12-07) lists four open gates for ICE-V2-FLAT-AWS-LABEL-1: G5, G6, G8 and G10. Its next step reads "read G5, G6 and G8 from the AWS runs, then the label PR". I have no record of them moving since. The Spark-door pause holds until the label closes.</dd>
+        <dt>Recommendation</dt><dd>Close it. Run the AWS acceptance set once on R1's release candidate, so one dispatch serves both the release and the label, then file the label PR. If you would rather not spend AWS time now, park it in STATUS.md, so the Spark-door pause is a stated choice rather than a leftover.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="group-title"><h2>Records</h2><span class="sub">No product risk</span></div>
+  <div class="recs">
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R9</span><h3>Bring STATUS.md up to date</h3><span class="chip good">records PR</span></div>
+      <p>STATUS.md was last updated on 12-07. It still says v1.5.10 is "being cut" and "not tagged", though it is tagged and on PyPI. It does not mention the own engine (30.6%) or the scoreboard and matrix now kept in the repository (#1556, #1557). I would write the text, a Haiku clerk would do the maps, and the same PR would file this page under <code>docs/artifacts/</code>.</p>
+    </article>
+    <article class="rec">
+      <div class="rec-head"><span class="rid">R10</span><h3>Triage the open pull requests</h3><span class="chip hold">read-only list</span></div>
+      <p>18 pull requests are open: 13 drafts, the oldest #411 from 09-06. Several predate the own-engine direction. For example, #1444 changes how <code>F.expr</code> resolves casts, a route unit B3 replaces. #1484 is on hold by your word of 12-06. A Haiku clerk would list each as still wanted, superseded or needing a merge from main, and you choose what to close. I close nothing without your word.</p>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>How the next two days would run</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>When</th><th>Claude lane</th><th>Neon lane</th><th>Waiting on you</th></tr></thead>
+    <tbody>
+      <tr><td>On your word</td><td>R1 release PR and its local re-measure; then R9 records PR</td><td>idle</td><td>R1 go; R6 ratings; R7 close or park</td></tr>
+      <tr><td>Next</td><td>R2: B1a step 0 in scratch; R4 workload measure</td><td>after your Gemini reset: queue items 1, 2, 3</td><td>R5 step 0; R8 answers</td></tr>
+      <tr><td>After</td><td>B1b and B1c; then A5 and A6</td><td>items 4 and 6, or item 9 if R8 is answered</td><td>R1 publish approval; R6 write-path fix go; R10 closes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">The standing lines hold throughout. One Claude agent at a time; Opus means Opus 5.5; no Fable or Opus tokens in any map. Releases, AWS runs, label ratings, lockfile changes, map ceilings and write-path code stay yours.</div>
+</section>
+
+<footer>
+  <span>Sources: the corpus run of TN1's final check at <code>200c43d55</code> (main <code>d99bd5696</code> plus maps only), its stop counts and per-statement stops; the corpus-catalog unit's count of statements without stand-ins; STATUS.md and Cargo.lock on main and at tag <code>v1.5.10</code>; PyPI's record for repark; the descriptions of PRs #1515 and #1579; the open pull request list on GitHub; the engine build plan of 2026-12-06; the 12-11 MOR append measurement and cards.</span>
+  <span>Function counts come from a name heuristic over the statements that stop at an unknown function; a statement that calls two missing functions counts once per kind.</span>
+</footer>
+</div>
+</body>
+</html>

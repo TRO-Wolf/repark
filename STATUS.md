@@ -5,28 +5,32 @@
 > [docs/adr/](docs/adr/); the contract is [AGENTS.md](AGENTS.md) (with [CLAUDE.md](CLAUDE.md) and
 > [.agents/](.agents/map.md) as thin adapters). A current-state fact changes **here**; other files point here.
 
-_Last updated: 2026-12-07._
+_Last updated: 2026-12-12._
 
 ## Now
 
-As of 2026-12-07. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
+As of 2026-12-12. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus the functions, casts and writes the owner's jobs use (owner, 2026-11-22 and 2026-12-01).
 
 | Number | Today |
 |---|---|
 | Open label blockers | 4: the gates G5, G6, G8 and G10 |
-| Gates met | 6 of 10 (G1, G2, G3, G4, G7, G9). G9 closed with #1485 and #1486 (2026-12-06); G5 and G6 passed on v1.5.8 and run again on v1.5.9, where G8 and the label PR (G10) bind (owner, 2026-12-03) |
+| Gates met | 6 of 10 (G1, G2, G3, G4, G7, G9). G9 closed with #1485 and #1486 (2026-12-06). G5 and G6 passed on v1.5.9's commit (2026-12-06) and run again on the next release commit. G8 has never run live: it waits on the owner's AWS scratch profile |
 | Workload replay, cells equal to Spark | 2,022 of 2,510 (main `707a83f60`; 0 cells moved since main `af531fab0`) |
 | Scoreboard cells that differ silently with ANSI on | 1,397 (measured 2026-12-01; 0 scoreboard cells moved between main `5bc8993b9` and `5b176b787`) |
+| Spark-door scoreboard, cells equal to Spark | 9,238 of 16,645, 55.5 % (main `a93d0bedc`, 2026-12-10, [scoreboard](python/repark-parity/src/repark_parity/scoreboard/data/scoreboards/2026-12-10-a93d0bed.md)) |
+| Iceberg parity matrix, cells Spark answers that are equal | 704 of 710, 99.2 % (main `a93d0bedc`, 2026-12-10, [skill](.agents/skills/ice-parity-matrix/SKILL.md)) |
+| Own query engine, corpus statements bound | 21,496 of 70,201, 30.6 %, with stand-in tables; 14.9 % with an empty catalog (main `d99bd5696`, 2026-12-11); binding only, on no route |
 
-- **Shipped:** v1.5.9 ([Release state](#release-state)).
-- **Being cut:** v1.5.10 (#1498).
+- **Shipped:** v1.5.10 ([Release state](#release-state)).
+- **Being cut:** v1.5.11, a dependency patch: `serde_json` 1.0.157 for RUSTSEC-2026-0649 and -0650 (#1515) and five patch bumps (#1579) (owner, 2026-12-12).
 - **Labels:** format-v2 WITHDRAWN; format-v3 core HARDENED-NARROW; nanosecond columns and struct writes EXPERIMENTAL ([Iceberg maturity](#iceberg-maturity-2026-10-27)).
-- **Merged for the label since 2026-12-01:** SUM-BIGINT-ANSI-OVERFLOW-1 (#1463); ICE-DECIMAL-WRITE-PRECISION-1 and PRE-EPOCH-DAY-PARTITION-1 (#1466); SIGNED-ZERO-UPDATE-IN-LIST-1 (#1465); STRING-CAST-SILENT-1's store slice (#1468) and all-text slice (#1475); STORE-STRING-ASSIGN-1 with VALUES-POSITION-CAST-1 (#1458) and its part 2 (#1473); NTZ-DELETE-ZONE-SHIFT-1 (#1472); DML-COMMON-EXPR-1 (#1477); ICE-HELD-FRAME-SNAPSHOT-1 unit 1b (#1471); COW-UPDATE-UNMATCHED-1 (#1485); STORE-STRING-ASSIGN-1's `UPDATE` part (#1486). The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
-- **Next (owner):** read G5, G6 and G8 from the AWS runs on `6379d8b97`; then the label PR (G10).
+- **Merged for the label since 2026-12-01:** twelve fixes, #1458 to #1486, each in the [v1.5.8](task/roadmap/mid-term/v1-5-8-release-notes-2026-12-03.md) or [v1.5.9](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md) notes. The owner's answers: [rulings, section 3](task/wo/ice-v2-flat-aws-label-1/design/rulings-2026-12-01.md); the cards' groups: [re-rating](task/wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md).
+- **Own query engine** (owner, 2026-12-06): next is B1, the shadow bridge for queries (owner, 2026-12-12).
+- **Next:** v1.5.11; G5 and G6 on its release commit; G8 once the owner's AWS scratch profile exists; then the label PR (G10) (owner, 2026-12-12).
 
 ## Release state
 
-**v1.5.10 (prepared 2026-12-07, not tagged):** [notes](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md), [record](task/roadmap/mid-term/v1-5-10-qualification-record.md).
+**v1.5.10 (2026-12-07):** the refusal that stops a `DELETE` from emptying a table (#1498). [Notes](task/roadmap/mid-term/v1-5-10-release-notes-2026-12-07.md). Tagged `v1.5.10` at `a1252dd8`; on PyPI with five wheels since 2026-12-09. [Record](task/roadmap/mid-term/v1-5-10-qualification-record.md).
 
 **v1.5.9 (2026-12-06):** [notes](task/roadmap/mid-term/v1-5-9-release-notes-2026-12-06.md). Tagged `v1.5.9` at `6379d8b9`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-9-qualification-record.md).
 
@@ -34,29 +38,15 @@ As of 2026-12-07. The label is ICE-V2-FLAT-AWS-LABEL-1: the Iceberg path plus th
 
 **v1.5.7 (2026-11-22):** the data-safety fixes for 1.5.6, listed in the [notes](task/roadmap/mid-term/v1-5-7-release-notes-2026-11-22.md). Tagged `v1.5.7` at `450a0dfe`; on PyPI with five wheels. Qualification: [record](task/roadmap/mid-term/v1-5-7-qualification-record.md).
 
-**v1.5.6 (2026-11-08):** the empty-DML guard (EMPTY-DML-SHARED-GUARD-1, #1277: a DELETE or UPDATE whose condition folds to no rows writes nothing and reports zero rows), and the rest of the cycle, listed in the [notes](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged `v1.5.6` at `ae60c359`; on PyPI with five wheels. The v2 production label is not part of this release (ruling A, 2026-11-08); the v3 label moves to a later release. Qualification: [record](task/roadmap/mid-term/v1-5-6-qualification-record.md).
+**v1.5.6 (2026-11-08):** the empty-DML guard (EMPTY-DML-SHARED-GUARD-1, #1277) and the rest of the cycle, in the [notes](task/roadmap/mid-term/v1-5-6-release-notes-2026-11-08.md). Tagged `v1.5.6` at `ae60c359`; on PyPI with five wheels. [Record](task/roadmap/mid-term/v1-5-6-qualification-record.md).
 
-**v1.5.5 (2026-10-13):** R-008 (every write door stores INSERT's instant into `timestamptz_ns`), the frame door (R-019), `current_date` in the session zone, the Postgres write core and routing, the merge module split. Matrix 705/132/5/0 (2026-10-13; also v1.5.1 to v1.5.4). Tagged `v1.5.5` at `7fb5f6b2` (re-tag, #1127). [Notes](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md). The re-tag also ships U-1, U-3, U-5, U-6, U-7 (reconciled 2026-10-22).
+**v1.5.5 (2026-10-13):** R-008, the frame door (R-019), `current_date` in the session zone, the Postgres write core and routing; matrix 705/132/5/0. Re-tagged `v1.5.5` at `7fb5f6b2` (#1127) with U-1, U-3, U-5, U-6, U-7. [Notes](task/roadmap/mid-term/v1-5-5-release-notes-2026-10-13.md).
 
-**v1.5.4 (2026-10-10):** R-007, ENC-1, the pyarrow floor. Tagged `v1.5.4` at `f4e424c1`. [Notes](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
-
-**v1.5.3 (2026-10-07):** credential redaction, ATTR-ID-1, TA slices. Tagged `v1.5.3` at `7a8fcf1a`. [Notes](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md).
-
-**v1.5.2 (2026-10-03):** TA-CHAIN-1, POLARS-IS-DUPLICATED-1. [Notes](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md).
-
-**v1.5.1 (2026-09-29):** S3 path writes (U12), CASESENS-1, INTDIV-1. Tagged `v1.5.1` at `db3a1f37`. [Notes](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md).
+**v1.5.1 to v1.5.4 (2026-09-29 to 2026-10-10):** S3 path writes (U12), CASESENS-1, INTDIV-1; TA-CHAIN-1, POLARS-IS-DUPLICATED-1; credential redaction, ATTR-ID-1, TA slices; R-007, ENC-1, the pyarrow floor. Notes: [1.5.1](task/roadmap/mid-term/v1-5-1-release-notes-2026-09-29.md), [1.5.2](task/roadmap/mid-term/v1-5-2-release-notes-2026-10-03.md), [1.5.3](task/roadmap/mid-term/v1-5-3-release-notes-2026-10-07.md), [1.5.4](task/roadmap/mid-term/v1-5-4-release-notes-2026-10-10.md).
 
 **v1.5.0 (2026-09-27) — the Spark–Iceberg parity minor:** the gate is met on the 842-cell matrix, **705 EQUAL / 132 SPARK-CANNOT / 5 REFUSED-REGISTERED / 0 DIFFERENT** (fresh-build rerun, main `f7422565`), with dated owner carve-outs C-1 to C-5. [Notes](task/roadmap/mid-term/v1-5-0-release-notes-draft-2026-09-27.md).
 
-**v1.4.2 (2026-09-15):** DECIMAL-CACHE-1 (#632): decimal overflow past 38 digits types like PySpark 4.1.2 and materializes through the cache paths.
-
-**v1.4.1 (2026-09-14):** the five-leg wheel set on PyPI; PLATFORM-2..4 stay slated for 1.6.
-
-**v1.4.0 (2026-09-12) — the maintenance minor on 1.3**, additive: adaptive partitioning ([policy](docs/guide/maintenance-policy.md)), compaction net-size wins, measured profiles ([repark-toml.md](docs/guide/repark-toml.md)), `describe`/`summary`/`colRegex` as Spark 4.1.2.
-
-**v1.3.0 (2026-09-11) — the Never-OOM minor:** spill-coverage matrix, 24 of 27 cells stable ([matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)).
-
-**History:** v1.1.1 (09-06, RDF-SCHEMA-EVO-1, WRITE-DISTRIBUTION-2, CSV-INFER-PERF-1); v1.1.0 (09-06, the first minor); v1.0.1 (09-04); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
+**History:** v1.4.0 to v1.4.2 (09-12 to 09-15: [maintenance](docs/guide/maintenance-policy.md), the five-leg wheel set, DECIMAL-CACHE-1); v1.3.0 (09-11, Never-OOM, [spill matrix](docs/perf/spill-coverage-matrix-2026-09-11.md)); v1.1.1 (09-06, RDF-SCHEMA-EVO-1, WRITE-DISTRIBUTION-2, CSV-INFER-PERF-1); v1.1.0 (09-06, the first minor); v1.0.1 (09-04); **v1.0.0 (2026-09-03, the first stable tag)**, the format-v3 north star at its gate ([all twenty §3 rows](task/roadmap/epic-term/v1-0-iceberg-v3-northstar.md) ✅ or dated DECLARED); the API freeze binds from there, additive within the major ([v1-0-api-freeze.json](docs/design/v1-0-api-freeze.json)); v0.1.0–v0.6.0 (2026-08-15 → 08-31). Release mechanics: [docs/release.md](docs/release.md).
 
 ## Iceberg maturity (2026-10-27)
 
@@ -168,7 +158,7 @@ Recorded, not built. Each names the trigger that would start it.
 
 ## Release blockers
 
-**For v1.5.10:** none. **For the format-v2 label:**
+**For v1.5.11:** none. **For the format-v2 label:**
 [Iceberg maturity](#iceberg-maturity-2026-10-27). Tag history: [Release state](#release-state).
 Future tags follow [docs/release.md](docs/release.md) (version SSOT at the Cargo workspace;
 wheel-only; crates.io publishing structurally deferred).

@@ -1,13 +1,13 @@
 # STALE-HADOOP-APPEND-NO-REBASE-1 — a RePark append after another engine's delete is refused, where Spark refreshes and commits
 
-**Rating: proposed S2 (the measurement, 2026-12-11); the owner has not rated it.**
+**Rating: S2 (owner, 2026-12-12, "Go with recommendations", where the recommendation was S2).**
 
 **Date:** 2026-12-11. **Filed by:** the records clerk (`claude-haiku-5-5`).
 **Source:** the 2026-12-11 MOR append measurement, file `ready.md`, finding 2, cells 5-*, and its retry rows, file `retry.jsonl`. The package built from `main` at `a93d0bedc`; Spark 4.1.2 with the Iceberg 1.11.0 runtime; a local hadoop catalog.
 
-**Status:** filed 2026-12-11; not dispatched. It extends the 2026-11-22 append in [HADOOP-FACADE-FRESH-SESSION-1](../hadoop-facade-fresh-session-1-card-2026-11-02.md) (the same failure on `SET TBLPROPERTIES`) and the declared ICE-HADOOP-VN-1.
+**Status:** filed 2026-12-11; not dispatched. Before a fix, the same append is measured on Glue and S3 Tables (owner, 2026-12-12), because only the local hadoop catalog was measured. It extends the 2026-11-22 append in [HADOOP-FACADE-FRESH-SESSION-1](../hadoop-facade-fresh-session-1-card-2026-11-02.md) (the same failure on `SET TBLPROPERTIES`) and the declared ICE-HADOOP-VN-1.
 
-**Severity: S2 (proposed).** RePark refuses an append that Spark commits. No wrong rows and no lost rows were measured; the refusal leaves orphan files.
+**Severity: S2.** RePark refuses an append that Spark commits. No wrong rows and no lost rows were measured; the refusal leaves orphan files.
 
 ## Finding
 
