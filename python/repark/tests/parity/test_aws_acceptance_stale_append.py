@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import ast
+import inspect
 import json
 import os
 import re
 import sys
 import time
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, NamedTuple, NoReturn
@@ -19,6 +22,7 @@ from _acceptance import (
     RUN_ID_ENV,
     S3TABLES_CATALOG,
     SILVER_CATALOG,
+    acceptance_namespace_location,
     assert_glue_scratch_namespace_location,
     assert_real_buckets_configured,
     glue_catalog_config,
@@ -650,6 +654,20 @@ def check_glue_namespace(target: Target) -> None:
         session.stop()
 
 
+def run_catalog(target: Target, sides: SparkSides, records_path: Path) -> list[dict[str, Any]]:
+    if target.kind == "local":
+        sides.maker.sql(f"CREATE NAMESPACE IF NOT EXISTS {target.catalog}.{ACCEPTANCE_NAMESPACE}")
+    if target.kind == "glue":
+        check_glue_namespace(target)
+    runs = [partial(run_visibility, target, sides)]
+    runs.extend(partial(run_cell, target, cell, sides) for cell in CELLS)
+    written: list[dict[str, Any]] = []
+    for run in runs:
+        written.append(run())
+        write_record(records_path, written[-1])
+    return written
+
+
 @pytest.fixture(scope="module")
 def warehouse(tmp_path_factory: pytest.TempPathFactory) -> Path | None:
     return tmp_path_factory.mktemp("warehouse") if LOCAL else None
@@ -681,14 +699,7 @@ def test_stale_append_cells(
     kind: str, spark: Any, warehouse: Path | None, records_path: Path
 ) -> None:
     target = make_target(kind, warehouse)
-    sides = spark_sides(spark, target.spark_config)
-    if kind == "local":
-        sides.maker.sql(f"CREATE NAMESPACE IF NOT EXISTS {target.catalog}.{ACCEPTANCE_NAMESPACE}")
-    if kind == "glue":
-        check_glue_namespace(target)
-    write_record(records_path, run_visibility(target, sides))
-    for cell in CELLS:
-        write_record(records_path, run_cell(target, cell, sides))
+    run_catalog(target, spark_sides(spark, target.spark_config), records_path)
     recorded = [record for record in read_records(records_path) if record["catalog"] == kind]
     print(summary_markdown(recorded))
     assert [record["cell"] for record in recorded] == [VISIBILITY, *(cell.name for cell in CELLS)]
@@ -762,10 +773,50 @@ OTHER_FAILURES: tuple[tuple[str, str], ...] = (
 )
 
 
-TABLE_WORDS = re.compile(r"\b(?:TABLE|INTO|FROM|UPDATE|TBLPROPERTIES)\s+([^\s(]+)")
-REGISTERED_TABLE = re.compile(r"\bCALL ([^.\s]+)\.system\.register_table\(table => '([^']+)'")
-NAMESPACE_WORDS = re.compile(r"\bNAMESPACE IF NOT EXISTS\s+(\S+)")
-METADATA_TABLE = re.compile(r"\.(?:snapshots|metadata_log_entries)$")
+STATEMENT_WORDS = frozenset(
+    {
+        *re.findall(r"\w+", COLUMNS.lower()),
+        *("call", "count", "create", "delete", "exists", "from", "iceberg", "if", "in", "insert"),
+        *("into", "metadata_file", "namespace", "not", "order", "by", "partitioned", "refresh"),
+        *("select", "set", "show", "table", "tblproperties", "update", "using", "values", "where"),
+    }
+)
+PROPERTY_KEYS = frozenset(re.findall(r"'([^']+)'=", MERGE_ON_READ))
+METADATA_TABLES = ("snapshots", "metadata_log_entries")
+QUOTED = re.compile(r"'[^']*'|\"[^\"]*\"")
+NAME_PART = r"(?:`[^`]*`|[A-Za-z_]\w*)"
+DOTTED_NAME = re.compile(rf"{NAME_PART}(?:\s*\.\s*{NAME_PART})+")
+BARE_WORD = re.compile(NAME_PART)
+NAME_MARK = " §1 "
+LITERAL_MARK = " §2 "
+NAMED_AFTER = re.compile(
+    r"\b(?:TABLE|INTO|FROM|UPDATE|EXISTS|TBLPROPERTIES)\s+(?!§1|=>|\()(\S+)", re.IGNORECASE
+)
+FAKE_ROW = (0, "", "")
+SENDS = frozenset(
+    {
+        *("sql", "writeTo", "refreshTable", "table", "read", "readStream", "register_table"),
+        *("getDatabase", "getTable", "tableExists", "databaseExists", "listTables"),
+        *("saveAsTable", "insertInto", "setCurrentCatalog", "setCurrentDatabase"),
+    }
+)
+SEND_HELPERS = frozenset({"assert_glue_scratch_namespace_location", "register_table"})
+MEASURE_ROOT = "run_catalog"
+MEASURE_TEST = "test_stale_append_cells"
+NAMES_TEST = "test_every_table_the_module_sends_sits_under_the_run_prefix"
+
+
+def caller_line() -> int:
+    frame = inspect.currentframe()
+    for _ in range(3):
+        frame = frame.f_back if frame else None
+    while frame is not None and frame.f_code.co_filename != __file__:
+        frame = frame.f_back
+    return frame.f_lineno if frame else 0
+
+
+def fake_frame() -> SimpleNamespace:
+    return SimpleNamespace(collect=lambda: [FAKE_ROW])
 
 
 class FakeSpark:
@@ -773,21 +824,40 @@ class FakeSpark:
         self.refuse = refuse
         self.statements: list[str] = []
         self.tables: list[str] = []
+        self.namespaces: list[str] = []
+        self.lines: set[int] = set()
         self.stopped = False
-        self.catalog = SimpleNamespace(refreshTable=self.tables.append)
+        self.catalog = SimpleNamespace(refreshTable=self.refresh_table, getDatabase=self.database)
+        self.read = SimpleNamespace(table=self.read_table)
+        self.table = self.read_table
         self.createDataFrame = self.data_frame
 
+    def record(self, sent: list[str], name: str) -> None:
+        sent.append(name)
+        self.lines.add(caller_line())
+
     def sql(self, statement: str) -> SimpleNamespace:
-        self.statements.append(statement)
+        self.record(self.statements, statement)
         if self.refuse and statement.startswith(self.refuse):
             raise RuntimeError(f"refused: {statement}")
-        return SimpleNamespace(collect=list)
+        return fake_frame()
+
+    def refresh_table(self, table: str) -> None:
+        self.record(self.tables, table)
+
+    def read_table(self, table: str) -> SimpleNamespace:
+        self.record(self.tables, table)
+        return fake_frame()
+
+    def database(self, name: str) -> SimpleNamespace:
+        self.record(self.namespaces, name)
+        return SimpleNamespace(locationUri=acceptance_namespace_location(GLUE_WAREHOUSE))
 
     def data_frame(self, rows: list[Any], schema: str) -> SimpleNamespace:
         return SimpleNamespace(writeTo=self.write_to)
 
     def write_to(self, table: str) -> SimpleNamespace:
-        self.tables.append(table)
+        self.record(self.tables, table)
         return SimpleNamespace(append=list)
 
     def stop(self) -> None:
@@ -823,37 +893,144 @@ def fake_sides() -> SparkSides:
     return SparkSides(FakeSpark(), FakeSpark(), FakeSpark())
 
 
-def statement_tables(statement: str) -> list[str]:
-    tables = [f"{catalog}.{name}" for catalog, name in REGISTERED_TABLE.findall(statement)]
-    tables.extend(METADATA_TABLE.sub("", name) for name in TABLE_WORDS.findall(statement))
-    return tables
+def normal_name(text: str) -> str:
+    return ".".join(part.strip().strip("`") for part in text.split(".")).lower()
 
 
-def sent_names(session: FakeSpark) -> tuple[list[str], list[str]]:
-    tables = list(session.tables)
-    namespaces: list[str] = []
+def scratch_namespace(target: Target) -> str:
+    return f"{target.catalog}.{ACCEPTANCE_NAMESPACE}".lower()
+
+
+def scratch_table(target: Target, name: str) -> bool:
+    namespace, prefix = scratch_namespace(target), run_table_prefix().lower()
+    suffix = "|".join(METADATA_TABLES)
+    shape = rf"{re.escape(namespace)}\.{re.escape(prefix)}\w+(?:\.(?:{suffix}))?"
+    return re.fullmatch(shape, normal_name(name)) is not None
+
+
+def scratch_path(target: Target, text: str) -> bool:
+    if target.warehouse is None or "://" in text or ".." in text.split("/"):
+        return False
+    return text.startswith(f"{target.warehouse}/{ACCEPTANCE_NAMESPACE}/{run_table_prefix()}")
+
+
+def literal_check(target: Target, statement: str) -> tuple[list[str], list[str]]:
+    named: list[str] = []
+    wrong: list[str] = []
+    for literal in QUOTED.findall(statement):
+        text = literal[1:-1]
+        if "/" in text:
+            wrong.extend([] if scratch_path(target, text) else [literal])
+        elif "." in text and text not in PROPERTY_KEYS:
+            named.append(f"{target.catalog}.{text}")
+            wrong.extend([] if scratch_table(target, named[-1]) else [literal])
+    return named, wrong
+
+
+def statement_check(target: Target, statement: str) -> tuple[list[str], list[str]]:
+    named, wrong = literal_check(target, statement)
+    procedure = normal_name(f"{target.catalog}.system.register_table") if target.warehouse else None
+    rest = QUOTED.sub(LITERAL_MARK, statement)
+    for found in DOTTED_NAME.findall(rest):
+        name = normal_name(found)
+        if name == procedure:
+            continue
+        named.append(name)
+        if name != scratch_namespace(target) and not scratch_table(target, name):
+            wrong.append(found)
+    rest = DOTTED_NAME.sub(NAME_MARK, rest)
+    wrong.extend(NAMED_AFTER.findall(rest))
+    wrong.extend(
+        word for word in BARE_WORD.findall(rest) if word.strip("`").lower() not in STATEMENT_WORDS
+    )
+    return named, wrong if named else [*wrong, statement]
+
+
+def sent_check(target: Target, session: FakeSpark) -> tuple[list[str], list[str]]:
+    named = [*session.tables, *session.namespaces]
+    wrong = [name for name in session.tables if not scratch_table(target, name)]
+    wrong.extend(
+        name for name in session.namespaces if normal_name(name) != scratch_namespace(target)
+    )
     for statement in session.statements:
-        found = statement_tables(statement)
-        spaces = NAMESPACE_WORDS.findall(statement)
-        assert found or spaces, statement
-        tables.extend(found)
-        namespaces.extend(spaces)
-    return tables, namespaces
+        found, problems = statement_check(target, statement)
+        named.extend(found)
+        wrong.extend(problems)
+    return named, wrong
 
 
-def assert_sent_names(
-    target: Target, fields: dict[str, Any], arms: dict[str, list[FakeSpark]]
-) -> None:
-    assert "cell_error" not in fields, fields
-    namespace = f"{target.catalog}.{ACCEPTANCE_NAMESPACE}"
-    scratch = re.compile(f"{re.escape(namespace)}\\.{re.escape(run_table_prefix())}\\w+")
+def assert_sent_names(target: Target, arms: dict[str, list[FakeSpark]]) -> None:
     for arm, sessions in arms.items():
-        assert sessions, (fields["cell"], arm)
+        assert sessions, arm
         for session in sessions:
-            tables, namespaces = sent_names(session)
-            assert tables, (fields["cell"], arm, session.statements)
-            assert [table for table in tables if not scratch.fullmatch(table)] == [], (arm, tables)
-            assert {*namespaces} <= {namespace}, (arm, namespaces)
+            named, wrong = sent_check(target, session)
+            assert named, (arm, session.statements)
+            assert wrong == [], (arm, wrong)
+
+
+def recorded_errors(value: Any) -> list[Any]:
+    if isinstance(value, dict):
+        found = [item for key, item in value.items() if "error" in key and item]
+        return found + recorded_errors(list(value.values()))
+    if isinstance(value, list | tuple):
+        return [error for item in value for error in recorded_errors(item)]
+    return []
+
+
+def drive_fakes(
+    kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> tuple[Target, list[dict[str, Any]], dict[str, list[FakeSpark]]]:
+    target = scratch_target(kind, monkeypatch, tmp_path)
+    for cell in CELLS:
+        short = table_names(target, cell, "repark")[1]
+        metadata = tmp_path / ACCEPTANCE_NAMESPACE / short / "metadata"
+        metadata.mkdir(parents=True)
+        (metadata / "v1.metadata.json").write_text("{}", encoding="utf-8")
+    builder, sides = fake_repark(monkeypatch), fake_sides()
+    written = run_catalog(target, sides, tmp_path / RECORDS_NAME)
+    arms = {
+        "repark": builder.sessions,
+        "maker": [sides.maker],
+        "deleter": [sides.deleter],
+        "control": [sides.control],
+    }
+    return target, written, arms
+
+
+def module_units() -> tuple[ast.Module, dict[str, ast.FunctionDef | ast.ClassDef]]:
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    units = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef | ast.ClassDef)
+    }
+    return tree, units
+
+
+def referenced(node: ast.AST, units: dict[str, ast.FunctionDef | ast.ClassDef]) -> set[str]:
+    return {item.id for item in ast.walk(node) if isinstance(item, ast.Name) and item.id in units}
+
+
+def driven_units(units: dict[str, ast.FunctionDef | ast.ClassDef], root: str) -> set[str]:
+    driven: set[str] = set()
+    todo = [root]
+    while todo:
+        name = todo.pop()
+        if name not in driven:
+            driven.add(name)
+            todo.extend(referenced(units[name], units))
+    return driven
+
+
+def send_lines(node: ast.AST) -> set[int]:
+    return {
+        item.lineno
+        for item in ast.walk(node)
+        if (
+            isinstance(item, ast.Attribute)
+            and isinstance(item.ctx, ast.Load)
+            and item.attr in SENDS
+        )
+        or (isinstance(item, ast.Name) and item.id in SEND_HELPERS)
+    }
 
 
 def scratch_target(kind: str, monkeypatch: pytest.MonkeyPatch, warehouse: Path) -> Target:
@@ -876,30 +1053,73 @@ def refuse_session(target: Target) -> NoReturn:
 def test_every_table_the_module_sends_sits_under_the_run_prefix(
     kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    target = scratch_target(kind, monkeypatch, tmp_path)
-    for cell in CELLS:
-        short = table_names(target, cell, "repark")[1]
-        metadata = tmp_path / ACCEPTANCE_NAMESPACE / short / "metadata"
-        metadata.mkdir(parents=True)
-        (metadata / "v1.metadata.json").write_text("{}", encoding="utf-8")
-    builder, sides = fake_repark(monkeypatch), fake_sides()
-    fields = run_visibility(target, sides)
-    assert len(builder.sessions) == 2, builder.sessions
-    assert_sent_names(target, fields, {"repark": builder.sessions, "maker": [sides.maker]})
-    assert all(session.stopped for session in builder.sessions), fields
-    for cell in CELLS:
-        builder, sides = fake_repark(monkeypatch), fake_sides()
-        fields = run_cell(target, cell, sides)
-        arms = {
-            "repark": builder.sessions,
-            "maker": [sides.maker],
-            "deleter": [sides.deleter],
-            "control": [sides.control],
-        }
-        assert_sent_names(target, fields, arms)
-        assert all(session.stopped for session in builder.sessions), fields
-        if kind == "local":
-            assert fields["repark"]["registered"] == {"value": "v1.metadata.json", "error": None}
+    target, written, arms = drive_fakes(kind, monkeypatch, tmp_path)
+    assert [fields["cell"] for fields in written] == [VISIBILITY, *(cell.name for cell in CELLS)]
+    assert len(read_records(tmp_path / RECORDS_NAME)) == len(written)
+    assert recorded_errors(written) == [], written
+    assert len(arms["repark"]) == 2 + len(CELLS) + (kind == "glue"), arms["repark"]
+    assert_sent_names(target, arms)
+    assert all(session.stopped for session in arms["repark"]), written
+    if kind == "local":
+        registered = [fields["repark"]["registered"] for fields in written[1:]]
+        assert registered == [{"value": "v1.metadata.json", "error": None}] * len(CELLS)
+
+
+def test_every_send_sits_in_a_function_the_fakes_drive(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    tree, units = module_units()
+    assert MEASURE_ROOT in driven_units(units, NAMES_TEST)
+    assert MEASURE_ROOT in referenced(units[MEASURE_TEST], units)
+    driven = driven_units(units, MEASURE_ROOT)
+    outside = {name: send_lines(node) for name, node in units.items() if name not in driven}
+    outside["<module>"] = {
+        line for node in tree.body if node not in units.values() for line in send_lines(node)
+    }
+    assert {name: sorted(lines) for name, lines in outside.items() if lines} == {}
+    ran: set[int] = set()
+    for kind in CATALOG_KINDS:
+        (tmp_path / kind).mkdir()
+        arms = drive_fakes(kind, monkeypatch, tmp_path / kind)[2]
+        ran.update(
+            line for sessions in arms.values() for session in sessions for line in session.lines
+        )
+    sites = {line for name in driven for line in send_lines(units[name])}
+    assert sorted(sites - ran) == [], sorted(ran)
+
+
+@pytest.mark.parametrize(
+    ("statement", "sent"),
+    [
+        ("ALTER TABLE {table} RENAME TO {namespace}.kept", "RENAME"),
+        ("CREATE TABLE {table} (id BIGINT) USING iceberg LOCATION 's3://elsewhere/t'", "LOCATION"),
+        ("MERGE INTO {table} t USING {catalog}.default.src s ON t.id = s.id", "default"),
+        ("insert into {table} select * from `{catalog}`.`default`.`src`", "default"),
+        ("SELECT id FROM {table} JOIN data", "JOIN"),
+        ("INSERT INTO data VALUES (1)", "data"),
+        ("ALTER TABLE {table} SET TBLPROPERTIES ('write.data.path'='/elsewhere')", "/elsewhere"),
+        ("tables {catalog}.default.src", "default"),
+        ("namespaces {catalog}.default", "default"),
+        ("tables {table}_extra.snapshots.files", "files"),
+    ],
+)
+def test_the_sent_names_check_fails_closed(
+    statement: str, sent: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = scratch_target("local", monkeypatch, tmp_path)
+    table = table_names(target, CELLS[0], "repark")[0]
+    text = statement.format(
+        table=table, namespace=scratch_namespace(target), catalog=target.catalog
+    )
+    session = FakeSpark()
+    word, _, name = text.partition(" ")
+    sent_by = {"tables": session.tables, "namespaces": session.namespaces}
+    if word in sent_by:
+        sent_by[word].append(name)
+    else:
+        session.statements.append(text)
+    wrong = sent_check(target, session)[1]
+    assert [problem for problem in wrong if sent in problem], wrong
 
 
 def test_a_local_session_whose_namespace_fails_is_stopped(
