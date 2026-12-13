@@ -901,7 +901,14 @@ impl Binder<'_> {
             };
             let mode = self.cast_mode();
             if let Ok(may_be_null) = self.types().cast(&operand, key, CastForm::Cast, &mode) {
-                value = self.implicit(value, key.clone(), may_be_null);
+                let nullable = value.nullable() || may_be_null;
+                value = Bound::Cast(repark_plan_logical::Cast {
+                    input: Box::new(value),
+                    data_type: key.clone(),
+                    nullable,
+                    kind: repark_plan_logical::CastKind::Implicit,
+                    mode,
+                });
                 cast = true;
             }
         }

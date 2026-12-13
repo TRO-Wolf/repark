@@ -575,6 +575,53 @@ pub fn spelled(row: &OperatorRow, all: &mut [Side], ansi: bool) -> Option<String
     None
 }
 
+pub fn is_time_arithmetic(row: &OperatorRow, all: &mut [Side], ansi: bool) -> bool {
+    let Family::Arithmetic(arith) = row.family else {
+        return false;
+    };
+    if !matches!(arith, Arith::Add | Arith::Subtract) {
+        return false;
+    }
+    for _ in 0..6 {
+        let (l, r) = match all {
+            [left, right] => (left.data_type.clone(), right.data_type.clone()),
+            _ => return false,
+        };
+        let step = match arith {
+            Arith::Add => add(&l, &r),
+            Arith::Subtract => subtract(&l, &r),
+            Arith::Multiply | Arith::Divide | Arith::Remainder | Arith::IntegralDivide => {
+                Step::Normal
+            }
+        };
+        match step {
+            Step::Normal => {
+                if !promote(all, arith, ansi) {
+                    return false;
+                }
+            }
+            Step::Kernel(kernel, _, _) => {
+                return matches!(kernel, Kernel::TimeAdd { .. } | Kernel::SubtractTimes);
+            }
+            Step::CastLeft(target) => {
+                let to = match target {
+                    Target::Other => r.clone(),
+                    Target::DayToSecond => day_to_second(),
+                };
+                all[0].cast(&to);
+            }
+            Step::CastRight(target) => {
+                let to = match target {
+                    Target::Other => l.clone(),
+                    Target::DayToSecond => day_to_second(),
+                };
+                all[1].cast(&to);
+            }
+        }
+    }
+    false
+}
+
 pub fn rewrite(row: &OperatorRow, all: &mut [Side], ansi: bool) -> Option<Result<Bound, Refusal>> {
     let Family::Arithmetic(arith) = row.family else {
         return None;

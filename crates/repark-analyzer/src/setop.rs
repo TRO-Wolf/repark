@@ -19,11 +19,12 @@ enum Fit {
 impl Binder<'_> {
     fn widened(
         &mut self,
+        origin: &Origin,
         side: Output,
         targets: &[Option<DataType>],
         widening: bool,
         fit: Fit,
-    ) -> (Plan, Vec<bool>) {
+    ) -> Result<(Plan, Vec<bool>), Error> {
         let kept = |found: &DataType, wanted: &Option<DataType>| {
             let Some(wanted) = wanted else {
                 return true;
@@ -42,7 +43,7 @@ impl Binder<'_> {
             .all(|(column, wanted)| kept(&column.data_type, wanted));
         if fits {
             let nullable = side.columns.iter().map(|column| column.nullable).collect();
-            return (side.plan, nullable);
+            return Ok((side.plan, nullable));
         }
         let mode = self.mode.clone();
         let mut items = Vec::with_capacity(targets.len());
@@ -68,7 +69,12 @@ impl Binder<'_> {
                 wanted.clone()
             };
             let may_be_null = self.types().may_be_null(&column.data_type, &target, &mode);
-            let cast = self.implicit(Bound::Column(reference), target.clone(), may_be_null);
+            let cast = self.implicit(
+                origin,
+                Bound::Column(reference),
+                target.clone(),
+                may_be_null,
+            )?;
             nullable.push(cast.nullable());
             let defined = self.ids.column(&column.name, target, cast.nullable());
             items.push(defined.define(cast));
@@ -77,7 +83,7 @@ impl Binder<'_> {
             input: Box::new(side.plan),
             items,
         });
-        (plan, nullable)
+        Ok((plan, nullable))
     }
 
     pub(crate) fn set_operation<'q>(
@@ -140,8 +146,9 @@ impl Binder<'_> {
             SetKind::Union => Fit::Positional,
             SetKind::Intersect | SetKind::Except => Fit::Loose,
         };
-        let (one, one_nullable) = self.widened(first, &targets, widening, Fit::Compatible);
-        let (two, two_nullable) = self.widened(second, &targets, widening, later);
+        let (one, one_nullable) =
+            self.widened(origin, first, &targets, widening, Fit::Compatible)?;
+        let (two, two_nullable) = self.widened(origin, second, &targets, widening, later)?;
         let mut columns = Vec::with_capacity(types.len());
         let mut items = Vec::with_capacity(types.len());
         for (position, (name, data_type)) in names.iter().zip(&types).enumerate() {

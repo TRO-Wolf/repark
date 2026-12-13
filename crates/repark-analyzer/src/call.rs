@@ -431,7 +431,10 @@ impl<'a> Binder<'a> {
         let rules = self.types();
         let types: Vec<DataType> = bound.iter().map(Bound::data_type).collect();
         let described: Vec<Argument> = bound.iter().map(argument).collect();
-        let bound = self.chained(declaration, &described, bound);
+        rules
+            .check_call(declaration.id(), &described, &self.cast_mode())
+            .map_err(|error| self.place(error, origin))?;
+        let bound = self.chained(origin, declaration, &described, bound)?;
         let described: Vec<Argument> = bound.iter().map(argument).collect();
         let arguments_before: Vec<bool> = bound
             .iter()
@@ -470,7 +473,7 @@ impl<'a> Binder<'a> {
         for (argument, conversion) in bound.into_iter().zip(bound_rule.conversions) {
             let converted = match conversion {
                 Conversion::Keep => argument,
-                Conversion::Cast(target) => self.converted(argument, target),
+                Conversion::Cast(target) => self.converted(origin, argument, target)?,
             };
             types.push(plain(&converted.data_type()));
             arguments.push(converted);
@@ -554,7 +557,7 @@ impl<'a> Binder<'a> {
                     *shape = Shape::Literal(retyped.clone());
                     Bound::Literal(retyped)
                 }
-                (_, Some(target)) => self.implicit(expr, target, false),
+                (_, Some(target)) => self.implicit(origin, expr, target, false)?,
                 (_, None) => expr,
             });
         }
@@ -563,24 +566,28 @@ impl<'a> Binder<'a> {
 
     fn chained(
         &self,
+        origin: &Origin,
         declaration: &Declaration,
         arguments: &[Argument],
         bound: Vec<Bound>,
-    ) -> Vec<Bound> {
+    ) -> Result<Vec<Bound>, Error> {
         let rules = self.types();
         let mode = self.cast_mode();
         let chain = rules.chained(declaration.id(), arguments, &mode);
-        bound
+        let mut out = Vec::with_capacity(bound.len());
+        for (expr, step) in bound
             .into_iter()
             .zip(chain.into_iter().chain(std::iter::repeat(None)))
-            .map(|(expr, step)| match step {
+        {
+            out.push(match step {
                 Some(target) => {
                     let may_be_null = rules.may_be_null(&expr.data_type(), &target, &mode);
-                    self.implicit(expr, target, may_be_null)
+                    self.implicit(origin, expr, target, may_be_null)?
                 }
                 None => expr,
-            })
-            .collect()
+            });
+        }
+        Ok(out)
     }
 
     fn folds_later(&self, refusal: &Refusal, bound: &[Bound]) -> bool {
@@ -646,27 +653,39 @@ impl<'a> Binder<'a> {
         self.mode.restrict(&[Facet::Ansi])
     }
 
-    pub(crate) fn converted(&self, argument: Bound, target: Converted) -> Bound {
+    pub(crate) fn converted(
+        &self,
+        origin: &Origin,
+        argument: Bound,
+        target: Converted,
+    ) -> Result<Bound, Error> {
         if target.null_literal {
-            return Bound::Literal(Scalar::Null(target.data_type));
+            self.types()
+                .implicit_cast(&target.data_type)
+                .map_err(|error| self.place(error, origin))?;
+            return Ok(Bound::Literal(Scalar::Null(target.data_type)));
         }
-        self.implicit(argument, target.data_type, target.may_be_null)
+        self.implicit(origin, argument, target.data_type, target.may_be_null)
     }
 
     pub(crate) fn implicit(
         &self,
+        origin: &Origin,
         argument: Bound,
         data_type: DataType,
         may_be_null: bool,
-    ) -> Bound {
+    ) -> Result<Bound, Error> {
+        self.types()
+            .implicit_cast(&data_type)
+            .map_err(|error| self.place(error, origin))?;
         let nullable = argument.nullable() || may_be_null;
-        Bound::Cast(Cast {
+        Ok(Bound::Cast(Cast {
             input: Box::new(argument),
             data_type,
             nullable,
             kind: CastKind::Implicit,
             mode: self.cast_mode(),
-        })
+        }))
     }
 }
 

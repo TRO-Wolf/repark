@@ -10,7 +10,10 @@ const NOT_YET: [(usize, &str); 7] = [
     (14, "not yet: the function TIMESTAMPADD"),
     (15, "not yet: the function timestampadd"),
     (16, "not yet: the function timestampdiff"),
-    (17, "not yet: the output name of an expression in an error"),
+    (
+        17,
+        "not yet: a TIME argument of TIMESTAMPADD or TIMESTAMPDIFF",
+    ),
     (18, "not yet: the function interval"),
     (19, "not yet: the function interval"),
     (27, "not yet: the function TIMESTAMPADD"),
