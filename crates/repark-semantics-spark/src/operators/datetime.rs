@@ -599,6 +599,13 @@ pub fn is_time_arithmetic(row: &OperatorRow, all: &mut [Side], ansi: bool) -> bo
                 if !promote(all, arith, ansi) {
                     return false;
                 }
+                if all
+                    .iter()
+                    .zip([&l, &r])
+                    .any(|(side, before)| !time(before) && time(&side.data_type))
+                {
+                    return true;
+                }
             }
             Step::Kernel(kernel, _, _) => {
                 return matches!(kernel, Kernel::TimeAdd { .. } | Kernel::SubtractTimes);

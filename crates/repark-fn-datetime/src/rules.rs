@@ -280,16 +280,6 @@ pub(crate) fn convert_timezone_rule(input: &RuleInput<'_>) -> Result<Bound, Refu
     })
 }
 
-fn not_yet(construct: &str) -> Refusal {
-    Refusal::new(
-        Condition::ReparkNotSupportedYet,
-        vec![
-            ("construct", Fill::Text(construct.to_string())),
-            ("unit", Fill::Text("FN2".to_string())),
-        ],
-    )
-}
-
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Stamp {
     Session,
@@ -297,11 +287,31 @@ pub(crate) enum Stamp {
     Ntz,
 }
 
+fn made_from_date_time(input: &RuleInput<'_>, stamp: Stamp) -> Result<Bound, Refusal> {
+    let mut expected = vec![Expect::Exact(DataType::Date), Expect::Time];
+    if stamp != Stamp::Ntz && input.arguments.len() == 3 {
+        expected.push(Expect::String);
+    }
+    let (result, nullable, name) = match stamp {
+        Stamp::Session | Stamp::Ltz => (DataType::Timestamp, Nullable::Arguments, "make_timestamp"),
+        Stamp::Ntz => (
+            DataType::TimestampNtz,
+            Nullable::Always,
+            "make_timestamp_ntz",
+        ),
+    };
+    DataRule {
+        arguments: at(EXPECTS, expected),
+        result: ResultType::Fixed(result),
+        nullable,
+    }
+    .resolve(input)
+    .map_err(|r| inner(input, r, name))
+}
+
 pub(crate) fn made(input: &RuleInput<'_>, stamp: Stamp, try_form: bool) -> Result<Bound, Refusal> {
     if input.arguments.len() < 6 {
-        return Err(not_yet(
-            "a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet",
-        ));
+        return made_from_date_time(input, stamp);
     }
     let result = match stamp {
         Stamp::Ltz => DataType::Timestamp,

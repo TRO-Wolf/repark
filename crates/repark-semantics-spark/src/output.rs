@@ -597,6 +597,36 @@ pub const SPELLINGS: &[Spelling] = &[
         cells: &["fn.try_make_timestamp.7.0:0"],
     },
     Spelling {
+        function: "make_timestamp_ltz",
+        arity: 2,
+        template: "make_timestamp(\u{1}0\u{1}, \u{1}1\u{1})",
+        cells: &["c1.f1009:0"],
+    },
+    Spelling {
+        function: "make_timestamp_ltz",
+        arity: 3,
+        template: "make_timestamp(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1})",
+        cells: &["c1.f440:0"],
+    },
+    Spelling {
+        function: "try_make_timestamp_ltz",
+        arity: 2,
+        template: "make_timestamp(\u{1}0\u{1}, \u{1}1\u{1})",
+        cells: &["c1.f1323:0"],
+    },
+    Spelling {
+        function: "try_make_timestamp_ltz",
+        arity: 3,
+        template: "make_timestamp(\u{1}0\u{1}, \u{1}1\u{1}, \u{1}2\u{1})",
+        cells: &["c1.f551:0"],
+    },
+    Spelling {
+        function: "try_make_timestamp_ntz",
+        arity: 2,
+        template: "try_make_timestamp_ntz(make_timestamp_ntz(\u{1}0\u{1}, \u{1}1\u{1}))",
+        cells: &["c1.f1330:0"],
+    },
+    Spelling {
         function: "array_sort",
         arity: 1,
         template: "array_sort(\u{1}0\u{1}, lambdafunction((IF(((namedlambdavariable() IS NULL) AND (namedlambdavariable() IS NULL)), 0, (IF((namedlambdavariable() IS NULL), 1, (IF((namedlambdavariable() IS NULL), -1, (IF((namedlambdavariable() < namedlambdavariable()), -1, (IF((namedlambdavariable() > namedlambdavariable()), 1, 0)))))))))), namedlambdavariable(), namedlambdavariable()))",

@@ -258,6 +258,63 @@ fn each(expected: Vec<Expect>, result: ResultType, nullable: Nullable) -> TypeRu
     })
 }
 
+fn try_operator(name: &str) -> Option<&'static str> {
+    match name {
+        "try_add" => Some("+"),
+        "try_subtract" => Some("-"),
+        "try_multiply" => Some("*"),
+        "try_divide" => Some("/"),
+        _ => None,
+    }
+}
+
+fn is_temporal(data_type: &DataType) -> bool {
+    matches!(
+        data_type,
+        DataType::Date
+            | DataType::Timestamp
+            | DataType::TimestampNtz
+            | DataType::Time(_)
+            | DataType::CalendarInterval
+            | DataType::YearMonthInterval(_)
+            | DataType::DayTimeInterval(_)
+    )
+}
+
+#[must_use]
+pub fn try_temporal(
+    name: &str,
+    input: &RuleInput<'_>,
+) -> Option<Result<repark_function_api::Bound, repark_function_api::Refusal>> {
+    let op = try_operator(name)?;
+    if input.arguments.len() != 2
+        || !input
+            .arguments
+            .iter()
+            .any(|argument| is_temporal(&argument.data_type))
+    {
+        return None;
+    }
+    Some(match rules::binary(op, input) {
+        Ok(mut bound) => {
+            if let repark_function_api::Output::Value { nullable, .. } = &mut bound.output {
+                *nullable = true;
+            }
+            Ok(bound)
+        }
+        Err(mut refusal) => {
+            for (_, fill) in &mut refusal.parameters {
+                if matches!(fill, repark_function_api::Fill::Call) {
+                    *fill = repark_function_api::Fill::Text(format!(
+                        "\"(\u{1}0\u{1} {op} \u{1}1\u{1})\""
+                    ));
+                }
+            }
+            Err(refusal)
+        }
+    })
+}
+
 #[must_use]
 pub fn chained(
     name: &str,
@@ -266,6 +323,17 @@ pub fn chained(
     coercion: &dyn Coercion,
     mode: &Mode,
 ) -> Vec<Option<DataType>> {
+    let name = match try_operator(name) {
+        Some(op)
+            if arguments.len() == 2
+                && arguments
+                    .iter()
+                    .any(|argument| is_temporal(&argument.data_type)) =>
+        {
+            op
+        }
+        Some(_) | None => name,
+    };
     let mut all: Vec<steps::Side> = arguments.iter().map(steps::Side::of).collect();
     let ctx = steps::Ctx {
         ansi,

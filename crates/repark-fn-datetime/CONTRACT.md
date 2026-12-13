@@ -33,3 +33,12 @@ that run each function join their declaration here in stage S4, and until then t
 
 The function families' cards are listed once, in
 [the test kit's contract](../repark-testkit/CONTRACT.md#open-cards-of-the-function-families).
+
+## Per-file rules
+
+What a source file declares, where a unit measured it on Spark 4.1.2. A unit that changes what a file declares changes its row here; the map row says only what the file is.
+
+| File | Rules |
+|---|---|
+| `src/part.rs` | Unit DTX1. `date_part`, `datepart` and `extract` take Spark 4.1.2's 38 field names for its 12 parts, matched after upper-casing as Java's `Locale.ROOT` does. A NULL field folds only over NULL, STRING, CHAR and VARCHAR. An unknown field falls back as `an invalid extract field`, a date field of a `TIME` as `an extract field of a TIME without cells`, an interval field the interval does not hold as `an extract field the interval does not hold`, and a foldable field that is not a literal as `a field that is foldable but not a literal`. Cells: `dtx1.rows.tsv`. |
+| `src/rules.rs` | Unit DTT1. `made` sends a call of two or three arguments to `made_from_date_time`: the DATE-and-`TIME` forms of `make_timestamp`, `try_make_timestamp`, `make_timestamp_ltz` and `try_make_timestamp_ltz` give `TIMESTAMP`, nullable when an argument is, whatever `spark.sql.timestampType` and the ANSI mode; `make_timestamp_ntz` and `try_make_timestamp_ntz` give `TIMESTAMP_NTZ`, always nullable. Arguments are DATE, `TIME(0)` to `TIME(6)` and an optional STRING zone; an untyped NULL is retyped and no other implicit cast is made; a refusal's `sqlExpr` is headed `make_timestamp` or `make_timestamp_ntz`. The six- and seven-argument forms are unchanged. Cells: `dtt1.rows.tsv`. |

@@ -15,6 +15,6 @@ The crate's contract is [CONTRACT.md](CONTRACT.md).
 | `src/lib.rs` | Crate attributes, the modules, `declarations()`. |
 | `src/build.rs` | The entry builder and the signature helpers, trimmed to what this family uses; every declaration is built with the cautious flags: able to fail in both modes, not foldable, not null-intolerant. |
 | `src/table.rs` | Date parts, date arithmetic, conversions, the `make_*` constructors. |
-| `src/rules.rs` | Named rules: the defaults printed in refusals, `make_*_interval`, `make_interval`, `try_make_interval`, `make_timestamp*`, `convert_timezone`, and the rest. |
-| `src/part.rs` | `date_part`, `datepart`, the `extract` fields; a foldable non-literal field is refused by name as not yet. |
+| `src/rules.rs` | Named rules: the defaults printed in refusals, `make_*_interval`, `make_interval`, `try_make_interval`, `make_timestamp*`, `convert_timezone`, and the rest; DTT1: `made` delegates under-6-argument calls to `made_from_date_time` (DATE-and-TIME forms). |
+| `src/part.rs` | `date_part`, `datepart`, `extract`: all 38 Spark 4.1.2 field names, 12 canonical parts (`str::to_uppercase()`, matching `Locale.ROOT`); null-field folding over Null, String, Char or Varchar only; unknown, TIME-without-cells, unheld-interval and non-literal fields fall back by name (DTX1). |
 | `src/time.rs` | The TIME functions: `hour`, `minute`, `second` over TIME, `time_diff`, `time_trunc`, `make_time`, `current_time`. |

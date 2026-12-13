@@ -7,17 +7,19 @@ use repark_plan_spec::{
 };
 
 use crate::analyze::{Binder, Inputs};
-use crate::rules::{Seat, Standing};
+use crate::rules::{EarlyCheck, Seat, Standing};
 use crate::unsupported::{Unsupported, not_supported_yet};
 
 const RETRIES: usize = 8;
 
 type Span = (usize, usize);
 
-struct Place {
+struct Place<'a> {
     node: usize,
     span: Span,
     seat: Seat,
+    expr: Option<&'a Expr>,
+    project: bool,
     unaliased_project: bool,
 }
 
@@ -93,16 +95,7 @@ pub(crate) fn span_of(error: &Error) -> Option<Span> {
 
 fn direct(relation: &Relation) -> Vec<(&Expr, Seat, bool)> {
     if let RelationKind::Project { items, .. } = &relation.kind {
-        return items
-            .iter()
-            .map(|item| {
-                (
-                    item,
-                    Seat::Other,
-                    !matches!(item.kind, ExprKind::Alias { .. }),
-                )
-            })
-            .collect();
+        return items.iter().map(|item| (item, Seat::Other, true)).collect();
     }
     if let RelationKind::Filter {
         condition, clause, ..
@@ -175,18 +168,20 @@ fn aggregated(binder: &Binder<'_>, condition: &Expr) -> Vec<Span> {
     calls
 }
 
-fn places(query: &Relation, binder: &Binder<'_>) -> Vec<Place> {
+fn places<'a>(query: &'a Relation, binder: &Binder<'_>) -> Vec<Place<'a>> {
     let mut found = Vec::new();
     query.walk(&mut |visit| {
         if let Visit::Relation(relation) = visit {
             let node = std::ptr::from_ref(relation) as usize;
-            for (expr, seat, unaliased_project) in direct(relation) {
+            for (expr, seat, project) in direct(relation) {
                 if let Some(span) = spanned(expr) {
                     found.push(Place {
                         node,
                         span,
                         seat,
-                        unaliased_project,
+                        expr: Some(expr),
+                        project,
+                        unaliased_project: project && !matches!(expr.kind, ExprKind::Alias { .. }),
                     });
                 }
                 if seat == Seat::Having {
@@ -194,6 +189,8 @@ fn places(query: &Relation, binder: &Binder<'_>) -> Vec<Place> {
                         node,
                         span,
                         seat: Seat::HavingAggregate,
+                        expr: None,
+                        project: false,
                         unaliased_project: false,
                     }));
                 }
@@ -203,18 +200,18 @@ fn places(query: &Relation, binder: &Binder<'_>) -> Vec<Place> {
     found
 }
 
-fn innermost(places: &[Place], at: Span) -> Option<&Place> {
+fn innermost<'p, 'a>(places: &'p [Place<'a>], at: Span) -> Option<&'p Place<'a>> {
     places
         .iter()
         .filter(|place| holds(place.span, at))
         .min_by_key(|place| place.span.1.saturating_sub(place.span.0))
 }
 
-fn home(places: &[Place], at: Span) -> Option<usize> {
+fn home(places: &[Place<'_>], at: Span) -> Option<usize> {
     innermost(places, at).map(|place| place.node)
 }
 
-fn seat(places: &[Place], at: Span) -> Seat {
+fn seat(places: &[Place<'_>], at: Span) -> Seat {
     innermost(places, at).map_or(Seat::Other, |place| place.seat)
 }
 
@@ -362,7 +359,7 @@ fn miscounted(statement: &Statement, inputs: &Inputs<'_>) -> Option<(Span, Error
 
 fn is_cross_node_time_expr(
     query: &Relation,
-    places: &[Place],
+    places: &[Place<'_>],
     at: Span,
     precedence: &dyn crate::rules::Precedence,
 ) -> bool {
@@ -382,6 +379,120 @@ fn is_cross_node_time_expr(
         }
     });
     found
+}
+
+fn preorder(expr: &Expr) -> Vec<&Expr> {
+    let mut found = Vec::new();
+    expr.walk(&mut |visit| {
+        if let Visit::Expr(inner) = visit {
+            found.push(inner);
+        }
+    });
+    found
+}
+
+fn unresolved_early(expr: &Expr) -> bool {
+    matches!(
+        expr.kind,
+        ExprKind::Column { .. }
+            | ExprKind::Star { .. }
+            | ExprKind::Regex { .. }
+            | ExprKind::ScalarSubquery { .. }
+            | ExprKind::Exists { .. }
+            | ExprKind::InSubquery { .. }
+            | ExprKind::Lambda { .. }
+            | ExprKind::LambdaVariable { .. }
+    )
+}
+
+fn beneath(query: &Relation, upper: usize, lower: usize) -> bool {
+    let mut found = false;
+    query.walk(&mut |visit| {
+        if let Visit::Relation(relation) = visit
+            && std::ptr::from_ref(relation) as usize == upper
+        {
+            relation.walk(&mut |inner| {
+                if let Visit::Relation(below) = inner {
+                    found |= upper != lower && std::ptr::from_ref(below) as usize == lower;
+                }
+            });
+        }
+    });
+    found
+}
+
+fn reached(
+    query: &Relation,
+    places: &[Place<'_>],
+    at: Span,
+    first: usize,
+    precedence: &dyn crate::rules::Precedence,
+) -> Option<bool> {
+    let (place, nodes) = places
+        .iter()
+        .filter_map(|place| {
+            let nodes = preorder(place.expr?);
+            nodes
+                .iter()
+                .any(|expr| spanned(expr) == Some(at))
+                .then_some((place, nodes))
+        })
+        .min_by_key(|(_, nodes)| nodes.len())?;
+    let order = place.seat == Seat::Order;
+    if !(place.project || order) || !beneath(query, place.node, first) {
+        return None;
+    }
+    let ends: Vec<usize> = nodes
+        .iter()
+        .enumerate()
+        .map(|(index, expr)| index + preorder(expr).len())
+        .collect();
+    let target = nodes.iter().position(|expr| spanned(expr) == Some(at))?;
+    let end = *ends.get(target)?;
+    let raiser = matches!(nodes[target].kind, ExprKind::Cast { .. })
+        || matches!(
+            &nodes[target].kind,
+            ExprKind::Call { name, .. }
+                if matches!(name.parts(), Some([single]) if precedence.direct_time_call(single))
+        );
+    if !raiser {
+        return None;
+    }
+    let ancestors: Vec<usize> = (0..target).filter(|&k| ends[k] > target).collect();
+    if ancestors
+        .iter()
+        .any(|&k| is_subquery(nodes[k]) || matches!(nodes[k].kind, ExprKind::Lambda { .. }))
+    {
+        return None;
+    }
+    let clear = |from: usize| !nodes[from..end].iter().any(|expr| unresolved_early(expr));
+    let encloses = |from: usize, to: usize| {
+        nodes[from..to]
+            .iter()
+            .any(|expr| precedence.early_check(expr) == EarlyCheck::Enclosing)
+    };
+    let checked = ancestors.iter().any(|&k| {
+        (precedence.early_check(nodes[k]) != EarlyCheck::None || encloses(k, ends[k]))
+            && clear(k + 1)
+    });
+    let wrapped = encloses(0, nodes.len()) && clear(0);
+    let listed = order
+        && precedence.order_list_checked()
+        && clear(0)
+        && places
+            .iter()
+            .filter(|other| {
+                other.node == place.node
+                    && other.seat == Seat::Order
+                    && !std::ptr::eq(*other, place)
+                    && other.span.1 <= at.0.min(place.span.0)
+            })
+            .all(|other| {
+                other
+                    .expr
+                    .is_none_or(|expr| !preorder(expr).into_iter().any(unresolved_early))
+            });
+    Some(checked || wrapped || listed)
 }
 
 pub(crate) fn winner(
@@ -487,8 +598,20 @@ fn ranked(statement: &Statement, query: &Relation, inputs: &Inputs<'_>, error: E
             break;
         };
         let condition = next.condition();
+        let reach = if condition == Condition::UnsupportedTimeType
+            && !late
+            && home(&places, at) != Some(node)
+        {
+            reached(query, &places, at, node, precedence)
+        } else {
+            None
+        };
+        if reach == Some(false) && !stand_ins.contains(&at) {
+            stand_ins.push(at);
+            continue;
+        }
         let cross_time = condition == Condition::UnsupportedTimeType
-            && is_cross_node_time_expr(query, &places, at, precedence);
+            && reach.unwrap_or_else(|| is_cross_node_time_expr(query, &places, at, precedence));
         if stand_ins.contains(&at) || (home(&places, at) != Some(node) && !cross_time) {
             break;
         }
