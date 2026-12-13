@@ -30,7 +30,7 @@ mod subquery;
 mod unsupported;
 mod window;
 
-pub use analyze::{Inputs, ViewBodies, analyze};
+pub use analyze::{Inputs, ViewBodies, analyze, analyze_reached};
 pub use output::{Shape, ShapeKind, Subqueried};
 pub use prepass::{Refers, Written, refers, refers_in};
 pub use relation::travel_of;

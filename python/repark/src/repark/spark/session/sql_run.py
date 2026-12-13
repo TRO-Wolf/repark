@@ -46,7 +46,7 @@ def run_sql(session: ReparkSession, query: str, *, built: bool) -> DataFrame:
             return udf_frame
         return _note_source(udf_frame, "sql", query, None, _udf_entries(session, query))
     expanded = session._expand_bare_table_names_in_sql(query)
-    native = inner.sql_built(expanded) if built else inner.sql(expanded)
+    native = inner.sql_built(expanded) if built else inner.sql_from_user(expanded, query)
     frame = DataFrame(native, inner, session._alive_token)
     if _is_catalog_state_statement(query):
         session._sync_catalog_state_from_engine()

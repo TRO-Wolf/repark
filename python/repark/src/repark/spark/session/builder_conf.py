@@ -11,6 +11,7 @@ from repark.spark._secrets import register_config_value
 from repark.spark.session import _funcs as _session_funcs
 from repark.spark.session.session_configuration import (
     DEFAULT_CATALOG_KEY,
+    ENGINE_SHADOW_KEYS,
     PARTITION_COLUMN_TYPE_INFERENCE_KEY,
     PARTITION_OVERWRITE_MODE_KEY,
     SPARK_SQL_ANSI_ENABLED_KEY,
@@ -266,7 +267,11 @@ class RuntimeConfig:
             _native.set_runtime_config(inner, key, text)
             if key == SESSION_TIME_ZONE_KEY:
                 refresh_session_zone_canonical(self._session)
-        if key in (PARTITION_OVERWRITE_MODE_KEY, MERGE_SCHEMA_KEY) or key in WAP_SESSION_KEYS:
+        if (
+            key in (PARTITION_OVERWRITE_MODE_KEY, MERGE_SCHEMA_KEY)
+            or key in WAP_SESSION_KEYS
+            or key in ENGINE_SHADOW_KEYS
+        ):
             _native.set_runtime_config(inner, key, text)
         if is_iceberg_session_write_key(key):
             _native.set_runtime_config(inner, key, text)
@@ -421,7 +426,7 @@ class RuntimeConfig:
         inner = self._session._ensure_alive()
         if isinstance(key, str) and key.lower() == _RETAINED_CACHE_BYTES_KEY:
             _refuse_read_only_conf_key(key)
-        if key in WAP_SESSION_KEYS:
+        if key in WAP_SESSION_KEYS or key in ENGINE_SHADOW_KEYS:
             self._store().pop(key, None)
             self._unset_keys().add(key)
             _native.set_runtime_config(inner, key, "")

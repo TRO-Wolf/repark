@@ -72,11 +72,12 @@ CASES: tuple[tuple[str, tuple[str, ...], dict[str, bool]], ...] = (
     ("unclassified-path", ("tools/new-thing.cfg",), ALL),
     ("workspace-manifest", ("Cargo.lock",), ALL),
     ("empty-diff", (), ALL),
-    ("engine-crate-source", ("crates/repark-types/src/lib.rs",), ENGINE_ONLY),
-    ("engine-crate-contract", ("crates/repark-analyzer/map.md",), ENGINE_ONLY),
+    ("engine-crate-source", ("crates/repark-bridge-datafusion/src/lib.rs",), ENGINE_ONLY),
+    ("engine-crate-contract", ("crates/repark-bridge-datafusion/map.md",), ENGINE_ONLY),
+    ("engine-crate-a-shipping-crate-builds", ("crates/repark-types/src/lib.rs",), ALL),
     (
         "engine-and-old-crate",
-        ("crates/repark-types/src/lib.rs", "crates/repark-sql/src/lib.rs"),
+        ("crates/repark-bridge-datafusion/src/lib.rs", "crates/repark-sql/src/lib.rs"),
         ALL,
     ),
     ("root-manifest", ("Cargo.toml",), ALL),
@@ -662,21 +663,13 @@ def _depends(metadata: dict, source: str, target: str) -> dict:
 def test_an_old_crate_that_depends_on_an_engine_crate_fails_until_the_old_rows_read_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    seeded = _depends(crate_metadata._metadata(_REPO), "repark-core", "repark-plan-logical")
+    seeded = _depends(crate_metadata._metadata(_REPO), "repark-core", "repark-bridge-datafusion")
     problems = guard.engine_boundary(_REPO, seeded)
     reached = sorted(problem.split("/")[1] for problem in problems)
-    assert reached == [
-        "repark-conf",
-        "repark-error",
-        "repark-function-api",
-        "repark-parser-spark",
-        "repark-plan-logical",
-        "repark-plan-spec",
-        "repark-types",
-    ]
+    assert reached == ["repark-bridge-datafusion"]
     assert all("repark-core depends on" in problem for problem in problems)
     assert all("BUILT_BY_SHIPPING_CRATES" in problem for problem in problems)
-    assert ci_path_filter.classify(["crates/repark-plan-logical/src/lib.rs"]) == ENGINE_ONLY
+    assert ci_path_filter.classify(["crates/repark-bridge-datafusion/src/lib.rs"]) == ENGINE_ONLY
     built = {f"crates/{name}/**" for name in reached}
     jobs = tuple(
         job._replace(skips=tuple(glob for glob in job.skips if glob not in built))
@@ -684,7 +677,7 @@ def test_an_old_crate_that_depends_on_an_engine_crate_fails_until_the_old_rows_r
     )
     monkeypatch.setattr(ci_path_filter, "JOBS", jobs)
     assert guard.engine_boundary(_REPO, seeded) == []
-    assert ci_path_filter.classify(["crates/repark-plan-logical/src/lib.rs"]) == ALL
+    assert ci_path_filter.classify(["crates/repark-bridge-datafusion/src/lib.rs"]) == ALL
 
 
 def test_an_engine_crate_that_reads_outside_itself_must_run_the_engine_job(repo: Path) -> None:

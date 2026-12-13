@@ -108,6 +108,26 @@ fn a_version_answers_only_the_travel_it_was_asked_for() {
 }
 
 #[test]
+fn a_version_built_for_a_travel_answers_that_travel_and_no_other() {
+    let travels = [
+        TimeTravel::Version("7".to_string()),
+        TimeTravel::Version("audit".to_string()),
+        TimeTravel::Timestamp(1_700_000_000_000_000),
+    ];
+    for (index, travel) in travels.iter().enumerate() {
+        let version = Version::answering(travel);
+        assert_eq!(version.snapshot, None);
+        for (other, asked) in travels.iter().enumerate() {
+            assert_eq!(
+                version.answers(asked),
+                index == other,
+                "{travel:?} {asked:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn two_versions_of_one_table_share_its_identity() {
     let current = iceberg_table();
     let mut older = iceberg_table();

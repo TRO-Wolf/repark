@@ -430,7 +430,7 @@ impl ReparkSession {
             &HashMap::new(),
             OverwriteIntent::Session,
             false,
-            None,
+            write_options::Entry::default(),
         )
         .await
     }

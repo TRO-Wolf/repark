@@ -65,6 +65,12 @@ pub(crate) struct Parser<'a> {
     expected: Option<syntax::Expected>,
     name_ends_at_dot: bool,
     reached: usize,
+    deepest: usize,
+}
+
+pub struct Measured {
+    pub statement: Statement,
+    pub depth: usize,
 }
 
 pub fn parse_expression(text: &str, options: &ParseOptions) -> Result<Expr, Error> {
@@ -77,6 +83,15 @@ fn single_expression(parser: &mut Parser<'_>) -> Result<Expr, Error> {
 
 pub fn parse_statement(text: &str, options: &ParseOptions) -> Result<Statement, Error> {
     retrying(text, options, query::statement)
+}
+
+pub fn parse_measured(text: &str, options: &ParseOptions) -> Result<Measured, Error> {
+    retrying(text, options, |parser| {
+        query::statement(parser).map(|statement| Measured {
+            statement,
+            depth: parser.deepest,
+        })
+    })
 }
 
 pub fn parse_query(text: &str, options: &ParseOptions) -> Result<Relation, Error> {
@@ -225,6 +240,7 @@ impl<'a> Parser<'a> {
             expected: None,
             name_ends_at_dot: false,
             reached: 0,
+            deepest: 0,
         };
         parser.closes = closes(&parser.tokens);
         let result = if parser.tokens.len() <= 1 && lexed.unclosed_comment().is_none() {
@@ -533,6 +549,7 @@ impl<'a> Parser<'a> {
 
     pub(crate) fn enter(&mut self, weight: usize) -> bool {
         self.depth += weight;
+        self.deepest = self.deepest.max(self.depth);
         self.depth <= DEPTH_LIMIT
     }
 

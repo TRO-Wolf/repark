@@ -28,6 +28,17 @@ impl Version {
     }
 
     #[must_use]
+    pub fn answering(travel: &TimeTravel) -> Version {
+        Version {
+            selector: match travel {
+                TimeTravel::Version(version) => Selector::Version(version.clone()),
+                TimeTravel::Timestamp(at) => Selector::Timestamp(*at),
+            },
+            snapshot: None,
+        }
+    }
+
+    #[must_use]
     pub fn answers(&self, travel: &TimeTravel) -> bool {
         match (travel, &self.selector) {
             (TimeTravel::Timestamp(wanted), Selector::Timestamp(found)) => wanted == found,

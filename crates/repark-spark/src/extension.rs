@@ -110,6 +110,7 @@ fn install_spark_session_conf(
     );
     let wap = crate::wap::wap_from_config_map(session.conf);
     config = crate::wap::with_wap_session_config(config, wap);
+    config = crate::dialect::engine_shadow::install(config, session.conf)?;
     let timestamp_type =
         repark_functions::timestamp_type::spark_timestamp_type_from_config_map(session.conf)?;
     config = repark_functions::timestamp_type::with_spark_timestamp_type(config, timestamp_type);
