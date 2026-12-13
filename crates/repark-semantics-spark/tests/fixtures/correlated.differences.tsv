@@ -3,13 +3,13 @@ cr.k0	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN
 cr.k1	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.k14	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.k16	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-cr.k17	corpus	refuses where Spark answers	outcome	not yet: the call map in an inline table, whose foldability is not declared	answered
+cr.k17	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.k18	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 cr.k19	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 cr.k5	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
 cr.k6	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
-cr.k7	corpus	refuses where Spark answers	outcome	not yet: the call named_struct in an inline table, whose foldability is not declared	answered
-cr.k8	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
+cr.k7	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
+cr.k8	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference outside a WHERE or an ungrouped select list	answered
 cr.k9	corpus	refuses where Spark answers	outcome	not yet: the output name of an expression in an error	answered
 cr.s1.fields548	fields	error text	condition	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	UNRESOLVED_COLUMN.WITH_SUGGESTION
 cr.s1.fields549	fields	error text	condition	not yet: the expression an extraction with this key	INVALID_EXTRACT_FIELD_TYPE

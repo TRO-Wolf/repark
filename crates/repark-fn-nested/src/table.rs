@@ -27,13 +27,14 @@ fn generator(outer: bool) -> Kind {
 
 pub(crate) fn entries() -> Vec<Entry> {
     vec![
-        entry("array", repeated(0), function("array", array_rule, None)),
-        entry("map", repeated(0), function("map", map_rule, None)),
+        entry("array", repeated(0), function("array", array_rule, None)).foldable(),
+        entry("map", repeated(0), function("map", map_rule, None)).foldable(),
         entry(
             "named_struct",
             repeated(0),
             function("named_struct", named_struct_rule, None),
-        ),
+        )
+        .foldable(),
         entry(
             "arrays_zip",
             repeated(0),

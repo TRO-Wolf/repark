@@ -9,7 +9,7 @@ Up: [../map.md](../map.md).
 | `reach.rs` | the structural check: `reach`; `first_unsupported` gives the first construct in walk order that falls back Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `relation.rs` | the query, `FROM` and alias lists (`Selected`, reused by `sort.rs`); LATERAL VIEW and table functions go to `generate.rs`, a join marked LATERAL to `lateral_join` (`lateral.rs`); `listed` and `source_where` turn `reaching` on for `own_items` and `own_where` entries |
 | `derived.rs` | derived tables, common table expressions, column alias lists; `derived_entry` is also the scope entry of a `LATERAL` subquery's output |
-| `inline.rs` | inline tables: `inline` and `inline_entry`; `limited` binds a row-count clause; `foldable` and `may_fold` test an expression Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
+| `inline.rs` | inline tables: `inline` and `inline_entry`; `limited` binds a row-count clause; `foldable` and `may_fold` test an expression; a table holding a constructor binds only where Spark's early evaluation cannot fail, else falls back by name (unit IC1, card INLINE-EARLY-EVAL-1) Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `setop.rs` | set operations Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `sort.rs` | binds `ORDER BY` and `SELECT DISTINCT` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |
 | `group.rs` | the grouped binder: GROUP BY and aggregate calls, a stand-in misplaced aggregate binds as NULL; `qualified` in `group/qualify.rs`; `group/sets.rs`, `group/grouping.rs`, `group/lateral.rs` Rules: [CONTRACT.md](../CONTRACT.md#per-file-rules). |

@@ -15,6 +15,7 @@ pub(crate) struct Entry {
     reads: Vec<Facet>,
     display: Option<(&'static str, CallStyle)>,
     named: bool,
+    foldable: bool,
 }
 
 pub(crate) fn entry(name: &'static str, signatures: Vec<Signature>, rule: TypeRule) -> Entry {
@@ -28,6 +29,7 @@ pub(crate) fn entry(name: &'static str, signatures: Vec<Signature>, rule: TypeRu
         reads: vec![Facet::Ansi],
         display: None,
         named: false,
+        foldable: false,
     }
 }
 
@@ -57,6 +59,11 @@ impl Entry {
         self
     }
 
+    pub(crate) fn foldable(mut self) -> Self {
+        self.foldable = true;
+        self
+    }
+
     pub(crate) fn determinism(mut self, determinism: Determinism) -> Self {
         self.determinism = determinism;
         self
@@ -73,7 +80,7 @@ impl Entry {
                 determinism: self.determinism,
                 failure: Failure::ALWAYS,
                 null_intolerant: false,
-                foldable: false,
+                foldable: self.foldable,
                 named_arguments: self.named,
                 reads: self.reads,
             },
