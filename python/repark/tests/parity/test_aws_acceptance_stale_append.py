@@ -630,10 +630,15 @@ def repark_session(target: Target) -> ReparkSession:
     for key, value in target.repark_config.items():
         builder = builder.config(key, value)
     session = builder.getOrCreate()
-    if target.kind == "local":
+    if target.kind != "local":
+        return session
+    try:
         session.sql(
             f"CREATE NAMESPACE IF NOT EXISTS {target.catalog}.{ACCEPTANCE_NAMESPACE}"
         ).collect()
+    except Exception:
+        session.stop()
+        raise
     return session
 
 
@@ -757,14 +762,106 @@ OTHER_FAILURES: tuple[tuple[str, str], ...] = (
 )
 
 
+TABLE_WORDS = re.compile(r"\b(?:TABLE|INTO|FROM|UPDATE|TBLPROPERTIES)\s+([^\s(]+)")
+REGISTERED_TABLE = re.compile(r"\bCALL ([^.\s]+)\.system\.register_table\(table => '([^']+)'")
+NAMESPACE_WORDS = re.compile(r"\bNAMESPACE IF NOT EXISTS\s+(\S+)")
+METADATA_TABLE = re.compile(r"\.(?:snapshots|metadata_log_entries)$")
+
+
 class FakeSpark:
-    def __init__(self) -> None:
+    def __init__(self, refuse: str = "") -> None:
+        self.refuse = refuse
         self.statements: list[str] = []
-        self.catalog = SimpleNamespace(refreshTable=lambda table: None)
+        self.tables: list[str] = []
+        self.stopped = False
+        self.catalog = SimpleNamespace(refreshTable=self.tables.append)
+        self.createDataFrame = self.data_frame
 
     def sql(self, statement: str) -> SimpleNamespace:
         self.statements.append(statement)
+        if self.refuse and statement.startswith(self.refuse):
+            raise RuntimeError(f"refused: {statement}")
         return SimpleNamespace(collect=list)
+
+    def data_frame(self, rows: list[Any], schema: str) -> SimpleNamespace:
+        return SimpleNamespace(writeTo=self.write_to)
+
+    def write_to(self, table: str) -> SimpleNamespace:
+        self.tables.append(table)
+        return SimpleNamespace(append=list)
+
+    def stop(self) -> None:
+        self.stopped = True
+
+
+class FakeReparkBuilder:
+    def __init__(self, refuse: str = "") -> None:
+        self.refuse = refuse
+        self.sessions: list[FakeSpark] = []
+        self.appName = self.named
+        self.getOrCreate = self.open
+
+    def named(self, name: str) -> FakeReparkBuilder:
+        return self
+
+    def config(self, key: str, value: str) -> FakeReparkBuilder:
+        return self
+
+    def open(self) -> FakeSpark:
+        session = FakeSpark(self.refuse)
+        self.sessions.append(session)
+        return session
+
+
+def fake_repark(monkeypatch: pytest.MonkeyPatch, refuse: str = "") -> FakeReparkBuilder:
+    builder = FakeReparkBuilder(refuse)
+    monkeypatch.setattr(sys.modules[__name__], "ReparkSession", SimpleNamespace(builder=builder))
+    return builder
+
+
+def fake_sides() -> SparkSides:
+    return SparkSides(FakeSpark(), FakeSpark(), FakeSpark())
+
+
+def statement_tables(statement: str) -> list[str]:
+    tables = [f"{catalog}.{name}" for catalog, name in REGISTERED_TABLE.findall(statement)]
+    tables.extend(METADATA_TABLE.sub("", name) for name in TABLE_WORDS.findall(statement))
+    return tables
+
+
+def sent_names(session: FakeSpark) -> tuple[list[str], list[str]]:
+    tables = list(session.tables)
+    namespaces: list[str] = []
+    for statement in session.statements:
+        found = statement_tables(statement)
+        spaces = NAMESPACE_WORDS.findall(statement)
+        assert found or spaces, statement
+        tables.extend(found)
+        namespaces.extend(spaces)
+    return tables, namespaces
+
+
+def assert_sent_names(
+    target: Target, fields: dict[str, Any], arms: dict[str, list[FakeSpark]]
+) -> None:
+    assert "cell_error" not in fields, fields
+    namespace = f"{target.catalog}.{ACCEPTANCE_NAMESPACE}"
+    scratch = re.compile(f"{re.escape(namespace)}\\.{re.escape(run_table_prefix())}\\w+")
+    for arm, sessions in arms.items():
+        assert sessions, (fields["cell"], arm)
+        for session in sessions:
+            tables, namespaces = sent_names(session)
+            assert tables, (fields["cell"], arm, session.statements)
+            assert [table for table in tables if not scratch.fullmatch(table)] == [], (arm, tables)
+            assert {*namespaces} <= {namespace}, (arm, namespaces)
+
+
+def scratch_target(kind: str, monkeypatch: pytest.MonkeyPatch, warehouse: Path) -> Target:
+    monkeypatch.setenv(RUN_ID_ENV, "49115128185")
+    monkeypatch.setenv(RUN_ATTEMPT_ENV, "2")
+    monkeypatch.setenv(LEG_ENV, "sa")
+    monkeypatch.setenv("TABLE_BUCKET_ARN", MASK_TABLE_BUCKET_ARN)
+    return make_target(kind, warehouse)
 
 
 def raise_failure(text: str) -> NoReturn:
@@ -776,14 +873,55 @@ def refuse_session(target: Target) -> NoReturn:
 
 
 @pytest.mark.parametrize("kind", CATALOG_KINDS)
+def test_every_table_the_module_sends_sits_under_the_run_prefix(
+    kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = scratch_target(kind, monkeypatch, tmp_path)
+    for cell in CELLS:
+        short = table_names(target, cell, "repark")[1]
+        metadata = tmp_path / ACCEPTANCE_NAMESPACE / short / "metadata"
+        metadata.mkdir(parents=True)
+        (metadata / "v1.metadata.json").write_text("{}", encoding="utf-8")
+    builder, sides = fake_repark(monkeypatch), fake_sides()
+    fields = run_visibility(target, sides)
+    assert len(builder.sessions) == 2, builder.sessions
+    assert_sent_names(target, fields, {"repark": builder.sessions, "maker": [sides.maker]})
+    assert all(session.stopped for session in builder.sessions), fields
+    for cell in CELLS:
+        builder, sides = fake_repark(monkeypatch), fake_sides()
+        fields = run_cell(target, cell, sides)
+        arms = {
+            "repark": builder.sessions,
+            "maker": [sides.maker],
+            "deleter": [sides.deleter],
+            "control": [sides.control],
+        }
+        assert_sent_names(target, fields, arms)
+        assert all(session.stopped for session in builder.sessions), fields
+        if kind == "local":
+            assert fields["repark"]["registered"] == {"value": "v1.metadata.json", "error": None}
+
+
+def test_a_local_session_whose_namespace_fails_is_stopped(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    target = scratch_target("local", monkeypatch, tmp_path)
+    builder = fake_repark(monkeypatch, "CREATE NAMESPACE")
+    fields = run_cell(target, CELLS[0], fake_sides())
+    assert fields["repark"]["open_error"]["error_class"] == "RuntimeError", fields
+    assert fields["spark"]["append"]["outcome"] == COMMITTED, fields
+    assert [session.stopped for session in builder.sessions] == [True]
+    builder = fake_repark(monkeypatch, "CREATE NAMESPACE")
+    fields = run_visibility(target, fake_sides())
+    assert fields["cell_error"].startswith("RuntimeError"), fields
+    assert [session.stopped for session in builder.sessions] == [True]
+
+
+@pytest.mark.parametrize("kind", CATALOG_KINDS)
 def test_every_table_this_module_creates_starts_with_the_run_prefix(
     kind: str, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv(RUN_ID_ENV, "49115128185")
-    monkeypatch.setenv(RUN_ATTEMPT_ENV, "2")
-    monkeypatch.setenv(LEG_ENV, "sa")
-    monkeypatch.setenv("TABLE_BUCKET_ARN", MASK_TABLE_BUCKET_ARN)
-    target = make_target(kind, tmp_path)
+    target = scratch_target(kind, monkeypatch, tmp_path)
     names = [visibility_table(target)]
     names.extend(table_names(target, cell, engine) for cell in CELLS for engine in ENGINES)
     prefix = run_table_prefix()
