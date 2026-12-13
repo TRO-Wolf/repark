@@ -18,7 +18,7 @@ a3.k1125	corpus	error text	condition	not yet: the expression a star with EXCEPT 
 a3.k1128	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
 a3.k113	corpus	error text	condition	not yet: a recursive common table expression	UNION_NOT_SUPPORTED_IN_RECURSIVE_CTE
 a3.k1135	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1159	corpus	error text	condition	not yet: the function from_csv	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3.k1159	corpus	error text	condition	not yet: the function from_csv with an argument count of 1	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 a3.k1161	corpus	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
 a3.k1172	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1176	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -26,10 +26,10 @@ a3.k1177	corpus	refuses where Spark answers	outcome	not yet: the call named_stru
 a3.k1180	corpus	error text	condition	not yet: the function listagg	DATATYPE_MISMATCH.DATA_DIFF_TYPES
 a3.k1184	corpus	error text	condition	not yet: the function my_double	UNRESOLVED_ROUTINE
 a3.k1198	corpus	refuses where Spark answers	outcome	not yet: a scalar, EXISTS or IN subquery with an outer reference in its FROM	answered
-a3.k12	corpus	error text	condition	not yet: the call array in an inline table, whose foldability is not declared	UNRESOLVED_ROUTINE
+a3.k12	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1201	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1216	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1245	corpus	error text	condition	not yet: the function json_tuple	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
+a3.k1245	corpus	error text	condition	not yet: the function json_tuple with an argument count of 1	WRONG_NUM_ARGS.WITHOUT_SUGGESTION
 a3.k1247	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k125	corpus	error text	condition	not yet: the function make_array	UNRESOLVED_ROUTINE
 a3.k1254	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -64,7 +64,7 @@ a3.k1448	corpus	refuses where Spark answers	outcome	not yet: the call array in a
 a3.k1450	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k1453	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k1476	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
-a3.k1493	corpus	error text	condition	not yet: the call array in an inline table, whose foldability is not declared	UNRESOLVED_ROUTINE
+a3.k1493	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1495	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1499	corpus	error text	condition	not yet: the error NUM_TABLE_VALUE_ALIASES_MISMATCH	NUM_TABLE_VALUE_ALIASES_MISMATCH
 a3.k1507	corpus	error text	condition	not yet: a schema that is not a string literal, refused with INVALID_SCHEMA.NON_STRING_LITERAL, a condition repark-error lacks	INVALID_SCHEMA.NON_STRING_LITERAL
@@ -126,7 +126,7 @@ a3.k190	corpus	refuses where Spark answers	outcome	not yet: a recursive common t
 a3.k1902	corpus	refuses where Spark answers	outcome	not yet: the expression a star with EXCEPT or REPLACE	answered
 a3.k191	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k1911	corpus	error text	condition	not yet: a recursive common table expression	INVALID_RECURSIVE_REFERENCE.PLACE
-a3.k1913	corpus	error text	condition	INVALID_INLINE_TABLE.CANNOT_EVALUATE_EXPRESSION_IN_INLINE_TABLE	UNRESOLVED_ROUTINE
+a3.k1913	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k1940	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k1942	corpus	error text	condition	not yet: a recursive common table expression	CANNOT_MERGE_INCOMPATIBLE_DATA_TYPE
 a3.k1949	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
@@ -188,7 +188,7 @@ a3.k2367	corpus	error text	condition	not yet: the call array in an inline table,
 a3.k2378	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k2379	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
 a3.k24	corpus	refuses where Spark answers	outcome	not yet: the call array in an inline table, whose foldability is not declared	answered
-a3.k2421	corpus	error text	condition	not yet: the non-scalar function count	UNRESOLVED_ROUTINE
+a3.k2421	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k2432	corpus	refuses where Spark answers	outcome	not yet: the call timestamp in an inline table, whose foldability is not declared	answered
 a3.k2451	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k2462	corpus	refuses where Spark answers	outcome	not yet: the function count_min_sketch	answered
@@ -270,7 +270,7 @@ a3.k597	corpus	refuses where Spark answers	outcome	not yet: the expression IDENT
 a3.k604	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k605	corpus	refuses where Spark answers	outcome	not yet: a recursive common table expression	answered
 a3.k61	corpus	refuses where Spark answers	outcome	not yet: a percentage or accuracy that is no literal, whose foldability the call does not carry	answered
-a3.k627	corpus	error text	condition	not yet: the call timestamp in an inline table, whose foldability is not declared	UNRESOLVED_ROUTINE
+a3.k627	corpus	error text	condition	not yet: the function udf	UNRESOLVED_ROUTINE
 a3.k631	corpus	refuses where Spark answers	outcome	not yet: a call with WITHIN GROUP	answered
 a3.k637	corpus	error text	condition	not yet: the function random_not_exist_func	UNRESOLVED_ROUTINE
 a3.k654	corpus	refuses where Spark answers	outcome	not yet: the expression IDENTIFIER	answered

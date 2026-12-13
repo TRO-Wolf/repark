@@ -506,6 +506,15 @@ impl Binder<'_> {
                 if let Some(read) = self.lateral_read(origin, parts)? {
                     return Ok(read);
                 }
+                if let Some(span) = origin.span()
+                    && self.stand_ins.contains(&(span.start, span.stop))
+                {
+                    let null = Scalar::Null(DataType::Null);
+                    return Ok(Typed {
+                        expr: Bound::Literal(null.clone()),
+                        shape: Shape::Literal(null),
+                    });
+                }
                 Err(self.missing(origin, parts, stack))
             }
         }
@@ -530,6 +539,7 @@ impl Binder<'_> {
                 repark_connector_api::quoted(&parts)
             })
             .collect();
+        let names = self.inputs.dialect.precedence().references(names);
         self.place(
             error(
                 Condition::AmbiguousReference,
@@ -620,7 +630,7 @@ impl Binder<'_> {
         if let Some(stop) = self.unresolved_metadata(parts) {
             return self.refuse(&stop, origin);
         }
-        let proposal: Vec<String> = stack
+        let candidates: Vec<Vec<String>> = stack
             .innermost()
             .map(|scope| {
                 scope
@@ -629,11 +639,16 @@ impl Binder<'_> {
                     .map(|(entry, column)| {
                         let mut named = entry.qualifiers.first().cloned().unwrap_or_default();
                         named.push(column.name.clone());
-                        repark_connector_api::quoted(&named)
+                        named
                     })
                     .collect()
             })
             .unwrap_or_default();
+        let proposal = self
+            .inputs
+            .dialect
+            .precedence()
+            .proposal(parts, &candidates);
         let object = repark_connector_api::quoted(parts);
         let found = if proposal.is_empty() {
             error(

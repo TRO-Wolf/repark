@@ -193,6 +193,18 @@ impl<'a> Binder<'a> {
         else {
             return Err(Error::internal("a call was expected"));
         };
+        if let Some(span) = expr.origin.span()
+            && self.stand_ins.contains(&(span.start, span.stop))
+        {
+            for arg in args {
+                self.expr(arg, stack)?;
+            }
+            let null = Scalar::Null(DataType::Null);
+            return Ok(Typed {
+                expr: Bound::Literal(null.clone()),
+                shape: Shape::Literal(null),
+            });
+        }
         if let Some(row) = crate::structure::constructor(name, scope) {
             return self.structure(&expr.origin, args, row, stack);
         }

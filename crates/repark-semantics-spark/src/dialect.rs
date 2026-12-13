@@ -67,6 +67,10 @@ impl Dialect for Spark {
         &crate::changes::SPARK_CHANGES
     }
 
+    fn precedence(&self) -> &dyn repark_analyzer::Precedence {
+        &crate::precedence::SPARK_PRECEDENCE
+    }
+
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, Unsupported> {
         crate::settings::rules(settings)
     }

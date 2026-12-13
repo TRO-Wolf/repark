@@ -83,10 +83,11 @@ pub(crate) struct Binder<'a> {
     pub expression: Option<(usize, Option<crate::rules::SubqueryPlace>)>,
     pub table_arguments: bool,
     pub metadata: crate::metadata::Metadata,
+    pub stand_ins: Vec<(usize, usize)>,
 }
 
 impl<'a> Binder<'a> {
-    fn new(inputs: &'a Inputs<'a>, origin: &Origin) -> Result<Binder<'a>, Error> {
+    pub(crate) fn new(inputs: &'a Inputs<'a>, origin: &Origin) -> Result<Binder<'a>, Error> {
         let rules = inputs
             .dialect
             .rules(inputs.settings)
@@ -125,6 +126,7 @@ impl<'a> Binder<'a> {
             expression: None,
             table_arguments: false,
             metadata: crate::metadata::Metadata::default(),
+            stand_ins: Vec::new(),
         })
     }
 
@@ -196,7 +198,9 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     };
     reach(query, inputs.text)?;
     let mut binder = Binder::new(inputs, &statement.origin)?;
-    let output = binder.query(query, &[])?;
+    let output = binder
+        .query(query, &[])
+        .map_err(|error| crate::precedence::winner(statement, query, inputs, error))?;
     let bound = Bound::Query(Query {
         input: output.plan,
         columns: output
@@ -217,7 +221,7 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
 fn changed(statement: &Statement, inputs: &Inputs<'_>) -> Option<Result<Bound, Error>> {
     let origin = &statement.origin;
     if let StatementKind::Delete { target, condition } = &statement.kind {
-        return Some(bound_change(inputs, origin, |binder| {
+        return Some(bound_change(statement, inputs, origin, |binder| {
             binder.delete(target, condition.as_ref(), origin)
         }));
     }
@@ -227,7 +231,7 @@ fn changed(statement: &Statement, inputs: &Inputs<'_>) -> Option<Result<Bound, E
         condition,
     } = &statement.kind
     {
-        return Some(bound_change(inputs, origin, |binder| {
+        return Some(bound_change(statement, inputs, origin, |binder| {
             binder.update(target, assignments, condition.as_ref(), origin)
         }));
     }
@@ -239,7 +243,7 @@ fn changed(statement: &Statement, inputs: &Inputs<'_>) -> Option<Result<Bound, E
         schema_evolution,
     } = &statement.kind
     {
-        return Some(bound_change(inputs, origin, |binder| {
+        return Some(bound_change(statement, inputs, origin, |binder| {
             if *schema_evolution {
                 return Err(
                     binder.refuse(&crate::change::form("MERGE WITH SCHEMA EVOLUTION"), origin)
@@ -252,12 +256,14 @@ fn changed(statement: &Statement, inputs: &Inputs<'_>) -> Option<Result<Bound, E
 }
 
 fn bound_change(
+    statement: &Statement,
     inputs: &Inputs<'_>,
     origin: &Origin,
     run: impl FnOnce(&mut Binder<'_>) -> Result<Bound, Error>,
 ) -> Result<Bound, Error> {
     let mut binder = Binder::new(inputs, origin)?;
-    let bound = run(&mut binder)?;
+    let bound =
+        run(&mut binder).map_err(|error| crate::precedence::changed(statement, inputs, error))?;
     if nesting(&bound).is_err() {
         return Err(binder.refuse(&Unsupported::Nesting, origin));
     }

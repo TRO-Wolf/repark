@@ -1,6 +1,6 @@
-use repark_error::Error;
+use repark_error::{Condition, Error};
 use repark_plan_logical::{ColumnId, Expr as Bound, ProjectItem, Reference};
-use repark_plan_spec::{CastMode, Expr, ExprKind, Origin, WrittenType};
+use repark_plan_spec::{CastMode, Expr, ExprKind, Origin, Visit, Walk, WrittenType};
 use repark_types::DataType;
 
 use super::{Keyed, regroup, uses};
@@ -129,9 +129,80 @@ impl Binder<'_> {
         let bound = self.expr(value, &first);
         self.aggregate_input = input;
         self.fallbacks = outer;
-        let mut bound = bound?.expr;
+        let mut bound = bound
+            .map_err(|error| self.output_proposal(value, columns, above, error))?
+            .expr;
         self.lifted(&mut bound, columns, above, project, &value.origin)?;
         Ok(bound)
+    }
+
+    fn output_proposal(
+        &self,
+        value: &Expr,
+        columns: &[OutputItem],
+        above: &Above<'_>,
+        error: Error,
+    ) -> Error {
+        let precedence = self.inputs.dialect.precedence();
+        let at = crate::precedence::span_of(&error);
+        let mut nested = false;
+        value.walk(&mut |visit| {
+            if let Visit::Expr(expr) = visit
+                && matches!(
+                    expr.kind,
+                    ExprKind::ScalarSubquery { .. }
+                        | ExprKind::Exists { .. }
+                        | ExprKind::InSubquery { .. }
+                )
+                && let (Some(span), Some(at)) = (expr.origin.span(), at)
+                && span.start <= at.0
+                && at.1 <= span.stop
+            {
+                nested = true;
+            }
+        });
+        if error.condition() == Condition::AmbiguousReference && !nested {
+            return self.refuse(
+                &Unsupported::Expression("an ambiguous name above an aggregate"),
+                &value.origin,
+            );
+        }
+        let Some(object) = error.parameter("objectName") else {
+            return error;
+        };
+        if nested || !precedence.deferred(error.condition()) {
+            return error;
+        }
+        let candidates: Vec<Vec<String>> = columns
+            .iter()
+            .map(|item| {
+                let mut named = above
+                    .entries
+                    .iter()
+                    .find(|entry| entry.columns.iter().any(|column| column.id == item.id))
+                    .and_then(|entry| entry.qualifiers.first().cloned())
+                    .unwrap_or_default();
+                named.push(item.name.clone());
+                named
+            })
+            .collect();
+        let proposal = precedence.proposal(&unquoted(object), &candidates);
+        let object = object.to_string();
+        let rebuilt = if proposal.is_empty() {
+            crate::expr::error(
+                Condition::UnresolvedColumnWithoutSuggestion,
+                &[("objectName", object)],
+            )
+        } else {
+            crate::expr::error(
+                Condition::UnresolvedColumnWithSuggestion,
+                &[("objectName", object), ("proposal", proposal.join(", "))],
+            )
+        };
+        match error.context() {
+            Some(context) => rebuilt.with_context(context.clone()),
+            None => rebuilt,
+        }
     }
 
     fn lifted(
@@ -274,4 +345,24 @@ fn keys_of(above: &Above<'_>) -> ScopeStack {
             })
             .collect(),
     )
+}
+
+fn unquoted(object: &str) -> Vec<String> {
+    let mut parts = Vec::new();
+    let mut current = String::new();
+    let mut inside = false;
+    let mut chars = object.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match (ch, inside) {
+            ('`', true) if chars.peek() == Some(&'`') => {
+                current.push('`');
+                chars.next();
+            }
+            ('`', _) => inside = !inside,
+            ('.', false) => parts.push(std::mem::take(&mut current)),
+            (other, _) => current.push(other),
+        }
+    }
+    parts.push(current);
+    parts
 }

@@ -1,5 +1,5 @@
 use repark_conf::Snapshot;
-use repark_error::Error;
+use repark_error::{Condition, Error};
 use repark_function_api::{Argument, Coercion, FunctionId, Mode};
 use repark_plan_logical::FrameUnit;
 use repark_plan_spec::{BinaryOp, Expr, LikeKind, UnaryOp};
@@ -770,6 +770,63 @@ pub trait ChangeRules {
     fn refuse(&self, refusal: &ChangeRefusal<'_>) -> Error;
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Seat {
+    Items,
+    Grouping,
+    Having,
+    HavingAggregate,
+    Order,
+    Other,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Standing {
+    Column(Seat),
+    Call(Seat),
+}
+
+pub trait Precedence {
+    fn calls_first(&self) -> bool {
+        false
+    }
+
+    fn registered(&self, _name: &str) -> bool {
+        false
+    }
+
+    fn yields(&self, _condition: Condition, _at: Seat, _before: Standing) -> bool {
+        false
+    }
+
+    fn deferred(&self, _condition: Condition) -> bool {
+        false
+    }
+
+    fn eager(&self, _condition: Condition) -> bool {
+        false
+    }
+
+    fn late(&self, _condition: Condition) -> bool {
+        false
+    }
+
+    fn references(&self, names: Vec<String>) -> Vec<String> {
+        names
+    }
+
+    fn proposal(&self, _written: &[String], candidates: &[Vec<String>]) -> Vec<String> {
+        candidates
+            .iter()
+            .map(|parts| repark_connector_api::quoted(parts))
+            .collect()
+    }
+}
+
+pub struct Unranked;
+
+impl Precedence for Unranked {}
+
 pub trait Dialect {
     fn joins(&self) -> &dyn JoinRules;
 
@@ -794,6 +851,10 @@ pub trait Dialect {
     fn generators(&self) -> &dyn GeneratorRules;
 
     fn changes(&self) -> &dyn ChangeRules;
+
+    fn precedence(&self) -> &dyn Precedence {
+        &Unranked
+    }
 
     fn rules(&self, settings: &Snapshot) -> Result<Rules<'_>, crate::Unsupported>;
 }

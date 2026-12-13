@@ -35,6 +35,7 @@ pub enum Unsupported {
     Expression(&'static str),
     GroupKey(&'static str),
     UnknownFunction(String),
+    ArgumentCount(String, usize),
     CallForm(&'static str),
     Constructor(&'static str),
     FunctionKind(String),
@@ -104,6 +105,11 @@ impl Unsupported {
             Unsupported::GroupKey(kind) => (*kind).to_string(),
             Unsupported::UnknownFunction(name) => {
                 format!("the function {name}, which the function lookup does not hold")
+            }
+            Unsupported::ArgumentCount(name, count) => {
+                format!(
+                    "the function {name} with an argument count of {count}, which it does not take"
+                )
             }
             Unsupported::CallForm(form) => format!("a call with {form}"),
             Unsupported::Constructor(what) => (*what).to_string(),
@@ -205,6 +211,7 @@ impl Unsupported {
             | Unsupported::Expression(_)
             | Unsupported::GroupKey(_)
             | Unsupported::UnknownFunction(_)
+            | Unsupported::ArgumentCount(..)
             | Unsupported::Conversion(_)
             | Unsupported::InlineCall(_)
             | Unsupported::OutputName(_)

@@ -226,17 +226,16 @@ impl Binder<'_> {
         let Some(name) = error.parameter("objectName") else {
             return error;
         };
-        let mut names: Vec<String> = candidates
+        let names: Vec<String> = candidates
             .innermost()
             .map(|scope| {
                 scope
                     .columns()
                     .filter(|(_, column)| column.access == Access::Visible)
-                    .map(|(_, column)| crate::expr::quoted(&column.name))
+                    .map(|(_, column)| column.name.clone())
                     .collect()
             })
             .unwrap_or_default();
-        names.sort();
         let rules = self.inputs.dialect.changes();
         let merged = rules.refuse(&ChangeRefusal::Unresolved {
             name,
