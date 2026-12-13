@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +32,9 @@ HEADING_PATTERN = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$")
 HEADING_LINK_PATTERN = re.compile(r"!?\[([^\]]*)\]\([^()]*\)")
 DOCS_CELL_PATTERN = re.compile(r"(?<![\w./-])docs:\s*([^\s|`]+)")
 ALLOWLIST_ENTRY = re.compile(r"[^\s:]+:\S+")
+_LINKS: dict[str, bool] = {}
+_TARGETS: dict[str, tuple[bool, bool]] = {}
+_CANONICAL: dict[str, bool] = {}
 
 
 def tracked_paths(repo: Path) -> list[str]:
@@ -102,6 +107,49 @@ def resolve_target(repo: Path, base: Path, local: str) -> tuple[str | None, bool
     return relative, resolved.exists(), resolved.is_dir()
 
 
+def _is_link(absolute: str) -> bool:
+    if absolute not in _LINKS:
+        try:
+            _LINKS[absolute] = stat.S_ISLNK(Path(absolute).lstat().st_mode)
+        except OSError:
+            _LINKS[absolute] = False
+    return _LINKS[absolute]
+
+
+def _is_canonical(root: str) -> bool:
+    if root not in _CANONICAL:
+        _CANONICAL[root] = root != "/" and os.path.realpath(root) == root
+    return _CANONICAL[root]
+
+
+def _resolve_cached(repo: Path, base: Path, local: str) -> tuple[str | None, bool, bool]:
+    root, start = str(repo), str(base)
+    if (
+        "\0" in local
+        or local.startswith("/")
+        or not _is_canonical(root)
+        or not (start == root or start.startswith(f"{root}/"))
+    ):
+        return resolve_target(repo, base, local)
+    parts: list[str] = []
+    for name in f"{start[len(root) :]}/{local}".split("/"):
+        if not name or name == ".":
+            continue
+        if name == "..":
+            if not parts:
+                return resolve_target(repo, base, local)
+            parts.pop()
+            continue
+        parts.append(name)
+        if _is_link(f"{root}/{'/'.join(parts)}"):
+            return resolve_target(repo, base, local)
+    absolute = f"{root}/{'/'.join(parts)}" if parts else root
+    if absolute not in _TARGETS:
+        _TARGETS[absolute] = (Path(absolute).exists(), Path(absolute).is_dir())
+    exists, is_directory = _TARGETS[absolute]
+    return "/".join(parts) or ".", exists, is_directory
+
+
 def local_target(target: str) -> str:
     """The on-disk part of a link target: angle brackets and title stripped."""
     cleaned = target.strip()
@@ -113,20 +161,25 @@ def local_target(target: str) -> str:
 
 
 def _is_tracked_target(
-    relative: str, is_directory: bool, tracked: frozenset[str], tracked_list: list[str]
+    relative: str, is_directory: bool, tracked: frozenset[str], directories: frozenset[str]
 ) -> bool:
     """Whether git tracks the target: a file by name, a directory by anything beneath it."""
     if not is_directory:
         return relative in tracked
-    prefix = f"{relative}/"
-    return any(entry.startswith(prefix) for entry in tracked_list)
+    return relative in directories
+
+
+def _tracked_directories(tracked_list: list[str]) -> frozenset[str]:
+    return frozenset(
+        entry[:index] for entry in tracked_list for index, char in enumerate(entry) if char == "/"
+    )
 
 
 def scan_file(
     repo: Path,
     relative: str,
     tracked: frozenset[str],
-    tracked_list: list[str],
+    directories: frozenset[str],
     anchors: dict[str, frozenset[str]],
 ) -> tuple[list[tuple[int, str, str]], int]:
     """(line, raw target, reason) findings for one tracked markdown file, and links checked."""
@@ -164,7 +217,7 @@ def scan_file(
             if local.startswith("/") or local.lower().startswith(EXTERNAL_PREFIXES):
                 continue
             checked += 1
-            posix, exists, is_directory = resolve_target(repo, source.parent, local)
+            posix, exists, is_directory = _resolve_cached(repo, source.parent, local)
             if posix is None:
                 findings.append((number, raw, ESCAPED))
                 continue
@@ -175,7 +228,7 @@ def scan_file(
                     continue
                 findings.append((number, raw, MISSING))
                 continue
-            if not _is_tracked_target(posix, is_directory, tracked, tracked_list):
+            if not _is_tracked_target(posix, is_directory, tracked, directories):
                 findings.append((number, raw, UNTRACKED))
                 continue
             if fragment and posix.endswith(".md"):
@@ -190,14 +243,14 @@ def scan_file(
                     continue
                 checked += 1
                 local, fragment = token.partition("#")[0], token.partition("#")[2]
-                posix, exists, is_directory = resolve_target(repo, repo, local)
+                posix, exists, is_directory = _resolve_cached(repo, repo, local)
                 if posix is None:
                     findings.append((number, token, ESCAPED))
                     continue
                 if not exists:
                     findings.append((number, token, MISSING))
                     continue
-                if not _is_tracked_target(posix, is_directory, tracked, tracked_list):
+                if not _is_tracked_target(posix, is_directory, tracked, directories):
                     findings.append((number, token, UNTRACKED))
                     continue
                 if fragment and posix.endswith(".md"):
@@ -218,13 +271,14 @@ def run(repo: Path) -> int:
         allowlist = load_allowlist(repo)
         tracked_list = tracked_paths(repo)
         tracked = frozenset(tracked_list)
+        directories = _tracked_directories(tracked_list)
         documents = [path for path in tracked_list if path.endswith(".md")]
         anchors: dict[str, frozenset[str]] = {}
         broken: list[str] = []
         matched: set[str] = set()
         checked = 0
         for relative in documents:
-            findings, links = scan_file(repo, relative, tracked, tracked_list, anchors)
+            findings, links = scan_file(repo, relative, tracked, directories, anchors)
             checked += links
             for number, raw, reason in findings:
                 key = f"{relative}:{raw}"

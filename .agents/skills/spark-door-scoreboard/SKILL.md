@@ -398,7 +398,9 @@ recorded on the
 ## 11. Iceberg
 
 This scoreboard does not cover Iceberg: its writes are plain local Parquet, and the audit kept its
-table probes out of the comparable set. For Iceberg parity, use the declared divergences and backlog
+table probes out of the comparable set. For Iceberg parity, use the 842-cell statement matrix over
+local catalogs, [ice-parity-matrix](../ice-parity-matrix/SKILL.md) (in the repository since
+2026-12-10), the declared divergences and backlog
 in the parity registry, [docs/spark-sql-iceberg-parity.md](../../../docs/spark-sql-iceberg-parity.md),
 and the AWS acceptance matrix,
 [python/repark/tests/parity/test_aws_acceptance_flat_matrix.py](../../../python/repark/tests/parity/test_aws_acceptance_flat_matrix.py)

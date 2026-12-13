@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Night Board 12-11</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ground: #F2F5F7; --panel: #FFFFFF; --ink: #16222A; --muted: #556874; --rule: #D3DCE2;
+  --accent: #0E6C88; --accent-soft: #DCEBF0;
+  --good: #1F7A4D; --good-soft: #DDF0E5; --warn: #8A5A00; --warn-soft: #F6EBD0; --hold: #5B6B76; --hold-soft: #E4EAEE;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --body: "IBM Plex Sans", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ground: #0E1418; --panel: #162027; --ink: #E4ECF0; --muted: #94A6B1; --rule: #2A3841;
+  --accent: #4DB1CF; --accent-soft: #15323C;
+  --good: #6CC799; --good-soft: #163325; --warn: #E0B15A; --warn-soft: #3A2E12; --hold: #A3B2BC; --hold-soft: #232F37;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --ground: #0E1418; --panel: #162027; --ink: #E4ECF0; --muted: #94A6B1; --rule: #2A3841;
+  --accent: #4DB1CF; --accent-soft: #15323C;
+  --good: #6CC799; --good-soft: #163325; --warn: #E0B15A; --warn-soft: #3A2E12; --hold: #A3B2BC; --hold-soft: #232F37;
+  color-scheme: dark }
+body { background: var(--ground); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 60rem; margin: 0 auto; padding-block: 2rem 3rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 2rem; }
+header { display: flex; flex-direction: column; gap: .4rem; border-bottom: 2px solid var(--accent); padding-bottom: 1rem; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: var(--display); font-weight: 600; font-size: 2rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.3rem; margin: 0 0 .6rem; text-wrap: balance; }
+p { margin: 0; max-width: 65ch; }
+.lede { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: .7rem; min-width: 0; }
+.strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.fig { background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 1rem; display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.fig .name { font-family: var(--display); font-weight: 500; font-size: 1rem; color: var(--muted); }
+.fig .num { font-family: var(--display); font-weight: 600; font-size: 2.3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fig .of, .fig .when { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fig .second { border-top: 1px solid var(--rule); margin-top: .4rem; padding-top: .4rem; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; background: var(--panel); border: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+th, td { text-align: left; padding: .55rem .75rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--display); font-weight: 600; color: var(--muted); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+code, .id { font-family: var(--mono); font-size: .86em; }
+.chip { display: inline-block; font-family: var(--mono); font-size: .74rem; padding: .1rem .45rem; border-radius: 2px; white-space: nowrap; }
+.chip.good { background: var(--good-soft); color: var(--good); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.hold { background: var(--hold-soft); color: var(--hold); }
+ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .4rem; max-width: 65ch; }
+ol { margin: 0; padding-left: 1.3rem; display: flex; flex-direction: column; gap: .5rem; max-width: 65ch; }
+.note { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: .7rem .9rem; }
+footer { color: var(--muted); font-size: .85rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="eyebrow">RePark · orchestrator status · 2026-12-11 09:51Z</span>
+  <h1>The night's engine work: six units merged, nothing running</h1>
+  <p class="lede">From the owner's word of 12-10 21:14Z to the end of the eight-hour window at 12-11 10:19Z. Main is at <code>0ed18f39b</code>. Every merge was checked against the tree that was reviewed.</p>
+</header>
+
+<section>
+  <h2>The three percentages</h2>
+  <div class="strip">
+    <div class="fig">
+      <span class="name">Own query engine</span>
+      <span class="num">30.2%</span>
+      <span class="of">21,188 of 70,201 corpus statements bound in full, with stand-in tables</span>
+      <span class="second">14.5% (10,212) with an empty catalog</span>
+      <span class="when">Measured 12-11 09:51Z at <code>0ed18f39b</code>. Binding only; 0 invalid plans.</span>
+    </div>
+    <div class="fig">
+      <span class="name">Spark door</span>
+      <span class="num">55.5%</span>
+      <span class="of">9,238 of 16,645 comparable cells equal to Spark 4.1.2</span>
+      <span class="when">Measured 12-10 about 00:45Z at <code>a93d0bedc</code>. Not re-measured: no Spark-door code merged since.</span>
+    </div>
+    <div class="fig">
+      <span class="name">Iceberg</span>
+      <span class="num">99.2%</span>
+      <span class="of">704 of 710 matrix cells Spark answers</span>
+      <span class="second">17.7% (26 of 147) of the audit's gap list closed</span>
+      <span class="when">Measured 12-10 about 01:05Z at <code>a93d0bedc</code>. Not re-measured. The open risk sits in the gap list.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What merged</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>PR</th><th>Unit</th><th>What it does</th><th class="n">Bound, stand-ins</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td class="id">#1570</td><td>FIX1</td><td>One wrong accept removed; the corpus tool validates every bound plan</td><td class="n">20,908</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1571</td><td>SUB1</td><td>A scalar, EXISTS or IN subquery reads the outer row inside its FROM</td><td class="n">20,981 (+73)</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1572</td><td>LCA1</td><td>A lateral column alias binds in a grouped query</td><td class="n">21,022 (+41)</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1573</td><td>MC1</td><td>A read of an Iceberg metadata column binds as a scan read</td><td class="n">21,176 (+156)</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1575</td><td>CANON1</td><td>An expression equal to a GROUP BY key in Spark's canonical form is that key; 26 statements stop giving a condition Spark does not give</td><td class="n">21,188 (+12)</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1576</td><td>NAMES1</td><td>A call written by a synonym is named as Spark names it; 52 bound statements now carry Spark's column name</td><td class="n">21,188 (0)</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1574</td><td>Maps</td><td>The analyzer's source map says what each file is (24,542 to 7,012 bytes); its rules moved word for word into the contract</td><td class="n">docs</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1563</td><td>Dependabot</td><td>Five action bumps</td><td class="n">CI</td><td><span class="chip good">merged</span></td></tr>
+      <tr><td class="id">#1564</td><td>Dependabot</td><td>Nineteen cargo bumps, six checks failed, major jumps</td><td class="n">n/a</td><td><span class="chip hold">closed</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>The owner's three-item order (outer references in subqueries, lateral column aliases, the <code>_row_id</code> metadata column) is complete. CANON1 and NAMES1 were started under the eight-hour word.</p>
+</section>
+
+<section>
+  <h2>What did not go well</h2>
+  <ul>
+    <li><strong>Three wrong statements of mine, each corrected.</strong> That ungrouped queries already bind lateral aliases (they do not). That 44 statements were blocked on expression equality (measurement showed 6). And a merge of main into a lane, which conflicted; nothing was pushed.</li>
+    <li><strong>CANON1 cost far too much:</strong> a measurer, a builder and four fix sessions for 12 statements. It should have been cut to what its measurement justified.</li>
+    <li><strong>Two design calls were too blunt and were reversed:</strong> a text check for function names in the wrong layer, and making a one-argument <code>log</code> fall back, which cost ten correct binds until it was changed.</li>
+    <li><strong>A critic found a real wrong accept in CANON1</strong> (date and interval chains reordered). It was fixed before merge, with 28 cells that may not bind.</li>
+  </ul>
+  <p class="note">What worked: measuring Spark in a session of its own before building. Each measurer took about ten minutes, and twice corrected the premise before a builder spent anything on it.</p>
+</section>
+
+<section>
+  <h2>Found on main along the way</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Finding</th><th>Where</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td><code>GROUP BY k + 1 HAVING k + 1 > 2 ORDER BY k + 1</code> bound; Spark refuses it</td><td>card CANON1-C2</td><td><span class="chip good">fixed in #1575</span></td></tr>
+      <tr><td>A call written by a synonym was named in the engine's spelling, in every select list</td><td>card CANON1-C3</td><td><span class="chip good">fixed in #1576</span></td></tr>
+      <tr><td><code>ceil</code> and <code>floor</code> with a scale were named in upper case; 20 corpus statements</td><td>card NAMES1-C1</td><td><span class="chip good">fixed in #1576</span></td></tr>
+      <tr><td>DOUBLE-DECIMAL-DATAFRAME-1: all eight cells still differ from Spark</td><td>measured read-only on the 12-09 package</td><td><span class="chip warn">open, S1, Spark door paused</span></td></tr>
+      <tr><td>Thirteen places where a moved map row and a contract card may disagree</td><td>card MAPS1-C1</td><td><span class="chip warn">to verify against code</span></td></tr>
+      <tr><td><code>round(a)</code> is named <code>round(a)</code>; Spark names it <code>round(a, 0)</code></td><td>cards A3f-S3, NAMES1-C2</td><td><span class="chip warn">open</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Decisions waiting for the owner</h2>
+  <p>The eight-hour window ends at 10:19Z. Nothing new was started after the last merge.</p>
+  <ol>
+    <li><strong>The next engine unit.</strong> Largest named stops with stand-in tables: a function the lookup does not hold (1,404), the output name of a call (136), a recursive common table expression (120), an unresolvable table function (92), a collation (85), <code>FILTER</code> (81). Recommended: measure the 1,404 first, to see how many distinct functions they are.</li>
+    <li><strong>The dialect's grid-test map</strong> is 72 bytes from its ceiling. Recommended: the same word-for-word move into the contract, before the next grid test.</li>
+    <li><strong>Card MAPS1-C1.</strong> Recommended: one read-only session that checks the thirteen places against the code.</li>
+    <li><strong>A patch-only cargo update</strong> stays an offer; the lockfile is the owner's.</li>
+    <li><strong>Not started:</strong> extending the Iceberg matrix; the version 3 <code>_deleted</code> stand-in; condensing the dialect crate's own map.</li>
+  </ol>
+</section>
+
+<footer>
+  Sources: GitHub pull requests #1563 to #1576 of the repository; the corpus counts of each unit's own run at its head (70,201 statements, stand-in tables and empty catalog); the Spark-door scoreboard and the Iceberg matrix as measured on 12-10; the analyzer's contract cards. In force and unchanged: one engine lane at a time; the Spark-door pause; clerks on Haiku; no map ceiling raised.
+</footer>
+</div>
+</body>
+</html>

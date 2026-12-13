@@ -26,6 +26,15 @@ pub struct EngineContext<'a> {
     pub session_time_zone: SessionTimeZone,
     pub temp_views: Option<&'a dyn TempViewSession>,
     pub verbatim_override: Option<bool>,
+    pub origin: StatementOrigin,
+    pub original_text: Option<&'a str>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum StatementOrigin {
+    User,
+    #[default]
+    Plumbing,
 }
 
 #[allow(clippy::missing_errors_doc)]
@@ -78,6 +87,8 @@ impl<'a> EngineContext<'a> {
             session_time_zone,
             temp_views: None,
             verbatim_override: None,
+            origin: StatementOrigin::Plumbing,
+            original_text: None,
         }
     }
 }

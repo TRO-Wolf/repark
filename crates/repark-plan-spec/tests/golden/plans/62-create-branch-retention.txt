@@ -1,0 +1,12 @@
+ALTER TABLE mem.ns.events CREATE BRANCH audit RETAIN 5 DAYS WITH SNAPSHOT RETENTION 3 SNAPSHOTS 7 DAYS
+
+(AlterTable @0-101/1:0
+  :name ["mem" "ns" "events"]
+  :action (CreateRef
+    :kind Branch
+    :name "audit"
+    :mode Create
+    :snapshot_id -
+    :snapshots_to_keep 3
+    :snapshot_age_ms 604800000
+    :ref_age_ms 432000000))

@@ -1,0 +1,47 @@
+grp.G01	SELECT k, v, grouping(k) AS gk, grouping(v) AS gv, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v)	k:int; v:int; gk:tinyint!; gv:tinyint!; c:bigint!
+grp.G02	SELECT k, v, grouping(k), grouping(v), count(*) FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; grouping(k):tinyint!; grouping(v):tinyint!; count(1):bigint!
+grp.G03	SELECT k, v, grouping(k) AS gk, grouping(v) AS gv FROM ice.ns.d GROUP BY GROUPING SETS ((k), (v), ())	k:int; v:int; gk:tinyint!; gv:tinyint!
+grp.G04	SELECT k, v, grouping_id() AS g, count(*) AS c FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; g:bigint!; c:bigint!
+grp.G05	SELECT k, v, grouping_id(k, v) AS g FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; g:bigint!
+grp.G09	SELECT k, v, grouping__id AS g, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v)	k:int; v:int; g:bigint!; c:bigint!
+grp.G10	SELECT k, v, grouping__id FROM ice.ns.d GROUP BY GROUPING SETS ((k, v), (k), (k))	k:int!; v:int; grouping__id:bigint!
+grp.G11	SELECT k, grouping(k) AS gk, grouping_id() AS g, count(*) AS c FROM ice.ns.d GROUP BY GROUPING SETS ((k), (k), ())	k:int; gk:tinyint!; g:bigint!; c:bigint!
+grp.G12	SELECT grouping(v) AS gv, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v)	gv:tinyint!; c:bigint!
+grp.G13	SELECT k, grouping(k), grouping_id(), grouping_id(k, v), grouping__id FROM ice.ns.d GROUP BY ROLLUP(k, v)	k:int; grouping(k):tinyint!; grouping_id():bigint!; grouping_id(k, v):bigint!; grouping__id:bigint!
+grp.G14	SELECT k, v, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v) HAVING grouping(v) = 1	k:int; v:int; c:bigint!
+grp.G15	SELECT k, v, count(*) AS c FROM ice.ns.d GROUP BY CUBE(k, v) HAVING grouping_id() = 2	k:int; v:int; c:bigint!
+grp.G16	SELECT k, v, count(*) AS c FROM ice.ns.d GROUP BY CUBE(k, v) HAVING grouping__id > 0	k:int; v:int; c:bigint!
+grp.G17	SELECT k, v, grouping(k) AS gk FROM ice.ns.d GROUP BY CUBE(k, v) HAVING gk = 1	k:int; v:int; gk:tinyint!
+grp.G18	SELECT k, v, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v) ORDER BY grouping(k), grouping(v), k, v	k:int; v:int; c:bigint!
+grp.G19	SELECT k, v, count(*) AS c FROM ice.ns.d GROUP BY CUBE(k, v) ORDER BY grouping_id() DESC, k, v LIMIT 4	k:int; v:int; c:bigint!
+grp.G20	SELECT k, v FROM ice.ns.d GROUP BY CUBE(k, v) ORDER BY grouping__id, k NULLS LAST, v NULLS LAST LIMIT 5	k:int; v:int
+grp.G21	SELECT k, v, grouping(k) + grouping(v) AS s, grouping(k) * 2 + 1 AS t FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; s:tinyint!; t:int!
+grp.G22	SELECT k, v, grouping_id() + 1 AS t FROM ice.ns.d GROUP BY ROLLUP(k, v)	k:int; v:int; t:bigint!
+grp.G23	SELECT CASE WHEN grouping(k) = 1 THEN -1 ELSE k END AS kk, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k)	kk:int; c:bigint!
+grp.G24	SELECT CASE grouping_id() WHEN 0 THEN 'detail' WHEN 1 THEN 'k' ELSE 'all' END AS lvl, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v)	lvl:string!; c:bigint!
+grp.G25	SELECT k, grouping(k) = 0 AND k > 1 AS b FROM ice.ns.d GROUP BY ROLLUP(k)	k:int; b:boolean
+grp.G26	SELECT coalesce(k, grouping(k) * 100) AS x FROM ice.ns.d GROUP BY ROLLUP(k)	x:int!
+grp.G31	SELECT d.k, grouping(d.k) AS gk FROM ice.ns.d GROUP BY ROLLUP(k)	k:int; gk:tinyint!
+grp.G32	SELECT k, grouping(K) AS gk FROM ice.ns.d GROUP BY ROLLUP(k)	k:int; gk:tinyint!
+grp.G37	SELECT GROUPING(k), Grouping_Id(), GROUPING__ID FROM ice.ns.d GROUP BY ROLLUP(k)	grouping(k):tinyint!; grouping_id():bigint!; grouping__id:bigint!
+grp.G38	SELECT k, grouping_id(d.k) FROM ice.ns.d GROUP BY ROLLUP(k)	k:int; grouping_id(k):bigint!
+grp.G49	SELECT k, v, grouping(k) AS gk, grouping_id(k, v) AS g FROM ice.ns.d GROUP BY k, ROLLUP(v)	k:int!; v:int; gk:tinyint!; g:bigint!
+grp.G50	SELECT k, v, grouping_id() AS g FROM ice.ns.d GROUP BY ROLLUP(k), CUBE(v)	k:int; v:int; g:bigint!
+grp.G51	SELECT k, grouping_id(k) AS g FROM ice.ns.d GROUP BY ROLLUP(k, k)	k:int; g:bigint!
+grp.G52	SELECT k, v, grouping(k) AS gk, grouping(v) AS gv, grouping_id() AS g FROM ice.ns.d GROUP BY GROUPING SETS ((v), (k), (v, k), ())	k:int; v:int; gk:tinyint!; gv:tinyint!; g:bigint!
+grp.G54	SELECT k, count(*) FROM ice.ns.d GROUP BY ROLLUP(k) ORDER BY grouping(k) DESC, k LIMIT 2	k:int; count(1):bigint!
+grp.G55	SELECT k, v, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k, v) HAVING grouping(v) = 1 AND c > 1	k:int; v:int; c:bigint!
+grp.G56	SELECT k, v, grouping(k) AS gk FROM ice.ns.d GROUP BY CUBE(k, v) ORDER BY gk, k, v	k:int; v:int; gk:tinyint!
+grp.G59	SELECT k, v, grouping_id(k, v) + grouping(k) AS s FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; s:bigint!
+grp.G60	SELECT k, v, grouping__id + 1 AS g1 FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; g1:bigint!
+grp.G63	SELECT k, v, grouping(v) AS gv FROM ice.ns.d GROUP BY ROLLUP(k, v) ORDER BY k, grouping(v), v	k:int; v:int; gv:tinyint!
+grp.G64	SELECT `grouping__id` AS g, k FROM ice.ns.d GROUP BY ROLLUP(k)	g:bigint!; k:int
+grp.H03	SELECT k AS x, grouping_id() AS g, grouping__id AS h FROM ice.ns.d GROUP BY ROLLUP(x)	x:int; g:bigint!; h:bigint!
+grp.H05	SELECT k, grouping(d.k) FROM ice.ns.d GROUP BY ROLLUP(d.k)	k:int; grouping(k):tinyint!
+grp.H15	SELECT grouping__id AS g, count(*) AS c FROM (SELECT k AS grouping__id FROM ice.ns.d) t GROUP BY ROLLUP(grouping__id)	g:int; c:bigint!
+grp.H16	SELECT k, v, grouping(K), GROUPING_ID(K, V) FROM ice.ns.d GROUP BY CUBE(k, v)	k:int; v:int; grouping(K):tinyint!; grouping_id(K, V):bigint!
+grp.H17	SELECT k, grouping(k) AS gk FROM ice.ns.d GROUP BY ROLLUP(k) ORDER BY 2 DESC, 1	k:int; gk:tinyint!
+grp.I02	SELECT k, count(*) AS c FROM ice.ns.d GROUP BY ROLLUP(k) HAVING grouping(k) = 1	k:int; c:bigint!
+grp.I03	SELECT k, v, grouping(v) AS gv FROM ice.ns.d GROUP BY ROLLUP(k, v) ORDER BY grouping(k) DESC, k, v LIMIT 3	k:int; v:int; gv:tinyint!
+grp.G46	SELECT grouping_id() AS g, grouping(c0) AS g0, grouping(c32) AS g32, count(*) AS c FROM (SELECT k + 0 AS c0, k + 1 AS c1, k + 2 AS c2, k + 3 AS c3, k + 4 AS c4, k + 5 AS c5, k + 6 AS c6, k + 7 AS c7, k + 8 AS c8, k + 9 AS c9, k + 10 AS c10, k + 11 AS c11, k + 12 AS c12, k + 13 AS c13, k + 14 AS c14, k + 15 AS c15, k + 16 AS c16, k + 17 AS c17, k + 18 AS c18, k + 19 AS c19, k + 20 AS c20, k + 21 AS c21, k + 22 AS c22, k + 23 AS c23, k + 24 AS c24, k + 25 AS c25, k + 26 AS c26, k + 27 AS c27, k + 28 AS c28, k + 29 AS c29, k + 30 AS c30, k + 31 AS c31, k + 32 AS c32, k + 33 AS c33, k + 34 AS c34, k + 35 AS c35, k + 36 AS c36, k + 37 AS c37, k + 38 AS c38, k + 39 AS c39, k + 40 AS c40, k + 41 AS c41, k + 42 AS c42, k + 43 AS c43, k + 44 AS c44, k + 45 AS c45, k + 46 AS c46, k + 47 AS c47, k + 48 AS c48, k + 49 AS c49, k + 50 AS c50, k + 51 AS c51, k + 52 AS c52, k + 53 AS c53, k + 54 AS c54, k + 55 AS c55, k + 56 AS c56, k + 57 AS c57, k + 58 AS c58, k + 59 AS c59, k + 60 AS c60, k + 61 AS c61, k + 62 AS c62, k + 63 AS c63, k + 64 AS c64 FROM ice.ns.d) w GROUP BY GROUPING SETS ((c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31, c32), ())	g:bigint!; g0:tinyint!; g32:tinyint!; c:bigint!
+grp.G47	SELECT grouping_id() AS g, grouping(c0) AS g0, grouping(c63) AS g63 FROM (SELECT k + 0 AS c0, k + 1 AS c1, k + 2 AS c2, k + 3 AS c3, k + 4 AS c4, k + 5 AS c5, k + 6 AS c6, k + 7 AS c7, k + 8 AS c8, k + 9 AS c9, k + 10 AS c10, k + 11 AS c11, k + 12 AS c12, k + 13 AS c13, k + 14 AS c14, k + 15 AS c15, k + 16 AS c16, k + 17 AS c17, k + 18 AS c18, k + 19 AS c19, k + 20 AS c20, k + 21 AS c21, k + 22 AS c22, k + 23 AS c23, k + 24 AS c24, k + 25 AS c25, k + 26 AS c26, k + 27 AS c27, k + 28 AS c28, k + 29 AS c29, k + 30 AS c30, k + 31 AS c31, k + 32 AS c32, k + 33 AS c33, k + 34 AS c34, k + 35 AS c35, k + 36 AS c36, k + 37 AS c37, k + 38 AS c38, k + 39 AS c39, k + 40 AS c40, k + 41 AS c41, k + 42 AS c42, k + 43 AS c43, k + 44 AS c44, k + 45 AS c45, k + 46 AS c46, k + 47 AS c47, k + 48 AS c48, k + 49 AS c49, k + 50 AS c50, k + 51 AS c51, k + 52 AS c52, k + 53 AS c53, k + 54 AS c54, k + 55 AS c55, k + 56 AS c56, k + 57 AS c57, k + 58 AS c58, k + 59 AS c59, k + 60 AS c60, k + 61 AS c61, k + 62 AS c62, k + 63 AS c63, k + 64 AS c64 FROM ice.ns.d) w GROUP BY GROUPING SETS ((c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26, c27, c28, c29, c30, c31, c32, c33, c34, c35, c36, c37, c38, c39, c40, c41, c42, c43, c44, c45, c46, c47, c48, c49, c50, c51, c52, c53, c54, c55, c56, c57, c58, c59, c60, c61, c62, c63), (c0), ())	g:bigint!; g0:tinyint!; g63:tinyint!

@@ -1,0 +1,1507 @@
+cell	map_key.int
+request	c06776faf04d8d61bd70df29863fbd9ffae61b7ba24091d86c4e42ced94a8eec
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1, 1, 1, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	5bf1c7b71eb063204de242121c47f61653efd2906699ce339370eff2f5d1f09a
+end
+cell	map_key.long
+request	fc3d80f3b9aa04e92134868d1e518b73adbd40f899fd6643985df8fc2eb4900d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1L, 1, 1L, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	ef76936f69ed16bf90436c9c6700452f1887f8877e2947f04e83b3f0bd36183a
+end
+cell	map_key.byte
+request	2b918ac82b3cb30e7065dfaa4a5b40136224a2c9d482746dddc871ababa10eea
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1Y, 1, 1Y, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	8f32d8240e78fa48abbe939247d45d8dd5accb01d3f49e2c5f93e7c10b6204cf
+end
+cell	map_key.short
+request	359a7edc79258964cbbe15818359f30477ac098d9aacfc49e7240eaa79db4621
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1S, 1, 1S, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	aa52f6a042c0733550e4a1906fdba92c239704b348064e20c5730b448c4d97d7
+end
+cell	map_key.double
+request	c5b0f56724dbb5890ff7ed1da49204cd6aaf339ad716f938e90c63d53605c525
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1.5D, 1, 1.5D, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1.5
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1.5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1.5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	87a1ec44f22b513a18a9c376f10f292e6175cac7c905cb1153a0f93953c2a8ae
+end
+cell	map_key.double_big
+request	517a1b09955e0a063c273e01c00646547d8998858bd353f31c74a1868fc1782d
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1e20D, 1, 1e20D, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1.0E20
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1.0E20 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1.0E20 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	1e65518ffacc77b5165c8778e606710a7145889d10f7d0b50012fd2f78c9e56c
+end
+cell	map_key.double_small
+request	8b74abba406f5a56b3dc8b6f5690f556da75650d2c7c78045841b2f8eb47b1f5
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1e-5D, 1, 1e-5D, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1.0E-5
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1.0E-5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1.0E-5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	b16080e0029f9462267901a407a933400d3fa030aa750874aed11b17d0367cdb
+end
+cell	map_key.double_nan
+request	0fca2dff95e4ac96356f17fb6c444db69b7422393c65d52923448c9e8e4bba5b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST('NaN' AS DOUBLE), 1, CAST('NaN' AS DOUBLE), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	NaN
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key NaN was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key NaN was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	8f4ae854dc20470a53c4b52dcc93b1dd30ca6fd752c7bbd5467be09f42cedeae
+end
+cell	map_key.double_zero
+request	cf1ccd7f0a8aaea7d48518d9e3d18a6b6da9fbcc822e5f8b4cf18a7b0676ea83
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(-0.0D, 1, -0.0D, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	-0.0
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key -0.0 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key -0.0 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	0b9ab7b81e99c63516ad67bc0119b8084e88ac0d7db12e499c6a977a11170dd2
+end
+cell	map_key.float
+request	b8f82200366bfce9fd30b38c6a5dfd6716b14aa1dee7e17f801e874fb1709e79
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(1.5 AS FLOAT), 1, CAST(1.5 AS FLOAT), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1.5
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1.5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1.5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	ea8e10c5a99c5f7e3af351e68355800f0051046071d463331ca4fb752139e5e2
+end
+cell	map_key.float_big
+request	48db03a3167dba3055087021c6200eed3b8fa7613da9946eac10f44f48c5c6d8
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(1e20 AS FLOAT), 1, CAST(1e20 AS FLOAT), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1.0E20
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1.0E20 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1.0E20 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	9379483258954b341eba6dc8d1cb2026868f971d5731f081bfcb499fc7b2c0da
+end
+cell	map_key.decimal
+request	bb1697dfd552bcb97c73770b772c4851ad7495fb776cb7049155668ab2c6d832
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1.50BD, 1, 1.50BD, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1.50
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1.50 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1.50 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	66d02a4f94a2f7cce6ca6d0625e01a6a4865b68d6829f2f6f37d34d402ec0b4c
+end
+cell	map_key.decimal_big
+request	c19dee434be2f80f35f89d7b917c48aaabda64b1b4f01e154c27e7eedcfb6715
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(1E20 AS DECIMAL(30,2)), 1, CAST(1E20 AS DECIMAL(30,2)), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	100000000000000000000.00
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 100000000000000000000.00 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 100000000000000000000.00 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	7f5c0a6625c6ac9039795f94eb57cf1b6d2a09a78b4ed919044e8fe37d797502
+end
+cell	map_key.decimal_neg
+request	efc7c284619bacae39dd90585aad9c86e100e26db60c75efbbc026d4e2287a2a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(-0.5BD, 1, -0.5BD, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	-0.5
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key -0.5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key -0.5 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	ec7d3a09cd74c97201d6cdbab3faf0235f363d6d0a178566a2dd5d2321ddebf4
+end
+cell	map_key.string
+request	8c110aedf778cc6b4fee8af1bd53bda2d5f43a8e3e338f58de892220321c083b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('x y', 1, 'x y', 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	x y
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key x y was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key x y was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	72a24220299fa43526e40946f58b0ba4028b8797a56d9cd71d72af2bd7f89906
+end
+cell	map_key.bool
+request	00dcd0f65960b471627676945bb4c2a211072f26562d01b4e9b413009d5ef13f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(true, 1, true, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	true
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key true was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key true was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	987584a5b659238afbd027dfa351bc9a47dbbf74419269bc23703d73a9f5c9ae
+end
+cell	map_key.date
+request	567ce3bdb60125302cf8a0f57cbef90f0d744716d19aa96578dd888a826446ec
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(DATE '2020-01-02', 1, DATE '2020-01-02', 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	18263
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 18263 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 18263 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	b18af585c713d04373d47e52d6c94128e1a7f6f848d13971338f38a2b2769d4a
+end
+cell	map_key.ts
+request	358881e7a829e5ee2bf188c2d15c5abbf0acd3502bd8794327f33cf69b55f196
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(TIMESTAMP '2020-01-02 03:04:05', 1, TIMESTAMP '2020-01-02 03:04:05', 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1577934245000000
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1577934245000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1577934245000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	d19ad548de99f942c2a608c56c622feb22a65daf1d6932b08bdc305624f77bad
+end
+cell	map_key.ntz
+request	b433f305114b8abbe095c0e042078c6683afca879d3e4805d7014b45d6ea01bf
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(TIMESTAMP_NTZ '2020-01-02 03:04:05', 1, TIMESTAMP_NTZ '2020-01-02 03:04:05', 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1577934245000000
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1577934245000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1577934245000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	8454bef061d558667ba049000b38920f0baa51eda063e9df56421b43f697017b
+end
+cell	map_key.struct2
+request	bd41fd3896c7645fe57c15ea465f0cda547dc2bf7d72a4f8e122a27199127672
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', 1, 'b', 'x'), 1, named_struct('a', 1, 'b', 'x'), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	[1,x]
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key [1,x] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key [1,x] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	b89a0e5fd158000ccd1e07823b9be17c4d8adab4e9fbeb4516a08ea661ead835
+end
+cell	map_key.struct_null
+request	9f3ce71b49ffc5a57c641186f9ba57e854d32ebc417a0881b8e5b8c6debccea6
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', CAST(NULL AS INT)), 1, named_struct('a', CAST(NULL AS INT)), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	[null]
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key [null] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key [null] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	80fad3ff1c5be1c857ede544d60416cf392207a69dbe54fc1e2d1cca1f4aa1b4
+end
+cell	map_key.array2
+request	9cc058148b88c339421d6f91d932b0d6d118e3e525a0b416862c8b5279fa33f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(1, 2), 1, array(1, 2), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	[1,2]
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key [1,2] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key [1,2] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	aa353f460a9f53fb559083d171e63e1b594e9f175620dbf0be4ec120507bd49b
+end
+cell	map_key.array_str
+request	ed52623842215f091d11c0bf03ddf27bfe2d0d1bc3c1ea38de1eb57613f369cf
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array('a', 'b'), 1, array('a', 'b'), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	[a,b]
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key [a,b] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key [a,b] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	ac616c1ee83a7621bd0d703ed8529cc4852efca76ef20bcb2cfd66164d575609
+end
+cell	map_key.nested
+request	599bc7f3f18a11f0365821113ac3833b7e1a243fd53606f25f716ef5db4b684e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', array(1), 'b', named_struct('c', 2)), 1, named_struct('a', array(1), 'b', named_struct('c', 2)), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	[[1],[2]]
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key [[1],[2]] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key [[1],[2]] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	703b09fac95e716b30b6f4faf9c69c9c03be3bb06174e7f19723a4396b932a33
+end
+cell	map_key.ym
+request	01b11a671f3d02266b684937e43ce1da169d69b8c86c8daa6b3a8fd152ef5f91
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(INTERVAL '1-2' YEAR TO MONTH, 1, INTERVAL '1-2' YEAR TO MONTH, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	14
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 14 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 14 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	6a1a8a47193b747d75fa1318e50a60c4f5d8f380f2443d4a65db8b4aa4cc9f26
+end
+cell	map_key.dt
+request	730ec3f78073141ffd177da125fbf6de93f0b44be598931f5f264a2f31b4bbf2
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(INTERVAL '1 02:03:04' DAY TO SECOND, 1, INTERVAL '1 02:03:04' DAY TO SECOND, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	93784000000
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 93784000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 93784000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	925696501782c9818304664e0c6972bea1566d39bb3d2876239ac5af33bbdfe5
+end
+cell	map_key.calendar
+request	b8fd8b31d6aaf64b980cf88ccd5ded2fbd3f9c97ccbc2069628f148c9e3e530c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(make_interval(1, 2, 0, 3), 1, make_interval(1, 2, 0, 3), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1 years 2 months 3 days
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 years 2 months 3 days was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1 years 2 months 3 days was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	893aa36df4315ba7d14744af8235dd90d21a64b514a92ce35aee9f12d71d56eb
+end
+cell	map_key.calendar_time
+request	5f006fc518c266d541ee78df1a3c0d9b7e97f64bae757c5f2112d225d9bac150
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(make_interval(0, 0, 0, 0, 1, 2, 3.5), 1, make_interval(0, 0, 0, 0, 1, 2, 3.5), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	1 hours 2 minutes 3.5 seconds
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 1 hours 2 minutes 3.5 seconds was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 1 hours 2 minutes 3.5 seconds was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	5fad57e53789f8d3bf6a29f5193359a9685f601ef2e21567c6dc7b07e02ba286
+end
+cell	map_key.calendar_zero
+request	2fcbdd27ad151fa405fdadc222311c74a28e7e310da41604a5ac61a45e07f75e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(make_interval(0, 0), 1, make_interval(0, 0), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	0 seconds
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 0 seconds was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 0 seconds was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	a241d6fcdc04024cae4f6a42868652ea580ec34a30460049c07fa3d366f0c3ab
+end
+cell	map_key.calendar_neg
+request	0871616c3f4a5630a05418e0a9d642e94b1cb0fc9585b3bd67c8da6c143960b7
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(make_interval(-1, 0, 0, -2, 0, 0, -0.25), 1, make_interval(-1, 0, 0, -2, 0, 0, -0.25), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	-1 years -2 days -0.25 seconds
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key -1 years -2 days -0.25 seconds was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key -1 years -2 days -0.25 seconds was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	4527c6ce5b312faf0282161822ea8b1f558722aca009e4441f3eeac288b19cbe
+end
+cell	map_key.char
+request	8f1cbf453cc436c23ea57b01e03f5d649936f846faab9cc31d26df36d59299b1
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST('a' AS CHAR(3)), 1, CAST('a' AS CHAR(3)), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	a  
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key a   was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key a   was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	d04aa486b4477388bb170c5aab09ff6f81001caac867909686fb0d907b306e41
+end
+cell	map_key.time
+request	7771e9817a948e03b8c752794ead33258235a8cc05d65c33180d0ba76d449f12
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(TIME '01:02:03.5', 1, TIME '01:02:03.5', 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	3723500000000
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key 3723500000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key 3723500000000 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	3ed357abf58b2337d63d09e52bff9fec66211a5e2851a02db9eb425d710c2b16
+end
+cell	map_policy.exception.lcase
+request	cdad23dbfbc3d00594a7268bfbf3723d466d730f9d608013d33b090bc4f0b629
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_LCASE, 1, 'A' COLLATE UTF8_LCASE, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	A
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key A was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key A was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	5295f712ff8af3c05f1447fdfacfd70f16bd51a07bcec574bcbb8e4b6bc21483
+end
+cell	map_policy.exception.rtrim
+request	00e9885fb9ed0865b84ea7a64a39d89d5f187f419526ea374d31a4ab93a8d9d0
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_BINARY_RTRIM, 1, 'a ' COLLATE UTF8_BINARY_RTRIM, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	a 
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key a  was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key a  was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	443e4daa6e056d3f170f4464bc1e29d8c8f40f028fc418a8be15e930087a59c7
+end
+cell	map_policy.exception.lcase_rtrim
+request	1dc10a58feb3ad6a6facb5f9ca5a94b98820810928e27e5e4672c46d32732ecf
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_LCASE_RTRIM, 1, 'A  ' COLLATE UTF8_LCASE_RTRIM, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	A  
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key A   was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key A   was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	a2a89d281f0ac4d9456171fc238291e586cd14b548cb32061f2147839f99430b
+end
+cell	map_policy.exception.unicode_ci
+request	486b7ecbdb5e4b10b944a469ae35b11767eebc4c8c51b481f085ff8ba83c82ce
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'A' COLLATE UNICODE_CI, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	A
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key A was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key A was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	f48c40d5308eee21b1277e6e4b503e37ae8315c0ef70f02849b9b42790f55e59
+end
+cell	map_policy.exception.unicode_ci_distinct
+request	f384739b60fa13b69ccab04d517bcf6bd03bb1f6cba4917087451e89abe80f22
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'b' COLLATE UNICODE_CI, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE_CI") int false) false)
+printed	map<string collate UNICODE_CI,int>	map<string collate UNICODE_CI,int>	MAP<STRING COLLATE UNICODE_CI, INT>
+order	sorted
+row	(map (map (string "UNICODE_CI") int false) [(entry (string "a" "UNICODE_CI") (int 1)) (entry (string "b" "UNICODE_CI") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE_CI, 1, 'b' collate UNICODE_CI, 2))
+digest	45a94f181a206acbaa758023d69ef99de9cf54e32afd7e55d96803b72f55c02d
+end
+cell	map_policy.exception.unicode
+request	4cbfeba9159e657aa12de5c84e7bccb941cb49922f583a652d72b9cdc93a62b3
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE, 1, 'b' COLLATE UNICODE, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE") int false) false)
+printed	map<string collate UNICODE,int>	map<string collate UNICODE,int>	MAP<STRING COLLATE UNICODE, INT>
+order	sorted
+row	(map (map (string "UNICODE") int false) [(entry (string "a" "UNICODE") (int 1)) (entry (string "b" "UNICODE") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE, 1, 'b' collate UNICODE, 2))
+digest	c9602f0c7a65e4b9836bc9c80fd1dd401e852a7408cf8d0770a91e80033258f8
+end
+cell	map_policy.exception.unicode_rtrim
+request	e73cb5f8c09f657069347b7948d844a293751478448dab73f49f633749170413
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE_RTRIM, 1, 'a ' COLLATE UNICODE_RTRIM, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	a 
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key a  was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key a  was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	02d0572706dc77c3d4e4c1dae757fa078365fa79b07f04f4f2c67af0e41193d2
+end
+cell	map_policy.exception.binary
+request	665b03f2b34e73160e7b7aca1c55e40f703644608dee8b28051530248a5761bf
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a', 1, 'A', 2) AS r
+outcome	answered
+column	(field "r" (map string int false) false)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+order	sorted
+row	(map (map string int false) [(entry "a" (int 1)) (entry "A" (int 2))])
+literal	NAMED_STRUCT('r', MAP('a', 1, 'A', 2))
+digest	225ee87fe477278ac4e7354d5673f4dc20d04f4d6395f1755fcf6804c67d1fed
+end
+cell	map_policy.exception.nan
+request	3df2e9d648e2fc5f5b8c9ec71ab47d2d4406aa0a24e17029a320da90c985e666
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST('NaN' AS DOUBLE), 1, -CAST('NaN' AS DOUBLE), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	NaN
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key NaN was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key NaN was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	5cc15badbf2b8ee495f0f950b6755969f2a1181f229aa6ca2a33e12c90970420
+end
+cell	map_policy.exception.zeros
+request	fa8242ca1ae434524be6788a0ad7a1dcb7fed410a7379dbf2b426de57d553790
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(0.0D, 1, -0.0D, 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	-0.0
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key -0.0 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key -0.0 was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	319a4fcae821a815fbb23ff1aea8459b49e44690e25c82662ac3a3352d4670db
+end
+cell	map_policy.exception.struct_nan
+request	388a9d7fd6288d2846b89369c5ffb7a55d36a8aaa20ac84ada75255ce1724f14
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', CAST('NaN' AS DOUBLE)), 1, named_struct('a', -CAST('NaN' AS DOUBLE)), 2) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	DUPLICATED_MAP_KEY
+sqlstate	23505
+template	Duplicate map key <key> was found, please check the input data.\nIf you want to remove the duplicated keys, you can set <mapKeyDedupPolicy> to "LAST_WIN" so that the key inserted at last takes precedence.
+parameter	key	[NaN]
+parameter	mapKeyDedupPolicy	"spark.sql.mapKeyDedupPolicy"
+message	[DUPLICATED_MAP_KEY] Duplicate map key [NaN] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+shown	[DUPLICATED_MAP_KEY] Duplicate map key [NaN] was found, please check the input data.\nIf you want to remove the duplicated keys, you can set "spark.sql.mapKeyDedupPolicy" to "LAST_WIN" so that the key inserted at last takes precedence. SQLSTATE: 23505
+digest	db8c7885e22f40a75a4484b80ef4086318cd0a98164b8d16d2a8c38c8c1056e9
+end
+cell	map_policy.exception.null_key
+request	7dbbc9ea61882d948620da217c194e9ab8bd2828150be29fa17b74e385a2970c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(NULL AS INT), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	NULL_MAP_KEY
+sqlstate	2200E
+template	Cannot use null as map key.
+message	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+shown	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+digest	0398ae38dc86ca51a98b9793167dbf454d7f83a8da515347b965f4618909984e
+end
+cell	map_policy.last_win.lcase
+request	353808b1f55be120433be57c3cb6c92cfd1db85fb122982d94df1f8c5d871f2f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_LCASE, 1, 'A' COLLATE UTF8_LCASE, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UTF8_LCASE") int false) false)
+printed	map<string collate UTF8_LCASE,int>	map<string collate UTF8_LCASE,int>	MAP<STRING COLLATE UTF8_LCASE, INT>
+order	sorted
+row	(map (map (string "UTF8_LCASE") int false) [(entry (string "a" "UTF8_LCASE") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UTF8_LCASE, 2))
+digest	9c4c537bf48f4cb26c26feac768cd669c997fd82eca76df0afec83471524a915
+end
+cell	map_policy.last_win.rtrim
+request	bf8e4ee7bf95849600eba52115340a00b39796866afbdad3cfef67b9fb708833
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_BINARY_RTRIM, 1, 'a ' COLLATE UTF8_BINARY_RTRIM, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UTF8_BINARY_RTRIM") int false) false)
+printed	map<string collate UTF8_BINARY_RTRIM,int>	map<string collate UTF8_BINARY_RTRIM,int>	MAP<STRING COLLATE UTF8_BINARY_RTRIM, INT>
+order	sorted
+row	(map (map (string "UTF8_BINARY_RTRIM") int false) [(entry (string "a" "UTF8_BINARY_RTRIM") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UTF8_BINARY_RTRIM, 2))
+digest	a467bb4bbdae3fdb72106562892b3277370f1ded07ef8e7990a92df3eb3ae467
+end
+cell	map_policy.last_win.lcase_rtrim
+request	f6d9d188af5c4141293b37ed8ef7cef492896de27139f0db2fc894dc26615b89
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_LCASE_RTRIM, 1, 'A  ' COLLATE UTF8_LCASE_RTRIM, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UTF8_LCASE_RTRIM") int false) false)
+printed	map<string collate UTF8_LCASE_RTRIM,int>	map<string collate UTF8_LCASE_RTRIM,int>	MAP<STRING COLLATE UTF8_LCASE_RTRIM, INT>
+order	sorted
+row	(map (map (string "UTF8_LCASE_RTRIM") int false) [(entry (string "a" "UTF8_LCASE_RTRIM") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UTF8_LCASE_RTRIM, 2))
+digest	946ae4f02d72f4cff3e91f260ebff93c9f2591300cbf09447aded668c6df7670
+end
+cell	map_policy.last_win.unicode_ci
+request	ec00bd8851f1785b9a772ec99343e6e9ca138f438605bb253a8784cb2abf8c41
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'A' COLLATE UNICODE_CI, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE_CI") int false) false)
+printed	map<string collate UNICODE_CI,int>	map<string collate UNICODE_CI,int>	MAP<STRING COLLATE UNICODE_CI, INT>
+order	sorted
+row	(map (map (string "UNICODE_CI") int false) [(entry (string "a" "UNICODE_CI") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE_CI, 2))
+digest	6b31a92bcb3cc4071f80daf1f58f74594a5f2bf9e0b3ebc42877331e859a6c49
+end
+cell	map_policy.last_win.unicode_ci_distinct
+request	f74c858ab8b4135d055158e79c900cec33ee0d61574be4e00a6f46f24482296c
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'b' COLLATE UNICODE_CI, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE_CI") int false) false)
+printed	map<string collate UNICODE_CI,int>	map<string collate UNICODE_CI,int>	MAP<STRING COLLATE UNICODE_CI, INT>
+order	sorted
+row	(map (map (string "UNICODE_CI") int false) [(entry (string "a" "UNICODE_CI") (int 1)) (entry (string "b" "UNICODE_CI") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE_CI, 1, 'b' collate UNICODE_CI, 2))
+digest	095620f624d7d9116bb8f15f4e7d963acbd5bb15da733fde52893f90970db5a0
+end
+cell	map_policy.last_win.unicode
+request	c8bf6108a18329e83ed9a923b51d312011b9a545c60b5e37c95f13affabacf21
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE, 1, 'b' COLLATE UNICODE, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE") int false) false)
+printed	map<string collate UNICODE,int>	map<string collate UNICODE,int>	MAP<STRING COLLATE UNICODE, INT>
+order	sorted
+row	(map (map (string "UNICODE") int false) [(entry (string "a" "UNICODE") (int 1)) (entry (string "b" "UNICODE") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE, 1, 'b' collate UNICODE, 2))
+digest	00d2b4bade2bb125acf5c5a5a6e8695cd68e4be28d3405f06fafc16e72ebfe4b
+end
+cell	map_policy.last_win.unicode_rtrim
+request	623eaff10e06b810125661072bc3ada8e4730f8468e078cb63adc614a7b7b63f
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE_RTRIM, 1, 'a ' COLLATE UNICODE_RTRIM, 2) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE_RTRIM") int false) false)
+printed	map<string collate UNICODE_RTRIM,int>	map<string collate UNICODE_RTRIM,int>	MAP<STRING COLLATE UNICODE_RTRIM, INT>
+order	sorted
+row	(map (map (string "UNICODE_RTRIM") int false) [(entry (string "a" "UNICODE_RTRIM") (int 2))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE_RTRIM, 2))
+digest	89a69d27f0fa8b314efa1461bd8bf4ad09f4fd8b4cfd03ca12df6f34deeb92eb
+end
+cell	map_policy.last_win.binary
+request	d6e610e62e2c2765c3569551da1d034c941564049206379c29b613e4020d0637
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a', 1, 'A', 2) AS r
+outcome	answered
+column	(field "r" (map string int false) false)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+order	sorted
+row	(map (map string int false) [(entry "a" (int 1)) (entry "A" (int 2))])
+literal	NAMED_STRUCT('r', MAP('a', 1, 'A', 2))
+digest	b0576e673dc788c1af5694a6df9e49e3e26e38626fdb1464cc314de2436f2cae
+end
+cell	map_policy.last_win.nan
+request	2f25728b3ef70dc8b468bda86c6c5e199bd66ee58446c30fa47a793f24fa2cbe
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST('NaN' AS DOUBLE), 1, -CAST('NaN' AS DOUBLE), 2) AS r
+outcome	answered
+column	(field "r" (map double int false) false)
+printed	map<double,int>	map<double,int>	MAP<DOUBLE, INT>
+order	sorted
+row	(map (map double int false) [(entry (double nan:7ff8000000000000) (int 2))])
+literal	NAMED_STRUCT('r', MAP(CAST('NaN' AS DOUBLE), 2))
+digest	9e5a97fb61de25280cacc0c39430c434445d37d6ce4454e2a0704114cca096c1
+end
+cell	map_policy.last_win.zeros
+request	54a4f8a85f4bbb336b1a5db7faa7054d35bc9494e9fb4f6a0e6f2bdab0b9096a
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(0.0D, 1, -0.0D, 2) AS r
+outcome	answered
+column	(field "r" (map double int false) false)
+printed	map<double,int>	map<double,int>	MAP<DOUBLE, INT>
+order	sorted
+row	(map (map double int false) [(entry (double 0.0) (int 2))])
+literal	NAMED_STRUCT('r', MAP(0.0D, 2))
+digest	2a8b0de10575edd05797b05f3302599fc0d3297a29b5ccc36255e7aed71026ad
+end
+cell	map_policy.last_win.struct_nan
+request	7b0c32ca390e9f50d7afb83fe97cc111a2557fee167e8b17464576b21f71d944
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', CAST('NaN' AS DOUBLE)), 1, named_struct('a', -CAST('NaN' AS DOUBLE)), 2) AS r
+outcome	answered
+column	(field "r" (map (struct (field "a" double true)) int false) false)
+printed	map<struct<a:double>,int>	map<struct<a:double>,int>	MAP<STRUCT<a: DOUBLE>, INT>
+order	sorted
+row	(map (map (struct (field "a" double true)) int false) [(entry (struct (struct (field "a" double true)) [(double nan:7ff8000000000000)]) (int 2))])
+literal	NAMED_STRUCT('r', MAP(NAMED_STRUCT('a', CAST('NaN' AS DOUBLE)), 2))
+digest	027d651ad308b957b2bb07c7d9302dd2f6e3fca44e42a70e2aa4e4c13eeb08db
+end
+cell	map_policy.last_win.null_key
+request	2147bbd87ca9cefdc4ad2191348fa282a1e7b446f942fbf4881ab0044701b756
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(NULL AS INT), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	NULL_MAP_KEY
+sqlstate	2200E
+template	Cannot use null as map key.
+message	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+shown	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+digest	3668bd669435227fac7cfda4e1c6713730f4c66b1b2b496b0ff221ffebf8dab7
+end
+cell	char_literal.char5
+request	22e602718e13470383b3759098aa917a0a0fa99888f479718edcdcb559c85d8e
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('ab' AS CHAR(5)) AS c
+outcome	answered
+column	(field "c" (char 5) false)
+printed	char(5)	char(5)	CHAR(5)
+order	sorted
+row	(char 5 "ab   ")
+literal	NAMED_STRUCT('c', 'ab   '))
+digest	96214cfed34fbe30d811435c665575016dff1331a07d09c52623f5dde04eaf9d
+end
+cell	char_literal.char5_padded
+request	2363d0df23f6e0f7bf2aca32450d1ba95c5f4ef8a1cf053e987cf270db2634b9
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('ab   ' AS CHAR(5)) AS c
+outcome	answered
+column	(field "c" (char 5) false)
+printed	char(5)	char(5)	CHAR(5)
+order	sorted
+row	(char 5 "ab   ")
+literal	NAMED_STRUCT('c', 'ab   '))
+digest	3f39c5e4643346c221828c5ab47ba84401efc546fbfdfb465141dbf4d6928e70
+end
+cell	char_literal.varchar5
+request	d6c5de9cc4773c9eff8d1854ac8a768b347fa915255117d90931eca3488d1235
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('ab' AS VARCHAR(5)) AS c
+outcome	answered
+column	(field "c" (varchar 5) false)
+printed	varchar(5)	varchar(5)	VARCHAR(5)
+order	sorted
+row	(varchar 5 "ab")
+literal	NAMED_STRUCT('c', 'ab'r(5))
+digest	eb5e88d975041c0cf620bb2c50a2910dee3326c0d22dc235d6bdbfed1e55176d
+end
+cell	char_literal.varchar5_space
+request	14acfbbff5a47815a41a5ad6ae1e107761eaf1ae151bbb52a69ea75890dc56fe
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('ab ' AS VARCHAR(5)) AS c
+outcome	answered
+column	(field "c" (varchar 5) false)
+printed	varchar(5)	varchar(5)	VARCHAR(5)
+order	sorted
+row	(varchar 5 "ab ")
+literal	NAMED_STRUCT('c', 'ab 'r(5))
+digest	7136f2e0a091fdd28140aec66f1f7878e54e0f9568a0f0022662406bb1f974bf
+end
+cell	char_literal.char3_quote
+request	f7c864e632c6c3db9a054d9f46289dee4e8426be03d4c91e3c7cd000020e75bf
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('it''s' AS CHAR(5)) AS c
+outcome	answered
+column	(field "c" (char 5) false)
+printed	char(5)	char(5)	CHAR(5)
+order	sorted
+row	(char 5 "it's ")
+literal	NAMED_STRUCT('c', 'it\\'s '))
+digest	715ce049dc9fb2fc6e72f913f0e3af2f4371b92e11a189911420bddbbe5e5996
+end
+cell	char_literal.char_empty
+request	3d9ca8e3ab6338fb1ff3dffd1e8912b849ffaae076dfc9d51f1b3ae93d38209b
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T22:55:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('' AS CHAR(2)) AS c
+outcome	answered
+column	(field "c" (char 2) false)
+printed	char(2)	char(2)	CHAR(2)
+order	sorted
+row	(char 2 "  ")
+literal	NAMED_STRUCT('c', '  '))
+digest	f0a65f04368cb34d313212ffd5e7028cfbd855ce0598fc7539581ee1f8ed4830
+end
+cell	char_literal.char3_quote_read_back
+request	9ff73194dffbabe162dcd4657e35998c2803305a611e2dd26bdfdbae3a5c8d97
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T23:04:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST('it\\'s' AS CHAR(5)) AS c
+outcome	answered
+column	(field "c" (char 5) false)
+printed	char(5)	char(5)	CHAR(5)
+order	sorted
+row	(char 5 "it's ")
+literal	NAMED_STRUCT('c', 'it\\'s '))
+digest	67327ffd55e7bcd73ff7d858453b001f274d79937327383aa49cf2caa0a4a299
+end

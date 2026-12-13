@@ -4,6 +4,7 @@ name: Cache warm
 on:
   push:
     branches: [main]
+    paths: ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", ".cargo/config.toml"]
   schedule:
     - cron: "17 5 * * 1"  # Mondays 05:17 UTC — safety net if main is quiet
   workflow_dispatch:
@@ -13,12 +14,13 @@ permissions:
 
 concurrency:
   group: cache-warm-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   warm-lint:
     name: Warm lint cache
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -38,25 +40,26 @@ jobs:
         with:
           python-version: "3.12"
       # SHA-pinned (see ci.yml note).
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-07-11
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
           components: rustfmt, clippy
       # Both keys must match ci.yml; rust-cache otherwise adds the job ID and misses this cache.
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54"
+          prefix-key: "v5-df54-r196-lint"
           shared-key: "lint"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
       - name: clippy
         run: make rust-clippy
       - name: panic-ban
         run: make rust-panic-ban
-      - name: check
-        run: make rust-check
 
   warm-test:
     name: Warm test cache
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -75,20 +78,77 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-07-11
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
       # prefix-key AND shared-key MUST match ci.yml's rust-test restore (see warm-lint note).
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v3-df54-test"
+          prefix-key: "v5-df54-r196-test"
           shared-key: "test"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
       - name: build test artifacts (no run)
-        run: cargo test --locked --workspace --no-run
+        run: cargo test --locked --workspace $(python3 scripts/check_crate_dag.py --engine-excludes) --no-run
+
+  warm-cluster:
+    name: Warm cluster test cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v4-df54-r196-cluster"
+          shared-key: "test-cluster"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+      - name: build cluster test artifacts (no run)
+        run: cargo test --locked -p repark-distributed --features cluster --no-run
+
+  warm-engine:
+    name: Warm engine cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.96.0"
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          prefix-key: "v1-engine-r196"
+          shared-key: "engine"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
+      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
+        with:
+          tool: cargo-nextest@0.9.143
+      - name: clippy
+        run: make engine-clippy
+      - name: test
+        run: make engine-test
 
   warm-wheel:
     name: Warm wheel cache
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     env:
       CARGO_PROFILE_DEV_DEBUG: "0"
       CARGO_PROFILE_TEST_DEBUG: "0"
@@ -100,13 +160,15 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master 2026-07-11
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master 2026-07-11
         with:
           toolchain: "1.96.0"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2.9.2 (node24)
         with:
-          prefix-key: "v2-df54-wheel"
+          prefix-key: "v4-df54-r196-wheel"
           shared-key: "wheel"
+          add-rust-environment-hash-key: false
+          cache-workspace-crates: false
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b  # v1
         with:
           maturin-version: "v1.14.1"

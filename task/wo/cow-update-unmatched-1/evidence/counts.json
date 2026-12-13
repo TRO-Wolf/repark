@@ -1,0 +1,304 @@
+{
+ "unit": "COW-UPDATE-UNMATCHED-1",
+ "spark": "4.1.2",
+ "iceberg": "1.11.0",
+ "main": "70383dc60",
+ "main_package": "pkg-main-13a92649 (BUILT_FROM 3fff90680, product equal to main and to v1.5.8)",
+ "head_package": "pkg-head-8b828c26 (release-fast, BUILT_FROM 8b828c266)",
+ "seat_commit": "8b828c266",
+ "seat": [
+  "crates/repark-iceberg/src/write/predicate_dml/cow_commit.rs::register_update_values_table"
+ ],
+ "product_lines": {
+  "added": 16,
+  "removed": 7,
+  "band": 100
+ },
+ "visible_grid": {
+  "cells": 393,
+  "main": {
+   "UNMATCHED-CHANGED": 58,
+   "EQUAL": 307,
+   "REFUSED-WHERE-SPARK-ANSWERS": 21,
+   "BOTH-REFUSED": 7
+  },
+  "head": {
+   "EQUAL": 377,
+   "REFUSED-WHERE-SPARK-ANSWERS": 9,
+   "BOTH-REFUSED": 7
+  },
+  "head_targets": {
+   "EQUAL": 188,
+   "BOTH-REFUSED": 4
+  },
+  "head_controls": {
+   "EQUAL": 189,
+   "REFUSED-WHERE-SPARK-ANSWERS": 9,
+   "BOTH-REFUSED": 3
+  },
+  "moves": {
+   "UNMATCHED-CHANGED->EQUAL": 58,
+   "EQUAL->EQUAL": 307,
+   "REFUSED-WHERE-SPARK-ANSWERS->REFUSED-WHERE-SPARK-ANSWERS": 9,
+   "REFUSED-WHERE-SPARK-ANSWERS->EQUAL": 12,
+   "BOTH-REFUSED->BOTH-REFUSED": 7
+  },
+  "moved_off": [],
+  "same_seat_refusals_now_equal": [
+   "D-castdec0|update|eq|cow|v2|off|file",
+   "D-castdec0|update|eq|cow|v2|on|file",
+   "D-castdec0|update|eq|cow|v2|on|part",
+   "D-castdec0|update|eq|cow|v3|on|file",
+   "S-bool|update|eq|cow|v2|off|file",
+   "S-bool|update|eq|cow|v2|on|file",
+   "S-bool|update|eq|cow|v2|on|part",
+   "S-bool|update|eq|cow|v3|on|file",
+   "S-date-text|update|eq|cow|v2|off|file",
+   "S-date-text|update|eq|cow|v2|on|file",
+   "S-date-text|update|eq|cow|v2|on|part",
+   "S-date-text|update|eq|cow|v3|on|file"
+  ],
+  "refusals_unchanged_other_seats": [
+   "B-fromdbl|update|sub|cow|v2|on|file",
+   "D-add|update|between|cow|v2|on|file",
+   "D-add|update|in|cow|v2|on|file",
+   "D-add|update|sub|cow|v2|on|file",
+   "D-col38-2|update|sub|cow|v2|on|file",
+   "D-intlit|update|sub|cow|v2|on|file",
+   "Ds-sum-other|update|in|cow|v2|on|file",
+   "F-dbl-fromdec|update|sub|cow|v2|on|file",
+   "S-date|update|sub|cow|v2|on|file"
+  ]
+ },
+ "pins": {
+  "cells": 108,
+  "unlike_spark": {
+   "head": 0,
+   "main": 60
+  }
+ },
+ "dml_grids": {
+  "dml_common_expr": {
+   "cells": 4856,
+   "baseline": "pkg-main-13a92649 replayed here",
+   "records_differing_head_vs_main": 0,
+   "moved_off_vs_grid_main_e016bbb79": 0,
+   "note": "the grid's 86 refusal-to-value cells and 958 onto are #1477's, identical on current main"
+  },
+  "dml_struct_field": {
+   "cells": 4398,
+   "baseline": "#1477 head (the grid's)",
+   "moved_off": 0,
+   "refusal_became_value": 0,
+   "head_equal": {
+    "true": 1865,
+    "false": 1894
+   }
+  },
+  "signed_zero": {
+   "cells": 4584,
+   "baseline": "grid main 2e9623e3 (before #1465)",
+   "moved_off": 0,
+   "moved_onto": 560,
+   "note": "every UPDATE there assigns an INT to an INT column; the onto cells are #1465's and later fixes"
+  },
+  "ntz_delete": {
+   "cells": 1804,
+   "baseline": "grid main af531fab (before #1472)",
+   "moved_off": 0,
+   "moved_onto": 884,
+   "still_silent": 40,
+   "note": "the 40 are the excepted spring-forward gap cells"
+  },
+  "dml_subquery": {
+   "cells": 3435,
+   "baseline": "pkg-main-13a92649",
+   "moved_off": 0,
+   "moved_onto": 0,
+   "refusal_became_value": 0,
+   "head": {
+    "EQUAL": 1662,
+    "REFUSED-WHERE-SPARK-ANSWERS": 1606,
+    "BOTH-REFUSED": 155,
+    "ACCEPTED-WHERE-SPARK-REFUSED": 12
+   }
+  }
+ },
+ "insert_corpora": {
+  "cells": 2116,
+  "moved": 0,
+  "off_spark": 0,
+  "new_refusals": 0
+ },
+ "facade": {
+  "cases": 51231,
+  "skipped": 994,
+  "failed": 4,
+  "allow_listed_seen": "4 of 4",
+  "verdict": "PASS"
+ },
+ "scoreboard": {
+  "comparable": 16645,
+  "equal_main": 9238,
+  "equal_head": 9238,
+  "moved_on": 0,
+  "moved_off": 0
+ },
+ "workload_replay": {
+  "cells": 2510,
+  "moved": 0
+ },
+ "cost": {
+  "table": "1,000,000 rows, one data file, format v2, copy-on-write",
+  "runs_per_side": 6,
+  "bar": 1.15,
+  "dec_1row": {
+   "main": {
+    "medians_s": [
+     0.4144,
+     0.4229,
+     0.3824,
+     0.4108,
+     0.4202,
+     0.416
+    ],
+    "median_s": 0.4152,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "499995004.00"
+    ]
+   },
+   "head": {
+    "medians_s": [
+     0.3732,
+     0.391,
+     0.3944,
+     0.3811,
+     0.3814,
+     0.3934
+    ],
+    "median_s": 0.3862,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "499995004.00"
+    ]
+   },
+   "ratio": 0.93
+  },
+  "dec_10pct": {
+   "main": {
+    "medians_s": [
+     0.5281,
+     0.5101,
+     0.5264,
+     0.5118,
+     0.5215,
+     0.5196
+    ],
+    "median_s": 0.5206,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "500395000.00"
+    ]
+   },
+   "head": {
+    "medians_s": [
+     0.529,
+     0.512,
+     0.5186,
+     0.5421,
+     0.5171,
+     0.5229
+    ],
+    "median_s": 0.5207,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "500395000.00"
+    ]
+   },
+   "ratio": 1.0
+  },
+  "str_1row": {
+   "main": {
+    "medians_s": [
+     0.4325,
+     0.4152,
+     0.4303,
+     0.3767,
+     0.4345,
+     0.387
+    ],
+    "median_s": 0.4228,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "499995000.00"
+    ]
+   },
+   "head": {
+    "medians_s": [
+     0.4257,
+     0.3789,
+     0.3927,
+     0.3654,
+     0.3879,
+     0.4181
+    ],
+    "median_s": 0.3903,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "499995000.00"
+    ]
+   },
+   "ratio": 0.923
+  },
+  "str_10pct": {
+   "main": {
+    "medians_s": [
+     0.5728,
+     0.5792,
+     0.5632,
+     0.64,
+     0.5965,
+     0.5564
+    ],
+    "median_s": 0.576,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "499995000.00"
+    ]
+   },
+   "head": {
+    "medians_s": [
+     0.6114,
+     0.5274,
+     0.5848,
+     0.5645,
+     0.5988,
+     0.5686
+    ],
+    "median_s": 0.5767,
+    "files_before": [
+     1
+    ],
+    "sum_after": [
+     "499995000.00"
+    ]
+   },
+   "ratio": 1.001
+  }
+ }
+}

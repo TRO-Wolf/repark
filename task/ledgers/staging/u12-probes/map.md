@@ -24,7 +24,7 @@ lives here; the product rounds pin against these files.
   self-overwrite, `#` and `?` keys beside a `data/` dataset, and a text
   write. The repark leg configures the moto endpoint as above. Ruff-clean;
   no comments by the project ban.
-- [u12-spark.json](u12-spark.json) — the Spark leg: 38 cells recorded on Spark
+- [u12-spark.json](../../../../python/repark/tests/io/fixtures/u12-spark.json) — the Spark leg: 38 cells recorded on Spark
   4.1.2 (`hadoop-aws` 3.4.2, UTC) against `moto[server]` 5.2.3 on
   `http://127.0.0.1:5599`, bucket `u12spark`.
 - [u12-spark-2.json](u12-spark-2.json) — the verifier-fold Spark leg

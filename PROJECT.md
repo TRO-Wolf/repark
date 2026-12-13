@@ -183,6 +183,9 @@ names its evidence; a differentiator without a pointer is aspirational and says 
   **Reading Sail's design and source as a reference is allowed and encouraged** for the Spark Connect
   server, the plan and execution split, and the compatibility-surface crate shape, each borrowed idea
   cited in the unit's `map.md`.
+  From 2026-12-05 that reading is a required first step of any Spark-semantics unit, lakeserve (a
+  Sail-derived project) falls under the same rule, both may be run as outside comparison engines in
+  scratch, and porting code needs the owner's word per piece and a NOTICE entry.
 - **`unsafe_code = "forbid"`** workspace-wide EXCEPT `crates/repark-python` (landed phase-3 PR-3;
   the crate sets a local `unsafe_code = "allow"` because PyO3 macros expand to `unsafe`).
 - **Tests land with the code** (same commit); `cargo test --workspace` is the test command.
@@ -218,7 +221,7 @@ Current offenders for the owner's reference, from `origin/main`:
 | `docs/spark-sql-iceberg-parity.md` | 18,680 |
 | `docs/history/facade-tests/tests-map-2026-10-30.md` | 10,118 |
 | `task/wo/ice-tsns-coercion-1/evidence/twins-summary.md` | 4,876 |
-| `crates/repark-spark/src/tests/map.md` | 2,800 |
+| `crates/repark-spark/tests/unit/map.md` | 2,800 |
 | `crates/repark-spark/src/map.md` | 2,524 |
 | `crates/repark-iceberg/src/write/map.md` | 2,064 |
 | `python/repark/src/repark/spark/dataframe/core.py` | 3,461 (proposed exemption) |
@@ -234,6 +237,9 @@ door-to-door edge, bindings reaching inward only, two Python surfaces (`python/r
 `python/repark/spark` facade) over one engine, `dbt-repark` as a separate package embedding the
 engine in the dbt process, v1 crates re-homed rather than rewritten, and DataFusion as the engine
 under everything.
+Direction (owner, 2026-12-06): RePark builds its own query engine side by side with what ships, with the
+goal of no DataFusion dependency at the end, so DataFusion stays under each door only until that door moves;
+the layout of record is [docs/engine/architecture.md](docs/engine/architecture.md).
 
 ## Not now, and why
 
@@ -247,9 +253,28 @@ Declined or deferred on purpose; each line is dated so it is not re-litigated by
   owner-held (2026-10-11).
 - **A Trino connector** — **1.10**, not 1.6; the 2026-10-01 strike applied to the 1.6 charter only.
 - **PyIceberg** — own-the-stack (standing).
-- **Sail** — **no dependency**; reference allowed (2026-11-08).
+- **Sail, lakeserve** — **no dependency**; reading required for Spark-semantics units (2026-11-08, 2026-12-05).
 - **External code contributions** — issues welcome, patches gated; revisited at the second-user
   review (see "Year one").
+
+## Explicitly out of scope (do not reintroduce without a decision)
+
+Moved from `AGENTS.md` on 2026-12-06; its Sail, PySail and lakeserve line stays there.
+
+- **PyIceberg** — neither the Python lib nor the `pyiceberg_core` crate. Iceberg = `iceberg-rust` only.
+- **Distributed cluster** — the `ExecutionBackend` seam marks the boundary (see
+  [ARCHITECTURE.md](ARCHITECTURE.md) "what the seam is, honestly"). Do not build
+  Ballista-for-writes (it cannot serialize Iceberg write/commit plan nodes).
+- **External code PRs** — not accepted while the engine is pre-alpha; see
+  [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Upstream contribution policy
+
+Moved from `AGENTS.md` on 2026-12-06.
+
+Upstream-mergeability with `apache/iceberg-rust` is **not a constraint** — upstreaming a primitive
+is **optional/opportunistic**, not an obligation. We still **cherry-pick upstream improvements**
+into the fork when useful.
 
 ## Distributed posture
 

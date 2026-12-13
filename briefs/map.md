@@ -70,7 +70,7 @@ its design and its one unit ledger. Where the next campaign stands is
 | Read the queued campaign's slate | [spark-function-parity.md](spark-function-parity.md) — gated on [../task/fnp-0-charter-ledger.md](../task/ledgers/staging/fnp-0-charter-ledger.md) |
 | See what the running campaign DECIDED and why | [../docs/design/v2-engine-hardening.md](../docs/design/v2-engine-hardening.md) |
 | See what a delivered unit was ASKED to do | the dated brief for its slate — in this directory while the campaign runs, in [../docs/history/](../docs/history/map.md) once it closes |
-| Find the standing rules briefs inherit | [../AGENTS.md](../AGENTS.md) "Delegated-agent standing rules" |
+| Find the standing rules briefs inherit | [../.agents/roles/orchestrator.md](../.agents/roles/orchestrator.md) "Delegated-agent standing rules" |
 | Write a new brief | copy the newest archived brief's structure; standing rules by reference, not restatement |
 | Read the port briefs (phases 0–3) | [../docs/history/port-v2/README.md](../docs/history/port-v2/README.md) |
 | See the port phases those briefs executed against | [../docs/port/PLAN.md](../docs/port/PLAN.md) |

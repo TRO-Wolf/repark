@@ -1,0 +1,480 @@
+cell	t1.ok_s_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S99MI') FROM p
+end
+cell	t1.ok_mi_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI99S') FROM p
+end
+cell	t1.ok_s_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S99PR') FROM p
+end
+cell	t1.ok_mi_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI99PR') FROM p
+end
+cell	t1.ok_s_dollar_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$99.99MI') FROM p
+end
+cell	t1.ok_mi_dollar_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI$99.99S') FROM p
+end
+cell	t1.ok_s_dollar_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$99.99PR') FROM p
+end
+cell	t1.ok_mi_dollar_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI$99.99PR') FROM p
+end
+cell	t1.ok_dollar_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99S') FROM p
+end
+cell	t1.ok_dollar_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99MI') FROM p
+end
+cell	t1.ok_dollar_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99PR') FROM p
+end
+cell	t1.ok_s_dollar
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$99') FROM p
+end
+cell	t1.ok_mi_dollar
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI$99') FROM p
+end
+cell	t1.ok_s_dollar_dot_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'S$.99PR') FROM p
+end
+cell	t1.ok_dollar_dot
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$.99') FROM p
+end
+cell	t1.ok_trail_dot
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.') FROM p
+end
+cell	t1.ok_trail_d
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99D') FROM p
+end
+cell	t1.ok_lead_d
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'D99') FROM p
+end
+cell	t1.ok_dot_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.S') FROM p
+end
+cell	t1.ok_dot_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.MI') FROM p
+end
+cell	t1.ok_dot_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.PR') FROM p
+end
+cell	t1.ok_frac_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.99PR') FROM p
+end
+cell	t1.ok_mixed_cg
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9,9G9') FROM p
+end
+cell	t1.ok_mixed_gc
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9G9,9') FROM p
+end
+cell	t1.ok_lower_all
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 's$9g999d99mi') FROM p
+end
+cell	t1.ok_lower_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'mi99pr') FROM p
+end
+cell	t1.ok_mixed_case
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'Mi99d9s') FROM p
+end
+cell	t1.ok_prec_38_19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '0000000000000000000.9999999999999999999') FROM p
+end
+cell	t1.ok_prec_38_38
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.99999999999999999999999999999999999999') FROM p
+end
+cell	t1.ok_uni_long_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'ſ9') FROM p
+end
+cell	t1.ok_uni_dotless_i
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'mı9') FROM p
+end
+cell	t1.try_ok_s_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 'S99MI') FROM p
+end
+cell	t1.try_ok_s_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 'S99PR') FROM p
+end
+cell	t1.try_ok_mi_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 'MI99PR') FROM p
+end
+cell	t1.try_ok_lower_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, 's99pr') FROM p
+end
+cell	t1.bad_cur_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99$') FROM p
+end
+cell	t1.bad_cur_trail_dec
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.99$') FROM p
+end
+cell	t1.bad_cur_mid
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9$9') FROM p
+end
+cell	t1.bad_cur_after_frac
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.99$') FROM p
+end
+cell	t1.bad_cur_after_dot
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99.$') FROM p
+end
+cell	t1.bad_cur_after_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99S$') FROM p
+end
+cell	t1.bad_cur_after_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PR$') FROM p
+end
+cell	t1.bad_cur_after_lead_dot
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.$99') FROM p
+end
+cell	t1.bad_cur_after_lead_d
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'D$99') FROM p
+end
+cell	t1.bad_dollar_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$S99') FROM p
+end
+cell	t1.bad_dollar_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$MI99') FROM p
+end
+cell	t1.bad_dollar_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$PR99') FROM p
+end
+cell	t1.bad_sep_only_comma
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, ',') FROM p
+end
+cell	t1.bad_sep_only_g
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'G') FROM p
+end
+cell	t1.bad_sep_dot_comma
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.,') FROM p
+end
+cell	t1.bad_sep_lead_before_dot
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, ',.9') FROM p
+end
+cell	t1.bad_sep_trail_before_dot
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9,.9') FROM p
+end
+cell	t1.bad_sep_after_dec
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9.9,9') FROM p
+end
+cell	t1.bad_sep_after_dec_g
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9.9G9') FROM p
+end
+cell	t1.bad_sep_after_dec_lead
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9.,9') FROM p
+end
+cell	t1.bad_dup_pr
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PRPR') FROM p
+end
+cell	t1.bad_dup_mi
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'MI99MI') FROM p
+end
+cell	t1.bad_dup_dollar_wrap
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '$99$') FROM p
+end
+cell	t1.bad_pr_lead
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'PR99') FROM p
+end
+cell	t1.bad_s_mid
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9S9') FROM p
+end
+cell	t1.bad_mi_mid
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9MI9') FROM p
+end
+cell	t1.bad_pr_mid
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9PR9') FROM p
+end
+cell	t1.bad_smi_lead
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'SMI99') FROM p
+end
+cell	t1.bad_smi_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99SMI') FROM p
+end
+cell	t1.bad_spr_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99SPR') FROM p
+end
+cell	t1.bad_prs_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PRS') FROM p
+end
+cell	t1.bad_mipr_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99MIPR') FROM p
+end
+cell	t1.bad_prmi_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99PRMI') FROM p
+end
+cell	t1.bad_char_x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '99X') FROM p
+end
+cell	t1.bad_char_l
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'L99') FROM p
+end
+cell	t1.bad_char_m
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'M9') FROM p
+end
+cell	t1.bad_char_space
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, ' 99') FROM p
+end
+cell	t1.bad_uni_sharp_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, 'ß9') FROM p
+end
+cell	t1.bad_prec_39_frac
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '.999999999999999999999999999999999999999') FROM p
+end
+cell	t1.bad_prec_39_grp
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '9,99999999999999999999999999999999999999') FROM p
+end
+cell	t1.bad_prec_39_cur
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT to_number(c0, '999999999999999999999999999999999999999$') FROM p
+end
+cell	t1.try_bad_cur_trail
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '99$') FROM p
+end
+cell	t1.try_bad_cur_trail_dec
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '99.99$') FROM p
+end
+cell	t1.try_bad_dollar_s
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '$S99') FROM p
+end
+cell	t1.try_bad_prec_39
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT '1' AS c0
+question	SELECT try_to_number(c0, '999999999999999999999999999999999999999') FROM p
+end

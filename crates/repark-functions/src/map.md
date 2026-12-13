@@ -743,7 +743,7 @@ scalars live under [`try_invert/`](try_invert/map.md).
   **AVG-DECIMAL-ROUND-1 (2026-11-17):** `avg`,
   `mean` (own instance; core `Avg` alias gone) and `try_avg` share
   `SparkAvgWithRetract` with an `AvgMode`; `SparkAvgAnsiMode` (in `registration.rs`, after
-  `SparkExprSemantics`) swaps in the null-on-overflow mode when ANSI is off; a float `mean(DISTINCT)` keeps core's. **SUM-DEC-I128WRAP-1 (2026-11-17):** registers `sum`/`try_sum` from [aggregate/](aggregate/map.md); the rule places each `sum`.
+  `SparkExprSemantics`) swaps in the null-on-overflow mode when ANSI is off; a float `mean(DISTINCT)` keeps core's. **SUM-DEC-I128WRAP-1 (2026-11-17):** registers `sum`/`try_sum` from [aggregate/](aggregate/map.md); the rule places each `sum`. Also `mod sum_long` (SUM-BIGINT-ANSI-OVERFLOW-1).
 - `avg_groups.rs` — **PERF-AGG-AVG-1 (2026-09-05):** the
   `GroupsAccumulator` for the Spark `avg` / `try_avg` UDAF, shaped on DataFusion 54.1's
   `AvgGroupsAccumulator`:
@@ -1460,7 +1460,7 @@ Validation functions preserve binary-vs-UTF8 representation behavior; `assert_tr
 | Symptom | First check |
 |---|---|
 | `year`/`hour`/`date_trunc` ignore `spark.sql.session.timeZone` | The carrier is not on the session. Only `SparkExtension::configure` installs it; a bare DataFusion context falls back to `UTC`. See `session_time_zone/map.md`. |
-| A `DATE` shifted by a day under a non-UTC session | Check coercion idempotence; `coercion_is_idempotent_so_a_second_analysis_cannot_promote_a_date` and `crates/repark-spark/tests/session_timezone.rs::date_arguments_never_move_with_the_session_zone` pin the contract. |
+| A `DATE` shifted by a day under a non-UTC session | Check coercion idempotence; `coercion_is_idempotent_so_a_second_analysis_cannot_promote_a_date` and `crates/repark-spark/tests/timestamps/session_timezone.rs::date_arguments_never_move_with_the_session_zone` pin the contract. |
 | EVERY IANA zone id fails at query time but `+05:30` works | The `chrono-tz` feature on this crate's `arrow` dependency is gone. It is DECLARED in `Cargo.toml` for exactly this reason — re-declare it there rather than relying on `datafusion`'s feature graph. |
 | `date_trunc` returns the right instant with the wrong-looking wall clock | Expected if the viewer ignores the UTC annotation: ticks are Spark's instant, typed as `timestamp[us, tz=UTC]`. |
 

@@ -1,0 +1,18 @@
+[package]
+name = "repark-parser-spark"
+description = "Spark SQL text to the plan spec, by a hand-written lexer and parser with a position on every node."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+repark-conf.workspace = true
+repark-error.workspace = true
+repark-plan-spec.workspace = true
+repark-types.workspace = true

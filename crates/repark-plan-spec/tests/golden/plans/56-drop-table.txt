@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS mem.ns.guard_residue
+
+(Drop @0-40/1:0 :object (Table :purge false) :name ["mem" "ns" "guard_residue"] :if_exists true)

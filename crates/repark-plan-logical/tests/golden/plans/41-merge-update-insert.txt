@@ -1,0 +1,41 @@
+MERGE INTO ice.szc.d64 AS t USING (SELECT CAST(1 AS BIGINT) AS id, 'm' AS v) AS s ON t.id = s.id WHEN MATCHED AND CAST('-0.0' AS FLOAT) = CAST('0.0' AS FLOAT) THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v) VALUES (s.id, s.v)
+
+Merge on `=`(id#1, id#4)
+  when matched and `=`(cast('-0.0' AS float), cast('0.0' AS float)) then update set [v = v#5]
+  when not matched then insert [id = id#4, v = v#5]
+  target: Scan ice.szc.d64 [id#1 (bigint, nullable), v#2 (string, nullable), row id _row_id#3 (struct<_file:string,_pos:bigint>, not null)]
+  source:
+    Project [id#4 (bigint, not null) := cast(1 AS bigint), v#5 (string, not null) := 'm']
+      Values [] rows [()]
+
+(Merge
+  :target (Scan
+    :table (table
+      :catalog (named "ice")
+      :name ["szc" "d64"]
+      :schema [(field "id" long true :id 1) (field "v" string true :id 2)]
+      :metadata []
+      :snapshot -
+      :selector current)
+    :columns [(read (column #1 "id" long true) (field 0))
+      (read (column #2 "v" string true) (field 1))
+      (read (column #3 "_row_id" (struct (field "_file" string false) (field "_pos" long false)) false) row_id)])
+  :source (Project
+    :input (Values :columns [] :rows [[]])
+    :items [(define (column #4 "id" long false) (cast (lit (int 1)) long false explicit (mode [(ansi true)])))
+      (define (column #5 "v" string false) (lit "m"))])
+  :on (call (signature
+      :id (function builtin "=")
+      :arguments [long long]
+      :output (value boolean true)
+      :mode (mode [])
+      :can_fail false) [(col #1 long true) (col #4 long false)])
+  :clauses [(clause matched (call (signature
+          :id (function builtin "=")
+          :arguments [float float]
+          :output (value boolean false)
+          :mode (mode [])
+          :can_fail false) [(cast (lit "-0.0") float false explicit (mode [(ansi true)]))
+          (cast (lit "0.0") float false explicit (mode [(ansi true)]))]) (update [(assign 1 [] (col #5 string false))]))
+    (clause not_matched - (insert [(assign 0 [] (col #4 long false))
+          (assign 1 [] (col #5 string false))]))])

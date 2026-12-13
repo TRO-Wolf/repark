@@ -67,7 +67,7 @@ EXCEPTIONS: dict[str, tuple[int, str]] = {
         "sanctioned file-backed test module (`#[cfg(test)] mod tests;` -> src/tests.rs)",
     ),
     "repark-spark": (
-        156,
+        157,
         "`mod insert_arity;` (IPI-51 PR9, the short-VALUES arity router intercept) and "
         "`mod update_cast;` (IPI-51 PR10 W-UPDATE-TYPE-ERR) take the root one line past "
         "the default (measured 151); `mod show_create;` and `mod table_props_view;` "
@@ -77,6 +77,8 @@ EXCEPTIONS: dict[str, tuple[int, str]] = {
         "(measured 155); "
         "`mod spark_tree_string;` (SHOW TABLE EXTENDED schema tree renderer) adds one "
         "(measured 156); "
+        "`mod insert_values_source;` (STORE-STRING-ASSIGN-1, the INSERT VALUES seat) adds one "
+        "(measured 157); "
         "RATCHET: if module decls consolidate",
     ),
     "repark-ta": (

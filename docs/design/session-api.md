@@ -174,7 +174,7 @@ Three consequences, all load-bearing:
 3. Door-neutral extensions compose the same way: `repark_ta::TaExtension` on a NATIVE session
    makes the `ta_*` window UDFs callable through the ANSI door (design §2 Q11).
 
-Pinned by `crates/repark-sql/tests/cross_door.rs::extensions_are_session_scoped_not_dialect_scoped`.
+Pinned by `crates/repark-sql/tests/cross_door/cross_door.rs::extensions_are_session_scoped_not_dialect_scoped`.
 
 The R2 config-plumbing fix that PR-6 landed in `repark-core` (the builder's `datafusion.*` keys
 reaching `SessionConfig`, so `information_schema` is enable-able) is **not** a seam change: it

@@ -1,0 +1,270 @@
+rc.d01	DELETE FROM ice.ns.t WHERE k > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d02	DELETE FROM ice.ns.t	bound	-	same	spark	delete	-
+rc.d03	DELETE FROM ice.ns.t AS a WHERE a.k > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d04	DELETE FROM ice.ns.t AS a WHERE t.k > 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`t`.`k`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	delete	-
+rc.d05	DELETE FROM ice.ns.t WHERE t.k > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d06	DELETE FROM ice.ns.t WHERE ns.t.k > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d07	DELETE FROM ice.ns.t WHERE ice.ns.t.k > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d08	DELETE FROM ice.ns.t WHERE zz > 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`zz`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	delete	-
+rc.d09	DELETE FROM ice.ns.t WHERE k	refuse DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="INT" | right="BOOLEAN" | sqlExpr="(k <=> true)"	bound ?	not yet: a type conversion for a filter condition	delete	-
+rc.d10	DELETE FROM ice.ns.t WHERE st.x > 1	bound	where=[t.st]	same	spark	delete	-
+rc.d11	DELETE FROM ice.ns.t WHERE m['a'] > 1	bound	where=[t.m]	same	spark	delete	-
+rc.d12	DELETE FROM ice.ns.t WHERE a[0] > 1	bound	where=[t.a]	same	spark	delete	-
+rc.d13	DELETE FROM ice.ns.t WHERE K > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d14	DELETE FROM ice.ns.t WHERE _file = 'x'	bound	where=[t._file]	same	not yet: a metadata column in a row change	delete	-
+rc.d15	DELETE FROM ice.ns.t WHERE _pos > 1	bound	where=[t._pos]	same	not yet: a metadata column in a row change	delete	-
+rc.d16	DELETE FROM ice.ns.t WHERE _row_id > 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`_row_id`	same	not yet: the unresolved metadata column _row_id	delete	-
+rc.d17	DELETE FROM ice.ns.t WHERE rand() > 0.5	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(rand() > 0.5)", "(rand() > 0.5)"	same	not yet: a row change condition that is not deterministic	delete	-
+rc.d18	DELETE FROM ice.ns.t WHERE count(*) > 1	refuse INVALID_WHERE_CONDITION	condition="(NOT ((count(1) > 1) <=> true))" | expressionList=count(1)	same	not yet: the output name of an expression in an error	delete	-
+rc.d19	DELETE FROM ice.ns.t WHERE k IN (SELECT k FROM ice.ns.src)	bound	where=[t.k]	same	spark	delete	-
+rc.d20	DELETE FROM ice.ns.t WHERE EXISTS (SELECT 1 FROM ice.ns.src AS s WHERE s.k = t.k)	bound	where=[t.k]	same	spark	delete	-
+rc.d21	DELETE FROM ice.ns.t WHERE k = (SELECT max(k) FROM ice.ns.src)	bound	where=[t.k]	same	spark	delete	-
+rc.d22	DELETE FROM ice.ns.t WHERE k > 1 AND s = 'a'	bound	where=[t.k,t.s]	same	spark	delete	-
+rc.d23	DELETE FROM ice.ns.t WHERE s = 1	bound	where=[t.s]	same	spark	delete	-
+rc.d24	DELETE FROM ice.ns.t WHERE NULL	bound	where=[]	same	not yet: a type conversion for a filter condition	delete	-
+rc.d25	DELETE FROM ice.ns.t WHERE true	bound	-	same	spark	delete	-
+rc.d26	DELETE FROM ice.ns.t WHERE 1	refuse DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES	left="INT" | right="BOOLEAN" | sqlExpr="(1 <=> true)"	bound ?	not yet: a type conversion for a filter condition	delete	-
+rc.d27	DELETE FROM ice.ns.nosuch WHERE k > 1	refuse TABLE_OR_VIEW_NOT_FOUND	relationName=`ice`.`ns`.`nosuch`	same	error TABLE_OR_VIEW_NOT_FOUND	delete	-
+rc.d28	DELETE FROM tv WHERE k > 1	bound	-	same	not yet: a row change whose target is not a table	delete	-
+rc.d29	DELETE FROM ice.ns.t WHERE explode(a) > 1	refuse UNSUPPORTED_GENERATOR.OUTSIDE_SELECT	-	same	not yet: the error UNSUPPORTED_GENERATOR.OUTSIDE_SELECT, which the condition table does not hold	delete	-
+rc.d30	DELETE FROM ice.ns.t WHERE row_number() OVER (ORDER BY k) = 1	refuse _LEGACY_ERROR_TEMP_1034	clauseName=WHERE	same	error _LEGACY_ERROR_TEMP_1034	delete	-
+rc.d31	DELETE FROM ice.ns.t WHERE k > 1 OR v IS NULL	bound	where=[t.k,t.v]	same	spark	delete	-
+rc.d32	DELETE FROM ice.ns.t t2 WHERE t2.k > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d33	DELETE FROM ice.ns.t WHERE id = 1	bound	where=[t.id]	same	spark	delete	-
+rc.d34	DELETE FROM ice.ns.t WHERE `k` > 1	bound	where=[t.k]	same	spark	delete	-
+rc.d35	DELETE FROM ice.ns.t AS a WHERE a.st.x > 1	bound	where=[t.st]	same	spark	delete	-
+rc.d36	DELETE FROM ice.ns.t WHERE x > 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	delete	-
+rc.d37	DELETE FROM ice.ns.t WHERE k IN (SELECT x FROM ice.ns.src WHERE src.k = t.v)	bound	where=[t.k,t.v]	same	spark	delete	-
+rc.d38	DELETE FROM ice.ns.t WHERE k > 1 AND k IN (1, 2)	bound	where=[t.k]	same	spark	delete	-
+rc.u01	UPDATE ice.ns.t SET v = -1 WHERE k > 1	bound	where=[t.k]; v=[]	same	spark	update	-
+rc.u02	UPDATE ice.ns.t SET v = -1	bound	v=[]	same	spark	update	-
+rc.u03	UPDATE ice.ns.t SET v = k + 1	bound	v=[t.k]	same	spark	update	-
+rc.u04	UPDATE ice.ns.t SET v = v + 1, k = v	bound	k=[t.v]; v=[t.v]	same	spark	update	-
+rc.u05	UPDATE ice.ns.t AS a SET a.v = 1	bound	v=[]	same	spark	update	-
+rc.u06	UPDATE ice.ns.t AS a SET t.v = 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`t`.`v`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	update	-
+rc.u07	UPDATE ice.ns.t SET t.v = 1	bound	v=[]	same	spark	update	-
+rc.u08	UPDATE ice.ns.t SET ice.ns.t.v = 1	bound	v=[]	same	spark	update	-
+rc.u09	UPDATE ice.ns.t SET zz = 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`zz`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	update	-
+rc.u10	UPDATE ice.ns.t SET v = zz	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`zz`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	update	-
+rc.u11	UPDATE ice.ns.t SET v = 1, v = 2	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- Multiple assignments for 'v': 1, 2 | sqlExpr="v = 1", "v = 2"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	update	-
+rc.u12	UPDATE ice.ns.t SET V = 1	bound	v=[]	same	spark	update	-
+rc.u13	UPDATE ice.ns.t SET v = 1, V = 2	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- Multiple assignments for 'v': 1, 2 | sqlExpr="v = 1", "V = 2"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	update	-
+rc.u14	UPDATE ice.ns.t SET st.x = 1	bound	st.x=[]	same	spark	update	-
+rc.u15	UPDATE ice.ns.t SET st.x = 1, st.y = 'a'	bound	st=[]	same	spark	update	-
+rc.u16	UPDATE ice.ns.t SET st = named_struct('x', 1, 'y', 'a')	bound	st=[]	same	spark	update	-
+rc.u17	UPDATE ice.ns.t SET st = named_struct('y', 'a', 'x', 1)	bound	st=[]	same	not yet: a struct, array or map value of another type stored into a column	update	-
+rc.u18	UPDATE ice.ns.t SET st = st, st.x = 1	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- Conflicting assignments for 'st': ice.ns.t.st = ice.ns.t.st, ice.ns.t.st.`x` = 1 | sqlExpr="st = st", "st.x = 1"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	update	-
+rc.u19	UPDATE ice.ns.t SET st.zz = 1	refuse FIELD_NOT_FOUND	fieldName=`zz` | fields=`x`, `y`	same	error FIELD_NOT_FOUND	update	-
+rc.u20	UPDATE ice.ns.t SET st.x = 'a'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`st`.`x` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	update	-
+rc.u21	UPDATE ice.ns.t SET m['a'] = 1	refuse PARSE_SYNTAX_ERROR	error='[' | hint=	same	error PARSE_SYNTAX_ERROR	update	-
+rc.u22	UPDATE ice.ns.t SET a[0] = 1	refuse PARSE_SYNTAX_ERROR	error='[' | hint=	same	error PARSE_SYNTAX_ERROR	update	-
+rc.u23	UPDATE ice.ns.t SET st = NULL	bound	st=cast(struct<x:int,y:string>)[]	same	spark	update	-
+rc.u24	UPDATE ice.ns.t SET st.x = NULL	bound	st.x=cast(int)[]	same	spark	update	-
+rc.u25	UPDATE ice.ns.t SET v = NULL	bound	v=cast(int)[]	same	spark	update	-
+rc.u26	UPDATE ice.ns.t SET id = NULL	bound	id=check cast(int)[]	same	spark	update	-
+rc.u27	UPDATE ice.ns.t SET id = v	bound	id=check[t.v]	same	spark	update	-
+rc.u28	UPDATE ice.ns.t SET id = id + 1	bound	id=[t.id]	same	spark	update	-
+rc.u29	UPDATE ice.ns.t SET id = 5	bound	id=[]	same	spark	update	-
+rc.u30	UPDATE ice.ns.t SET _file = 'x'	bound	-	same	not yet: an assignment to a map value or an array element	update	-
+rc.u31	UPDATE ice.ns.t SET v = _pos	bound	v=cast(int)[t._pos]	same	not yet: a metadata column in a row change	update	-
+rc.u32	UPDATE ice.ns.t SET v = (SELECT max(k) FROM ice.ns.src)	bound	v=[]	same	spark	update	-
+rc.u33	UPDATE ice.ns.t SET v = -1 WHERE k IN (SELECT k FROM ice.ns.src)	bound	where=[t.k]; v=[]	same	spark	update	facts read from the Union plan Spark builds for a subquery condition
+rc.u34	UPDATE ice.ns.t SET v = count(*)	refuse MISSING_GROUP_BY	-	same	not yet: the non-scalar function count	update	-
+rc.u35	UPDATE ice.ns.t SET v = rand()	bound	v=cast(int)[]	same	spark	update	-
+rc.u36	UPDATE ice.ns.t SET v = 1 WHERE rand() > 0.5	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(rand() > 0.5)", "(rand() > 0.5)"	same	not yet: a row change condition that is not deterministic	update	-
+rc.u37	UPDATE ice.ns.t SET v = 1 WHERE k	refuse Py4JJavaError	-	same	not yet: a type conversion for a filter condition	update	-
+rc.u38	UPDATE ice.ns.t SET v = row_number() OVER (ORDER BY k)	bound	-	same	not yet: a window function in an assignment	update	-
+rc.u39	UPDATE ice.ns.t SET v = DEFAULT	bound	v=null	same	not yet: DEFAULT in an assignment	update	-
+rc.u40	UPDATE tv SET v = 1	bound	?	same	not yet: a row change whose target is not a table	update	-
+rc.u41	UPDATE ice.ns.nosuch SET v = 1	refuse TABLE_OR_VIEW_NOT_FOUND	relationName=`ice`.`ns`.`nosuch`	same	error TABLE_OR_VIEW_NOT_FOUND	update	-
+rc.u42	UPDATE ice.ns.t SET v = (SELECT max(s.k) FROM ice.ns.src AS s WHERE s.id = t.id)	bound	v=[t.id]	same	spark	update	-
+rc.u43	UPDATE ice.ns.t SET st.x = st.x + 1, v = st.x	bound	v=[t.st]; st.x=[t.st]	same	spark	update	-
+rc.u44	UPDATE ice.ns.t SET st = named_struct('x', 1)	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_FIND_DATA	colName=`st`.`y` | tableName=``	same	not yet: a struct, array or map value of another type stored into a column	update	-
+rc.u45	UPDATE ice.ns.t SET st = named_struct('x', 1L, 'y', 'a')	bound	st=[]	same	not yet: a struct, array or map value of another type stored into a column	update	-
+rc.u46	UPDATE ice.ns.t SET a = array(1L)	bound	a=[]	same	not yet: a struct, array or map value of another type stored into a column	update	-
+rc.u47	UPDATE ice.ns.t SET m = map('a', 1L)	bound	m=[]	same	not yet: a struct, array or map value of another type stored into a column	update	-
+rc.u48	UPDATE ice.ns.t SET a = array('x')	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`a`.`element` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: a struct, array or map value of another type stored into a column	update	-
+rc.u49	UPDATE ice.ns.t SET v = explode(a)	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`v` | srcType="ARRAY<STRUCT<COL:INT>>" | tableName=`` | targetType="INT"	same	not yet: the non-scalar function explode	update	-
+rc.u50	UPDATE ice.ns.t SET v = x	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	update	-
+rc.u51	UPDATE ice.ns.t AS a SET v = a.k	bound	v=[t.k]	same	spark	update	-
+rc.u52	UPDATE ice.ns.t SET `v` = 1	bound	v=[]	same	spark	update	-
+rc.u53	UPDATE ice.ns.t SET v = 1 WHERE EXISTS (SELECT 1 FROM ice.ns.src AS s WHERE s.k = t.k)	bound	where=[t.k]; v=[]	same	spark	update	facts read from the Union plan Spark builds for a subquery condition
+rc.u54	UPDATE ice.ns.t SET v = 1, st.x = 2, k = 3	bound	k=[]; v=[]; st.x=[]	same	spark	update	-
+rc.u55	UPDATE ice.ns.t SET st.y = 1	bound	st.y=cast(string)[]	same	spark	update	-
+rc.s01	UPDATE ice.ns.t SET l = 1	bound	l=cast(bigint)[]	same	spark	store	-
+rc.s02	UPDATE ice.ns.t SET s = 1	bound	s=cast(string)[]	same	spark	store	-
+rc.s03	UPDATE ice.ns.t SET b = 1	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`b` | srcType="INT" | tableName=`` | targetType="BOOLEAN"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s04	UPDATE ice.ns.t SET d = 1	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s05	UPDATE ice.ns.t SET dt = 1	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`dt` | srcType="INT" | tableName=`` | targetType="DATE"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s06	UPDATE ice.ns.t SET ts = 1	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`ts` | srcType="INT" | tableName=`` | targetType="TIMESTAMP"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s07	UPDATE ice.ns.t SET k = 1L	bound	k=cast(int)[]	same	spark	store	-
+rc.s08	UPDATE ice.ns.t SET s = 1L	bound	s=cast(string)[]	same	spark	store	-
+rc.s09	UPDATE ice.ns.t SET b = 1L	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`b` | srcType="BIGINT" | tableName=`` | targetType="BOOLEAN"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s10	UPDATE ice.ns.t SET d = 1L	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s11	UPDATE ice.ns.t SET k = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s12	UPDATE ice.ns.t SET l = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`l` | srcType="STRING" | tableName=`` | targetType="BIGINT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s13	UPDATE ice.ns.t SET b = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`b` | srcType="STRING" | tableName=`` | targetType="BOOLEAN"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s14	UPDATE ice.ns.t SET d = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`d` | srcType="STRING" | tableName=`` | targetType="DECIMAL(10,2)"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s15	UPDATE ice.ns.t SET dt = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`dt` | srcType="STRING" | tableName=`` | targetType="DATE"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s16	UPDATE ice.ns.t SET ts = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`ts` | srcType="STRING" | tableName=`` | targetType="TIMESTAMP"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s17	UPDATE ice.ns.t SET k = 1.5D	bound	k=cast(int)[]	same	spark	store	-
+rc.s18	UPDATE ice.ns.t SET l = 1.5D	bound	l=cast(bigint)[]	same	spark	store	-
+rc.s19	UPDATE ice.ns.t SET s = 1.5D	bound	s=cast(string)[]	same	spark	store	-
+rc.s20	UPDATE ice.ns.t SET b = 1.5D	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`b` | srcType="DOUBLE" | tableName=`` | targetType="BOOLEAN"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s21	UPDATE ice.ns.t SET d = 1.5D	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s22	UPDATE ice.ns.t SET k = 1.25BD	bound	k=cast(int)[]	same	spark	store	-
+rc.s23	UPDATE ice.ns.t SET l = 1.25BD	bound	l=cast(bigint)[]	same	spark	store	-
+rc.s24	UPDATE ice.ns.t SET s = 1.25BD	bound	s=cast(string)[]	same	spark	store	-
+rc.s25	UPDATE ice.ns.t SET d = 1.25BD	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s26	UPDATE ice.ns.t SET d = CAST(1 AS DECIMAL(20,4))	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s27	UPDATE ice.ns.t SET k = CAST(1 AS DECIMAL(20,4))	bound	k=cast(int)[]	same	spark	store	-
+rc.s28	UPDATE ice.ns.t SET k = true	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="BOOLEAN" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s29	UPDATE ice.ns.t SET s = true	bound	s=cast(string)[]	same	spark	store	-
+rc.s30	UPDATE ice.ns.t SET b = true	bound	b=[]	same	spark	store	-
+rc.s31	UPDATE ice.ns.t SET ts = DATE'2024-01-01'	bound	ts=cast(timestamp)[]	same	spark	store	-
+rc.s32	UPDATE ice.ns.t SET s = DATE'2024-01-01'	bound	s=cast(string)[]	same	spark	store	-
+rc.s33	UPDATE ice.ns.t SET k = DATE'2024-01-01'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="DATE" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s34	UPDATE ice.ns.t SET dt = TIMESTAMP'2024-01-01 00:00:00'	bound	dt=cast(date)[]	same	spark	store	-
+rc.s35	UPDATE ice.ns.t SET s = TIMESTAMP'2024-01-01 00:00:00'	bound	s=cast(string)[]	same	spark	store	-
+rc.s36	UPDATE ice.ns.t SET l = TIMESTAMP'2024-01-01 00:00:00'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`l` | srcType="TIMESTAMP" | tableName=`` | targetType="BIGINT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s37	UPDATE ice.ns.t SET ts = TIMESTAMP_NTZ'2024-01-01 00:00:00'	bound	ts=cast(timestamp)[]	same	spark	store	-
+rc.s38	UPDATE ice.ns.t SET dt = TIMESTAMP_NTZ'2024-01-01 00:00:00'	bound	dt=cast(date)[]	same	spark	store	-
+rc.s39	UPDATE ice.ns.t SET s = TIMESTAMP_NTZ'2024-01-01 00:00:00'	bound	s=cast(string)[]	same	spark	store	-
+rc.s40	UPDATE ice.ns.t SET s = X'01'	bound	s=cast(string)[]	same	spark	store	-
+rc.s41	UPDATE ice.ns.t SET k = X'01'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="BINARY" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s42	UPDATE ice.ns.t SET k = 1.5F	bound	k=cast(int)[]	same	spark	store	-
+rc.s43	UPDATE ice.ns.t SET d = 1.5F	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s44	UPDATE ice.ns.t SET k = 1S	bound	k=cast(int)[]	same	spark	store	-
+rc.s45	UPDATE ice.ns.t SET l = 1S	bound	l=cast(bigint)[]	same	spark	store	-
+rc.s46	UPDATE ice.ns.t SET k = 1Y	bound	k=cast(int)[]	same	spark	store	-
+rc.s47	UPDATE ice.ns.t SET k = NULL	bound	k=cast(int)[]	same	spark	store	-
+rc.s48	UPDATE ice.ns.t SET s = NULL	bound	s=cast(string)[]	same	spark	store	-
+rc.s49	UPDATE ice.ns.t SET d = NULL	bound	d=cast(decimal(10,2))[]	same	spark	store	-
+rc.s50	UPDATE ice.ns.t SET s = INTERVAL '1' DAY	bound	s=cast(string)[]	same	spark	store	-
+rc.s51	UPDATE ice.ns.t SET k = INTERVAL '1' DAY	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="INTERVAL DAY" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s52	UPDATE ice.ns.t SET k = s	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s53	UPDATE ice.ns.t SET dt = s	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`dt` | srcType="STRING" | tableName=`` | targetType="DATE"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	store	-
+rc.s54	UPDATE ice.ns.t SET k = l	bound	k=cast(int)[t.l]	same	spark	store	-
+rc.s55	UPDATE ice.ns.t SET s = l	bound	s=cast(string)[t.l]	same	spark	store	-
+rc.s56	UPDATE ice.ns.t SET k = d	bound	k=cast(int)[t.d]	same	spark	store	-
+rc.s57	UPDATE ice.ns.t SET l = d	bound	l=cast(bigint)[t.d]	same	spark	store	-
+rc.m01	MERGE INTO ice.ns.t USING ice.ns.src ON t.id = src.id WHEN MATCHED THEN UPDATE SET v = src.v	bound	on=[s.id,t.id]; matched:update v=[s.v]	same	spark	merge	-
+rc.m02	MERGE INTO ice.ns.t USING ice.ns.src ON t.id = id WHEN MATCHED THEN DELETE	refuse AMBIGUOUS_REFERENCE	name=`id` | referenceNames=[`ice`.`ns`.`src`.`id`, `ice`.`ns`.`t`.`id`]	same	error AMBIGUOUS_REFERENCE	merge	-
+rc.m03	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN DELETE	bound	on=[s.id,t.id]; matched:delete	same	spark	merge	-
+rc.m04	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON t.id = ss.id WHEN MATCHED THEN DELETE	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`t`.`id`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m05	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND ss.w > 1 THEN UPDATE SET v = ss.x	bound	on=[s.id,t.id]; matched:update if=[s.w] v=[s.x]	same	spark	merge	-
+rc.m06	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = x	bound	on=[s.id,t.id]; matched:update v=[s.x]	same	spark	merge	-
+rc.m07	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = k	refuse AMBIGUOUS_REFERENCE	name=`k` | referenceNames=[`ss`.`k`, `tt`.`k`]	same	error AMBIGUOUS_REFERENCE	merge	-
+rc.m08	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET b = NOT b	bound	on=[s.id,t.id]; matched:update b=[t.b]	same	spark	merge	-
+rc.m09	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k, v) VALUES (ss.id, ss.k, ss.v)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=[s.k] v=[s.v] s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m10	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, tt.k)	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`tt`.`k` | proposal=`id`, `k`, `s`, `v`, `w`, `x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m11	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, b) VALUES (ss.id, b)	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`b` | proposal=`id`, `k`, `s`, `v`, `w`, `x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m12	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (id, k)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=[s.k] v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m13	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND ss.w > 1 THEN INSERT (id, k) VALUES (ss.id, ss.k)	bound	on=[s.id,t.id]; not_matched:insert if=[s.w] id=check[s.id] k=[s.k] v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	the clause condition is the Filter (w > 1) over the source in the AppendData plan
+rc.m14	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND tt.k > 1 THEN INSERT (id, k) VALUES (ss.id, ss.k)	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`tt`.`k`	same	not yet: a MERGE clause condition that reads the side its clause cannot see	merge	-
+rc.m15	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN DELETE	bound	on=[s.id,t.id]; by_source:delete	same	spark	merge	-
+rc.m16	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE AND tt.k > 1 THEN UPDATE SET v = -1	bound	on=[s.id,t.id]; by_source:update if=[t.k] v=[]	same	spark	merge	-
+rc.m17	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET v = ss.x	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`ss`.`x` | proposal=`a`, `b`, `d`, `dt`, `id`, `k`, `l`, `m`, `s`, `st`, `ts`, `v`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m18	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE AND ss.w > 1 THEN DELETE	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`ss`.`w`	same	not yet: a MERGE clause condition that reads the side its clause cannot see	merge	-
+rc.m19	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET v = k	bound	on=[s.id,t.id]; by_source:update v=[t.k]	same	spark	merge	-
+rc.m20	MERGE INTO ice.ns.t AS tt USING ice.ns.full AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET *	bound	on=[s.id,t.id]; matched:update id=check[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]	same	spark	merge	-
+rc.m21	MERGE INTO ice.ns.t AS tt USING ice.ns.full AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT *	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]	same	spark	merge	-
+rc.m22	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET *	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`b` | proposal=`id`, `k`, `s`, `v`, `w`, `x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m23	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT *	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`b` | proposal=`id`, `k`, `s`, `v`, `w`, `x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m24	MERGE INTO ice.ns.t AS tt USING ice.ns.part AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT *	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`v` | proposal=`id`, `k`, `w`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m25	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, ss.k)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=[s.k] v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m26	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (k) VALUES (ss.k)	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- No assignment for 'id' | sqlExpr="k = k"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	merge	-
+rc.m27	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, id) VALUES (ss.id, ss.k)	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- Multiple assignments for 'id': ss.id, ss.k | sqlExpr="id = id", "id = k"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	merge	-
+rc.m28	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, st.x) VALUES (ss.id, ss.x)	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- INSERT assignment keys cannot be nested fields: tt.st.`x` = ss.x | sqlExpr="id = id", "st.x = x"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	merge	-
+rc.m29	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, zz) VALUES (ss.id, ss.k)	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`zz` | proposal=`a`, `b`, `d`, `dt`, `id`, `k`, `l`, `m`, `s`, `st`, `ts`, `v`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m30	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id)	refuse _LEGACY_ERROR_TEMP_0006	-	same	error _LEGACY_ERROR_TEMP_0006	merge	-
+rc.m31	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET st.x = ss.x	bound	on=[s.id,t.id]; matched:update st.x=[s.x]	same	spark	merge	-
+rc.m32	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = ss.s	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`v` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	merge	-
+rc.m33	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET l = ss.k	bound	on=[s.id,t.id]; matched:update l=cast(bigint)[s.k]	same	spark	merge	-
+rc.m34	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, l, s) VALUES (ss.id, ss.k, ss.w)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=null v=null s=cast(string)[s.w] b=null l=cast(bigint)[s.k] d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m35	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id AND tt.k IN (SELECT k FROM ice.ns.part) WHEN MATCHED THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.SUBQUERY	cond="((id = id) AND (k IN (listquery())))" | condName=SEARCH	same	not yet: a subquery in MERGE	merge	-
+rc.m36	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND tt.k IN (SELECT k FROM ice.ns.part) THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.SUBQUERY	cond="(k IN (listquery()))" | condName=DELETE	same	not yet: a subquery in MERGE	merge	-
+rc.m37	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.k WHEN MATCHED THEN DELETE	refuse JOIN_CONDITION_IS_NOT_BOOLEAN_TYPE	conditionType="INT" | joinCondition="k"	same	not yet: a type conversion for a filter condition	merge	-
+rc.m38	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON rand() > 0.5 WHEN MATCHED THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=SEARCH	same	not yet: a row change condition that is not deterministic	merge	-
+rc.m39	MERGE INTO ice.ns.t AS tt USING (SELECT id, k FROM ice.ns.src) AS q ON tt.id = q.id WHEN MATCHED THEN UPDATE SET v = q.k	bound	on=[s.id,t.id]; matched:update v=[s.k]	same	spark	merge	-
+rc.m40	MERGE INTO ice.ns.t AS tt USING (SELECT id, k FROM ice.ns.src) ON tt.id = id WHEN MATCHED THEN DELETE	refuse AMBIGUOUS_REFERENCE	name=`id` | referenceNames=[`ice`.`ns`.`src`.`id`, `tt`.`id`]	same	not yet: a MERGE source that is a subquery with no alias	merge	-
+rc.m41	MERGE INTO ice.ns.t AS tt USING sv AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = ss.x	bound	on=[s.id,t.id]; matched:update v=[s.x]	same	spark	merge	-
+rc.m42	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN DELETE WHEN MATCHED AND ss.w > 1 THEN UPDATE SET v = 1	refuse NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION	-	same	error NON_LAST_MATCHED_CLAUSE_OMIT_CONDITION	merge	-
+rc.m43	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND ss.w > 1 THEN UPDATE SET v = 1 WHEN MATCHED THEN DELETE	bound	on=[s.id,t.id]; matched:update if=[s.w] v=[]; matched:delete	same	spark	merge	-
+rc.m44	MERGE INTO ice.ns.t USING ice.ns.t AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v	bound	on=[s.id,t.id]; matched:update v=[s.v]	same	spark	merge	-
+rc.m45	MERGE INTO ice.ns.t USING ice.ns.src ON t.id = src.id WHEN MATCHED THEN UPDATE SET v = src.v + t.v	bound	on=[s.id,t.id]; matched:update v=[s.v,t.v]	same	spark	merge	-
+rc.m46	MERGE INTO ice.ns.t AS src USING ice.ns.src ON src.id = src.id WHEN MATCHED THEN DELETE	refuse AMBIGUOUS_REFERENCE	name=`src`.`id` | referenceNames=[`ice`.`ns`.`src`.`id`, `src`.`id`]	same	error AMBIGUOUS_REFERENCE	merge	-
+rc.m47	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET tt.v = 1	bound	on=[s.id,t.id]; matched:update v=[]	same	spark	merge	-
+rc.m48	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET ss.v = 1	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`ss`.`v` | proposal=`a`, `b`, `d`, `dt`, `id`, `k`, `l`, `m`, `s`, `st`, `ts`, `v`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m49	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (tt.id, tt.k) VALUES (ss.id, ss.k)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=[s.k] v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m50	MERGE INTO ice.ns.t AS tt USING ice.ns.full AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = ss.v WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED BY SOURCE THEN DELETE	bound	on=[s.id,t.id]; matched:update v=[s.v]; not_matched:insert id=check[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]; by_source:delete	same	spark	merge	-
+rc.m51	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET id = ss.id	bound	on=[s.id,t.id]; matched:update id=check[s.id]	same	spark	merge	-
+rc.m52	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id) VALUES (NULL)	bound	on=[s.id,t.id]; not_matched:insert id=check cast(int)[] k=null v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m53	MERGE WITH SCHEMA EVOLUTION INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = ss.v	bound	on=[s.id,t.id]; matched:update v=[s.v]	same	not yet: MERGE WITH SCHEMA EVOLUTION	merge	-
+rc.m54	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt._file = ss.s WHEN MATCHED THEN DELETE	refuse MISSING_ATTRIBUTES.RESOLVED_ATTRIBUTE_MISSING_FROM_INPUT	-	same	not yet: a metadata column in a row change	merge	-
+rc.m55	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND count(*) > 1 THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.AGGREGATE	cond="(count(1) > 1)" | condName=DELETE	same	not yet: the output name of an expression in an error	merge	-
+rc.m56	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = (SELECT max(p.k) FROM ice.ns.part AS p WHERE p.id = ss.id)	refuse UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_SCALAR_SUBQUERY	-	same	not yet: a subquery in MERGE	merge	-
+rc.m57	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = zz	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`zz` | proposal=`a`, `b`, `d`, `dt`, `id`, `id`, `k`, `k`, `l`, `m`, `s`, `s`, `st`, `ts`, `v`, `v`, `w`, `x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m58	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = 1, v = 2	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- Multiple assignments for 'v': 1, 2 | sqlExpr="v = 1", "v = 2"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	merge	-
+rc.m59	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, ss.zz)	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`ss`.`zz` | proposal=`id`, `k`, `s`, `v`, `w`, `x`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m60	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET v = x	refuse UNRESOLVED_COLUMN.WITH_SUGGESTION	objectName=`x` | proposal=`a`, `b`, `d`, `dt`, `id`, `k`, `l`, `m`, `s`, `st`, `ts`, `v`	same	error UNRESOLVED_COLUMN.WITH_SUGGESTION	merge	-
+rc.m61	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = w	bound	on=[s.id,t.id]; matched:update v=cast(int)[s.w]	same	spark	merge	-
+rc.m62	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, v) VALUES (ss.id, ss.w)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=null v=cast(int)[s.w] s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.m63	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, 'a')	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	merge	-
+rc.m64	MERGE INTO ice.ns.t USING ice.ns.src ON id = src.id WHEN MATCHED THEN DELETE	refuse AMBIGUOUS_REFERENCE	name=`id` | referenceNames=[`ice`.`ns`.`src`.`id`, `ice`.`ns`.`t`.`id`]	same	error AMBIGUOUS_REFERENCE	merge	-
+rc.m65	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id AND x > 1 WHEN MATCHED THEN DELETE	bound	on=[s.id,s.x,t.id]; matched:delete	same	spark	merge	-
+rc.m66	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id AND b WHEN MATCHED THEN DELETE	bound	on=[s.id,t.b,t.id]; matched:delete	same	spark	merge	-
+rc.m67	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, ss.k) WHEN NOT MATCHED THEN INSERT (id) VALUES (ss.id)	refuse NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION	-	same	error NON_LAST_NOT_MATCHED_BY_TARGET_CLAUSE_OMIT_CONDITION	merge	-
+rc.m68	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET st.x = 1	bound	on=[s.id,t.id]; by_source:update st.x=[]	same	spark	merge	-
+rc.m69	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND tt.k = 1 THEN DELETE WHEN NOT MATCHED BY SOURCE AND tt.k = 2 THEN DELETE	bound	on=[s.id,t.id]; matched:delete if=[t.k]; by_source:delete if=[t.k]	same	spark	merge	-
+rc.m70	MERGE INTO ice.ns.t AS tt USING ice.ns.full AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET *	refuse PARSE_SYNTAX_ERROR	error='*' | hint=	same	error PARSE_SYNTAX_ERROR	merge	-
+rc.m71	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET tt.st.x = ss.x	bound	on=[s.id,t.id]; matched:update st.x=[s.x]	same	spark	merge	-
+rc.m72	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (ID, K) VALUES (ss.id, ss.k)	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=[s.k] v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.x01	MERGE INTO ice.ns.t AS tt USING ice.ns.fnn AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET *	bound	on=[s.id,t.id]; matched:update id=[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]	same	spark	merge	-
+rc.x02	MERGE INTO ice.ns.t AS tt USING ice.ns.fnn AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT *	bound	on=[s.id,t.id]; not_matched:insert id=[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]	same	spark	merge	-
+rc.x03	UPDATE ice.ns.t SET b = 1, k = '1'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	merge	-
+rc.x04	UPDATE ice.ns.t SET v = 1, v = 2, k = 'a'	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`k` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	merge	-
+rc.x05	MERGE INTO ice.ns.t AS tt USING ice.ns.fnn AS ss ON tt.id = ss.id WHEN MATCHED AND ss.k > 0 THEN UPDATE SET * WHEN NOT MATCHED THEN INSERT * WHEN NOT MATCHED BY SOURCE THEN DELETE	bound	on=[s.id,t.id]; matched:update if=[s.k] id=[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]; not_matched:insert id=[s.id] k=[s.k] v=[s.v] s=[s.s] b=[s.b] l=[s.l] d=[s.d] dt=[s.dt] ts=[s.ts] st=[s.st] a=[s.a] m=[s.m]; by_source:delete	same	spark	merge	-
+rc.x06	UPDATE ice.ns.t SET k = 1, v = 2 WHERE id = 3	bound	where=[t.id]; k=[]; v=[]	same	spark	merge	-
+rc.x07	MERGE INTO ice.ns.t AS tt USING ice.ns.fnn AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, ss.k)	bound	on=[s.id,t.id]; not_matched:insert id=[s.id] k=[s.k] v=null s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.x08	UPDATE ice.ns.t SET v = 1, v = 2, k = 3, k = 4	refuse DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS	errors=\n- Multiple assignments for 'k': 3, 4\n- Multiple assignments for 'v': 1, 2 | sqlExpr="v = 1", "v = 2", "k = 3", "k = 4"	same	not yet: the error DATATYPE_MISMATCH.INVALID_ROW_LEVEL_OPERATION_ASSIGNMENTS, which the condition table does not hold	merge	-
+rc.x09	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, v) VALUES (1, 'a')	refuse INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST	colName=`v` | srcType="STRING" | tableName=`` | targetType="INT"	same	not yet: the error INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST, which the condition table does not hold	merge	-
+rc.x10	MERGE INTO ice.ns.t AS tt USING ice.ns.fnn AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = ss.v, st.x = ss.k	bound	on=[s.id,t.id]; matched:update v=[s.v] st.x=[s.k]	same	spark	merge	-
+rc.n01	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = rand()	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep(true, 6, id, k, rand(), s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n02	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND rand() > 0.5 THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=DELETE	same	not yet: a row change condition that is not deterministic	merge	-
+rc.n03	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND rand() > 0.5 THEN UPDATE SET v = ss.v	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=UPDATE	same	not yet: a row change condition that is not deterministic	merge	-
+rc.n04	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, v) VALUES (ss.id, rand())	bound	on=[s.id,t.id]; not_matched:insert id=check[s.id] k=null v=cast(int)[] s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	-
+rc.n05	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND rand() > 0.5 THEN INSERT (id) VALUES (ss.id)	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=INSERT	same	not yet: a row change condition that is not deterministic	merge	-
+rc.n06	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND ss.k > 1 THEN INSERT (id, v) VALUES (ss.id, rand())	bound	on=[s.id,t.id]; not_matched:insert if=[s.k] id=check[s.id] k=null v=cast(int)[] s=null b=null l=null d=null dt=null ts=null st=null a=null m=null	same	spark	merge	the clause condition is the Filter (k > 1) over the source in the AppendData plan
+rc.n07	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND ss.k > 1 THEN INSERT (id, v) VALUES (ss.id, rand()) WHEN NOT MATCHED THEN INSERT (id) VALUES (ss.id)	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="true", "false", "keep((k > 1), assertnotnull(id), NULL, rand(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "keep(true, assertnotnull(id), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n08	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND rand() > 0.5 THEN INSERT (id) VALUES (ss.id) WHEN NOT MATCHED THEN INSERT (id, k) VALUES (ss.id, 1)	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=INSERT	same	not yet: a row change condition that is not deterministic	merge	-
+rc.n09	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND ss.k > 1 THEN INSERT (id) VALUES (ss.id) WHEN NOT MATCHED THEN INSERT (id, v) VALUES (ss.id, rand())	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="true", "false", "keep((k > 1), assertnotnull(id), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "keep(true, assertnotnull(id), NULL, rand(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n10	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN DELETE WHEN NOT MATCHED THEN INSERT (id, v) VALUES (ss.id, rand())	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "discard(true)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 5, assertnotnull(id), NULL, rand(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n11	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED THEN INSERT (id, v) VALUES (ss.id, rand()) WHEN NOT MATCHED BY SOURCE THEN DELETE	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 5, assertnotnull(id), NULL, rand(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "discard(true)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n12	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET v = rand()	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, rand(), s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n13	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE AND rand() > 0.5 THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=DELETE	same	not yet: a row change condition that is not deterministic	merge	-
+rc.n14	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET s = uuid()	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep(true, 6, id, k, v, uuid(), b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n15	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET st.x = CAST(rand() * 10 AS INT)	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, named_struct(x, CAST((rand() * 10) AS INT), y, st.y), a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n16	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET v = ss.v WHEN NOT MATCHED THEN INSERT (id, s) VALUES (ss.id, uuid())	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 5, assertnotnull(id), NULL, NULL, uuid(), NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n17	UPDATE ice.ns.t SET s = uuid()	bound	s=[]	same	spark	update	-
+rc.n18	UPDATE ice.ns.t SET v = CAST(rand() * 10 AS INT) WHERE k > 1	bound	where=[t.k]; v=[]	same	spark	update	the cast is the statement's own CAST, not a store cast
+rc.n19	DELETE FROM ice.ns.t WHERE k > rand()	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(k > rand())", "(k > rand())"	same	not yet: a row change condition that is not deterministic	delete	-
+rc.n20	UPDATE ice.ns.t SET v = 1 WHERE uuid() = s	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(uuid() = s)", "(uuid() = s)"	same	not yet: a row change condition that is not deterministic	update	-
+rc.n21	MERGE INTO ice.ns.t AS tt USING (SELECT id, rand() AS r FROM ice.ns.src) AS q ON tt.id = q.id WHEN MATCHED THEN UPDATE SET v = q.r	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(id = id)", "exists(id)"	same	not yet: a MERGE source with a non-deterministic expression	merge	-
+rc.n22	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND ss.k > 1 THEN UPDATE SET v = ss.v WHEN MATCHED THEN UPDATE SET v = rand()	refuse INVALID_NON_DETERMINISTIC_EXPRESSIONS	sqlExprs="(__row_from_source IS NOT NULL)", "(__row_from_target IS NOT NULL)", "keep((k > 1), 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, rand(), s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "keep(true, 6, id, k, v, s, b, l, d, dt, ts, st, a, m, _file)", "__row_operation", "id", "k", "v", "s", "b", "l", "d", "dt", "ts", "st", "a", "m", "_file"	same	not yet: a non-deterministic value in a MERGE that Spark merges row by row	merge	-
+rc.n23	MERGE INTO ice.ns.t AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED AND rand() > 0.5 THEN INSERT (id) VALUES (ss.id) WHEN NOT MATCHED BY SOURCE THEN DELETE	refuse UNSUPPORTED_MERGE_CONDITION.NON_DETERMINISTIC	cond="(rand() > 0.5)" | condName=INSERT	same	not yet: a row change condition that is not deterministic	merge	-
+rc.k01	UPDATE ice.ns.nn SET st.y = 'a'	bound	st=[t.st]	same	not yet: an assignment into a struct that keeps a NOT NULL field	update	-
+rc.k02	UPDATE ice.ns.nn SET st.x = 1	bound	st.x=[]	same	spark	update	-
+rc.k03	UPDATE ice.ns.nn SET st.x = 1, st.y = 'a'	bound	st=[]	same	spark	update	-
+rc.k04	UPDATE ice.ns.nn SET st.x = k	bound	st.x=check[t.k]	same	spark	update	-
+rc.k05	UPDATE ice.ns.nn SET sq.y = 'a'	bound	sq.y=[]	same	spark	update	-
+rc.k06	UPDATE ice.ns.nn SET sq.p.u = 'a'	bound	sq.p=[t.sq]	same	not yet: an assignment to a field nested in a struct field	update	-
+rc.k07	UPDATE ice.ns.nn SET sk.y = 'a'	bound	sk.y=[]	same	not yet: an assignment into a struct that keeps a NOT NULL field	update	-
+rc.k08	UPDATE ice.ns.nn SET so.y = 'a'	bound	so.y=[]	same	spark	update	-
+rc.k09	MERGE INTO ice.ns.nn AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET st.y = ss.s	bound	on=[s.id,t.id]; matched:update st=[s.s,t.st]	same	not yet: an assignment into a struct that keeps a NOT NULL field	merge	-
+rc.k10	MERGE INTO ice.ns.nn AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN NOT MATCHED BY SOURCE THEN UPDATE SET st.y = 'z'	bound	on=[s.id,t.id]; by_source:update st=[t.st]	same	not yet: an assignment into a struct that keeps a NOT NULL field	merge	-
+rc.k11	MERGE INTO ice.ns.nn AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET st.x = ss.x	bound	on=[s.id,t.id]; matched:update st.x=check[s.x]	same	spark	merge	-
+rc.k12	MERGE INTO ice.ns.nn AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED THEN UPDATE SET so.x = ss.x	bound	on=[s.id,t.id]; matched:update so.x=[s.x]	same	spark	merge	-
+rc.k13	UPDATE ice.ns.nn SET sq.p = named_struct('r', 1, 'u', 'a')	bound	sq.p=[]	same	spark	update	-
+rc.k14	UPDATE ice.ns.nn SET st.y = 'a' WHERE id = 1	bound	where=[t.id]; st=[t.st]	same	not yet: an assignment into a struct that keeps a NOT NULL field	update	-
+rc.k15	MERGE INTO ice.ns.nn AS tt USING ice.ns.src AS ss ON tt.id = ss.id WHEN MATCHED AND ss.k > 1 THEN UPDATE SET st.x = ss.x, st.y = ss.s WHEN NOT MATCHED BY SOURCE THEN UPDATE SET st.y = 'z'	bound	on=[s.id,t.id]; matched:update if=[s.k] st=[s.s,s.x]; by_source:update st=[t.st]	same	not yet: an assignment into a struct that keeps a NOT NULL field	merge	-

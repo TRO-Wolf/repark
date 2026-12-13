@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
-EVIDENCE = ROOT / "task" / "wo" / "write-path-envelope-matrix-1" / "evidence" / "raw"
+EVIDENCE = Path(__file__).resolve().parent / "write_path_envelope_matrix_1" / "raw"
 OUT = ROOT / "python" / "repark" / "tests" / "parity" / "data" / "flat_matrix_expected.json"
 SOURCES = (
     "spark-sql-select.jsonl",

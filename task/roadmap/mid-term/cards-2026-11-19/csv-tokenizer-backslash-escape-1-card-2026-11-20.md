@@ -26,4 +26,6 @@ With `escape` set to `\`, RePark matches those three lines. It answers `anb` for
 
 Its own step 0, before any seat is chosen (Fable §9). No seat is set here.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

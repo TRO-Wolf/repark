@@ -22,7 +22,7 @@ multisets to the committed snapshots here.
 
 - Up: [../map.md](../map.md)
 - Unit ledger: [../g4-tests-split-ledger.md](../g4-tests-split-ledger.md)
-- Live test layout: [../../../../crates/repark-spark/src/tests/map.md](../../../../crates/repark-spark/src/tests/map.md)
+- Live test layout: [../../../../crates/repark-spark/src/tests/map.md](../../../../crates/repark-spark/tests/unit/map.md)
 
 ## Debug
 

@@ -81,7 +81,7 @@ Work down this list, re-checking `df -h /` after each step. Stop as soon as you 
 1. **Merged-unit worktree `target/` trees** — a unit whose PR merged no longer needs its
    worktree's debug tree; **151 G was freed this way on 2026-08-25**, after a read-only refute
    pass. Confirm the unit merged first, and never touch a worktree still in flight — its
-   uncommitted state is someone else's unit, not garbage (AGENTS.md "Resource discipline").
+   uncommitted state is someone else's unit, not garbage (DEVELOPMENT.md "Resource discipline").
 2. **`/tmp/repark_ctas`** — free, and it should not exist (§4). Nothing live depends on it.
 3. **Session scratch directories** — the fixture warehouses and logs written under the session's
    scratchpad. Yours to delete, but **refute first** (Gotchas): a scratch directory can hold the

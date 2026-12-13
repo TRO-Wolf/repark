@@ -1,0 +1,2552 @@
+cell	tl.ts.t_time.sp
+request	043b1aab62280902dc6c33d02c1df0a2c91252bb0701adda39f29f6c46abe3e0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	28	1	7
+fragment	TIMESTAMP ' T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	d98dc78868578d2ee1b6d27e90139d07bb35ab3a781ea8c3b753183c3a56563d
+end
+cell	tl.ts.t_time.tab
+request	97e87da81397b893bcb958be8a0f5e80bbe47f13aba8bab54adf6a7968e27eea
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\tT12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	28	1	7
+fragment	TIMESTAMP '\tT12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\tT12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	ceab5987eee5818ad51f16c40cf81c46ec30b9dd89356194a723703896e18cd3
+end
+cell	tl.ts.t_short.sp
+request	f74eaaea4f2de8d5806fd7b28d515fe0cc777b0491288b2f2191d9994cb7147e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:21Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	25	1	7
+fragment	TIMESTAMP ' T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' T12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	d86d33512f94cda30f52e4e6a54d8793d1d8ac55a76b54fadd3bd84e1734e8b9
+end
+cell	tl.ts.t_short.tab
+request	539d7ef4f2421d6c3b5207b5a9782f7f78660fe4f31e4823d64ae79ddf24e76b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\tT12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	25	1	7
+fragment	TIMESTAMP '\tT12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\tT12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	ff28ff5e7d7503f4d406adda858fcb75e36355fa610d51ac0d6245524750f143
+end
+cell	tl.ts.t_zone.sp
+request	04b9098ddcd6ca406f03117da583f6485f188670b1cdbf8ce2fc73df1ebb00b7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' T12:00:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00 UTC'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP ' T12:00:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' T12:00:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	a6eb735bab4e438f18f763c01bd8778fe189512d7aa39be351d810abccac9fb3
+end
+cell	tl.ts.t_zone.tab
+request	c88f808572e210e181f2cb0e40aa1eaca46b640d15a5af72a858940e0fc28013
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\tT12:00:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00:00 UTC'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP '\tT12:00:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\tT12:00:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	ecd11551a272b1b40a068e1b53c10c65f02c347b8ba38545d34c4d36a6753f27
+end
+cell	tl.ts.t_frac.sp
+request	ee17f7b6a3d12a46a520e38e532761af6281414239718ea78177900efd415b61
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' T12:00:00.123456' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00.123456'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	35	1	7
+fragment	TIMESTAMP ' T12:00:00.123456'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' T12:00:00.123456' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00.123456'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00.123456'. SQLSTATE: 42604; line 1 pos 7
+digest	040cb27283ea1c1aa282b4d961ba9b9b94dab471de1a93ffdbfb00fcce0c929f
+end
+cell	tl.ts.t_frac.tab
+request	3d9758a6fbbf83308aeab84e75f406c63d4bd8189147526ea22975a7c0b687c3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\tT12:00:00.123456' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00:00.123456'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	35	1	7
+fragment	TIMESTAMP '\tT12:00:00.123456'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\tT12:00:00.123456' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00:00.123456'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\tT12:00:00.123456'. SQLSTATE: 42604; line 1 pos 7
+digest	f3da6088bd4275aa54b837353422bc52998805ec69e0b9407ca99cb4358f1e88
+end
+cell	tl.ts.minus_date.sp
+request	85268f3e1b99efc136f4d1de0a5f8570c00dcfb2e51de5d3ee1e76285b5e0b63
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:23Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' -2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp -125912257438000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '-2020-01-01 00:00:00')
+digest	a51579ada19a22cc3d285a077cebbd7fd91f4ee241c30af83a024a615ad44b2c
+end
+cell	tl.ts.minus_date.tab
+request	22f127b673559d1ba682bafc72ade7587332c90bb2ee83692462cb1cf8e6387f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t-2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp -125912257438000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '-2020-01-01 00:00:00')
+digest	30d044805d0f1444b5dc1016b54ddaf09e3a3aa35eeb4c6e738f466c7a0e454f
+end
+cell	tl.ts.plus_date.sp
+request	35cafbf36c0ff63f43e258485e8f67f73cc5a597ea52049fad9623cd61ac21f2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' +2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577854800000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 00:00:00')
+digest	c81397114a6d0e64c34972c021c4bd816e94b79911532ccf39e3f313029bf126
+end
+cell	tl.ts.plus_date.tab
+request	ee1fe31c552f43815aae34deca0797a93fb9d32760f370b5ee7ed970301357ef
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t+2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577854800000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 00:00:00')
+digest	61582214fb91818ef5ff4647e1d7db5d2461a0f212cb7e45760435dacf5c91a4
+end
+cell	tl.ts.plus_stamp.sp
+request	d950656fcc9c182e36ab2c2a4d856bdd2abf0398fd36d50ca7b2730e72ca9557
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' +2020-01-01 12:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	2783eadcd4e3c1958cb7f28ea150f276667dcffdd6139a4a614eb305dc7fbfa1
+end
+cell	tl.ts.plus_stamp.tab
+request	251c4b2b764dec57222eefec4c000630439aed03f64cd796e2f8d6fdc42ac643
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t+2020-01-01 12:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	8ae2a109fb29778062dbfadd450f0a89fc4cedbdb0166d78dbe55ddf6a9be299
+end
+cell	tl.ts.t_sep.sp
+request	c4a0d406ff51e0b078e8e9d884856aaf7d74cd84fdd5af8590b157398c917ece
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	3b43cd2dded93885cd8a5c22180f8b3f4adc30d0af39e1f3c0d7551b2734d25a
+end
+cell	tl.ts.t_sep.tab
+request	0c0c87b186011de70dc4091562f29c47f3c93ee04506ce4569029c9a0cb7cc97
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	7156b79b7c4b155f9d2f9489aca58f51e32e89f60ddd37dc468e21d69a34a044
+end
+cell	tl.ts.t_sep_z.sp
+request	8e9393edcd1fd7e98b6bb5d027c040994d8dac06e5483b4ac8c9352bf92f8453
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00Z' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	037cc0561a2946cba1eb230db0cf3cef95d078ed642574305ce18792f0949915
+end
+cell	tl.ts.t_sep_z.tab
+request	a4939dbb2fe6569e8f21341652d665b53d7a6d8402694a78baa63c6ec0ca67e7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t2020-01-01T12:00:00Z' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	17c918ecf143588681cc4f17ecbb7ff988c80facc5b03b2bfdeddcad649f1b3a
+end
+cell	tl.ts.zone_blank.sp
+request	19f1bacdc357769f9d2486cbc6253c5d6c44013b42b7cab35f8da317e97b735b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' 2020-01-01 12:00:00 UTC ' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	4659fa1d0790bf94d17f9d8eed02cdb1315944b7b96b18738b1e0707278643ef
+end
+cell	tl.ts.zone_blank.tab
+request	91a740e079d3f263aac70fe6204c316db1b54d9337dbd4cc6d177a943135bdc6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:26Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t2020-01-01 12:00:00 UTC ' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	a5a7560b9da80df9e0a767c9847494f07e02a911e671160cd71ace59507b7f64
+end
+cell	tl.ts.zone_offset.sp
+request	5c3fe08d2b357fa570f1b8c81db24be08d12760b78d0579ed6d9f850d4e55a7a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00+05:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577862000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 02:00:00')
+digest	4822a58123f4c212cfbf63a3a5a34d950e10c6a3d7a313aebdf01278fc80a98b
+end
+cell	tl.ts.zone_offset.tab
+request	cd2356d5359393801387bb2f080b08bbf5ebd7bd9f35d6f874e3023e9eee0e55
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t2020-01-01T12:00:00+05:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577862000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 02:00:00')
+digest	767e4ba44101fbda8c2f335202b635b450151a0ced25840039233160984bcf92
+end
+cell	tl.ts.minus_t.sp
+request	ee4c873e585a619ca1e2a9b301db83fc0f183023cb359cb9b2b00359955c1c20
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' -T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' -T12:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	26	1	7
+fragment	TIMESTAMP ' -T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' -T12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' -T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' -T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	8f76725adc7a26497b32b8f25871bd7c238bae58f808b462c7efd0fadc490e58
+end
+cell	tl.ts.minus_t.tab
+request	ea2777bcd4d69a615e8c11b250dbfec852d13694162dfc7277668184c75389e2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t-T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\t-T12:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	26	1	7
+fragment	TIMESTAMP '\t-T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\t-T12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\t-T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\t-T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	7fe17b4c185d716167aa6c65bc28fe054286ef69efc85d18adfa24c45fa5f564
+end
+cell	tl.ts.plus_t.sp
+request	1ef592394a41fb6875b6d214a409b442593a50fa4849200491afd0e47ac4f3a7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' +T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' +T12:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	26	1	7
+fragment	TIMESTAMP ' +T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' +T12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' +T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' +T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	a9d4032bc5d460ed5118f4dbb49569435ce1ab7fde1913de4cdfc4057adcb876
+end
+cell	tl.ts.plus_t.tab
+request	bf4ff9c2482d9b817d98d65687eac0817e42e66830afead0425d80526a66ae07
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\t+T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\t+T12:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	26	1	7
+fragment	TIMESTAMP '\t+T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\t+T12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\t+T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\t+T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	a17ce4babe3785891af34047f3bee0d06a0a2a286ad4680762b5da83cfedb2ae
+end
+cell	tl.ts_ntz_setting.t_time.sp
+request	f0c1a4d81190245d3f1f7425270d7da85c92f174644cd567d7cf355d3d2a1927
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	28	1	7
+fragment	TIMESTAMP ' T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	98fd8c65df390870e24d3aba33096dd8f17e0d80bc993eac9e0590fb98c1e40a
+end
+cell	tl.ts_ntz_setting.t_time.nl
+request	2ef1fb50ab472a3070e2ef835d7b912f84b4eef25d455b963134fa6db33198a9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\nT12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\nT12:00:00'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	28	1	7
+fragment	TIMESTAMP '\nT12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\n       ^^^^^^^^^^^\nT12:00:00' AS r\n^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\nT12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\nT12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	9ca7d7b7be5cd905f1231e10a543dd5ee1ea0d5f5ccc3c85d18d386a47504341
+end
+cell	tl.ts_ntz_setting.t_zone.sp
+request	3d13f1cd71cc5c1c235a05d440f5ee3334d4f7a2f305332b806126123f0e064a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' T12:00:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00 UTC'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP ' T12:00:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP ' T12:00:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: ' T12:00:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	9534b6de08594ef7e0488adf70dd6e641277e32d99c3e41131f5ae4514f49b90
+end
+cell	tl.ts_ntz_setting.t_zone.nl
+request	9b1bb45af6177881f7f8ca12d86ce8bd6bf18de50ac0a185bdc3ec703b37156e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\nT12:00:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\nT12:00:00 UTC'
+parameter	valueType	"TIMESTAMP"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP '\nT12:00:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP '\n       ^^^^^^^^^^^\nT12:00:00 UTC' AS r\n^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\nT12:00:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP" is invalid: '\nT12:00:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	e3088bdba17b3a9bf08b87ff10168bd03f1807d600d4bd299bf92aa86b27e2e5
+end
+cell	tl.ts_ntz_setting.t_sep.sp
+request	cd9ffca22e544a73304b563dae2ea6d9b55b1c5157b897369f60d62751a634c2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:29Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' 2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP_NTZ '2020-01-01 12:00:00')
+digest	e7ee536a5ebafab733506c28cc91ed16e61d1339b1b291e0b51a53f7665c2fb4
+end
+cell	tl.ts_ntz_setting.t_sep.nl
+request	628d6c0649d715a2fc57dab7afe7e02b85847dbfe5615d607396cf98b4afa89d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\n2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP_NTZ '2020-01-01 12:00:00')
+digest	16d15ee4691f229128d0bb8b2597dc104989dd38ed633752eac2f66b811ab0ba
+end
+cell	tl.ts_ntz_setting.zone_blank.sp
+request	20b1e05a0cccff808c680b106e4efce9c07b93e089fb6708705603d765b15579
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP ' 2020-01-01 12:00:00 UTC ' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	58da5fc640d19a5ed74662e091085f674399b5d0dc74860aa3923f0a193810dd
+end
+cell	tl.ts_ntz_setting.zone_blank.nl
+request	083cb7e6a9dd2899bd42fa52c387754023b6ee3786a5d4ff525a4d23fd88702c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timestampType	TIMESTAMP_NTZ
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '\n2020-01-01 12:00:00 UTC ' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	e8c8e779c837bd4dfcad384a5a13930789ec6133ed495f32ba1b946f027947e0
+end
+cell	tl.ltz.t_time.nl
+request	97bdeb82e9362ed92be742bf38a33d741b4863a8d196932286149a8d09edc73b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\nT12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\nT12:00:00'
+parameter	valueType	"TIMESTAMP_LTZ"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP_LTZ '\nT12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_LTZ '\n       ^^^^^^^^^^^^^^^\nT12:00:00' AS r\n^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\nT12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\nT12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	728453c4c20ea3e4c7a42336463dbb824fa32a8527fa129bac0ff007b147c5fe
+end
+cell	tl.ltz.t_time.cr
+request	07eb11c0185166485a459390bf64a94366b642f774b73ab9bc6f8baee15ccc17
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\rT12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\rT12:00:00'
+parameter	valueType	"TIMESTAMP_LTZ"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP_LTZ '\rT12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_LTZ '\rT12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\rT12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\rT12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	39480cb37ac69fe1c08c6370a7a273a8cacc8fa25366802f4ffafb1aa338eb69
+end
+cell	tl.ltz.t_time.vt
+request	3705c7505ba7228047f93abc833c9357e42b9bca3b1c2a55f9c8aa6629645e94
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ 'T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'T12:00:00'
+parameter	valueType	"TIMESTAMP_LTZ"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP_LTZ 'T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_LTZ 'T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: 'T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: 'T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	374a85637555aa01d4b6d0b6d55a2f9caff5b84c3c3cf85075a3718818b9b2b2
+end
+cell	tl.ltz.t_short.nl
+request	c3d9463d979cd93295671e0dff69f1b160a9a3b5bbb41cd59cd2fd58f125bcc1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\nT12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\nT12:00'
+parameter	valueType	"TIMESTAMP_LTZ"
+context	fragment	7	29	1	7
+fragment	TIMESTAMP_LTZ '\nT12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_LTZ '\n       ^^^^^^^^^^^^^^^\nT12:00' AS r\n^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\nT12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\nT12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	fd20b1372a1f80362bf09c9e4e8c68361a7644ec59362b8dbcd70b0c4131c204
+end
+cell	tl.ltz.t_short.cr
+request	6768b08be5b76a08f535fd03c47263d3d3b67788c5f904dad0900f0cae18bca8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\rT12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\rT12:00'
+parameter	valueType	"TIMESTAMP_LTZ"
+context	fragment	7	29	1	7
+fragment	TIMESTAMP_LTZ '\rT12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_LTZ '\rT12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\rT12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: '\rT12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	685c3a4dda63007331912f18dd4c19424539c4f8d261dcbc8914ed7cc59fd35c
+end
+cell	tl.ltz.t_short.vt
+request	bcb6d0f80cace8ea1c78d7e9f8acf312f77014d8f0c96ccb8dfd073d322027b1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ 'T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'T12:00'
+parameter	valueType	"TIMESTAMP_LTZ"
+context	fragment	7	29	1	7
+fragment	TIMESTAMP_LTZ 'T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_LTZ 'T12:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: 'T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_LTZ" is invalid: 'T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	483e75a08035e7c2c80340a4f1b0a23c150a4e0691853f214a1bc1c53fc75a9f
+end
+cell	tl.ltz.t_sep.nl
+request	db08341300269c4a07670d42a90e50edaf431029da08ade5e25d50e9b07ac025
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\n2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	3dd4de1a217d3caf3c73e42449e07cb84246bc0dbcf4f9f41272b4abe64c5b9f
+end
+cell	tl.ltz.t_sep.cr
+request	bb875502c9485502fdf68a2b5ae58fb799c208aa2b61a72ab674ec5b76b1fe66
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\r2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	dcaa02669199f9f8c21bc2c4334b8c99350943583d81b2816fc6e8d249e32d76
+end
+cell	tl.ltz.t_sep.vt
+request	d4ccacb15be4e8f467f216dac77efd4b2fb038b99e6278682d7dca363affccce
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	07d79879f2470d0e6c2fc22aa0a81b0cfeacb5fd05db0b4aa2b5634322d45af9
+end
+cell	tl.ltz.minus_date.nl
+request	ff005698126cc96b360df918991e7a7fd22cf13f1812efb7c3aaa2ef423d4b3b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\n-2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp -125912257438000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '-2020-01-01 00:00:00')
+digest	2ca5e666bcfdb6ce73380b4eb1b9f4309c3af2d0a1c7c4d948be9f1aa4cda96e
+end
+cell	tl.ltz.minus_date.cr
+request	5ad9d2d350cdea39a597fa5de74cfe2c720b1e95f7b47d15459dba1fd43ff223
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '\r-2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp -125912257438000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '-2020-01-01 00:00:00')
+digest	15f6897876105e2fb10ee1cbfc1348518cf2ed03f2b87e2af1ad0b7e7ebeb6af
+end
+cell	tl.ltz.minus_date.vt
+request	0f80a8df6f5bf14da43c8af647009eb8e84b79c44a8d6a442a6419ed949ad754
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:32Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_LTZ '-2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp -125912257438000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '-2020-01-01 00:00:00')
+digest	e73830c1657614ac2668c0bea5215379329952869fa883d93d9379299c6aadf8
+end
+cell	tl.ntz.t_time.sp
+request	64935ecea435552dc927cef2a803cb792db725325a458b03e5502f00b3f96c16
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ ' T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00'
+parameter	valueType	"TIMESTAMP_NTZ"
+context	fragment	7	32	1	7
+fragment	TIMESTAMP_NTZ ' T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_NTZ ' T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: ' T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: ' T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	b0828a648979a2d49a6bd67143b2b8d1a76bb3ce01863c7b25b0d73fd2811644
+end
+cell	tl.ntz.t_time.two
+request	e6edf252c74e360ecc3ddde9c31da729da61f39b2d3d5828b6f5ee3f0d3c201c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ '  T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'  T12:00:00'
+parameter	valueType	"TIMESTAMP_NTZ"
+context	fragment	7	33	1	7
+fragment	TIMESTAMP_NTZ '  T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_NTZ '  T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: '  T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: '  T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	b7b5fa6fbf509889f5d976e31ba082f4cc231d8338de8a7dd519dda811c0bab1
+end
+cell	tl.ntz.t_zone.sp
+request	6ea01ef218ed0d127c994cb3d35623a42c5bbc11dd2680ee7051b6bb96c15b12
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ ' T12:00:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00 UTC'
+parameter	valueType	"TIMESTAMP_NTZ"
+context	fragment	7	36	1	7
+fragment	TIMESTAMP_NTZ ' T12:00:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_NTZ ' T12:00:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: ' T12:00:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: ' T12:00:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	1414529cfaff62d831d9b54e2268ef5218e7aed2cf3a13ebec1dc5ce6c362c94
+end
+cell	tl.ntz.t_zone.two
+request	202fa0a555715ba234eb3f6a675fc2578ad2dc36254fa828d01ffb158eff0379
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ '  T12:00:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'  T12:00:00 UTC'
+parameter	valueType	"TIMESTAMP_NTZ"
+context	fragment	7	37	1	7
+fragment	TIMESTAMP_NTZ '  T12:00:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIMESTAMP_NTZ '  T12:00:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: '  T12:00:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIMESTAMP_NTZ" is invalid: '  T12:00:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	6e5653b3e5140f780e83696d2220f4e783022f6fe714df390521650bbc36ec67
+end
+cell	tl.ntz.t_sep.sp
+request	8b668cea953bf86b4c21cebb3f5831641e7fde7854bae5a065f08df2c6ccabb1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ ' 2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP_NTZ '2020-01-01 12:00:00')
+digest	743e564b9054b309f125a01e37628fdf213941ff53d5245cc912e512ae4501a1
+end
+cell	tl.ntz.t_sep.two
+request	2675556749cf0145b11965fb0b2ed8e4645b6fb9a455875c6aeb37e9a5ecda74
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ '  2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP_NTZ '2020-01-01 12:00:00')
+digest	8cc60a07598e5bae5d41d760b307d4d30bedc5ccb7ddbb5c003e2c2d19e4db9a
+end
+cell	tl.ntz.plus_date.sp
+request	09e8d549fcf0598f5c6759839ba4994ed1d6c8478bb07c5414e0f3d2944c0bdb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ ' +2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1577836800000000)
+literal	NAMED_STRUCT('r', TIMESTAMP_NTZ '2020-01-01 00:00:00')
+digest	d61e3c4cba2e8a1254b7529a61b7032965a749169dbf278d42786501cdbd10b9
+end
+cell	tl.ntz.plus_date.two
+request	068f433bfd3c1c67bc3a6908299aaa5b36a0ff67de8e93f005b9e12adc0fff4a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP_NTZ '  +2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp_ntz false)
+printed	timestamp_ntz	timestamp_ntz	TIMESTAMP_NTZ
+order	sorted
+row	(timestamp_ntz 1577836800000000)
+literal	NAMED_STRUCT('r', TIMESTAMP_NTZ '2020-01-01 00:00:00')
+digest	fa4f37c78b13232f52d975892f0bfb8e003d6313e945403c1c3711c664af8598
+end
+cell	tl.time.t_time.sp
+request	efe8612fdbb95728efce94422e2e36be8d56d4b2be8472566defcc6b0dbf0a69
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00'
+parameter	valueType	"TIME"
+context	fragment	7	23	1	7
+fragment	TIME ' T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	0b12b5637d30814a4d43e49449a117b69174a4112c467853db1e6a0bf5621265
+end
+cell	tl.time.t_time.tab
+request	1df6ef096b8ec78479afe48f4b1f35240ea624a97ac9b352f986928722ae8d18
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\tT12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00:00'
+parameter	valueType	"TIME"
+context	fragment	7	23	1	7
+fragment	TIME '\tT12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\tT12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	b502b25979bf697e163a3f8fce84e7c2ebfce39e18d568dd9e0851ae7df3af58
+end
+cell	tl.time.t_short.sp
+request	4ad1dacc584872906aed147b365860c4eef3e5fc5fc96317ffdcb9776753253f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00'
+parameter	valueType	"TIME"
+context	fragment	7	20	1	7
+fragment	TIME ' T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' T12:00' AS r\n       ^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	0e537caad391f33e2c86446f5d41d8c4e33904131835343dc5ce808c807eea48
+end
+cell	tl.time.t_short.tab
+request	a206f21632cb8c268000a4fc749e087ede256bd3068e15ea038a9e639148ab9f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\tT12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00'
+parameter	valueType	"TIME"
+context	fragment	7	20	1	7
+fragment	TIME '\tT12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\tT12:00' AS r\n       ^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	55b10d2cc5b088da68953a9adb8d3022dfd781b9e7e6a3389db508293e9e17c5
+end
+cell	tl.time.t_pm.sp
+request	1e6f6e131e09cdfdc8a28ef839f816994650256c3ed8d7d2e2cf7da6279e5e4d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:35Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' T01:00 PM' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T01:00 PM'
+parameter	valueType	"TIME"
+context	fragment	7	23	1	7
+fragment	TIME ' T01:00 PM'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' T01:00 PM' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T01:00 PM'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T01:00 PM'. SQLSTATE: 42604; line 1 pos 7
+digest	1d55af8480fae245595b1fa2eb041e14fd35b72a49635bd2a8d2c738a73f678f
+end
+cell	tl.time.t_pm.tab
+request	79127c24929b5ad3d6e3e37687a1270e6d8b4575cf5985f01844351da6ca15e2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\tT01:00 PM' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT01:00 PM'
+parameter	valueType	"TIME"
+context	fragment	7	23	1	7
+fragment	TIME '\tT01:00 PM'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\tT01:00 PM' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT01:00 PM'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT01:00 PM'. SQLSTATE: 42604; line 1 pos 7
+digest	7b295de2a8a85e0c995d9a9c246bb8318370272ed77ee83831fc79bef96a3422
+end
+cell	tl.time.t_am.sp
+request	fe942c898f4d33785d1ac004a3d2554cdcdad4aae162dee11ce88182510b65a7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' T01:02:03 am' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T01:02:03 am'
+parameter	valueType	"TIME"
+context	fragment	7	26	1	7
+fragment	TIME ' T01:02:03 am'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' T01:02:03 am' AS r\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T01:02:03 am'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T01:02:03 am'. SQLSTATE: 42604; line 1 pos 7
+digest	a96b6c24af482570a57aea4362120759ed6a8531fd30505fcfa7044f80f06a08
+end
+cell	tl.time.t_am.tab
+request	bcd616e8ddd5c7bc01ba231227154ed2682fa3e3e96d1f078858d0d11aed5633
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\tT01:02:03 am' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT01:02:03 am'
+parameter	valueType	"TIME"
+context	fragment	7	26	1	7
+fragment	TIME '\tT01:02:03 am'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\tT01:02:03 am' AS r\n       ^^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT01:02:03 am'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT01:02:03 am'. SQLSTATE: 42604; line 1 pos 7
+digest	6f7e80f1b8f2e63f15a92e2079d84b5c9c421138d064055c6d2610f4b8258ef1
+end
+cell	tl.time.colon.sp
+request	07adcbb7f68c0af40f311c817f4f8192c300b8de1f9275b17b456acf4a00750f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' 12:00:00' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200000000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00')
+digest	a1a717e34ffdd3ff16f283d541deca0c353e880bfbe17e86c60420543fd00811
+end
+cell	tl.time.colon.tab
+request	bae81b115cc941a1ad15669c1eb62682b90c0dc35d2a37b606a4d37ea5515634
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\t12:00:00' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200000000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00')
+digest	7d531ff4e5fcce7cabb08fb129b4b8eb2c52e4772da6dee95ab7d415e1e0490b
+end
+cell	tl.time.pm.sp
+request	d1acd89fcee02c00fc150b1f17a6ef3ba6429c0ad9d7990fcbe7a56b67fba0c6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' 01:00 PM' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	d238dd421d03f4087cad2b731d67372de610cd5e773b158eff339bc60b3cf1b0
+end
+cell	tl.time.pm.tab
+request	d204f20aa5e920f46c52c7165ec0b2ffd58aa4db4b827edb77f21944cbd3d517
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\t01:00 PM' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	1e6bfd49490fdd202ed90da996a83271b3a59afc3ad00e228dc99f199c222104
+end
+cell	tl.time.t_frac.sp
+request	d05600d9b206f7d4290fad85feb3d5f6e5f51c92bbfe8ec4778ff2d3272fcd83
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' T12:00:00.5' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00.5'
+parameter	valueType	"TIME"
+context	fragment	7	25	1	7
+fragment	TIME ' T12:00:00.5'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' T12:00:00.5' AS r\n       ^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00:00.5'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00:00.5'. SQLSTATE: 42604; line 1 pos 7
+digest	0e376f5f01a256fc4065e2f241b0d726425812d8fcf814fca00f1bf3270b3744
+end
+cell	tl.time.t_frac.tab
+request	a396a39346a66e3de0d0539bb336dd8203b1d951d3858fb3b81880448474fbf3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:37Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\tT12:00:00.5' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00:00.5'
+parameter	valueType	"TIME"
+context	fragment	7	25	1	7
+fragment	TIME '\tT12:00:00.5'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\tT12:00:00.5' AS r\n       ^^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00:00.5'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00:00.5'. SQLSTATE: 42604; line 1 pos 7
+digest	e7709bb11e57e951409f85ca8ee7c973182a9a0aeb8d419437e43305a82c2d2e
+end
+cell	tl.time.minus_t.sp
+request	eeb8bc5c071793ed8d831205d598199277520edbee085e2bf37106f565a37b4d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' -T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' -T12:00'
+parameter	valueType	"TIME"
+context	fragment	7	21	1	7
+fragment	TIME ' -T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' -T12:00' AS r\n       ^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' -T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' -T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	8715698e16be39ea60dfc57917fc5aaafd03871c6517a00a0dffacb2f305cc88
+end
+cell	tl.time.minus_t.tab
+request	684aca22ee76cb55d773670e12368e22d00ec15a531b8894d7f3be074344a2df
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\t-T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\t-T12:00'
+parameter	valueType	"TIME"
+context	fragment	7	21	1	7
+fragment	TIME '\t-T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\t-T12:00' AS r\n       ^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\t-T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\t-T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	79736bc3b1e17c93a2b202f870812420c8499f7cb4f0a2f58261e7a3253f5db4
+end
+cell	tl.time.t_zone.sp
+request	c7fb08894511cf226cef49467eaa439b4d917f1c59574bc86527578c5f5e7768
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' T12:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00 UTC'
+parameter	valueType	"TIME"
+context	fragment	7	24	1	7
+fragment	TIME ' T12:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME ' T12:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: ' T12:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	94faee1e03503de953de2d988e3cddc94e0a9a7f6885759e24233aac242005dc
+end
+cell	tl.time.t_zone.tab
+request	090a524396b552c724019f2a06e2961957c73c85aed880faee7339c8d8dc3a74
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:38Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\tT12:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00 UTC'
+parameter	valueType	"TIME"
+context	fragment	7	24	1	7
+fragment	TIME '\tT12:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '\tT12:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '\tT12:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	863988528918642015475c7f5acd973e471b6e2f9d61aab3e05baed34910c4aa
+end
+cell	tl.time.t_time.none
+request	6954d0fbd689f66e03c9c2cc60d7225b431e6341f508500e97ba6b18f403467d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T12:00:00' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200000000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00')
+digest	2fec39e4c148841a40e2eb7ab3a07484615e166b1e922356ebd6474b086da6d4
+end
+cell	tl.time.t_short.none
+request	844039926c623d684efd2c05013bd739ba45ee006f308378004a181fbca9ef50
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T12:00' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200000000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00')
+digest	9a580d52dc4b31c5560357457f82544cc3a8d9366e9303abce7adf6aafafdc9f
+end
+cell	tl.time.t_pm.none
+request	bd16c8d99029b14951e7b7db54151b6a6879e8f61b79edcbba3e6c20f344473f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T01:00 PM' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	d4314514cf2afb8fa0dd5f645550ec48cb3bf60d757c7ad14982f2bd77bdda16
+end
+cell	tl.time.t_am.none
+request	0c46945a558dad0ee3c12c66222e23ac2bd6395b6b0dbade59b74668c775cf35
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T01:02:03 am' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 3723000000000)
+literal	NAMED_STRUCT('r', TIME '01:02:03')
+digest	90e76d47c2b5409040823978f101160886080364e42372d0db4a599d574eda90
+end
+cell	tl.time.colon.none
+request	f147fffdc01a6d7762a084e51ed5d8254f37fec17cf73920ddf0d8ef7b537c6f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '12:00:00' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200000000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00')
+digest	422a249f1faab711f533892c258deb1ae10fa83454617bba4bfe28fe7b7a611d
+end
+cell	tl.time.pm.none
+request	0e686377377fb00bac698322038e6aad108115dcc3b680f203862f035351acd3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:39Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 PM' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	fe3c7ec2bd27423912c514df9a45c175bf4ddbba17d086f20309f1a8423d9829
+end
+cell	tl.time.t_frac.none
+request	ae45e0bff3a6e4f05aa7352425cc6e06bc9eead242332442906f89dd479c1d64
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T12:00:00.5' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200500000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00.5')
+digest	42c6c011579944c183ead82b2ea2fcb26b287a043f4d5cedac919c592abaa946
+end
+cell	tl.time.minus_t.none
+request	35c01f60c840eb8e36c2b586c69dad5a6a0666020738cfef2f88e52189565f40
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '-T12:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'-T12:00'
+parameter	valueType	"TIME"
+context	fragment	7	20	1	7
+fragment	TIME '-T12:00'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '-T12:00' AS r\n       ^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '-T12:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '-T12:00'. SQLSTATE: 42604; line 1 pos 7
+digest	2c0864ed62788bd87af2c39ce7f12fae68bef8580cb96aff6e642f3e5f3fb684
+end
+cell	tl.time.t_zone.none
+request	d0feca7e094c944d10fb7b683da0a0385fea5d367de0d5ab97c1e7c03339eb90
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T12:00 UTC' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'T12:00 UTC'
+parameter	valueType	"TIME"
+context	fragment	7	23	1	7
+fragment	TIME 'T12:00 UTC'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME 'T12:00 UTC' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: 'T12:00 UTC'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: 'T12:00 UTC'. SQLSTATE: 42604; line 1 pos 7
+digest	01e807045fc12eef8582fde4130f4aa082dde49b8a6845983c8f0a443f5b0806
+end
+cell	tl.date.t_time.sp
+request	1afab254d6091628b5bc189d5a754bab48016949147b925fee2120fc6f98d4d4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:40Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE ' T12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	' T12:00:00'
+parameter	valueType	"DATE"
+context	fragment	7	23	1	7
+fragment	DATE ' T12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT DATE ' T12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "DATE" is invalid: ' T12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "DATE" is invalid: ' T12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	147746d97c8532a2609737c512fd9e795302e363eeabcaf895f9c9ba0b95e5a7
+end
+cell	tl.date.t_time.tab
+request	5620d8c9e18634264005ffcb2bf5dc511d0239844578da02af31139adc3c4a5e
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE '\tT12:00:00' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'\tT12:00:00'
+parameter	valueType	"DATE"
+context	fragment	7	23	1	7
+fragment	DATE '\tT12:00:00'
+summary	== SQL (line 1, position 8) ==\nSELECT DATE '\tT12:00:00' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "DATE" is invalid: '\tT12:00:00'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "DATE" is invalid: '\tT12:00:00'. SQLSTATE: 42604; line 1 pos 7
+digest	3aa93296dac538dc8525caa8711a477590c31f67cbddec70c2dcd67144aef1e3
+end
+cell	tl.date.minus_date.sp
+request	8ad046f3185e1d67d2d6b684b1c73a15bc27d00e4a4ab395773a311da980d92d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE ' -2020-01-01' AS r
+outcome	answered
+column	(field "r" date false)
+printed	date	date	DATE
+order	sorted
+row	(date -1457318)
+literal	NAMED_STRUCT('r', DATE '-2020-01-01')
+digest	5aca1bd549fcc830de46967c3bd57e51c8cbd8bececcf32f6d397592495d5024
+end
+cell	tl.date.minus_date.tab
+request	82ab978d63dff7ff4a7ab5f525578c43cea17031a533345d31492d33d259c321
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE '\t-2020-01-01' AS r
+outcome	answered
+column	(field "r" date false)
+printed	date	date	DATE
+order	sorted
+row	(date -1457318)
+literal	NAMED_STRUCT('r', DATE '-2020-01-01')
+digest	c8546c6b6ccda9dbb9ef3394b5d8626d151e1aed14c53c83d1fecc04e4d9e95f
+end
+cell	tl.date.plus_date.sp
+request	c8db0c8268ff5df31bc816c90922eb85d8ae854843ca2cf9d52fc28593678d64
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE ' +2020-01-01' AS r
+outcome	answered
+column	(field "r" date false)
+printed	date	date	DATE
+order	sorted
+row	(date 18262)
+literal	NAMED_STRUCT('r', DATE '2020-01-01')
+digest	0ab3b72ff849a9d971c09350c7918585ceb38ff2da48f0fa6e650d9cd9dcd961
+end
+cell	tl.date.plus_date.tab
+request	3985ec504648aadffb92ed26c0eda24989c11785801ea511040d5f79e3c87209
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE '\t+2020-01-01' AS r
+outcome	answered
+column	(field "r" date false)
+printed	date	date	DATE
+order	sorted
+row	(date 18262)
+literal	NAMED_STRUCT('r', DATE '2020-01-01')
+digest	2e2f625cf6946d28e9b34e4029104eb2924f54b70d3d36e940293c87f7249e1f
+end
+cell	tl.date.t_sep.sp
+request	376c1eb55c4f99690e96c15911c0c3f130d7fdf36f12d86270cefded627c9e28
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:41Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE ' 2020-01-01T12:00' AS r
+outcome	answered
+column	(field "r" date false)
+printed	date	date	DATE
+order	sorted
+row	(date 18262)
+literal	NAMED_STRUCT('r', DATE '2020-01-01')
+digest	4a553402f1e3aa23b39d89748fdacbf4cac40464feece5099470bad4296dd006
+end
+cell	tl.date.t_sep.tab
+request	79eb901e02bec2aec847ba014b1bcbf2c7ab04f47b0c11fb0f5d3c235179f5a4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT DATE '\t2020-01-01T12:00' AS r
+outcome	answered
+column	(field "r" date false)
+printed	date	date	DATE
+order	sorted
+row	(date 18262)
+literal	NAMED_STRUCT('r', DATE '2020-01-01')
+digest	c0daaabc71bc1d8a14eafc242c320cb37466d1d7a4a4224b60b8c771db82ce8c
+end
+cell	tl.ts.minus_date.none
+request	288f24883b202b0f36ebe6a255c76e42913d41a71fe325efa358a7d8f55aa322
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '-2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp -125912257438000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '-2020-01-01 00:00:00')
+digest	f8e96bc08d31fa06922835e90b904ad12af9ae20c80c6f4b50134c6080fdebd5
+end
+cell	tl.ts.plus_date.none
+request	218c1364c9ae4773952cca3194cdaa7bc355df8fb934910c3696d64ee4fa5a7b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '+2020-01-01' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577854800000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 00:00:00')
+digest	7091cc9d11bfea7f47c5e8c9b4c83c749f39d28e57612d183a43b4362ed961f2
+end
+cell	tl.ts.t_sep.none
+request	5056ddda1da5a3966716b3bcee978d929f67a5c4e785aa6b2e39baea057c8c72
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2020-01-01T12:00:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	a80bb88e379ee39db3950c64c70a130c2ea956d3b39dcd9f36bb4a446d0a0464
+end
+cell	tl.ts.t_sep_z.none
+request	b4c232539864be06ab680773e1f9dccc024ff4906d0228375308db65909852d0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2020-01-01T12:00:00Z' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	8fcccdbcd667fb40198e7ae701a80d7e2b57060b32bc1d73347fd66d57f99193
+end
+cell	tl.ts.zone_offset.none
+request	8191d72a687a2dd9768c4c47239354546093c1e762c9529c53eb5eb1bdc0b17b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:42Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2020-01-01T12:00:00+05:00' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577862000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 02:00:00')
+digest	d26f6940d5da085b334ed1bb63b401d069bf4d6a91ecc2f6fdfe80781ad7a5b7
+end
+cell	tl.trail.time.pm_tab
+request	6daf61a9251357fee67b4bf60d2eeeed90268d30bb083da9cef5234569478fe8
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 PM\t' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'01:00 PM\t'
+parameter	valueType	"TIME"
+context	fragment	7	22	1	7
+fragment	TIME '01:00 PM\t'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '01:00 PM\t' AS r\n       ^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 PM\t'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 PM\t'. SQLSTATE: 42604; line 1 pos 7
+digest	76967586252b67cdad0131bc5a88070b890da248f6c4409f8c8c2e976ffae308
+end
+cell	tl.trail.time.pm_nl
+request	02f38727254ac09496af7739c9343855397a7f83f2daae97f502f632c824c2f5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 PM\n' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'01:00 PM\n'
+parameter	valueType	"TIME"
+context	fragment	7	22	1	7
+fragment	TIME '01:00 PM\n'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '01:00 PM\n       ^^^^^^^^^^^^^^\n' AS r\n^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 PM\n'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 PM\n'. SQLSTATE: 42604; line 1 pos 7
+digest	0b2af02a3219647f108bc1d315a3e5b9ed30e1ba992922a5505b7d3612161851
+end
+cell	tl.trail.time.pm_space
+request	b6a6fbb06cfdf04f86fd8a764890aa8cc2dcd3fea07d18c511eafce62de3b9f7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 PM ' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	c1011a590043da6e1f0610193c0544169bbbf05a6e231659e78538bc80848009
+end
+cell	tl.trail.time.t_pm_tab
+request	518ee2098a6910ae392ed7c36b055b31956bc447c69e16c937ecff5fea767878
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T01:00 PM\t' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'T01:00 PM\t'
+parameter	valueType	"TIME"
+context	fragment	7	23	1	7
+fragment	TIME 'T01:00 PM\t'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME 'T01:00 PM\t' AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: 'T01:00 PM\t'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: 'T01:00 PM\t'. SQLSTATE: 42604; line 1 pos 7
+digest	e859745028c2f16f5b733c7c55af49c480075f09d64e033bd2b9fcaf6f82dc1d
+end
+cell	tl.trail.time.tab_end
+request	e19d1b27a2db52d867759aae5d426d3c275472fb2719f85da73bd49e6c687ab1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00\t' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 3600000000000)
+literal	NAMED_STRUCT('r', TIME '01:00:00')
+digest	e0d71df73094b4a6a2b4551ee609aed3008fc558129ae8ba5c483393cad84e5e
+end
+cell	tl.trail.time.am_cr
+request	386e8d9d5d5a0ed178131e2734b937677c75b3f2dafb29633994702eabf2ccd3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 AM\r' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'01:00 AM\r'
+parameter	valueType	"TIME"
+context	fragment	7	22	1	7
+fragment	TIME '01:00 AM\r'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '01:00 AM\r' AS r\n       ^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 AM\r'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 AM\r'. SQLSTATE: 42604; line 1 pos 7
+digest	2b4906af5171b24674bfa6d2ecf0cefddbaa60a2bb9c264eef805c2b6401896e
+end
+cell	tl.trail.time.lead_pm
+request	b026375e18cecbb8495c6f1c7095f80931184a6db0dabeccd16c38fa2dd68f49
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME ' 01:00 PM' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	8953b0c6ef0d3f8eb195f2f32ff0e1653841cac39e5dd3f148abf659fd3c72d4
+end
+cell	tl.trail.time.tab_pm_space
+request	0fdb361b9946451128a445fb53f3616427c011001ba8477c05e317505190cd74
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '\t01:00 PM ' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	a0f1ee926788b5e4b45041aa08745dd32adc3bd897a735471d207300b90f47ea
+end
+cell	tl.trail.time.pm_two_spaces
+request	1e2145d63f6bcc9566fcf8a7f782813c1978bc2ba08324c4b39c836dfe7c6f2d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 PM  ' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 46800000000000)
+literal	NAMED_STRUCT('r', TIME '13:00:00')
+digest	f7346cba7392ff813aa37398e422f6c8d9d3fa86cdf51e38f6d5d847e5040ce1
+end
+cell	tl.trail.time.t_tab_end
+request	51d423ef6394c1a282ef2c72aed59e4c575cd1bd0ebe5ff32b19437144ccfd9a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME 'T12:00\t' AS r
+outcome	answered
+column	(field "r" (time 6) false)
+printed	time(6)	time(6)	TIME(6)
+order	sorted
+row	(time 6 43200000000000)
+literal	NAMED_STRUCT('r', TIME '12:00:00')
+digest	9448b576bd1b94b8d4cf43cf1078e38c23fdcfac38dcbc429dc46999a21deb2c
+end
+cell	tl.trail.time.pm_vt
+request	b39a4ec373da642ac629e63b6822be364013912d063e5a86b81b505c78705816
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIME '01:00 PM' AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.ParseException
+java	org.apache.spark.sql.catalyst.parser.ParseException
+condition	INVALID_TYPED_LITERAL
+sqlstate	42604
+template	The value of the typed literal <valueType> is invalid: <value>.
+parameter	value	'01:00 PM'
+parameter	valueType	"TIME"
+context	fragment	7	22	1	7
+fragment	TIME '01:00 PM'
+summary	== SQL (line 1, position 8) ==\nSELECT TIME '01:00 PM' AS r\n       ^^^^^^^^^^^^^^^^\n
+message	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 PM'. SQLSTATE: 42604
+shown	[INVALID_TYPED_LITERAL] The value of the typed literal "TIME" is invalid: '01:00 PM'. SQLSTATE: 42604; line 1 pos 7
+digest	f636f7b7628963410b5d36efe530e23364018fd54bfaef9acbca3f74785c37d9
+end
+cell	tl.trail.ts.tab_end
+request	510d023ebbf104bdf8b4970832384b72ca420c195171cd69ca8f7b0b85f5fa2b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2020-01-01 12:00:00\t' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577898000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 12:00:00')
+digest	4577966387c0d5430d71691d5893ae8fcb5c8307e839bc5fcadf46028390df7f
+end
+cell	tl.trail.ts.zone_tab_end
+request	e90f0df8bc989b941704db1c83fa1d2831e521555e858780ccaa1e502dbc855b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2020-01-01 12:00:00 UTC\t' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	0906408eca50f732ed9b930f6bd95e6e6de4d36a7c31eee222b188cd7397df5c
+end
+cell	tl.trail.ts.zone_nl_end
+request	9d9ff98070f29d79156351f0e289de070ca310db0bd37b077ce2e2d9d7c61e4b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T04:00:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	America/New_York
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT TIMESTAMP '2020-01-01 12:00:00 UTC\n' AS r
+outcome	answered
+column	(field "r" timestamp false)
+printed	timestamp	timestamp	TIMESTAMP
+order	sorted
+row	(timestamp 1577880000000000)
+literal	NAMED_STRUCT('r', TIMESTAMP '2020-01-01 07:00:00')
+digest	9f5f3101333866a6833550984c3c5d8c8c1829f2064bb4e885a9323cebba8024
+end

@@ -1,0 +1,26 @@
+SELECT id FROM t o WHERE EXISTS (SELECT 1 FROM t i WHERE i.b = o.a)
+
+(Query @0-66/1:0
+  :query (Project @0-66/1:0
+    :input (Filter @0-66/1:0
+      :input (Alias @15-17/1:15
+        :input (Table @15-15/1:15 :name ["t"] :options [] :time_travel - :streaming false)
+        :name "o"
+        :columns []
+        :qualifier [])
+      :condition (Exists @25-66/1:25
+        :query (Project @33-65/1:33
+          :input (Filter @33-65/1:33
+            :input (Alias @47-49/1:47
+              :input (Table @47-47/1:47 :name ["t"] :options [] :time_travel - :streaming false)
+              :name "i"
+              :columns []
+              :qualifier [])
+            :condition (Binary @57-65/1:57
+              :op Eq
+              :left (Column @57-59/1:57 :name ["i" "b"] :plan_id - :metadata false)
+              :right (Column @63-65/1:63 :name ["o" "a"] :plan_id - :metadata false))
+            :clause Where)
+          :items [(Literal @40-40/1:40 :value (int 1))]))
+      :clause Where)
+    :items [(Column @7-8/1:7 :name ["id"] :plan_id - :metadata false)]))

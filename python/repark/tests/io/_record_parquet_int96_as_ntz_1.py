@@ -10,22 +10,13 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[3]
 TRUTH = HERE / "parquet_int96_as_ntz_1_oracle.json"
 FIXTURES = HERE.parent / "fixtures" / "parquet_int96_as_ntz_1"
 sys.path.insert(0, str(HERE.parent))
 PINNED = importlib.import_module("_oracle_pins")
 ICEBERG_RUNTIME_VERSION = PINNED.ICEBERG_RUNTIME_VERSION
 RUNTIME = f"iceberg-spark-runtime-4.1_{PINNED.ICEBERG_SPARK_SCALA_BINARY}"
-JAR = (
-    REPO
-    / ".ivy2"
-    / "cache"
-    / "org.apache.iceberg"
-    / RUNTIME
-    / "jars"
-    / f"{RUNTIME}-{ICEBERG_RUNTIME_VERSION}.jar"
-)
+JAR = Path.home() / ".ivy2" / "jars" / f"org.apache.iceberg_{RUNTIME}-{ICEBERG_RUNTIME_VERSION}.jar"
 ZONES = ("UTC", "America/New_York", "Asia/Kolkata")
 MODES = ("true", "false")
 BASE_ROWS = (

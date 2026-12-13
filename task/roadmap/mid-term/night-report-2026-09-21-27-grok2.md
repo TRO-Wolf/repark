@@ -310,7 +310,7 @@ Spark oracles were not re-run; recorded in `nc-inventory/out/spark-*.json`. RePa
 - repark#771 OPEN MERGEABLE **BEHIND** (behind 1 / ahead 2). Clone dirty=0, skip empty, HEAD still `9e182c9a`.
 - Critic `grok-xr-xb-err-072658` still ACTIVE (out.json 0 bytes, grok pid 1439508). **VOID 072658Z for merge** even if PASS. Still read the verdict: NR → CLASS SWEEP after rebase; 1-turn dump → VOID as review, rebase then fresh critic (do not relaunch on behind-main HEAD).
 - CI on old head: 7 SUCCESS + 2 pending (Rust test, smoke) + 2 SKIP. Restarts after rebase.
-- Overlap with #768: only `crates/repark-spark/src/tests/map.md` + `python/repark/tests/map.md`. merge-tree 2× changed-in-both, CONFLICT=0 (auto-union).
+- Overlap with #768: only `crates/repark-spark/tests/unit/map.md` + `python/repark/tests/map.md`. merge-tree 2× changed-in-both, CONFLICT=0 (auto-union).
 - Disk 26G < 30G: rebase is git-only; do not launch gate/lint/muse until ≥ 30G.
 - Gate `071506` / lint `070323` remain 5×0 / CLIPPY=0 PANIC=0 **only** for `9e182c9a` on `b14f84df` — VOID after rebase (A9).
 - Evidence `/tmp/oc-worker/run27/ticks-xo-grok2/025/`.
@@ -638,7 +638,7 @@ Spark oracles were not re-run; recorded in `nc-inventory/out/spark-*.json`. RePa
 - `lint-xb-err-142252` still GREEN `FMT=0 CLIPPY=0 PANIC=0` header `c57966ab3169d55d49fca9c1251164b270c3746a 10:22:52`. HEAD unmoved so lint not VOID.
 - `gate-xb-err-142252` still ACTIVE (started 10:22:52; log header `== head c57966ab 10:23:12`; comment-ban hits=0; no `.done`). maturin `develop --release` rustc `_native` LTO healthy (~5m30s, 566% CPU). Do not relaunch.
 - origin/main UNMOVED `614a4265` (local + ls-remote). Clone `fix/ipi-51-error-insert-overwrite` @ `c57966ab` dirty=0 skip empty pin `caebaf7e` ×5 toml + ×6 lock. merge-base == origin/main. ahead 6. Remote still `6ee5d7dc`. #777 OPEN MERGEABLE BEHIND.
-- Queue still `758 IPI-32 10:21` (opus2 — not rewritten). `drive-merge-758-1021` ACTIVE since 10:21:53. repark#758 OPEN MERGEABLE BLOCKED @ `cccf3402` / base `614a4265`. 758 CI: smoke pending + Rust test pending (not 9 SUCCESS). Overlap vs our 14 files = **3 map.md** (`crates/repark-spark/src/map.md`, `crates/repark-spark/src/tests/map.md`, `scripts/map.md`). If 758 TREE-EQUAL: VOID 142252, rebase with **union map.md**, re-lint + re-gate. Do not xpr while 758's driver is running (wastes the CI cycle).
+- Queue still `758 IPI-32 10:21` (opus2 — not rewritten). `drive-merge-758-1021` ACTIVE since 10:21:53. repark#758 OPEN MERGEABLE BLOCKED @ `cccf3402` / base `614a4265`. 758 CI: smoke pending + Rust test pending (not 9 SUCCESS). Overlap vs our 14 files = **3 map.md** (`crates/repark-spark/src/map.md`, `crates/repark-spark/tests/unit/map.md`, `scripts/map.md`). If 758 TREE-EQUAL: VOID 142252, rebase with **union map.md**, re-lint + re-gate. Do not xpr while 758's driver is running (wastes the CI cycle).
 - Refreshed critic brief `/tmp/oc-worker/run27/wo-xo-grok2/pr6-slice3-critic-brief-c57966ab.md` (HEAD `c57966ab` / base `614a4265` / pin `caebaf7e`; 0 angle brackets) and copied to `pr6-slice3-critic-brief.md`. Body SHAs/pin/lint 142252 filled; gate codes still IN FLIGHT pending `.done`.
 - Disk 728G avail, mem available 93G. C-011 OPEN. No pin bump (inherited). No QUESTION.
 - Evidence `/tmp/oc-worker/run27/ticks-xo-grok2/059/`.
@@ -656,7 +656,7 @@ Spark oracles were not re-run; recorded in `nc-inventory/out/spark-*.json`. RePa
 
 ## Tick 61 (2026-09-21 11:13 EDT)
 
-- origin/main **MOVED** `614a4265` → `cbe6ec97` (repark#758 IPI-32 TREE-EQUAL 10:48, squash `cbe6ec97df0584f375eac65438c9bd473123eab7`, opus2). Queue EMPTY (0 bytes). 0 merge drivers. Overlap vs our 14 files = **3 map.md** (`crates/repark-spark/src/map.md`, `crates/repark-spark/src/tests/map.md`, `scripts/map.md`). merge-tree 0 conflict markers.
+- origin/main **MOVED** `614a4265` → `cbe6ec97` (repark#758 IPI-32 TREE-EQUAL 10:48, squash `cbe6ec97df0584f375eac65438c9bd473123eab7`, opus2). Queue EMPTY (0 bytes). 0 merge drivers. Overlap vs our 14 files = **3 map.md** (`crates/repark-spark/src/map.md`, `crates/repark-spark/tests/unit/map.md`, `scripts/map.md`). merge-tree 0 conflict markers.
 - VOID `lint-xb-err-142252` / `gate-xb-err-142252` (header `c57966ab`). Archived `ticks-xo-grok2/061/voided-*`. Stale `.done` deleted before launch.
 - Clone FREE (no xb-err executor). REBASED 6/6 conflict-free `c57966ab` → `f70062ad59accee85f6d5572dd23af6a0578978d` onto `cbe6ec97`. range-diff 6× `=`. three-dot 14 files +128/-35 md5 `8337e27e1ac81ca8d495a2d8923f7aed` (file list/+- identical; md5 moved on map context). Union proof: ICE-CATALOG-SESSION-1 counts HEAD==main (7/2/5); IPI-51 PR6 slice 3 present in all three maps. comment-ban 0 own-run FIRST. check-map-md 0. skip empty. dirty=0. TRO-Wolf ×6 + Muse Spark trailer ×6 last-line, 0 co-author. Pin **inherited** `caebaf7e` ×5 toml + ×6 lock; 0 `df62cdee`. Root `Cargo.toml`/`Cargo.lock`/`map.md` not in three-dot. `normalize.rs` 988. `partitioning.rs` 222. `tests.rs` 1513 exact.
 - LAUNCHED `lint-xb-err-151356` (fmt+clippy+panic-ban via build-slot) and `gate-xb-err-151356` (`repark-spark:--offline+--lib,repark-sql:--offline+--lib` + `test_ice_error_conditions_1.py`). Both ACTIVE running. `.done` absent. Did NOT xpr/critic/queue. #777 still remote `6ee5d7dc` / base `a3cb8012` BEHIND until xpr.

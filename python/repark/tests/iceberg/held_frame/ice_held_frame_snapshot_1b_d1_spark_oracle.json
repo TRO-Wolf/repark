@@ -1,0 +1,956 @@
+{
+ "false": {
+  "cache|bident|ins_branch|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')",
+    "('9', 'z')"
+   ]
+  ],
+  "cache|sql|reorder_only|create": [
+   [
+    [
+     "c",
+     "string",
+     true
+    ],
+    [
+     "n",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('a', '1')",
+    "('b', '2')"
+   ]
+  ],
+  "cache|sql|widen_only|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('100', 'q')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|add_only|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|add|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('1', 'a', None)",
+    "('2', 'b', None)",
+    "('9', 'z', '5')"
+   ]
+  ],
+  "cache|tbl|ins|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')",
+    "('9', 'z')"
+   ]
+  ],
+  "cache|tbl|none|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('100', 'q')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|reorder_only|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|use|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('100', 'q')",
+    "('7', 'o')"
+   ]
+  ],
+  "cache|tbl|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "cache|tbl|use|mrg": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('100', 'q')",
+    "('7', 'o')"
+   ]
+  ],
+  "cache|tident|tag_move|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "ctab|sql|reorder_only|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "ctab|tbl|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "lazy|tbl|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('4', 'v')"
+   ]
+  ],
+  "none|cdfv|vother|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('100', 'q')",
+    "('5', 'e')"
+   ]
+  ],
+  "none|cdfv|vsame|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('100', 'q')",
+    "('2', 'b')"
+   ]
+  ],
+  "none|lsqlu|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ],
+    [
+     "op",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('4', 'v', 'UPDATE')"
+   ]
+  ],
+  "none|lsql|none|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "none|lsql|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "none|usql|none|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('1', '2')",
+    "('2', '4')"
+   ]
+  ],
+  "none|usql|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('4', '8')"
+   ]
+  ],
+  "none|usql|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('7', '14')"
+   ]
+  ],
+  "none|usql|use|mrg": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('100', '200')",
+    "('7', '14')"
+   ]
+  ],
+  "none|wsql|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "persist|sql|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('4', 'v')"
+   ]
+  ]
+ },
+ "true": {
+  "cache|bident|ins_branch|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')",
+    "('9', 'z')"
+   ]
+  ],
+  "cache|sql|reorder_only|create": [
+   [
+    [
+     "c",
+     "string",
+     true
+    ],
+    [
+     "n",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('a', '1')",
+    "('b', '2')"
+   ]
+  ],
+  "cache|sql|widen_only|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('100', 'q')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|add_only|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|add|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('1', 'a', None)",
+    "('2', 'b', None)",
+    "('9', 'z', '5')"
+   ]
+  ],
+  "cache|tbl|ins|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')",
+    "('9', 'z')"
+   ]
+  ],
+  "cache|tbl|none|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('100', 'q')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|reorder_only|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "cache|tbl|use|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('100', 'q')",
+    "('7', 'o')"
+   ]
+  ],
+  "cache|tbl|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "cache|tbl|use|mrg": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('100', 'q')",
+    "('7', 'o')"
+   ]
+  ],
+  "cache|tident|tag_move|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "ctab|sql|reorder_only|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "ctab|tbl|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "lazy|tbl|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('4', 'v')"
+   ]
+  ],
+  "none|cdfv|vother|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('100', 'q')",
+    "('5', 'e')"
+   ]
+  ],
+  "none|cdfv|vsame|app": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('100', 'q')",
+    "('2', 'b')"
+   ]
+  ],
+  "none|lsqlu|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ],
+    [
+     "op",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('4', 'v', 'UPDATE')"
+   ]
+  ],
+  "none|lsql|none|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('1', 'a')",
+    "('2', 'b')"
+   ]
+  ],
+  "none|lsql|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "none|usql|none|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('1', '2')",
+    "('2', '4')"
+   ]
+  ],
+  "none|usql|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('4', '8')"
+   ]
+  ],
+  "none|usql|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('7', '14')"
+   ]
+  ],
+  "none|usql|use|mrg": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "d",
+     "int",
+     true
+    ]
+   ],
+   [
+    "('100', '200')",
+    "('7', '14')"
+   ]
+  ],
+  "none|wsql|use|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('7', 'o')"
+   ]
+  ],
+  "persist|sql|shadow|create": [
+   [
+    [
+     "n",
+     "int",
+     true
+    ],
+    [
+     "c",
+     "string",
+     true
+    ]
+   ],
+   [
+    "('4', 'v')"
+   ]
+  ]
+ }
+}

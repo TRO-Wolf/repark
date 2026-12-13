@@ -1,0 +1,648 @@
+cell	fn2.percentile_approx.x2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, '' COLLATE UTF8_LCASE AS c9, X'' AS c10, DATE'2000-01-01' AS c11, TIMESTAMP'2000-01-01 00:00:00' AS c12, TIMESTAMP_NTZ'2000-01-01 00:00:00' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18, map('', 0) AS c19
+question	SELECT percentile_approx({0}, 0.5) FROM p
+end
+cell	fn2.percentile_approx.x3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, 0D AS c3, CAST(0.0BD AS DECIMAL(38,18)) AS c4, '' AS c5, DATE'2000-01-01' AS c6, INTERVAL '1-1' YEAR TO MONTH AS c7, INTERVAL '1' DAY AS c8, array(0) AS c9
+question	SELECT percentile_approx({0}, 0.5, 100) FROM p
+end
+cell	fn2.percentile_approx.xa
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, 0D AS c3, CAST(0.0BD AS DECIMAL(38,18)) AS c4, '' AS c5, DATE'2000-01-01' AS c6, INTERVAL '1-1' YEAR TO MONTH AS c7, INTERVAL '1' DAY AS c8, array(0) AS c9
+question	SELECT percentile_approx({0}, array(0.25, 0.75)) FROM p
+end
+cell	fn2.approx_percentile.x2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, '' AS c3, array(0) AS c4
+question	SELECT approx_percentile({0}, 0.5) FROM p
+end
+cell	fn2.percentile_approx.p
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, 0 AS c2, 0D AS c3, CAST(0.0BD AS DECIMAL(38,18)) AS c4, '' AS c5, '' COLLATE UTF8_LCASE AS c6, X'' AS c7, DATE'2000-01-01' AS c8, INTERVAL '1-1' YEAR TO MONTH AS c9, parse_json('1') AS c10, array(0) AS c11, array(CAST(NULL AS INT)) AS c12, array('') AS c13, named_struct('a', 0) AS c14
+question	SELECT percentile_approx(c2, {0}) FROM p
+end
+cell	fn2.percentile_approx.a
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, 0L AS c4, CAST(0 AS FLOAT) AS c5, 0D AS c6, CAST(0.0BD AS DECIMAL(38,18)) AS c7, '' AS c8, X'' AS c9, DATE'2000-01-01' AS c10, INTERVAL '1-1' YEAR TO MONTH AS c11, array(0) AS c12
+question	SELECT percentile_approx(c3, 0.5, {0}) FROM p
+end
+cell	fn2.percentile_approx.pl0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5D) FROM p
+end
+cell	fn2.percentile_approx.pd0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0.5D, 100) FROM p
+end
+cell	fn2.percentile_approx.pl1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5) FROM p
+end
+cell	fn2.percentile_approx.pd1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0.5, 100) FROM p
+end
+cell	fn2.percentile_approx.pl2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1) FROM p
+end
+cell	fn2.percentile_approx.pd2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1, 100) FROM p
+end
+cell	fn2.percentile_approx.pl3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0) FROM p
+end
+cell	fn2.percentile_approx.pd3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0, 100) FROM p
+end
+cell	fn2.percentile_approx.pl4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5) FROM p
+end
+cell	fn2.percentile_approx.pd4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1.5, 100) FROM p
+end
+cell	fn2.percentile_approx.pl5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, -0.1) FROM p
+end
+cell	fn2.percentile_approx.pd5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, -0.1, 100) FROM p
+end
+cell	fn2.percentile_approx.pl6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, '0.5') FROM p
+end
+cell	fn2.percentile_approx.pd6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, '0.5', 100) FROM p
+end
+cell	fn2.percentile_approx.pl7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, NULL) FROM p
+end
+cell	fn2.percentile_approx.pd7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, NULL, 100) FROM p
+end
+cell	fn2.percentile_approx.pl8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS DOUBLE)) FROM p
+end
+cell	fn2.percentile_approx.pd8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS DOUBLE), 100) FROM p
+end
+cell	fn2.percentile_approx.pl9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.5D)) FROM p
+end
+cell	fn2.percentile_approx.pd9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.5D), 100) FROM p
+end
+cell	fn2.percentile_approx.pl10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.25, 0.75)) FROM p
+end
+cell	fn2.percentile_approx.pd10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.25, 0.75), 100) FROM p
+end
+cell	fn2.percentile_approx.pl11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.5D, NULL)) FROM p
+end
+cell	fn2.percentile_approx.pd11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.5D, NULL), 100) FROM p
+end
+cell	fn2.percentile_approx.pl12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(1.5D)) FROM p
+end
+cell	fn2.percentile_approx.pd12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(1.5D), 100) FROM p
+end
+cell	fn2.percentile_approx.pl13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(0.5D, -0.5D)) FROM p
+end
+cell	fn2.percentile_approx.pd13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(0.5D, -0.5D), 100) FROM p
+end
+cell	fn2.percentile_approx.pl14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, true) FROM p
+end
+cell	fn2.percentile_approx.pd14
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, true, 100) FROM p
+end
+cell	fn2.percentile_approx.pl15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1L) FROM p
+end
+cell	fn2.percentile_approx.pd15
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1L, 100) FROM p
+end
+cell	fn2.percentile_approx.pl16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5F) FROM p
+end
+cell	fn2.percentile_approx.pd16
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 0.5F, 100) FROM p
+end
+cell	fn2.percentile_approx.pl17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.0BD) FROM p
+end
+cell	fn2.percentile_approx.pd17
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 1.0BD, 100) FROM p
+end
+cell	fn2.percentile_approx.pl18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS ARRAY<DOUBLE>)) FROM p
+end
+cell	fn2.percentile_approx.pd18
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, CAST(NULL AS ARRAY<DOUBLE>), 100) FROM p
+end
+cell	fn2.percentile_approx.pl19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(1)) FROM p
+end
+cell	fn2.percentile_approx.pd19
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(1), 100) FROM p
+end
+cell	fn2.percentile_approx.pl20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array('0.5')) FROM p
+end
+cell	fn2.percentile_approx.pd20
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array('0.5'), 100) FROM p
+end
+cell	fn2.percentile_approx.pl21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, array(1.5D, NULL)) FROM p
+end
+cell	fn2.percentile_approx.pd21
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, array(1.5D, NULL), 100) FROM p
+end
+cell	fn2.percentile_approx.pl22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, ' 0.5 ') FROM p
+end
+cell	fn2.percentile_approx.pd22
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, ' 0.5 ', 100) FROM p
+end
+cell	fn2.percentile_approx.pl23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 'x') FROM p
+end
+cell	fn2.percentile_approx.pd23
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT CAST(0.0BD AS DECIMAL(38,18)) AS c0
+question	SELECT percentile_approx(c0, 'x', 100) FROM p
+end
+cell	fn2.percentile_approx.al0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100) FROM p
+end
+cell	fn2.percentile_approx.ap0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100) FROM p
+end
+cell	fn2.percentile_approx.al1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100L) FROM p
+end
+cell	fn2.percentile_approx.ap1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100L) FROM p
+end
+cell	fn2.percentile_approx.al2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100S) FROM p
+end
+cell	fn2.percentile_approx.ap2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100S) FROM p
+end
+cell	fn2.percentile_approx.al3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100Y) FROM p
+end
+cell	fn2.percentile_approx.ap3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100Y) FROM p
+end
+cell	fn2.percentile_approx.al4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 0) FROM p
+end
+cell	fn2.percentile_approx.ap4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 0) FROM p
+end
+cell	fn2.percentile_approx.al5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, -1) FROM p
+end
+cell	fn2.percentile_approx.ap5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, -1) FROM p
+end
+cell	fn2.percentile_approx.al6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 2147483647) FROM p
+end
+cell	fn2.percentile_approx.ap6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 2147483647) FROM p
+end
+cell	fn2.percentile_approx.al7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 2147483648L) FROM p
+end
+cell	fn2.percentile_approx.ap7
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 2147483648L) FROM p
+end
+cell	fn2.percentile_approx.al8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, NULL) FROM p
+end
+cell	fn2.percentile_approx.ap8
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, NULL) FROM p
+end
+cell	fn2.percentile_approx.al9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, CAST(NULL AS INT)) FROM p
+end
+cell	fn2.percentile_approx.ap9
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, CAST(NULL AS INT)) FROM p
+end
+cell	fn2.percentile_approx.al10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 100.0) FROM p
+end
+cell	fn2.percentile_approx.ap10
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 100.0) FROM p
+end
+cell	fn2.percentile_approx.al11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, '100') FROM p
+end
+cell	fn2.percentile_approx.ap11
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, '100') FROM p
+end
+cell	fn2.percentile_approx.al12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, 1.5D) FROM p
+end
+cell	fn2.percentile_approx.ap12
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, 1.5D) FROM p
+end
+cell	fn2.percentile_approx.al13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 0.5, true) FROM p
+end
+cell	fn2.percentile_approx.ap13
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(c0, 1.5, true) FROM p
+end
+cell	fn2.percentile_approx.xl0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(1, 0.5) FROM p
+end
+cell	fn2.percentile_approx.xl1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(NULL, 0.5) FROM p
+end
+cell	fn2.percentile_approx.xl2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(1.5D, 0.5) FROM p
+end
+cell	fn2.percentile_approx.xl3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx('1', 0.5) FROM p
+end
+cell	fn2.percentile_approx.xl4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(CAST(NULL AS INT), 0.5) FROM p
+end
+cell	fn2.percentile_approx.xl5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(INTERVAL '1' DAY, 0.5) FROM p
+end
+cell	fn2.percentile_approx.xl6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT percentile_approx(DATE'2000-01-01', 0.5) FROM p
+end
+cell	fn2.percentile_approx.w
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT percentile_approx({0}, 0.5) OVER (ORDER BY c1) FROM p
+end
+cell	fn2.try_sum.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0BD AS DECIMAL(38,0)) AS c7, CAST(0.0BD AS DECIMAL(38,18)) AS c8, CAST(0.0BD AS DECIMAL(38,38)) AS c9, '' AS c10, '' COLLATE UTF8_LCASE AS c11, X'' AS c12, DATE'2000-01-01' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18
+question	SELECT try_sum({0}) FROM p
+end
+cell	fn2.try_sum.w
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT try_sum({0}) OVER (ORDER BY c1) FROM p
+end
+cell	fn2.try_sum.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(1) FROM p
+end
+cell	fn2.try_sum.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(NULL) FROM p
+end
+cell	fn2.try_sum.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum('1') FROM p
+end
+cell	fn2.try_sum.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(1.5) FROM p
+end
+cell	fn2.try_sum.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(CAST(NULL AS INT)) FROM p
+end
+cell	fn2.try_sum.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(INTERVAL '1' DAY) FROM p
+end
+cell	fn2.try_sum.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_sum(array(1)) FROM p
+end
+cell	fn2.try_avg.x
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, true AS c1, CAST(0 AS TINYINT) AS c2, 0 AS c3, CAST(0 AS FLOAT) AS c4, 0D AS c5, CAST(0BD AS DECIMAL(1,0)) AS c6, CAST(0BD AS DECIMAL(38,0)) AS c7, CAST(0.0BD AS DECIMAL(38,18)) AS c8, CAST(0.0BD AS DECIMAL(38,38)) AS c9, '' AS c10, '' COLLATE UTF8_LCASE AS c11, X'' AS c12, DATE'2000-01-01' AS c13, CAST('1 day' AS INTERVAL) AS c14, INTERVAL '1-1' YEAR TO MONTH AS c15, INTERVAL '1' DAY AS c16, parse_json('1') AS c17, array(0) AS c18
+question	SELECT try_avg({0}) FROM p
+end
+cell	fn2.try_avg.w
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT NULL AS c0, 0 AS c1, 0D AS c2, CAST(0.0BD AS DECIMAL(38,18)) AS c3, '' AS c4, DATE'2000-01-01' AS c5, INTERVAL '1-1' YEAR TO MONTH AS c6, array(0) AS c7
+question	SELECT try_avg({0}) OVER (ORDER BY c1) FROM p
+end
+cell	fn2.try_avg.l0
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(1) FROM p
+end
+cell	fn2.try_avg.l1
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(NULL) FROM p
+end
+cell	fn2.try_avg.l2
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg('1') FROM p
+end
+cell	fn2.try_avg.l3
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(1.5) FROM p
+end
+cell	fn2.try_avg.l4
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(CAST(NULL AS INT)) FROM p
+end
+cell	fn2.try_avg.l5
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(INTERVAL '1' DAY) FROM p
+end
+cell	fn2.try_avg.l6
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 0 AS c0
+question	SELECT try_avg(array(1)) FROM p
+end

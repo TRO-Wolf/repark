@@ -1,0 +1,14 @@
+SELECT a FROM l EXCEPT ALL SELECT a FROM r
+
+(Query @0-41/1:0
+  :query (SetOperation @0-41/1:0
+    :left (Project @0-14/1:0
+      :input (Table @14-14/1:14 :name ["l"] :options [] :time_travel - :streaming false)
+      :items [(Column @7-7/1:7 :name ["a"] :plan_id - :metadata false)])
+    :right (Project @27-41/1:27
+      :input (Table @41-41/1:41 :name ["r"] :options [] :time_travel - :streaming false)
+      :items [(Column @34-34/1:34 :name ["a"] :plan_id - :metadata false)])
+    :op Except
+    :all true
+    :by_name false
+    :allow_missing false))

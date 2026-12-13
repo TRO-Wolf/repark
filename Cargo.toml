@@ -25,11 +25,30 @@ members = [
   "crates/repark-ml",
   "crates/repark-python",
   "crates/repark-distributed",
+  "crates/repark-error",
+  "crates/repark-types",
+  "crates/repark-conf",
+  "crates/repark-plan-spec",
+  "crates/repark-plan-logical",
+  "crates/repark-function-api",
+  "crates/repark-connector-api",
+  "crates/repark-parser-spark",
+  "crates/repark-analyzer",
+  "crates/repark-semantics-spark",
+  "crates/repark-testkit",
+  "crates/repark-bridge-datafusion",
+  "crates/repark-fn-numeric",
+  "crates/repark-fn-string",
+  "crates/repark-fn-datetime",
+  "crates/repark-fn-nested",
+  "crates/repark-fn-semi",
+  "crates/repark-fn-cast",
+  "crates/repark-fn-aggregate",
 ]
 
 [workspace.package]
 edition = "2024"
-version = "1.5.7"
+version = "1.5.11"
 license = "Apache-2.0"
 rust-version = "1.96"
 repository = "https://github.com/TRO-Wolf/repark"
@@ -155,6 +174,25 @@ repark-spark = { path = "crates/repark-spark", default-features = false }
 repark-sql = { path = "crates/repark-sql", default-features = false }
 repark-ml = { path = "crates/repark-ml", default-features = false }
 repark-distributed = { path = "crates/repark-distributed", default-features = false }
+repark-error = { path = "crates/repark-error", default-features = false }
+repark-types = { path = "crates/repark-types", default-features = false }
+repark-conf = { path = "crates/repark-conf", default-features = false }
+repark-plan-spec = { path = "crates/repark-plan-spec", default-features = false }
+repark-plan-logical = { path = "crates/repark-plan-logical", default-features = false }
+repark-function-api = { path = "crates/repark-function-api", default-features = false }
+repark-connector-api = { path = "crates/repark-connector-api", default-features = false }
+repark-parser-spark = { path = "crates/repark-parser-spark", default-features = false }
+repark-analyzer = { path = "crates/repark-analyzer", default-features = false }
+repark-semantics-spark = { path = "crates/repark-semantics-spark", default-features = false }
+repark-testkit = { path = "crates/repark-testkit", default-features = false }
+repark-bridge-datafusion = { path = "crates/repark-bridge-datafusion", default-features = false }
+repark-fn-numeric = { path = "crates/repark-fn-numeric", default-features = false }
+repark-fn-string = { path = "crates/repark-fn-string", default-features = false }
+repark-fn-datetime = { path = "crates/repark-fn-datetime", default-features = false }
+repark-fn-nested = { path = "crates/repark-fn-nested", default-features = false }
+repark-fn-semi = { path = "crates/repark-fn-semi", default-features = false }
+repark-fn-cast = { path = "crates/repark-fn-cast", default-features = false }
+repark-fn-aggregate = { path = "crates/repark-fn-aggregate", default-features = false }
 
 # -------------------------------------------------------------------------------------------
 # The owned iceberg-rust fork: the whole iceberg* family is sourced from the owned fork, whose
@@ -165,11 +203,11 @@ repark-distributed = { path = "crates/repark-distributed", default-features = fa
 # repark-iceberg catalog module (Glue primary + S3 Tables secondary builders).
 # -------------------------------------------------------------------------------------------
 [patch.crates-io]
-iceberg = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "b6e578dc4ee5e892edb43bef5e304dc31c370750" }
-iceberg-datafusion = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "b6e578dc4ee5e892edb43bef5e304dc31c370750" }
-iceberg-catalog-glue = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "b6e578dc4ee5e892edb43bef5e304dc31c370750" }
-iceberg-catalog-s3tables = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "b6e578dc4ee5e892edb43bef5e304dc31c370750" }
-iceberg-storage-opendal = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "b6e578dc4ee5e892edb43bef5e304dc31c370750" }
+iceberg = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-datafusion = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-catalog-glue = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-catalog-s3tables = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-storage-opendal = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
 
 # -------------------------------------------------------------------------------------------
 # Build profiles (carried from the private v1 repository). Profiles are architecture — every
@@ -195,10 +233,14 @@ debug = "line-tables-only"
 inherits = "dev"
 incremental = false
 debug = false
-opt-level = 2
+opt-level = 1
 
 [profile.ci.package."*"]
 debug = false
+opt-level = 2
+
+[profile.test.package."*"]
+opt-level = 2
 
 [profile.release]
 lto = "thin"

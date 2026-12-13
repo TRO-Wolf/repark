@@ -141,6 +141,7 @@ pub async fn prepare_time_travel_sql(
         }
         let snapshot_id = resolve_table_snapshot(catalogs, &span.table_parts, &spec, &zone).await?;
         let table = load_iceberg_table(catalogs, &span.table_parts).await?;
+        let uuid = table.metadata().uuid().as_u128();
         let provider = if let TimeTravelSpec::VersionRef(name) = &spec {
             IcebergStaticTableProvider::try_new_from_table_ref(table, name)
                 .await
@@ -157,7 +158,8 @@ pub async fn prepare_time_travel_sql(
         {
             return Err(refusal);
         }
-        let replacement = register_time_travel_provider(ctx, pinned, Arc::new(provider))?;
+        let provider = repark_core::time_travel::note_pin(Arc::new(provider), uuid, snapshot_id);
+        let replacement = register_time_travel_provider(ctx, pinned, provider)?;
         tokens.splice(span.table_start..span.clause_end, replacement);
     }
 
@@ -479,7 +481,7 @@ fn ref_twin_refusal(provider: &IcebergStaticTableProvider) -> Option<DataFusionE
     None
 }
 
-fn ref_selector_name(parts: &[String]) -> Result<Option<TimeTravelSpec>> {
+pub(crate) fn ref_selector_name(parts: &[String]) -> Result<Option<TimeTravelSpec>> {
     if parts.len() < 4 {
         return Ok(None);
     }

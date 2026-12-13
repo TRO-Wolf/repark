@@ -40,12 +40,12 @@ CLAUDE.md restates nothing. Follow the pointers:
 
 | For… | Read (authoritative) |
 |---|---|
-| Your read path by role | [AGENTS.md](AGENTS.md) "Read first" — load only your row |
+| Your read path by role | [AGENTS.md](AGENTS.md) "Read first" — then only your role card |
 | The precedence / authority chain | [AGENTS.md `## Precedence`](AGENTS.md#precedence) — its single home |
 | Current state | [STATUS.md](STATUS.md) |
 | Crate DAG, boundaries, flows | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Local setup, `make` targets, CI surface | [DEVELOPMENT.md](DEVELOPMENT.md) |
-| Gate roster | [AGENTS.md `## Verify before "done"`](AGENTS.md#verify-before-done) — the only roster |
+| Gate roster | [DEVELOPMENT.md `## Gate roster`](DEVELOPMENT.md#gate-roster) — the only roster |
 | The testing-discipline contract | [docs/testing.md](docs/testing.md) |
 | Product intent | [PROJECT.md](PROJECT.md) |
 | Directory navigation | that directory's `map.md` |
@@ -81,13 +81,13 @@ Claude's):
 
 ## Claude tool mechanics — capability tiers and sub-agents
 
-Claude-family orchestration mechanics, **not** project rules ([AGENTS.md](AGENTS.md) "Delegated
-work" is the neutral rule):
+Claude-family orchestration mechanics, **not** project rules (the [orchestrator card](.agents/roles/orchestrator.md) holds the
+neutral rule):
 
 - **Opus means Opus 5.5 (`claude-opus-5-5`).** Opus 5.0 is banned by the owner ruling at the top of
   this file; `model: opus` is allowed only where it resolves to 5.5, and the transcript shows it.
 - Opus orchestrates and owns architecture and assembly.
-- Fan-out (search, mechanical edits, narrow implementation) runs on AGENTS.md-allowed tiers —
+- Fan-out (search, mechanical edits, narrow implementation) runs on the contract's allowed tiers —
   pass the tier explicitly: executors surface ambiguity, clerks hand back at any design
   decision. Every tier reads the same engineering method.
 - **Do not spawn Opus sub-agents without a direct, explicit request naming Opus.**

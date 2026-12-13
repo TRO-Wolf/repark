@@ -107,7 +107,7 @@ posture rejects.
    semantics do not move to the registry. The registry's §2.1 note that pointed at the open question
    now points here.
 5. **Both pre-existing pins were flipped in the same diff as the behavior, and neither was deleted.**
-   `crates/repark-sql/tests/introspection.rs` (ANSI door) and
+   `crates/repark-sql/tests/ansi/introspection.rs` (ANSI door) and
    `crates/repark-core/src/session/tests.rs` (bare core session) asserted the old behavior on
    purpose so this decision could not be made silently. Each now asserts the new behavior, states in
    its doc comment that it was flipped and why, and names its former test name so the diff reads as
@@ -160,5 +160,5 @@ disclosure. Rejected on four grounds:
 - **Guard:** a change that makes metadata tables enumerate again contradicts this ADR — write a
   superseding ADR. A change that filters them in a door parser, or that hides them by making
   `table()` / `table_exist()` refuse the `$` form, contradicts decisions 1–2 and breaks the pins in
-  `crates/repark-spark/src/tests.rs` and `python/repark/tests/iceberg/test_metadata_tables.py` that exist to
+  `crates/repark-spark/tests/unit.rs` and `python/repark/tests/iceberg/test_metadata_tables.py` that exist to
   catch exactly that.

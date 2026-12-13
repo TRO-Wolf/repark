@@ -88,8 +88,40 @@ impl PyReparkSession {
     async fn plan_session_sql(
         session: &ReparkSession,
         query: &str,
+        original: Option<&str>,
     ) -> PyResult<datafusion::prelude::DataFrame> {
-        Self::plan_session_sql_inner(session, query, false).await
+        let Some(original) = original else {
+            return Self::plan_session_sql_inner(session, query, false).await;
+        };
+        let prepared = crate::session_runtime::prepare_session_sql(query)?;
+        session
+            .sql_from_user(&prepared, original)
+            .await
+            .map_err(to_py_err)
+    }
+
+    fn sql_said(
+        &self,
+        py: Python<'_>,
+        query: &str,
+        original: Option<&str>,
+    ) -> PyResult<PyDataFrame> {
+        fenced_span!("py.sql", "PyReparkSession.sql", {
+            let grown = crate::deep_stack::sql_drive_grown(query)
+                || self.deep_view_levels() > crate::deep_stack::DEEP_NESTING_DEPTH;
+            let df = py.detach(|| {
+                let planned = Self::plan_session_sql(&self.session, query, original);
+                block_on_grown_if(&self.runtime, planned, grown)
+            })?;
+            let mut depths = crate::deep_stack::plan_depths(df.logical_plan());
+            depths.plan = depths.plan.max(self.deep_view_levels());
+            depths.expression = depths.expression.max(self.deep_view_levels());
+            Ok(PyDataFrame::new_with_depths(
+                df,
+                Arc::clone(&self.runtime),
+                depths,
+            ))
+        })
     }
 
     async fn plan_session_sql_inner(
@@ -171,22 +203,20 @@ impl PyReparkSession {
     /// # Errors
     /// Returns `RuntimeError` on parse, planning, iceberg, or execution failure.
     pub fn sql(&self, py: Python<'_>, query: &str) -> PyResult<PyDataFrame> {
-        fenced_span!("py.sql", "PyReparkSession.sql", {
-            let grown = crate::deep_stack::sql_drive_grown(query)
-                || self.deep_view_levels() > crate::deep_stack::DEEP_NESTING_DEPTH;
-            let df = py.detach(|| {
-                let planned = Self::plan_session_sql(&self.session, query);
-                block_on_grown_if(&self.runtime, planned, grown)
-            })?;
-            let mut depths = crate::deep_stack::plan_depths(df.logical_plan());
-            depths.plan = depths.plan.max(self.deep_view_levels());
-            depths.expression = depths.expression.max(self.deep_view_levels());
-            Ok(PyDataFrame::new_with_depths(
-                df,
-                Arc::clone(&self.runtime),
-                depths,
-            ))
-        })
+        self.sql_said(py, query, None)
+    }
+
+    #[expect(
+        clippy::missing_errors_doc,
+        reason = "the errors are those of PyReparkSession::sql"
+    )]
+    pub fn sql_from_user(
+        &self,
+        py: Python<'_>,
+        query: &str,
+        original: &str,
+    ) -> PyResult<PyDataFrame> {
+        self.sql_said(py, query, Some(original))
     }
 
     #[allow(clippy::missing_errors_doc)]

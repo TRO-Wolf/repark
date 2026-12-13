@@ -10,7 +10,7 @@ pins.
 
 ## Contents
 
-- [test_decimal_double_coercion_1.py](test_decimal_double_coercion_1.py) — DECIMAL-DOUBLE-UNION-COERCION-1 part 1 (both modes, Spark 4.1.2): DML, flips, signed zero, Q8, fuzz, writers, literals, K1/K2, `VALUES`, native door.
+- [test_decimal_double_coercion_1.py](test_decimal_double_coercion_1.py) — DECIMAL-DOUBLE-UNION-COERCION-1 part 1 (both modes, Spark 4.1.2): DML (`update_in` since SIGNED-ZERO-UPDATE-IN-LIST-1), flips, signed zero, Q8, fuzz, writers, literals, K1/K2, `VALUES`, native door.
 - [test_decimal_double_preimage_1.py](test_decimal_double_preimage_1.py) — part 1 delta: DOUBLE constants vs decimal edge rows, 8 operators, plan shape, `IN`/`BETWEEN`, frames, DML.
 - [test_decimal_double_coercion_2.py](test_decimal_double_coercion_2.py) — part 2 (seat V, unions): the 11 cells part 1 broke, neighbours, seat V's family, the tripwire, native frames.
 - [test_decimal_double_coercion_2_delta.py](test_decimal_double_coercion_2_delta.py) — its delta: fragment probes, outer references, a user marker.
@@ -19,7 +19,7 @@ pins.
 - [test_deep_filter_chain_crash_1.py](test_deep_filter_chain_crash_1.py) — DEEP-FILTER-CHAIN-CRASH-1 — deep operator chains answer instead of crashing. Nine shapes, one interpreter per test; no `xdist_group` (DEEP-BATTERY-SPLIT-1).
 - [test_deep_reverify_1.py](test_deep_reverify_1.py) — DEEP-FILTER-CHAIN-CRASH-1 re-verify fold — VD2 pins on main, small stacks, and GC. The four main-thread shapes run one interpreter each; the 256 KiB, 512 KiB and GC fixtures were one shape each and stay (DEEP-BATTERY-SPLIT-1).
 - [test_deep_subquery_expression_1.py](test_deep_subquery_expression_1.py) — DEEP-FILTER-CHAIN-CRASH-1 verifier fold — subquery plans and deep expressions. Six shapes, one interpreter per test; `xdist_group` only on the two DataFrame-door refusals (DEEP-BATTERY-SPLIT-1).
-- [test_double_decimal_store_round_1.py](test_double_decimal_store_round_1.py) — DOUBLE-DECIMAL-STORE-ROUND-1 (stores only): a FLOAT/DOUBLE stored into DECIMAL rounds the double's JDK 17 text half up as Spark 4.1.2 does, both ANSI modes, on the store doors (INSERT SELECT/UNION/OVERWRITE, UPDATE, MERGE, the DataFrame writers) and the native door's stores; NaN, ±Infinity and overflow still refuse. The former `WAITING` strict xfails now pass, since DECIMAL-DOUBLE-UNION-COERCION-1 part 1.
+- [test_double_decimal_store_round_1.py](test_double_decimal_store_round_1.py) — DOUBLE-DECIMAL-STORE-ROUND-1 (stores only): a FLOAT/DOUBLE stored into DECIMAL rounds the double's JDK 17 text half up as Spark 4.1.2 does, both ANSI modes, on the store doors (INSERT SELECT/UNION/OVERWRITE, UPDATE, MERGE, the DataFrame writers) and the native door's stores; NaN, ±Infinity and overflow still refuse. Its `WAITING` xfails pass since DECIMAL-DOUBLE-UNION-COERCION-1 part 1.
 - [test_dq_identifiers_config_refuse_1.py](test_dq_identifiers_config_refuse_1.py) — DQ-IDENTIFIERS-CONFIG-REFUSE-1 (AUD-021) — `spark.sql.ansi.doubleQuotedIdentifiers=true` refuses (`UnsupportedOperationException`) on SQL `SET`, `conf.set` and builder config (reuse and fresh build), the configuration stays `false`, and the six DML-reach statements after a refused `SET` answer Spark 4.1.2 config-off; the AUD-021 cells from `docs/corpus/reaudit-cells-2026-11-05.jsonl` (skipped when absent) and [data/dq_identifiers_config_refuse_1_cells.jsonl](data/dq_identifiers_config_refuse_1_cells.jsonl). CORPUS-CHECKER-REPAIR-1 (2026-11-13): a missing cells file fails; 11 AUD-021 rows pinned.
 - [data](data/map.md) — measured cell tables read by the pins (own `map.md`).
 - [test_f1_sql_expander.py](test_f1_sql_expander.py) — Free-SQL bare-name expander — Path A statement forms via resolve_table_name SSOT.
@@ -77,7 +77,7 @@ The move put every file here one level below the old flat directory. Four files 
 
 ## DEEP-BATTERY-SPLIT-1 (2026-10-19)
 
-Each deep-battery shape runs in its own isolated `sys.executable -c` interpreter (no module-wide `xdist_group`; `slow` stays on all four modules). One `xdist_group` pairs the 20,000-term OR shape (~286 s) with the 2,000-deep `+1` refusal so `--dist loadgroup` starts them first (full suite `-n 16` dropped 392.5 s → 355.2 s, 20,066 passed; `test_deep_reverify_1.py` + `test_deep_expr_build_small_stack_1.py` `-n 8`: 56.6 s → 37.3 s).
+Each deep-battery shape runs in its own isolated `sys.executable -c` interpreter (no module-wide `xdist_group`; `slow` stays on all four modules). One `xdist_group` pairs the 20,000-term OR shape (~286 s) with the 2,000-deep `+1` refusal so `--dist loadgroup` starts them first (full suite `-n 16`: 392.5 s → 355.2 s, 20,066 passed; the reverify and small-stack files `-n 8`: 56.6 s → 37.3 s).
 
 ## Pointers
 

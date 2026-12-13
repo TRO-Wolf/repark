@@ -281,7 +281,7 @@ Where it is read:
 
 ### 7.1 Shape
 
-- **Rust pins.** A new module `crates/repark-spark/src/tests/resource_bound.rs`, registered in
+- **Rust pins.** A new module `crates/repark-spark/tests/unit/resource_bound.rs`, registered in
   `tests/mod.rs` (189 lines), with its `map.md` row.
   - The repark-spark test sessions use DataFusion's default runtime, which is an unbounded pool
     (`tests/common.rs:99-111`, `:113-170`), so no existing Rust pin can reach the bound.
@@ -347,11 +347,11 @@ Bounds at the chosen pools (MiB): PP-01 0.10 ×; PP-02 0.05 ×; PA-11 0.0625 ×.
 
 ### 7.3 Kill against refusal (pin K)
 
-U-9's `crates/repark-spark/src/tests/kill_mid_write.rs` stays byte-unchanged.
+U-9's `crates/repark-spark/tests/unit/kill_mid_write.rs` stays byte-unchanged.
 
 - **Why a second child entry.** The child entry `kill_mid_write_child` (lines 710-750) runs only the
   fixed `CELLS` table (lines 38-120), whose tables are unordered, and `Cell`'s fields are private. So
-  the pair lives in a second new module, `crates/repark-spark/src/tests/resource_bound_kill.rs`.
+  the pair lives in a second new module, `crates/repark-spark/tests/unit/resource_bound_kill.rs`.
 - **The child.** It has its own child entry and environment variable, and reuses the `pub(super)`
   helpers: `HoldCatalog`, `HoldMode`, `local_path`, `reachable`, `snapshot_ids` from
   `kill_mid_write_hold.rs`; `read_marker`, `await_marker_or_exit`, `child_output` and `newest_metadata`
@@ -415,17 +415,17 @@ are under `scripts/check_lib_rs.py`. No ceiling rises.
 | `crates/repark-core/src/session/spill.rs` | 673 | 1000 | the cgroup v2 walk and its unit cells |
 | `crates/repark-core/src/session.rs` | 1000 | **1000 (default, at ceiling)** | unchanged under the lean of §4.2 |
 | `crates/repark-core/src/lib.rs` | 155 | **155 (exception, at ceiling)** | unchanged (the detector is crate-internal) |
-| `crates/repark-spark/src/tests/resource_bound.rs` (new) | 0 | 1000 | the §7.2 Rust cells |
-| `crates/repark-spark/src/tests/resource_bound_kill.rs` (new) | 0 | 1000 | the §7.3 pair |
-| `crates/repark-spark/src/tests/common.rs` | 813 | 1000 | one `pub(super)` setup taking a runtime |
-| `crates/repark-spark/src/tests/mod.rs` | 189 | 1000 | two `mod` lines |
+| `crates/repark-spark/tests/unit/resource_bound.rs` (new) | 0 | 1000 | the §7.2 Rust cells |
+| `crates/repark-spark/tests/unit/resource_bound_kill.rs` (new) | 0 | 1000 | the §7.3 pair |
+| `crates/repark-spark/tests/unit/common.rs` | 813 | 1000 | one `pub(super)` setup taking a runtime |
+| `crates/repark-spark/tests/unit/mod.rs` | 189 | 1000 | two `mod` lines |
 | `crates/repark-iceberg/src/write/merge/tests/writer_metrics.rs`, `merge/tests/lineage_stream.rs`, `distribution/tests.rs`, `distribution/sort_order_tests.rs` | — | — | call sites of the changed signatures |
 | `python/repark/tests/writes/test_ice_resource_bound_1.py` (new) | 0 | `scripts/check_lib_py.py` default | the facade cell |
-| `crates/repark-spark/src/tests/kill_mid_write.rs` | 840 | — | **unchanged** |
+| `crates/repark-spark/tests/unit/kill_mid_write.rs` | 840 | — | **unchanged** |
 
 Every directory touched carries its `map.md` row in the same commit, including
 `crates/repark-iceberg/src/write/`, `merge/`, `catalog/`, `crates/repark-core/src/session/`,
-`crates/repark-spark/src/tests/` and `python/repark/tests/writes/`. Docs and records follow order §2
+`crates/repark-spark/tests/unit/` and `python/repark/tests/writes/`. Docs and records follow order §2
 and step 6.
 
 ## 10. Open questions for the orchestrator

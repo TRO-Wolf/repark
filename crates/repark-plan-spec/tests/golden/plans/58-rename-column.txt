@@ -1,0 +1,3 @@
+ALTER TABLE hd.ns.t RENAME COLUMN v TO v2
+
+(AlterTable @0-40/1:0 :name ["hd" "ns" "t"] :action (RenameColumn :column ["v"] :to "v2"))

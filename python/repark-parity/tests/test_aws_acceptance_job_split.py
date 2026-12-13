@@ -41,7 +41,7 @@ def test_the_jobs_chain_build_then_three_legs_then_the_backstop() -> None:
     text = _text()
     assert "needs:" not in _job_block(text, "build")
     for job in LEGS:
-        assert _needs(_job_block(text, job)) == "build", job
+        assert _needs(_job_block(text, job)) == "[build, fetch-published]", job
     backstop = _job_block(text, "backstop")
     assert _needs(backstop) == "[acceptance-dbt, integrity-u, integrity-x]"
     assert _job_if(backstop).startswith("${{ always() && (")
@@ -64,7 +64,7 @@ def test_the_build_job_holds_no_credential_and_uploads_the_pinned_wheel_artifact
     assert "environment:" not in block
     assert "secrets." not in block
     assert CREDENTIALS not in block
-    assert "uv sync --locked --extra record" in block
+    assert "uv sync" not in block
     assert "uvx maturin@1.14.1 build --release" in block
     assert "cp uv.lock wheel/uv.lock" in block
     assert "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9" in block
@@ -208,9 +208,10 @@ def test_the_build_upload_directory_is_the_one_maturin_and_the_lock_copy_write_t
     block = _job_block(_text(), "build")
     (upload,) = _artifact_steps(block, "upload-artifact")
     directory = _with(upload, "path").rstrip("/")
-    script = _run_script(_step_named(block, "sync + build the wheel")) or ""
+    script = _run_script(_step_named(block, "build the release wheel")) or ""
     assert f"--out ../../{directory}" in script
-    assert f"cp uv.lock {directory}/uv.lock" in script
+    lock = _run_script(_step_named(block, "put the lock beside the wheel")) or ""
+    assert f"cp uv.lock {directory}/uv.lock" in lock
 
 
 def test_the_wheel_artifact_name_is_not_shared_with_another_upload() -> None:

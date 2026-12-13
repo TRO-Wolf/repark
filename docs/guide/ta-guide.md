@@ -276,7 +276,7 @@ See [sql-doors.md](sql-doors.md) for why the two doors do not share a session.
 
 The kernels are **bit-exact hand-ports of the TA-Lib C 0.4.0 algorithms**. No C is compiled, linked
 or vendored, and no third-party TA crate is used. The claim is enforced rather than asserted:
-`crates/repark-ta/tests/goldens.rs` compares **`f64::to_bits` equality per element** (NaN ↔ NaN
+`crates/repark-ta/tests/it/goldens.rs` compares **`f64::to_bits` equality per element** (NaN ↔ NaN
 allowed) for every kernel × parameter set, across 158 recorded series over two fixtures — a
 5000-row lognormal walk and a 600-row flat plateau that drives the epsilon-guard branches. There
 are no tolerance comparisons in that gate: if a golden fails, the kernel drifted or the oracle

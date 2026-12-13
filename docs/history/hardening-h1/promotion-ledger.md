@@ -93,7 +93,7 @@ TZ-4/TZ-5/follow-up/deferred.
 
 | Still-live carry | Disposition | Authoritative home today |
 |---|---|---|
-| Identity-gate procedure (leaf multiset + name map) | HOMED (evidence archived) | Procedure described in [g4-artifacts/map.md](g4-artifacts/map.md) + live [crates/repark-spark/src/tests/map.md](../../../crates/repark-spark/src/tests/map.md) (paths re-pointed this unit) |
+| Identity-gate procedure (leaf multiset + name map) | HOMED (evidence archived) | Procedure described in [g4-artifacts/map.md](g4-artifacts/map.md) + live [crates/repark-spark/src/tests/map.md](../../../crates/repark-spark/tests/unit/map.md) (paths re-pointed this unit) |
 | Production-module alignment cut | HOMED | Live `crates/repark-spark/src/tests/` layout + maps |
 | Open follow-ups | none — all content historical | Grep of ledger for deferred/TODO/follow-up: only ACC/drift-application history |
 

@@ -40,6 +40,6 @@ change.
 |---|---|
 | A test passes under `cargo test` but fails under `make rust-test` | nextest runs each test in its own process, concurrently with tests from every other binary. Look for state a test expected another test in the same binary to set up, or a fixed path, port or service shared across binaries. |
 | `SLOW` lines in the output | Information only: the test is still running and nothing is killed. |
-| Doctests did not run | nextest does not run doctests. `make rust-test` runs them in a second step, `cargo test --locked --workspace --doc`. |
+| Doctests did not run | nextest does not run doctests. `make rust-test` then runs `scripts/run_doctests.py`, which runs `cargo test --locked --workspace --doc` only when a doctest exists under `crates/` and names the file that made it run (CI speed packet 4; the tree has none). |
 
 First checks: `make rust-test`. Escalate to: [../map.md](../map.md).

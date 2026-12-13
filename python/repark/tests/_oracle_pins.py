@@ -24,6 +24,9 @@ ICEBERG_SPARK_RUNTIME_GAV = (
     f"org.apache.iceberg:iceberg-spark-runtime-4.1_{ICEBERG_SPARK_SCALA_BINARY}"
     f":{ICEBERG_RUNTIME_VERSION}"
 )
+ICEBERG_SPARK_RUNTIME_JAR_SHA256 = (
+    "d6ea6c5d099288daeb7d5a92061bd3d7d8f296492632b42378e5f2f0e3066242"
+)
 ICEBERG_SPARK_RUNTIME_NOTE = (
     "oracle: PySpark 4.1.2 + iceberg-spark-runtime-4.1_2.13:1.11.0 (exact Spark-minor match)"
 )

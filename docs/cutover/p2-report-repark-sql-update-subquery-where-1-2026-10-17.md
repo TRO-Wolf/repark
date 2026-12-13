@@ -96,7 +96,7 @@ Summary: `1 passed, 97 warnings in 59.94s`.
   own `EXPLAIN ANALYZE` on the repark-spark doors, which never reaches the pregate. Under
   ruling 139 the unit takes 106's slot after this report. The owner has halted new lanes, so it
   waits for the owner.
-- **VF-1 (low):** `crates/repark-sql/tests/ansi_subquery_where_identity.rs` seeds its tables with
+- **VF-1 (low):** `crates/repark-sql/tests/ansi/ansi_subquery_where_identity.rs` seeds its tables with
   the ANSI door's CTAS and calls no provider guard, while the registry row says every pin asserts
   an `IcebergTableScan`. The seed measures Iceberg today. The guard and the narrower sentence
   belong to EXPLAIN-DML-WRITE-1's ANSI-door pins, which reuse this seed.

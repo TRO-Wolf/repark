@@ -1,0 +1,212 @@
+{
+ "F.sum/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "F.sum/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "F.sum/ok": [
+  [
+   "10"
+  ]
+ ],
+ "agg-dict/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "agg-dict/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "agg-dict/ok": [
+  [
+   "10"
+  ]
+ ],
+ "cte/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "cte/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "cte/ok": [
+  [
+   "10"
+  ]
+ ],
+ "distinct/dupover": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "distinct/ok": [
+  [
+   "10"
+  ]
+ ],
+ "filter/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "filter/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "filter/ok": [
+  [
+   "10"
+  ]
+ ],
+ "groupBy.agg/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "groupBy.agg/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "groupBy.agg/ok": [
+  [
+   "a",
+   "10"
+  ]
+ ],
+ "groupBy.sum/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "groupBy.sum/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "groupBy.sum/ok": [
+  [
+   "a",
+   "10"
+  ]
+ ],
+ "grouped-sql/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "grouped-sql/maxexact": [
+  [
+   "a",
+   "9223372036854775807"
+  ]
+ ],
+ "grouped-sql/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "grouped-sql/ok": [
+  [
+   "a",
+   "10"
+  ]
+ ],
+ "iceberg-insert/last": {
+  "rows": [],
+  "statement": "ArithmeticException:ARITHMETIC_OVERFLOW:22003"
+ },
+ "iceberg-insert/neg": {
+  "rows": [],
+  "statement": "ArithmeticException:ARITHMETIC_OVERFLOW:22003"
+ },
+ "iceberg-insert/ok": {
+  "rows": [
+   [
+    "10"
+   ]
+  ],
+  "statement": "ok"
+ },
+ "selectExpr/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "selectExpr/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "selectExpr/ok": [
+  [
+   "10"
+  ]
+ ],
+ "sliding/dupover": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "sliding/slide": [
+  [
+   "1",
+   "9223372036854775807"
+  ],
+  [
+   "2",
+   "9223372036854775802"
+  ],
+  [
+   "3",
+   "1"
+  ]
+ ],
+ "sql/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "sql/maxexact": [
+  [
+   "9223372036854775807"
+  ]
+ ],
+ "sql/minexact": [
+  [
+   "-9223372036854775808"
+  ]
+ ],
+ "sql/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "sql/ok": [
+  [
+   "10"
+  ]
+ ],
+ "subquery/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "subquery/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "subquery/ok": [
+  [
+   "10"
+  ]
+ ],
+ "transient/mid": [
+  [
+   "9223372036854775806"
+  ]
+ ],
+ "try_sum-F/last": [
+  [
+   null
+  ]
+ ],
+ "try_sum-F/neg": [
+  [
+   null
+  ]
+ ],
+ "try_sum-F/ok": [
+  [
+   "10"
+  ]
+ ],
+ "try_sum-sql/last": [
+  [
+   null
+  ]
+ ],
+ "try_sum-sql/neg": [
+  [
+   null
+  ]
+ ],
+ "try_sum-sql/ok": [
+  [
+   "10"
+  ]
+ ],
+ "window-F/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "window-F/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "window-F/ok": [
+  [
+   "1",
+   "1"
+  ],
+  [
+   "2",
+   "3"
+  ],
+  [
+   "3",
+   "3"
+  ],
+  [
+   "4",
+   "6"
+  ],
+  [
+   "5",
+   "10"
+  ]
+ ],
+ "window-sql/last": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "window-sql/neg": "ArithmeticException:ARITHMETIC_OVERFLOW:22003",
+ "window-sql/ok": [
+  [
+   "1",
+   "1"
+  ],
+  [
+   "2",
+   "3"
+  ],
+  [
+   "3",
+   "3"
+  ],
+  [
+   "4",
+   "6"
+  ],
+  [
+   "5",
+   "10"
+  ]
+ ],
+ "window-sql/slide": "ArithmeticException:ARITHMETIC_OVERFLOW:22003"
+}

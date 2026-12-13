@@ -38,4 +38,6 @@ All five functions, as ruled. `try_avg` is not in this card: it reaches the aver
 
 DECIMAL-DIVIDE-LITERAL-1's `/` literal width is a different seat (`SparkDecimalPrecision`, `decimal_precision.rs:65-70`). The sketch keeps the two apart (sketch §5, unit 3).
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

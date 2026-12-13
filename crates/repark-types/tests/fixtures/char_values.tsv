@@ -1,0 +1,13 @@
+id	spark	settings	recorded_utc	type	value	status	stored	length
+C00	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(3)	'a'	ok	"a  "	3
+C01	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(3)	'abc'	ok	"abc"	3
+C02	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(3)	'abcd'	error	EXCEED_LIMIT_LENGTH	{"limit":"3"}
+C03	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(3)	'abc  '	ok	"abc"	3
+C04	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(3)	''	ok	"   "	3
+C05	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	VARCHAR(3)	'ab'	ok	"ab"	2
+C06	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	VARCHAR(3)	'abcd'	error	EXCEED_LIMIT_LENGTH	{"limit":"3"}
+C07	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	VARCHAR(3)	'abc  '	ok	"abc"	3
+C08	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	VARCHAR(3)	'ab '	ok	"ab "	3
+C09	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(3)	'ééé'	ok	"ééé"	3
+C10	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	VARCHAR(2)	'ééé'	error	EXCEED_LIMIT_LENGTH	{"limit":"2"}
+C11	4.1.2	spark.sql.session.timeZone=UTC	2026-12-07T12:00:47Z	CHAR(1)	'😀'	ok	"😀"	1

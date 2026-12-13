@@ -2,11 +2,6 @@
 # ===========================================================================================
 # Crate dependency-policy guard (BH4).
 #
-# The policy SSOT is `check_crate_dag.py` (it holds the tier map, the crate roles, and the
-# explicit allowed-edge table); this wrapper only feeds it `cargo metadata`. Prose
-# (`crates/map.md`, `ARCHITECTURE.md`, `AGENTS.md`, `repo-manifest.toml`) points at the .py and
-# never restates any of the three.
-#
 # The rules, in the order the .py applies them:
 #   1. the declared policy must itself obey the structural rules (rule 3) — a forbidden edge
 #      cannot be legalized by writing it down;
@@ -39,5 +34,5 @@ set -euo pipefail
 
 repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 
-cargo metadata --format-version 1 --no-deps --locked --manifest-path "$repo_root/Cargo.toml" \
+python3 "$repo_root/scripts/crate_metadata.py" "$repo_root" \
   | python3 "$repo_root/scripts/check_crate_dag.py"

@@ -1,0 +1,347 @@
+cell	map_key.int
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1, 1, 1, 2) AS r
+end
+cell	map_key.long
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1L, 1, 1L, 2) AS r
+end
+cell	map_key.byte
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1Y, 1, 1Y, 2) AS r
+end
+cell	map_key.short
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1S, 1, 1S, 2) AS r
+end
+cell	map_key.double
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1.5D, 1, 1.5D, 2) AS r
+end
+cell	map_key.double_big
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1e20D, 1, 1e20D, 2) AS r
+end
+cell	map_key.double_small
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1e-5D, 1, 1e-5D, 2) AS r
+end
+cell	map_key.double_nan
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST('NaN' AS DOUBLE), 1, CAST('NaN' AS DOUBLE), 2) AS r
+end
+cell	map_key.double_zero
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(-0.0D, 1, -0.0D, 2) AS r
+end
+cell	map_key.float
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST(1.5 AS FLOAT), 1, CAST(1.5 AS FLOAT), 2) AS r
+end
+cell	map_key.float_big
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST(1e20 AS FLOAT), 1, CAST(1e20 AS FLOAT), 2) AS r
+end
+cell	map_key.decimal
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(1.50BD, 1, 1.50BD, 2) AS r
+end
+cell	map_key.decimal_big
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST(1E20 AS DECIMAL(30,2)), 1, CAST(1E20 AS DECIMAL(30,2)), 2) AS r
+end
+cell	map_key.decimal_neg
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(-0.5BD, 1, -0.5BD, 2) AS r
+end
+cell	map_key.string
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map('x y', 1, 'x y', 2) AS r
+end
+cell	map_key.bool
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(true, 1, true, 2) AS r
+end
+cell	map_key.date
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(DATE '2020-01-02', 1, DATE '2020-01-02', 2) AS r
+end
+cell	map_key.ts
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(TIMESTAMP '2020-01-02 03:04:05', 1, TIMESTAMP '2020-01-02 03:04:05', 2) AS r
+end
+cell	map_key.ntz
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(TIMESTAMP_NTZ '2020-01-02 03:04:05', 1, TIMESTAMP_NTZ '2020-01-02 03:04:05', 2) AS r
+end
+cell	map_key.struct2
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('a', 1, 'b', 'x'), 1, named_struct('a', 1, 'b', 'x'), 2) AS r
+end
+cell	map_key.struct_null
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('a', CAST(NULL AS INT)), 1, named_struct('a', CAST(NULL AS INT)), 2) AS r
+end
+cell	map_key.array2
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array(1, 2), 1, array(1, 2), 2) AS r
+end
+cell	map_key.array_str
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(array('a', 'b'), 1, array('a', 'b'), 2) AS r
+end
+cell	map_key.nested
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(named_struct('a', array(1), 'b', named_struct('c', 2)), 1, named_struct('a', array(1), 'b', named_struct('c', 2)), 2) AS r
+end
+cell	map_key.ym
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(INTERVAL '1-2' YEAR TO MONTH, 1, INTERVAL '1-2' YEAR TO MONTH, 2) AS r
+end
+cell	map_key.dt
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(INTERVAL '1 02:03:04' DAY TO SECOND, 1, INTERVAL '1 02:03:04' DAY TO SECOND, 2) AS r
+end
+cell	map_key.calendar
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(make_interval(1, 2, 0, 3), 1, make_interval(1, 2, 0, 3), 2) AS r
+end
+cell	map_key.calendar_time
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(make_interval(0, 0, 0, 0, 1, 2, 3.5), 1, make_interval(0, 0, 0, 0, 1, 2, 3.5), 2) AS r
+end
+cell	map_key.calendar_zero
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(make_interval(0, 0), 1, make_interval(0, 0), 2) AS r
+end
+cell	map_key.calendar_neg
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(make_interval(-1, 0, 0, -2, 0, 0, -0.25), 1, make_interval(-1, 0, 0, -2, 0, 0, -0.25), 2) AS r
+end
+cell	map_key.char
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(CAST('a' AS CHAR(3)), 1, CAST('a' AS CHAR(3)), 2) AS r
+end
+cell	map_key.time
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.timeType.enabled	true
+question	SELECT map(TIME '01:02:03.5', 1, TIME '01:02:03.5', 2) AS r
+end
+cell	map_policy.exception.lcase
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UTF8_LCASE, 1, 'A' COLLATE UTF8_LCASE, 2) AS r
+end
+cell	map_policy.exception.rtrim
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UTF8_BINARY_RTRIM, 1, 'a ' COLLATE UTF8_BINARY_RTRIM, 2) AS r
+end
+cell	map_policy.exception.lcase_rtrim
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UTF8_LCASE_RTRIM, 1, 'A  ' COLLATE UTF8_LCASE_RTRIM, 2) AS r
+end
+cell	map_policy.exception.unicode_ci
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'A' COLLATE UNICODE_CI, 2) AS r
+end
+cell	map_policy.exception.unicode_ci_distinct
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'b' COLLATE UNICODE_CI, 2) AS r
+end
+cell	map_policy.exception.unicode
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UNICODE, 1, 'b' COLLATE UNICODE, 2) AS r
+end
+cell	map_policy.exception.unicode_rtrim
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a' COLLATE UNICODE_RTRIM, 1, 'a ' COLLATE UNICODE_RTRIM, 2) AS r
+end
+cell	map_policy.exception.binary
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map('a', 1, 'A', 2) AS r
+end
+cell	map_policy.exception.nan
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map(CAST('NaN' AS DOUBLE), 1, -CAST('NaN' AS DOUBLE), 2) AS r
+end
+cell	map_policy.exception.zeros
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map(0.0D, 1, -0.0D, 2) AS r
+end
+cell	map_policy.exception.struct_nan
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map(named_struct('a', CAST('NaN' AS DOUBLE)), 1, named_struct('a', -CAST('NaN' AS DOUBLE)), 2) AS r
+end
+cell	map_policy.exception.null_key
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	EXCEPTION
+question	SELECT map(CAST(NULL AS INT), 1) AS r
+end
+cell	map_policy.last_win.lcase
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UTF8_LCASE, 1, 'A' COLLATE UTF8_LCASE, 2) AS r
+end
+cell	map_policy.last_win.rtrim
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UTF8_BINARY_RTRIM, 1, 'a ' COLLATE UTF8_BINARY_RTRIM, 2) AS r
+end
+cell	map_policy.last_win.lcase_rtrim
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UTF8_LCASE_RTRIM, 1, 'A  ' COLLATE UTF8_LCASE_RTRIM, 2) AS r
+end
+cell	map_policy.last_win.unicode_ci
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'A' COLLATE UNICODE_CI, 2) AS r
+end
+cell	map_policy.last_win.unicode_ci_distinct
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UNICODE_CI, 1, 'b' COLLATE UNICODE_CI, 2) AS r
+end
+cell	map_policy.last_win.unicode
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UNICODE, 1, 'b' COLLATE UNICODE, 2) AS r
+end
+cell	map_policy.last_win.unicode_rtrim
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a' COLLATE UNICODE_RTRIM, 1, 'a ' COLLATE UNICODE_RTRIM, 2) AS r
+end
+cell	map_policy.last_win.binary
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map('a', 1, 'A', 2) AS r
+end
+cell	map_policy.last_win.nan
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map(CAST('NaN' AS DOUBLE), 1, -CAST('NaN' AS DOUBLE), 2) AS r
+end
+cell	map_policy.last_win.zeros
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map(0.0D, 1, -0.0D, 2) AS r
+end
+cell	map_policy.last_win.struct_nan
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map(named_struct('a', CAST('NaN' AS DOUBLE)), 1, named_struct('a', -CAST('NaN' AS DOUBLE)), 2) AS r
+end
+cell	map_policy.last_win.null_key
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT map(CAST(NULL AS INT), 1) AS r
+end
+cell	char_literal.char5
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('ab' AS CHAR(5)) AS c
+end
+cell	char_literal.char5_padded
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('ab   ' AS CHAR(5)) AS c
+end
+cell	char_literal.varchar5
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('ab' AS VARCHAR(5)) AS c
+end
+cell	char_literal.varchar5_space
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('ab ' AS VARCHAR(5)) AS c
+end
+cell	char_literal.char3_quote
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('it''s' AS CHAR(5)) AS c
+end
+cell	char_literal.char_empty
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('' AS CHAR(2)) AS c
+end
+cell	char_literal.char3_quote_read_back
+kind	rows
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+question	SELECT CAST('it\\'s' AS CHAR(5)) AS c
+end

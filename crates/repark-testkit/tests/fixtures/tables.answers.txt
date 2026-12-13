@@ -1,0 +1,383 @@
+cell	table.merge_update_insert_cow
+request	155209c29ec3caf95aeeffb3f2b8ff164a21b7ed3c4555c5416d6444e47a3b0f
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v, s) VALUES (s.id, s.v, NULL)
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 1)	"a"	(struct (struct (field "a" int true) (field "b" string true)) [(int 1) "x"])
+literal	NAMED_STRUCT('id', 1, 'v', 'a', 's', NAMED_STRUCT('a', 1, 'b', 'x'))
+row	(int 2)	"B"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'B', 's', NULL)
+row	(int 3)	(null string)	(struct (struct (field "a" int true) (field "b" string true)) [(int 3) (null string)])
+literal	NAMED_STRUCT('id', 3, 'v', CAST(NULL AS STRING), 's', NAMED_STRUCT('a', 3, 'b', CAST(NULL AS STRING)))
+row	(int 4)	"D"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 4, 'v', 'D', 's', NULL)
+digest	a5946762d9877939a14760b5646e3bc9adb5dbd683ddea94d818943d7214f4c1
+end
+cell	table.merge_update_insert_mor
+request	cf9141facd50156d04a833b1ad894187b08d27b5d803fd2f42e1377c0a0c7963
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v, s) VALUES (s.id, s.v, NULL)
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 1)	"a"	(struct (struct (field "a" int true) (field "b" string true)) [(int 1) "x"])
+literal	NAMED_STRUCT('id', 1, 'v', 'a', 's', NAMED_STRUCT('a', 1, 'b', 'x'))
+row	(int 2)	"B"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'B', 's', NULL)
+row	(int 3)	(null string)	(struct (struct (field "a" int true) (field "b" string true)) [(int 3) (null string)])
+literal	NAMED_STRUCT('id', 3, 'v', CAST(NULL AS STRING), 's', NAMED_STRUCT('a', 3, 'b', CAST(NULL AS STRING)))
+row	(int 4)	"D"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 4, 'v', 'D', 's', NULL)
+digest	63f367bfe036497f8b810ae04dbded2af5fa9f342d932ad7531818a2fe233231
+end
+cell	table.merge_not_matched_by_source_cow
+request	5114099778bea7a7de726a68e330a57ff22ec6519434631ef0ed0dc4557996d1
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN NOT MATCHED BY SOURCE THEN DELETE
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 2)	"b"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'b', 's', NULL)
+digest	7cd8fd65eda86935ed66774adf9520a9c4c295ac047d2fae7021e073ac003074
+end
+cell	table.merge_delete_mor
+request	1c07250df68d73c1e23fdc34cee7af9beaa998cc5759896df502ad5f9dc98996
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN DELETE
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 1)	"a"	(struct (struct (field "a" int true) (field "b" string true)) [(int 1) "x"])
+literal	NAMED_STRUCT('id', 1, 'v', 'a', 's', NAMED_STRUCT('a', 1, 'b', 'x'))
+row	(int 3)	(null string)	(struct (struct (field "a" int true) (field "b" string true)) [(int 3) (null string)])
+literal	NAMED_STRUCT('id', 3, 'v', CAST(NULL AS STRING), 's', NAMED_STRUCT('a', 3, 'b', CAST(NULL AS STRING)))
+digest	98928d4db9cd4be0201b4133531816771bc3aa388713402275ff1c3452c70f05
+end
+cell	table.merge_cardinality_refused
+request	c2b106d1754a459bd4a860a1889370729a579ce454a2645622e2e592fbea5b17
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+setup	INSERT INTO ice.ns.src VALUES (2, 'B2')
+question	MERGE INTO ice.ns.t AS t USING ice.ns.src AS s ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v WHEN NOT MATCHED THEN INSERT (id, v, s) VALUES (s.id, s.v, NULL)
+read	ice.ns.t
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	MERGE_CARDINALITY_VIOLATION
+sqlstate	23K01
+template	The ON search condition of the MERGE statement matched a single row from the target table with multiple rows of the source table.\nThis could result in the target row being operated on more than once with an update or delete operation and is not allowed.
+message	[MERGE_CARDINALITY_VIOLATION] The ON search condition of the MERGE statement matched a single row from the target table with multiple rows of the source table.\nThis could result in the target row being operated on more than once with an update or delete operation and is not allowed. SQLSTATE: 23K01
+shown	[MERGE_CARDINALITY_VIOLATION] The ON search condition of the MERGE statement matched a single row from the target table with multiple rows of the source table.\nThis could result in the target row being operated on more than once with an update or delete operation and is not allowed. SQLSTATE: 23K01
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 1)	"a"	(struct (struct (field "a" int true) (field "b" string true)) [(int 1) "x"])
+literal	NAMED_STRUCT('id', 1, 'v', 'a', 's', NAMED_STRUCT('a', 1, 'b', 'x'))
+row	(int 2)	"b"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'b', 's', NULL)
+row	(int 3)	(null string)	(struct (struct (field "a" int true) (field "b" string true)) [(int 3) (null string)])
+literal	NAMED_STRUCT('id', 3, 'v', CAST(NULL AS STRING), 's', NAMED_STRUCT('a', 3, 'b', CAST(NULL AS STRING)))
+digest	4d6dd6da1dfdce8f8a587356b8270d4e7cfe345c50da10db9b458e1e07405cd3
+end
+cell	table.insert_overwrite
+request	4f293ebc53c743f1448577c264c408a8f7dab134bbd2d6d6de67379e8cb7a070
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	INSERT OVERWRITE ice.ns.t SELECT id, v, NULL FROM ice.ns.src
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 2)	"B"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'B', 's', NULL)
+row	(int 4)	"D"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 4, 'v', 'D', 's', NULL)
+digest	d8a61671dc49966ec382e60921c7ca1f7ca32f575ea64d13c2897e1b24b25ce6
+end
+cell	table.update_struct_field_mor
+request	2860b30e917ae8ec7e1b830eb2fb0c8fdc690c938453a2b8971a99ada10fb179
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	UPDATE ice.ns.t SET s.b = 'y' WHERE id = 1
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 1)	"a"	(struct (struct (field "a" int true) (field "b" string true)) [(int 1) "y"])
+literal	NAMED_STRUCT('id', 1, 'v', 'a', 's', NAMED_STRUCT('a', 1, 'b', 'y'))
+row	(int 2)	"b"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'b', 's', NULL)
+row	(int 3)	(null string)	(struct (struct (field "a" int true) (field "b" string true)) [(int 3) (null string)])
+literal	NAMED_STRUCT('id', 3, 'v', CAST(NULL AS STRING), 's', NAMED_STRUCT('a', 3, 'b', CAST(NULL AS STRING)))
+digest	c1c24b628356e2aaa21aac9be15e047b0284c2793a9c3b822251ae63aa7964e2
+end
+cell	table.delete_all_cow
+request	9d03b0f6155bad953a7603541260b3a1beffa34aeeead96a6eb19dbc048d7697
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:13Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	DELETE FROM ice.ns.t WHERE true
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+digest	6ab192b38eb66e8d4d33f7bb79005f98bbc5510817915cb3a8e5c37bc20ebe70
+end
+cell	table.delete_v3_mor
+request	1835fd0079124dc4db1dee120f3846be8e8c880a1ef0b6174bf57afe80cf8de6
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:23:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (id INT, v STRING, s STRUCT<a: INT, b: STRING>) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t VALUES (1, 'a', named_struct('a', 1, 'b', 'x')), (2, 'b', NULL), (3, NULL, named_struct('a', 3, 'b', NULL))
+setup	CREATE TABLE ice.ns.src (id INT, v STRING) USING iceberg
+setup	INSERT INTO ice.ns.src VALUES (2, 'B'), (4, 'D')
+question	DELETE FROM ice.ns.t WHERE id = 3
+read	ice.ns.t
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+column	(field "s" (struct (field "a" int true) (field "b" string true)) true)
+printed	struct<a:int,b:string>	struct<a:int,b:string>	STRUCT<a: INT, b: STRING>
+order	sorted
+row	(int 1)	"a"	(struct (struct (field "a" int true) (field "b" string true)) [(int 1) "x"])
+literal	NAMED_STRUCT('id', 1, 'v', 'a', 's', NAMED_STRUCT('a', 1, 'b', 'x'))
+row	(int 2)	"b"	(null (struct (field "a" int true) (field "b" string true)))
+literal	NAMED_STRUCT('id', 2, 'v', 'b', 's', NULL)
+digest	fdeda5e3f1b8e81f6889310d293a51d88d0a7bd17999db9de0dd7dcff5232aaa
+end
+cell	table.parquet_insert
+request	bbcf46f5e6d1aa2ba578a0ca1f162a10d36222da5b7017e4ee3dce20ec37bd67
+spark	4.1.2
+recorder	1
+recorded	2026-12-07T19:23:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	table
+setup	CREATE TABLE pq (id INT, v STRING) USING parquet
+setup	INSERT INTO pq VALUES (1, 'a')
+question	INSERT INTO pq VALUES (2, 'b')
+read	pq
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "v" string true)
+printed	string	string	STRING
+order	sorted
+row	(int 1)	"a"
+literal	NAMED_STRUCT('id', 1, 'v', 'a')
+row	(int 2)	"b"
+literal	NAMED_STRUCT('id', 2, 'v', 'b')
+digest	b653dd8e7c874f48b26d1b7d0a03ce82b56e89b0a4159e799fedc48c9f964e0e
+end

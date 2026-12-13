@@ -7,7 +7,7 @@ use datafusion::common::tree_node::{Transformed, TreeNodeRecursion, TreeNodeRewr
 use datafusion::common::{DataFusionError, Result as DataFusionResult, SchemaError};
 use datafusion::execution::SessionStateBuilder;
 use datafusion::execution::runtime_env::RuntimeEnv;
-use datafusion::logical_expr::LogicalPlan;
+use datafusion::logical_expr::{LogicalPlan, WriteOp};
 use datafusion::optimizer::{AnalyzerRule, ApplyOrder, Optimizer, OptimizerConfig, OptimizerRule};
 use datafusion::prelude::{SessionConfig, SessionContext};
 
@@ -23,6 +23,7 @@ mod cast_shield;
 pub use cast_shield::cast_shield_udf;
 mod constant_keys;
 pub(crate) mod duplicate_names;
+mod empty_sets;
 pub(crate) mod frame_lineage;
 pub(crate) mod join_exact;
 pub mod join_keys;
@@ -174,7 +175,7 @@ pub(super) fn context_with_df_54_1_rule_guards(
         extension.configure_analyzer_rules(analyzer_rules_with_df_54_1_rule_guards()?)?;
     let analyzer_rules = dialect.configure_analyzer_rules(analyzer_rules)?;
     let mut analyzer_rules = scalar_nullable::insert_before_coercion(analyzer_rules)?;
-    let mut optimizer_rules = unnest_safe_optimizer_rules(extension.signed_zero_policy());
+    let mut optimizer_rules = unnest_safe_optimizer_rules(extension.as_ref());
     let seat = config.get_extension::<crate::extension::FrameViewSeat>();
     if let Some(seat) = &seat {
         analyzer_rules.insert(0, seat.rule());
@@ -237,8 +238,9 @@ pub(super) fn analyzer_rules_with_df_54_1_rule_guards()
 
 /// DataFusion's recommended rule list with `push_down_leaf_projections` wrapped.
 fn unnest_safe_optimizer_rules(
-    policy: crate::extension::SignedZeroPolicy,
+    extension: &dyn SessionExtension,
 ) -> Vec<Arc<dyn OptimizerRule + Send + Sync>> {
+    let policy = extension.signed_zero_policy();
     let mut rules: Vec<Arc<dyn OptimizerRule + Send + Sync>> =
         vec![Arc::new(attr_id::StripAttributeIds)];
     for rule in Optimizer::new().rules {
@@ -261,10 +263,18 @@ fn unnest_safe_optimizer_rules(
                 rules.push(signed_zero::literal_optimizer_seat(policy));
             }
             LEAF_PUSHDOWN_RULE_NAME => {
-                rules.push(Arc::new(UnnestSafeLeafProjectionPushdown { inner: rule }));
+                rules.push(Arc::new(KeepDmlExpressions {
+                    inner: Arc::new(UnnestSafeLeafProjectionPushdown { inner: rule }),
+                }));
+            }
+            "common_sub_expression_eliminate" | "extract_leaf_expressions" => {
+                rules.push(Arc::new(KeepDmlExpressions { inner: rule }));
             }
             "eliminate_group_by_constant" => {
                 rules.push(Arc::new(constant_keys::KeepConstantKeys { inner: rule }));
+                if extension.drops_empty_input_sets() {
+                    rules.push(Arc::new(empty_sets::DropEmptyInputSets));
+                }
             }
             _ => rules.push(rule),
         }
@@ -273,6 +283,34 @@ fn unnest_safe_optimizer_rules(
     rules.push(Arc::new(cast_shield::CastShieldRule));
     rules.push(Arc::new(cast_shield::StatsBarrierRule));
     rules
+}
+
+#[derive(Debug)]
+struct KeepDmlExpressions {
+    inner: Arc<dyn OptimizerRule + Send + Sync>,
+}
+
+impl OptimizerRule for KeepDmlExpressions {
+    fn name(&self) -> &str {
+        self.inner.name()
+    }
+
+    fn apply_order(&self) -> Option<ApplyOrder> {
+        self.inner.apply_order()
+    }
+
+    fn rewrite(
+        &self,
+        plan: LogicalPlan,
+        config: &dyn OptimizerConfig,
+    ) -> DataFusionResult<Transformed<LogicalPlan>> {
+        match &plan {
+            LogicalPlan::Dml(dml) if matches!(dml.op, WriteOp::Delete | WriteOp::Update) => {
+                Ok(Transformed::no(plan))
+            }
+            _ => self.inner.rewrite(plan, config),
+        }
+    }
 }
 
 /// `push_down_leaf_projections`, scoped away from the plan shape it cannot rewrite.

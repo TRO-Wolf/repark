@@ -11,12 +11,12 @@ front-door navigation map. See [README.md](README.md) for the overview,
 (release state, delivery, active workstreams — the single source of truth; do not restate it here).
 F-Y10-1 closed 2026-08-30.
 
-The workspace carries eleven delivered crates: `crates/repark-common` (error seed + the
+The workspace carries eleven shipping crates and the twelve skeleton crates of RePark's own engine
+([docs/engine/](docs/engine/map.md)): `crates/repark-common` (error seed + the
 surface-matrix registry), `crates/repark-iceberg` (catalog + write over the owned iceberg-rust
 fork, `[patch.crates-io]`-pinned), `crates/repark-connect` (database connectivity, tier 1:
-connection settings and the Postgres type map since C-1; providers arrive with C-2), `crates/repark-core` (the `ReparkSession` engine API + the
-frozen `SqlDialect` / `SessionExtension` seams, and since 2026-09-09 the `repark.toml` loader
-family `src/config_file/` seeded by CFG-1), `crates/repark-functions` (Spark-semantics
+connection settings and the Postgres type map since C-1), `crates/repark-core` (the `ReparkSession` engine API + the
+frozen `SqlDialect` / `SessionExtension` seams + the `repark.toml` loader), `crates/repark-functions` (Spark-semantics
 scalar/aggregate function shims, tier 3), `crates/repark-spark` (the Spark-SQL door: router +
 `SparkDialect` + `SparkExtension`), `crates/repark-ta` (bit-exact TA-Lib kernels + the optional
 window-UDF layer, tier 3), `crates/repark-sql` (the ANSI/Trino-flavoured door: `AnsiDialect` +
@@ -33,7 +33,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
 
 - `Cargo.toml` — **C-2d (2026-10-07):** `[workspace.dependencies]` gains `repark-connect`
   (path, default features off, like every internal crate). pins: c-2/C-096
-- `Cargo.toml` — **also the version SSOT (release PR, 2026-08-14):** `[workspace.package] version` (1.5.7) is the single release version; maturin injects it into the wheel (pyproject `dynamic`); bump here, nowhere else (internal deps are path-only — no version requirements to chase). With `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`,
+- `Cargo.toml` — **also the version SSOT (release PR, 2026-08-14):** `[workspace.package] version` (1.5.11) is the single release version; maturin injects it into the wheel (pyproject `dynamic`); bump here, nowhere else (internal deps are path-only — no version requirements to chase). With `Cargo.lock`, `rust-toolchain.toml`, `rustfmt.toml`, `clippy.toml`, `deny.toml`,
   `.cargo/` — Rust workspace + tooling. `[workspace.dependencies]` is the single version table
   (the four Ballista crates and, since the BALLISTA-M2-A seed of 2026-09-11, `datafusion-proto` are
   pinned `=54.1.0` and consumed only behind `repark-distributed`'s `cluster` feature);
@@ -118,7 +118,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   **RP-65 (2026-11-03):** `66901f02` (F-IDLESS-TOPLEVEL-POSITIONAL-1 `#381` — on the no-mapping route a top-level id-less string/binary pair reads its bytes and text and answers its filters as Spark does, a type-changing positional read refuses, and an overflowing narrowed decimal reads loud; pins: the card; the decimal `add_files` lead is carded ADD-FILES-IDLESS-DECIMAL-BOUNDS-1).
   **RP-66 to RP-69 (2026-11-12 to 14):** `a8bd3a1e` (`#382`: LOCAL-DROP-RECREATE-STALE-WRITE-1), `92242cb4` (`#383`: NAN-PARTITION-VALUE-1), `8b6ff921` (`#384`: NAN-WRITE-CANONICAL-1), `b6e578dc` (`#385`: ZERO-PARTITION-MERGE-1).
   **RP-52 and RP-53 uuid text (2026-09-26):** `b61c82b8` (`#357` `with_uuid_as_string` on the static and catalog providers, default off) then `96582bc2` (`#358` the deregistered provider keeps the flag; the schema advertisement folds into `scan_knobs::advertised_schema`).
-  **CI-1 (2026-10-03, owner ruling point 5):** `[profile.ci]` gains `opt-level = 2`, chosen by measurement (the lower sum of the build step and the slowest facade shard wins, a tie keeps `1`: opt-level 1 summed 1394 s, opt-level 2 summed 1388 s); the profile still inherits `dev`, so debug assertions and overflow checks stay on. It builds the debug wheel of `smoke.yml` and `cache-warm.yml` `warm-wheel` ([.github/workflows/map.md](.github/workflows/map.md)). The facade suite runs in CI in `smoke.yml`'s three `facade` shards against that packaged `ci`-profile wheel, and `example-coverage execute` runs `check_example_coverage.py --require-execute` there. The `Makefile` and `Cargo.toml` comments that still said `wheels.yml` smoke, or called `[profile.ci]` dormant, were deleted (owner delegate, 2026-10-03, Q6).
+  **CI-1 (2026-10-03, owner ruling point 5):** `[profile.ci]`'s `opt-level` is chosen by measurement: the lower sum of the build step and the slowest facade shard wins (then 1394 s at 1 against 1388 s at 2). **Decision 8 (owner, 2026-12-07):** measured again, workspace crates at 1 with dependencies at 2 wins (798 s against 967 s, means of three and four warm runs), and `[profile.test.package."*"]` builds the Rust tests' dependencies at 2 (test phase 255 to 377 s against 623 to 671 s). The profiles still inherit `dev`, so debug assertions and overflow checks stay on. `ci` builds the wheel of `smoke.yml`, `parity-live.yml` and `cache-warm.yml` ([.github/workflows/map.md](.github/workflows/map.md)); the facade suite and `example-coverage execute` run against it in `smoke.yml`.
 - `crates/` — the Cargo workspace members (the engine). See [crates/map.md](crates/map.md).
 - `pyproject.toml`, `.python-version`, `uv.lock` — the **uv workspace root** (virtual — not
   itself a package): the member list, the `dev` dependency group, and the Ruff config (line 100).
@@ -139,22 +139,19 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   **CI-SPEED-A (2026-10-18):** the `dev` group gains `pytest-xdist>=3.6,<4` (locked at 3.8.0,
   with `execnet` 2.1.2) so `make py-test-facade` can run the facade suite under workers.
 - `Makefile` — developer command surface (`make help`). `make ci` is the canonical gate;
-  `make verify` = ci + rust-test (JVM-free, native-build-free); `make preflight` = verify +
-  `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14,
-  2026-08-12; `py-test-dbt` joined with DBT-1, 2026-09-04; `py-test-parity-cap` with
-  PREFLIGHT-PARITY-1, 2026-09-09). `check-docs-links` (DOCS-LINKS-1, 2026-09-09) joins `ci`
-  beside `check-docs-compaction`: every tracked `*.md`'s relative links resolve to tracked
-  files, `#anchors` match GitHub-style heading slugs, and `docs:` ledger evidence cells follow
-  the same rule; the measured baseline lives in `scripts/docs_links_allowlist.txt` (one
-  `path:link` entry per line — the line is not part of the key, so a line shift never reds
-  the gate — ratchet down only: a stale entry that matched no finding fails the gate).
-  Tool pins match the
-  workflow pins. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
+  `make verify` = ci + rust-test + liveness (JVM-free, native-build-free); `make preflight` = verify +
+  `py-test-facade` + `py-test-parity-cap` + `py-test-dbt` + audit + workflow lint (G14, DBT-1,
+  PREFLIGHT-PARITY-1). **CI speed packets 3-4:** `ci` adds `check-ci-path-filter`, `check-facade-shards`; one panic-ban clippy run.
+  **Engine F0:** `ci` adds four `check-engine-*` gates. `check-docs-links` (DOCS-LINKS-1)
+  joins `ci` by `check-docs-compaction`; rules: [scripts/map.md](scripts/map.md). Tool pins match the workflow pins. **CI speed packet 2
+  (2026-12-07):** `py-test` runs the parity harness under `pytest-xdist -n 4`, like ci.yml's
+  `Python` job. **Engine F0:** `engine-check` = fmt, clippy, nextest over the engine crates
+  (`CRATE=` for one); the old Rust targets exclude them. **CI-SPEED-B (2026-10-18):** `rust-test` runs `cargo nextest run --locked
   --workspace` (profile in [.config/nextest.toml](.config/nextest.toml)) and then
-  `cargo test --locked --workspace --doc`; `NEXTEST_VERSION` is the one pin, installed on demand
-  like `cargo-audit` / `cargo-deny`. `rust-test-cluster` stays on `cargo test`.
+  `scripts/run_doctests.py`; `NEXTEST_VERSION` is the one pin,
+  installed on demand. `rust-test-cluster` stays on `cargo test`.
   The tier-2 `parity-live` target is dual-wired with
-  [.github/workflows/parity-live.yml](.github/workflows/parity-live.yml) step for step — including
+  [.github/workflows/parity-live.yml](.github/workflows/parity-live.yml) step, Ivy warm and shard, including
   its `uv sync` flag set, which is load-bearing rather than cosmetic (`uv sync` is exact: a missing
   `--extra` silently uninstalls a facade extra and the suite skips those tests instead of failing).
   **FACADE-PYTEST-CONFIG-1 (2026-10-19):** the root `dev` group gains `pytest-timeout>=2.3,<3` (`uv.lock` updated) for the facade's `timeout = 1200`; `make py-test-facade-fast` is `py-test-facade` with `-m "not slow"` (19 slow files skipped; CI and `py-test-facade` run everything).
@@ -162,7 +159,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   workers; CI's `smoke.yml` shards already run `-n 4`). The serial run took about 170 minutes on
   the 64-core box. `parity-live` stays serial and its dual-wire guard is unchanged.
   **CI-SPEED-A item 7 (2026-10-18):** the same target builds the native module with
-  `maturin develop --profile ci` (`FACADE_PROFILE ?= ci`, the opt-level-2 profile CI's wheel uses), so
+  `maturin develop --profile ci` (`FACADE_PROFILE ?= ci`, the profile CI's wheel uses), so
   the local facade stage tests the optimisation level CI tests; measured on main `476586cd`: 24 min
   under eight workers against 69 min for the debug build, identical pass, skip and xfail counts.
   `FACADE_PROFILE=dev` restores the debug build; `make develop` and `parity-live` are unchanged.
@@ -193,16 +190,17 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   (`TEMA`, `CMO`) that arrived with `crates/repark-ta`; the lines are carried from the
   port-source pin's own config, never invented to silence a real misspelling. Its
   `extend-exclude` also covers the two Spark-written Iceberg fixture trees
-  (`crates/repark-spark/src/tests/fixtures/` and, since TORTURE-1 step 4,
+  (`crates/repark-spark/tests/fixtures/` and, since TORTURE-1 step 4,
   `python/repark-parity/fixtures/torture/data/` — binary Avro/Parquet/Puffin, not prose)
   and, since ATTR-ID-1 S3d R-S3d-1, the compacted Java `Character` dump
   (`crates/repark-common/src/java_case_dump.txt` — machine-generated hex triples,
   never hand-edited).
   `.gitignore` also
   carries `handback.json`, the hand-back artifact an agent writes at the lane root: a `git add -A`
-  picked it up twice during H3-SPILL-1, and it is never repository content.
+  picked it up twice during H3-SPILL-1, and it is never repository content. So is `.ivy2/`,
+  a lane-local Ivy cache (the accidental tracked copy left at CI speed packet 2).
   pins: h3-spill-1/C-001
-- `CODEOWNERS` — maintainer ownership. `LICENSE`, `README.md` — repo front matter.
+- `CODEOWNERS` — maintainer ownership. `LICENSE`, `NOTICE`, `README.md` — repo front matter.
 - `python/` — the uv workspace members: the facade wheel (`repark`) and the parity harness
   (`repark-parity`). See [python/map.md](python/map.md).
 - `examples/` — runnable notebooks for humans (currently one notebook touring the torture-dataset
@@ -223,9 +221,9 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `.github/` — tier-1 CI + Dependabot.   `PROJECT.md` — north-star charter. `STATUS.md` — the
   single source of truth for current state (release state, delivery, active workstreams, deferred
   work). Truth-up 2026-09-03: v1.0.0 cut (release PR, four files); 2026-09-02: v0.6.0 shipped; RP-5 ledger pointer refiled to archive/2026-09/; LIVE-v3 added the wired-but-unmeasured live v3 legs to the v3 workstream and the `V3-ROWID-3` line to Known correctness issues, paying for both by compacting the V3-4/V3-6/OD-3b restatements that already live in the north star and the registry (the 25,000-byte ceiling is dual-pinned and was not raised). pins: live-v3-aws-legs/C-004 `AGENTS.md` — **the single authoritative contributor contract** (holds the precedence
-  chain, invariants, safety boundaries, the markdown document lifecycle — which class every
-  doc belongs to and what retires it — and the version-pin duties: metadata-projection shim,
-  Catalog wrap, IcebergSchemaProvider name-directory freeze; written for any human or agent,
+  chain, invariants and safety boundaries, and routes each role to its card in
+  `.agents/roles/`; the clerk card holds the doc lifecycle, `DEVELOPMENT.md` the version-pin
+  contract; written for any human or agent,
   names no tool).
   `ARCHITECTURE.md` — component boundaries, the crate DAG, and the three runtime flows.
   `DEVELOPMENT.md` — build / test / verify, the `make` targets, the CI surface, troubleshooting.
@@ -239,8 +237,8 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
   `cursor.md` stubs) and `skills/` (agent-facing runbooks: release-to-PyPI, context-doc
   truth-up, disk headroom; the portable code-quality convention reasoning; and, since
   2026-08-25, the SEPMO control plane and CCC, the Critic engine it binds);
-  each is a thin pointer into the spine, carrying no authoritative facts. See
-  [.agents/map.md](.agents/map.md).
+  each is a thin pointer into the spine, carrying no authoritative facts, except the
+  role cards in `roles/`. See [.agents/map.md](.agents/map.md).
 - `.claude/` — one entry, `skills/`, a symlink to `../.agents/skills`. Claude Code only discovers
   skills under `.claude/skills/`, so the symlink makes the `.agents/skills/` runbooks natively
   invocable without giving them a second home to drift from. See [.claude/map.md](.claude/map.md).
@@ -259,7 +257,7 @@ comparator) and `python/repark` (the PySpark facade wheel, published to PyPI —
 | Onboard as an agent (any tool) | [.agents/map.md](.agents/map.md) |
 | Understand the port plan / what arrives when | [docs/port/PLAN.md](docs/port/PLAN.md) |
 | Read/extend the testing contract | [docs/testing.md](docs/testing.md) |
-| Know which class a markdown doc belongs to, and what retires it | [AGENTS.md](AGENTS.md) "Markdown document lifecycle" |
+| Know which class a markdown doc belongs to, and what retires it | [.agents/roles/clerk.md](.agents/roles/clerk.md) |
 | Find how repark differs from Apache Spark, and why | [docs/spark-sql-iceberg-parity.md](docs/spark-sql-iceberg-parity.md) (the divergence registry) |
 | Understand why a load-bearing decision was made | [docs/adr/map.md](docs/adr/map.md) |
 | Operate under the SEPMO control plane | [.agents/skills/sepmo/map.md](.agents/skills/sepmo/map.md) |

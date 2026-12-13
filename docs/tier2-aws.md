@@ -117,10 +117,13 @@ table's files:
 **The teardown property after 2026-10-24.** The role can delete Glue tables named `testing_*` in
 the scratch database, S3 Tables tables in the scratch namespace, and objects under the warehouse
 scratch prefix, and nothing else: not the database, not the namespace, not the table bucket, not
-bronze. The test harness has no DROP TABLE path; the cleanup script wired into `aws-acceptance.yml` by
+bronze. The deletes are the cleanup script wired into `aws-acceptance.yml` by
 AWS-EPHEMERAL-RUNS-1 (each leg job deletes only its own `testing_r<run_id>a<attempt>_<leg>_…` prefix, and an
-age-bounded backstop deletes older run prefixes) is the only delete. A compromised job could drop scratch tables under the prefix and could not touch anything
-production reads.
+age-bounded backstop deletes older run prefixes) and, since the CI speed program's packet 1 (2026-12-07), the
+flat-matrix harness's drop of each cell's catalog entries after the cell is graded, through the same script's
+`drop_run_tables`, which takes only names of the job's own run prefix. That drop leaves a Glue table's objects in
+place; the leg's cleanup lists every object under the run prefix and removes them, with or without an entry. A
+compromised job could drop scratch tables under the prefix and could not touch anything production reads.
 
 ## 3. Scratch expiry
 
@@ -141,11 +144,24 @@ entry outlives its files. The ICE-READ-PERF bench table is excluded from every s
 Each job owns one run, attempt and leg, `REPARK_ACCEPT_RUN_ID` (the run id), `REPARK_ACCEPT_RUN_ATTEMPT` (a re-run's attempt number) and `REPARK_ACCEPT_LEG` (`acc` for
 `acceptance-dbt`, `u`, `x`), and names its tables `testing_r<run_id>a<attempt>_<leg>_…`; the job's cross-read lists only that
 prefix. `scripts/aws_acceptance_cleanup.py` is the cleanup step: each leg job runs it last, with `if: always()`, as
-`--run-prefix testing_r<run_id>a<attempt>_<leg>_ --execute` (its tables, plus its `u12s3path_r<run_id>a<attempt>_<leg>_` S3 path-write
-objects), and the `backstop` job runs `--older-than-hours 24 --execute` after all three. It takes only names of that
+`--run-prefix testing_r<run_id>a<attempt>_<leg>_ --execute` (its tables, every object one listing finds under the prefix, plus its `u12s3path_r<run_id>a<attempt>_<leg>_` S3 path-write
+objects), and the `backstop` job runs `--older-than-hours 24 --execute` after all three (old tables, then the objects no entry claims of run prefixes wholly older than 24 h). It takes only names of that
 shape (the ICE-READ-PERF bench table and legacy `testing_*` tables are excluded by shape), removes objects only strictly below the
 warehouse scratch prefix, and relies on the scoped delete grant of §2, which the owner has applied. Each
 job installs `boto3` at one exact version before it mints credentials; no lock file carries it.
+
+**The backstop's sweep of unclaimed objects (2026-12-07).** It only reports, per run prefix, the count, the
+bytes and the oldest and newest object time, and deletes nothing, unless the variable
+`AWS_ACCEPTANCE_ORPHAN_SWEEP` (repository or `aws-acceptance` environment scope) is `delete`. Unset, the
+default, means `report`; read the first nightly's report before setting it. In `delete` mode the sweep deletes
+nothing and fails its step when it finds more than 25,000 objects (the script's `--orphan-limit`): one full
+Glue flat-matrix run whose cleanup never ran leaves about 1,516 tables × 9 objects (the 2026-10-25 prune
+counted 20,755 objects for 2,288 tables), about 13,600 objects, so the limit passes one lost run with headroom
+and stops a backlog, which is read in `report` mode first. Each cleanup step runs whatever the others did; a
+step that stops prints `left all:` and the job exits 1. `REPARK_ACCEPT_WAREHOUSE` must be `s3://<bucket>` or
+`s3://<bucket>/<prefix>` with no query, fragment, blank or empty, `.` or `..` segment; anything else is refused
+before a client exists. A bucket-root warehouse is allowed: the deletes stay under
+`<warehouse>/testing_repark_acceptance/`.
 
 ## 4. Variables + secrets — prefer the environment scope
 
@@ -251,6 +267,14 @@ The read-performance slate's AWS bed (task/roadmap/mid-term/ice-read-perf-slate-
 unit 0 and ruling R-3) runs as a second job of the same workflow, `ice-read-perf-bench`. It runs
 **only** on a manual dispatch that asks for it, never on the nightly schedule. The nightly (and a
 plain dispatch, whose `leg` defaults to `acceptance`) runs only the `build`, `acceptance-dbt`, `integrity-u`, `integrity-x` and `backstop` jobs (AWS-EPHEMERAL-RUNS-1, 2026-10-24; formerly one `live-aws` job).
+A dispatch with `published_version` (a release qualification, owner decision 3a of 2026-12-07) runs
+`fetch-published` in place of `build`: the legs install that version's wheel from PyPI, and the job
+refuses any version other than the workspace version of the dispatched commit. The dispatch must also give
+`published_sha256`, the SHA-256 of that version's manylinux x86_64 wheel (read from the index's JSON,
+`https://pypi.org/pypi/repark/<version>/json`, `urls[].digests.sha256` of that file, and checked against the
+wheel artifact of the release run); without it the job stops before any download. The job accepts the file
+only if its hash, its METADATA `Name` (`repark`) and `Version`, and its Python, ABI and platform tags match,
+and writes the file name and hash to the job summary.
 
 ```bash
 gh workflow run aws-acceptance.yml -f leg=ice-read-perf-bench -f purpose=<unit, e.g. ice-read-perf-0-baseline>

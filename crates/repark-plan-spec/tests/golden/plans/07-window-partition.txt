@@ -1,0 +1,22 @@
+SELECT id, sum(v) OVER (PARTITION BY g) AS s FROM base
+
+(Query @0-53/1:0
+  :query (Project @0-53/1:0
+    :input (Table @50-53/1:50 :name ["base"] :options [] :time_travel - :streaming false)
+    :items [(Column @7-8/1:7 :name ["id"] :plan_id - :metadata false)
+      (Alias @11-43/1:11
+        :value (Window @11-38/1:11
+          :function (Call @11-16/1:11
+            :name ["sum"]
+            :args [(Column @15-15/1:15 :name ["v"] :plan_id - :metadata false)]
+            :distinct false
+            :filter -
+            :nulls Unspecified
+            :within_group []
+            :scope Any)
+          :spec (Inline
+            :partition_by [(Column @37-37/1:37 :name ["g"] :plan_id - :metadata false)]
+            :order_by []
+            :frame -))
+        :names ["s"]
+        :metadata [])]))

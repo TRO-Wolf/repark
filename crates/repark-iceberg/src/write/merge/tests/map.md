@@ -183,7 +183,7 @@ MERGE unit tests. `merge/mod.rs` declares `#[cfg(test)] mod tests;`.
 - `helpers.rs`, `occ_scoped.rs` — the shared spec builders name the new
   `schema_evolution: false` field, so the plain-MERGE batteries keep their shape.
 
-**ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26):** `lineage_stream.rs` and `writer_metrics.rs` pass the new lineage-writer bounds parameter as call sites of the changed signature. They hold no refusal pin; the refusal pins are in `crates/repark-spark/src/tests/resource_bound.rs`.
+**ICE-RESOURCE-BOUND-1 (U-11, 2026-10-26):** `lineage_stream.rs` and `writer_metrics.rs` pass the new lineage-writer bounds parameter as call sites of the changed signature. They hold no refusal pin; the refusal pins are in `crates/repark-spark/tests/unit/resource_bound.rs`.
 
 ## Pointers
 

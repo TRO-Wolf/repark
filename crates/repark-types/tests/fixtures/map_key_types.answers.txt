@@ -1,0 +1,1119 @@
+cell	mkt.map
+request	da5d16484302f869bb6ed360cddb845b820cfc337cd28c795b0673624ec2f9a9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(map(1, 2), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"map(map(1, 2), 1)"
+context	fragment	7	23	1	7
+fragment	map(map(1, 2), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(map(1, 2), 1) AS r\n       ^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(map(1, 2), 1)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(map(1, 2), 1)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+digest	672853528016c873682da8d6eb9bb72b1cc134b64a06a819cb3ad2a63190700c
+end
+cell	mkt.array_map
+request	62e01f706f2e1c7346f266b634a99076fcab627ce13c7eaf65e2a9318bbafed6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(map(1, 2)), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"ARRAY<MAP<INT, INT>>"
+parameter	sqlExpr	"map(array(map(1, 2)), 1)"
+context	fragment	7	30	1	7
+fragment	map(array(map(1, 2)), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(array(map(1, 2)), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(map(1, 2)), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<MAP<INT, INT>>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(map(1, 2)), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<MAP<INT, INT>>". SQLSTATE: 42K09; line 1 pos 7
+digest	4ac1ef9b32ada38e4e70ffb2d3fb75b56ba4bf479ebcfe4752ee0944b9efa398
+end
+cell	mkt.struct_map
+request	5d5570aae45339f62b34f9a080db29956ea4972b186e769096b83c272a8bfeaf
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', map(1, 2)), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"STRUCT<a: MAP<INT, INT> NOT NULL>"
+parameter	sqlExpr	"map(named_struct(a, map(1, 2)), 1)"
+context	fragment	7	42	1	7
+fragment	map(named_struct('a', map(1, 2)), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(named_struct('a', map(1, 2)), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(named_struct(a, map(1, 2)), 1)" due to data type mismatch: The key of map cannot be/contain "STRUCT<a: MAP<INT, INT> NOT NULL>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(named_struct(a, map(1, 2)), 1)" due to data type mismatch: The key of map cannot be/contain "STRUCT<a: MAP<INT, INT> NOT NULL>". SQLSTATE: 42K09; line 1 pos 7
+digest	72403e4dfa0faf2560fa318f7f50d9c7d0312f0a5623d259daafeb29eeb675e7
+end
+cell	mkt.array_array_map
+request	e7d86e7b91527253069c30cda4891a609740fadc90ef4f0b338d10ae008cf6d0
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(array(map(1, 2))), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"ARRAY<ARRAY<MAP<INT, INT>>>"
+parameter	sqlExpr	"map(array(array(map(1, 2))), 1)"
+context	fragment	7	37	1	7
+fragment	map(array(array(map(1, 2))), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(array(array(map(1, 2))), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(array(map(1, 2))), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<ARRAY<MAP<INT, INT>>>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(array(map(1, 2))), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<ARRAY<MAP<INT, INT>>>". SQLSTATE: 42K09; line 1 pos 7
+digest	51e613289fc45d25d9870c8e9a6920872f0a8bbff484df91400c631b7d7d705b
+end
+cell	mkt.struct_array_map
+request	632cc0ebe1baa7a9ddcf1f422b67d1fcee1907cd25980a12610d65e53b4f1687
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', array(map(1, 2))), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"STRUCT<a: ARRAY<MAP<INT, INT>> NOT NULL>"
+parameter	sqlExpr	"map(named_struct(a, array(map(1, 2))), 1)"
+context	fragment	7	49	1	7
+fragment	map(named_struct('a', array(map(1, 2))), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(named_struct('a', array(map(1, 2))), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(named_struct(a, array(map(1, 2))), 1)" due to data type mismatch: The key of map cannot be/contain "STRUCT<a: ARRAY<MAP<INT, INT>> NOT NULL>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(named_struct(a, array(map(1, 2))), 1)" due to data type mismatch: The key of map cannot be/contain "STRUCT<a: ARRAY<MAP<INT, INT>> NOT NULL>". SQLSTATE: 42K09; line 1 pos 7
+digest	b11d9e4322bb13cf87c67baeda37c1ef155c90e1d209518156cb2d608ed3ec30
+end
+cell	mkt.variant
+request	2cc42f719ff8c2159d79482bcef468c9650a2be3227e3be2e0f142cb692cf4b1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:50Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(parse_json('1'), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"VARIANT"
+parameter	sqlExpr	"map(parse_json(1), 1)"
+context	fragment	7	29	1	7
+fragment	map(parse_json('1'), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(parse_json('1'), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(parse_json(1), 1)" due to data type mismatch: The key of map cannot be/contain "VARIANT". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(parse_json(1), 1)" due to data type mismatch: The key of map cannot be/contain "VARIANT". SQLSTATE: 42K09; line 1 pos 7
+digest	4c14b9553d1286e46039f81a77ff42b596c2b8b70e3667a2a5bd42167061ba46
+end
+cell	mkt.variant_null
+request	5dd0ecefbf7e92431e78ed6c78b5a3a3df96a14e0164c26d98dd4aff1b13d464
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(NULL AS VARIANT), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"VARIANT"
+parameter	sqlExpr	"map(CAST(NULL AS VARIANT), 1)"
+context	fragment	7	35	1	7
+fragment	map(CAST(NULL AS VARIANT), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(CAST(NULL AS VARIANT), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(CAST(NULL AS VARIANT), 1)" due to data type mismatch: The key of map cannot be/contain "VARIANT". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(CAST(NULL AS VARIANT), 1)" due to data type mismatch: The key of map cannot be/contain "VARIANT". SQLSTATE: 42K09; line 1 pos 7
+digest	31c78777c11f1ebd03515dce9e1ccddc08705e43cb2094111ae5549faae5ef6d
+end
+cell	mkt.array_variant
+request	5b7865ad11b32093af8af89fbd535f7300056a7fd552ab0e78606ba07ffca2e5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:51Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(parse_json('1')), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"ARRAY<VARIANT>"
+parameter	sqlExpr	"map(array(parse_json(1)), 1)"
+context	fragment	7	36	1	7
+fragment	map(array(parse_json('1')), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(array(parse_json('1')), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(parse_json(1)), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<VARIANT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(parse_json(1)), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<VARIANT>". SQLSTATE: 42K09; line 1 pos 7
+digest	a850e58312835fe5a21bc22777a7f083a19472bb1c4cf7f3134bf0fe4eb32305
+end
+cell	mkt.array_variant_null
+request	6d58ff84887e56f67c6ad5577932c13b4156ef91d78da5f38e46be98b9790c06
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(CAST(NULL AS VARIANT)), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"ARRAY<VARIANT>"
+parameter	sqlExpr	"map(array(CAST(NULL AS VARIANT)), 1)"
+context	fragment	7	42	1	7
+fragment	map(array(CAST(NULL AS VARIANT)), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(array(CAST(NULL AS VARIANT)), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(CAST(NULL AS VARIANT)), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<VARIANT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(CAST(NULL AS VARIANT)), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<VARIANT>". SQLSTATE: 42K09; line 1 pos 7
+digest	aad4639770df180182d9b30ea993809cd13c1c13a97a8a7040b66374586854ac
+end
+cell	mkt.struct_variant
+request	ad447e0439d344ff5e815f08ee2173a776ef4d7effa06c5811a157800f28b4bc
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('v', parse_json('1')), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"STRUCT<v: VARIANT NOT NULL>"
+parameter	sqlExpr	"map(named_struct(v, parse_json(1)), 1)"
+context	fragment	7	48	1	7
+fragment	map(named_struct('v', parse_json('1')), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(named_struct('v', parse_json('1')), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(named_struct(v, parse_json(1)), 1)" due to data type mismatch: The key of map cannot be/contain "STRUCT<v: VARIANT NOT NULL>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(named_struct(v, parse_json(1)), 1)" due to data type mismatch: The key of map cannot be/contain "STRUCT<v: VARIANT NOT NULL>". SQLSTATE: 42K09; line 1 pos 7
+digest	48aa354a26e61510022382a0f48baddc29d1b903d32c6af6f99cf980cb2d88f5
+end
+cell	mkt.array_struct_variant
+request	a6aac2c074e97ba485794d9dd56360d3414c74fbf7355bb16333f881d88e16e6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:52Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(named_struct('v', CAST(NULL AS VARIANT))), 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"ARRAY<STRUCT<v: VARIANT>>"
+parameter	sqlExpr	"map(array(named_struct(v, CAST(NULL AS VARIANT))), 1)"
+context	fragment	7	61	1	7
+fragment	map(array(named_struct('v', CAST(NULL AS VARIANT))), 1)
+summary	== SQL (line 1, position 8) ==\nSELECT map(array(named_struct('v', CAST(NULL AS VARIANT))), 1) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(named_struct(v, CAST(NULL AS VARIANT))), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<STRUCT<v: VARIANT>>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map(array(named_struct(v, CAST(NULL AS VARIANT))), 1)" due to data type mismatch: The key of map cannot be/contain "ARRAY<STRUCT<v: VARIANT>>". SQLSTATE: 42K09; line 1 pos 7
+digest	cfb24075061b70b3096c439402f9eeb2b55a303a99fcb11059f4437384801796
+end
+cell	mkt.map_from_arrays
+request	672d86062e586c4363117656e7ea18e172f332e15b552244df462360898298b5
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map_from_arrays(array(map(1, 2)), array(1)) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"map_from_arrays(array(map(1, 2)), array(1))"
+context	fragment	7	49	1	7
+fragment	map_from_arrays(array(map(1, 2)), array(1))
+summary	== SQL (line 1, position 8) ==\nSELECT map_from_arrays(array(map(1, 2)), array(1)) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map_from_arrays(array(map(1, 2)), array(1))" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map_from_arrays(array(map(1, 2)), array(1))" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+digest	9a6e30aa0cb98baf537c2704f6e6501b661cc521e4de6064cc9009086b3e1bd3
+end
+cell	mkt.map_from_entries
+request	2fe59086c4fab81b61b49c1d2fc58344a710174abc52907296fefeaf4977343a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map_from_entries(array(struct(map(1, 2), 1))) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"map_from_entries(array(struct(map(1, 2), 1)))"
+context	fragment	7	51	1	7
+fragment	map_from_entries(array(struct(map(1, 2), 1)))
+summary	== SQL (line 1, position 8) ==\nSELECT map_from_entries(array(struct(map(1, 2), 1))) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map_from_entries(array(struct(map(1, 2), 1)))" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map_from_entries(array(struct(map(1, 2), 1)))" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+digest	84faa49a3dcfe442b9cd67388720d09a2ab14eab9acce767b8d4a398f6299d69
+end
+cell	mkt.transform_keys
+request	cc1a1ca4fd6d706484a15eb5d0c2393b1eea72ee28d3b548b46001d745b6bf79
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:53Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT transform_keys(map(1, 1), (k, v) -> map(k, v)) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"transform_keys(map(1, 1), lambdafunction(map(namedlambdavariable(), namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))"
+context	fragment	7	52	1	7
+fragment	transform_keys(map(1, 1), (k, v) -> map(k, v))
+summary	== SQL (line 1, position 8) ==\nSELECT transform_keys(map(1, 1), (k, v) -> map(k, v)) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "transform_keys(map(1, 1), lambdafunction(map(namedlambdavariable(), namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "transform_keys(map(1, 1), lambdafunction(map(namedlambdavariable(), namedlambdavariable()), namedlambdavariable(), namedlambdavariable()))" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+digest	e8691600f4ae57c310b7e0055724c331e6273cf649c191d373139971eabb051e
+end
+cell	mkt.map_concat_null
+request	935b58e46f6a0e9567aa492f07cbb6eb9986bb30e3f6a871297baab5f352f7f3
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map_concat(CAST(NULL AS MAP<MAP<INT, INT>, INT>), CAST(NULL AS MAP<MAP<INT, INT>, INT>)) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE
+sqlstate	42K09
+template	Cannot resolve <sqlExpr> due to data type mismatch: The key of map cannot be/contain <keyType>.
+parameter	keyType	"MAP<INT, INT>"
+parameter	sqlExpr	"map_concat(NULL, NULL)"
+context	fragment	7	94	1	7
+fragment	map_concat(CAST(NULL AS MAP<MAP<INT, INT>, INT>), CAST(NULL AS MAP<MAP<INT, INT>, INT>))
+summary	== SQL (line 1, position 8) ==\nSELECT map_concat(CAST(NULL AS MAP<MAP<INT, INT>, INT>), CAST(NULL AS MAP<MAP<INT, INT>, INT>)) AS r\n       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map_concat(NULL, NULL)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09
+shown	[DATATYPE_MISMATCH.INVALID_MAP_KEY_TYPE] Cannot resolve "map_concat(NULL, NULL)" due to data type mismatch: The key of map cannot be/contain "MAP<INT, INT>". SQLSTATE: 42K09; line 1 pos 7
+digest	4c1af63a466681f300920b396a71f7b08193063174bc86691e41516a1f9a1d6c
+end
+cell	mkt.int
+request	9a046327879ac01fe5fd78c0dff768f7c711aeb329fc091980714785795c1886
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1, 1) AS r
+outcome	answered
+column	(field "r" (map int int false) false)
+printed	map<int,int>	map<int,int>	MAP<INT, INT>
+order	sorted
+row	(map (map int int false) [(entry (int 1) (int 1))])
+literal	NAMED_STRUCT('r', MAP(1, 1))
+digest	3d83894a20185754c6044a75069acd3b86237b7642556cdee34d96998ed86baa
+end
+cell	mkt.array_int
+request	70aaba9302fb225bf364c9046c10222e15ebf363dee06b5cf51910edf5690267
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:54Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(1), 1) AS r
+outcome	answered
+column	(field "r" (map (array int false) int false) false)
+printed	map<array<int>,int>	map<array<int>,int>	MAP<ARRAY<INT>, INT>
+order	sorted
+row	(map (map (array int false) int false) [(entry (array (array int false) [(int 1)]) (int 1))])
+literal	NAMED_STRUCT('r', MAP(ARRAY(1), 1))
+digest	a9e31c3981dc9c6fca48a4696f5153563b61902d19028f5ebdb2921cf96c3578
+end
+cell	mkt.struct_int
+request	771afe89f8dedd974550c76a86118e637b5220280439c4c9ce5a9992332b8632
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(named_struct('a', 1), 1) AS r
+outcome	answered
+column	(field "r" (map (struct (field "a" int false)) int false) false)
+printed	map<struct<a:int>,int>	map<struct<a:int>,int>	MAP<STRUCT<a: INT NOT NULL>, INT>
+order	sorted
+row	(map (map (struct (field "a" int false)) int false) [(entry (struct (struct (field "a" int false)) [(int 1)]) (int 1))])
+literal	NAMED_STRUCT('r', MAP(NAMED_STRUCT('a', 1), 1))
+digest	654686d478108f009fb7fce9ee1fa5bc1386e0058fb254acea65b3cba7c859e6
+end
+cell	mkt.array_array
+request	90f821b91c18b763ac85f624a1aab98357ab787248ffd3f060e1f36b4e37deb7
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(array(1)), 1) AS r
+outcome	answered
+column	(field "r" (map (array (array int false) false) int false) false)
+printed	map<array<array<int>>,int>	map<array<array<int>>,int>	MAP<ARRAY<ARRAY<INT>>, INT>
+order	sorted
+row	(map (map (array (array int false) false) int false) [(entry (array (array (array int false) false) [(array (array int false) [(int 1)])]) (int 1))])
+literal	NAMED_STRUCT('r', MAP(ARRAY(ARRAY(1)), 1))
+digest	a7f5f0e8228623fe3aa4cf09585852bef856410b709023c73f5e641fdf44c6c5
+end
+cell	mkt.calendar
+request	8d527bc59dc4664ca6de83f41f6baf136630909a8ea757ccba62b4f2194902f6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:55Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(make_interval(1, 2, 0, 3), 1) AS r
+outcome	answered
+column	(field "r" (map calendar_interval int false) false)
+printed	map<interval,int>	map<interval,int>	MAP<INTERVAL, INT>
+order	sorted
+row	(map (map calendar_interval int false) [(entry (calendar_interval 14 3 0) (int 1))])
+literal	NAMED_STRUCT('r', MAP(INTERVAL '1 years 2 months 3 days', 1))
+digest	34135243454a210026bdbf5cfe12aab4744e7f4cb445e4aef041a5f0e654a21d
+end
+cell	mkt.day_time
+request	ec630dd53eccdec983a976e44745d8babf0a0090b1d4879ba32a301d93f2ffe2
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(INTERVAL '1' DAY, 1) AS r
+outcome	answered
+column	(field "r" (map (day_time day day) int false) false)
+printed	map<interval day,int>	map<interval day,int>	MAP<INTERVAL DAY, INT>
+order	sorted
+row	(map (map (day_time day day) int false) [(entry (day_time day day 86400000000) (int 1))])
+literal	NAMED_STRUCT('r', MAP(INTERVAL '1' DAY, 1))
+digest	273429f58bb9977770756fc8352eb7800ad1096f4072f2065d53dd1ee93c52d8
+end
+cell	mkt.year_month
+request	e84b6f549af6e193eee0bbe405335c4bb058c7512200a5b0ec02b0f352bae889
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(INTERVAL '1' YEAR, 1) AS r
+outcome	answered
+column	(field "r" (map (year_month year year) int false) false)
+printed	map<interval year,int>	map<interval year,int>	MAP<INTERVAL YEAR, INT>
+order	sorted
+row	(map (map (year_month year year) int false) [(entry (year_month year year 12) (int 1))])
+literal	NAMED_STRUCT('r', MAP(INTERVAL '1' YEAR, 1))
+digest	fa4f6cd172777b6b7acb15de24a2f5c10a40b6d6328245efde005badc045fd70
+end
+cell	mkt.binary
+request	a479dc43aa0559708ab669e19d88e77f698e7c89cd105f7a2cf172914557d937
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(X'01', 1) AS r
+outcome	answered
+column	(field "r" (map binary int false) false)
+printed	map<binary,int>	map<binary,int>	MAP<BINARY, INT>
+order	sorted
+row	(map (map binary int false) [(entry (binary "01") (int 1))])
+literal	NAMED_STRUCT('r', MAP(X'01', 1))
+digest	51a9756c47dd854730b23760601fff34928fadd8c79ff81fb87409275782fabd
+end
+cell	mkt.char
+request	694f929c2fef3440e95d7c980b3e79f151543fa50691c553c28676a622360f9b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:56Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST('a' AS CHAR(3)), 1) AS r
+outcome	answered
+column	(field "r" (map (char 3) int false) false)
+printed	map<char(3),int>	map<char(3),int>	MAP<CHAR(3), INT>
+order	sorted
+row	(map (map (char 3) int false) [(entry (char 3 "a  ") (int 1))])
+literal	NAMED_STRUCT('r', MAP('a  '), 1))
+digest	c3adeaebc9bb6aafa4ed11486e3553835cebe99d3383802449341467a7be2a08
+end
+cell	mkt.varchar
+request	de6b3edf8c7826573cec28d4e3322119f61d8a99f392d4cf367883d56644fded
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST('a' AS VARCHAR(3)), 1) AS r
+outcome	answered
+column	(field "r" (map (varchar 3) int false) false)
+printed	map<varchar(3),int>	map<varchar(3),int>	MAP<VARCHAR(3), INT>
+order	sorted
+row	(map (map (varchar 3) int false) [(entry (varchar 3 "a") (int 1))])
+literal	NAMED_STRUCT('r', MAP('a'r(3), 1))
+digest	0d7ed20044370c3b40bfed9fafb2c7d677861b150e1a895baaa836e688416b8a
+end
+cell	mkt.lcase
+request	96d93c5dc78175d7c787b96c283516fb562ea477992066d79879316a473e726f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:57Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UTF8_LCASE, 1) AS r
+outcome	answered
+column	(field "r" (map (string "UTF8_LCASE") int false) false)
+printed	map<string collate UTF8_LCASE,int>	map<string collate UTF8_LCASE,int>	MAP<STRING COLLATE UTF8_LCASE, INT>
+order	sorted
+row	(map (map (string "UTF8_LCASE") int false) [(entry (string "a" "UTF8_LCASE") (int 1))])
+literal	NAMED_STRUCT('r', MAP('a' collate UTF8_LCASE, 1))
+digest	e84b9c9a2b7e5d17764a78a1dd57c8bc3314c24558141d65a7e30f0a3a82b7b3
+end
+cell	mkt.unicode
+request	717fe111c7c5981fc665e582a457a160dd55c4431d2ab510e34745d081adcd35
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a' COLLATE UNICODE, 1) AS r
+outcome	answered
+column	(field "r" (map (string "UNICODE") int false) false)
+printed	map<string collate UNICODE,int>	map<string collate UNICODE,int>	MAP<STRING COLLATE UNICODE, INT>
+order	sorted
+row	(map (map (string "UNICODE") int false) [(entry (string "a" "UNICODE") (int 1))])
+literal	NAMED_STRUCT('r', MAP('a' collate UNICODE, 1))
+digest	f69e9c9cbb78607aa1101e9b695d33cd937424f4bb0b13ba16b3dae190767b1e
+end
+cell	mkt.time
+request	3d66065f3ea0db36f59fc01b9fc568f0af115fe6b295357e65844fd8e30d38e4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(TIME '01:02:03', 1) AS r
+outcome	answered
+column	(field "r" (map (time 6) int false) false)
+printed	map<time(6),int>	map<time(6),int>	MAP<TIME(6), INT>
+order	sorted
+row	(map (map (time 6) int false) [(entry (time 6 3723000000000) (int 1))])
+literal	NAMED_STRUCT('r', MAP(TIME '01:02:03', 1))
+digest	fb38142ff3d5620c2863f93c6619908e13d668aacef74ababb2b0c979a735b0e
+end
+cell	mkt.date
+request	c8f8ac4fc9cde801e7bd5b02421eb4e19afcc322052653e83c8e027f57f89a55
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:58Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(DATE '2020-01-02', 1) AS r
+outcome	answered
+column	(field "r" (map date int false) false)
+printed	map<date,int>	map<date,int>	MAP<DATE, INT>
+order	sorted
+row	(map (map date int false) [(entry (date 18263) (int 1))])
+literal	NAMED_STRUCT('r', MAP(DATE '2020-01-02', 1))
+digest	c9d7928aad4efd6156aef0353989bb5c6932b3103e6c7069e5d60c2eee63166a
+end
+cell	mkt.timestamp
+request	4ad9877afdce7ea8f742a78ed5999c74669d48fecbae077a4d8960bd70279b89
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(TIMESTAMP '2020-01-02 03:04:05', 1) AS r
+outcome	answered
+column	(field "r" (map timestamp int false) false)
+printed	map<timestamp,int>	map<timestamp,int>	MAP<TIMESTAMP, INT>
+order	sorted
+row	(map (map timestamp int false) [(entry (timestamp 1577934245000000) (int 1))])
+literal	NAMED_STRUCT('r', MAP(TIMESTAMP '2020-01-02 03:04:05', 1))
+digest	85e2ce9540711d9ff254816c8e5e6d866ee0ead1e88d92bddc604d9b6bdb7e1c
+end
+cell	mkt.ntz
+request	2937208569b18c4ccacf098e50def8e6648fbd160748763bc2b6b5206e466b58
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(TIMESTAMP_NTZ '2020-01-02 03:04:05', 1) AS r
+outcome	answered
+column	(field "r" (map timestamp_ntz int false) false)
+printed	map<timestamp_ntz,int>	map<timestamp_ntz,int>	MAP<TIMESTAMP_NTZ, INT>
+order	sorted
+row	(map (map timestamp_ntz int false) [(entry (timestamp_ntz 1577934245000000) (int 1))])
+literal	NAMED_STRUCT('r', MAP(TIMESTAMP_NTZ '2020-01-02 03:04:05', 1))
+digest	ce58a6bc179c6c3864bb856bf2ed8afc4d8bdaae4c5e1d03d69377ab303f1d87
+end
+cell	mkt.byte
+request	42121c8f18e9dbc0354f0734bf09edb6b5d0b3818c5e004296df2733b41d272a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1Y, 1) AS r
+outcome	answered
+column	(field "r" (map byte int false) false)
+printed	map<tinyint,int>	map<tinyint,int>	MAP<TINYINT, INT>
+order	sorted
+row	(map (map byte int false) [(entry (byte 1) (int 1))])
+literal	NAMED_STRUCT('r', MAP(1Y, 1))
+digest	1697fe521516515392910bd66785fa3062e8525abbe41a652af29bda59cd78ec
+end
+cell	mkt.short
+request	36a60395365857acd20cf793f5b64c09ba84cce32126a96242f3a32ae243de8d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:48:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1S, 1) AS r
+outcome	answered
+column	(field "r" (map short int false) false)
+printed	map<smallint,int>	map<smallint,int>	MAP<SMALLINT, INT>
+order	sorted
+row	(map (map short int false) [(entry (short 1) (int 1))])
+literal	NAMED_STRUCT('r', MAP(1S, 1))
+digest	bd43666cf4c1402c101f9235b9821ea81d83ace9d935f64c9c4215c82beeba5a
+end
+cell	mkt.long
+request	ffcfcbaa79becc3ec0ba2d896d7fdedd6646401bb02330bb8d1f39207c0ec2d9
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1L, 1) AS r
+outcome	answered
+column	(field "r" (map long int false) false)
+printed	map<bigint,int>	map<bigint,int>	MAP<BIGINT, INT>
+order	sorted
+row	(map (map long int false) [(entry (long 1) (int 1))])
+literal	NAMED_STRUCT('r', MAP(1L, 1))
+digest	81322babd90e1b4dd3b738634531e702b009b3f1c6687d6e6259af643545d64e
+end
+cell	mkt.boolean
+request	5323de386285b587b818d74df28e849da4410577348022afea7dfe919787cab1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(true, 1) AS r
+outcome	answered
+column	(field "r" (map boolean int false) false)
+printed	map<boolean,int>	map<boolean,int>	MAP<BOOLEAN, INT>
+order	sorted
+row	(map (map boolean int false) [(entry true (int 1))])
+literal	NAMED_STRUCT('r', MAP(true, 1))
+digest	05995be0aa30d468a4b93e5ec9a5dec3b9d8c8ebbe59d280f1194209cd5bfcae
+end
+cell	mkt.decimal
+request	66995a017e3b709e94f941825b8ec6734bce2cd4bfae2fad6aa0cfa1e71fac40
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1.5BD, 1) AS r
+outcome	answered
+column	(field "r" (map (decimal 2 1) int false) false)
+printed	map<decimal(2,1),int>	map<decimal(2,1),int>	MAP<DECIMAL(2,1), INT>
+order	sorted
+row	(map (map (decimal 2 1) int false) [(entry (decimal 2 1 15) (int 1))])
+literal	NAMED_STRUCT('r', MAP(1.5BD, 1))
+digest	d2d428057b2bc96ab68c90fbf4fbfbadfb6fd5497f757267bd4c2fed55a3614a
+end
+cell	mkt.double
+request	9e68103ddaa70ce3afff4f2c7fc089716a425c443def7715ee62270ea411a916
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1.5D, 1) AS r
+outcome	answered
+column	(field "r" (map double int false) false)
+printed	map<double,int>	map<double,int>	MAP<DOUBLE, INT>
+order	sorted
+row	(map (map double int false) [(entry (double 1.5) (int 1))])
+literal	NAMED_STRUCT('r', MAP(1.5D, 1))
+digest	b0627c9eb011a66009a3e50f6c09b8450c216fd137b2b5f92a945581c3aafb34
+end
+cell	mkt.float
+request	828f277fd0186b1504e92a0707eb7c2ca763782e0d3b718c2970523bd45bbc75
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:00Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(CAST(1.5D AS FLOAT), 1) AS r
+outcome	answered
+column	(field "r" (map float int false) false)
+printed	map<float,int>	map<float,int>	MAP<FLOAT, INT>
+order	sorted
+row	(map (map float int false) [(entry (float 1.5) (int 1))])
+literal	NAMED_STRUCT('r', MAP(CAST('1.5' AS FLOAT), 1))
+digest	b5f76a9678f70a3fff718e0e56917683b04862ec21cf600d34021d0e65b920cc
+end
+cell	mkt.string
+request	a0e1d3cd94aaf118a4a781ab91b6419bb1964795e3623b197d5fb13925d0f033
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map('a', 1) AS r
+outcome	answered
+column	(field "r" (map string int false) false)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+order	sorted
+row	(map (map string int false) [(entry "a" (int 1))])
+literal	NAMED_STRUCT('r', MAP('a', 1))
+digest	4a0862c4b893d09a4be97a07bfe029ac8577dc253ecb14fe51d3e0c044fc1ad1
+end
+cell	mkt.null_key
+request	73948ad0a5e5a43cb3444f666e74ace42d497d1f3ec0f42c4f6c4849242d508b
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(NULL, 1) AS r
+outcome	refused
+python	pyspark.errors.exceptions.captured.SparkRuntimeException
+java	org.apache.spark.SparkRuntimeException
+condition	NULL_MAP_KEY
+sqlstate	2200E
+template	Cannot use null as map key.
+message	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+shown	[NULL_MAP_KEY] Cannot use null as map key. SQLSTATE: 2200E
+digest	9e35bc43e00f65e028c9b0a8fb77d0855db83e8c4f0d8bd8863b60c76ea673b0
+end
+cell	mkt.array_binary
+request	41b8078b3a601add1809973a2aa7a06bf59d254ffba2709dc60a38e821273b05
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(array(X'01'), 1) AS r
+outcome	answered
+column	(field "r" (map (array binary false) int false) false)
+printed	map<array<binary>,int>	map<array<binary>,int>	MAP<ARRAY<BINARY>, INT>
+order	sorted
+row	(map (map (array binary false) int false) [(entry (array (array binary false) [(binary "01")]) (int 1))])
+literal	NAMED_STRUCT('r', MAP(ARRAY(X'01'), 1))
+digest	1efef562bed49df7b15644fedaf6b3ec0cb550917e225d4c24f808581f700c9b
+end
+cell	mkt.map_as_value
+request	5b9bce599bcd5723b14504f3b573c211a39fc7d4ec29da68b90fbbfb94b4fc73
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:01Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT map(1, map(1, 2)) AS r
+outcome	answered
+column	(field "r" (map int (map int int false) false) false)
+printed	map<int,map<int,int>>	map<int,map<int,int>>	MAP<INT, MAP<INT, INT>>
+order	sorted
+row	(map (map int (map int int false) false) [(entry (int 1) (map (map int int false) [(entry (int 1) (int 2))]))])
+literal	NAMED_STRUCT('r', MAP(1, MAP(1, 2)))
+digest	59548280c39a868bde6872c8e7a73cc2af0b94eab8991464f0aa7297c3281e80
+end
+cell	mkt.empty_cast_map
+request	5fe7683efc6ff50fe62068fc2360e396823162fccb6567ddf7f69bbf26fd218d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(map() AS MAP<MAP<INT, INT>, INT>) AS r
+outcome	answered
+column	(field "r" (map (map int int true) int true) false)
+printed	map<map<int,int>,int>	map<map<int,int>,int>	MAP<MAP<INT, INT>, INT>
+order	sorted
+row	(map (map (map int int true) int true) [])
+literal	NAMED_STRUCT('r', MAP())
+digest	66d63e52e33f5e9a213c73462dbad862b027f66f48f15302fe2ac6027b2348da
+end
+cell	mkt.empty_cast_variant
+request	b68b08d96bc41a57d2931222528a1793ccf25dad0f4844635c6813888226a33f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(map() AS MAP<ARRAY<VARIANT>, INT>) AS r
+outcome	answered
+column	(field "r" (map (array variant true) int true) false)
+printed	map<array<variant>,int>	map<array<variant>,int>	MAP<ARRAY<VARIANT>, INT>
+order	sorted
+row	(map (map (array variant true) int true) [])
+literal	NAMED_STRUCT('r', MAP())
+digest	dbf3df20776031d13ac86f6e8d1e18acc5eb0323b1caed5d62ef734785f3cf29
+end
+cell	mkt.null_cast_map
+request	fdc6301c68165b504b8d6b09431cbf5e62ebb8513cb9e2fd7b64343199222804
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(NULL AS MAP<MAP<INT, INT>, INT>) AS r
+outcome	answered
+column	(field "r" (map (map int int true) int true) true)
+printed	map<map<int,int>,int>	map<map<int,int>,int>	MAP<MAP<INT, INT>, INT>
+order	sorted
+row	(null (map (map int int true) int true))
+literal	NAMED_STRUCT('r', NULL)
+digest	3fb59d6077004f7ea6fd9b6db898e6b271157266e1c333936de5b79929dd939f
+end
+cell	mkt.null_cast_variant
+request	7eabefabb2f03dcdb7c96a9ec179d0dcb3890982479b441f057a08441f4550f4
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T03:49:02Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.preserveCharVarcharTypeInfo	true
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.timeType.enabled	true
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	rows
+question	SELECT CAST(NULL AS MAP<VARIANT, INT>) AS r
+outcome	answered
+column	(field "r" (map variant int true) true)
+printed	map<variant,int>	map<variant,int>	MAP<VARIANT, INT>
+order	sorted
+row	(null (map variant int true))
+literal	NAMED_STRUCT('r', NULL)
+digest	25fd78a21903b1fec44d49df302609522170bcce8bdbefb22999d08e029f0525
+end

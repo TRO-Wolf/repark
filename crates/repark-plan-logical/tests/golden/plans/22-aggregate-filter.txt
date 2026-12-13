@@ -1,0 +1,32 @@
+SELECT sum(v) FILTER (WHERE k > 0) AS s FROM v_ok
+
+Query [s#3 AS "s"]
+  Aggregate keys [] calls [s#3 (bigint, nullable) := sum(v#2) filter `>`(k#1, 0)]
+    Scan session.v_ok [k#1 (int, not null), v#2 (int, not null)]
+
+(Query
+  :input (Aggregate
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["v_ok"]
+        :schema [(field "k" int false) (field "v" int false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "k" int false) (field 0))
+        (read (column #2 "v" int false) (field 1))])
+    :keys []
+    :grouping plain
+    :aggregates [(aggregate (column #3 "s" long true) (aggregate_call (signature
+            :id (function builtin "sum")
+            :arguments [int]
+            :output (value long true)
+            :mode (mode [(ansi true)])
+            :can_fail false) [(col #2 int false)] false (call (signature
+              :id (function builtin ">")
+              :arguments [int int]
+              :output (value boolean false)
+              :mode (mode [])
+              :can_fail false) [(col #1 int false) (lit (int 0))]) []))])
+  :output [(output #3 "s")])

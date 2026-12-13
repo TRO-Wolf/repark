@@ -846,6 +846,7 @@ class DataFrameWriterV2:
                 f"[TABLE_OR_VIEW_NOT_FOUND] Cannot write to table {self._table!r} because it "
                 "does not exist. Use create() or createOrReplace() first. SQLSTATE: 42P01"
             )
+        writer_layout.refuse_replanned_frame(self._dataframe, "named")
         return session, table_ref
 
     def append(self) -> None:
@@ -936,6 +937,7 @@ class DataFrameWriterV2:
 
     def _run_ctas(self, *, or_replace: bool) -> None:
         """Execute the CTAS / CREATE OR REPLACE path through a throwaway temp view."""
+        writer_layout.refuse_replanned_frame(self._dataframe, "ordered")
         writer_layout._refuse_duplicate_output_columns(self._dataframe)
         self._run_through_temp_view(
             lambda view: self._ctas_sql(or_replace=or_replace, view=view), self._options

@@ -43,14 +43,14 @@ concurrency, storage systems and deployment shapes. A capability is production g
 envelope; outside it, the honest behavior is a refusal.
 
 RePark is an embedded, single-node, no-JVM engine. Refusing distributed execution or a server
-mode is inside the envelope, not a gap in it — see AGENTS.md
-["Explicitly out of scope"](../AGENTS.md#explicitly-out-of-scope-do-not-reintroduce-without-a-decision)
+mode is inside the envelope, not a gap in it — see PROJECT.md
+["Explicitly out of scope"](../PROJECT.md#explicitly-out-of-scope-do-not-reintroduce-without-a-decision)
 and PROJECT.md ["Not now, and why"](../PROJECT.md#not-now-and-why). A clear refusal with a hint
 beats a plausible wrong answer. That is already the repository's posture: PROJECT.md's
 "no silent degradation" rule in
 ["What production-grade means"](../PROJECT.md#what-production-grade-means) and the "LOUD
-unsupported errors" rule in AGENTS.md
-["Delegated-agent standing rules"](../AGENTS.md#delegated-agent-standing-rules). This page does
+unsupported errors" rule in the orchestrator card
+["Delegated-agent standing rules"](../.agents/roles/orchestrator.md#delegated-agent-standing-rules). This page does
 not restate either.
 
 ## Assessed per capability, never averaged
@@ -100,8 +100,8 @@ Each of these disqualifies a capability from the label however well it is tested
   nothing; the testing contract's [forbidden patterns](testing.md#forbidden-patterns) name the
   related escape hatches.
 - **Knowledge that lives only in one head** — a step, a limit or a reason that exists only in a
-  conversation; the comment and prose rule in AGENTS.md
-  ["Write for the eventual reader"](../AGENTS.md#write-for-the-eventual-reader--comments-docstrings-and-prose)
+  conversation; the comment and prose rule in
+  ["Write for the eventual reader"](writing.md)
   says where durable reasons go.
 - **A claim of "supported" with no named test** — the
   [testing contract](testing.md) requires the test in the same change.

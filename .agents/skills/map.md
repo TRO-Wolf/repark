@@ -48,7 +48,7 @@ See [../../.claude/map.md](../../.claude/map.md).
   and stale lifecycle claims, keep `map.md` lockstep, `move` the unit's ledger to `completed/`
   and closed campaigns to `docs/history/`, validate with `make ci` — plus the scoped **pickup**
   mode that opens a unit against the just-merged delta only. Executes
-  [AGENTS.md](../../AGENTS.md) "Markdown document lifecycle".
+  [../roles/clerk.md](../roles/clerk.md) "Markdown document lifecycle".
 - [check-disk-headroom/](check-disk-headroom/map.md) — is there room to do this? Measured
   consumers (`target/debug` dominates), how to budget for the operation rather than the repo at
   rest, and a reclaim order that says what **not** to delete as clearly as what to.
@@ -67,6 +67,9 @@ See [../../.claude/map.md](../../.claude/map.md).
 - [spark-door-scoreboard/](spark-door-scoreboard/map.md) — replay a package against the recorded
   Spark 4.1.2 answers of the 2026-11-21 audit corpus, score every cell by class, and compare two
   scoreboards cell by cell (moved onto Spark, moved off it). The whole-door measurement.
+- [ice-parity-matrix/](ice-parity-matrix/map.md) — replay a package against the recorded Spark
+  4.1.2 + Iceberg 1.11.0 answers of the 842-cell matrix, give each cell one verdict, compare two
+  matrices cell by cell. The Iceberg measurement.
 
 ## I want to...
 
@@ -84,6 +87,7 @@ See [../../.claude/map.md](../../.claude/map.md).
 | Review a Rust PR or commit | [rust-code-quality/SKILL.md](rust-code-quality/SKILL.md) |
 | Triage a parity-live red, or flip a Spark-visible default | [audit-repark-parity/SKILL.md](audit-repark-parity/SKILL.md) |
 | Score the whole Spark door, or check a branch moves no cell off Spark | [spark-door-scoreboard/SKILL.md](spark-door-scoreboard/SKILL.md) |
+| Measure Iceberg parity, or check a branch moves no Iceberg cell off EQUAL | [ice-parity-matrix/SKILL.md](ice-parity-matrix/SKILL.md) |
 | Add a new skill | a `<verb-noun>/` directory here with `SKILL.md` (frontmatter + pointers, no engineering policy) and its own `map.md`, plus a Contents row |
 | Read the authoritative contract | [../../AGENTS.md](../../AGENTS.md) |
 
@@ -107,6 +111,6 @@ former `docs/skills/map.md`; note moved here 2026-08-24 when that directory was 
 [engineering-method/](engineering-method/map.md)). The manual it would have carried — the
 silent-default gap when wrapping a trait: enumerate and forward every method, defaults included,
 audited from both sides — is a **rule in force**: the audit duty is in
-[../../AGENTS.md](../../AGENTS.md) "Version-pin contract" (re-enumerate the wrapped catalog's trait
+[../../DEVELOPMENT.md](../../DEVELOPMENT.md) "Version-pin contract" (re-enumerate the wrapped catalog's trait
 surface at every fork repin), and the one open instance is a named component limitation in
 [../../crates/repark-iceberg/map.md](../../crates/repark-iceberg/map.md) "Known limitations".

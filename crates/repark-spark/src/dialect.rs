@@ -25,13 +25,14 @@ impl SqlDialect for SparkDialect {
             },
         };
         write_options.verbatim_override = cx.verbatim_override;
-        crate::router::execute_in_session(
+        crate::router::shadow::execute_said(
             cx.ctx,
             cx.catalogs,
             query,
             cx.read_only,
             &write_options,
             cx.temp_views,
+            crate::router::shadow::Said::of(&cx),
         )
         .await
     }
@@ -51,13 +52,14 @@ impl SqlDialect for SparkDialect {
         write_options.overwrite_intent = cx.overwrite_intent;
         write_options.source_by_name = cx.source_by_name;
         write_options.verbatim_override = cx.verbatim_override;
-        crate::router::execute_in_session(
+        crate::router::shadow::execute_said(
             cx.ctx,
             cx.catalogs,
             query,
             cx.read_only,
             &write_options,
             cx.temp_views,
+            crate::router::shadow::Said::of(&cx),
         )
         .await
     }
@@ -75,6 +77,8 @@ impl SqlDialect for SparkDialect {
         true
     }
 }
+
+pub mod engine_shadow;
 
 #[cfg(test)]
 mod tests;

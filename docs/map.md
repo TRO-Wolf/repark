@@ -38,9 +38,9 @@ repo.
   **CSV-INFER-PERF-1:** [perf/csv-infer-baseline.md](perf/csv-infer-baseline.md).
   pins: perf-dynflatten-1-measure/C-004
   pins: csv-infer-perf-1/C-006
-- [testing.md](testing.md) — the mandatory testing contract (tests-with-code hard block,
-  test-per-change, divergence-class claims, calibration-per-domain, the entry-point matrix,
-  relocation discipline, the forbidden list). Read before any code change.
+- [testing.md](testing.md) — the testing contract: tests with code, divergence classes, the
+  entry-point matrix, relocation, the forbidden list. Read before any code change.
+- [writing.md](writing.md) — the eventual-reader rule for comments and prose.
 - [maps-policy.md](maps-policy.md) — the **architecture-scoped map policy** (2026-10-29): where a
   `map.md` lives, the pin sidecars the grammar gate reads, the size ratchet and the gates.
 - [production-grade.md](production-grade.md) — the **definition of "production grade"** and its
@@ -260,6 +260,7 @@ repo.
   `ICE-STRUCT-PAIRING-1-UPDATE-SUBQUERY-WHERE-FALSE`, dated beside the ruling 90 row: an
   `UPDATE … SET col = (SELECT …)` that matches no row refuses (12 cells per door), closed by
   UPDATE-SUBQUERY-STORE-1.
+- [engine/](engine/map.md) — RePark's own query engine: layout of record, the S0-S2 plan.
 - [design/](design/map.md) — settled design documents, one per deliberate design pass
   ([design/session-api.md](design/session-api.md): the phase-1 Session API — crate layout,
   seams, forced-edit ledger, omissions ledger, server landing map;
@@ -305,9 +306,8 @@ repo.
   status itself lives in [../STATUS.md](../STATUS.md). **§6 (LIVE-v3, 2026-09-02)** is one row per
   leg the workflow runs — catalog, extra gate, and what the run answers — including the two new v3
   legs, with the note that they need no new IAM action and no new workflow variable. What a leg
-  measured stays in STATUS. **LIVE-v3-M (2026-09-02):** the two v3 rows now state the answer
-  ("answered 2026-09-02") rather than the open question — Glue reproduces the local v3 numbers,
-  S3 Tables accepts `format-version = 3` at CREATE — and the run id itself stays out of §6.
+  measured stays in STATUS. **LIVE-v3-M (2026-09-02):** the two v3 rows state the answer (Glue
+  reproduces the local v3 numbers, S3 Tables accepts `format-version = 3` at CREATE); no run id.
   **ICE-GOLD-TWICE-1 (2026-09-14):** §6 also carries the two `replace2` legs (Glue exact counts,
   S3 Tables relaxed counts with identical retention/type/`append` pins) and §7 the dbt gold
   module — the workflow's second pytest step, per-run stems, two `dbt run` passes and `dbt test`.
@@ -370,4 +370,4 @@ the idx-25/idx-51 dispositions (F7); FNP8-WIDTH narrows as the zip_empty/zip_nul
 cells converge to Spark Int32 (F1); FNP8-NULLABILITY names the Column-view
 nullable-element instance (F4 slice).
 
-`tier2-aws.md` §2 and §3 record the owner's 2026-10-24 policy revision (scratch-table delete in separate prefix- and namespace-scoped statements, bronze read-only again, the S3 Tables grant narrowed) and the prune-then-ephemeral-runs expiry model of AWS-EPHEMERAL-RUNS-1.
+`tier2-aws.md` §2 and §3 record the owner's 2026-10-24 policy revision (scoped table deletes, bronze read-only, a narrower S3 Tables grant), the AWS-EPHEMERAL-RUNS-1 expiry model, the in-run drop, the orphan sweep and §8's pinned wheel (2026-12-07).

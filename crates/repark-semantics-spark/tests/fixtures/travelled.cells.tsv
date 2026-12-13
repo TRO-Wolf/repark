@@ -1,0 +1,261 @@
+#history	6424468383596471388	1796896128429000	3048123877767017386	1796896130273000	8911890228124997741	1796896132952000	6974558040692629405	1796896134961000
+V01	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 6424468383596471388	ok|snapshot@S1|id:int,data:string
+V01	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 6424468383596471388	ok|snapshot@S1|id:int,data:string
+V02	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF '3048123877767017386'	ok|snapshot@S2|id:int,data:string
+V02	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF '3048123877767017386'	ok|snapshot@S2|id:int,data:string
+V03	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 'b3'	ok|branch b3@S3|id:int,label:string,extra:int
+V03	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 'b3'	ok|branch b3@S3|id:int,label:string,extra:int
+V04	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 't2'	ok|tag t2@S2|id:int,data:string
+V04	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 't2'	ok|tag t2@S2|id:int,data:string
+V05	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 'nope'	error|IllegalArgumentException|
+V05	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 'nope'	error|IllegalArgumentException|
+V06	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 123	error|IllegalArgumentException|
+V06	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 123	error|IllegalArgumentException|
+V07	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 'main'	ok|branch main@S4|id:int,label:string,extra:int
+V07	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 'main'	ok|branch main@S4|id:int,label:string,extra:int
+V08	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 8911890228124997741	ok|snapshot@S3|id:int,data:string,extra:int
+V08	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 8911890228124997741	ok|snapshot@S3|id:int,data:string,extra:int
+V09	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 6974558040692629405	ok|snapshot@S4|id:int,label:string,extra:int
+V09	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 6974558040692629405	ok|snapshot@S4|id:int,label:string,extra:int
+V10	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 'b1'	ok|branch b1@S1|id:int,label:string,extra:int
+V10	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 'b1'	ok|branch b1@S1|id:int,label:string,extra:int
+V11	UTC	true	SELECT * FROM ice.ns.t FOR SYSTEM_VERSION AS OF 3048123877767017386	ok|snapshot@S2|id:int,data:string
+V11	UTC	false	SELECT * FROM ice.ns.t FOR SYSTEM_VERSION AS OF 3048123877767017386	ok|snapshot@S2|id:int,data:string
+V12	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF ' 3048123877767017386'	error|IllegalArgumentException|
+V12	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF ' 3048123877767017386'	error|IllegalArgumentException|
+V13	UTC	true	SELECT * FROM ice.ns.t.branch_b3 VERSION AS OF 6424468383596471388	error|IllegalArgumentException|
+V13	UTC	false	SELECT * FROM ice.ns.t.branch_b3 VERSION AS OF 6424468383596471388	error|IllegalArgumentException|
+V14	UTC	true	SELECT snapshot_id FROM ice.ns.t.snapshots VERSION AS OF 3048123877767017386	ok|snapshot@rows=[[6424468383596471388], [3048123877767017386], [8911890228124997741], [6974558040692629405]]|snapshot_id:bigint not null
+V14	UTC	false	SELECT snapshot_id FROM ice.ns.t.snapshots VERSION AS OF 3048123877767017386	ok|snapshot@rows=[[6424468383596471388], [3048123877767017386], [8911890228124997741], [6974558040692629405]]|snapshot_id:bigint not null
+V15	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 't1'	ok|tag t1@S1|id:int,data:string
+V15	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 't1'	ok|tag t1@S1|id:int,data:string
+V16	UTC	true	SELECT * FROM ice.ns.t FOR VERSION AS OF 3048123877767017386	ok|snapshot@S2|id:int,data:string
+V16	UTC	false	SELECT * FROM ice.ns.t FOR VERSION AS OF 3048123877767017386	ok|snapshot@S2|id:int,data:string
+V17	UTC	true	SELECT * FROM ice.ns.t.branch_b3	ok|branch b3@S3|id:int,label:string,extra:int
+V17	UTC	false	SELECT * FROM ice.ns.t.branch_b3	ok|branch b3@S3|id:int,label:string,extra:int
+V18	UTC	true	SELECT * FROM ice.ns.t.tag_t2	ok|tag t2@S2|id:int,data:string
+V18	UTC	false	SELECT * FROM ice.ns.t.tag_t2	ok|tag t2@S2|id:int,data:string
+T01	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T01	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T01	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T01	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T01	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T01	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T02	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000+00:00'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000+00:00'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000+00:00'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000+00:00'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000+00:00'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T02	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.273000+00:00'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T03	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.272000'	ok|timestamp 1796896130272000@S1|id:int,data:string
+T03	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.272000'	ok|timestamp 1796896130272000@S1|id:int,data:string
+T03	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.272000'	ok|timestamp 1796924930272000@S4|id:int,label:string,extra:int
+T03	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.272000'	ok|timestamp 1796924930272000@S4|id:int,label:string,extra:int
+T03	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.272000'	error|IllegalArgumentException|
+T03	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2026-12-10 09:48:50.272000'	error|IllegalArgumentException|
+T04	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2999-01-01'	ok|timestamp 32472144000000000@S4|id:int,label:string,extra:int
+T04	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2999-01-01'	ok|timestamp 32472144000000000@S4|id:int,label:string,extra:int
+T04	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2999-01-01'	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T04	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2999-01-01'	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T04	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2999-01-01'	ok|timestamp 32472115200000000@S4|id:int,label:string,extra:int
+T04	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2999-01-01'	ok|timestamp 32472115200000000@S4|id:int,label:string,extra:int
+T05	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T05	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T05	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T05	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T05	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T05	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T06	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST('2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796896130273000@S2|id:int,data:string
+T06	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST('2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796896130273000@S2|id:int,data:string
+T06	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST('2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T06	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST('2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T06	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST('2026-12-10 09:48:50.273000' AS TIMESTAMP)	error|IllegalArgumentException|
+T06	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST('2026-12-10 09:48:50.273000' AS TIMESTAMP)	error|IllegalArgumentException|
+T07	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131	ok|timestamp 1796896131000000@S2|id:int,data:string
+T07	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131	ok|timestamp 1796896131000000@S2|id:int,data:string
+T07	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131	ok|timestamp 1796896131000000@S2|id:int,data:string
+T07	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131	ok|timestamp 1796896131000000@S2|id:int,data:string
+T07	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131	ok|timestamp 1796896131000000@S2|id:int,data:string
+T07	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131	ok|timestamp 1796896131000000@S2|id:int,data:string
+T08	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.273	ok|timestamp 1796896130273000@S2|id:int,data:string
+T08	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.273	ok|timestamp 1796896130273000@S2|id:int,data:string
+T08	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.273	ok|timestamp 1796896130273000@S2|id:int,data:string
+T08	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.273	ok|timestamp 1796896130273000@S2|id:int,data:string
+T08	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.273	ok|timestamp 1796896130273000@S2|id:int,data:string
+T08	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.273	ok|timestamp 1796896130273000@S2|id:int,data:string
+T09	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.272	ok|timestamp 1796896130272000@S1|id:int,data:string
+T09	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.272	ok|timestamp 1796896130272000@S1|id:int,data:string
+T09	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.272	ok|timestamp 1796896130272000@S1|id:int,data:string
+T09	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.272	ok|timestamp 1796896130272000@S1|id:int,data:string
+T09	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.272	ok|timestamp 1796896130272000@S1|id:int,data:string
+T09	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896130.272	ok|timestamp 1796896130272000@S1|id:int,data:string
+T10	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+T10	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+T10	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+T10	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+T10	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+T10	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+T11	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF current_timestamp()	ok|timestamp 1796896144257892@S4|id:int,label:string,extra:int
+T11	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF current_timestamp()	ok|timestamp 1796896144363241@S4|id:int,label:string,extra:int
+T11	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF current_timestamp()	ok|timestamp 1796896144475697@S4|id:int,label:string,extra:int
+T11	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF current_timestamp()	ok|timestamp 1796896144578622@S4|id:int,label:string,extra:int
+T11	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF current_timestamp()	ok|timestamp 1796896144678829@S4|id:int,label:string,extra:int
+T11	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF current_timestamp()	ok|timestamp 1796896144778942@S4|id:int,label:string,extra:int
+T12	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + INTERVAL 1 SECOND	ok|timestamp 1796896131273000@S2|id:int,data:string
+T12	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + INTERVAL 1 SECOND	ok|timestamp 1796896131273000@S2|id:int,data:string
+T12	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + INTERVAL 1 SECOND	ok|timestamp 1796924931273000@S4|id:int,label:string,extra:int
+T12	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + INTERVAL 1 SECOND	ok|timestamp 1796924931273000@S4|id:int,label:string,extra:int
+T12	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + INTERVAL 1 SECOND	error|IllegalArgumentException|
+T12	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + INTERVAL 1 SECOND	error|IllegalArgumentException|
+T13	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF to_timestamp('2026-12-10 09:48:50.273000')	ok|timestamp 1796896130273000@S2|id:int,data:string
+T13	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF to_timestamp('2026-12-10 09:48:50.273000')	ok|timestamp 1796896130273000@S2|id:int,data:string
+T13	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF to_timestamp('2026-12-10 09:48:50.273000')	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T13	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF to_timestamp('2026-12-10 09:48:50.273000')	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T13	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF to_timestamp('2026-12-10 09:48:50.273000')	error|IllegalArgumentException|
+T13	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF to_timestamp('2026-12-10 09:48:50.273000')	error|IllegalArgumentException|
+T14	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF id	error|_LEGACY_ERROR_TEMP_0056|reason=timestamp expression cannot refer to any columns
+T14	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF id	error|_LEGACY_ERROR_TEMP_0056|reason=timestamp expression cannot refer to any columns
+T15	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF (SELECT TIMESTAMP '2026-12-10 09:48:50.273000')	ok|timestamp @S2|id:int,data:string
+T15	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF (SELECT TIMESTAMP '2026-12-10 09:48:50.273000')	ok|timestamp @S2|id:int,data:string
+T16	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + make_interval(0,0,0,0,0,0,rand())	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.NON_DETERMINISTIC|expr="TIMESTAMP '2026-12-10 09:48:50.273' + make_interval(0, 0, 0, 0, 0, 0, rand())"
+T16	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' + make_interval(0,0,0,0,0,0,rand())	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.NON_DETERMINISTIC|expr="TIMESTAMP '2026-12-10 09:48:50.273' + make_interval(0, 0, 0, 0, 0, 0, rand())"
+T17	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2000-01-01 00:00:00'	error|IllegalArgumentException|
+T17	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2000-01-01 00:00:00'	error|IllegalArgumentException|
+T17	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2000-01-01 00:00:00'	error|IllegalArgumentException|
+T17	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2000-01-01 00:00:00'	error|IllegalArgumentException|
+T17	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2000-01-01 00:00:00'	error|IllegalArgumentException|
+T17	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2000-01-01 00:00:00'	error|IllegalArgumentException|
+T18	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2999-01-01 00:00:00'	ok|timestamp 32472144000000000@S4|id:int,label:string,extra:int
+T18	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2999-01-01 00:00:00'	ok|timestamp 32472144000000000@S4|id:int,label:string,extra:int
+T18	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2999-01-01 00:00:00'	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T18	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2999-01-01 00:00:00'	ok|timestamp 32472172800000000@S4|id:int,label:string,extra:int
+T18	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2999-01-01 00:00:00'	ok|timestamp 32472115200000000@S4|id:int,label:string,extra:int
+T18	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF '2999-01-01 00:00:00'	ok|timestamp 32472115200000000@S4|id:int,label:string,extra:int
+T19	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1	error|IllegalArgumentException|
+T19	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1	error|IllegalArgumentException|
+T19	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1	error|IllegalArgumentException|
+T19	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1	error|IllegalArgumentException|
+T19	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1	error|IllegalArgumentException|
+T19	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1	error|IllegalArgumentException|
+T20	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T20	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+T21	UTC	true	SELECT * FROM ice.ns.t FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T21	UTC	false	SELECT * FROM ice.ns.t FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T21	America/Los_Angeles	true	SELECT * FROM ice.ns.t FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T21	America/Los_Angeles	false	SELECT * FROM ice.ns.t FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T21	+08:00	true	SELECT * FROM ice.ns.t FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T21	+08:00	false	SELECT * FROM ice.ns.t FOR SYSTEM_TIME AS OF TIMESTAMP '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T22	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T22	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '2026-12-10 09:48:50.273000'	ok|timestamp 1796896130273000@S2|id:int,data:string
+T22	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T22	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '2026-12-10 09:48:50.273000'	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T22	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T22	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP_NTZ '2026-12-10 09:48:50.273000'	error|IllegalArgumentException|
+T23	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796640978920	ok|timestamp 1796640978920000000@S4|id:int,label:string,extra:int
+T23	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796640978920	ok|timestamp 1796640978920000000@S4|id:int,label:string,extra:int
+T23	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796640978920	ok|timestamp 1796640978920000000@S4|id:int,label:string,extra:int
+T23	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796640978920	ok|timestamp 1796640978920000000@S4|id:int,label:string,extra:int
+T23	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796640978920	ok|timestamp 1796640978920000000@S4|id:int,label:string,extra:int
+T23	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796640978920	ok|timestamp 1796640978920000000@S4|id:int,label:string,extra:int
+T24	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TRUE	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="true"
+T24	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TRUE	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="true"
+T25	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(NULL AS TIMESTAMP)	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(NULL AS TIMESTAMP)	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(NULL AS TIMESTAMP)	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(NULL AS TIMESTAMP)	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(NULL AS TIMESTAMP)	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T25	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(NULL AS TIMESTAMP)	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="CAST(NULL AS TIMESTAMP)"
+T26	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131D	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131D	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131D	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131D	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131D	ok|timestamp 1796896131000000@S2|id:int,data:string
+T26	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 1796896131D	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1796896131 AS TIMESTAMP)	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1796896131 AS TIMESTAMP)	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1796896131 AS TIMESTAMP)	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1796896131 AS TIMESTAMP)	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1796896131 AS TIMESTAMP)	ok|timestamp 1796896131000000@S2|id:int,data:string
+T27	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1796896131 AS TIMESTAMP)	ok|timestamp 1796896131000000@S2|id:int,data:string
+T28	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(TIMESTAMP '2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796896130273000@S2|id:int,data:string
+T28	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(TIMESTAMP '2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796896130273000@S2|id:int,data:string
+T28	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(TIMESTAMP '2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T28	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(TIMESTAMP '2026-12-10 09:48:50.273000' AS TIMESTAMP)	ok|timestamp 1796924930273000@S4|id:int,label:string,extra:int
+T28	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(TIMESTAMP '2026-12-10 09:48:50.273000' AS TIMESTAMP)	error|IllegalArgumentException|
+T28	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(TIMESTAMP '2026-12-10 09:48:50.273000' AS TIMESTAMP)	error|IllegalArgumentException|
+T29	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2000-01-01'	error|IllegalArgumentException|
+T29	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2000-01-01'	error|IllegalArgumentException|
+T29	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2000-01-01'	error|IllegalArgumentException|
+T29	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2000-01-01'	error|IllegalArgumentException|
+T29	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2000-01-01'	error|IllegalArgumentException|
+T29	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2000-01-01'	error|IllegalArgumentException|
+T30	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:54.961000'	ok|timestamp 1796896134961000@S4|id:int,label:string,extra:int
+T30	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:54.961000'	ok|timestamp 1796896134961000@S4|id:int,label:string,extra:int
+T30	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:54.961000'	ok|timestamp 1796924934961000@S4|id:int,label:string,extra:int
+T30	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:54.961000'	ok|timestamp 1796924934961000@S4|id:int,label:string,extra:int
+T30	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:54.961000'	error|IllegalArgumentException|
+T30	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:54.961000'	error|IllegalArgumentException|
+T31	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1 AS BIGINT)	error|IllegalArgumentException|
+T31	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF CAST(1 AS BIGINT)	error|IllegalArgumentException|
+T32	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF 9223372036854775807	ok|timestamp @S4|id:int,label:string,extra:int
+T32	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF 9223372036854775807	ok|timestamp @S4|id:int,label:string,extra:int
+T33	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF X'01'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="X'01'"
+T33	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF X'01'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="X'01'"
+B01	UTC	true	SELECT * FROM ice.ns.t VERSION AS OF 6424468383596471388 TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+B01	UTC	false	SELECT * FROM ice.ns.t VERSION AS OF 6424468383596471388 TIMESTAMP AS OF '2026-12-10 09:48:50.273000'	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+P01	UTC	true	SELECT x.id FROM ice.ns.t VERSION AS OF 3048123877767017386 AS x	ok|snapshot@S2|id:int
+P01	UTC	false	SELECT x.id FROM ice.ns.t VERSION AS OF 3048123877767017386 AS x	ok|snapshot@S2|id:int
+P02	UTC	true	SELECT a.id, b.id FROM ice.ns.t VERSION AS OF 6424468383596471388 a JOIN ice.ns.t VERSION AS OF 3048123877767017386 b ON a.id = b.id	ok|snapshot@S1+snapshot@S2|id:int,id:int
+P02	UTC	false	SELECT a.id, b.id FROM ice.ns.t VERSION AS OF 6424468383596471388 a JOIN ice.ns.t VERSION AS OF 3048123877767017386 b ON a.id = b.id	ok|snapshot@S1+snapshot@S2|id:int,id:int
+P03	UTC	true	SELECT a.id FROM ice.ns.t a JOIN ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' b ON a.id = b.id	ok|current@S4+timestamp 1796896130273000@S2|id:int
+P03	UTC	false	SELECT a.id FROM ice.ns.t a JOIN ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:50.273000' b ON a.id = b.id	ok|current@S4+timestamp 1796896130273000@S2|id:int
+P04	UTC	true	SELECT id FROM ice.ns.t VERSION AS OF 6424468383596471388 UNION ALL SELECT id FROM ice.ns.t VERSION AS OF 3048123877767017386	ok|snapshot@S1+snapshot@S2|id:int
+P04	UTC	false	SELECT id FROM ice.ns.t VERSION AS OF 6424468383596471388 UNION ALL SELECT id FROM ice.ns.t VERSION AS OF 3048123877767017386	ok|snapshot@S1+snapshot@S2|id:int
+P05	UTC	true	WITH c AS (SELECT * FROM ice.ns.t VERSION AS OF 3048123877767017386) SELECT * FROM c	ok|snapshot@S2|id:int,data:string
+P05	UTC	false	WITH c AS (SELECT * FROM ice.ns.t VERSION AS OF 3048123877767017386) SELECT * FROM c	ok|snapshot@S2|id:int,data:string
+P06	UTC	true	SELECT * FROM (SELECT * FROM ice.ns.t VERSION AS OF 3048123877767017386) q	ok|snapshot@S2|id:int,data:string
+P06	UTC	false	SELECT * FROM (SELECT * FROM ice.ns.t VERSION AS OF 3048123877767017386) q	ok|snapshot@S2|id:int,data:string
+P07	UTC	true	SELECT id FROM ice.ns.t WHERE id IN (SELECT id FROM ice.ns.t VERSION AS OF 6424468383596471388)	ok|current@S4+snapshot@S1|id:int
+P07	UTC	false	SELECT id FROM ice.ns.t WHERE id IN (SELECT id FROM ice.ns.t VERSION AS OF 6424468383596471388)	ok|current@S4+snapshot@S1|id:int
+R01	UTC	true	SELECT * FROM default.v VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`spark_catalog`.`default`.`v`
+R01	UTC	false	SELECT * FROM default.v VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`spark_catalog`.`default`.`v`
+R02	UTC	true	SELECT * FROM tv VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`tv`
+R02	UTC	false	SELECT * FROM tv VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`tv`
+R03	UTC	true	WITH c AS (SELECT 1 AS x) SELECT * FROM c VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`c`
+R03	UTC	false	WITH c AS (SELECT 1 AS x) SELECT * FROM c VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`c`
+R04	UTC	true	SELECT * FROM (SELECT 1 AS x) VERSION AS OF 1	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+R04	UTC	false	SELECT * FROM (SELECT 1 AS x) VERSION AS OF 1	error|PARSE_SYNTAX_ERROR|error='AS';hint=
+R05	UTC	true	SELECT * FROM default.p VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`spark_catalog`.`default`.`p`
+R05	UTC	false	SELECT * FROM default.p VERSION AS OF 1	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`spark_catalog`.`default`.`p`
+R06	UTC	true	SELECT * FROM ice.ns.missing VERSION AS OF 1	error|TABLE_OR_VIEW_NOT_FOUND|relationName=`ice`.`ns`.`missing`
+R06	UTC	false	SELECT * FROM ice.ns.missing VERSION AS OF 1	error|TABLE_OR_VIEW_NOT_FOUND|relationName=`ice`.`ns`.`missing`
+R07	UTC	true	SELECT * FROM ice.ns.missing TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+R07	UTC	false	SELECT * FROM ice.ns.missing TIMESTAMP AS OF 'garbage'	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="garbage"
+R08	UTC	true	SELECT * FROM ice.ns.missing TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+R08	UTC	false	SELECT * FROM ice.ns.missing TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+R09	UTC	true	SELECT * FROM tv TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+R09	UTC	false	SELECT * FROM tv TIMESTAMP AS OF NULL	error|INVALID_TIME_TRAVEL_TIMESTAMP_EXPR.INPUT|expr="NULL"
+R10	UTC	true	SELECT * FROM default.p TIMESTAMP AS OF TIMESTAMP '2000-01-01 00:00:00'	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`spark_catalog`.`default`.`p`
+R10	UTC	false	SELECT * FROM default.p TIMESTAMP AS OF TIMESTAMP '2000-01-01 00:00:00'	error|UNSUPPORTED_FEATURE.TIME_TRAVEL|relationId=`spark_catalog`.`default`.`p`
+M01	UTC	true	SELECT id, _file IS NOT NULL AS f, _pos FROM ice.ns.t VERSION AS OF 3048123877767017386	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
+M01	UTC	false	SELECT id, _file IS NOT NULL AS f, _pos FROM ice.ns.t VERSION AS OF 3048123877767017386	ok|snapshot@S2|id:int,f:boolean not null,_pos:bigint not null
+M02	UTC	true	SELECT id, _spec_id FROM ice.ns.t TIMESTAMP AS OF '2999-01-01'	ok|timestamp @S4|id:int,_spec_id:int
+M02	UTC	false	SELECT id, _spec_id FROM ice.ns.t TIMESTAMP AS OF '2999-01-01'	ok|timestamp @S4|id:int,_spec_id:int
+S01	UTC	true	SELECT label FROM ice.ns.t VERSION AS OF 3048123877767017386	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`data`, `id`
+S01	UTC	false	SELECT label FROM ice.ns.t VERSION AS OF 3048123877767017386	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`label`;proposal=`data`, `id`
+S02	UTC	true	SELECT data FROM ice.ns.t VERSION AS OF 'b3'	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`id`, `extra`, `label`
+S02	UTC	false	SELECT data FROM ice.ns.t VERSION AS OF 'b3'	error|UNRESOLVED_COLUMN.WITH_SUGGESTION|objectName=`data`;proposal=`id`, `extra`, `label`
+S03	UTC	true	SELECT * FROM ice.ns.t	ok|current@S4|id:int,label:string,extra:int
+S03	UTC	false	SELECT * FROM ice.ns.t	ok|current@S4|id:int,label:string,extra:int
+S04	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:52.952000'	ok|timestamp @S3|id:int,data:string,extra:int
+S04	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF TIMESTAMP '2026-12-10 09:48:52.952000'	ok|timestamp @S3|id:int,data:string,extra:int
+T34	UTC	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2026-12-10'	error|IllegalArgumentException|
+T34	UTC	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2026-12-10'	error|IllegalArgumentException|
+T34	America/Los_Angeles	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2026-12-10'	error|IllegalArgumentException|
+T34	America/Los_Angeles	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2026-12-10'	error|IllegalArgumentException|
+T34	+08:00	true	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2026-12-10'	error|IllegalArgumentException|
+T34	+08:00	false	SELECT * FROM ice.ns.t TIMESTAMP AS OF DATE '2026-12-10'	error|IllegalArgumentException|

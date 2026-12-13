@@ -1,0 +1,3 @@
+SHOW TBLPROPERTIES sc.ns.t ('format-version')
+
+(Show @0-44/1:0 :what (TableProperties :table ["sc" "ns" "t"] :key "format-version"))

@@ -5,7 +5,7 @@ C-002: python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py
 C-003: python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py
 C-004: python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py
 C-005: crates/repark-core/src/dialect/tests.rs::the_default_dialect_refuses_a_subquery_in_update_or_delete_where
-C-006: crates/repark-sql/src/guards/tests.rs, crates/repark-sql/tests/ansi_subquery_where_identity.rs
+C-006: crates/repark-sql/src/guards/tests.rs, crates/repark-sql/tests/ansi/ansi_subquery_where_identity.rs
 C-007: crates/repark-iceberg/src/write/predicate_dml/tests/subquery_where.rs
 C-008: none (records)
 C-009: none (records)
@@ -24,7 +24,7 @@ C-021: none (records)
 C-022: crates/repark-core/src/dialect/tests.rs::a_non_default_parser_dialect_still_refuses, crates/repark-core/src/dialect/tests.rs::a_plain_explain_of_a_subquery_dml_answers_its_plan, crates/repark-core/src/dialect/tests.rs::a_prepared_subquery_dml_refuses_and_leaves_nothing_to_execute, crates/repark-core/src/dialect/tests.rs::assert_iceberg, crates/repark-core/src/dialect/tests.rs::only_explain_analyze_reaches_the_statement_it_wraps, crates/repark-core/src/dialect/tests.rs::seeded_default_session, crates/repark-core/src/dialect/tests.rs::the_default_dialect_refuses_an_explain_analyze_of_a_subquery_dml, python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py::assert_iceberg, python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py::seeded_warehouse
 C-023: python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py::assert_iceberg, python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py::seeded_warehouse
 C-024: python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py::assert_iceberg, python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py::seeded_warehouse
-C-025: crates/repark-spark/src/tests/wrapped_subquery_dml.rs, python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py
-C-026: crates/repark-spark/src/tests/wrapped_subquery_dml.rs, python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py
-C-027: crates/repark-spark/src/tests/dml.rs::g3e8_cte_prefixed_dml_is_loud_today_and_writes_nothing
+C-025: crates/repark-spark/tests/unit/wrapped_subquery_dml.rs, python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py
+C-026: crates/repark-spark/tests/unit/wrapped_subquery_dml.rs, python/repark/tests/writes/test_repark_sql_update_subquery_where_1_spark_door.py
+C-027: crates/repark-spark/tests/unit/dml.rs::g3e8_cte_prefixed_dml_is_loud_today_and_writes_nothing
 C-028: none (records)

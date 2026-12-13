@@ -28,7 +28,10 @@ mod hive_change_column;
 pub(crate) mod insert_positional;
 mod nested_ns;
 mod pg_insert;
+pub(crate) mod shadow;
 mod table_props_ddl;
+
+pub(crate) use shadow::execute_in_session;
 
 /// Execute one Spark-SQL statement, routing Iceberg DDL and writes and passing reads to DataFusion.
 /// # Errors
@@ -86,7 +89,7 @@ pub async fn execute_with_statement_options<S: std::hash::BuildHasher>(
 }
 
 #[allow(clippy::missing_errors_doc)]
-pub(crate) async fn execute_in_session<S: std::hash::BuildHasher>(
+pub(crate) async fn execute_on_old_route<S: std::hash::BuildHasher>(
     ctx: &SessionContext,
     catalogs: &CatalogRegistry,
     sql: &str,

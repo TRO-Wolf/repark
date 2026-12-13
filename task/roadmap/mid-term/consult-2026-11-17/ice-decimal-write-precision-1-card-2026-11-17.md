@@ -2,7 +2,7 @@
 
 **Date:** 2026-11-17. **Filed by:** the records clerk (`claude-haiku-5-5`), from the SUM-DEC-I128WRAP-1 step 0 revision (PR #1357, head `2f63e2c7`), under the owner's ruling "defaults on both" (about 23:05, later the same evening; [rulings](../../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-17.md), later section).
 
-**Status:** filed 2026-11-17, not dispatched.
+**Status:** fixed on the fork lane, 2026-12-01, not merged: RePark branch `fix/ice-decimal-write-precision-1`, fork branch `fix/pre-epoch-day-decimal-precision` at `4388b8b9` (one pin bump with PRE-EPOCH-DAY-PARTITION-1). Evidence: [task/wo/pre-epoch-day-partition-1/](../../../wo/pre-epoch-day-partition-1/).
 
 **Severity: S1, label-blocking until the writer checks each value** (owner, 2026-11-17, "defaults on both", question 5(b) of the step 0). The critic's alternative, S2 and not label-blocking once SUM-DEC-I128WRAP-1 lands, was not adopted.
 
@@ -35,5 +35,19 @@ A per-value `Decimal128` precision check in the fork or RePark's write path: one
 SUM-DEC-I128WRAP-1 step 0 sketch, §6 question 5(b); step 0 hand-back, inventory I-3; step 0 revision hand-back, items 1 and "Wrong writes, restated"; the sum critic's verdict (GAPS, step 0 `3fecb0ff`), which corrects I-3 and restates question 5. PR #1357 (head `2f63e2c7`).
 
 **Append (2026-11-19, ruling 10):** C1 (RePark's Parquet reader accepts decimal values past the declared precision, where Spark refuses the read with `NUMERIC_VALUE_OUT_OF_RANGE`; main shares it; source `S/verify-sum/verdict.md`, "C1") is rated S2, not label-blocking, by the owner's ruling of 2026-11-19 about 01:28 UTC ([rulings](../../../wo/ice-v2-flat-aws-label-1/design/rulings-2026-11-18.md), item 10). It is sized in this card's step 0 as its reader side.
+
+## Fix (2026-12-01, fork lane, builder `claude-opus-5-5`)
+
+**Spark's side, measured by the verifier's grid A.** Spark 4.1.2 with Iceberg 1.11.0 refuses only the 38-digit types (the Parquet source does not convert: `NUMERIC_VALUE_OUT_OF_RANGE`). It commits an out-of-precision `DECIMAL(10,2)` or `DECIMAL(18,4)` value under every metrics mode and width, then fails its own full scan.
+
+**Design.** The fork's `ParquetWriter::write` runs a per-value check on each batch before it reaches the Parquet writer (`writer/file_writer/decimal_precision.rs`). A `decimal(p,s)` column with `p` above 18, Parquet's fixed-length path where Java's `DecimalUtil.toReusedFixLengthBytes` checks, refuses a value with more than `p` digits, at any depth, under every metrics mode and at every column position. The error is `DataInvalid => Cannot write value as decimal(p,s), too large: <value> (column <name>)`; RePark raises it as `PySparkException`, the class of main's bounds-path refusal under `full`. Precision 18 and below keeps main's bounds-only check, because Spark commits those values.
+
+**Grid A on the head** (980 cells): 144 cells changed class, all from ACCEPTED-WHERE-SPARK-REFUSED to BOTH-REFUSED (124 `DECIMAL(38,0)`, 20 `DECIMAL(38,38)`); 0 moved onto or off EQUAL. Classes: ACCEPTED 140 (main 284), REFUSED-WHERE-SPARK-ANSWERS 214, BOTH-REFUSED 550 (main 406), EQUAL 76. The 140 still accepted are 136 `(10,2)`/`(18,4)` cells whose committed value Spark's own full scan refuses while RePark's reader answers (C1 above, S2) and four `prod.sub` ANSI-off cells where main stores `NULL` and Spark refuses (outside the unit).
+
+**A check on every precision**, measured with that mutant on grid A: 136 cells would refuse where Spark commits, 116 `DECIMAL(10,2)` and 20 `DECIMAL(18,4)` (door 80, shape 36, width 12, prod 8). They would move to REFUSED-WHERE-SPARK-ANSWERS, the class main already has for those values under default metrics.
+
+**Pins:** `python/repark/tests/writes/test_pre_epoch_day_partition_1.py` (the decimal cells). **Mutants:** writer check off; check on every precision.
+
+**Out of scope (card lines, not code):** `ROUND(AVG(decimal(10,4)), 2)` puts an unscaled value past precision 15 into a batch; the ANSI-off producer differences grid A's README lists as outside the unit (`mul`, `cast_text`, `cast_double`, `cast_bigint` and `VALUES … * 10` refuse where Spark stores `NULL`; `sub` stores `NULL` where Spark refuses; `try_add` and `try_multiply` refuse; Python `Decimal('1.125')` into `DECIMAL(10,2)` refuses where Spark rounds). The check runs on the Parquet path only, not ORC or Avro.
 
 Up: [map.md](map.md).

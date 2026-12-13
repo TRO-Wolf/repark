@@ -91,7 +91,7 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   `INSERT_COLUMN_ARITY_MISMATCH.NOT_ENOUGH_DATA_COLUMNS` / `21S01` as
   `DataFusionError::Plan`, wired in `router.rs` on the non-overwrite `Statement::Insert` path
   before `try_execute_session_insert` and `delegate`; every other shape falls through.
-  Pins: [../tests/ansi_write_defaults.rs](../tests/ansi_write_defaults.rs).
+  Pins: [ansi_write_defaults.rs](../tests/ansi/ansi_write_defaults.rs).
 - `pg_insert.rs` — **C-4 step 2 (2026-10-09):** Postgres-target INSERT routing on this door.
   Appends drive the shared `repark_core::write_postgres` sink (bulk with automatic row fallback,
   no flag); overwrite refuses with the `CONNECT-DECL-pg-write-modes` row, REPLACE and UPDATE
@@ -417,7 +417,7 @@ There is no `$` pre-parse bypass; stock parsing handles metadata references.
   SET targets resolve on the Iceberg schema, each SET value plans as
   `SELECT (<expr>) FROM <table>`, and the first non-ANSI-store-assignable pair stamps
   `[INCOMPATIBLE_DATA_FOR_TABLE.CANNOT_SAFELY_CAST]`/`KD000` as `Plan`. Pins:
-  [../tests/ansi_update_cast.rs](../tests/ansi_update_cast.rs).
+  [ansi_update_cast.rs](../tests/ansi/ansi_update_cast.rs).
   pins: ipi-51/W-UPDATE-TYPE-ERR
 - `refusals.rs` — the completed refuse set (Q7/Q9): `INSERT OVERWRITE`, `CALL`,
   `ALTER TABLE … EXECUTE` (pre-parse recognizer). Every message names a

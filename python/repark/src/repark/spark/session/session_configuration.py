@@ -49,6 +49,10 @@ WAP_ID_KEY = "spark.wap.id"
 
 WAP_SESSION_KEYS: frozenset[str] = frozenset({WAP_BRANCH_KEY, WAP_ID_KEY})
 
+ENGINE_SHADOW_KEYS: frozenset[str] = frozenset(
+    {"spark.repark.engine.shadow", "spark.repark.engine.shadow.dir"}
+)
+
 
 MERGE_SCHEMA_KEY = "spark.sql.iceberg.merge-schema"
 

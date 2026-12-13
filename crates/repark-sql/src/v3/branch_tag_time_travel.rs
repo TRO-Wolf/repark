@@ -88,7 +88,7 @@ fn materialize_writable() -> SparkFixture {
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("crates/")
-        .join("repark-spark/src/tests/fixtures/v3-spark-part-dv");
+        .join("repark-spark/tests/fixtures/v3-spark-part-dv");
     copy_dir_all(&src, &dest_path);
     let hadoop = dest_path.join("metadata").join("v3.metadata.json");
     let rewritten = dest_path

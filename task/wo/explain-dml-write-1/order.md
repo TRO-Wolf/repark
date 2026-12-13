@@ -83,7 +83,7 @@ each.
 **Test modules (new or edited), under the directories #1113 created:**
 - `crates/repark-sql/tests/` — a new module for the ANSI door, seeded as
   `ansi_subquery_where_identity.rs` is, plus the provider guard (VF-1); its `map.md` row.
-- `crates/repark-spark/src/tests/wrapped_subquery_dml.rs` (187 lines) — the router-API door;
+- `crates/repark-spark/tests/unit/wrapped_subquery_dml.rs` (187 lines) — the router-API door;
   `a_plain_predicate_prepare_still_runs_on_the_router_door` flips by ruling 138.
 - `crates/repark-core/src/dialect/tests.rs` (377 lines) — `repark.sql()` at the Rust level.
 - `python/repark/tests/writes/test_repark_sql_update_subquery_where_1.py` (`repark.sql()`) and

@@ -1,0 +1,39 @@
+SELECT /*+ BROADCAST(b) */ a.k,b.v FROM sql_a a JOIN sql_b b ON a.k=b.k
+
+Query [k#1 AS "k", v#3 AS "v"]
+  Project [k#1, v#3]
+    Join inner on `=`(k#1, k#2)
+      Scan session.sql_a [k#1 (int, not null)]
+      Scan session.sql_b [k#2 (int, not null), v#3 (string, not null)]
+
+(Query
+  :input (Project
+    :input (Join
+      :left (Scan
+        :table (table
+          :catalog session
+          :name ["sql_a"]
+          :schema [(field "k" int false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #1 "k" int false) (field 0))])
+      :right (Scan
+        :table (table
+          :catalog session
+          :name ["sql_b"]
+          :schema [(field "k" int false) (field "v" string false)]
+          :metadata []
+          :snapshot -
+          :selector current)
+        :columns [(read (column #2 "k" int false) (field 0))
+          (read (column #3 "v" string false) (field 1))])
+      :kind inner
+      :condition (call (signature
+          :id (function builtin "=")
+          :arguments [int int]
+          :output (value boolean false)
+          :mode (mode [])
+          :can_fail false) [(col #1 int false) (col #2 int false)]))
+    :items [(keep #1 int false) (keep #3 string false)])
+  :output [(output #1 "k") (output #3 "v")])

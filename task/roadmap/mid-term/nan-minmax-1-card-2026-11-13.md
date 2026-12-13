@@ -207,3 +207,5 @@ The owner's "Defaults." of 2026-11-17 narrowed part 2 (ruling 3 of the [rulings]
 Fable's cost rows for the aggregate (Fable (`claude-fable-5-2`), consult reply of 2026-11-17, section 2, Q2): "a grouped float `max` over many groups (it needs a groups accumulator), a sliding window frame (it needs to retract), and the C-012 set. The column's display name must stay `max(x)`." Fable's reading on the seats: "Under the one-round cap I would make the aggregate the unit and card the other two, unless step 0 shows one seat serves all three."
 
 The column's display name stays `max(x)`.
+
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".

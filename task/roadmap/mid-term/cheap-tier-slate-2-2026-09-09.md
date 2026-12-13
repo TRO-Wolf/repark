@@ -68,7 +68,7 @@ docs) may still be landing when this card starts — step 1 here does not depend
 **Home.** `crates/repark-core/src/config_file.rs` (`maintenance: Option<toml::Table>` on
 `Profile`), `crates/repark-core/src/config_file/maintenance.rs` (new: the typed policy),
 `crates/repark-spark/src/call.rs` (the sixth procedure name), `crates/repark-spark/src/call/run_maintenance.rs`
-(new), `crates/repark-spark/src/tests/run_maintenance.rs` (new), Python facade
+(new), `crates/repark-spark/tests/unit/run_maintenance.rs` (new), Python facade
 `python/repark/src/repark/spark/session/session_core.py` (`run_maintenance`),
 `python/repark/tests/iceberg/test_maintenance_policy_1.py` (new), `docs/guide/maintenance-policy.md` (new),
 `docs/guide/repark-toml.md` (a section), maps.
@@ -151,7 +151,7 @@ AP-3 (the `adaptive_partitioning` hook into MAINT-POLICY-1 D-7) follow once AP-1
 been read against three real tables.
 
 **Home.** `crates/repark-spark/src/call/plan_partitioning.rs` (new), `call.rs` (the name),
-`crates/repark-spark/src/tests/plan_partitioning.rs`, the AP-0 script's statistics module (reuse
+`crates/repark-spark/tests/unit/plan_partitioning.rs`, the AP-0 script's statistics module (reuse
 its SQL over the `files` metadata table), `docs/guide/maintenance-policy.md` (a section), maps.
 
 **Decisions.**
@@ -735,7 +735,7 @@ right tool.
 **Home.** `crates/repark-spark/src/call.rs` / `call/run_maintenance.rs` / `call/run_maintenance_apply.rs`
 (the `remove_orphan_files` door and the policy runner's orphan step), the catalog registry's kind
 (`s3tables` is already a typed catalog kind — read `crates/repark-spark/src/catalogs*` / the S3 Tables
-catalog spec), pins in `crates/repark-spark/src/tests/call_orphan.rs` and the run_maintenance tests,
+catalog spec), pins in `crates/repark-spark/tests/unit/call_orphan.rs` and the run_maintenance tests,
 `docs/guide/maintenance-policy.md` (an "S3 Tables" paragraph), `docs/spark-sql-iceberg-parity.md`
 (a registry row: Spark's procedure on S3 Tables fails the same way — the divergence is the loud
 refusal), ledger `task/ledgers/staging/orphan-s3tables-1-ledger.md`, maps.

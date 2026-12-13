@@ -8,7 +8,7 @@ per correctly completed unit. This document supports a later intake and implemen
 **Retires:** promote this brief to the mid-term roadmap when an intake evaluates it. Freeze and
 archive it when every recommendation has an accepted successor or a recorded decision to decline
 it, and the pilot has a recorded outcome. Link those successors from the archived record. Follow
-the document lifecycle in [AGENTS.md](../../../AGENTS.md#markdown-document-lifecycle).
+the document lifecycle in [the clerk card](../../../.agents/roles/clerk.md#markdown-document-lifecycle).
 
 The owner requested the review and this document. The recommendations below are proposals. They
 do not change current gates, agent permissions, canon, or the binding manifest. The authority

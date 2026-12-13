@@ -208,6 +208,7 @@ async fn execute_passthrough_inner(
     let mut insert_columns: Option<Vec<String>> = None;
     let mut preloaded: Option<Box<iceberg::table::Table>> = None;
     let mut timestamp_cells = Vec::new();
+    let mut values_seat = false;
     match statement.as_mut() {
         DfStatement::Statement(inner) => {
             apply_pregate_rewrites_before_identity_dml(sql, inner, PregateStrictness::Strict)?;
@@ -223,6 +224,7 @@ async fn execute_passthrough_inner(
             Box::pin(refuse_insert_void_values(ctx, catalogs, inner)).await?;
             may_have_bare_range_bound = window_range::statement_has_bare_range_bound(inner);
             timestamp_cells = crate::insert_timestamp_ns::timestamp_typed_values_cells(inner);
+            values_seat = crate::insert_values_source::takes_seat(inner, &state);
             insert_columns = insert_defaults::insert_column_list(inner);
             preloaded = if let Some((catalog_name, ident)) = insert_defaults::insert_target(inner)
                 && let Some(catalog) = catalogs.get(&catalog_name)
@@ -250,10 +252,11 @@ async fn execute_passthrough_inner(
     if crate::values_marker::session_marks_values(&state) {
         crate::values_marker::mark_df_statement(statement.as_mut());
     }
-    let plan = repark_core::column_resolution::plan_statement_with_column_repair(
+    let plan = crate::insert_values_source::plan_values_insert(
         &state,
         *statement,
         crate::spark_door_case_insensitive(state.config().options()),
+        values_seat,
     )
     .await?;
     crate::router::door_tag::record_planned_update(ctx, &plan);
@@ -379,6 +382,8 @@ async fn try_execute_identity_dml(
     catalogs: &CatalogRegistry,
     inner: &Statement,
 ) -> Result<Option<DataFrame>> {
+    let lowered = crate::keyword_lower::delete_with_ntz_casts_lowered(inner).map(Box::new);
+    let inner = lowered.as_deref().unwrap_or(inner);
     let case_insensitive = crate::spark_door_case_insensitive(ctx.state().config().options());
     let (mut allowed, kind, object_name) = if let Some(allowed) =
         repark_iceberg::write::predicate_dml::try_allowed_delete_in(inner)?

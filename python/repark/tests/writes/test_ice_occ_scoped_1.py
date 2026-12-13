@@ -44,6 +44,7 @@ _MERGE = re.compile(
     r"WHEN MATCHED THEN UPDATE SET v = s\.v"
 )
 _CONJUNCT = re.compile(r"(?P<left>[ts]\.\w+) (?P<op>=|<|>=) (?P<right>.+)")
+_WRITE = re.compile(r"SELECT CAST\((?P<id>\d+) AS BIGINT\) AS id, '(?P<v>\w+)' AS v")
 _VERSIONS = ("2", "3")
 _MODES = ("merge-on-read", "copy-on-write")
 _DOORS = ("sql", "dataframe")
@@ -65,25 +66,48 @@ def _session(warehouse: Path) -> tuple[Any, str]:
 
 
 def _storm(actions: list[Callable[[], None]]) -> tuple[int, list[Exception]]:
+    outcomes = _storm_outcomes(actions)
+    losers = [outcome for outcome in outcomes if outcome is not None]
+    return len(actions) - len(losers), losers
+
+
+def _storm_outcomes(
+    actions: list[Callable[[], None]], late: int | None = None
+) -> list[Exception | None]:
     barrier = threading.Barrier(len(actions))
     outcomes: list[Exception | None] = [None] * len(actions)
-
-    def run(index: int, action: Callable[[], None]) -> None:
-        barrier.wait()
-        try:
-            action()
-        except Exception as error:
-            outcomes[index] = error
-
+    finished = [threading.Event() for _ in actions]
     threads = [
-        threading.Thread(target=run, args=(index, action)) for index, action in enumerate(actions)
+        threading.Thread(
+            target=_run_writer, args=(index, action, barrier, outcomes, finished, late)
+        )
+        for index, action in enumerate(actions)
     ]
     for thread in threads:
         thread.start()
     for thread in threads:
         thread.join()
-    losers = [outcome for outcome in outcomes if outcome is not None]
-    return len(actions) - len(losers), losers
+    return outcomes
+
+
+def _run_writer(
+    index: int,
+    action: Callable[[], None],
+    barrier: threading.Barrier,
+    outcomes: list[Exception | None],
+    finished: list[threading.Event],
+    late: int | None,
+) -> None:
+    barrier.wait()
+    if index == late:
+        for event in finished[:index] + finished[index + 1 :]:
+            event.wait()
+    try:
+        action()
+    except Exception as error:
+        outcomes[index] = error
+    finally:
+        finished[index].set()
 
 
 def _assert_storm(
@@ -93,6 +117,10 @@ def _assert_storm(
         f"{label}: RePark committed {committed} of {cell['of']}, Spark {cell['committed']}; "
         f"losers: {[str(loser)[:200] for loser in losers]}"
     )
+    _assert_losers(cell, losers, label)
+
+
+def _assert_losers(cell: dict[str, Any], losers: list[Exception], label: str) -> None:
     spark = [_VALIDATION.search(text) for text in cell["errors"]]
     for loser in losers:
         assert type(loser).__name__ == _LOSER_CLASS, f"{label}: {type(loser).__name__}: {loser}"
@@ -177,6 +205,142 @@ def _assert_rows(session: Any, catalog: str, label: str, door: str) -> None:
     assert _rows(session, _ours(cell["query"], catalog)) == cell["rows"], f"{label}/{door}"
 
 
+def _state(session: Any, table: str) -> tuple[list[list[Any]], list[list[Any]]]:
+    return (
+        _rows(session, f"SELECT id, v FROM {table}"),
+        _rows(session, f"SELECT snapshot_id, parent_id FROM {table}.snapshots"),
+    )
+
+
+def _writes(statements: list[str]) -> list[tuple[int, str]]:
+    writes = []
+    for statement in statements:
+        write = _WRITE.search(statement)
+        assert write is not None, statement
+        writes.append((int(write["id"]), write["v"]))
+    return writes
+
+
+def _assert_serial_storm(
+    session: Any,
+    table: str,
+    cell: dict[str, Any],
+    statements: list[str],
+    door: str,
+    label: str,
+    late: int | None = None,
+) -> int:
+    before = _state(session, table)
+    outcomes = _storm_outcomes(
+        [_merge_action(session, statement, door) for statement in statements], late
+    )
+    after = _state(session, table)
+    _assert_serial_outcome(cell, _writes(statements), outcomes, before, after, label)
+    return outcomes.count(None)
+
+
+def _assert_serial_outcome(
+    cell: dict[str, Any],
+    writes: list[tuple[int, str]],
+    outcomes: list[Exception | None],
+    before: tuple[list[list[Any]], list[list[Any]]],
+    after: tuple[list[list[Any]], list[list[Any]]],
+    label: str,
+) -> None:
+    winners = [write for write, outcome in zip(writes, outcomes, strict=True) if outcome is None]
+    losers = [outcome for outcome in outcomes if outcome is not None]
+    assert 1 <= len(winners) <= len(writes), (
+        f"{label}: no writer committed; losers: {[str(loser)[:200] for loser in losers]}"
+    )
+    _assert_losers(cell, losers, label)
+    seed = dict(before[0])
+    rows = after[0]
+    final = dict(rows)
+    assert (len(rows), len(final)) == (len(before[0]), len(seed)), (
+        f"{label}: {len(rows)} rows and {len(final)} ids after the storm, "
+        f"{len(before[0])} and {len(seed)} before"
+    )
+    updated = sorted([key, value] for key, value in rows if seed.get(key) != value)
+    assert len(updated) == len(winners), f"{label}: {len(winners)} commits, updated rows {updated}"
+    for key, value in winners:
+        assert final.get(key) == value, (
+            f"{label}: winner key {key} holds {final.get(key)!r}, not {value!r}"
+        )
+    serial = sorted([key, value] for key, value in (seed | dict(winners)).items())
+    assert sorted(rows) == serial, f"{label}: rows other than the winners' keys changed"
+    _assert_linear_chain(before[1], after[1], len(winners), label)
+
+
+def _assert_linear_chain(
+    before: list[list[Any]], after: list[list[Any]], commits: int, label: str
+) -> None:
+    roots = [snapshot for snapshot, parent in after if parent is None]
+    children = {parent: snapshot for snapshot, parent in after if parent is not None}
+    chain = roots[:1]
+    while chain and len(chain) < len(after) and chain[-1] in children:
+        chain.append(children[chain[-1]])
+    assert len(after) == len(before) + commits, (
+        f"{label}: {len(after)} snapshots after {commits} commits on {len(before)}"
+    )
+    assert len(roots) == 1 and len(chain) == len(after), (
+        f"{label}: the snapshot chain is not linear: {after}"
+    )
+    assert set(chain[: len(before)]) == {snapshot for snapshot, _ in before}, (
+        f"{label}: the storm changed the snapshots before it: {after}"
+    )
+
+
+def _disjoint_table(session: Any, catalog: str, version: str, isolation: str) -> str:
+    table = f"{catalog}.ns.mrg{version}_{isolation}"
+    extra = ", 'write.merge.isolation-level'='snapshot'" if isolation == "snapshot" else ""
+    session.sql(
+        f"CREATE TABLE {table} (id BIGINT, v STRING) USING iceberg "
+        f"TBLPROPERTIES ('format-version'='{version}', 'write.merge.mode'='merge-on-read'{extra})"
+    ).collect()
+    session.sql(
+        f"INSERT INTO {table} SELECT CAST(id AS BIGINT) AS id, 'init' AS v FROM hundred"
+    ).collect()
+    return table
+
+
+def _disjoint_merges(table: str, keys: list[int]) -> list[str]:
+    return [
+        f"MERGE INTO {table} t USING (SELECT CAST({index} AS BIGINT) AS id, 'm{index}' AS v) s "
+        "ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v"
+        for index in keys
+    ]
+
+
+def _made_up_storm(
+    winners: list[int], landed: list[int], commits: int
+) -> tuple[list[Exception | None], tuple[list[list[Any]], list[list[Any]]]]:
+    from repark.errors import PySparkException
+
+    loser = PySparkException(
+        "DataInvalid => Found new conflicting delete files that can apply to records matching "
+        "TRUE: dv-0"
+    )
+    outcomes: list[Exception | None] = [None if key in winners else loser for key in range(8)]
+    rows = [[key, f"m{key}" if key in landed else "init"] for key in range(100)]
+    chain = [[1, None], *([commit + 2, commit + 1] for commit in range(commits))]
+    return outcomes, (rows, chain)
+
+
+def _check_made_up_storm(
+    outcomes: list[Exception | None],
+    after: tuple[list[list[Any]], list[list[Any]]],
+    label: str,
+) -> None:
+    _assert_serial_outcome(
+        _UNSCOPED["v3_8_disjoint_merges_snapshot"],
+        _writes(_disjoint_merges("t", list(range(8)))),
+        outcomes,
+        _made_up_storm([], [], 0)[1],
+        after,
+        label,
+    )
+
+
 @pytest.mark.parametrize("door", _DOORS)
 @pytest.mark.parametrize("mode", _MODES)
 @pytest.mark.parametrize("version", _VERSIONS)
@@ -215,7 +379,6 @@ def test_partition_scoped_storms_match_spark(
 def test_range_scoped_merges_match_spark(
     version: str, mode: str, door: str, tmp_path: Path
 ) -> None:
-    """Copy-on-write commits both disjoint-range MERGEs; merge-on-read refuses one, like Spark."""
     session, catalog = _session(tmp_path)
     tag = f"v{version}_{mode.replace('-', '')}"
     table = f"{catalog}.ns.um{version}_{mode.replace('-', '')}"
@@ -228,6 +391,11 @@ def test_range_scoped_merges_match_spark(
             f"INSERT INTO {table} SELECT CAST(id AS BIGINT) AS id, 'init' AS v FROM hundred "
             f"WHERE id >= {low} AND id < {high}"
         ).collect()
+    if mode == "merge-on-read":
+        label = f"{tag}_2_range_scoped_merges_unpartitioned"
+        statements = [_ours(sql, catalog) for sql in _SCOPED[label]["statements"]]
+        _assert_serial_storm(session, table, _SCOPED[label], statements, door, f"{label}/{door}")
+        return
     _replay_storm(session, catalog, f"{tag}_2_range_scoped_merges_unpartitioned", door)
     _assert_rows(session, catalog, f"{tag}_rows_after_2_range_scoped_merges", door)
 
@@ -238,31 +406,50 @@ def test_range_scoped_merges_match_spark(
 def test_disjoint_key_merges_refuse_like_spark(
     version: str, isolation: str, door: str, tmp_path: Path
 ) -> None:
-    """Eight MERGEs on disjoint keys with no target-only conjunct: one commits, as in Spark."""
     session, catalog = _session(tmp_path)
-    table = f"{catalog}.ns.mrg{version}_{isolation}"
-    extra = ", 'write.merge.isolation-level'='snapshot'" if isolation == "snapshot" else ""
-    session.sql(
-        f"CREATE TABLE {table} (id BIGINT, v STRING) USING iceberg "
-        f"TBLPROPERTIES ('format-version'='{version}', 'write.merge.mode'='merge-on-read'{extra})"
-    ).collect()
-    session.sql(
-        f"INSERT INTO {table} SELECT CAST(id AS BIGINT) AS id, 'init' AS v FROM hundred"
-    ).collect()
-    statements = [
-        f"MERGE INTO {table} t USING (SELECT CAST({index} AS BIGINT) AS id, 'm{index}' AS v) s "
-        "ON t.id = s.id WHEN MATCHED THEN UPDATE SET v = s.v"
-        for index in range(8)
-    ]
+    table = _disjoint_table(session, catalog, version, isolation)
     label = f"v{version}_8_disjoint_merges_{isolation}"
-    committed, losers = _storm([_merge_action(session, sql, door) for sql in statements])
-    _assert_storm(_UNSCOPED[label], committed, losers, f"{label}/{door}")
-    rows = _rows(
-        session,
-        f"SELECT count(*), sum(CASE WHEN v LIKE 'm%' THEN 1 ELSE 0 END), count(DISTINCT id) "
-        f"FROM {table}",
+    statements = _disjoint_merges(table, list(range(8)))
+    _assert_serial_storm(session, table, _UNSCOPED[label], statements, door, f"{label}/{door}")
+
+
+@pytest.mark.parametrize("door", _DOORS)
+@pytest.mark.parametrize("isolation", ["serializable", "snapshot"])
+@pytest.mark.parametrize("version", _VERSIONS)
+def test_a_merge_started_after_a_commit_commits_in_series(
+    version: str, isolation: str, door: str, tmp_path: Path
+) -> None:
+    session, catalog = _session(tmp_path)
+    table = _disjoint_table(session, catalog, version, isolation)
+    label = f"v{version}_8_disjoint_merges_{isolation}"
+    statements = _disjoint_merges(table, [0, 7])
+    committed = _assert_serial_storm(
+        session, table, _UNSCOPED[label], statements, door, f"{label}/{door}/late", late=1
     )
-    assert rows == _UNSCOPED[f"v{version}_rows_after_8_disjoint_merges_{isolation}"]["rows"]
+    assert committed == 2
+
+
+def test_serial_outcome_check_accepts_a_serial_double_commit() -> None:
+    outcomes, after = _made_up_storm([0, 6], [0, 6], 2)
+    _check_made_up_storm(outcomes, after, "serial")
+
+
+def test_serial_outcome_check_rejects_a_lost_update() -> None:
+    outcomes, after = _made_up_storm([0, 6], [0], 2)
+    with pytest.raises(AssertionError, match=r"lost: 2 commits, updated rows \[\[0, 'm0'\]\]"):
+        _check_made_up_storm(outcomes, after, "lost")
+
+
+def test_serial_outcome_check_rejects_a_duplicate_row() -> None:
+    outcomes, (rows, chain) = _made_up_storm([0], [0], 1)
+    with pytest.raises(AssertionError, match="duplicate: 101 rows and 100 ids after the storm"):
+        _check_made_up_storm(outcomes, ([*rows, [0, "init"]], chain), "duplicate")
+
+
+def test_serial_outcome_check_rejects_a_loser_that_reported_no_error() -> None:
+    outcomes, after = _made_up_storm([0, 6], [0], 1)
+    with pytest.raises(AssertionError, match=r"silent: 2 commits, updated rows \[\[0, 'm0'\]\]"):
+        _check_made_up_storm(outcomes, after, "silent")
 
 
 @pytest.mark.parametrize("door", _DOORS)

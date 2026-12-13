@@ -1,0 +1,1189 @@
+cell	grid.c2.del.exists.none.full
+request	4d520db842e7fe36d20d9fcbbdf32aa63827897d0a81da14ae4c16754e7fb1e7
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:17:59Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20001 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20001 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20001 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20001 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20001.k AND q.y > 20)
+read	ice.ns.t_20001
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	2314a5f99ec774c6046dc9b55f72ffc02deccfbb8cdb9c9b7e4f88faa2f70687
+end
+cell	grid.c2.del.notexists.none.full
+request	328a1f519784ffb1fcb6dfafc466b316febf69bbb36113e805fcc19e38f400e2
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20029 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20029 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20029 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20029 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20029.k AND q.y > 20)
+read	ice.ns.t_20029
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+digest	ee2e5c9466676b02d71aa7c37fc1fe116d1562f0982e8d22ce3c43c7a00b4574
+end
+cell	grid.c2.del.exists.bare.full
+request	41aa38630f0bb052bf3d29fc2744b30cbdc047c215cf21ef17f8e18c2494d2f2
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20005 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20005 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20005 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20005 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_20005 WHERE t_20005.k = ice.ns.t_20005.k AND t_20005.y > 20)
+read	ice.ns.t_20005
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	570b58cc30cb0b30bb6ca8266d6f3f9e35c2fdc718d5228ee95b10c99493c8ff
+end
+cell	grid.c2.del.exists.talias.full
+request	dd3c4035aa9c4944cdfb7569b3e53b7422fe9c4a58d7ff1fca18ac486938a5e0
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:09Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20013 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20013 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20013 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20013 AS a WHERE EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = ice.ns.t_20013.k AND a.y > 20)
+read	ice.ns.t_20013
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`ice`.`ns`.`t_20013`.`k`
+parameter	proposal	`a`.`k`, `a`.`y`
+context	fragment	87	102	1	87
+fragment	ice.ns.t_20013.k
+summary	== SQL (line 1, position 88) ==\n...FROM ice.ns.su AS a WHERE a.k = ice.ns.t_20013.k AND a.y > 20)\n                                   ^^^^^^^^^^^^^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t_20013`.`k` cannot be resolved. Did you mean one of the following? [`a`.`k`, `a`.`y`]. SQLSTATE: 42703
+shown	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t_20013`.`k` cannot be resolved. Did you mean one of the following? [`a`.`k`, `a`.`y`]. SQLSTATE: 42703; line 1 pos 87
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	7761f95b815acf5e675a83188333cbbc436aff10e4460f5d4759901b55664451
+end
+cell	grid.c2.del.in.case.full
+request	d1fb23db55973303ac43784b6a4c30db46558e87caf30534998e25378a849151
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:11Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20065 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20065 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20065 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20065 WHERE k IN (SELECT T_20065.k FROM ice.ns.su AS T_20065 WHERE T_20065.k = ice.ns.t_20065.k AND T_20065.y > 20)
+read	ice.ns.t_20065
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	098fe880f580ebca2e71cd2bc89345878ecd15f63d724ddba95bd4c050d1d82c
+end
+cell	grid.c2.del.notin.sibling.partial
+request	16e8448206245de342d914b8ea0630433e4df1c029946a83f61d44ea266f2a33
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20110 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20110 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20110 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20110 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ns.t_20110.k AND q.y > 20) AND EXISTS (SELECT 1 FROM ice.ns.sk AS t_20110 WHERE t_20110.y > 0)
+read	ice.ns.t_20110
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+digest	6f369d8c334d8a5c34f3852466e8a5567ce6be12f88e56a316c2bde3594308c1
+end
+cell	grid.c2.upd.exists.none.full
+request	44b8acc5ebf30c05f8022ce66763c7a2b8ae69b28fb5819bbdb5eab0fa4fe587
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:14Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20141 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20141 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20141 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20141 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20141.k AND q.y > 20)
+read	ice.ns.t_20141
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int -1)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', -1, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int -1)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', -1, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	c486fd6e80e357090dc7ca970b48a6c1ebe37e8cb50b2013daeb91bc569ea11c
+end
+cell	grid.c2.upd.notexists.bare.full
+request	ec86268b01f952c39107be5bc13aca70fda59121d6dfa2753bd3de7b228eaf3e
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20173 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20173 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20173 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20173 SET v = -1 WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS t_20173 WHERE t_20173.k = ice.ns.t_20173.k AND t_20173.y > 20)
+read	ice.ns.t_20173
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int -1)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', -1, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int -1)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', -1, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(int -1)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', -1, 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int -1)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', -1, 's', 'f', 'b', true)
+digest	c3241d769758c661588bd9487a5fa1f4b3a7ebc302e5a4304c37d02418be10c4
+end
+cell	grid.c2.upd.in.ns2.full
+request	d59d9116a2528104ca07eb9b380b168688ae96d818b36a556c1d1fe8407d500a
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20213 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20213 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20213 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+setup	CREATE TABLE ice.ns2.t_20213 (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns2.t_20213 VALUES (1, 10), (2, 25), (5, 60)
+question	UPDATE ice.ns.t_20213 SET v = -1 WHERE k IN (SELECT t_20213.k FROM ice.ns2.t_20213 WHERE t_20213.k = ice.ns.t_20213.k AND t_20213.y > 20)
+read	ice.ns.t_20213
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int -1)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', -1, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int -1)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', -1, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	548e511229cdc39dc78307e32b5b482542fc476a1991f321721465f09429be5f
+end
+cell	grid.c2.upd.scalar.none.full
+request	63c6444808d500c872c6406803b41406ec5d5f316f402ec63110e64566ba59c7
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:20Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20253 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20253 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20253 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20253 SET v = -1 WHERE v >= (SELECT max(q.y) FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20253.k)
+read	ice.ns.t_20253
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int -1)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', -1, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int -1)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', -1, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	efaf7777057a441dc718a1623ca9115b1eda99e396cf7b13e219929c0461928b
+end
+cell	grid.c2.x.upper_target
+request	dc9c9c527e82f7497a099091bcc9f121aa6c7f234560dddc62bb0a3d5e261d8b
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:22Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20309 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20309 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20309 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.T_20309 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_20309 WHERE t_20309.k = ice.ns.T_20309.k AND t_20309.y > 20)
+read	ice.ns.t_20309
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	TABLE_OR_VIEW_NOT_FOUND
+sqlstate	42P01
+template	The table or view <relationName> cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS.
+parameter	relationName	`ice`.`ns`.`T_20309`
+context	fragment	12	25	1	12
+fragment	ice.ns.T_20309
+summary	== SQL (line 1, position 13) ==\nDELETE FROM ice.ns.T_20309 WHERE EXISTS (SELECT 1 FROM ice...\n            ^^^^^^^^^^^^^^\n
+message	[TABLE_OR_VIEW_NOT_FOUND] The table or view `ice`.`ns`.`T_20309` cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS. SQLSTATE: 42P01
+shown	[TABLE_OR_VIEW_NOT_FOUND] The table or view `ice`.`ns`.`T_20309` cannot be found. Verify the spelling and correctness of the schema and catalog.\nIf you did not qualify the name with a schema, verify the current_schema() output, or qualify the name with the correct schema and catalog.\nTo tolerate the error on drop use DROP VIEW IF EXISTS or DROP TABLE IF EXISTS. SQLSTATE: 42P01; line 1 pos 12
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	f204533747e75670e35bf532b0d56347c46637872c1868efc56960859368bcc8
+end
+cell	grid.m2.del.exists.none.full
+request	280a37c0c9c2fd8db4a488c5161c4c1822b7848b43244117df8edb5081b3a01c
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:24Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20316 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20316 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20316 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20316 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20316.k AND q.y > 20)
+read	ice.ns.t_20316
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	665356fe1407e13ccba35b1224b34df496108dcd274f6f9df585680e0b7db983
+end
+cell	grid.m2.del.notexists.talias.short
+request	e095f18eb5da8e7cc1481031892a1e9e45096cf6c4ea00b1b18f6db078e0554d
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:25Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20358 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20358 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20358 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20358 AS a WHERE NOT EXISTS (SELECT 1 FROM ice.ns.su AS a WHERE a.k = a.k AND a.y > 20)
+read	ice.ns.t_20358
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	94ccaa7db7ee09c96f880e577f4c9dea271739e95fa6c979e62ddc875417ea91
+end
+cell	grid.m2.upd.exists.bare.full
+request	195498ecfc16f87eeb4729d498647a2f51c202b4c6e730d541503e01b616cee2
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:27Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20460 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20460 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20460 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20460 SET v = -1 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_20460 WHERE t_20460.k = ice.ns.t_20460.k AND t_20460.y > 20)
+read	ice.ns.t_20460
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int -1)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', -1, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int -1)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', -1, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	b84ade37253c31b66c2c5c10305c53e674daf093c6c2e7985c6903381e512e76
+end
+cell	grid.m2.upd.notin.none.full
+request	622040bc91b8d299faa40a7c6488d61bd6fc9742aca67e98e1182cc20e197ca1
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:28Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20540 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20540 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20540 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20540 SET v = -1 WHERE k NOT IN (SELECT q.k FROM ice.ns.su AS q WHERE q.k = ice.ns.t_20540.k AND q.y > 20)
+read	ice.ns.t_20540
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int -1)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', -1, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int -1)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', -1, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(int -1)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', -1, 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int -1)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', -1, 's', 'f', 'b', true)
+digest	3facdc4ca4376bbf49f22cc27b9e20b58a8258569bedc7fea38254b84acb2a17
+end
+cell	grid.m2.x.set_self
+request	5324d00fb3eb8068cd32a3fb54115fd4a81159df2dba310067d19a8507a44b99
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:30Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20618 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20618 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20618 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20618 SET b = k IN (SELECT ice.ns.t_20618.k FROM ice.ns.t_20618 WHERE ice.ns.t_20618.id = 1) WHERE id > 0
+read	ice.ns.t_20618
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY
+sqlstate	0A000
+template	Unsupported subquery expression: IN/EXISTS predicate subqueries can only be used in filters, joins, aggregations, window functions, projections, and UPDATE/MERGE/DELETE commands:\n<treeNode>
+parameter	treeNode	Expand [[1, null, null, null, null, null, _file#4734, _pos#4735L, _spec_id#4732, _partition#4733], [4, id#4716, k#4717, v#4718, s#4719, k#4717 IN (list#4715 []), null, null, null, null]], [__row_operation#4742, id#4743, k#4744, v#4745, s#4746, b#4747, _file#4748, _pos#4749L, _spec_id#4750, _partition#4751]\n:  +- Project [k#4722]\n:     +- Filter (id#4721 = 1)\n:        +- SubqueryAlias ice.ns.t_20618\n:           +- RelationV2[id#4721, k#4722, v#4723, s#4724, b#4725] ice.ns.t_20618\n+- Filter (id#4716 > 0)\n   +- RelationV2[id#4716, k#4717, v#4718, s#4719, b#4720, _file#4734, _pos#4735L, _spec_id#4732, _partition#4733] ice.ns.t_20618\n
+context	fragment	32	107	1	32
+fragment	IN (SELECT ice.ns.t_20618.k FROM ice.ns.t_20618 WHERE ice.ns.t_20618.id = 1)
+summary	== SQL (line 1, position 33) ==\n...UPDATE ice.ns.t_20618 SET b = k IN (SELECT ice.ns.t_20618.k FROM ice.ns.t_20618 WHERE ice.ns.t_20618.id = 1) WHERE id > 0\n                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n
+message	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY] Unsupported subquery expression: IN/EXISTS predicate subqueries can only be used in filters, joins, aggregations, window functions, projections, and UPDATE/MERGE/DELETE commands:\nExpand [[1, null, null, null, null, null, _file#4734, _pos#4735L, _spec_id#4732, _partition#4733], [4, id#4716, k#4717, v#4718, s#4719, k#4717 IN (list#4715 []), null, null, null, null]], [__row_operation#4742, id#4743, k#4744, v#4745, s#4746, b#4747, _file#4748, _pos#4749L, _spec_id#4750, _partition#4751]\n:  +- Project [k#4722]\n:     +- Filter (id#4721 = 1)\n:        +- SubqueryAlias ice.ns.t_20618\n:           +- RelationV2[id#4721, k#4722, v#4723, s#4724, b#4725] ice.ns.t_20618\n+- Filter (id#4716 > 0)\n   +- RelationV2[id#4716, k#4717, v#4718, s#4719, b#4720, _file#4734, _pos#4735L, _spec_id#4732, _partition#4733] ice.ns.t_20618\n SQLSTATE: 0A000
+shown	[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_IN_EXISTS_SUBQUERY] Unsupported subquery expression: IN/EXISTS predicate subqueries can only be used in filters, joins, aggregations, window functions, projections, and UPDATE/MERGE/DELETE commands:\nExpand [[1, null, null, null, null, null, _file#4734, _pos#4735L, _spec_id#4732, _partition#4733], [4, id#4716, k#4717, v#4718, s#4719, k#4717 IN (list#4715 []), null, null, null, null]], [__row_operation#4742, id#4743, k#4744, v#4745, s#4746, b#4747, _file#4748, _pos#4749L, _spec_id#4750, _partition#4751]\n:  +- Project [k#4722]\n:     +- Filter (id#4721 = 1)\n:        +- SubqueryAlias ice.ns.t_20618\n:           +- RelationV2[id#4721, k#4722, v#4723, s#4724, b#4725] ice.ns.t_20618\n+- Filter (id#4716 > 0)\n   +- RelationV2[id#4716, k#4717, v#4718, s#4719, b#4720, _file#4734, _pos#4735L, _spec_id#4732, _partition#4733] ice.ns.t_20618\n SQLSTATE: 0A000; line 1 pos 32
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	23d22ada66330a11c95c3148bb43237b951b5d34da4ab359d7d43a6a80a78d27
+end
+cell	grid.a2.del.in.bare.full
+request	b7ffd8235e6f416b7addbd60a667d55660f629af5f8aa7df71cd9a84fc5b4d2c
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:31Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.ansi.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20640 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_20640 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20640 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20640 WHERE k IN (SELECT t_20640.k FROM ice.ns.su AS t_20640 WHERE t_20640.k = ice.ns.t_20640.k AND t_20640.y > 20)
+read	ice.ns.t_20640
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	5c7464c8d8fdc12f0cfa0616fc4f66518beb6f07cb7f2bd1e436d15c56954de0
+end
+cell	grid.v3.del.exists.case.full
+request	1172190203e76e83b41ec3c7913b53342b8c6f1b793013d5bb85c80db66d8354
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:33Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20656 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20656 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20656 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_20656 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS T_20656 WHERE T_20656.k = ice.ns.t_20656.k AND T_20656.y > 20)
+read	ice.ns.t_20656
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	fb070d04d0310b05d035802eaa0748285e715e90b9f5c6ecaeb3bae6f66279d5
+end
+cell	grid.v3.upd.in.bare.short
+request	473b9d716323635bcb22d45d3186e426841f3a28f6f5e2d85a0a4d64ff10cd4c
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:34Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_20669 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '3', 'write.delete.mode' = 'merge-on-read', 'write.update.mode' = 'merge-on-read', 'write.merge.mode' = 'merge-on-read')
+setup	INSERT INTO ice.ns.t_20669 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_20669 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	UPDATE ice.ns.t_20669 SET v = -1 WHERE k IN (SELECT t_20669.k FROM ice.ns.su AS t_20669 WHERE t_20669.k = t_20669.k AND t_20669.y > 20)
+read	ice.ns.t_20669
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int -1)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', -1, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int -1)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', -1, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	74db98fb66354083532f8d83f1384609a8098f183580f42b3a0190dffe8aeb5d
+end
+cell	grid.c2x.x2.al_same_name_shadow
+request	279796c350b60308ae0666b1fd5f517c45682741f6051dc4a4b9855f5faccc77
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T19:18:36Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	table
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.sn (x INT) USING iceberg
+setup	INSERT INTO ice.ns.sn VALUES (1), (NULL)
+setup	CREATE TABLE ice.ns.s1 (x INT) USING iceberg
+setup	INSERT INTO ice.ns.s1 VALUES (1), (4)
+setup	CREATE TABLE ice.ns.se (x INT) USING iceberg
+setup	CREATE TABLE ice.ns.sk (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.sk VALUES (1, 100), (2, 200), (NULL, 300), (4, NULL), (4, 400)
+setup	CREATE TABLE ice.ns.su (k INT, y INT) USING iceberg
+setup	INSERT INTO ice.ns.su VALUES (1, 10), (2, 25), (5, 60)
+setup	CREATE NAMESPACE ice.ns2
+setup	CREATE TABLE ice.ns.t_21003 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg TBLPROPERTIES ('format-version' = '2', 'write.delete.mode' = 'copy-on-write', 'write.update.mode' = 'copy-on-write', 'write.merge.mode' = 'copy-on-write')
+setup	INSERT INTO ice.ns.t_21003 VALUES (1, 1, 10, 'a', true), (2, 2, 20, 'b', false), (3, NULL, 30, 'c', NULL)
+setup	INSERT INTO ice.ns.t_21003 VALUES (4, 4, NULL, NULL, true), (5, 5, 60, 'ab', false), (6, -1, 70, 'f', true)
+question	DELETE FROM ice.ns.t_21003 AS t_21003 WHERE EXISTS (SELECT 1 FROM ice.ns.su AS t_21003 WHERE t_21003.k = ice.ns.t_21003.k AND t_21003.y > 20)
+read	ice.ns.t_21003
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.catalyst.ExtendedAnalysisException
+condition	UNRESOLVED_COLUMN.WITH_SUGGESTION
+sqlstate	42703
+template	A column, variable, or function parameter with name <objectName> cannot be resolved. Did you mean one of the following? [<proposal>].
+parameter	objectName	`ice`.`ns`.`t_21003`.`k`
+parameter	proposal	`t_21003`.`k`, `t_21003`.`y`
+context	fragment	105	120	1	105
+fragment	ice.ns.t_21003.k
+summary	== SQL (line 1, position 106) ==\n...su AS t_21003 WHERE t_21003.k = ice.ns.t_21003.k AND t_21003.y > 20)\n                                   ^^^^^^^^^^^^^^^^\n
+message	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t_21003`.`k` cannot be resolved. Did you mean one of the following? [`t_21003`.`k`, `t_21003`.`y`]. SQLSTATE: 42703
+shown	[UNRESOLVED_COLUMN.WITH_SUGGESTION] A column, variable, or function parameter with name `ice`.`ns`.`t_21003`.`k` cannot be resolved. Did you mean one of the following? [`t_21003`.`k`, `t_21003`.`y`]. SQLSTATE: 42703; line 1 pos 105
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+order	sorted
+row	(int 1)	(int 1)	(int 10)	"a"	true
+literal	NAMED_STRUCT('id', 1, 'k', 1, 'v', 10, 's', 'a', 'b', true)
+row	(int 2)	(int 2)	(int 20)	"b"	false
+literal	NAMED_STRUCT('id', 2, 'k', 2, 'v', 20, 's', 'b', 'b', false)
+row	(int 3)	(null int)	(int 30)	"c"	(null boolean)
+literal	NAMED_STRUCT('id', 3, 'k', CAST(NULL AS INT), 'v', 30, 's', 'c', 'b', CAST(NULL AS BOOLEAN))
+row	(int 4)	(int 4)	(null int)	(null string)	true
+literal	NAMED_STRUCT('id', 4, 'k', 4, 'v', CAST(NULL AS INT), 's', CAST(NULL AS STRING), 'b', true)
+row	(int 5)	(int 5)	(int 60)	"ab"	false
+literal	NAMED_STRUCT('id', 5, 'k', 5, 'v', 60, 's', 'ab', 'b', false)
+row	(int 6)	(int -1)	(int 70)	"f"	true
+literal	NAMED_STRUCT('id', 6, 'k', -1, 'v', 70, 's', 'f', 'b', true)
+digest	ce600ece7839a76cac0fe6103b149bc3a7ad58dce5979629344f015e4e42aaee
+end

@@ -18,7 +18,7 @@ from repark.errors import PySparkTypeError, PySparkValueError
 from repark.spark._idents import quote_column_sql_expr as _quote_column_sql_expr
 from repark.spark._idents import sql_string_literal
 from repark.spark.column import Column
-from repark.spark.functions_lit import _lit_spark_display, _lit_sql_expr
+from repark.spark.functions_lit import _lit_datetime, _lit_spark_display, _lit_sql_expr
 from repark.spark.udtf import UserDefinedTableFunction, udtf
 
 
@@ -75,19 +75,7 @@ def lit(value: Any) -> Column:
         value = value.value
     # Temporal literals: native PyColumn.literal is scalar-only; lower via SQL DATE/TIMESTAMP/TIME.
     if isinstance(value, datetime.datetime):
-        # Naive wall-clock; tz-aware → UTC then strip tz for DF TIMESTAMP literal.
-        if value.tzinfo is not None:
-            value = value.astimezone(datetime.UTC).replace(tzinfo=None)
-        text = value.strftime("%Y-%m-%d %H:%M:%S.%f").rstrip("0").rstrip(".")
-        parts = _native.PyColumnParts.lit_timestamp(text)
-        return Column(
-            parts[0],
-            spark_display=text,
-            projection_name=text,
-            stable_name=False,
-            sql_expr=parts[1],
-            is_foldable=True,
-        )
+        return _lit_datetime(value)
     if isinstance(value, datetime.date):
         parts = _native.PyColumnParts.lit_date(value.isoformat())
         return Column(

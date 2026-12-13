@@ -1,0 +1,602 @@
+cell	d1.more.0
+request	1d8bea6b6020382929fe0b46c344ce4da68797cba0b229ae3c98e96b2dc54caa
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:03Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1Y) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	1	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	2	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	3	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	4	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	5	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	6	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	7	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+digest	27e5c8371e530a23bc671114189f226b98bffb93575a377a8dd4e4a449a514b9
+end
+cell	d1.more.1
+request	4640f4f83109e9b5f2730919eec1a025e0d60f1ef295e9f403d7cc0d2cf19915
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:04Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1S) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	1	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	2	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	3	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	4	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	5	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	6	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+tuple	7	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lag
+digest	678c2b7ec10c305ec44e057618f9afe42a2661390f4da5655296e1b0a15756f4
+end
+cell	d1.more.2
+request	6fb5520cb49cd3e5e8c8ad3b72906f47aff905d83172fe9861596d0d06f28161
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:05Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead(c0, 2Y) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	1	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	2	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	3	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	4	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	5	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	6	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	7	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+digest	55eeced203668357101fcceccbdebe77965edfc12109be11ebd69b14aac7c57e
+end
+cell	d1.more.3
+request	7602263f9cd0219daf43cf6309620dc1561096074dd11e98317448a14895a96a
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:06Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead(c0, 2S) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	1	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	2	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	3	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	4	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	5	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	6	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+tuple	7	both	refused	_LEGACY_ERROR_TEMP_1035	prettyName=lead
+digest	f84e59c4541bff40aafab9dbc1b67a0ed6bc6fcc2f5d6a1185e1ec6410ee8a01
+end
+cell	d1.more.4
+request	101281d1a1947e484ff1817bb05fd5b2d94bb07108957c989a9ee061991b8d7c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag({0}, 1, NULL, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(col 1)	int	true	lag(c0, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	1	both	typed	(col 2)	int	true	lag(c1, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	2	both	typed	(col 2)	string	true	lag(c2, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	3	both	typed	(col 2)	byte	true	lag(c3, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	4	both	typed	(col 2)	short	true	lag(c4, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	5	both	typed	(col 2)	boolean	true	lag(c5, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	6	both	typed	(col 2)	(decimal 2 1)	true	lag(c6, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+tuple	7	both	typed	(col 2)	(decimal 10 2)	true	lag(c7, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -1 FOLLOWING AND -1 FOLLOWING)
+digest	8cd3a699f2bec49f9b60b9d4b397655f21f70e5af8cb7eaa4230f7c56b7f72a2
+end
+cell	d1.more.5
+request	2bcd0b963c5839e7e687c4a53bd4966d06f3e2210d132d8c907c67f7a44ed8f1
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:07Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead({0}, 1, NULL, false) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(col 1)	int	true	lead(c0, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	1	both	typed	(col 2)	int	true	lead(c1, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	2	both	typed	(col 2)	string	true	lead(c2, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	3	both	typed	(col 2)	byte	true	lead(c3, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	4	both	typed	(col 2)	short	true	lead(c4, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	5	both	typed	(col 2)	boolean	true	lead(c5, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	6	both	typed	(col 2)	(decimal 2 1)	true	lead(c6, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+tuple	7	both	typed	(col 2)	(decimal 10 2)	true	lead(c7, 1, NULL) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN 1 FOLLOWING AND 1 FOLLOWING)
+digest	97c934e09c64b695b9dc4a13fbe4abc1611bfd2b7acb8404d16a97439f95c4b3
+end
+cell	d1.more.6
+request	c1ca18af7c7527b4dba9fdc94e3dbd70d1c53cd342018afbd3ed65ac6532b8dd
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:08Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1, c0, {0}) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c0"	parameter=`ignoreNulls`
+tuple	1	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c1"	parameter=`ignoreNulls`
+tuple	2	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c2"	parameter=`ignoreNulls`
+tuple	3	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c3"	parameter=`ignoreNulls`
+tuple	4	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c4"	parameter=`ignoreNulls`
+tuple	5	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c5"	parameter=`ignoreNulls`
+tuple	6	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c6"	parameter=`ignoreNulls`
+tuple	7	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="c7"	parameter=`ignoreNulls`
+digest	0eb514c0d3846ffc309a1a3b308b30eacdc04c19f865526bb1d91bc7da4be7e1
+end
+cell	d1.more.7
+request	432deb4e511839bb3f17dcb8a415e3706ccb0441361318674ea5daba1fd1719f
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:10Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lead(c0, 1, NULL, 'true') OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	1	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	2	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	3	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	4	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	5	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	6	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+tuple	7	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lead`	invalidValue="true"	parameter=`ignoreNulls`
+digest	9ef2c0b9260b20888556049104ae9cd48c929a2d8934358da723a1ccec543be3
+end
+cell	d1.more.8
+request	93a0c5ebc189db522fc6b662d5f86ddb8666f5068c5c73aa434f16d25d638076
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:12Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag(c0, 1, NULL, NULL) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	1	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	2	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	3	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	4	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	5	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	6	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+tuple	7	both	refused	INVALID_PARAMETER_VALUE.BOOLEAN	functionName=`lag`	invalidValue="NULL"	parameter=`ignoreNulls`
+digest	c51fbe98773fd3d3398f467161acdab6d05e55877900a18b96130c7f956363b2
+end
+cell	d1.more.9
+request	3ab00cdf6328fce2f89792bc8d39a78e340f25ea0d12702111e40872c5e49b31
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT lag({0}, 2, {0}, true) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(col 1)	int	false	lag(c0, 2, c0) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	1	both	typed	(col 2)	int	true	lag(c1, 2, c1) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	2	both	typed	(col 2)	string	false	lag(c2, 2, c2) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	3	both	typed	(col 2)	byte	false	lag(c3, 2, c3) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	4	both	typed	(col 2)	short	false	lag(c4, 2, c4) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	5	both	typed	(col 2)	boolean	false	lag(c5, 2, c5) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	6	both	typed	(col 2)	(decimal 2 1)	false	lag(c6, 2, c6) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+tuple	7	both	typed	(col 2)	(decimal 10 2)	true	lag(c7, 2, c7) OVER (ORDER BY c0 ASC NULLS FIRST ROWS BETWEEN -2 FOLLOWING AND -2 FOLLOWING)
+digest	87cb38fe8541be3b0a47bbc3df7ba761a335ad400d68612692fdb57c9c3c2a2c
+end
+cell	d1.more.10
+request	64068c7b35c189427eb2620016c0c13aee2a031754278f83b7b7b640bf15424c
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT ntile(2Y) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="TINYINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+digest	c1c07a58be0e2ffe9037ea1d50c9f6a91cbe28da5d3bd65510e01ed7e5f109e7
+end
+cell	d1.more.11
+request	ea06794253da7d5d4e94fd2ed98bf23eeeb7eeeebd128069e2609e249f1e32be
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT ntile(2S) OVER (ORDER BY c0) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	1	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	2	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	3	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	4	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	6	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+tuple	7	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="2"	inputType="SMALLINT"	paramIndex=first	requiredType="INT"	sqlExpr="ntile(2)"
+digest	735e059aef1c20d1a9a9a7d90d7d2700ea425a5d7a6771f6bda6427c19e7b107
+end
+cell	d1.more.12
+request	04e5c70dd50dfbbce270e50ad8b8e8ea17a1034c861bad8a59fb64f0975fb4be
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:16Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, 1Y) FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit 1Y byte)))	int	true	round(c0, 1)
+tuple	1	both	typed	(Round (col 1) (cast int (lit 1Y byte)))	int	true	round(c1, 1)
+tuple	2	both	typed	(Round (cast double (col 2)) (cast int (lit 1Y byte)))	double	true	round(c2, 1)
+tuple	3	both	typed	(Round (col 3) (cast int (lit 1Y byte)))	byte	true	round(c3, 1)
+tuple	4	both	typed	(Round (col 4) (cast int (lit 1Y byte)))	short	true	round(c4, 1)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC"	sqlExpr="round(c5, 1)"
+tuple	6	both	typed	(Round (col 6) (cast int (lit 1Y byte)))	(decimal 3 1)	true	round(c6, 1)
+tuple	7	both	typed	(Round (col 7) (cast int (lit 1Y byte)))	(decimal 10 1)	true	round(c7, 1)
+digest	af6409d54c742896a2b80a33fec03f4b61da8861f6622d7ab34781069e32c458
+end
+cell	d1.more.13
+request	f83d6f51fba2bf5d5f748c3d01a6d881b402efb50128b6e4d81237973b323bc6
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, ' 2.0 ') FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit ' 2.0 ' string)))	int	true	round(c0,  2.0 )
+tuple	1	both	typed	(Round (col 1) (cast int (lit ' 2.0 ' string)))	int	true	round(c1,  2.0 )
+tuple	2	both	typed	(Round (cast double (col 2)) (cast int (lit ' 2.0 ' string)))	double	true	round(c2,  2.0 )
+tuple	3	both	typed	(Round (col 3) (cast int (lit ' 2.0 ' string)))	byte	true	round(c3,  2.0 )
+tuple	4	both	typed	(Round (col 4) (cast int (lit ' 2.0 ' string)))	short	true	round(c4,  2.0 )
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC"	sqlExpr="round(c5,  2.0 )"
+tuple	6	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression=' 2.0 '	sourceType="STRING"	targetType="INT"
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit ' 2.0 ' string)))	(decimal 3 1)	true	round(c6,  2.0 )
+tuple	7	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression=' 2.0 '	sourceType="STRING"	targetType="INT"
+tuple	7	legacy	typed	(Round (col 7) (cast int (lit ' 2.0 ' string)))	(decimal 11 2)	true	round(c7,  2.0 )
+digest	6dd74ec1b27e67d99cbb0bfbcfcf7077a770bc3880bf4013e702dbd0047ff5b4
+end
+cell	d1.more.14
+request	c1a84df20d5e3065de7402452ab203ade14307fa88a95fdbb0770b5918044f99
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:17Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, '3000000000') FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '3000000000' string)))	int	true	round(c0, 3000000000)
+tuple	1	both	typed	(Round (col 1) (cast int (lit '3000000000' string)))	int	true	round(c1, 3000000000)
+tuple	2	both	typed	(Round (cast double (col 2)) (cast int (lit '3000000000' string)))	double	true	round(c2, 3000000000)
+tuple	3	both	typed	(Round (col 3) (cast int (lit '3000000000' string)))	byte	true	round(c3, 3000000000)
+tuple	4	both	typed	(Round (col 4) (cast int (lit '3000000000' string)))	short	true	round(c4, 3000000000)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC"	sqlExpr="round(c5, 3000000000)"
+tuple	6	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='3000000000'	sourceType="STRING"	targetType="INT"
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit '3000000000' string)))	(decimal 2 0)	true	round(c6, 3000000000)
+tuple	7	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='3000000000'	sourceType="STRING"	targetType="INT"
+tuple	7	legacy	typed	(Round (col 7) (cast int (lit '3000000000' string)))	(decimal 9 0)	true	round(c7, 3000000000)
+digest	270fe29eb1edc24173a54dad9b42472f54e2e410eb468533caa3e84f22b5100f
+end
+cell	d1.more.15
+request	14107035f73e7e34416a189eb60c5e7be23e0ae257ecba6c28e4a1da1bb5c486
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, '-2.9') FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '-2.9' string)))	int	true	round(c0, -2.9)
+tuple	1	both	typed	(Round (col 1) (cast int (lit '-2.9' string)))	int	true	round(c1, -2.9)
+tuple	2	both	typed	(Round (cast double (col 2)) (cast int (lit '-2.9' string)))	double	true	round(c2, -2.9)
+tuple	3	both	typed	(Round (col 3) (cast int (lit '-2.9' string)))	byte	true	round(c3, -2.9)
+tuple	4	both	typed	(Round (col 4) (cast int (lit '-2.9' string)))	short	true	round(c4, -2.9)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC"	sqlExpr="round(c5, -2.9)"
+tuple	6	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='-2.9'	sourceType="STRING"	targetType="INT"
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit '-2.9' string)))	(decimal 3 0)	true	round(c6, -2.9)
+tuple	7	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression='-2.9'	sourceType="STRING"	targetType="INT"
+tuple	7	legacy	typed	(Round (col 7) (cast int (lit '-2.9' string)))	(decimal 9 0)	true	round(c7, -2.9)
+digest	b1026dcc4674a2a1a944da7bf5b8d79dfeeab910af73764a19fc179c1f1f8e9c
+end
+cell	d1.more.16
+request	b07a77637cb913e48ac2f5d07b324bd43b3776a2f21c5c8282331ac50a9bc4fb
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:18Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT bround({0}, '+1') FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(BRound (col 0) (cast int (lit '+1' string)))	int	true	bround(c0, +1)
+tuple	1	both	typed	(BRound (col 1) (cast int (lit '+1' string)))	int	true	bround(c1, +1)
+tuple	2	both	typed	(BRound (cast double (col 2)) (cast int (lit '+1' string)))	double	true	bround(c2, +1)
+tuple	3	both	typed	(BRound (col 3) (cast int (lit '+1' string)))	byte	true	bround(c3, +1)
+tuple	4	both	typed	(BRound (col 4) (cast int (lit '+1' string)))	short	true	bround(c4, +1)
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC"	sqlExpr="bround(c5, +1)"
+tuple	6	both	typed	(BRound (col 6) (cast int (lit '+1' string)))	(decimal 3 1)	true	bround(c6, +1)
+tuple	7	both	typed	(BRound (col 7) (cast int (lit '+1' string)))	(decimal 10 1)	true	bround(c7, +1)
+digest	338528785a881062690a9b36880e2271194bbb4578344f15f9b149cf4f0d422f
+end
+cell	d1.more.17
+request	e539ba9713cc669c591ad25f2e91fcb5067058879e79e454de05989834dd838d
+spark	4.1.2
+recorder	1
+recorded	2026-12-08T09:57:19Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+kind	typing
+entry	unary
+setup	CREATE TEMPORARY VIEW p AS SELECT 1 AS c0, CAST(NULL AS INT) AS c1, 'x' AS c2, CAST(1 AS TINYINT) AS c3, CAST(1 AS SMALLINT) AS c4, true AS c5, CAST(1.5 AS DECIMAL(2,1)) AS c6, CAST(NULL AS DECIMAL(10,2)) AS c7
+question	SELECT round({0}, '') FROM p
+outcome	answered
+column	(field "c0" int false)
+column	(field "c1" int true)
+column	(field "c2" string false)
+column	(field "c3" byte false)
+column	(field "c4" short false)
+column	(field "c5" boolean false)
+column	(field "c6" (decimal 2 1) false)
+column	(field "c7" (decimal 10 2) true)
+tuple	0	both	typed	(Round (col 0) (cast int (lit '' string)))	int	true	round(c0, )
+tuple	1	both	typed	(Round (col 1) (cast int (lit '' string)))	int	true	round(c1, )
+tuple	2	both	typed	(Round (cast double (col 2)) (cast int (lit '' string)))	double	true	round(c2, )
+tuple	3	both	typed	(Round (col 3) (cast int (lit '' string)))	byte	true	round(c3, )
+tuple	4	both	typed	(Round (col 4) (cast int (lit '' string)))	short	true	round(c4, )
+tuple	5	both	refused	DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE	inputSql="c5"	inputType="BOOLEAN"	paramIndex=first	requiredType="NUMERIC"	sqlExpr="round(c5, )"
+tuple	6	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression=''	sourceType="STRING"	targetType="INT"
+tuple	6	legacy	typed	(Round (col 6) (cast int (lit '' string)))	(decimal 2 0)	true	round(c6, )
+tuple	7	ansi	refused	CAST_INVALID_INPUT	ansiConfig="spark.sql.ansi.enabled"	expression=''	sourceType="STRING"	targetType="INT"
+tuple	7	legacy	typed	(Round (col 7) (cast int (lit '' string)))	(decimal 9 0)	true	round(c7, )
+digest	1dfe6780b1cbc3ca767e2c696ef47a57b67b27099d87c9cd344f01e753f014b5
+end

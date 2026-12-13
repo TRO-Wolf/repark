@@ -23,8 +23,10 @@ replaces it whole, with its own provenance here.
 | `reports/<date>-<base8>-to-<head8>.json.gz` + `.md` | one comparison: moved on, moved off, changed, by lane and id |
 
 Committed: [the 2026-11-21 baseline](scoreboards/2026-11-21-dac2af61.md),
-[main `9df269acb` on 2026-11-27](scoreboards/2026-11-27-9df269ac.md), and
-[their comparison](reports/2026-11-27-dac2af61-to-9df269ac.md).
+[main `9df269acb` on 2026-11-27](scoreboards/2026-11-27-9df269ac.md),
+[main `a93d0bedc` on 2026-12-10](scoreboards/2026-12-10-a93d0bed.md), and their comparisons:
+[2026-11-21 to 2026-11-27](reports/2026-11-27-dac2af61-to-9df269ac.md) and
+[2026-11-27 to 2026-12-10](reports/2026-12-10-9df269ac-to-a93d0bed.md).
 
 ## Provenance and the rules applied when it was stored (2026-11-27)
 

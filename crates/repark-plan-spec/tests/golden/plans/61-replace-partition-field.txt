@@ -1,0 +1,16 @@
+ALTER TABLE sc.ns.p2 REPLACE PARTITION FIELD CAT WITH bucket(2, id)
+
+(AlterTable @0-66/1:0
+  :name ["sc" "ns" "p2"]
+  :action (ReplacePartitionField
+    :from (Column @45-47/1:45 :name ["CAT"] :plan_id - :metadata false)
+    :to (Call @54-66/1:54
+      :name ["bucket"]
+      :args [(Literal @61-61/1:61 :value (int 2))
+        (Column @64-65/1:64 :name ["id"] :plan_id - :metadata false)]
+      :distinct false
+      :filter -
+      :nulls Unspecified
+      :within_group []
+      :scope Any)
+    :name -))

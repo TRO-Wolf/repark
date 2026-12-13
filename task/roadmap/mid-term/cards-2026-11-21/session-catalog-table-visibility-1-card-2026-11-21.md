@@ -55,7 +55,7 @@ Read and measured locally, not live. The measurements are the diagnosis's own pr
 - In the fork's `resolve_table` (`schema.rs:146-149`), when the name is missing from the list, call `catalog.load_table(ident)` once. On success, insert the name and return the provider. On `TableNotFound` or `NoSuchNamespace`, return `Ok(None)`. On any other error, propagate it loudly, by name. This matches Spark's `loadTable` shape.
 - Alternative on the RePark side: a wrapping `SchemaProvider` in `provider.rs` that, on a miss, refreshes that one namespace (`refresh_namespace`) and retries once. It needs no fork pin, but it pays a full `list_tables` per miss.
 - Either shape keeps today's listing for `SHOW TABLES` and leaves the hadoop alias alone. Hadoop needs its own owner ruling (HADOOP-FACADE-FRESH-SESSION-1).
-- The case-sensitivity pins (`crates/repark-spark/src/tests/casesens_true.rs:290-300`) must still refuse a case-mismatched name. The fallback must not case-fold.
+- The case-sensitivity pins (`crates/repark-spark/tests/unit/casesens_true.rs:290-300`) must still refuse a case-mismatched name. The fallback must not case-fold.
 
 **ENC-1 note.**
 

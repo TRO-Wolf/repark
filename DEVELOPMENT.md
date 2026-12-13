@@ -42,14 +42,15 @@ The Spark door parses floating-point SQL literals (e.g. `1.5`) as DECIMAL, match
 | Command | What it does |
 |---|---|
 | `make ci` | **The canonical fast gate.** fmt-check + clippy + panic/async bans + crate dependency policy + lib.rs thinness + Rust source file-size (`scripts/check_rust_file_size.py`) + Python source file-size and facade thinness (`scripts/check_lib_py.py`) + structural manifest + `cargo check` + ruff lint/format + uv-lock check + toml + spell. The Python suites run outside `make ci`: the parity harness as `make py-test` (isolated `uv` env, no native build; it carries the CAP-1 and REG-1 mirror pins, so a ceiling ratchet or a registry-prose edit reds locally instead of on the PR), and the facade suite as `make py-test-facade`. CI runs the parity harness in its Python job and the facade suite in its smoke workflow (`smoke.yml`). Mirrors the CI `ci.yml` job. |
-| `make test` | The **Rust workspace** suite — `cargo nextest run --locked --workspace`, then the doctests with `cargo test --locked --workspace --doc`, because nextest does not run doctests — and that is deliberately all of it. nextest runs every test in its own process, across all cores and every test binary at once, and reports every failure in one run; its profile is [.config/nextest.toml](.config/nextest.toml), with the reasons in [.config/map.md](.config/map.md) (CI-SPEED-B, 2026-10-18). The Python suites need something the Rust runner cannot give them (see below). |
+| `make test` | The **Rust workspace** suite — `cargo nextest run --locked --workspace` minus the engine crates (the `--exclude` list `scripts/check_crate_dag.py --engine-excludes` prints), then `scripts/run_doctests.py`, which runs `cargo test --locked --workspace --doc` with the same exclusions only when a doctest exists, because nextest does not run doctests — and that is deliberately all of it. nextest runs every test in its own process, across all cores and every test binary at once, and reports every failure in one run; its profile is [.config/nextest.toml](.config/nextest.toml), with the reasons in [.config/map.md](.config/map.md) (CI-SPEED-B, 2026-10-18). The Python suites need something the Rust runner cannot give them (see below). |
+| `make engine-check` | fmt, clippy (the `rust-clippy` and `rust-panic-ban` lint sets) and nextest over the engine crates of [docs/engine/](docs/engine/map.md); `CRATE=<name>` for one. The same three targets are ci.yml's `engine crates (fmt + clippy + test)` job. |
 | `make verify` | `ci` + `test` — full local verification. **A change is not done until `make verify` is green** and each touched directory's `map.md`, where one exists, is current. |
-| `make py-test-facade` | The **facade** suite (`python/repark/tests`) against the real native module: provisions the four declared extras (`numpy`, `pandas`, `polars`, `ml-ext`) from `uv.lock`, runs `maturin develop --profile ci` (the opt-level-2 profile the CI wheel is built with; measured 2026-10-18 on this suite: 24 min under eight workers against 69 min for the debug build; `FACADE_PROFILE=dev` restores the debug build), then pytest under sixteen `pytest-xdist` workers (`-n $(FACADE_WORKERS)`, default 16, with `--dist loadgroup --maxschedchunk=8`; measured 2026-10-19: 6:41 against 23:53 under eight `load` workers; the worker plugin comes from the root `dev` group). Run it when you touch the facade — `make verify` does not. |
+| `make py-test-facade` | The **facade** suite (`python/repark/tests`) against the real native module: provisions the four declared extras (`numpy`, `pandas`, `polars`, `ml-ext`) from `uv.lock`, runs `maturin develop --profile ci` (the profile the CI wheel is built with; measured 2026-10-18 on this suite: 24 min under eight workers against 69 min for the debug build; `FACADE_PROFILE=dev` restores the debug build), then pytest under sixteen `pytest-xdist` workers (`-n $(FACADE_WORKERS)`, default 16, with `--dist loadgroup --maxschedchunk=8`; measured 2026-10-19: 6:41 against 23:53 under eight `load` workers; the worker plugin comes from the root `dev` group). Run it when you touch the facade — `make verify` does not. |
 | `make py-test` | The **parity** harness (`python/repark-parity/tests`) — pyarrow + pydantic (PYC-4), no native build, no JVM. Mirrors the CI step. |
 | `make py-test-parity-cap` | The CAP-1 size-gate pins file alone (`python/repark-parity/tests/test_cap_1_source_file_line_cap.py`) in the same isolated `uv` env as `make py-test` — measured 1.4 s at PREFLIGHT-PARITY-1 (2026-09-09). A gate row that drifts from its file reds here, in `preflight`, instead of on CI's Python job (#427). |
 | `make py-test-facade-fast` | `make py-test-facade` with `-m "not slow"`: skips the 19 files marked `slow` (each over 30 s of suite time, together 82 % of the wall; 89 s against 739 s at 16 workers when measured 2026-10-19). Not in `preflight`; CI (`smoke.yml`) and `make py-test-facade` run everything. |
 | `make py-test-dbt` | The **dbt-adapter** suite (`python/dbt-repark/tests`) — provisions `dbt-core` + `dbt-spark` at their pinned versions and runs against the native module `py-test-facade` builds. In `preflight`, not in `ci` (`ci` is native-build-free). No CI job runs it yet; see below. |
-| `make preflight` | The pre-PR gate: `verify` + the facade suite (`make py-test-facade`) + the CAP-1 size-gate pins (`make py-test-parity-cap`) + the dbt-adapter suite (`make py-test-dbt`) + the security/workflow gates CI also runs. Roster: [AGENTS.md](AGENTS.md) "Verify before done". |
+| `make preflight` | The pre-PR gate: `verify` + the facade suite (`make py-test-facade`) + the CAP-1 size-gate pins (`make py-test-parity-cap`) + the dbt-adapter suite (`make py-test-dbt`) + the security/workflow gates CI also runs. Roster: ["Gate roster"](#gate-roster) below. |
 | `make format` | Autoformat Rust + Python (`cargo fmt`, `ruff format`). |
 | `make lint` | Clippy `-D warnings` + ruff (autofix Python). |
 | `make develop` | Build + install the native module editable into the root `.venv` (`maturin develop`), for exercising the Python facade against real compiled code. |
@@ -65,12 +66,12 @@ The Spark door parses floating-point SQL literals (e.g. `1.5`) as DECIMAL, match
 
 ### Test-command discipline (hard)
 
-Run the workspace suite through `make test`: `cargo nextest run --locked --workspace`, then
-`cargo test --locked --workspace --doc` (since CI-SPEED-B, 2026-10-18). One crate is still
+Run the workspace suite through `make test`: `cargo nextest run --locked --workspace` without the engine crates, then
+`scripts/run_doctests.py`, the doctest run when a doctest exists (CI speed packet 4). One crate is still
 `cargo test -p <crate>` or `cargo nextest run -p <crate>`. **Never `--all-features`:** the
 all-features flag turns on `repark-python`'s `extension-module`, which tells PyO3 not to link
 libpython and breaks a standalone test binary. The Makefile, CI, and this rule all agree. See
-[docs/testing.md](docs/testing.md) and [AGENTS.md](AGENTS.md) "PyO3 build notes". The cdylib is
+[docs/testing.md](docs/testing.md) and ["PyO3 build notes"](#pyo3-build-notes) below. The cdylib is
 validated separately via the maturin wheel + an import smoke test, not via `cargo test`.
 
 **Where each suite runs.** `make test` (and so `make verify`) is JVM-free and native-build-free on
@@ -92,9 +93,10 @@ job runs it yet**, and the wiring it wants is recorded in
 into thirteen subsystem directories (`iceberg/`, `writes/`, `timestamps/`, `types/`,
 `functions/`, `dataframe/`, `resolution/`, `sql/`, `session/`, `io/`, `perf/`, `parity/`, `ml/`),
 each with its own `map.md`; the charters and placement rules live in
-[python/repark/tests/map.md](python/repark/tests/map.md) "Layout". Every runner collects the tree
-recursively (`make py-test-facade`, `parity-live.yml`, and the `smoke` shards, which list files
-with `find python/repark/tests -name 'test_*.py'`), and one directory runs alone as
+[python/repark/tests/map.md](python/repark/tests/map.md) "Layout". Every per-merge runner collects
+the tree recursively (`make py-test-facade` and the `smoke` shards, which list files with
+`find python/repark/tests -name 'test_*.py'`; `parity-live.yml` runs only the live modules of
+`scripts/parity_live_shards.tsv`), and one directory runs alone as
 `pytest python/repark/tests/<dir>`. A new test goes in the directory of the subsystem it pins; a
 new subsystem is a new directory with its own `map.md`.
 
@@ -102,11 +104,108 @@ The testing **contract** (tests land in the same commit as the code; test-per-ch
 entry-point matrix; divergence-class claims) is in [docs/testing.md](docs/testing.md) — read it
 before any code change.
 
+## Gate roster
+
+Moved from `AGENTS.md` "Verify before done" on 2026-12-06; `AGENTS.md` keeps the one command, and
+the table above lists every target.
+
+- `make verify` covers lint, format, clippy and the **Rust** tests. It is Rust-only on purpose
+  (inner-loop speed); it does **not** build the native module. See [docs/testing.md](docs/testing.md).
+- A delegated unit runs the scoped local gate and merges on CI's required checks (the binding
+  manifest's `green_commands` row).
+- `make preflight` — `verify` plus the facade suite (`make py-test-facade`, which carries the
+  live-mirror gate) plus the security/workflow gates CI also runs — mirrors that roster for a
+  developer with a box to spare. `make ci` is the canonical fast gate.
+- Tool versions are pinned identically in the Makefile and the workflows, and CI-enforced tools
+  never silently skip locally (uvx provisions the pinned tool on demand).
+
+### Mechanical structure gates
+
+Enforced, not conventions. Each has a script or list SSOT that prose points at and never restates,
+and each is dual-wired into `make ci` and ci.yml unless its line says otherwise. `AGENTS.md` "Hard
+rules" names each in one line; the detail moved here on 2026-12-06:
+
+- *Panic + async bans* (`clippy.toml` `disallowed-methods`): no `unwrap`/`expect` in prod
+  (`with_context()?` / `.ok_or_else(…)?`). Escape = per-call-site
+  `#[expect(clippy::disallowed_methods, reason = …)]` stating the lifecycle; never a
+  file/crate-wide allow. One recorded module-scoped `#![expect]` exists — the binding's
+  exception-taxonomy module (a per-call-site `#[expect]` cannot reach inside
+  `pyo3::create_exception!`; [proof](docs/history/port-v2/p3c-binding-ledger.md) P-4/P-5).
+- *Crate dependency policy* (`scripts/check_crate_dag.py`) — SSOT for the tier map, crate roles,
+  the engine ring map and the allowed-edge table.
+- *Engine rule gates* (`scripts/check_engine_datafusion.py`, `check_engine_match_arms.py`,
+  `check_engine_state.py`, `check_engine_size.py`; engine unit F0) — rules 6, 9, 7, 4 and 12 of
+  [docs/engine/architecture.md](docs/engine/architecture.md) over the engine crates; each fails on
+  a seeded violation in `python/repark-parity/tests/test_engine_gates.py`. *Crate-root manifests* (`scripts/check_lib_rs.py`) — ceilings +
+  EXCEPTIONS.
+- *Python source file-size + facade thinness* (`scripts/check_lib_py.py`) — exact-baseline
+  ceilings cover Python source under `python/` and `scripts/`; the facade-only no-stub rule
+  requires a re-export-only module to open its docstring with `re-export binding`.
+- *Rust file-size* (`scripts/check_rust_file_size.py`) — default ceiling + EXCEPTIONS, ratchet
+  DOWN only. Both source-size gates fail on growth and on an unrecorded shrink so exception
+  baselines remain exact.
+- *Python conventions* (`scripts/check_python_conventions.py`) — type coverage is Ruff `ANN`;
+  naming is review. Rationale: [.agents/skills/code-quality/SKILL.md](.agents/skills/code-quality/SKILL.md).
+- *Structural truth* (`repo-manifest.toml` + `scripts/check_manifest.py`) — a MIRROR of the
+  crate-DAG SSOT; it checks hand-written maps and never writes one.
+- *parity-live dual-wire* (`scripts/check_parity_live_dual_wire.py`) — the `make` target and the
+  workflow compared on load-bearing tokens, and every live facade test module in exactly one
+  shard; fail-closed on a parse miss.
+
+## PyO3 build notes
+
+Moved from `AGENTS.md` on 2026-12-06.
+
+- The cdylib's `extension-module` feature is **off by default**; it is enabled only when
+  maturin builds the wheel.
+- Therefore the test command is **`cargo test --workspace`**, never the flag that enables every
+  feature — that would turn on `extension-module`, which tells PyO3 not to link libpython and
+  breaks a standalone test binary. CI, the Makefile, and this rule all agree.
+- PyO3's build script needs an interpreter; linking `cargo test` needs `libpython3.x.so` present.
+
+## Version-pin contract
+
+Moved from `AGENTS.md` on 2026-12-06.
+
+Pin **one** DataFusion version across `datafusion` + `datafusion-spark` + `iceberg*`.
+**The live `Cargo.toml` is the SSOT for every pin** — prose tables are orientation only; verify against
+`Cargo.toml` before ANY family bump. The `iceberg*` family comes from the **owned fork**, so a
+"bump" is re-pinning the `[patch.crates-io]` rev plus `datafusion` + `datafusion-spark` +
+`arrow*`/`parquet` + `rust-toolchain.toml`, re-resolving with `cargo update`. `Cargo.lock` is
+checked in. Upstream family bumps are **skipped** until the fork moves its base — record a dated
+take/skip decision per release. Never merge a Dependabot PR that bundles a safe bump with a
+DataFusion/arrow family major — split it.
+
+**Every fork repin also re-verifies what we built on top of the old rev.** The duties (and the
+defects that motivate them) live on the crate that owns the code:
+[crates/repark-iceberg/map.md](crates/repark-iceberg/map.md) "Known limitations".
+
+## Resource discipline — disk and artifacts
+
+Moved from `AGENTS.md` on 2026-12-06.
+
+Builds, test runs, coverage, and per-unit worktrees are the largest consumers of disk here, and a
+disk that fills halts a campaign mid-unit.
+
+- **Check free space before you spend it** — before creating a worktree, and before any
+  artifact-heavy command.
+- **Re-check at phase boundaries** and before broad validation. If the remaining space may not
+  safely carry the next command, stop and reclaim task-owned artifacts — never start the command
+  hoping it fits.
+- **Cleanup is scoped.** Remove the generated artifacts *this* task created, once unneeded.
+  **Never delete another task's worktree, and never delete uncommitted files.**
+- **Share caches instead of duplicating them** across worktrees where the tool allows it.
+- **Report it at handoff:** the disk checks you ran, the cleanup you performed, and any worktree or
+  artifact you deliberately kept, with the reason it is still needed.
+
+Procedure: [.agents/skills/check-disk-headroom/SKILL.md](.agents/skills/check-disk-headroom/SKILL.md).
+
 ## Formatting + house style
 
-- **Rust:** rustfmt `max_width = 100`, edition 2024 (`rustfmt.toml`); clippy `all` + `pedantic`,
-  `-D warnings`; `unsafe_code = "forbid"` everywhere except `repark-python`. Section-function doc
-  banners are hand-authored (see AGENTS.md "Rust house style" / the per-crate maps).
+- **Rust:** rustfmt `max_width = 100`, edition 2024 (`rustfmt.toml`); one blank line between
+  top-level items; clippy `all` + `pedantic`, `-D warnings`; `unsafe_code = "forbid"` everywhere
+  except `repark-python`. Section-function doc banners are hand-authored (see AGENTS.md "Rust
+  house style" / the per-crate maps).
 - **Python:** ruff lint + format, `line-length = 100`; type hints on every signature; Pydantic v2
   for structured config; `pathlib`; `logging` not `print`; never a bare `except`.
 - **TOML:** taplo format + lint. **Spelling:** typos (domain vocabulary is allow-listed in
@@ -118,8 +217,9 @@ CI mirrors the local gates at identical tool pins. Tier-1 (runs on every PR, no 
 
 - `ci.yml` — the `make ci` chain (fmt, clippy, panic/async bans, crate dependency policy,
   thinness, structural manifest, `cargo check`, ruff, uv-lock, toml, spell) plus the workspace
-  tests and the Python parity step.
-- `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`, `audit.yml`,
+  tests and the Python parity step, and the engine crates' own job, which a change under an
+  engine crate runs instead of the old Rust and wheel jobs.
+- `taplo.yml`, `typos.yml`, `zizmor.yml` (workflow linter, blocking), `cargo-deny.yml`,
   `pip-audit.yml` — the format/lint/security panels `make preflight` also runs.
 
 Tier-2 (live AWS / real Spark) **never runs against unmerged code** — nightly on `main` and manual

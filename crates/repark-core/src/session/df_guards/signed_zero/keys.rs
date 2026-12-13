@@ -8,8 +8,8 @@ use datafusion::logical_expr::expr::{
 use datafusion::logical_expr::expr_rewriter::NamePreserver;
 use datafusion::logical_expr::utils::grouping_set_to_exprlist;
 use datafusion::logical_expr::{
-    Aggregate, BinaryExpr, Distinct, Expr, ExprSchemable, LogicalPlan, Operator, Partitioning,
-    Projection, RecursiveQuery, Window,
+    Aggregate, BinaryExpr, Distinct, DmlStatement, Expr, ExprSchemable, LogicalPlan, Operator,
+    Partitioning, Projection, RecursiveQuery, TableScan, Window, WriteOp,
 };
 use datafusion::optimizer::{ApplyOrder, OptimizerConfig, OptimizerRule};
 
@@ -62,6 +62,15 @@ impl Scope {
         }
     }
 
+    fn of_scan(scan: &TableScan) -> Result<Self> {
+        let schema =
+            DFSchema::try_from_qualified_schema(scan.table_name.clone(), &scan.source.schema())?;
+        Ok(Self {
+            schema: Arc::new(schema),
+            inputs: Vec::new(),
+        })
+    }
+
     fn is_float(&self, expr: &Expr) -> bool {
         expr.get_type(self.schema.as_ref())
             .is_ok_and(|data_type| is_float(&data_type))
@@ -80,6 +89,9 @@ impl Scope {
 }
 
 pub(crate) fn rewrite_node(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+    if let LogicalPlan::Dml(dml) = plan {
+        return rewrite_dml(dml);
+    }
     if fast_exit(&plan)? {
         return Ok(Transformed::no(plan));
     }
@@ -170,6 +182,40 @@ pub(crate) fn rewrite_node(plan: LogicalPlan) -> Result<Transformed<LogicalPlan>
         LogicalPlan::RecursiveQuery(query) if query.is_distinct => rewrite_recursive(query),
         other => Ok(Transformed::no(other)),
     }
+}
+
+fn rewrite_dml(mut dml: DmlStatement) -> Result<Transformed<LogicalPlan>> {
+    if !matches!(dml.op, WriteOp::Delete | WriteOp::Update) {
+        return Ok(Transformed::no(LogicalPlan::Dml(dml)));
+    }
+    let target = dml.table_name.clone();
+    let input = Arc::unwrap_or_clone(dml.input).transform_down(|node| match node {
+        LogicalPlan::TableScan(mut scan)
+            if !scan.filters.is_empty() && scan.table_name.resolved_eq(&target) =>
+        {
+            let scope = Scope::of_scan(&scan)?;
+            let mut changed = false;
+            let filters = std::mem::take(&mut scan.filters);
+            scan.filters = filters
+                .into_iter()
+                .map(|filter| {
+                    let filter = comparisons(filter, &scope)?;
+                    changed |= filter.transformed;
+                    Ok(filter.data)
+                })
+                .collect::<Result<_>>()?;
+            Ok(Transformed::new_transformed(
+                LogicalPlan::TableScan(scan),
+                changed,
+            ))
+        }
+        other => Ok(Transformed::no(other)),
+    })?;
+    dml.input = Arc::new(input.data);
+    Ok(Transformed::new_transformed(
+        LogicalPlan::Dml(dml),
+        input.transformed,
+    ))
 }
 
 fn fast_exit(plan: &LogicalPlan) -> Result<bool> {

@@ -14,12 +14,12 @@ unknown numeric ids answer empty with the normal schema — and the five `all_*`
 tables to Spark's `Cannot select snapshot in table: <TYPE>` refusal) plus its
 `catalog/mod.rs` hook; `crates/repark-spark/src/time_travel.rs` and
 `metadata_tables.rs` (the AS OF routing into the provider); the Rust battery
-`crates/repark-spark/src/tests/metadata_tables_asof.rs` with `tests/common.rs` and
+`crates/repark-spark/tests/unit/metadata_tables_asof.rs` with `tests/common.rs` and
 `tests/mod.rs`; the MT-1 registry row; the facade pins
 `python/repark/tests/iceberg/test_ice_mt_as_of_1.py`; the reformatted
 `python/repark/tests/iceberg/test_metadata_tables.py`; five `map.md` files
 (`crates/repark-iceberg/src/catalog/`, `crates/repark-spark/src/`,
-`crates/repark-spark/src/tests/`, `python/repark/tests/`, `scripts/` — the last
+`crates/repark-spark/tests/unit/`, `python/repark/tests/`, `scripts/` — the last
 for the `check_rust_file_size.py` EXCEPTIONS line the branch carries); and this
 ledger. The fork, every `Cargo.toml`, `Cargo.lock`, `STATUS.md` and the ANSI door
 are untouched; no code comment added anywhere.
@@ -108,11 +108,11 @@ COVERAGE_ATTESTATION:
     - id: AT-2
       status: ATTACKED
       evidence: The shared seed exercises a two-append merge-on-read history with a delete, so the pinned snapshot sits mid-history; the facade pins cover snapshot-id and named-branch AS OF spellings; the Rust battery adds rule-1/rule-2 per-type scoping, timestamp resolution, and unknown-id/ref behavior — R4 pins the mapped `IllegalArgument` class plus the full Spark-recorded message on each refusal, `IllegalArgument("Cannot find snapshot with ID 999")` verbatim on the rule-1 unknown id, and compares the empty scan's Arrow fields (name, data type, nullability) rather than rendered text.
-      artifacts: [python/repark/tests/iceberg/test_ice_mt_as_of_1.py, crates/repark-spark/src/tests/metadata_tables_asof.rs]
+      artifacts: [python/repark/tests/iceberg/test_ice_mt_as_of_1.py, crates/repark-spark/tests/unit/metadata_tables_asof.rs]
     - id: AT-3
       status: ATTACKED
       evidence: The five `all_*` tables refuse with Spark's `Cannot select snapshot in table: <TYPE>` text under their mapped `Analysis` class (the gap to Spark's `UnsupportedOperationException` is declared, not copied) and the parenthesized `(t.snapshots) VERSION AS OF` form pins the mapped `Parse` class; both refusal classes are asserted in the Rust battery.
-      artifacts: [crates/repark-spark/src/tests/metadata_tables_asof.rs, crates/repark-spark/src/tests/metadata_tables.rs]
+      artifacts: [crates/repark-spark/tests/unit/metadata_tables_asof.rs, crates/repark-spark/tests/unit/metadata_tables.rs]
     - id: AT-4
       status: ATTACKED
       evidence: Snapshot resolution runs per query through Session state; the provider streams one PartitionStream per scan with no shared mutable state or global registration.
@@ -134,7 +134,7 @@ COVERAGE_ATTESTATION:
     - id: AT-9
       status: ATTACKED
       evidence: Refusals carry Spark's own `Cannot select snapshot in table: <TYPE>` text and the paren form surfaces the parser's `Expected: end of statement`, so a mis-scope is diagnosable from the error, not silent.
-      artifacts: [crates/repark-iceberg/src/catalog/snapshot_metadata_table.rs, crates/repark-spark/src/tests/metadata_tables.rs]
+      artifacts: [crates/repark-iceberg/src/catalog/snapshot_metadata_table.rs, crates/repark-spark/tests/unit/metadata_tables.rs]
     - id: AT-10
       status: ATTACKED
       evidence: Five recorded cells replayed verbatim on the facade harness; every clause carries a `pins:` citation in the test file plus the catalog and tests map.md rows; C-001 asserts schema field names alongside values.

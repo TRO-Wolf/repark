@@ -20,4 +20,6 @@ Fable, Q2 (consult reply of 2026-11-17): "Part 2 as carded holds three seats: th
 
 The domain table's `arr_min` and `arr_max` cells, over a sign-set NaN, are the scope. Step 0 measures them on current main before any seat is chosen.
 
+**Label (the owner, 2026-12-01, the re-rating):** not label-blocking; the S1 rating stays. Reason: [the workload re-rating](../../../wo/ice-v2-flat-aws-label-1/design/rerating-2026-12-01.md), section "Ruled".
+
 Up: [map.md](map.md).

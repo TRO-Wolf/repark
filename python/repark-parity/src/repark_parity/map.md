@@ -16,8 +16,13 @@ The `repark_parity` package — the parity comparison core. See [../../map.md](.
   path accepts nested list/struct/map columns via total canonical row keys + map entry
   normalization; flat schemas keep the historical `sort_by` path (no golden re-record).
 - `sql.py` — dependency-free, quote-only SQL escaping for standalone parity benchmarks.
+- [recorder/](recorder/map.md) — the Spark recorder (engine unit F6a): requests in, answers in the one
+  stored form with provenance and a digest, read by `crates/repark-testkit`.
 - [scoreboard/](scoreboard/map.md) — the Spark-door scoreboard harness (2026-11-27): replay a package
   against the recorded Spark 4.1.2 answers of the 2026-11-21 audit corpus, score and compare.
+- [icematrix/](icematrix/map.md) — the Iceberg parity matrix harness (2026-12-10): run the 842 cells
+  on Spark 4.1.2 + Iceberg 1.11.0 or a RePark package over local catalogs, give each cell one
+  verdict, compare two matrices.
 - `__init__.py` — public exports, plus a checkout-only `__path__` graft: when a `fixtures/`
   directory exists beside `src/`, it joins the package path so `repark_parity.torture`
   resolves to [../../fixtures/torture/map.md](../../fixtures/torture/map.md). The

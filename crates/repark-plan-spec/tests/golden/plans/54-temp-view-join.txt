@@ -1,0 +1,37 @@
+CREATE OR REPLACE TEMP VIEW svj AS SELECT a.id, a.v, b.v AS w FROM tv a JOIN tv b ON a.id = b.id
+
+(CreateView @0-95/1:0
+  :name ["svj"]
+  :kind Temporary
+  :mode CreateOrReplace
+  :columns []
+  :comment -
+  :properties []
+  :binding -
+  :collation -
+  :body (Query
+    :query (Project @35-95/1:35
+      :input (Join @67-95/1:67
+        :left (Alias @67-70/1:67
+          :input (Table @67-68/1:67 :name ["tv"] :options [] :time_travel - :streaming false)
+          :name "a"
+          :columns []
+          :qualifier [])
+        :right (Alias @77-80/1:77
+          :input (Table @77-78/1:77 :name ["tv"] :options [] :time_travel - :streaming false)
+          :name "b"
+          :columns []
+          :qualifier [])
+        :kind Inner
+        :condition (On
+          :condition (Binary @85-95/1:85
+            :op Eq
+            :left (Column @85-88/1:85 :name ["a" "id"] :plan_id - :metadata false)
+            :right (Column @92-95/1:92 :name ["b" "id"] :plan_id - :metadata false)))
+        :lateral false)
+      :items [(Column @42-45/1:42 :name ["a" "id"] :plan_id - :metadata false)
+        (Column @48-50/1:48 :name ["a" "v"] :plan_id - :metadata false)
+        (Alias @53-60/1:53
+          :value (Column @53-55/1:53 :name ["b" "v"] :plan_id - :metadata false)
+          :names ["w"]
+          :metadata [])])))

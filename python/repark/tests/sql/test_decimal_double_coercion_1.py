@@ -172,7 +172,6 @@ SPARK_FLIPS = {
     "flip/c7/1.0000000000000004": "true",
     "flip/c7/2.2300000000000004": "true",
 }
-SIGNED_ZERO_UPDATE_IN_LIST = {"z/cow/update_in", "z/mor/update_in"}
 FLIP_SHAPES = {
     "c1": "ROUND({d}, 18) = {d}",
     "c3": "CAST({d} AS DECIMAL(38,18)) = {d}",
@@ -332,24 +331,7 @@ def dml_answer(spark: Any, name: str, mode: str, key: str) -> Any:
     return sorted(int(row[0]) for row in got)
 
 
-@pytest.mark.parametrize(
-    "cell",
-    [
-        pytest.param(
-            cell,
-            marks=pytest.mark.xfail(
-                strict=True,
-                reason=(
-                    "SIGNED-ZERO-UPDATE-IN-LIST-1: an UPDATE IN-list over FLOAT columns misses "
-                    "-0.0 against 0.0"
-                ),
-            ),
-        )
-        if cell in SIGNED_ZERO_UPDATE_IN_LIST
-        else cell
-        for cell in sorted(SPARK_DML)
-    ],
-)
+@pytest.mark.parametrize("cell", sorted(SPARK_DML))
 def test_a_decimal_beside_a_double_in_dml_answers_as_spark(spark: Any, cell: str) -> None:
     name, mode, key = cell.split("/")
     assert dml_answer(spark, name, mode, key) == SPARK_DML[cell]

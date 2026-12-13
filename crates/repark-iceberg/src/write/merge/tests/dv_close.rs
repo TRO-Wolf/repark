@@ -96,7 +96,7 @@ fn materialize_part_dv() -> SparkFixture {
         fs::remove_dir_all(&dest_path).expect("clear previous fixture");
     }
     let src = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../repark-spark/src/tests/fixtures/v3-spark-part-dv");
+        .join("../repark-spark/tests/fixtures/v3-spark-part-dv");
     copy_dir_all(&src, &dest_path);
     let metadata_file = dest_path.join("metadata").join("v3.metadata.json");
     assert!(

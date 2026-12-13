@@ -1,0 +1,13 @@
+SELECT id FROM t WHERE a IN (SELECT b FROM t)
+
+(Query @0-44/1:0
+  :query (Project @0-44/1:0
+    :input (Filter @0-44/1:0
+      :input (Table @15-15/1:15 :name ["t"] :options [] :time_travel - :streaming false)
+      :condition (InSubquery @23-44/1:23
+        :values [(Column @23-23/1:23 :name ["a"] :plan_id - :metadata false)]
+        :query (Project @29-43/1:29
+          :input (Table @43-43/1:43 :name ["t"] :options [] :time_travel - :streaming false)
+          :items [(Column @36-36/1:36 :name ["b"] :plan_id - :metadata false)]))
+      :clause Where)
+    :items [(Column @7-8/1:7 :name ["id"] :plan_id - :metadata false)]))

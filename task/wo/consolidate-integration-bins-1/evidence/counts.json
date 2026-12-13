@@ -1,0 +1,143 @@
+{
+ "unit": "CONSOLIDATE-INTEGRATION-BINS-1",
+ "base": "c794096f5",
+ "lists": {
+  "repark-core": {
+   "command": "cargo test -p repark-core --tests -- --list",
+   "base": {
+    "tests": 1814,
+    "test_binaries": 4,
+    "integration_binaries": 3
+   },
+   "tip": {
+    "tests": 1814,
+    "test_binaries": 2,
+    "integration_binaries": 1
+   }
+  },
+  "repark-distributed+cluster": {
+   "command": "cargo test -p repark-distributed --features cluster --tests -- --list",
+   "base": {
+    "tests": 39,
+    "test_binaries": 6,
+    "integration_binaries": 5
+   },
+   "tip": {
+    "tests": 39,
+    "test_binaries": 2,
+    "integration_binaries": 1
+   }
+  },
+  "repark-distributed": {
+   "command": "cargo test -p repark-distributed --tests -- --list",
+   "base": {
+    "tests": 3,
+    "test_binaries": 6,
+    "integration_binaries": 5
+   },
+   "tip": {
+    "tests": 3,
+    "test_binaries": 2,
+    "integration_binaries": 1
+   }
+  },
+  "repark-spark": {
+   "command": "cargo test -p repark-spark --tests -- --list",
+   "base": {
+    "tests": 3358,
+    "test_binaries": 34,
+    "integration_binaries": 33
+   },
+   "tip": {
+    "tests": 3358,
+    "test_binaries": 5,
+    "integration_binaries": 4
+   }
+  },
+  "repark-sql": {
+   "command": "cargo test -p repark-sql --tests -- --list",
+   "base": {
+    "tests": 688,
+    "test_binaries": 47,
+    "integration_binaries": 46
+   },
+   "tip": {
+    "tests": 688,
+    "test_binaries": 4,
+    "integration_binaries": 3
+   }
+  },
+  "repark-ta+datafusion": {
+   "command": "cargo test -p repark-ta --features datafusion --tests -- --list",
+   "base": {
+    "tests": 237,
+    "test_binaries": 7,
+    "integration_binaries": 6
+   },
+   "tip": {
+    "tests": 237,
+    "test_binaries": 2,
+    "integration_binaries": 1
+   }
+  },
+  "repark-ta": {
+   "command": "cargo test -p repark-ta --tests -- --list",
+   "base": {
+    "tests": 159,
+    "test_binaries": 7,
+    "integration_binaries": 6
+   },
+   "tip": {
+    "tests": 159,
+    "test_binaries": 2,
+    "integration_binaries": 1
+   }
+  }
+ },
+ "integration_binaries_default_features": {
+  "base": 93,
+  "tip": 10
+ },
+ "tests_default_features": {
+  "base": 6022,
+  "tip": 6022
+ },
+ "rename_map": "rename-map.tsv beside this file: 672 rows (crate, old binary, old name, new binary, new name), from the default and feature lists",
+ "identity": "tip list equals the base list after the map, per crate and per feature set listed: difference empty, totals equal",
+ "feature_sets_listed": [
+  "default (all five crates)",
+  "repark-ta --features datafusion",
+  "repark-distributed --features cluster"
+ ],
+ "kept_apart": {
+  "crates/repark-sql/tests/pa_local_fs_policy.rs": "calls set_current_dir, which is process-wide",
+  "crates/repark-spark/benches/ice_read_perf/pins.rs": "the read-performance pins keep their [[test]] target ice_read_perf_pins"
+ },
+ "measurements": {
+  "warm_spark_no_run_after_touching_src_lib_rs_seconds": {
+   "base": 136,
+   "tip": 28.9,
+   "note": "one run each on a shared box, cargo's own Finished time, lock wait excluded"
+  },
+  "test_executables_five_crates_default_lists": {
+   "base": {
+    "files": 98,
+    "gb": 49.39
+   },
+   "tip": {
+    "files": 15,
+    "gb": 6.86
+   }
+  },
+  "integration_executables_five_crates": {
+   "base": {
+    "files": 93,
+    "gb": 47.63
+   },
+   "tip": {
+    "files": 10,
+    "gb": 5.09
+   }
+  }
+ }
+}

@@ -7,10 +7,8 @@ Dated CAP-1 mirror history is being moved out of this map: the size gates' exact
 Unit tests for the parity comparison core **and the dataset generators** (no Spark, no
 JVM, no repark required). See [../map.md](../map.md).
 
-
 Docstrings here are one line each: `check_docstring_presence` (D101/D102/D103/D105/D107)
 requires one, and nothing may say more. Reasons live in this map, not in the source.
-
 
 **PERF-DYNFLATTEN-1 round 4:** `test_dynflatten_bed.py` pins the isolation shapes
 (`*_nonull`, `cartesian_legs_only`, `cartesian_tags_only`) as flagged and separate from the
@@ -87,19 +85,17 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
 - [fixtures/](fixtures/map.md) — sanitized collector run dirs (no home paths).
 - `test_platform_1_wheel_matrix.py` — **PLATFORM-1 (2026-09-12):** the abi3 wheel-matrix
   pins over the two workflows and the release doc — `release.yml` `build-wheel` names
-  exactly the five legs (`manylinux-x86_64`/`ubuntu-latest`, `manylinux-aarch64`/
-  `ubuntu-24.04-arm`, `macos-arm64`/`macos-latest`, `macos-x86_64`/`macos-13`,
-  `windows-x86_64`/`windows-latest`) and `publish-pypi` merges `release-wheel-*`;
+  exactly the five legs of `EXPECTED_RELEASE_LEGS` and `publish-pypi` merges `release-wheel-*`;
   `wheels.yml` `platform-matrix` names the four legs PRs never see behind the
   schedule-or-dispatch `if:` plus the cron/`workflow_dispatch` triggers; the PR `smoke`
   job keeps its gate and host; `docs/release.md` names all five legs. Doctored leg
   lists (dropped, renamed, appended, re-hosted, unmerged, cron removed, `pull_request`
   reachability) each fail. YAML read by indentation-aware regex, no PyYAML.
   **CI-1 (2026-10-03, owner ruling):** the C-002 pin admits exactly two `smoke` `if:` forms, the bare PR-or-main gate and `always() && (` that gate `)`, so the aggregate can report on a skipped or failed upstream job; `test_doctored_smoke_gate_fails` proves `always()` alone, a PR-only gate, an `||` widening, a `!cancelled()` gate, a dropped `if:` and a re-hosted job each fail.
-  **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step (`pypa/gh-action-pypi-publish`, `maturin publish`/`upload`, a maturin-action `command: publish`/`upload`, `twine`, `softprops/action-gh-release`, `ncipollo/release-action`, `actions/create-release`, `gh release create`/`upload`); `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
+  **CI-1 (2026-10-03, owner ruling on H-2, widening authorized by it):** the smoke jobs moved to `smoke.yml`, so the `smoke` assertions read `smoke.yml` (the two-form `if:` rule and `runs-on` stay) while the release and nightly assertions keep reading `wheels.yml`. C-002 also asserts `smoke.yml` triggers only on `push: branches: [main]` and `pull_request` (no `tags`, `schedule` or `workflow_dispatch`) and carries no publishing step of `PUBLISHING_PATTERNS`; `test_doctored_smoke_workflow_fails` injects each forbidden trigger, a widened push branch list, a dropped `pull_request` and each publishing step, and every one fails.
 - `test_ice_read_perf_bench_workflow.py` — **ICE-READ-PERF-0 (2026-09-19):** pins over the
-  dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The `build` job and the three leg jobs keep the nightly
-  and run only on the schedule or `leg == acceptance` (AWS-EPHEMERAL-RUNS-1 split the former `live-aws` job). The dispatch offers `leg` (choice,
+  dispatch-only `ice-read-perf-bench` job of `aws-acceptance.yml`. The three leg jobs keep the nightly
+  and run only on the schedule or `leg == acceptance`, once a wheel job passed. The dispatch offers `leg` (choice,
   `acceptance` default) and `purpose`. The bench job runs only on its dispatch, behind
   `environment: aws-acceptance`, the ref guard, job-scoped `id-token: write`,
   `persist-credentials: false` and no `continue-on-error`. It uses the same action SHAs as
@@ -157,7 +153,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   id's ported file anywhere under `python/repark/tests` instead of skipping a file that moved,
   and the live-v3 docs, PYC-5, registry, SQP-1 and v3-cov pins name the new paths.
 - `test_cap_1_source_file_line_cap.py` — **ICE-STRUCT-PAIRING-1 exception round (2026-10-15):** the
-  mirror ratchets `crates/repark-spark/src/tests/dml.rs` 1154 → 1139 with the Rust gate.
+  mirror ratchets `crates/repark-spark/tests/unit/dml.rs` 1154 → 1139 with the Rust gate.
 - `test_cap_1_source_file_line_cap.py` — **ICE-TSNS-FLOOR-DOORS-1 guard (2026-10-14,
   provisional):** the mirror reads `crates/repark-iceberg/src/write/overwrite.rs` at 1049 with the
   script's baseline; the guard's commit shrank the file from 1053.
@@ -232,7 +228,7 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   `repark-iceberg/src/write/merge/mod.rs` 1622 → 1569 with the script baselines
   (three pure-move splits).
 - `test_cap_1_source_file_line_cap.py` — **WO CASESENS-1 CI fix round (2026-09-28,
-  PR #876):** the `crates/repark-spark/src/tests/alter.rs` mirror row ratchets
+  PR #876):** the `crates/repark-spark/tests/unit/alter.rs` mirror row ratchets
   1182 → 1181 with the script baseline (the final fold's shrink). No other row moves.
 - `test_cap_1_source_file_line_cap.py` — **S3-PATH-WRITE-1 round 1 (2026-09-28):**
   the `writer_readwriter.py` mirror row leaves with the script row (1093 → 996, under
@@ -258,11 +254,11 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   `repark-iceberg/src/write/merge/mod.rs` mirror row ratchets 1628 → 1622 with
   `scripts/check_rust_file_size.py`, shrink-only.
 - `test_cap_1_source_file_line_cap.py` — **ICE-RDF-SORT-PARSE-1 (2026-09-20, run 26a):**
-  mirror row ratchets `repark-spark/src/tests/call.rs` 1303 → 1287 with
+  mirror row ratchets `repark-spark/tests/unit/call.rs` 1303 → 1287 with
   `scripts/check_rust_file_size.py`, shrink-only.
 - `test_cap_1_source_file_line_cap.py` — **ICE-REPLACE-COLUMNS-1 (2026-09-19, run 25c):**
   mirror rows ratchet `repark-spark/src/alter.rs` 1813 → 1449 and
-  `repark-spark/src/tests/alter.rs` 1379 → 1184 with `scripts/check_rust_file_size.py`,
+  `repark-spark/tests/unit/alter.rs` 1379 → 1184 with `scripts/check_rust_file_size.py`,
   after the REPLACE COLUMNS planner moved into its own module.
 - `test_cap_1_source_file_line_cap.py` — **ICE-DROP-NS-1 (2026-09-19, run 24c):**
   mirror row ratchets `repark-sql/src/tests.rs` 1520 → 1513 with `scripts/check_rust_file_size.py`.
@@ -395,6 +391,9 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   **FNP-BITMAP-FACADE-1 (2026-09-15):** 1018 → 1021 as `bitmap_construct_agg`, `bitmap_or_agg` and `bitmap_and_agg` join the functions family (walked through `functions_bitwise.py`'s `INSTALL_NAMES`, covered by `docs/examples/functions/bitmap_aggregates.py`, so the backlog baseline is unchanged).
   **FNP-WIN-1 (2026-09-15):** 1052 → 1055 as `window`, `window_time` and `session_window` installed by `functions_window.py` join the walked functions family (covered by `docs/examples/functions/time_windows.py`, so the backlog baseline is unchanged).
   **DF-RUST-3 (2026-09-15, rebased onto main after FNP-WIN-1):** 1062 → 1064 as `DataFrame.freqItems` and `DataFrame.transpose` join the dataframe family (both covered by `docs/examples/dataframe/freq_items_transpose.py`; `DataFrameStatFunctions.freqItems` leaves the backlog, so the backlog baseline ratchets 112 → 111).
+- `test_records_from_product_tests.py` — **Records pins (2026-12-06):** the record-text halves of
+  seven product tests: census extract = 2026-10-27 recount, V3-6 C-001 matrix, V3-7/8/9
+  transcripts, V3E-5 verdict, U9 residue rows. They move with the records.
 - `test_plan_1_northstar_fnp_sequence.py` — **PLAN-1 (2026-08-28; tree pins):** the guarded
   North Star sequence, F-17's measured shared-Puffin closure request, the live slate, the
   per-unit FNP remaining order (FNP-7a/7b delivered 2026-08-31; remaining FNP-9/10 → FNP-8
@@ -448,6 +447,8 @@ only above 3x the measured noise floor, so a wide floor queues nothing.
   closed. The review-held enforcement boundary and the semantic-precedence pointer bullet stay
   exact and unique in `AGENTS.md`. The attribution-blind density gate stays absent. CAP-1's
   exact-baseline Rust and Python source gates remain wired.
+- `test_ci_path_filter.py` — **CI speed packets 3-4, engine F0:** the classifier with its `engine` row, fail-closed diffs, seeded guard failures, gates on the real job graph.
+- `test_run_doctests.py`, `test_facade_shards.py`, `test_engine_gates.py` — **packet 4, unit F0:** doctest guard, shard table, engine gates pass on the tree, fail seeded.
 - `test_model_ban.py` — provocations for `scripts/check_model_ban.py`, the 2026-10-17 Opus 5.0
   ban gate: the live tree is clean, every banned spelling is caught, the allowed id and prose
   pass, the gate is wired in `make ci` and ci.yml, and every map names it.
@@ -597,7 +598,7 @@ both tables with the script baselines (backtick-disclosure retire).
   `repark-iceberg/src/write/alter.rs` 1641→1630
   **CAP-1 (2026-08-26):** exact Rust and Python source-size RP-6 ratchets merge/mod.rs 1894→1892 and predicate_dml.rs 1227→1226; V3-8 ratchets predicate_dml.rs 1226→1164 after the lineage helpers move to `predicate_dml/lineage.rs`.
   (**DML-B 2026-08-30:** `insert_overwrite.rs` tests 1249→1233, `writer_readwriter.py` 1117→1113)
-  B-MOR-3 (2026-09-03): ratchets `repark-spark/src/tests/call.rs` 1307→1303 after the
+  B-MOR-3 (2026-09-03): ratchets `repark-spark/tests/unit/call.rs` 1307→1303 after the
   live-DV refusal and its counter helper are deleted
   exception sets and baselines mirrored from the live guard tables (DML-A:
   `merge/mod.rs` 2131 → 2086; `call.rs` 1404 → 1111 after
@@ -616,7 +617,7 @@ both tables with the script baselines (backtick-disclosure retire).
   with the gate table.
   ICE-OCC-SCOPED-1 (2026-09-17) ratchets `write/merge/mod.rs` 1792 → 1773 with the gate
   table.
-  The same unit ratchets `repark-spark/src/tests/alter.rs` 1436 → 1397 — the obsolete
+  The same unit ratchets `repark-spark/tests/unit/alter.rs` 1436 → 1397 — the obsolete
   WRITE-refusal blocks are deleted.
   NIGHTLY-LIVE-1 (2026-09-11) ratchets `test_ml_boost_oracle.py` 2244 → 2241 with the
   gate table — the PySpark teardown `try/finally` retires; `_live_parity.py` stays at
@@ -750,9 +751,9 @@ both tables with the script baselines (backtick-disclosure retire).
 - `test_dl_5_contract_compaction.py` — **DL-5 (2026-08-25):** STATUS Current milestone keeps
   the forward path and drops the H-2 wave paste (C-001, C-002); STATUS ceiling ratchets down
   (C-003); engineering-method points at AGENTS.md for invariants and keeps the method
-  (C-004, C-005); AGENTS.md keeps the enumerated KEEP set (C-006); no `.agents/roles/`
-  (C-007); CEILINGS (d) covers AGENTS.md and the method skill (C-008); DL-4 C-008 still
-  holds (C-009); PYC-5 tokens, method how-to, slate #2 (C-010..C-012).
+  (C-004, C-005); the KEEP set stays in AGENTS.md or its new home (C-006);
+  `.agents/roles/` has four cards (C-007, 2026-12-06); CEILINGS (d) covers AGENTS.md
+  and method (C-008); DL-4 C-008 holds (C-009); PYC-5, how-to, slate (C-010..C-012).
 - `test_dl_4_live_doc_compaction.py` — **DL-4 (2026-08-25; 11 tests, incl. the Critic's three
   pinned findings and the two tree pins C-006 / C-008):** the live-document compaction on
   a scratch repository — a merged unit leaves the slate whole and the table renumbers (C-002), a
@@ -1003,9 +1004,7 @@ both tables with the script baselines (backtick-disclosure retire).
 
 First checks: `PYTHONPATH=python/repark-parity/src pytest python/repark-parity/tests -q`.
 Escalate to: [../map.md#debug](../map.md).
-- **FNP-11A (2026-09-15, on 440b2773):** the CAP-1 table mirrors the `functions_expr.py` ratchet to 2235 lines.
 - `test_cap_1_source_file_line_cap.py` — **DOOR-CONVERGE-2 (#622, 2026-09-15):** the `crates/repark-python/src/column/mod.rs` mirror row 1052 → 1036 matches the script baseline (ratchet down). The `analyzer.rs` row 1142 → 1150 is the one-time grant R-1 (Q-15c-4).
-- **FNP-4B remediation (2026-09-15):** CAP-1 mirror ratcheted with the scripts: `column/mod.rs` 1038, `cross_door.rs` 1258, `_live_parity.py` 1753.
 - `test_cap_1_source_file_line_cap.py` — **FNP-4B (#611, 2026-09-15, orchestrator):** the `crates/repark-python/src/column/mod.rs` mirror row 1022 → 1014 matches the script baseline after the rebase onto #613 (ratchet down).
 - `test_cap_1_source_file_line_cap.py` — **UNRESOLVED-ROUTINE-1 (2026-09-16):** the `crates/repark-python/src/column/mod.rs` mirror row 1014 → 1013 matches the script baseline (the `SELECT` wrapper move, ratchet down).
 - `test_ex_0_example_coverage.py` — **FNP-WIN-1 rebase onto 230468c5 (2026-09-15, run 16a):** #613 and #618 each moved the count 1054 → 1057 on the same line, which a merge keeps at 1057; the true combined count is main's 1057 plus this unit's three names, 1060.
@@ -1052,13 +1051,12 @@ RP-42 fork pin bump (2026-09-20, run 27): `test_v3_cov_docs.py` holds its own co
   `crates/repark-spark/src/alter.rs` mirror row ratchets 1353 → 1272 to the measured file and
   `scripts/check_rust_file_size.py` (`ALTER COLUMN … TYPE` moved to `alter_column_type.rs`).
   No other row moves.
-- `test_cap_1_source_file_line_cap.py` — **U5 PR2a ALTER COLUMN COMMENT (2026-09-24):** the `crates/repark-spark/src/alter.rs` mirror row ratchets 1382 → 1354 and the `crates/repark-spark/src/tests/alter.rs` row 1184 → 1182, to the measured files and `scripts/check_rust_file_size.py` (the residual `ALTER COLUMN … COMMENT` refusal is deleted and its refusal pin flips to a landed doc). No other row moves.
+- `test_cap_1_source_file_line_cap.py` — **U5 PR2a ALTER COLUMN COMMENT (2026-09-24):** the `crates/repark-spark/src/alter.rs` mirror row ratchets 1382 → 1354 and the `crates/repark-spark/tests/unit/alter.rs` row 1184 → 1182, to the measured files and `scripts/check_rust_file_size.py` (the residual `ALTER COLUMN … COMMENT` refusal is deleted and its refusal pin flips to a landed doc). No other row moves.
 - `test_cap_1_source_file_line_cap.py` — **U7 PR1 writer surface (2026-09-24 to 2026-09-25):** the `python/repark/src/repark/spark/dataframe/writer_readwriter.py` mirror row ratchets 1077 → 1073 to the measured file and `scripts/check_lib_py.py` (PR1); round 2 (2026-09-24) 1073 → 1039 in lockstep with the gate; U7 PR2 (2026-09-24) 1039 → 1033 (the `DataFrameWriterV2.option` branch/tag refusal leaves), then 1033 → 1031 (`overwrite(condition)` delegates its SQL to `writer_schema.py`), then 1031 → 1029 (slice-2 round 2, 2026-09-25: the by-name binding moves to Rust). No other row moves.
 - `test_cap_1_source_file_line_cap.py` — **WO U5 PR2b round 2 (2026-09-25):** the mirror rows
   move with the ratchet: `repark-iceberg/src/write/merge/mod.rs` 1630 → 1628 and
-  `repark-spark/src/tests/ctas.rs` 1357 → 1356.
+  `repark-spark/tests/unit/ctas.rs` 1357 → 1356.
 - `test_cap_1_source_file_line_cap.py` — **DEEP-FILTER-CHAIN-CRASH-1 re-verify fold (2026-09-30):** the `repark-python/src/column/mod.rs` row (1005) and the `repark-python/src/session.rs` row (1122) retire with the script rows (`mod.rs` 1005 → 969: tests to `expr_tests.rs`, level constructors to `levels.rs`; `session.rs` 1122 → 802: tests to `session_tests.rs`); the rust count 36 → 34.
-- `test_cap_1_source_file_line_cap.py` — **ICE-RESOURCE-BOUND-1 (2026-10-26):** the approved Rust size table's `crates/repark-iceberg/src/write/append.rs` row follows the ratchet in `scripts/check_rust_file_size.py` from 1737 to 1736 (the builder's ratchet; the cap test requires the two tables to be equal). No other `_RUST_BASELINES` row moves.
 
 `test_cross_read_diagnostics.py` executes the AWS cross-read shell with harmless child processes. It pins actual target PID, repeated samples, pytest exit preservation on profiler failure, synchronous watchdog cleanup, native-frame output, active-dump failure reporting, executed timeout, and installation before credentials (2026-10-23).
 
@@ -1068,13 +1066,13 @@ The cross-read diagnostic shell tests also run real pytest with a blocked harmle
 
 The live progress-delivery subprocess pin holds the output contract.
 
-[test_aws_acceptance_job_split.py](test_aws_acceptance_job_split.py) pins the AWS-EPHEMERAL-RUNS-1 job split of `aws-acceptance.yml` (2026-10-24): the build job holds no credential and uploads the wheel by pinned SHA, the three leg jobs need only `build`, install the wheel and an exact `boto3` before their first mint, own one run-and-leg pair, cross-read and then clean up with `if: always()` behind fresh mints, the previous-release venv and dbt stay in their legs, the backstop needs all three and works by age only, the timeouts are 60 / 90 / 15, and every action is pinned by a full SHA; the upload and every download agree on the artifact name and path, the install step reads that path and no other upload shares the name; the cross-read and cleanup mints and steps run only on `refs/heads/main`. Live (run 40143628929, main `0b09276f`, 2026-10-24): every leg job succeeded inside its own cap.
+[test_aws_acceptance_job_split.py](test_aws_acceptance_job_split.py) pins the AWS-EPHEMERAL-RUNS-1 job split of `aws-acceptance.yml` (2026-10-24): a credential-free `build` uploading the wheel by pinned SHA, three legs that install it and an exact `boto3` before their first mint, own one run-and-leg pair, cross-read and clean up with `if: always()` behind fresh mints on `refs/heads/main`, dbt and the previous release in their legs, an age-only backstop after all three, timeouts 60 / 90 / 15, full-SHA actions, one artifact name and path. Live: run 40143628929. [test_aws_acceptance_workflow_graph.py](test_aws_acceptance_workflow_graph.py) (CI speed packet 1, 2026-12-07) evaluates the `if:`, `needs`, concurrency and matrix expressions with [workflow_expr.py](workflow_expr.py), a reader of GitHub's expression rules, for every trigger, leg, catalog and published wheel: which jobs run, one wheel uploader whose artifact each leg downloads, the group, failure and cancel paths, the wheel and Ivy caches, no credential in `build` or `fetch-published`, no `--profile ci` and no `pytest -n`; [test_aws_acceptance_published_wheel.py](test_aws_acceptance_published_wheel.py): its hash, name and tag checks.
 
 [test_cross_read_diagnostics.py](test_cross_read_diagnostics.py) now runs every shell pin once per leg job (`acceptance-dbt`, `integrity-u`, `integrity-x`), because each carries the sampled cross-read step (2026-10-24).
 
-[test_aws_acceptance_cleanup.py](test_aws_acceptance_cleanup.py) pins `scripts/aws_acceptance_cleanup.py` against stubbed Glue, S3 and S3 Tables clients, with no AWS and no `boto3` (2026-10-24): the run, attempt and leg prefix shape (the old shape is refused), one leg never taking another's tables, the bench and legacy-name exclusion by shape, the strict location guard, the batch sizes and the delete order, the age filter across legs (letters in the digits, the attempt-less shape and a name that merely contains the shape are never grouped), the path-write object purge, the placeholder and non-`s3://` warehouse refusals and the dry-run default.
+[test_aws_acceptance_cleanup.py](test_aws_acceptance_cleanup.py) pins `scripts/aws_acceptance_cleanup.py` against stubbed clients, no AWS and no `boto3` (2026-10-24): the prefix shape, leg isolation, bench and legacy exclusion, the location guard, batch sizes and delete order, the age filter, the path-write purge, the warehouse refusals and the dry-run default.
 
-[test_aws_acceptance_cleanup_wiring.py](test_aws_acceptance_cleanup_wiring.py) pins the wiring of the same script through the stubs of [cleanup_stubs.py](cleanup_stubs.py): `main()` end to end through an injected client factory (dry run, execute, no S3 Tables client without a table bucket, age mode without path objects, exit 2), the live proof that a leg's cleanup removed only its own prefix (run 40130862019: exact counts, exit 0), a Glue entry with an anomalous or nested location kept whole and counted as a failure (exit 1), an `_adopted` alias twin and a twin of a twin deleted without a second object delete, a sibling-named leaf in a nested or outside location treated as an anomaly, never a twin, an exact and case-sensitive location leaf, S3 Tables, raising and refused object-delete failures each counted, and item failures that continue and exit 1.
+[test_aws_acceptance_cleanup_wiring.py](test_aws_acceptance_cleanup_wiring.py) drives `main()` through [cleanup_stubs.py](cleanup_stubs.py): dry run, execute, no S3 Tables client without a bucket, age mode, exit 2, the live counts of run 40130862019, anomalous, nested and case-different locations kept and counted, alias twins deleted once, every failure counted with exit 1. [test_aws_acceptance_cleanup_fake.py](test_aws_acceptance_cleanup_fake.py) runs it on [cleanup_fake.py](cleanup_fake.py), an in-process Glue, S3 and S3 Tables (CI packet 1): dropped entries' objects found by one prefix listing; other runs and foreign claims untouched; entries first; throttling retried; failures named, exit 1; anomaly and failed-twin directories kept; parallel S3 Tables deletes; orphans reported, or deleted under the limit; isolated steps; zoneless times; warehouse shapes; the drop's prefix check.
 
 [test_cross_read_progress.py](test_cross_read_progress.py) executes the exact discovery and namespace function ASTs without native-engine or AWS imports (2026-10-24). It pins sorted permanent testing_ selection, flushed table identity before metadata and engine calls, elapsed status output, no false completion, exhaustive outcomes after a first mismatch, the final assertion and empty discovery failure.
 
@@ -1096,3 +1094,5 @@ are rejected, the microsecond control rejects both shapes, and EQUAL stays accep
 DIFFERENT rejected.
 
 `test_v3r_1_rulings.py` re-pins the OD-3b runbook needles on 2026-10-24: the owner's policy revision adds `s3tables:DeleteTable` under the namespace condition, so the test now asserts that sentence and the remaining `DeleteNamespace` / `DeleteTableBucket` refusal instead of the superseded "Still no `s3tables:DeleteTable`".
+
+[test_parity_live_shards.py](test_parity_live_shards.py) pins `scripts/check_parity_live_dual_wire.py` (packet 6A): seeded: an uncovered live module, a duplicate row, a split group, an unknown shard, drift, no native module in the source tree, no single Ivy warm step; pytest flags are not `uv run` flags; the warm step's mirror fallback, digest.

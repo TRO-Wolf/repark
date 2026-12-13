@@ -1,0 +1,12 @@
+DELETE FROM hd.dq.refused WHERE "s" = 's'
+
+(Delete @0-40/1:0
+  :target (Table @12-24/1:12
+    :name ["hd" "dq" "refused"]
+    :options []
+    :time_travel -
+    :streaming false)
+  :condition (Binary @32-40/1:32
+    :op Eq
+    :left (Literal @32-34/1:32 :value "s")
+    :right (Literal @38-40/1:38 :value "s")))

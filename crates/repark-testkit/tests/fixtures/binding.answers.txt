@@ -1,0 +1,205 @@
+cell	b.ci.0001
+request	5bbd59fd694b838a1cbe9d82673821c8a7ee17e89860b222e9d68cab18d93865
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T20:12:44Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	binding
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT k FROM ice.ns.t
+outcome	answered
+column	(field "k" int true)
+printed	int	int	INT
+bound	(col 0)
+digest	b21d49f096f007423b5917b03b184c67921e7ea368916d8bcc82f8c57e4b7c74
+end
+cell	b.ci.0004
+request	69d11ae7c21761d68f6086ece491e35b548d4154bdb31138863e43cdd9fd9d56
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T20:12:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	binding
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT st.y.z FROM ice.ns.t
+outcome	answered
+column	(field "z" int true)
+printed	int	int	INT
+bound	(field (field (col 5) 1) 0)
+digest	7d2ff0a9e6dd16539a7f21459fd09f9f67e0f527f311e2469e4ff81fcdd39f9c
+end
+cell	b.ci.0008
+request	0b782cf1a093b3baf265ea66f4ff5eae9e360ffd5f11f15185caaf6c8f9caa9a
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T20:12:48Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	binding
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT m['x'] FROM ice.ns.t
+outcome	answered
+column	(field "m[x]" int true)
+printed	int	int	INT
+bound	(value (col 6) (lit 'x'))
+digest	9ab88779a8e15b2f9827a3403003a5544afee0bea0c328cc4e77f8885caacbfe
+end
+cell	b.ci.0012
+request	a6c0e351c0609487b30525644a750f0d830d6e2d537c9d0030a0bf96ec0bccbb
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T20:12:49Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	binding
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT st.w FROM ice.ns.t
+outcome	refused
+python	pyspark.errors.exceptions.captured.AnalysisException
+java	org.apache.spark.sql.AnalysisException
+condition	FIELD_NOT_FOUND
+sqlstate	42704
+template	No such struct field <fieldName> in <fields>.
+parameter	fieldName	`w`
+parameter	fields	`x`, `y`
+context	fragment	7	10	1	7
+fragment	st.w
+summary	== SQL (line 1, position 8) ==\nSELECT st.w FROM ice.ns.t\n       ^^^^\n
+message	[FIELD_NOT_FOUND] No such struct field `w` in `x`, `y`. SQLSTATE: 42704
+shown	[FIELD_NOT_FOUND] No such struct field `w` in `x`, `y`. SQLSTATE: 42704; line 1 pos 7
+digest	4787566b6881a29f69a78b35c028121df0cb0faca1b1132ae1f9859f7e8e360c
+end
+cell	b.ci.0121
+request	adf4b54ef7ac8f99e8e1d3c9beb7cef8b5c12bbeb85880ed5077675b6047db72
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T20:13:15Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	binding
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t (k INT, t STRUCT<k: INT, x: INT>, a STRUCT<k: INT>, ns STRUCT<t: STRUCT<k: INT>>, ice STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>, st STRUCT<x: INT, y: STRUCT<z: INT>>, m MAP<STRING, INT>, arr ARRAY<INT>, s STRING, b BOOLEAN) USING iceberg
+question	SELECT * FROM ice.ns.t
+outcome	answered
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "t" (struct (field "k" int true) (field "x" int true)) true)
+printed	struct<k:int,x:int>	struct<k:int,x:int>	STRUCT<k: INT, x: INT>
+column	(field "a" (struct (field "k" int true)) true)
+printed	struct<k:int>	struct<k:int>	STRUCT<k: INT>
+column	(field "ns" (struct (field "t" (struct (field "k" int true)) true)) true)
+printed	struct<t:struct<k:int>>	struct<t:struct<k:int>>	STRUCT<t: STRUCT<k: INT>>
+column	(field "ice" (struct (field "ns" (struct (field "t" (struct (field "k" int true)) true)) true)) true)
+printed	struct<ns:struct<t:struct<k:int>>>	struct<ns:struct<t:struct<k:int>>>	STRUCT<ns: STRUCT<t: STRUCT<k: INT>>>
+column	(field "st" (struct (field "x" int true) (field "y" (struct (field "z" int true)) true)) true)
+printed	struct<x:int,y:struct<z:int>>	struct<x:int,y:struct<z:int>>	STRUCT<x: INT, y: STRUCT<z: INT>>
+column	(field "m" (map string int true) true)
+printed	map<string,int>	map<string,int>	MAP<STRING, INT>
+column	(field "arr" (array int true) true)
+printed	array<int>	array<int>	ARRAY<INT>
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+bound	(col 0)
+bound	(col 1)
+bound	(col 2)
+bound	(col 3)
+bound	(col 4)
+bound	(col 5)
+bound	(col 6)
+bound	(col 7)
+bound	(col 8)
+bound	(col 9)
+digest	ce5c5288aeeb13ddad3b57b5e750a7197a3e8b66cc4461b59aa21cd7f257905d
+end
+cell	g.ci.9291
+request	1ea2af8416965a1c2a0407321f13760ebd9a907d11c081ea98de59b6afd6d78c
+spark	4.1.2
+iceberg	1.11.0
+recorder	1
+recorded	2026-12-07T20:22:46Z
+setting	spark.sql.adaptive.enabled	false
+setting	spark.sql.artifact.isolation.enabled	false
+setting	spark.sql.catalog.ice	org.apache.iceberg.spark.SparkCatalog
+setting	spark.sql.catalog.ice.type	hadoop
+setting	spark.sql.catalog.ice.warehouse	<warehouse>
+setting	spark.sql.extensions	org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+setting	spark.sql.session.timeZone	UTC
+setting	spark.sql.shuffle.partitions	1
+setting	spark.sql.warehouse.dir	<warehouse>
+catalog	ice	iceberg	hadoop
+kind	binding
+setup	CREATE NAMESPACE ice.ns
+setup	CREATE TABLE ice.ns.t_9291 (id INT, k INT, v INT, s STRING, b BOOLEAN) USING iceberg
+question	SELECT * FROM ice.ns.t_9291 WHERE t_9291.k > 1
+outcome	answered
+column	(field "id" int true)
+printed	int	int	INT
+column	(field "k" int true)
+printed	int	int	INT
+column	(field "v" int true)
+printed	int	int	INT
+column	(field "s" string true)
+printed	string	string	STRING
+column	(field "b" boolean true)
+printed	boolean	boolean	BOOLEAN
+bound	(col 0)
+bound	(col 1)
+bound	(col 2)
+bound	(col 3)
+bound	(col 4)
+where	(GreaterThan (col 1) (lit 1))
+digest	2ad77a4078298bfbe6da4b3e3c90296c9f180a9d6d5bf927358656f879d13796
+end

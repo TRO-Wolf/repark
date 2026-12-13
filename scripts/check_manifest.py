@@ -374,25 +374,28 @@ def check_component_status(
     layer = require_string(component, "layer", f"[components.{name}]", errors)
     if layer is None:
         return errors
-    if layer not in set(policy.TIER_NAMES.values()):
+    layers = set(policy.TIER_NAMES.values()) | set(policy.ENGINE_RING_NAMES.values())
+    if layer not in layers:
         errors.append(
             f"ERROR: [components.{name}] layer {layer!r} is not recognized — the layers are "
-            f"named by scripts/check_crate_dag.py TIER_NAMES: "
-            f"{', '.join(sorted(set(policy.TIER_NAMES.values())))}."
+            f"named by scripts/check_crate_dag.py TIER_NAMES and ENGINE_RING_NAMES: "
+            f"{', '.join(sorted(layers))}."
         )
-    if name not in policy.TIERS or name not in policy.ROLES:
+    engine = name in policy.ENGINE_RINGS
+    if not engine and (name not in policy.TIERS or name not in policy.ROLES):
         errors.append(
             f"ERROR: [components.{name}] is delivered but is not covered by the dependency "
-            f"policy — classify it in scripts/check_crate_dag.py (TIERS and ROLES) before it "
-            f"can be depended on."
+            f"policy — classify it in scripts/check_crate_dag.py (TIERS and ROLES, or "
+            f"ENGINE_RINGS) before it can be depended on."
         )
         return errors
-    expected = policy.TIER_NAMES[policy.TIERS[name]]
+    expected = policy.layer_name(name)
     if layer != expected:
+        where = policy.describe_ring(name) if engine else policy.describe_tier(policy.TIERS[name])
         errors.append(
             f"ERROR: [components.{name}] layer {layer!r} disagrees with the dependency-policy "
-            f"SSOT, which puts it at {policy.describe_tier(policy.TIERS[name])} — the manifest "
-            f"mirrors scripts/check_crate_dag.py, it does not override it."
+            f"SSOT, which puts it at {where} — the manifest mirrors scripts/check_crate_dag.py, "
+            f"it does not override it."
         )
     return errors
 
@@ -431,6 +434,14 @@ def check_component_maps(manifest: dict, policy: ModuleType) -> list[str]:
             errors.append(
                 f"ERROR: {path}/map.md heading {heading.strip()!r} does not name {name} — "
                 f"the map must identify the component the manifest declares at this path."
+            )
+        ring = policy.ENGINE_RINGS.get(name)
+        label = "beside the rings" if ring == policy.SUPPORT else f"ring {ring}"
+        if ring is not None and not re.search(rf"\b{label}\b", text, re.IGNORECASE):
+            errors.append(
+                f"ERROR: {path}/map.md never names its ring — [components.{name}] is "
+                f"{policy.describe_ring(name)}; say `{label}` in the map so the manifest and the "
+                f"map cannot drift."
             )
         tier = policy.TIERS.get(name)
         if tier is not None and not re.search(rf"tier[-\s]*{tier}\b", text, re.IGNORECASE):

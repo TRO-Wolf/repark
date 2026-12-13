@@ -102,7 +102,7 @@ one narrow subject:
 
 The scoped ritual is narrow enough to delegate: a smaller model can run it end to end provided
 the orchestrator reviews the docs-only first commit before any code of the unit lands. Which tier
-is a tool mechanic per [AGENTS.md](../../../AGENTS.md) "Delegated work", not a rule stated here.
+is a tool mechanic per the [orchestrator card](../../roles/orchestrator.md), not a rule stated here.
 
 **This mode is not a license for a general doc rewrite.** A stale claim outside the merged delta is
 noted for its own unit; widening the scope here buries the unit's real diff under a doc sweep, which

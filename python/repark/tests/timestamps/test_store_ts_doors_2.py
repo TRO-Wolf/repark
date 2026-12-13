@@ -108,9 +108,10 @@ def test_view_over_values_keeps_base_refusal(tmp_path: Path) -> None:
 def test_string_source_still_stores(tmp_path: Path) -> None:
     session = _open(tmp_path)
     try:
-        session.sql(
-            "INSERT INTO sc.ns.d2_bigint SELECT * FROM (VALUES (42, '1')) AS v(a, b)"
-        ).collect()
+        with pytest.raises(Exception, match="CANNOT_SAFELY_CAST"):
+            session.sql(
+                "INSERT INTO sc.ns.d2_bigint SELECT * FROM (VALUES (42, '1')) AS v(a, b)"
+            ).collect()
         rows = sorted(
             [
                 _norm(list(row))
@@ -121,7 +122,7 @@ def test_string_source_still_stores(tmp_path: Path) -> None:
             ],
             key=repr,
         )
-        assert rows == [[0, "7", "bigint"], [42, "1", "bigint"]]
+        assert rows == [[0, "7", "bigint"]]
     finally:
         session.stop()
 

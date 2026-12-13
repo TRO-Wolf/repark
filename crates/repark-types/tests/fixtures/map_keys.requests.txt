@@ -1,0 +1,1920 @@
+cell	mk.d.top_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(-0.0D, 1) AS a, map(0.0D, 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(0.0D, 1) AS a, map(-0.0D, 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST('NaN' AS DOUBLE), 1) AS a, map(-CAST('NaN' AS DOUBLE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST('NaN' AS DOUBLE), 1) AS a, map(CAST('NaN' AS DOUBLE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(-0.0D, 1) AS a, map(-0.0D, 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1.5D, 1) AS a, map(1.5D, 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1.5D, 1) AS a, map(2.5D, 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.top_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(0.0D, 1) AS a, map(0.0D, 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(-0.0D), 1) AS a, map(array(0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(0.0D), 1) AS a, map(array(-0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST('NaN' AS DOUBLE)), 1) AS a, map(array(-CAST('NaN' AS DOUBLE)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST('NaN' AS DOUBLE)), 1) AS a, map(array(CAST('NaN' AS DOUBLE)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(-0.0D), 1) AS a, map(array(-0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(1.5D), 1) AS a, map(array(1.5D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(1.5D), 1) AS a, map(array(2.5D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(0.0D), 1) AS a, map(array(0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', -0.0D), 1) AS a, map(named_struct('k', 0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 0.0D), 1) AS a, map(named_struct('k', -0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS DOUBLE)), 1) AS a, map(named_struct('k', -CAST('NaN' AS DOUBLE)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS DOUBLE)), 1) AS a, map(named_struct('k', CAST('NaN' AS DOUBLE)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', -0.0D), 1) AS a, map(named_struct('k', -0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 1.5D), 1) AS a, map(named_struct('k', 1.5D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 1.5D), 1) AS a, map(named_struct('k', 2.5D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 0.0D), 1) AS a, map(named_struct('k', 0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', -0.0D)), 1) AS a, map(array(named_struct('k', 0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', 0.0D)), 1) AS a, map(array(named_struct('k', -0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST('NaN' AS DOUBLE))), 1) AS a, map(array(named_struct('k', -CAST('NaN' AS DOUBLE))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST('NaN' AS DOUBLE))), 1) AS a, map(array(named_struct('k', CAST('NaN' AS DOUBLE))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', -0.0D)), 1) AS a, map(array(named_struct('k', -0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', 1.5D)), 1) AS a, map(array(named_struct('k', 1.5D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', 1.5D)), 1) AS a, map(array(named_struct('k', 2.5D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_struct_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', 0.0D)), 1) AS a, map(array(named_struct('k', 0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(-0.0D)), 1) AS a, map(named_struct('k', array(0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(0.0D)), 1) AS a, map(named_struct('k', array(-0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST('NaN' AS DOUBLE))), 1) AS a, map(named_struct('k', array(-CAST('NaN' AS DOUBLE))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST('NaN' AS DOUBLE))), 1) AS a, map(named_struct('k', array(CAST('NaN' AS DOUBLE))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(-0.0D)), 1) AS a, map(named_struct('k', array(-0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(1.5D)), 1) AS a, map(named_struct('k', array(1.5D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(1.5D)), 1) AS a, map(named_struct('k', array(2.5D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_array_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(0.0D)), 1) AS a, map(named_struct('k', array(0.0D)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, -0.0D) AS a, map(1, 0.0D) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, 0.0D) AS a, map(1, -0.0D) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST('NaN' AS DOUBLE)) AS a, map(1, -CAST('NaN' AS DOUBLE)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST('NaN' AS DOUBLE)) AS a, map(1, CAST('NaN' AS DOUBLE)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, -0.0D) AS a, map(1, -0.0D) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, 1.5D) AS a, map(1, 1.5D) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, 1.5D) AS a, map(1, 2.5D) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, 0.0D) AS a, map(1, 0.0D) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(-0.0D)) AS a, map(1, array(0.0D)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(0.0D)) AS a, map(1, array(-0.0D)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST('NaN' AS DOUBLE))) AS a, map(1, array(-CAST('NaN' AS DOUBLE))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST('NaN' AS DOUBLE))) AS a, map(1, array(CAST('NaN' AS DOUBLE))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(-0.0D)) AS a, map(1, array(-0.0D)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(1.5D)) AS a, map(1, array(1.5D)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(1.5D)) AS a, map(1, array(2.5D)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(0.0D)) AS a, map(1, array(0.0D)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(-0.0D), 1)) AS a, array(map(array(0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(0.0D), 1)) AS a, array(map(array(-0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST('NaN' AS DOUBLE)), 1)) AS a, array(map(array(-CAST('NaN' AS DOUBLE)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST('NaN' AS DOUBLE)), 1)) AS a, array(map(array(CAST('NaN' AS DOUBLE)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(-0.0D), 1)) AS a, array(map(array(-0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(1.5D), 1)) AS a, array(map(array(1.5D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(1.5D), 1)) AS a, array(map(array(2.5D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.array_of_map.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(0.0D), 1)) AS a, array(map(array(0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(-0.0D), 1)) AS a, named_struct('m', map(array(0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(0.0D), 1)) AS a, named_struct('m', map(array(-0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1)) AS a, named_struct('m', map(array(-CAST('NaN' AS DOUBLE)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1)) AS a, named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(-0.0D), 1)) AS a, named_struct('m', map(array(-0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(1.5D), 1)) AS a, named_struct('m', map(array(1.5D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(1.5D), 1)) AS a, named_struct('m', map(array(2.5D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.struct_of_map.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(0.0D), 1)) AS a, named_struct('m', map(array(0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(-0.0D), 1)) AS a, map(1, map(array(0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(0.0D), 1)) AS a, map(1, map(array(-0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST('NaN' AS DOUBLE)), 1)) AS a, map(1, map(array(-CAST('NaN' AS DOUBLE)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST('NaN' AS DOUBLE)), 1)) AS a, map(1, map(array(CAST('NaN' AS DOUBLE)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(-0.0D), 1)) AS a, map(1, map(array(-0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(1.5D), 1)) AS a, map(1, map(array(1.5D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(1.5D), 1)) AS a, map(1, map(array(2.5D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.map_in_value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(0.0D), 1)) AS a, map(1, map(array(0.0D), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(-CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(1.5D), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(1.5D), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(1.5D), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(2.5D), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', -0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', 0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', -0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS DOUBLE), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', -CAST('NaN' AS DOUBLE), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS DOUBLE), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST('NaN' AS DOUBLE), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', -0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', -0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 1.5D, 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', 1.5D, 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 1.5D, 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', 2.5D, 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_in_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', 0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', 0.0D, 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(-0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(-0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST('NaN' AS DOUBLE))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(-CAST('NaN' AS DOUBLE))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST('NaN' AS DOUBLE))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST('NaN' AS DOUBLE))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(-0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(-0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(1.5D)), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(1.5D)), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(1.5D)), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(2.5D)), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(0.0D)), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(-0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(-0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST('NaN' AS DOUBLE), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(-CAST('NaN' AS DOUBLE), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST('NaN' AS DOUBLE), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST('NaN' AS DOUBLE), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(-0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(-0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1.5D, 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1.5D, 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1.5D, 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(2.5D, 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.lcase_beside_top_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(0.0D, 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(-CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST('NaN' AS DOUBLE)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(-0.0D), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(1.5D), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(1.5D), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(1.5D), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(2.5D), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.unicode_beside_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(0.0D), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.two_entries.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(-0.0D), 1, array(9.0D), 2) AS a, map(array(9.0D), 2, array(0.0D), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.two_entries.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST('NaN' AS DOUBLE)), 1, array(9.0D), 2) AS a, map(array(9.0D), 2, array(-CAST('NaN' AS DOUBLE)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST(-0.0D AS FLOAT), 1) AS a, map(CAST(0.0D AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST(0.0D AS FLOAT), 1) AS a, map(CAST(-0.0D AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST('NaN' AS FLOAT), 1) AS a, map(-CAST('NaN' AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST('NaN' AS FLOAT), 1) AS a, map(CAST('NaN' AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST(-0.0D AS FLOAT), 1) AS a, map(CAST(-0.0D AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST(1.5D AS FLOAT), 1) AS a, map(CAST(1.5D AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST(1.5D AS FLOAT), 1) AS a, map(CAST(2.5D AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.top_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(CAST(0.0D AS FLOAT), 1) AS a, map(CAST(0.0D AS FLOAT), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(-0.0D AS FLOAT)), 1) AS a, map(array(CAST(0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(0.0D AS FLOAT)), 1) AS a, map(array(CAST(-0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST('NaN' AS FLOAT)), 1) AS a, map(array(-CAST('NaN' AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST('NaN' AS FLOAT)), 1) AS a, map(array(CAST('NaN' AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(-0.0D AS FLOAT)), 1) AS a, map(array(CAST(-0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(1.5D AS FLOAT)), 1) AS a, map(array(CAST(1.5D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(1.5D AS FLOAT)), 1) AS a, map(array(CAST(2.5D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(0.0D AS FLOAT)), 1) AS a, map(array(CAST(0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(-0.0D AS FLOAT)), 1) AS a, map(named_struct('k', CAST(0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(0.0D AS FLOAT)), 1) AS a, map(named_struct('k', CAST(-0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS FLOAT)), 1) AS a, map(named_struct('k', -CAST('NaN' AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS FLOAT)), 1) AS a, map(named_struct('k', CAST('NaN' AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(-0.0D AS FLOAT)), 1) AS a, map(named_struct('k', CAST(-0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(1.5D AS FLOAT)), 1) AS a, map(named_struct('k', CAST(1.5D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(1.5D AS FLOAT)), 1) AS a, map(named_struct('k', CAST(2.5D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(0.0D AS FLOAT)), 1) AS a, map(named_struct('k', CAST(0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST(-0.0D AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST(0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST(0.0D AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST(-0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST('NaN' AS FLOAT))), 1) AS a, map(array(named_struct('k', -CAST('NaN' AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST('NaN' AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST('NaN' AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST(-0.0D AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST(-0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST(1.5D AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST(1.5D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST(1.5D AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST(2.5D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_struct_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(named_struct('k', CAST(0.0D AS FLOAT))), 1) AS a, map(array(named_struct('k', CAST(0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST(-0.0D AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST(0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST(0.0D AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST(-0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST('NaN' AS FLOAT))), 1) AS a, map(named_struct('k', array(-CAST('NaN' AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST('NaN' AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST('NaN' AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST(-0.0D AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST(-0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST(1.5D AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST(1.5D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST(1.5D AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST(2.5D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_array_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', array(CAST(0.0D AS FLOAT))), 1) AS a, map(named_struct('k', array(CAST(0.0D AS FLOAT))), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST(-0.0D AS FLOAT)) AS a, map(1, CAST(0.0D AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST(0.0D AS FLOAT)) AS a, map(1, CAST(-0.0D AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST('NaN' AS FLOAT)) AS a, map(1, -CAST('NaN' AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST('NaN' AS FLOAT)) AS a, map(1, CAST('NaN' AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST(-0.0D AS FLOAT)) AS a, map(1, CAST(-0.0D AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST(1.5D AS FLOAT)) AS a, map(1, CAST(1.5D AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST(1.5D AS FLOAT)) AS a, map(1, CAST(2.5D AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, CAST(0.0D AS FLOAT)) AS a, map(1, CAST(0.0D AS FLOAT)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST(-0.0D AS FLOAT))) AS a, map(1, array(CAST(0.0D AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST(0.0D AS FLOAT))) AS a, map(1, array(CAST(-0.0D AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST('NaN' AS FLOAT))) AS a, map(1, array(-CAST('NaN' AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST('NaN' AS FLOAT))) AS a, map(1, array(CAST('NaN' AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST(-0.0D AS FLOAT))) AS a, map(1, array(CAST(-0.0D AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST(1.5D AS FLOAT))) AS a, map(1, array(CAST(1.5D AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST(1.5D AS FLOAT))) AS a, map(1, array(CAST(2.5D AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, array(CAST(0.0D AS FLOAT))) AS a, map(1, array(CAST(0.0D AS FLOAT))) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST(-0.0D AS FLOAT)), 1)) AS a, array(map(array(CAST(0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST(0.0D AS FLOAT)), 1)) AS a, array(map(array(CAST(-0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST('NaN' AS FLOAT)), 1)) AS a, array(map(array(-CAST('NaN' AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST('NaN' AS FLOAT)), 1)) AS a, array(map(array(CAST('NaN' AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST(-0.0D AS FLOAT)), 1)) AS a, array(map(array(CAST(-0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST(1.5D AS FLOAT)), 1)) AS a, array(map(array(CAST(1.5D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST(1.5D AS FLOAT)), 1)) AS a, array(map(array(CAST(2.5D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.array_of_map.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT array(map(array(CAST(0.0D AS FLOAT)), 1)) AS a, array(map(array(CAST(0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1)) AS a, named_struct('m', map(array(-CAST('NaN' AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST(2.5D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.struct_of_map.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1)) AS a, named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST(-0.0D AS FLOAT)), 1)) AS a, map(1, map(array(CAST(0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST(0.0D AS FLOAT)), 1)) AS a, map(1, map(array(CAST(-0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST('NaN' AS FLOAT)), 1)) AS a, map(1, map(array(-CAST('NaN' AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST('NaN' AS FLOAT)), 1)) AS a, map(1, map(array(CAST('NaN' AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST(-0.0D AS FLOAT)), 1)) AS a, map(1, map(array(CAST(-0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST(1.5D AS FLOAT)), 1)) AS a, map(1, map(array(CAST(1.5D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST(1.5D AS FLOAT)), 1)) AS a, map(1, map(array(CAST(2.5D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.map_in_value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(1, map(array(CAST(0.0D AS FLOAT)), 1)) AS a, map(1, map(array(CAST(0.0D AS FLOAT)), 1)) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(-CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST(2.5D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(-0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST(0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST(-0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', -CAST('NaN' AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST('NaN' AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST('NaN' AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(-0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST(-0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(1.5D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST(1.5D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(1.5D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST(2.5D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_in_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(named_struct('k', CAST(0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS a, map(named_struct('k', CAST(0.0D AS FLOAT), 's', 'a' COLLATE UTF8_LCASE), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST(-0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST(0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST(0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST(-0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST('NaN' AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(-CAST('NaN' AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST('NaN' AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST('NaN' AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST(-0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST(-0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST(1.5D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST(1.5D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST(1.5D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST(2.5D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_value.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(1, array(CAST(0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(1, array(CAST(0.0D AS FLOAT))), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST(-0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST(0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST(0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST(-0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST('NaN' AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(-CAST('NaN' AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST('NaN' AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST('NaN' AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST(-0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST(-0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST(1.5D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST(1.5D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST(1.5D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST(2.5D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.lcase_beside_top_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(CAST(0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS a, named_struct('m', map(CAST(0.0D AS FLOAT), 1), 's', 'a' COLLATE UTF8_LCASE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.z_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(-CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.nan_nan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST('NaN' AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.nz_nz.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST(-0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.one_one.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.one_two.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(1.5D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST(2.5D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.unicode_beside_key.z_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS a, named_struct('m', map(array(CAST(0.0D AS FLOAT)), 1), 's', 'a' COLLATE UNICODE) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.two_entries.nz_z.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST(-0.0D AS FLOAT)), 1, array(CAST(9.0D AS FLOAT)), 2) AS a, map(array(CAST(9.0D AS FLOAT)), 2, array(CAST(0.0D AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.f.two_entries.nan_nnan.group
+kind	rows
+setup	CREATE TEMPORARY VIEW v AS SELECT map(array(CAST('NaN' AS FLOAT)), 1, array(CAST(9.0D AS FLOAT)), 2) AS a, map(array(CAST(9.0D AS FLOAT)), 2, array(-CAST('NaN' AS FLOAT)), 1) AS b
+setup	CREATE TEMPORARY VIEW u AS SELECT a AS x FROM v UNION ALL SELECT b AS x FROM v
+question	SELECT a, b, n AS r FROM v, (SELECT count(*) AS n FROM (SELECT x FROM u GROUP BY x))
+end
+cell	mk.d.build.top.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT -0.0D AS k1, 0.0D AS k2)
+end
+cell	mk.d.build.top.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT 0.0D AS k1, -0.0D AS k2)
+end
+cell	mk.d.build.top.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST('NaN' AS DOUBLE) AS k1, -CAST('NaN' AS DOUBLE) AS k2)
+end
+cell	mk.d.build.top.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT -CAST('NaN' AS DOUBLE) AS k1, CAST('NaN' AS DOUBLE) AS k2)
+end
+cell	mk.d.build.top.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT 1.5D AS k1, 2.5D AS k2)
+end
+cell	mk.d.build.top.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT -0.0D AS k1, 0.0D AS k2)
+end
+cell	mk.d.build.top.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT 0.0D AS k1, -0.0D AS k2)
+end
+cell	mk.d.build.top.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST('NaN' AS DOUBLE) AS k1, -CAST('NaN' AS DOUBLE) AS k2)
+end
+cell	mk.d.build.top.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT -CAST('NaN' AS DOUBLE) AS k1, CAST('NaN' AS DOUBLE) AS k2)
+end
+cell	mk.d.build.top.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT 1.5D AS k1, 2.5D AS k2)
+end
+cell	mk.d.build.top.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT -0.0D AS k1)
+end
+cell	mk.d.build.top.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT -CAST('NaN' AS DOUBLE) AS k1)
+end
+cell	mk.d.build.top.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT 0.0D AS k1)
+end
+cell	mk.d.build.array.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(-0.0D) AS k1, array(0.0D) AS k2)
+end
+cell	mk.d.build.array.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(0.0D) AS k1, array(-0.0D) AS k2)
+end
+cell	mk.d.build.array.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST('NaN' AS DOUBLE)) AS k1, array(-CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.array.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(-CAST('NaN' AS DOUBLE)) AS k1, array(CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.array.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(1.5D) AS k1, array(2.5D) AS k2)
+end
+cell	mk.d.build.array.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(-0.0D) AS k1, array(0.0D) AS k2)
+end
+cell	mk.d.build.array.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(0.0D) AS k1, array(-0.0D) AS k2)
+end
+cell	mk.d.build.array.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST('NaN' AS DOUBLE)) AS k1, array(-CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.array.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(-CAST('NaN' AS DOUBLE)) AS k1, array(CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.array.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(1.5D) AS k1, array(2.5D) AS k2)
+end
+cell	mk.d.build.array.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(-0.0D) AS k1)
+end
+cell	mk.d.build.array.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(-CAST('NaN' AS DOUBLE)) AS k1)
+end
+cell	mk.d.build.array.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(0.0D) AS k1)
+end
+cell	mk.d.build.struct.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', -0.0D) AS k1, named_struct('k', 0.0D) AS k2)
+end
+cell	mk.d.build.struct.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', 0.0D) AS k1, named_struct('k', -0.0D) AS k2)
+end
+cell	mk.d.build.struct.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST('NaN' AS DOUBLE)) AS k1, named_struct('k', -CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.struct.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', -CAST('NaN' AS DOUBLE)) AS k1, named_struct('k', CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.struct.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', 1.5D) AS k1, named_struct('k', 2.5D) AS k2)
+end
+cell	mk.d.build.struct.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', -0.0D) AS k1, named_struct('k', 0.0D) AS k2)
+end
+cell	mk.d.build.struct.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', 0.0D) AS k1, named_struct('k', -0.0D) AS k2)
+end
+cell	mk.d.build.struct.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST('NaN' AS DOUBLE)) AS k1, named_struct('k', -CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.struct.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', -CAST('NaN' AS DOUBLE)) AS k1, named_struct('k', CAST('NaN' AS DOUBLE)) AS k2)
+end
+cell	mk.d.build.struct.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', 1.5D) AS k1, named_struct('k', 2.5D) AS k2)
+end
+cell	mk.d.build.struct.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT named_struct('k', -0.0D) AS k1)
+end
+cell	mk.d.build.struct.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT named_struct('k', -CAST('NaN' AS DOUBLE)) AS k1)
+end
+cell	mk.d.build.struct.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT named_struct('k', 0.0D) AS k1)
+end
+cell	mk.d.build.array_struct.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', -0.0D)) AS k1, array(named_struct('k', 0.0D)) AS k2)
+end
+cell	mk.d.build.array_struct.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', 0.0D)) AS k1, array(named_struct('k', -0.0D)) AS k2)
+end
+cell	mk.d.build.array_struct.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST('NaN' AS DOUBLE))) AS k1, array(named_struct('k', -CAST('NaN' AS DOUBLE))) AS k2)
+end
+cell	mk.d.build.array_struct.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', -CAST('NaN' AS DOUBLE))) AS k1, array(named_struct('k', CAST('NaN' AS DOUBLE))) AS k2)
+end
+cell	mk.d.build.array_struct.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', 1.5D)) AS k1, array(named_struct('k', 2.5D)) AS k2)
+end
+cell	mk.d.build.array_struct.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', -0.0D)) AS k1, array(named_struct('k', 0.0D)) AS k2)
+end
+cell	mk.d.build.array_struct.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', 0.0D)) AS k1, array(named_struct('k', -0.0D)) AS k2)
+end
+cell	mk.d.build.array_struct.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST('NaN' AS DOUBLE))) AS k1, array(named_struct('k', -CAST('NaN' AS DOUBLE))) AS k2)
+end
+cell	mk.d.build.array_struct.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', -CAST('NaN' AS DOUBLE))) AS k1, array(named_struct('k', CAST('NaN' AS DOUBLE))) AS k2)
+end
+cell	mk.d.build.array_struct.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', 1.5D)) AS k1, array(named_struct('k', 2.5D)) AS k2)
+end
+cell	mk.d.build.array_struct.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(named_struct('k', -0.0D)) AS k1)
+end
+cell	mk.d.build.array_struct.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(named_struct('k', -CAST('NaN' AS DOUBLE))) AS k1)
+end
+cell	mk.d.build.array_struct.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(named_struct('k', 0.0D)) AS k1)
+end
+cell	mk.f.build.top.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST(-0.0D AS FLOAT) AS k1, CAST(0.0D AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST(0.0D AS FLOAT) AS k1, CAST(-0.0D AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST('NaN' AS FLOAT) AS k1, -CAST('NaN' AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT -CAST('NaN' AS FLOAT) AS k1, CAST('NaN' AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST(1.5D AS FLOAT) AS k1, CAST(2.5D AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST(-0.0D AS FLOAT) AS k1, CAST(0.0D AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST(0.0D AS FLOAT) AS k1, CAST(-0.0D AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST('NaN' AS FLOAT) AS k1, -CAST('NaN' AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT -CAST('NaN' AS FLOAT) AS k1, CAST('NaN' AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT CAST(1.5D AS FLOAT) AS k1, CAST(2.5D AS FLOAT) AS k2)
+end
+cell	mk.f.build.top.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT CAST(-0.0D AS FLOAT) AS k1)
+end
+cell	mk.f.build.top.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT -CAST('NaN' AS FLOAT) AS k1)
+end
+cell	mk.f.build.top.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT CAST(0.0D AS FLOAT) AS k1)
+end
+cell	mk.f.build.array.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST(-0.0D AS FLOAT)) AS k1, array(CAST(0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST(0.0D AS FLOAT)) AS k1, array(CAST(-0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST('NaN' AS FLOAT)) AS k1, array(-CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(-CAST('NaN' AS FLOAT)) AS k1, array(CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST(1.5D AS FLOAT)) AS k1, array(CAST(2.5D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST(-0.0D AS FLOAT)) AS k1, array(CAST(0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST(0.0D AS FLOAT)) AS k1, array(CAST(-0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST('NaN' AS FLOAT)) AS k1, array(-CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(-CAST('NaN' AS FLOAT)) AS k1, array(CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(CAST(1.5D AS FLOAT)) AS k1, array(CAST(2.5D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.array.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(CAST(-0.0D AS FLOAT)) AS k1)
+end
+cell	mk.f.build.array.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(-CAST('NaN' AS FLOAT)) AS k1)
+end
+cell	mk.f.build.array.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(CAST(0.0D AS FLOAT)) AS k1)
+end
+cell	mk.f.build.struct.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST(-0.0D AS FLOAT)) AS k1, named_struct('k', CAST(0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST(0.0D AS FLOAT)) AS k1, named_struct('k', CAST(-0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST('NaN' AS FLOAT)) AS k1, named_struct('k', -CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', -CAST('NaN' AS FLOAT)) AS k1, named_struct('k', CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST(1.5D AS FLOAT)) AS k1, named_struct('k', CAST(2.5D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST(-0.0D AS FLOAT)) AS k1, named_struct('k', CAST(0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST(0.0D AS FLOAT)) AS k1, named_struct('k', CAST(-0.0D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST('NaN' AS FLOAT)) AS k1, named_struct('k', -CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', -CAST('NaN' AS FLOAT)) AS k1, named_struct('k', CAST('NaN' AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT named_struct('k', CAST(1.5D AS FLOAT)) AS k1, named_struct('k', CAST(2.5D AS FLOAT)) AS k2)
+end
+cell	mk.f.build.struct.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT named_struct('k', CAST(-0.0D AS FLOAT)) AS k1)
+end
+cell	mk.f.build.struct.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT named_struct('k', -CAST('NaN' AS FLOAT)) AS k1)
+end
+cell	mk.f.build.struct.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT named_struct('k', CAST(0.0D AS FLOAT)) AS k1)
+end
+cell	mk.f.build.array_struct.nz_z.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST(-0.0D AS FLOAT))) AS k1, array(named_struct('k', CAST(0.0D AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.z_nz.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST(0.0D AS FLOAT))) AS k1, array(named_struct('k', CAST(-0.0D AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.nan_nnan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST('NaN' AS FLOAT))) AS k1, array(named_struct('k', -CAST('NaN' AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.nnan_nan.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', -CAST('NaN' AS FLOAT))) AS k1, array(named_struct('k', CAST('NaN' AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.one_two.exception
+kind	rows
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST(1.5D AS FLOAT))) AS k1, array(named_struct('k', CAST(2.5D AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.nz_z.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST(-0.0D AS FLOAT))) AS k1, array(named_struct('k', CAST(0.0D AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.z_nz.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST(0.0D AS FLOAT))) AS k1, array(named_struct('k', CAST(-0.0D AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.nan_nnan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST('NaN' AS FLOAT))) AS k1, array(named_struct('k', -CAST('NaN' AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.nnan_nan.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', -CAST('NaN' AS FLOAT))) AS k1, array(named_struct('k', CAST('NaN' AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.one_two.last_win
+kind	rows
+setting	spark.sql.mapKeyDedupPolicy	LAST_WIN
+question	SELECT k1, k2, map(k1, 1, k2, 2) AS m FROM (SELECT array(named_struct('k', CAST(1.5D AS FLOAT))) AS k1, array(named_struct('k', CAST(2.5D AS FLOAT))) AS k2)
+end
+cell	mk.f.build.array_struct.nz.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(named_struct('k', CAST(-0.0D AS FLOAT))) AS k1)
+end
+cell	mk.f.build.array_struct.nnan.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(named_struct('k', -CAST('NaN' AS FLOAT))) AS k1)
+end
+cell	mk.f.build.array_struct.z.single
+kind	rows
+question	SELECT k1, map(k1, 1) AS m FROM (SELECT array(named_struct('k', CAST(0.0D AS FLOAT))) AS k1)
+end

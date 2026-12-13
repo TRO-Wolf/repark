@@ -1,0 +1,24 @@
+SELECT CASE WHEN a THEN x ELSE y END AS v FROM rw_physical
+
+Query [v#4 AS "v"]
+  Project [v#4 (int, not null) := CASE WHEN a#1 THEN x#2 ELSE y#3 END]
+    Scan session.rw_physical [a#1 (boolean, not null), x#2 (int, not null), y#3 (int, not null)]
+
+(Query
+  :input (Project
+    :input (Scan
+      :table (table
+        :catalog session
+        :name ["rw_physical"]
+        :schema [(field "a" boolean false)
+          (field "x" int false)
+          (field "y" int false)
+          (field "s" string false)]
+        :metadata []
+        :snapshot -
+        :selector current)
+      :columns [(read (column #1 "a" boolean false) (field 0))
+        (read (column #2 "x" int false) (field 1))
+        (read (column #3 "y" int false) (field 2))])
+    :items [(define (column #4 "v" int false) (case [(when (col #1 boolean false) (col #2 int false))] (col #3 int false) int false))])
+  :output [(output #4 "v")])

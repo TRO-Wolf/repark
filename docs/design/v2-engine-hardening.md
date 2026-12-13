@@ -52,7 +52,7 @@ Carried debt from the port, stated authoritatively in
 | Issue | Where it lives | Disposition |
 |---|---|---|
 | Spark-door time-travel view leak | `crates/repark-spark/src/time_travel.rs` registers an ephemeral temp view per rewritten relation and does not release it on every exit path | **FIX**, in the predecessor first, then re-ported (D1) |
-| The `$`-metadata introspection rider | metadata tables enumerate as ordinary tables; pinned on the ANSI door (`crates/repark-sql/tests/introspection.rs`) and the bare core session (`crates/repark-core/src/session/tests.rs`) | **DECIDE IN UNIT** (D2) |
+| The `$`-metadata introspection rider | metadata tables enumerate as ordinary tables; pinned on the ANSI door (`crates/repark-sql/tests/ansi/introspection.rs`) and the bare core session (`crates/repark-core/src/session/tests.rs`) | **DECIDE IN UNIT** (D2) |
 | Quoted-identifier case folding vs Apache Spark | inherited engine-wide, pinned by the cross-door case-folding test | **DECLARE** (D3) |
 
 The ANSI door already solves the first class the right way — `PinnedViews` in

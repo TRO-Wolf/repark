@@ -140,7 +140,8 @@ types, scalar/aggregate/UDF functions, and table/storage helpers. The package's
   **SOURCE-URL-REDACT-1 fold 3 (2026-10-06):** `getDatabase` reads the stored comment and location through
   `_native.namespace_metadata` instead of parsing the display-masked `DESCRIBE NAMESPACE`.
   **SPARK-DOOR-TEMP-VIEW-TARGET-1 fix round 2 (2026-10-29):** `tableExists` quotes a one-part name only when the caller quoted it (an unquoted non-ASCII name stays an error, as in Spark), and `dropTempView` passes the literal name, quoted, so it matches only the folded literal as Spark does (C-021). `clear_cache` also releases collected and stopped-session cache handles from the const-cast guard's count (INSERT-OVERWRITE-CONST-CAST-1 delta 2).
-- `catalog_surface.py` — **IDENT-DIALECT-1/1B (2026-11-03):** the identifier grammar runs first in `_resolve_table_identity` and `create_table`. **CATALOG-SURFACE-1 (2026-09-14):** the thirteen-name second
+- `catalog_surface.py` — **HELD-FRAME 1b (2026-12-02):** `session_table` notes a `table` re-plan source for `writer_replan.py` (with the `CACHE TABLE` frame's lineage when that cache serves it)
+  (design: `dataframe/map.md`). **IDENT-DIALECT-1/1B (2026-11-03):** the identifier grammar runs first in `_resolve_table_identity` and `create_table`. **CATALOG-SURFACE-1 (2026-09-14):** the thirteen-name second
   half of the `Catalog` surface — `getTable` / `listColumns` / `listFunctions` / `getFunction`
   metadata (DESCRIBE + SHOW PARTITIONS + the `repark.spark.functions` export table), the
   `cacheTable` / `isCached` / `uncacheTable` trio over EAGER-OWN-1 cache handles keyed by resolved
@@ -656,6 +657,7 @@ types, scalar/aggregate/UDF functions, and table/storage helpers. The package's
   **FNP-8 (2026-09-07):** Column builders preserve function-specific `NUM_ARGS_MISMATCH` errors after the generic 1–3 parameter check. Invalid-return errors name functions, callable objects, and `functools.partial` instances without assuming `__name__`.
 - `functions_try.py` — FNP-7a/7b `try_*` wrappers installed onto `functions.py` `__all__`.
 - `functions_lit.py` — **STRING-LITERAL-ESCAPE-1 verifier fold (2026-09-30):** the `lit` rendering helpers (`_lit_sql_expr`, `_lit_spark_display`), moved unchanged from `functions.py` so that file holds its ratcheted baseline.
+  **LIT-NAIVE-DATETIME-1 (2026-11-30):** `_lit_datetime`, `lit`'s `datetime` arm: naive reads `time.mktime`, aware `calendar.timegm`, via `lit_timestamp_micros`; NTZ-session naive values and instants before 1900-01-01T00:00Z keep `lit_timestamp` (delta 1).
 - `functions_math.py` — mathematical and trigonometric wrappers. **FNP-ALIAS-1 (2026-09-15):** `degrees`/`radians` move here from `functions_expr.py` (functions_expr sat on its ceiling) and stop composing `(x * 180) / pi()`. The engine's `degrees` scalar has no `call_scalar` arm and Rust is fenced: the wrapper is one multiply by the precomputed double `180.0/pi` (Rust `f64::to_degrees`'s exact form) — bit-equal to the SQL-door kernel and PySpark 4.1.2 on every oracle cell, INT input included (the DOUBLE literal coerces first: no ANSI overflow). Display is Spark's `DEGREES(x)`/`RADIANS(x)` via the `dayname`-style rewrap. `toDegrees`/`toRadians` are deprecated aliases warning Spark's exact `FutureWarning`; they reach `functions.py` through this module's `install_into`. **FNP-MATH-1 step 2 (2026-09-16, run 18a):** `bround(col, scale=None)` joins `INSTALL_NAMES` (thin `_scalar` bind, scale default materialized as `0` so display reads Spark's `bround(d, 0)`); the installer path keeps `functions.py` untouched under its ceiling.
   **FNP-MATH-1 step 3 (2026-09-16, run 18a):** `conv(col, fromBase, toBase)` joins `INSTALL_NAMES` beside it.
   **crit-logic-1 L-001 (2026-09-15):** `_rescaled` threaded join origin like every house wrapper of that date — `join_sql_expr` from the multiply result and the origin threader — so a right-parent column after semi/anti raises `MISSING_ATTRIBUTES` instead of silently binding the left, and a two-sided `degrees` ON clause binds each side.
@@ -688,7 +690,8 @@ types, scalar/aggregate/UDF functions, and table/storage helpers. The package's
   (`_fz`, then `_fwn`), and its import shares the temporal import line so
   `functions.py` stays at its 1960 baseline.
 - `merge.py` — `mergeInto` builder and SQL MERGE source registration. DML-A:
-  `whenNotMatchedBySource` DELETE/UPDATE execute.
+  `whenNotMatchedBySource` DELETE/UPDATE execute. **HELD-FRAME 1b (2026-12-02):** `merge()` checks a bare
+  source frame first (`writer_replan.refuse_replanned_frame`, `merge` matching; `named` with schema evolution).
   **ATTR-ID-1 S2 (2026-09-30):** the MERGE source view is registered stripped of
   `repark.attr`, like every other write source.
   **STRING-LITERAL-ESCAPE-1 re-verify fold (2026-09-30):** the built `MERGE`
