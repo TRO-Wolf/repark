@@ -81,7 +81,7 @@ CELLS.update(
     {
         "d2_values_in_subquery": (
             "write",
-            "main",
+            "spark",
             "INSERT INTO sc.ns.t SELECT id + 10, d FROM sc.ns.t "
             f"WHERE d IN (SELECT x FROM {SUBQUERY_SOURCE})",
         ),

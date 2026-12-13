@@ -412,7 +412,7 @@
   },
   "d2_values_in_subquery": {
    "ansi": "true",
-   "expect": "main",
+   "expect": "spark",
    "kind": "write",
    "main": {
     "class": "ERR:PySparkException",

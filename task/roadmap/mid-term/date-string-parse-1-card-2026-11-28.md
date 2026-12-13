@@ -162,8 +162,11 @@ step 0: 978):
    dates with Arrow's cast. Since delta 3 head keeps main's cast there, so every door equals main
    ([IN-SUBQUERY-DATE-STRING-1](in-subquery-date-string-1-card-2026-11-30.md)).
 4. **Handed back by delta 2:** a `VALUES` text under an insert that Spark reads through its own coercion keeps main's
-   refusal: `… UNION ALL SELECT id, c FROM t` (Spark widens and stores), and `IN`, `EXISTS`, scalar and join
-   comparisons in a subquery of an `INSERT INTO` (Spark compares dates with ANSI on and stores the matched rows).
+   answer: `… UNION ALL SELECT id, c FROM t` (Spark widens and stores). Since main's #1458 (VALUES-POSITION-CAST-1)
+   plans an `INSERT INTO`'s `VALUES` source alone, the delta 2 keep no longer reaches a comparison in its subquery:
+   `EXISTS`, scalar and join comparisons equal Spark in both ANSI modes, and `IN` equals Spark with ANSI on (without
+   ANSI, line 3). Refresh of 2026-12-13, New York, five texts, live on Spark 4.1.2: 100 cells against main
+   `594b758e1`, 33 moved on, 0 off. The pin `d2_values_in_subquery` now expects Spark's rows.
 5. **A static `PARTITION` overwrite of an offset text** (split rule, main's wrong store kept; delta 3 step 2, New York,
    UTC and Los Angeles with ANSI off and New York with it): `INSERT OVERWRITE tp PARTITION (d =
    '2024-06-15T23:00:00-08:00') SELECT 9` replaces the 2024-06-16 partition (`'…+05:30'`: 2024-06-14), where Spark
