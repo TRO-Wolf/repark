@@ -203,11 +203,11 @@ repark-fn-aggregate = { path = "crates/repark-fn-aggregate", default-features = 
 # repark-iceberg catalog module (Glue primary + S3 Tables secondary builders).
 # -------------------------------------------------------------------------------------------
 [patch.crates-io]
-iceberg = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-datafusion = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-catalog-glue = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-catalog-s3tables = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
-iceberg-storage-opendal = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "4388b8b94b46300321887aad3503a8bd5888d329" }
+iceberg = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-datafusion = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-catalog-glue = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-catalog-s3tables = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
+iceberg-storage-opendal = { git = "https://github.com/TRO-Wolf/iceberg-rust", rev = "bc7f07c8941d4c167ebf79232fe6c7ce0139a2b9" }
 
 # -------------------------------------------------------------------------------------------
 # Build profiles (carried from the private v1 repository). Profiles are architecture — every
