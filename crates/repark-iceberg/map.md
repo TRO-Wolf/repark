@@ -42,6 +42,11 @@ v1 crate-root re-export lists.
   subscriber carrying both v1 capture layers (catalog span-field capture + merge span-name
   recorder), installed once via a tolerant `Once`; accessors used by `catalog/tests/catalog.rs` and
   `write/merge/tests/streaming_scan.rs`.
+- `tests/ref_retention_grid.rs` + `tests/ref_retention_grid.json` — the crate's first integration test
+  (RETAIN1, 2026-12-12; pins `REF-RETENTION-DROPPED-ON-APPEND-1`): a grid over the 21 write doors Spark was
+  measured on, x format versions 2 and 3, x three placements — 126 cells. Each cell asserts the moved branch
+  keeps Spark's `min-snapshots-to-keep`, `max-snapshot-age-ms` and `max-ref-age-ms`, every other ref is
+  unchanged, and the `snapshot-log` / `metadata-log` deltas are Spark's.
 - `src/catalog/`, `src/microbatch/`, `src/write/` — see [src/map.md](src/map.md) and the per-module maps.
 
 ## I want to...
