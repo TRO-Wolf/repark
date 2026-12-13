@@ -928,12 +928,8 @@ fn unmodelled_shapes_still_fall_back_by_name() {
             "the output name of an expression in an error",
         ),
         (
-            "SELECT make_timestamp(DATE'1970-01-01', TIME'00:00:00', 'UTC')",
-            "a timestamp made from a DATE and a TIME, whose TIME arguments have no cells yet",
-        ),
-        (
-            "select extract(H from time'23:59:00.987654')",
-            "an extract field without cells",
+            "SELECT date_part('bogus', time'23:59:00.987654')",
+            "an invalid extract field",
         ),
     ];
     for (sql, construct) in cases {

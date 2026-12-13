@@ -1,5 +1,6 @@
-use repark_analyzer::{Precedence, Seat, Standing};
+use repark_analyzer::{EarlyCheck, Precedence, Seat, Standing};
 use repark_error::Condition;
+use repark_plan_spec::{BinaryOp, CallScope, Expr, ExprKind};
 
 const PROPOSED: usize = 5;
 
@@ -134,6 +135,46 @@ pub(crate) fn by_name(candidates: &[String]) -> String {
 
 impl Precedence for SparkPrecedence {
     fn calls_first(&self) -> bool {
+        true
+    }
+
+    fn early_check(&self, expr: &Expr) -> EarlyCheck {
+        let enclosing = matches!(
+            expr.kind,
+            ExprKind::Call {
+                scope: CallScope::Any,
+                ..
+            } | ExprKind::InList { .. }
+        ) || matches!(
+            expr.kind,
+            ExprKind::Binary {
+                op: BinaryOp::Eq
+                    | BinaryOp::NullSafeEq
+                    | BinaryOp::Lt
+                    | BinaryOp::LtEq
+                    | BinaryOp::Gt
+                    | BinaryOp::GtEq,
+                ..
+            }
+        );
+        let operands = matches!(expr.kind, ExprKind::Alias { .. })
+            || matches!(
+                expr.kind,
+                ExprKind::Binary {
+                    op: BinaryOp::Add | BinaryOp::Subtract | BinaryOp::Multiply | BinaryOp::Divide,
+                    ..
+                }
+            );
+        if enclosing {
+            EarlyCheck::Enclosing
+        } else if operands {
+            EarlyCheck::Operands
+        } else {
+            EarlyCheck::None
+        }
+    }
+
+    fn order_list_checked(&self) -> bool {
         true
     }
 

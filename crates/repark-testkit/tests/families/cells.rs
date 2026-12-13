@@ -495,7 +495,17 @@ pub fn ours(lookup: &Assembled, name: &str, call: &Call, ansi: bool, ntz: bool) 
     let coercion = rules.coercion.as_ref();
     let restricted = declaration.mode_for(&mode);
     with_lambdas(declaration, &mut arguments, &restricted, coercion);
-    match bind_declaration(declaration, &arguments, &mode, &restricted, coercion) {
+    let input = RuleInput {
+        arguments: &arguments,
+        mode: &restricted,
+        coercion,
+    };
+    let bound = match rules.types.try_temporal(declaration.id(), &input) {
+        Some(Ok(found)) => Ok((found.output, found.conversions)),
+        Some(Err(refusal)) => Err(refusal),
+        None => bind_declaration(declaration, &arguments, &mode, &restricted, coercion),
+    };
+    match bound {
         Ok((output, conversions)) => {
             for (index, conversion) in conversions.iter().enumerate() {
                 if let Some(text) = conversion_chain(conversion)
