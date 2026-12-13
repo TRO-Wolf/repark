@@ -340,6 +340,7 @@ python/repark/tests/parity/test_aws_acceptance_cross_read.py	1	0.0
 python/repark/tests/parity/test_aws_acceptance_cross_release.py	1	0.0
 python/repark/tests/parity/test_aws_acceptance_ctas_failure.py	1	0.0
 python/repark/tests/parity/test_aws_acceptance_flat_matrix.py	0	0.0
+python/repark/tests/parity/test_aws_acceptance_stale_append.py	5	0.0
 python/repark/tests/parity/test_catalog_flow.py	0	0.4
 python/repark/tests/parity/test_cross_release_local.py	0	0.9
 python/repark/tests/parity/test_cutover_schema_1.py	4	0.2

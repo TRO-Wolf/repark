@@ -124,6 +124,7 @@ _LEG_FILES = [
     "test_aws_acceptance_commit_unknown.py",
     "test_aws_acceptance_cross_release.py",
     "test_aws_acceptance_cross_read.py",
+    "test_aws_acceptance_stale_append.py",
     "../../../dbt-repark/tests/test_aws_acceptance_gold.py",
 ]
 
