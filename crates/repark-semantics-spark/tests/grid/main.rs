@@ -15,6 +15,7 @@ mod measured;
 mod metadata;
 mod names2;
 mod names2_time;
+mod qual1;
 mod rc;
 mod rules;
 mod sk1;

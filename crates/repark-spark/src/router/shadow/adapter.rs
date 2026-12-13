@@ -215,8 +215,15 @@ pub(super) fn table(request: &Request, held: &Held) -> Result<Answer, String> {
             .iter()
             .any(|field| field.name() == "_row_id");
         table.metadata = metadata(third);
+    } else if !held.data && listed(&identifier.name) {
+        table.metadata = metadata(false);
     }
     Ok(Answer::Found(Box::new(Relation::Table(table))))
+}
+
+fn listed(name: &str) -> bool {
+    crate::metadata_tables::canonical_metadata_table_name(name)
+        .is_some_and(|known| known != "position_deletes")
 }
 
 fn metadata(third: bool) -> Schema {

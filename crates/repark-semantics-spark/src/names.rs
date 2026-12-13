@@ -1,6 +1,6 @@
 use repark_analyzer::{
-    Container, Interpretation, KeyKind, NameRules, Naming, OnFailure, QualifierMatch, RelationKind,
-    StarTarget, Step,
+    Container, Interpretation, KeyKind, LongQualifiers, NameRules, Naming, OnFailure,
+    QualifierMatch, RelationKind, StarTarget, Step,
 };
 
 pub struct Cited<T: 'static> {
@@ -32,6 +32,7 @@ pub struct NameTable {
     pub lateral_aliases: Cited<bool>,
     pub order: Cited<&'static [Interpretation]>,
     pub qualifier_match: Cited<QualifierMatch>,
+    pub long_qualifiers: Cited<LongQualifiers>,
     pub on_failure: Cited<OnFailure>,
     pub qualifiers: Cited<&'static [QualifierRow]>,
     pub steps: Cited<&'static [StepRow]>,
@@ -99,6 +100,19 @@ pub static SPARK_NAMES: NameTable = NameTable {
             "b.ci.0097",
             "b.cs.0085",
             "g.ci.9291",
+        ],
+    },
+    long_qualifiers: Cited {
+        rule: LongQualifiers::EveryLength { beyond: 3 },
+        cells: &[
+            "qual1.N036",
+            "qual1.N037",
+            "qual1.N041",
+            "qual1.N060",
+            "qual1.N125",
+            "qual1.N126",
+            "qual1.N140",
+            "qual1.N156",
         ],
     },
     on_failure: Cited {
@@ -179,6 +193,10 @@ impl NameRules for NameTable {
 
     fn qualifier_match(&self) -> QualifierMatch {
         self.qualifier_match.rule
+    }
+
+    fn long_qualifiers(&self) -> LongQualifiers {
+        self.long_qualifiers.rule
     }
 
     fn qualifiers(&self, naming: Naming<'_>) -> Vec<Vec<String>> {

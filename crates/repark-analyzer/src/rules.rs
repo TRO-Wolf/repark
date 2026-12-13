@@ -22,6 +22,12 @@ pub enum QualifierMatch {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LongQualifiers {
+    Refuse,
+    EveryLength { beyond: usize },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OnFailure {
     Refuse,
     FallThrough,
@@ -80,6 +86,10 @@ pub trait NameRules {
     fn order(&self) -> &[Interpretation];
 
     fn qualifier_match(&self) -> QualifierMatch;
+
+    fn long_qualifiers(&self) -> LongQualifiers {
+        LongQualifiers::Refuse
+    }
 
     fn qualifiers(&self, naming: Naming<'_>) -> Vec<Vec<String>>;
 
@@ -935,6 +945,10 @@ pub trait Precedence {
     }
 
     fn references(&self, names: Vec<String>) -> Vec<String> {
+        names
+    }
+
+    fn star_columns(&self, names: Vec<String>) -> Vec<String> {
         names
     }
 

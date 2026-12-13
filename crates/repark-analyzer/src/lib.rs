@@ -40,12 +40,12 @@ pub use rules::{
     Canonical, CastForm, ChangeRefusal, ChangeRules, Collating, CommonNames, Container, Dialect,
     Domain, Edge, FieldName, FixedFrame, FrameCheck, FrameFault, GeneratorPlace, GeneratorRefusal,
     GeneratorRules, GroupSource, HavingSource, Identifiers, Interpretation, JoinRules, JoinSide,
-    KeyKind, LimitClause, LimitValue, Misplaced, NameRules, Naming, Offending, OnFailure, Operand,
-    Operators, OutputNames, Precedence, QualifierMatch, RelationKind, RelationRules,
-    RelationSource, Replaced, Rewrite, Rules, Seat, SetOperation, SetOperator, SortRules,
-    SortSource, Standing, StarTarget, Step, Strength, SubqueryForm, SubqueryPlace, SubqueryRefusal,
-    SubqueryRules, TableFunction, TypeRules, Unranked, UsingKey, WindowArgument, WindowName,
-    WindowPlace, WindowRefusal, WindowRules, WithinGroupRefusal, WithinGroupRole,
+    KeyKind, LimitClause, LimitValue, LongQualifiers, Misplaced, NameRules, Naming, Offending,
+    OnFailure, Operand, Operators, OutputNames, Precedence, QualifierMatch, RelationKind,
+    RelationRules, RelationSource, Replaced, Rewrite, Rules, Seat, SetOperation, SetOperator,
+    SortRules, SortSource, Standing, StarTarget, Step, Strength, SubqueryForm, SubqueryPlace,
+    SubqueryRefusal, SubqueryRules, TableFunction, TypeRules, Unranked, UsingKey, WindowArgument,
+    WindowName, WindowPlace, WindowRefusal, WindowRules, WithinGroupRefusal, WithinGroupRole,
 };
 pub use scope::{Access, Entry, Scope, ScopeColumn, ScopeStack, Sees};
 pub use unsupported::{Unsupported, not_supported_yet};

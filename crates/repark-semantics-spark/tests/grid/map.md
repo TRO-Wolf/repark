@@ -31,6 +31,7 @@ Up: [../../map.md](../../map.md).
 | `tests/grid/names2.rs` | the NAMES2 grid over `tests/fixtures/names2.rows.tsv` in both ANSI modes and both TIME settings (1,912 checks); unit FWG1 fix 3: views `v_ct`/`v_ct0` hold Spark's stored column names, `time_calls_without_their_spelling_have_no_name` pins the unspelled-name fall-back Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/names2_time.rs` | the named tests of the TIME gate: cast sites, call gate, backstop, error order, inline tables, relations, `lag`/`lead` defaults, row changes. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 | `tests/grid/fwg1.rs` | the FWG1 grid over `tests/fixtures/fwg1.rows.tsv` (572 Spark 4.1.2 rows, both ANSI modes): `FILTER`/`WITHIN GROUP` outcomes, retained `filter`/`order`, refusal precedence, output names and collation derivation. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
+| `tests/grid/qual1.rs` | the QUAL1 grid over `tests/fixtures/qual1.rows.tsv` (509 Spark 4.1.2 + Iceberg 1.11.0 rows, both ANSI modes): four-or-more-part names at every length, aliases, stars, joins, hidden columns, `SELECT *` of 16 metadata tables (formats 2-3); checks outcomes, column origins, star expansions, short-name lookups. Rules: [CONTRACT.md](../../CONTRACT.md#per-file-rules). |
 
 **Binding grid, unit A1, 2026-12-07.** The grid is `tests/fixtures/binding.requests.txt` and
 `binding.answers.txt`: 3,140 cells of Spark 4.1.2 with Iceberg 1.11.0, recorded by the recorder's `binding`

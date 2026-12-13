@@ -1,17 +1,17 @@
 # map — repark-spark/src/router
 
-CC-3 (2026-08-30): comments condensed to one line; banners removed; truncated comments rewritten as complete sentences (D-001).
+CC-3 (2026-08-30): comments condensed; banners removed; truncated comments completed (D-001).
 
 ## Purpose
 
 File-backed tests for the statement router (`../router.rs`): the TRUNCATE missing-table
-class pin (`TABLE_OR_VIEW_NOT_FOUND`; DML-C), passthrough sanity, the BUG-010 ordering pin,
+class pin (`TABLE_OR_VIEW_NOT_FOUND`; DML-C), passthrough, the BUG-010 ordering pin,
 and the P11 read-only threading pin.
-Location translation follows byte equality across owned and borrowed buffers.
-The lib-root battery lives in `../tests/`
+Location translation: byte equality, owned and borrowed buffers.
+Lib-root battery: `../tests/`
 (`crate::tests`; see [map.md](../../tests/unit/map.md)).
 **IPI-26/27 round 2 (2026-09-20):** the directory also holds pre-parse intercept
-modules, which live here because `lib.rs` is at its re-export ceiling.
+modules (`lib.rs` re-export ceiling).
 
 ## Contents
 
@@ -22,9 +22,9 @@ modules, which live here because `lib.rs` is at its re-export ceiling.
 - `insert_positional.rs` — **U8 WRITE-SQL PR1 (2026-09-24):** `prepare_positional_insert` (after U6's by-name routing check in `execute_insert_routed`) aliases a later item whose DataFusion name repeats an earlier one (`__repark_col_<n>`; a cast keeps its input's name) in every top-level `SELECT` (positional writes never read names), then hands the statement to the PARTITION rewrite; `PreparedInsert.owned_append` commits through the owned append. Round 3 (2026-09-25): raw source to PARTITION for arity naming. Round 4 (2026-09-25, critic r3 V-003): beside a `*`, also aliases every column-named item (column/cast of one/alias; expansion names unknown before planning), so `SELECT *, CAST(id AS STRING)` no longer leaks `Projections require unique expression names`. Children: [insert_positional/](insert_positional/map.md). **C-4 fold 3 item 3 (2026-10-11):** `alias_source_positionally` (Postgres route only, beside the shared rewrite) aliases every UNNAMED item by position (expressions can share a display name no expression-text key sees), keeping the named-item collision rule; shared Iceberg path untouched. **WO STORE-TS-TO-NUMERIC-1 (2026-09-28):** after `rewrite_positional_insert`, `void_type::refuse_insert_source_types` on the prepared statement refuses, on every positional INSERT door (append, owned append, OVERWRITE, VALUES), a `-NULL` into DATE/BOOLEAN/timestamp and STRING into FLOAT/DOUBLE with Spark's text; `router.rs` at its 1000-line ceiling. **Fold 2026-09-29 (re-verify RT-1..RT-3, narrowing):** gate judges `-NULL` only; STRING stores as on base.
 
 - `tests.rs` — `#[cfg(test)] mod tests;` in `../router.rs`.
-  **MW-6:** the CALL dispatch covers all supported procedures, including `register_table`.
+  **MW-6:** CALL dispatch covers all supported procedures, incl. `register_table`.
 - `shadow.rs` — seam: `execute_in_session` (plumbing)/`execute_said` read the setting once, run `../router.rs::execute_on_old_route`; `bind`+dir records the new front's outcome, old answer/error stand.
-- `shadow/adapter.rs` — `repark_connector_api::Catalog` over the old route's plan scans/temp-view home, loads no catalog; finds by scan, `$` form or pinned read.
+- `shadow/adapter.rs` — `repark_connector_api::Catalog` over the old route's plan scans/temp-view home, loads no catalog; finds by scan, `$` form or pinned read; QUAL1: a `$` metadata table other than `position_deletes` gets Spark's hidden `_file`, `_pos`, `_spec_id`, `_partition` (struct<>), `_deleted`.
 - `shadow/bind.rs` — parse/describe/`analyze_reached`/outcome; panics caught; carries the travel clause.
 - `shadow/functions.rs` — process function lookup: the dialect's + seven families' declarations.
 - `shadow/record.rs` — record format incl. its `X` line.

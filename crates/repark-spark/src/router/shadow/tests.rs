@@ -450,11 +450,53 @@ fn a_metadata_table_name_is_described_from_the_old_routes_dollar_scan() {
         panic!("a table");
     };
     assert_eq!(described.schema.fields().len(), 2);
-    assert!(described.metadata.fields().is_empty());
+    let hidden: Vec<(&str, bool)> = described
+        .metadata
+        .fields()
+        .iter()
+        .map(|field| (field.name(), field.nullable()))
+        .collect();
+    assert_eq!(
+        hidden,
+        [
+            ("_file", false),
+            ("_pos", false),
+            ("_spec_id", true),
+            ("_partition", true),
+            ("_deleted", false),
+        ]
+    );
     assert_eq!(
         scans.find(&parts("ice.sales.t.history")).err().as_deref(),
         Some("a name of 4 parts")
     );
+}
+
+#[test]
+fn a_position_deletes_table_is_described_with_no_hidden_columns() {
+    let deletes = provider(&[("file_path", DataType::Utf8), ("pos", DataType::Int64)]);
+    let scans = scans_of(vec![(
+        TableReference::full("ice", "sales", "t$position_deletes"),
+        deletes,
+    )]);
+    let name = parts("ice.sales.t.POSITION_DELETES");
+    let held = scans.find(&name).expect("the position deletes scan");
+    let request = relation_request(
+        &Context::spark(&["ice"]),
+        &Reference {
+            parts: name,
+            travel: None,
+        },
+    )
+    .expect("request");
+    let Ok(Answer::Found(found)) = table(&request, &held) else {
+        panic!("the position deletes table is described");
+    };
+    let Relation::Table(described) = *found else {
+        panic!("a table");
+    };
+    assert_eq!(described.schema.fields().len(), 2);
+    assert!(described.metadata.fields().is_empty());
 }
 
 #[test]
