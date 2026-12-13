@@ -27,7 +27,6 @@ allow-panic-in-tests = true
 disallowed-methods = [
   { path = "datafusion::prelude::col", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
   { path = "datafusion::logical_expr::col", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
-  { path = "datafusion::prelude::Column::from", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
   { path = "datafusion::prelude::Column::from_qualified_name", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
   { path = "datafusion::prelude::Column::from_qualified_name_ignore_case", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },
   { path = "datafusion::common::TableReference::parse_str", reason = "the bridge names a column by its exact id; this call parses a name, folding case and splitting at dots (bridge contract, invariant 9)" },

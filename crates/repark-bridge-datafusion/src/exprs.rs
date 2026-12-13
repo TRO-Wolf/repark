@@ -15,7 +15,7 @@ pub(crate) fn function_name(id: &FunctionId) -> String {
 
 impl Translator<'_> {
     pub(crate) fn expr(&mut self, value: &Expr, depth: usize) -> Step<Built> {
-        let depth = self.deeper(depth)?;
+        let depth = crate::translate::deeper(depth)?;
         match value {
             Expr::Column(reference) => Ok(self.naming.column(reference.id)),
             Expr::Literal(scalar) => types::scalar(scalar)

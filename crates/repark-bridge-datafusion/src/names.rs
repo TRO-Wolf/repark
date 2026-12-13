@@ -65,10 +65,10 @@ impl Naming {
         let mut out = String::with_capacity(text.len());
         let mut rest = text;
         while !rest.is_empty() {
-            let column = self.replace(rest, self.column_prefix(), |found| {
+            let column = replace(rest, self.column_prefix(), |found| {
                 labels.get(&found).cloned()
             });
-            let relation = self.replace(rest, self.relation_prefix(), |found| {
+            let relation = replace(rest, self.relation_prefix(), |found| {
                 usize::try_from(found)
                     .ok()
                     .and_then(|index| tables.get(index).cloned())
@@ -86,18 +86,6 @@ impl Naming {
         }
         out
     }
-
-    fn replace(
-        self,
-        text: &str,
-        prefix: &str,
-        name_of: impl Fn(u64) -> Option<String>,
-    ) -> Option<(String, usize)> {
-        let after = text.strip_prefix(prefix)?;
-        let length = after.bytes().take_while(u8::is_ascii_digit).count();
-        let found = digits(after.get(..length)?)?;
-        Some((name_of(found)?, prefix.len() + length))
-    }
 }
 
 fn digits(text: &str) -> Option<u64> {
@@ -105,4 +93,15 @@ fn digits(text: &str) -> Option<u64> {
         return None;
     }
     text.parse().ok()
+}
+
+fn replace(
+    text: &str,
+    prefix: &str,
+    name_of: impl Fn(u64) -> Option<String>,
+) -> Option<(String, usize)> {
+    let after = text.strip_prefix(prefix)?;
+    let length = after.bytes().take_while(u8::is_ascii_digit).count();
+    let found = digits(after.get(..length)?)?;
+    Some((name_of(found)?, prefix.len() + length))
 }

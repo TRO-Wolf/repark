@@ -4,8 +4,8 @@ use datafusion::execution::session_state::SessionStateBuilder;
 use datafusion::logical_expr::{JoinType, LogicalPlanBuilder};
 use datafusion::prelude::SessionContext;
 use repark_bridge_datafusion::{
-    ColumnId, Functions, NAMINGS, Naming, Outcome, REMOVED_ANALYZER_RULES, Stage, joins_by_name,
-    kept_analyzer_rules,
+    ColumnId, Functions, NAMINGS, Naming, Outcome, REMOVED_ANALYZER_RULES, Stage, analyzer,
+    joins_by_name, kept_analyzer_rules,
 };
 
 mod fixture;
@@ -210,6 +210,9 @@ async fn the_rule_list_is_todays_analyzer_without_three_entries() {
         3
     );
     assert_eq!(kept, rules::KEPT, "{kept:?}");
+    let planning = analyzer(&state);
+    let planned: Vec<&str> = planning.rules.iter().map(|rule| rule.name()).collect();
+    assert_eq!(planned, rules::KEPT);
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

@@ -4,6 +4,7 @@ use std::sync::Arc;
 use datafusion::common::{Column, DFSchema, DataFusionError};
 use datafusion::logical_expr::{
     EmptyRelation, Expr as Built, JoinType, LogicalPlan, LogicalPlanBuilder, TableSource,
+    Values as DataFusionValues,
 };
 use repark_plan_logical::{
     Aggregate, CatalogRef, Grouping, Join, JoinKind, Plan, ProjectItem, Scan, ScanSource, Selector,
@@ -40,6 +41,13 @@ impl From<DataFusionError> for Stop {
 
 pub(crate) type Step<T> = Result<T, Stop>;
 
+pub(crate) fn deeper(depth: usize) -> Step<usize> {
+    if depth >= DEPTH {
+        return Err(Stop::not(format!("a plan deeper than {DEPTH}")));
+    }
+    Ok(depth + 1)
+}
+
 pub(crate) struct Expected {
     pub(crate) data_type: DataType,
     pub(crate) nullable: BTreeSet<bool>,
@@ -66,19 +74,12 @@ impl<'a> Translator<'a> {
         }
     }
 
-    pub(crate) fn deeper(&self, depth: usize) -> Step<usize> {
-        if depth >= DEPTH {
-            return Err(Stop::not(format!("a plan deeper than {DEPTH}")));
-        }
-        Ok(depth + 1)
-    }
-
     pub(crate) fn plan<'p>(
         &mut self,
         plan: &'p Plan,
         depth: usize,
     ) -> Step<(LogicalPlan, Vec<Shown<'p>>)> {
-        let depth = self.deeper(depth)?;
+        let depth = deeper(depth)?;
         let mut inputs = Vec::new();
         let mut built = Vec::new();
         for input in plan.inputs() {
@@ -226,7 +227,10 @@ impl<'a> Translator<'a> {
             }
             rows.push(built);
         }
-        Ok(LogicalPlanBuilder::values_with_schema(rows, &schema)?.build()?)
+        Ok(LogicalPlan::Values(DataFusionValues {
+            schema,
+            values: rows,
+        }))
     }
 
     fn items(&mut self, items: &[ProjectItem], depth: usize) -> Step<Vec<Built>> {

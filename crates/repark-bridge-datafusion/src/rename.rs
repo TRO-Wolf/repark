@@ -23,22 +23,22 @@ pub(crate) fn finish(
 ) -> Result<(LogicalPlan, Rename), DataFusionError> {
     let names: BTreeSet<&str> = columns.iter().map(|column| column.name.as_str()).collect();
     if names.len() == columns.len() {
-        let named = columns
+        let aliased = columns
             .iter()
             .map(|column| naming.column(column.id).alias(column.name.clone()));
-        let plan = LogicalPlanBuilder::from(plan).project(named)?.build()?;
+        let plan = LogicalPlanBuilder::from(plan).project(aliased)?.build()?;
         return Ok((plan, Rename::Planned));
     }
     let mut ids = Vec::new();
     let mut positions = Vec::with_capacity(columns.len());
     for column in columns {
-        let at = match ids.iter().position(|known| *known == column.id) {
-            Some(at) => at,
-            None => {
+        let at = ids
+            .iter()
+            .position(|known| *known == column.id)
+            .unwrap_or_else(|| {
                 ids.push(column.id);
                 ids.len() - 1
-            }
-        };
+            });
         positions.push((at, column.name.clone()));
     }
     let kept = ids.iter().map(|id| naming.column(*id));
