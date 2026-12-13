@@ -525,6 +525,7 @@ python/repark/tests/timestamps/test_ntz_1.py	4	0.7
 python/repark/tests/timestamps/test_ntz_7_verify.py	0	0.0
 python/repark/tests/timestamps/test_ntz_8_verify.py	6	0.3
 python/repark/tests/timestamps/test_ntz_9_verify.py	5	0.3
+python/repark/tests/timestamps/test_ntz_ltz_widening_1.py	5	0
 python/repark/tests/timestamps/test_ntz_store_doors_1.py	0	11.2
 python/repark/tests/timestamps/test_runtime_zone_spellings_1.py	2	0.1
 python/repark/tests/timestamps/test_session_timezone_parity.py	5	0.2
