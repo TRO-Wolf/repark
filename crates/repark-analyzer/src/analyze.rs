@@ -215,6 +215,9 @@ fn analyze_here(statement: &Statement, inputs: &Inputs<'_>) -> Result<Bound, Err
     if nesting(&bound).is_err() {
         return Err(binder.refuse(&Unsupported::Nesting, &statement.origin));
     }
+    if !check_plan(&binder, &bound) {
+        return Err(binder.refuse(&Unsupported::TimeExpressionDisabled, &statement.origin));
+    }
     Ok(bound)
 }
 
@@ -267,5 +270,85 @@ fn bound_change(
     if nesting(&bound).is_err() {
         return Err(binder.refuse(&Unsupported::Nesting, origin));
     }
+    if !check_plan(&binder, &bound) {
+        return Err(binder.refuse(&Unsupported::TimeExpressionDisabled, origin));
+    }
     Ok(bound)
+}
+
+fn values_has_late_call(
+    values: &repark_plan_logical::Values,
+    relations: &dyn crate::rules::RelationRules,
+) -> bool {
+    let mut pending: Vec<&repark_plan_logical::Expr> = values.rows.iter().flatten().collect();
+    while let Some(current) = pending.pop() {
+        if let repark_plan_logical::Expr::Call(call) = current
+            && relations.evaluated_late(call.signature.id().name())
+        {
+            return true;
+        }
+        pending.extend(current.children());
+    }
+    false
+}
+
+fn check_plan(binder: &Binder<'_>, statement: &Bound) -> bool {
+    let types = binder.types();
+    let relations = binder.inputs.dialect.relations();
+    let mut allowed = true;
+    let mut early_inline_casts: Vec<*const repark_plan_logical::Expr> = Vec::new();
+    repark_plan_logical::walk(statement, &mut |node| {
+        if !allowed {
+            return;
+        }
+        match node {
+            repark_plan_logical::Node::Plan(repark_plan_logical::Plan::Values(values)) => {
+                if !values_has_late_call(values, relations) {
+                    for row in &values.rows {
+                        for cell in row {
+                            if matches!(
+                                cell,
+                                repark_plan_logical::Expr::Cast(cast)
+                                    if cast.kind == repark_plan_logical::CastKind::Implicit
+                            ) {
+                                early_inline_casts.push(std::ptr::from_ref(cell));
+                            }
+                        }
+                    }
+                }
+            }
+            repark_plan_logical::Node::Plan(_) | repark_plan_logical::Node::Scan(_) => {}
+            repark_plan_logical::Node::Expr(expr) => match expr {
+                repark_plan_logical::Expr::Cast(cast) => {
+                    if !early_inline_casts.contains(&std::ptr::from_ref(expr))
+                        && !types.allow_cast(&cast.data_type)
+                    {
+                        allowed = false;
+                    }
+                }
+                repark_plan_logical::Expr::Literal(repark_types::Scalar::Null(data_type)) => {
+                    if !types.allow_cast(data_type) {
+                        allowed = false;
+                    }
+                }
+                repark_plan_logical::Expr::Call(call) => {
+                    let described: Vec<repark_function_api::Argument> =
+                        call.arguments.iter().map(crate::call::argument).collect();
+                    if !types.allow_call(call.signature.id(), &described, call.signature.mode()) {
+                        allowed = false;
+                    }
+                }
+                repark_plan_logical::Expr::Column(_)
+                | repark_plan_logical::Expr::Outer(_)
+                | repark_plan_logical::Expr::Variable(_)
+                | repark_plan_logical::Expr::Literal(_)
+                | repark_plan_logical::Expr::Case(_)
+                | repark_plan_logical::Expr::Field(_)
+                | repark_plan_logical::Expr::Element(_)
+                | repark_plan_logical::Expr::Lambda(_)
+                | repark_plan_logical::Expr::Subquery(_) => {}
+            },
+        }
+    });
+    allowed
 }

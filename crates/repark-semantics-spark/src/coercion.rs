@@ -159,15 +159,18 @@ fn legacy_implicit_at(from: &DataType, expect: &Expect, depth: Depth) -> Option<
         }
         (_, Expect::String) if atomic(from) => Some(DataType::string()),
         (
-            DataType::Array { element, .. },
+            DataType::Array {
+                element,
+                contains_null: from_null,
+            },
             Expect::Exact(DataType::Array {
                 element: to,
-                contains_null: true,
+                contains_null: to_null,
             }),
-        ) => descend(depth, |next| {
+        ) if *to_null || (!*from_null && !force_nullable(element, to)) => descend(depth, |next| {
             legacy_implicit_at(element, &Expect::Exact(to.as_ref().clone()), next)
         })
-        .map(|found| DataType::array(found, true)),
+        .map(|found| DataType::array(found, *to_null)),
         _ => None,
     }
 }

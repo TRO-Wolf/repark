@@ -163,6 +163,24 @@ impl Precedence for SparkPrecedence {
                 | Condition::FieldNotFound
                 | Condition::OrderByPosOutOfRange
                 | Condition::GroupByPosOutOfRange
+                | Condition::UnsupportedTimeType
+        )
+    }
+
+    fn direct_time_call(&self, name: &str) -> bool {
+        matches!(
+            name.to_ascii_lowercase().as_str(),
+            "to_time"
+                | "try_to_time"
+                | "make_time"
+                | "time_diff"
+                | "time_trunc"
+                | "hour"
+                | "minute"
+                | "second"
+                | "extract"
+                | "date_part"
+                | "datepart"
         )
     }
 

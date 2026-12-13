@@ -196,7 +196,7 @@ k2	kll_merge_agg_float	2
 k2	kll_sketch_agg_bigint	50
 k2	kll_sketch_agg_double	14
 k2	kll_sketch_agg_float	14
-n1	percentile_approx	25
+n1	percentile_approx	26
 n2	histogram_numeric	20
 n2	nth_value	22
 p2a	array_except	76

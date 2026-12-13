@@ -456,6 +456,14 @@ impl Binder<'_> {
             Described::Table(table) => self.table(table)?,
             Described::View(view) => self.view(view, origin)?,
         };
+        if entry
+            .0
+            .columns
+            .iter()
+            .any(|column| !self.types().allow_cast(&column.data_type))
+        {
+            return Err(self.refuse(&Unsupported::TimeRelation, origin));
+        }
         let (kind, full) = match &described {
             Described::Table(table) => match &table.name.catalog {
                 CatalogRef::Named(_) => (Named::Table, full_name(&table.name)),

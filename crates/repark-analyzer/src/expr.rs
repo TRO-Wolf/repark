@@ -89,9 +89,27 @@ fn container(data_type: &DataType) -> Container {
 impl Binder<'_> {
     pub(crate) fn expr(&mut self, expr: &Expr, stack: &ScopeStack) -> Result<Typed, Error> {
         self.enter(&expr.origin)?;
-        let result = self.expr_here(expr, stack);
+        let result = if let Some(span) = expr.origin.span()
+            && self.stand_ins.contains(&(span.start, span.stop))
+            && let Some(children) = crate::precedence::stand_in_children(expr)
+        {
+            self.stood_in(&children, stack)
+        } else {
+            self.expr_here(expr, stack)
+        };
         self.leave();
         result
+    }
+
+    fn stood_in(&mut self, children: &[&Expr], stack: &ScopeStack) -> Result<Typed, Error> {
+        for child in children {
+            self.expr(child, stack)?;
+        }
+        let null = Scalar::Null(DataType::Null);
+        Ok(Typed {
+            expr: Bound::Literal(null.clone()),
+            shape: Shape::Literal(null),
+        })
     }
 
     fn expr_here(&mut self, expr: &Expr, stack: &ScopeStack) -> Result<Typed, Error> {
@@ -367,24 +385,26 @@ impl Binder<'_> {
         )?;
         let types = self.types();
         let mode = self.cast_mode();
-        let fit = |binder: &Self, value: Bound| {
+        let fit = |binder: &Self, value: Bound| -> Result<Bound, Error> {
             let found = value.data_type();
             if found.equals_ignore_compatible_nullability(&common) {
-                value
+                Ok(value)
             } else {
                 let may_be_null = types.may_be_null(&found, &common, &mode);
-                binder.implicit(value, common.clone(), may_be_null)
+                binder.implicit(origin, value, common.clone(), may_be_null)
             }
         };
-        let when: Vec<When> = conditions
-            .into_iter()
-            .zip(values)
-            .map(|(condition, value)| When {
+        let mut when = Vec::with_capacity(conditions.len());
+        for (condition, value) in conditions.into_iter().zip(values) {
+            when.push(When {
                 condition,
-                value: fit(self, value),
-            })
-            .collect();
-        let otherwise = otherwise_expr.map(|value| Box::new(fit(self, value)));
+                value: fit(self, value)?,
+            });
+        }
+        let otherwise = match otherwise_expr {
+            Some(value) => Some(Box::new(fit(self, value)?)),
+            None => None,
+        };
         let nullable = self.case_nullable(origin, &when, otherwise.as_deref())?;
         Ok(Typed {
             expr: Bound::Case(Case {
@@ -868,7 +888,7 @@ impl Binder<'_> {
                 let key = match target {
                     Some(target) => {
                         let may_be_null = self.types().may_be_null(&key_type, &target, &mode);
-                        self.implicit(key, target, may_be_null)
+                        self.implicit(origin, key, target, may_be_null)?
                     }
                     None => key,
                 };

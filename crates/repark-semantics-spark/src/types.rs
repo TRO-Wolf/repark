@@ -147,6 +147,52 @@ fn time_refused() -> Error {
     error(Condition::UnsupportedTimeType, &[])
 }
 
+fn is_time_extract_field(field: &str) -> bool {
+    matches!(
+        field.to_ascii_uppercase().as_str(),
+        "HOUR"
+            | "H"
+            | "HOURS"
+            | "HR"
+            | "HRS"
+            | "MINUTE"
+            | "M"
+            | "MIN"
+            | "MINS"
+            | "MINUTES"
+            | "SECOND"
+            | "S"
+            | "SEC"
+            | "SECONDS"
+            | "SECS"
+    )
+}
+
+fn is_disabled_time_call(function: &FunctionId, arguments: &[Argument], mode: &Mode) -> bool {
+    if !matches!(function.origin(), Origin::Builtin) {
+        return false;
+    }
+    match function.name() {
+        "to_time" | "try_to_time" | "make_time" | "time_diff" | "time_trunc" => true,
+        "hour" | "minute" | "second" => arguments
+            .first()
+            .is_some_and(|arg| matches!(arg.data_type, DataType::Time(_))),
+        "extract" | "date_part" | "datepart" => matches!(
+            arguments,
+            [field, source]
+                if matches!(source.data_type, DataType::Time(_))
+                    && matches!(
+                        field.value.as_ref(),
+                        Some(repark_types::Scalar::String(text, _)) if is_time_extract_field(text)
+                    )
+        ),
+        "+" | "-" => {
+            crate::operators::is_time_arithmetic(function.name(), arguments, ansi_of(mode))
+        }
+        _ => false,
+    }
+}
+
 fn type_list(types: &[DataType]) -> String {
     let quoted: Vec<String> = types.iter().map(|t| quoted_type(&t.sql())).collect();
     format!("[{}]", quoted.join(", "))
@@ -442,7 +488,7 @@ impl TypeRules for SparkTypes {
         mode: &Mode,
     ) -> Result<DataType, Error> {
         let (width, refusal) = crate::relations::SPARK_RELATIONS.set_common.rule;
-        wider_common(types, width, self.merge(mode)).ok_or_else(|| {
+        let common = wider_common(types, width, self.merge(mode)).ok_or_else(|| {
             let hint = if ansi_of(mode)
                 && wider_common(types, width, Merge::new(false, self.case_sensitive)).is_some()
             {
@@ -469,7 +515,8 @@ impl TypeRules for SparkTypes {
                     ("hint", hint.to_string()),
                 ],
             )
-        })
+        })?;
+        Ok(common)
     }
 
     fn set_merged(&self, operation: SetOperation, left: &DataType, right: &DataType) -> DataType {
@@ -525,6 +572,33 @@ impl TypeRules for SparkTypes {
         types: &[DataType],
     ) -> Result<Vec<Option<DataType>>, Error> {
         crate::collation::collated(site, strengths, types)
+    }
+
+    fn implicit_cast(&self, to: &DataType) -> Result<(), Error> {
+        if !self.time && has_time(to) {
+            return Err(time_refused());
+        }
+        Ok(())
+    }
+
+    fn check_call(
+        &self,
+        function: &FunctionId,
+        arguments: &[Argument],
+        mode: &Mode,
+    ) -> Result<(), Error> {
+        if !self.time && is_disabled_time_call(function, arguments, mode) {
+            return Err(time_refused());
+        }
+        Ok(())
+    }
+
+    fn allow_cast(&self, to: &DataType) -> bool {
+        self.time || !has_time(to)
+    }
+
+    fn allow_call(&self, function: &FunctionId, arguments: &[Argument], mode: &Mode) -> bool {
+        self.time || !is_disabled_time_call(function, arguments, mode)
     }
 }
 
