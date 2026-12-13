@@ -60,14 +60,34 @@ APPENDED: tuple[tuple[int, str, str], ...] = ((2, "n2", "x"), (7, "n7", "y"), (8
 COMMITTED = "COMMITTED"
 REFUSED = "REFUSED"
 NOT_RUN = "NOT_RUN"
+RAN = "RAN"
 OUTCOMES = frozenset({COMMITTED, REFUSED, NOT_RUN})
+NOT_PERMITTED = "not permitted"
+METADATA_LOCATION_ACTION = "s3tables:GetTableMetadataLocation"
+DENIAL_WORDS = ("not authorized", "AccessDenied", "Forbidden")
+VISIBILITY = "0-visibility"
+VISIBILITY_ROW: tuple[tuple[int, str, str], ...] = ((1, "a", "x"),)
+VISIBILITY_READS = ("same_session", "same_session_after_refresh", "new_session")
 HEAD_CHARS = 300
 TABLE_HEAD_CHARS = 120
 PY4J_PREAMBLE = "An error occurred while calling"
-BUCKET_URI = re.compile(r"\b(s3a?)://[^/\s'\"]+")
-TABLE_BUCKET_ARN_TEXT = re.compile(r"arn:aws[a-z-]*:s3tables:[^\s'\"]+")
+MASKS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"arn:aws[a-z-]*:([a-z0-9-]+):[^\s'\"]*"), r"<\1-arn>"),
+    (re.compile(r"assumed-role/[^\s'\"]+"), "assumed-role/<role>"),
+    (re.compile(r"\bAROA[A-Z0-9]{12,}(?::[^\s'\"]+)?"), "<role-id>"),
+    (
+        re.compile(r"(?<![\w.-])[a-z0-9][a-z0-9.-]*(\.s3[.-](?:[a-z0-9-]+\.)*amazonaws\.com)"),
+        r"<bucket>\1",
+    ),
+    (
+        re.compile(r"(?<![\w.-])(s3[.-](?:[a-z0-9-]+\.)*amazonaws\.com)/[^/\s'\"]+"),
+        r"\1/<bucket>",
+    ),
+    (re.compile(r"\b(s3a?)://[^/\s'\"]+"), r"\1://<bucket>"),
+    (re.compile(r"(\(Bucket:\s*)[^)\s'\"]+"), r"\1<bucket>"),
+)
 
-pytestmark = pytest.mark.skipif(
+MEASURES = pytest.mark.skipif(
     not (LIVE_AWS or LOCAL),
     reason=(
         "real-AWS stale-append measurement: set REPARK_AWS_ACCEPTANCE=1 to run on Glue and "
@@ -143,8 +163,24 @@ def table_names(target: Target, cell: Cell, engine: str) -> tuple[str, str]:
 
 
 def masked(text: str) -> str:
-    text = TABLE_BUCKET_ARN_TEXT.sub("<table-bucket-arn>", text)
-    return mask_account_ids(BUCKET_URI.sub(r"\1://<bucket>", text))
+    for pattern, replacement in MASKS:
+        text = pattern.sub(replacement, text)
+    return mask_account_ids(text)
+
+
+def masked_record(value: Any) -> Any:
+    if isinstance(value, str):
+        return masked(value)
+    if isinstance(value, dict):
+        return {key: masked_record(item) for key, item in value.items()}
+    if isinstance(value, list | tuple):
+        return [masked_record(item) for item in value]
+    return value
+
+
+def lacks_metadata_location(failure: BaseException) -> bool:
+    text = str(failure)
+    return METADATA_LOCATION_ACTION in text and any(word in text for word in DENIAL_WORDS)
 
 
 def error_head(failure: BaseException) -> str:
@@ -183,6 +219,13 @@ def probe(read: Callable[[], Any]) -> dict[str, Any]:
     try:
         return {"value": read(), "error": None}
     except Exception as failure:
+        if lacks_metadata_location(failure):
+            return {
+                "value": None,
+                "error": None,
+                "outcome": NOT_PERMITTED,
+                "needs": METADATA_LOCATION_ACTION,
+            }
         return {"value": None, "error": error_head(failure)}
 
 
@@ -247,7 +290,7 @@ def register_local(repark: ReparkSession, target: Target, short: str) -> str:
     return metadata.name
 
 
-def commit_step(run: Callable[[], Any]) -> dict[str, Any]:
+def commit_step(run: Callable[[], Any], success: str = COMMITTED) -> dict[str, Any]:
     started = time.monotonic()
     try:
         run()
@@ -255,7 +298,7 @@ def commit_step(run: Callable[[], Any]) -> dict[str, Any]:
         outcome: dict[str, Any] = {"outcome": REFUSED, **failure_fields(failure)}
     else:
         outcome = {
-            "outcome": COMMITTED,
+            "outcome": success,
             "error_class": None,
             "error_condition": None,
             "error_head": None,
@@ -281,7 +324,11 @@ def not_run(reason: str) -> dict[str, Any]:
 
 
 def run_engine(
-    engine: str, session: Any, sides: SparkSides, target: Target, cell: Cell
+    engine: str,
+    open_reader: Callable[[], Any],
+    sides: SparkSides,
+    target: Target,
+    cell: Cell,
 ) -> dict[str, Any]:
     table, short = table_names(target, cell, engine)
     record: dict[str, Any] = {"table": short, "setup": make_history(sides.maker, table, cell)}
@@ -290,6 +337,7 @@ def run_engine(
         record["append"] = not_run("the history did not commit")
         record["after"] = observe(sides.maker, table)
         return record
+    session = open_reader()
     if engine == "repark" and target.kind == "local":
         record["registered"] = probe(lambda: register_local(session, target, short))
     record["load"] = session_read(session, table)
@@ -304,9 +352,13 @@ def run_engine(
     return record
 
 
-def run_cell(
-    target: Target, cell: Cell, repark: ReparkSession, sides: SparkSides
-) -> dict[str, Any]:
+def open_session(target: Target, opened: list[ReparkSession]) -> ReparkSession:
+    session = repark_session(target)
+    opened.append(session)
+    return session
+
+
+def run_cell(target: Target, cell: Cell, sides: SparkSides) -> dict[str, Any]:
     table = f"{target.catalog}.{ACCEPTANCE_NAMESPACE}.<table>"
     fields: dict[str, Any] = {
         "leg": "stale-append",
@@ -315,14 +367,79 @@ def run_cell(
         "format_version": cell.version,
         "door": cell.door,
         "partitioned": cell.partitioned,
+        "repark_session": "fresh, opened after the history, stopped at the cell's end",
         "foreign_delete_statement": FOREIGN_DELETE.format(table=table),
         "append_statement": append_statement(table, cell),
     }
+    opened: list[ReparkSession] = []
     try:
-        fields["repark"] = run_engine("repark", repark, sides, target, cell)
-        fields["spark"] = run_engine("spark", sides.control, sides, target, cell)
+        fields["repark"] = run_engine(
+            "repark", lambda: open_session(target, opened), sides, target, cell
+        )
+        fields["spark"] = run_engine("spark", lambda: sides.control, sides, target, cell)
     except Exception as failure:
         fields["cell_error"] = f"{type(failure).__name__}: {error_head(failure)}"
+    finally:
+        for session in opened:
+            session.stop()
+    return fields
+
+
+def visibility_table(target: Target) -> tuple[str, str]:
+    short = f"{run_table_prefix()}{target.kind}_0_visibility"
+    return f"{target.catalog}.{ACCEPTANCE_NAMESPACE}.{short}", short
+
+
+def visibility_statements(table: str) -> tuple[str, str]:
+    return (
+        f"CREATE TABLE {table} ({COLUMNS}) USING iceberg TBLPROPERTIES ('format-version'='2')",
+        f"INSERT INTO {table} VALUES {values_sql(VISIBILITY_ROW)}",
+    )
+
+
+def visibility_reads(first: ReparkSession, sides: SparkSides, table: str) -> dict[str, Any]:
+    create, insert = visibility_statements(table)
+    return {
+        "create": commit_step(lambda: sides.maker.sql(create).collect()),
+        "insert": commit_step(lambda: sides.maker.sql(insert).collect()),
+        "spark_read": session_read(sides.maker, table),
+        "same_session": session_read(first, table),
+        "refresh": commit_step(lambda: first.sql(f"REFRESH TABLE {table}").collect(), RAN),
+        "same_session_after_refresh": session_read(first, table),
+    }
+
+
+def fresh_session_read(target: Target, table: str) -> dict[str, Any]:
+    session = repark_session(target)
+    try:
+        return session_read(session, table)
+    finally:
+        session.stop()
+
+
+def run_visibility(target: Target, sides: SparkSides) -> dict[str, Any]:
+    table, short = visibility_table(target)
+    create, insert = visibility_statements(f"{target.catalog}.{ACCEPTANCE_NAMESPACE}.<table>")
+    fields: dict[str, Any] = {
+        "leg": "stale-append",
+        "catalog": target.kind,
+        "cell": VISIBILITY,
+        "table": short,
+        "repark_session": "opened before Spark creates the table; the new session after it stops",
+        "create_statement": create,
+        "insert_statement": insert,
+    }
+    first: ReparkSession | None = None
+    try:
+        first = repark_session(target)
+        fields.update(visibility_reads(first, sides, table))
+        first.stop()
+        fields["new_session"] = fresh_session_read(target, table)
+    except Exception as failure:
+        fields["cell_error"] = f"{type(failure).__name__}: {error_head(failure)}"
+    finally:
+        if first is not None:
+            first.stop()
     return fields
 
 
@@ -334,7 +451,7 @@ def read_records(path: Path) -> list[dict[str, Any]]:
 
 def write_record(path: Path, fields: dict[str, Any]) -> None:
     with path.open("a", encoding="utf-8") as handle:
-        handle.write(f"{record_line(**fields)}\n")
+        handle.write(f"{record_line(**masked_record(fields))}\n")
     path.with_name(SUMMARY_NAME).write_text(summary_markdown(read_records(path)), encoding="utf-8")
 
 
@@ -344,6 +461,8 @@ def cell_text(value: Any) -> str:
 
 
 def rows_text(observed: dict[str, Any]) -> str:
+    if observed.get("outcome") == NOT_PERMITTED:
+        return NOT_PERMITTED
     if observed.get("error"):
         return f"error: {observed['error']}"
     return " ".join(f"{row[0]}:{row[1]}" for row in observed.get("value") or [])
@@ -352,9 +471,35 @@ def rows_text(observed: dict[str, Any]) -> str:
 def probe_text(observed: dict[str, Any] | None) -> str:
     if not observed:
         return ""
+    if observed.get("outcome") == NOT_PERMITTED:
+        return NOT_PERMITTED
     if observed.get("error"):
         return "error"
     return str(observed.get("value"))
+
+
+def step_text(step: dict[str, Any] | None) -> str:
+    step = step or {}
+    return f"{step.get('outcome') or ''} {step.get('error_head') or ''}".strip()
+
+
+def read_text(observed: dict[str, Any] | None) -> str:
+    return rows_text((observed or {}).get("rows") or {})
+
+
+def visibility_row(record: dict[str, Any]) -> str:
+    columns = (
+        record.get("catalog"),
+        step_text(record.get("create")),
+        step_text(record.get("insert")),
+        read_text(record.get("spark_read")),
+        read_text(record.get("same_session")),
+        step_text(record.get("refresh")),
+        read_text(record.get("same_session_after_refresh")),
+        read_text(record.get("new_session")),
+        record.get("cell_error"),
+    )
+    return f"| {' | '.join(cell_text(column) for column in columns)} |"
 
 
 def summary_row(record: dict[str, Any], engine: str) -> str:
@@ -387,7 +532,19 @@ def summary_markdown(records: list[dict[str, Any]]) -> str:
         "| snapshots | metadata files |",
         "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    lines.extend(summary_row(record, engine) for record in records for engine in ENGINES)
+    cells = [record for record in records if record.get("cell") != VISIBILITY]
+    lines.extend(summary_row(record, engine) for record in cells for engine in ENGINES)
+    lines.extend(
+        [
+            "",
+            "## RePark reads a table Spark created after the session opened",
+            "",
+            "| catalog | create | insert | Spark read | same session | REFRESH TABLE "
+            "| after refresh | new session | cell error |",
+            "|---|---|---|---|---|---|---|---|---|",
+        ]
+    )
+    lines.extend(visibility_row(record) for record in records if record.get("cell") == VISIBILITY)
     return "".join(f"{line}\n" for line in lines)
 
 
@@ -446,13 +603,19 @@ def repark_session(target: Target) -> ReparkSession:
     for key, value in target.repark_config.items():
         builder = builder.config(key, value)
     session = builder.getOrCreate()
-    if target.kind == "glue":
-        assert_glue_scratch_namespace_location(session, GLUE_WAREHOUSE)
     if target.kind == "local":
         session.sql(
             f"CREATE NAMESPACE IF NOT EXISTS {target.catalog}.{ACCEPTANCE_NAMESPACE}"
         ).collect()
     return session
+
+
+def check_glue_namespace(target: Target) -> None:
+    session = repark_session(target)
+    try:
+        assert_glue_scratch_namespace_location(session, GLUE_WAREHOUSE)
+    finally:
+        session.stop()
 
 
 @pytest.fixture(scope="module")
@@ -479,6 +642,7 @@ def records_path(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return tmp_path_factory.getbasetemp() / RECORDS_NAME
 
 
+@MEASURES
 @pytest.mark.timeout(3600)
 @pytest.mark.parametrize("kind", KINDS)
 def test_stale_append_cells(
@@ -488,16 +652,72 @@ def test_stale_append_cells(
     sides = spark_sides(spark, target.spark_config)
     if kind == "local":
         sides.maker.sql(f"CREATE NAMESPACE IF NOT EXISTS {target.catalog}.{ACCEPTANCE_NAMESPACE}")
-    repark = repark_session(target)
-    try:
-        for cell in CELLS:
-            write_record(records_path, run_cell(target, cell, repark, sides))
-    finally:
-        repark.stop()
+    if kind == "glue":
+        check_glue_namespace(target)
+    write_record(records_path, run_visibility(target, sides))
+    for cell in CELLS:
+        write_record(records_path, run_cell(target, cell, sides))
     recorded = [record for record in read_records(records_path) if record["catalog"] == kind]
     print(summary_markdown(recorded))
-    assert [record["cell"] for record in recorded] == [cell.name for cell in CELLS]
-    for record in recorded:
+    assert [record["cell"] for record in recorded] == [VISIBILITY, *(cell.name for cell in CELLS)]
+    visibility, *cells = recorded
+    for key in VISIBILITY_READS:
+        assert key in visibility, (key, visibility.get("cell_error"))
+    for record in cells:
         for engine in ENGINES:
             outcome = (record.get(engine) or {}).get("append", {}).get("outcome")
             assert outcome in OUTCOMES, (record["cell"], engine, record.get("cell_error"))
+
+
+MASK_ACCOUNT = "123456789012"
+MASK_ROLE = "stale-role-name"
+MASK_ROLE_SESSION = "stale-flat-matrix"
+MASK_ROLE_ID = "AROAEXAMPLEROLEID0001"
+MASK_BUCKET = "stale-bucket-name"
+MASK_FORMS: tuple[str, ...] = (
+    f"Forbidden: User: arn:aws:sts::{MASK_ACCOUNT}:assumed-role/{MASK_ROLE}/{MASK_ROLE_SESSION} "
+    f"is not authorized to perform: {METADATA_LOCATION_ACTION} on resource: "
+    f"arn:aws:s3tables:us-east-1:{MASK_ACCOUNT}:bucket/{MASK_BUCKET} because no identity-based "
+    "policy allows the s3tables action",
+    f"Cannot assume arn:aws:iam::{MASK_ACCOUNT}:role/{MASK_ROLE}",
+    f"AccessDeniedException: arn:aws:glue:us-east-1:{MASK_ACCOUNT}:table/scratch/t1 is denied",
+    f"arn:aws-us-gov:glue:us-gov-west-1:{MASK_ACCOUNT}:database/scratch",
+    f"the caller assumed-role/{MASK_ROLE}/{MASK_ROLE_SESSION} was refused",
+    f"userId '{MASK_ROLE_ID}:{MASK_ROLE_SESSION}' was refused",
+    f"Unable to execute HTTP request: {MASK_BUCKET}.s3.us-east-1.amazonaws.com",
+    f"GET https://{MASK_BUCKET}.s3.amazonaws.com/silver/v1.metadata.json failed",
+    f"PUT https://{MASK_BUCKET}.data.s3-us-west-2.amazonaws.com/key failed",
+    f"GET https://s3.us-east-1.amazonaws.com/{MASK_BUCKET}/silver/key failed",
+    f"Access Denied (Service: S3, Status Code: 403, Request ID: R1) (Bucket: {MASK_BUCKET})",
+    f"s3://{MASK_BUCKET}/silver/t and s3a://{MASK_BUCKET}/silver/t",
+    f"account {MASK_ACCOUNT} owns the catalog",
+)
+MASKED_NAMES = (MASK_ACCOUNT, MASK_ROLE, MASK_ROLE_SESSION, MASK_ROLE_ID, MASK_BUCKET, "arn:")
+
+
+def deny_metadata_location() -> None:
+    raise PermissionError(MASK_FORMS[0])
+
+
+@pytest.mark.parametrize("text", MASK_FORMS)
+def test_the_mask_leaves_no_account_id_arn_role_or_bucket_name(text: str) -> None:
+    hidden = masked(text)
+    assert [name for name in MASKED_NAMES if name in hidden] == [], hidden
+
+
+def test_every_recorded_text_is_masked() -> None:
+    record = {"cell": VISIBILITY, "reads": [{"error": text} for text in MASK_FORMS], "n": 4}
+    line = record_line(**masked_record(record))
+    assert [name for name in MASKED_NAMES if name in line] == [], line
+    assert json.loads(line)["n"] == 4
+
+
+def test_a_missing_metadata_location_permission_is_its_own_outcome() -> None:
+    observed = probe(deny_metadata_location)
+    assert observed == {
+        "value": None,
+        "error": None,
+        "outcome": NOT_PERMITTED,
+        "needs": METADATA_LOCATION_ACTION,
+    }
+    assert probe_text(observed) == NOT_PERMITTED
