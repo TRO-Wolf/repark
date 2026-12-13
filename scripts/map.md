@@ -26,7 +26,7 @@ repark-parity slice.
   finished `aws-acceptance` runs' scratch tables and objects; dry run unless `--execute`. `--run-prefix <prefix>`:
   the leg's entries, then every object one listing finds under the prefix (the flat matrix drops entries during
   the run), except directories a kept entry or any other entry claims, then its `u12s3path_` objects.
-  `--older-than-hours N`: prefixes with older newest table; unclaimed objects of wholly older prefixes only reported (count/bytes/oldest/newest) unless `--orphans delete` (nothing deleted over `--orphan-limit` 25,000; docs/tier2-aws.md §3). Steps independent; zoneless times new; only run shape + strict `s3://bucket[/prefix]` pass. Tests: `…/tests/test_aws_acceptance_cleanup*.py`.
+  `--older-than-hours N`: prefixes with older newest table; unclaimed objects of wholly older prefixes only reported (count/bytes/oldest/newest) unless `--orphans delete` (nothing deleted over `--orphan-limit` 25,000; docs/tier2-aws.md §3). Steps independent; zoneless times new; only run shape + strict `s3://bucket[/prefix]` pass. Prefixes `acc|u|x|fm|cf|sa` (AWSSTALE1). Tests: `…/tests/test_aws_acceptance_cleanup*.py`.
 - `aws_acceptance_published_wheel.py` — **CI speed packet 1, decision 3a:** `fetch-published` refuses a version
   that is not X.Y.Z or the workspace version, or a missing SHA-256, downloads that wheel from PyPI, and accepts
   it only with that hash, `Name` `repark`, version and the runner's tags. Tests: `…/tests/test_aws_acceptance_published_wheel.py`.

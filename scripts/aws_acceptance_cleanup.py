@@ -15,9 +15,9 @@ from typing import Any, NamedTuple
 from urllib.parse import urlparse
 
 SCRATCH_NAMESPACE = "testing_repark_acceptance"
-RUN_PREFIX = re.compile(r"testing_r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf)_")
-RUN_GROUP = re.compile(r"testing_r[0-9]+a[0-9]+_(?:(?:acc|u|x|fm|cf)_)?")
-STEM_OF_PREFIX = re.compile(r"testing_(r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf)_)")
+RUN_PREFIX = re.compile(r"testing_r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf|sa)_")
+RUN_GROUP = re.compile(r"testing_r[0-9]+a[0-9]+_(?:(?:acc|u|x|fm|cf|sa)_)?")
+STEM_OF_PREFIX = re.compile(r"testing_(r[0-9]+a[0-9]+_(?:acc|u|x|fm|cf|sa)_)")
 RUN_SHAPE_START = "testing_r"
 PLACEHOLDER_WAREHOUSE = "s3://example-warehouse/"
 BUCKET_NAME = re.compile(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]")
@@ -48,10 +48,10 @@ MISSING_CODES = frozenset({"EntityNotFoundException", "NotFoundException"})
 ClientFactory = Callable[[str], Any]
 DESCRIPTION = (
     "Delete the tables, every object under the prefix and the S3 path-write objects of one"
-    " run-and-leg prefix (testing_r<digits>a<digits>_<acc|u|x|fm|cf>_), or the tables of every run"
-    " prefix whose newest table is older than N hours and the unclaimed objects of every run prefix"
-    " that is wholly older, from the Glue scratch database, the warehouse scratch prefix and the"
-    " S3 Tables scratch namespace."
+    " run-and-leg prefix (testing_r<digits>a<digits>_<acc|u|x|fm|cf|sa>_), or the tables of every"
+    " run prefix whose newest table is older than N hours and the unclaimed objects of every run"
+    " prefix that is wholly older, from the Glue scratch database, the warehouse scratch prefix and"
+    " the S3 Tables scratch namespace."
     " Dry run unless --execute."
 )
 
@@ -68,7 +68,7 @@ def validate_run_prefix(prefix: str) -> str:
     """Return ``prefix`` when it is ``testing_r<digits>a<digits>_<acc|u|x|fm|cf>_``, else raise."""
     if RUN_PREFIX.fullmatch(prefix) is None:
         raise ValueError(
-            f"run prefix must match testing_r<digits>a<digits>_<acc|u|x|fm|cf>_, got {prefix!r}"
+            f"run prefix must match testing_r<digits>a<digits>_<acc|u|x|fm|cf|sa>_, got {prefix!r}"
         )
     return prefix
 
